@@ -11,4 +11,16 @@ A first-person 1940s noir heist game for Windows, made with Unreal Engine 5 and 
 | `Tests/` | Tests for those rules: run `Tests/run.sh` |
 | `Art/` | Blender scripts that make every model and texture |
 
-Models and textures use Git LFS, so install it before cloning: `git lfs install`.
+## Setting up on Windows
+
+Needs Unreal Engine 5.5 or newer and Visual Studio with *Game development with C++*. In the project folder:
+
+```
+git lfs install
+git lfs pull
+powershell -ExecutionPolicy Bypass -File Tools\setup.ps1 -Open
+```
+
+It compiles the game, checks the import pipeline, builds the gray test room and runs the tests.
+
+Models, textures and sounds use Git LFS, so install it before cloning: `git lfs install`.

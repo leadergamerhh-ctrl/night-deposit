@@ -7,12 +7,12 @@ Checked against the owner's WORLDFORGE guide on 2026-12-28. Status is based on e
 | Phase | Gate | Evidence | Missing |
 |---|---|---|---|
 | 1 Vision | Ready for approval | `DESIGN.md`, `GAME_CARD.md` | Owner's approval of the card |
-| 2 Movement, camera, controls | **Not started** | None | Unreal project, gray room, metrics |
+| 2 Movement, camera, controls | Written, **not compiled or run** | Character, gray room script, metrics test | Build and test on the owner's PC; full key rebinding |
 | 3 Map and world | **Not started** | Pawnshop room layout in progress | District map, blockout, reachability check |
 | 4 Gameplay and AI | Part built, **gate not passed** | 63 rule tests pass: gossip, senses, gadgets, safe | Nothing runs in Unreal; no 20-run bot |
 | 5 Graphics | In progress, **gate not passed** | Seven asset families being built in Blender | Finished set, two review passes, grayscale check, frame time |
 | 6 Animation and feel | In progress, **gate not passed** | Character clips being authored | Review, action response table |
-| 7 Audio and music | **Not started** | None | Everything, including licence check |
+| 7 Audio and music | **Not started** | One test sound | Everything else, including licence and credit check |
 | 8 Interface, saving, accessibility | Part built, **gate not passed** | Damaged saves are rejected in tests | Backup save, menus, settings, controller |
 | 9 Wow layer | **Not started** | Opening coin model in progress | Intro, events, five secrets |
 | 10 Performance, testing, release | **Not started** | None | Everything, on the owner's PC |
@@ -20,8 +20,10 @@ Checked against the owner's WORLDFORGE guide on 2026-12-28. Status is based on e
 ## Toolchain
 - Blender 5.3.1 (Python package) works here and exports FBX.
 - Unreal: owner reports 5.5 or newer. Exact version, C++ tools and graphics card **unverified**.
-- ElevenLabs: service answers, but the connected key cannot read plan or usage. No audio generated.
-- **Pipeline proof not done:** one-metre cube and rigged test mesh into Unreal at 100 units, plus one sound.
+- ElevenLabs: works. 14 of about 5,000 sample credits used. The connected key cannot read plan or usage.
+- Pipeline proof, Blender and sound side: **passed** (post is 2.000 m and bends after export; sound made).
+- Pipeline proof, Unreal side: **unverified**. Run `Tools/setup.ps1` on the owner's PC; results go to `Saved/pipeline_proof.json`. It imports the rig with two scale settings; use the one that passes `root_scale_1` in `Art/build_assets.py`.
+- `Tools/setup.ps1` has never been run: there is no Windows or PowerShell where it was written.
 
 ## Departures from the guide
 1. Final art began before the gray blockout. Correction: no further art families until phases 2 and 3 pass; pieces that do not fit the measured player metrics get changed.
@@ -33,7 +35,11 @@ Checked against the owner's WORLDFORGE guide on 2026-12-28. Status is based on e
 - Player metrics: not measured yet.
 - First version is the pawnshop slice only. Audio is limited to about 5,000 credits of samples until the owner agrees to more.
 
-## Next
-1. Owner approves the card (their answers are in).
-2. Private GitHub repository, then a session on the owner's PC.
-3. Unreal project and pipeline proof, then the gray test room.
+## Next, on the owner's PC
+1. Run `Tools/setup.ps1`. Fix compile errors, then failed pipeline checks.
+2. Open the gray room, check by eye that the camera never passes through walls, and tune the movement.
+3. Copy the numbers from `Saved/nr_metrics.json` into this file. That closes phase 2.
+4. Phase 3: district and pawnshop blockout from those numbers.
+
+## Next, here
+1. Review and combine the seven art families. Name every armature object `Armature` on export, or Unreal adds an extra root bone.

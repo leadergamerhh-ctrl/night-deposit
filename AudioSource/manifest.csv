@@ -1,0 +1,2 @@
+file,purpose,prompt,model,voice,settings,date,duration_s,credits
+proof_tumbler.wav,Pipeline proof and safe dial style sample,"Close-up of a heavy vintage steel safe dial turning slowly, soft metallic ticks, then one deeper solid tumbler clunk, dry quiet room, no music",ElevenLabs sound-generation (default),none,"duration 2.5; prompt influence 0.5; mp3 44.1 kHz 128 kbps, trimmed, -20 LUFS target, 48 kHz mono WAV",2026-12-28,2.47,14
