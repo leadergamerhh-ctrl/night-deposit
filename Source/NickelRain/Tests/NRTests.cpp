@@ -11,6 +11,7 @@
 #include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/WorldSettings.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Player/NRThief.h"
@@ -42,6 +43,7 @@ bool FNRMetricsTest::RunTest(const FString&)
 	Context.SetCurrentWorld(World);
 	World->InitializeActorsForPlay(FURL());
 	World->BeginPlay();
+	World->GetWorldSettings()->NotifyBeginPlay(); // no game mode here to do it, and actors only tick once play has begun
 
 	AStaticMeshActor* Floor = World->SpawnActor<AStaticMeshActor>(FVector(0, 0, -50), FRotator::ZeroRotator);
 	Floor->SetMobility(EComponentMobility::Movable);
