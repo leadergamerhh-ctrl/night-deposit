@@ -1,9 +1,9 @@
 [
-{"id": "play", "label": "Full test runs that reached the hideout", "value": 2, "unit": "of 2", "note": "On the joined game with keyboard and mouse. It was 1 of 3 before"},
+{"id": "play", "label": "Final test runs that reached the hideout", "value": 2, "unit": "of 2", "note": "One with keyboard and mouse, one with a simulated controller"},
 {"id": "chase", "label": "Chases won on easy", "value": 89, "unit": "of 100", "note": "Simulated, all driver types together. It was 31 before the change"},
-{"id": "drive", "label": "Driving checks passed", "value": 600, "unit": "of 600", "note": "Before the chase changes; they run again on the joined game"},
+{"id": "drive", "label": "Driving checks passed", "value": 600, "unit": "of 600", "note": "Run again on the joined game"},
 {"id": "cam", "label": "Places checked by the camera test", "value": 6968, "unit": "", "note": "No view through a wall in 334,464 views"},
-{"id": "foot", "label": "Movement checks passed", "value": 163, "unit": "of 163", "note": "Speed, sliding, climbing and never getting stuck"},
+{"id": "foot", "label": "Movement checks passed", "value": 166, "unit": "of 166", "note": "Speed, sliding, climbing and never getting stuck"},
 {"id": "ctrl", "label": "Control checks passed", "value": 81, "unit": "of 81", "note": "Six clean runs in a row; the controller was simulated"},
 {"id": "blocks", "label": "City blocks", "value": 6, "unit": "", "note": "In the new district, with 129 buildings"},
 {"id": "walks", "label": "Random walks with nobody stuck", "value": 2000, "unit": "of 2,000", "note": "Automatic walkers across the new district"},
