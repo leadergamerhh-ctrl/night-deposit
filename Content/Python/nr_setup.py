@@ -27,7 +27,9 @@ def bring_in(file, folder, skeletal=None):
         o.mesh_type_to_import = unreal.FBXImportType.FBXIT_SKELETAL_MESH if skeletal else unreal.FBXImportType.FBXIT_STATIC_MESH
         t.options = o
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
-    return [EAL.load_asset(p) for p in t.imported_object_paths] or [EAL.load_asset(p) for p in EAL.list_assets(folder, True)]
+    # The task may name only the main asset; the folder also shows what came with it, such as animations.
+    paths = [str(p) for p in t.imported_object_paths] + [str(p) for p in EAL.list_assets(folder, True)]
+    return [EAL.load_asset(p) for p in dict.fromkeys(paths)]
 
 
 def proof():
@@ -122,8 +124,10 @@ def gray_room(sound):
         box(f"Corner_{i}", -600 + (i % 2) * 90, -300 + i * 100, 0, 20, 110, 250, wall)
     spawn(unreal.PlayerStart, -1200, 0, 100, label="Start")
     sun = spawn(unreal.DirectionalLight, 0, 0, 900, (0, -48, 35), "Key")
+    sun.light_component.set_mobility(unreal.ComponentMobility.MOVABLE)  # fully dynamic: never asks for a lighting build
     sun.light_component.set_editor_property("intensity", 4.0)
     sky = spawn(unreal.SkyLight, 0, 0, 900, label="Fill")
+    sky.light_component.set_mobility(unreal.ComponentMobility.MOVABLE)
     sky.light_component.set_editor_property("real_time_capture", True)
     spawn(unreal.SkyAtmosphere, 0, 0, 0, label="Sky")
     if sound:
