@@ -11,5 +11,6 @@ This game is built with **WORLDFORGE**, the owner's guide: `Docs/WORLDFORGE.md` 
 7. Never write `.uasset` or `.umap` files as text. Unreal content is made by `Content/Python/nr_setup.py`, art by the scripts in `Art/`.
 8. ElevenLabs: about 5,000 credits of samples in total, then ask the owner. Log every file in `AudioSource/manifest.csv`. Never print, store or ask for a key.
 9. Commit to `main` after each passed phase or tested step. No pull requests, no force push.
+10. Owner's order (2026-12-28): go on to the next phase without asking, strictly one phase at a time. Every phase gets its own swarm: builders side by side on separate files, one agent who joins their work, then two testers who built nothing, with repairs and new tests until the gate passes. Send the owner pictures and a message with emojis when a phase is complete.
 
 On the owner's PC, start with `Tools/setup.ps1`.
