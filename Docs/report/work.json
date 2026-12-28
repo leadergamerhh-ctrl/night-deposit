@@ -1,10 +1,11 @@
 [
 {"id": "foot", "part": "Moving on foot", "status": "done", "now": "Walk, sprint, crouch, slide, climb and lean are done. 163 checks passed."},
 {"id": "camera", "part": "Camera", "status": "done", "now": "Checked from 6,968 places and never saw through a wall. The view from inside the car works."},
-{"id": "car", "part": "Driving", "status": "working", "now": "Driving passes its 600 checks. Last measurements of the police chase are running."},
+{"id": "car", "part": "Driving", "status": "done", "now": "Gears, wet streets, handbrake turns and getting unstuck work. 600 checks passed."},
 {"id": "controls", "part": "Controls", "status": "done", "now": "Keyboard, mouse and controller work and can be changed. 81 checks passed. No real controller tried yet."},
 {"id": "game", "part": "One running game", "status": "done", "now": "Everything runs as one game, the glare is gone and the crew is visible."},
 {"id": "hold", "part": "Hands and guns", "status": "done", "now": "All four guns are held properly, and you see the mask from the inside when you put it on."},
 {"id": "room", "part": "Gray test room", "status": "done", "now": "The gray room and seven automatic tests are ready. The whole job has been played to the hideout once."},
+{"id": "join", "part": "Joining the parts", "status": "working", "now": "Aiming is fixed. Now making the police chase fair and winnable."},
 {"id": "test", "part": "Testing phase 2", "status": "next", "now": "Starts when the seven are joined. Failures get fixed and tested again, up to four rounds."}
 ]
