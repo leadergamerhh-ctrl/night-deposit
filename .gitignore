@@ -17,3 +17,4 @@ __pycache__/
 /Art/renders/tmp/
 /Art/export/
 /Web/build/*.npz
+/Docs/report/store/
