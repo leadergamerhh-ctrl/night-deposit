@@ -1,4 +1,8 @@
 [
+{"id": "play", "label": "Full test runs that reached the hideout", "value": 1, "unit": "of 3", "note": "The other two were caught by the police on the way"},
+{"id": "cam", "label": "Places checked by the camera test", "value": 6968, "unit": "", "note": "No view through a wall in 334,464 views"},
+{"id": "foot", "label": "Movement checks passed", "value": 163, "unit": "of 163", "note": "Speed, sliding, climbing and never getting stuck"},
+{"id": "ctrl", "label": "Control checks passed", "value": 81, "unit": "of 81", "note": "Six clean runs in a row; the controller was simulated"},
 {"id": "blocks", "label": "City blocks", "value": 6, "unit": "", "note": "In the new district, with 129 buildings"},
 {"id": "walks", "label": "Random walks with nobody stuck", "value": 2000, "unit": "of 2,000", "note": "Automatic walkers across the new district"},
 {"id": "rules", "label": "Stealth rule checks passed", "value": 287, "unit": "of 287", "note": "The quiet half, run again today after the builders stopped"},

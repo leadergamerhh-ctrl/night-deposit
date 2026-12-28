@@ -1,5 +1,10 @@
 [
 {"id": "street", "title": "The pawnshop street in the rain", "note": "Running in the browser. The pawnshop is on the left.", "hero": 1, "url": "/_blob/3fa74789fe4c77fc29cb902b66700359"},
+{"id": "getaway", "title": "The getaway, from alley to hideout", "note": "Four moments of one full test run. The last one is home: Bell and Son.", "hero": 0, "url": "/_blob/53438acab51fc344d49ce0b7e67cc156"},
+{"id": "maskon", "title": "Putting the mask on", "note": "You look through it from the inside.", "hero": 0, "url": "/_blob/a78c73ee71222776cc75debcb4f33362"},
+{"id": "room", "title": "The gray test room", "note": "Climbing, sliding and aiming, with live numbers. No art here on purpose.", "hero": 0, "url": "/_blob/192e804c49d3bd825a93e5fe848a217d"},
+{"id": "inside", "title": "Inside the pawnshop", "note": "Reloading the pump gun. Taken by the automatic test that plays the job.", "hero": 0, "url": "/_blob/345e948a713eb7416cb2e2d82c31dc3e"},
+{"id": "bag", "title": "Taking the loot", "note": "Dot keeps watch while the drill works. Her mask still needs fixing.", "hero": 0, "url": "/_blob/1d1c83bbd6d09d0570da72deab1b27c4"},
 {"id": "driving", "title": "Driving through Port Sorrow", "note": "Running in the browser, taken by the driving agent during phase 2.", "hero": 0, "url": "/_blob/5611e2bc727fac7d59d84277bfeeb608"},
 {"id": "masks", "title": "The new crew masks, 1952", "note": "The Heron (you), the Moon (Dot), the Furnace (Sal) and the Clock (Augie).", "hero": 0, "url": "/_blob/8b9ba7c75c0404894dfed1f05980448b"},
 {"id": "shop", "title": "The pawnshop and the Velvet Hour", "note": "Running in the browser. Your first job is behind that window.", "hero": 0, "url": "/_blob/10c36414cbf8288e327f3f6b446c9456"},
