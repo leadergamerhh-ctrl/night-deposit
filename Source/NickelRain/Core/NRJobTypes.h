@@ -11,7 +11,7 @@ enum class EWave : uint8_t { None, First, Warning, Assault, Pause, Push };     /
 enum class EDrill : uint8_t { None, Running, Jammed, NoPower, Done };
 enum class ECarState : uint8_t { None, Coming, Here, Driving, Safe, Wrecked };
 enum class EDeploy : uint8_t { DoctorsBag, AmmoCrate, None };
-enum class EThing : uint8_t { Bag, Drill, Gas, Smoke, Ammo, DoctorsBag, AmmoCrate, Gadget, Counter, SquadCar, GetawayCar, TrafficCar, ParkedCar, Roadblock, Grenade };
+enum class EThing : uint8_t { Bag, Drill, Gas, Smoke, Ammo, DoctorsBag, AmmoCrate, Gadget, Counter, SquadCar, GetawayCar, TrafficCar, ParkedCar, Roadblock, Grenade, Target };
 enum class EGoal : uint8_t { None, Look, GetIn, Safe, Drill, FixDrill, Power, Loot, Bags, Hold, Car, Revive, Drive, Clock, Phone, Count };
 enum class EDo : uint8_t { None, MaskOn, MaskOff, PryBack, Skylight, Grate, SmashFront, CrankShutter, OpenDoor, Lever, CutLine, PunchClock, Takedown, KnockOver, PlaceDrill, FixDrill, Dial, TakeSafe, Smash, BagGoods, PickBag, LoadBag, Tie, Trade, Revive, EnterCar, UseDoctor, UseCrate, CutBattery, ReturnGadget, Count };
 enum ETrick : uint32_t { SoftSoles = 1, SteelLining = 2, QuickHands = 4, MuleStraps = 8, OiledBit = 16, SpareRope = 32, OldFriend = 64, SecondWind = 128 };
@@ -38,7 +38,7 @@ enum EButton : uint32_t { BtnFire = 1, BtnAim = 2, BtnSprint = 4, BtnCrouch = 8,
 	X(IShout) X(CivDown) X(CivTied) X(CivRuns) X(CivHurt) X(CivScream) X(CivPhones) X(CivTells) X(Traded) \
 	X(StreetSees) X(StreetAlarm) X(GoesLoud) X(ShopCloses) X(StaffOnly) X(CrewSays) \
 	X(AmmoTaken) X(BagUsed) X(CrateUsed) X(Deployed) X(ShutterUp) X(BatteryCut) X(FrontSmashed) X(JobPaid) X(JobLost) \
-	X(PhoneRings) X(PhoneTaken) X(SpecialComes) X(WaveBroken) X(PushStarts) X(PushLull) X(Courage) X(CarCalled) X(OutOfCar) X(Slide) X(Climb)
+	X(PhoneRings) X(PhoneTaken) X(SpecialComes) X(WaveBroken) X(PushStarts) X(PushLull) X(Courage) X(CarCalled) X(OutOfCar) X(Slide) X(Climb) X(Land) X(StoodUp)
 #define X(N) N,
 enum class EJobCue : int { NR_JOB_CUES(X) Count };
 #undef X
@@ -67,6 +67,7 @@ struct JobSetup {
 	uint32_t Tricks = 0;
 	float OpenFor = 45.f; // seconds until the shop closes for the night. 0: already closed
 	std::set<ECounter> Counters;
+	bool bGray = false;            // the plain test room: see graymap in NRWorld.h
 	bool bKeepStreetEmpty = false; // true when NRDrive.h supplies the passers-by
 };
 
@@ -90,6 +91,12 @@ struct Hero {
 	int Mag[2] = {0, 0}, Reserve[2] = {0, 0};
 	float Spread = 0.02f, RecoilPitch = 0.f, RecoilYaw = 0.f, FireIn = 0.f, ReloadLeft = 0.f, Switch = 0.f, MeleeIn = 0.f, Stun = 0.f;
 	JobOffer Busy; float BusyFor = 0.f;
+	Pt V;                                   // m/s
+	float Z = 0.f, Up = 0.f;                // height of the feet, and how fast they rise
+	float EyeH = 0.f;                       // eye over the feet
+	float Slide = 0.f, Climb = 0.f, ClimbH = 0.f, Lean = 0.f; // Slide and Climb: how much is done, 0 for not at all. Lean: metres to his right
+	bool bAir = false;
+	Motion Go;                              // working space of the movement, NRGuns.h
 };
 
 struct JobResult {
@@ -104,6 +111,7 @@ struct JobResult {
 // Every number that balance depends on.
 struct JobTune {
 	// player
+	MoveTune Move;                          // speeds, weight, slide, climb, lean: NRGuns.h
 	float Walk = 3.3f, Sneak = 1.65f, Sprint = 5.6f, AimWalk = 2.0f, Crawl = 0.7f;
 	float Health = 100.f, Armour = 60.f, ArmourWait = 3.f, ArmourFill = 30.f, HealTo = 40.f, HealRate = 3.f, HealWait = 7.f;
 	float DownTime = 30.f, ReviveTime = 4.f, ReviveHealth = 60.f; int DownsAllowed = 3;

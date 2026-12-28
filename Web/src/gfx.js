@@ -11,7 +11,7 @@ export const U = { // shared by every surface
 	uTime: { value: 0 }, uPow: { value: new V3(1, 1, 1) }, uTown: { value: new V3(1, 1, 1) }, // shop lamps, back lamps, night | street lamps, neon, sky
 	uLamp: list(LAMPS), uLampC: list(LAMPS),          // fixed lamps near the eye: place, room | colour, reach
 	uL: list(LIVE), uLd: list(LIVE), uLc: list(LIVE), // moving lights: place, reach | direction, cone (-1 all round) | colour, room (-1 anywhere)
-	uDoor: { value: new V4() }, uFog: { value: .010 }, uFogC: { value: new V3(.012, .013, .019) }, uRain: { value: 1 }, uMirror: { value: null }, uMirrorM: { value: new THREE.Matrix4() }, uWet: { value: 1 }, uRim: { value: .5 }
+	uDoor: { value: new V4() }, uFog: { value: .010 }, uFogC: { value: new V3(.012, .013, .019) }, uRain: { value: 1 }, uMirror: { value: null }, uMirrorM: { value: new THREE.Matrix4() }, uWet: { value: 1 }, uCar: { value: new THREE.Vector4() }, uRim: { value: .5 }
 };
 const COMMON = /* glsl */`
 uniform vec3 uPow, uTown, uFogC; uniform vec4 uDoor; uniform float uTime, uFog, uRain; uniform vec4 uLamp[${LAMPS}], uLampC[${LAMPS}]; uniform vec4 uL[${LIVE}], uLd[${LIVE}], uLc[${LIVE}];
@@ -136,6 +136,9 @@ void main() {
 	#ifdef BAKED
 	spec = min(spec, vec3(.42));
 	#else
+	#ifdef GEAR
+	spec *= mix(1., here < .5 ? .7 : .22, metal); // under the shop's lamps blued steel stays dark
+	#endif
 	spec = min(spec, vec3(.12 + uShine * metal)); light += (light + vec3(.01)) * uRim * pow(1. - nv, 3.); // an edge of light so people read against the dark
 	#endif
 	#ifdef PALETTE
@@ -193,7 +196,6 @@ export async function get(url, say = () => {}) { // real progress, for slow line
 	for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; say(n); }
 	const all = new Uint8Array(n); n = 0; for (const p of parts) { all.set(p, n); n += p.length; } return all.buffer;
 }
-export const has = url => fetch(url, { method: 'HEAD' }).then(r => r.ok).catch(() => false);
 
 // Moving lights. Lasting ones are offered every frame, flashes live on their own; the eight that matter most are drawn.
 export const lights = {
@@ -229,15 +231,16 @@ export class View {
 		this.flat = new THREE.OrthographicCamera(); this.fq = new THREE.Scene();
 		this.qDown = quad('varying vec2 u; uniform sampler2D t; uniform vec2 px; uniform float first; void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(float(i%2)*2.-1.,float(i/2)*2.-1.);vec3 s=min(texture2D(t,u+o*px).rgb,vec3(12.));if(first>.5){float l=max(s.r,max(s.g,s.b));s*=smoothstep(.55,1.6,l)/(1.+l*.12);}c+=s;}gl_FragColor=vec4(c*.25,1.);}', { t: T(), px: { value: new THREE.Vector2() }, first: { value: 0 } });
 		this.qUp = quad('varying vec2 u; uniform sampler2D t; uniform vec2 px; void main(){vec3 c=texture2D(t,u).rgb*4.;for(int i=0;i<4;i++){vec2 o=vec2(float(i%2)*2.-1.,float(i/2)*2.-1.);c+=texture2D(t,u+o*px).rgb*2.+texture2D(t,u+vec2(o.x*(i<2?1.:0.),o.y*(i<2?0.:1.))*px*2.).rgb;}gl_FragColor=vec4(c/16.,1.);}', { t: T(), px: { value: new THREE.Vector2() } }); this.qUp.material.blending = THREE.AdditiveBlending; this.qUp.material.transparent = true;
-		// Air: how much each lamp lights the mist along the view ray, worked out exactly, plus soft contact shadow in the alpha channel.
-		this.air = { z: T(), inv: { value: new THREE.Matrix4() }, eye: { value: new V3() }, nf: { value: new THREE.Vector2() }, px: { value: new THREE.Vector2() }, thick: { value: .030 }, ao: { value: 1 }, asp: { value: new THREE.Vector2() }, uLamp: U.uLamp, uLampC: U.uLampC, uL: U.uL, uLc: U.uLc, uLd: U.uLd, uTime: U.uTime };
-		this.qAir = quad(`varying vec2 u; uniform sampler2D z; uniform mat4 inv; uniform vec3 eye; uniform vec2 nf,px,asp; uniform float thick,ao,uTime; uniform vec4 uLamp[${LAMPS}],uLampC[${LAMPS}],uL[${LIVE}],uLc[${LIVE}],uLd[${LIVE}];
+		// Air: how much each lamp lights the mist along the view ray, worked out exactly, plus soft contact shadow in the alpha channel. thick: rainy street, dry room, moving lights. The sum bends so that mist never hides what stands in it.
+		this.air = { z: T(), inv: { value: new THREE.Matrix4() }, eye: { value: new V3() }, nf: { value: new THREE.Vector2() }, px: { value: new THREE.Vector2() }, thick: { value: new V3(.018, .0020, .00015) }, ao: { value: 1 }, asp: { value: new THREE.Vector2() }, uLamp: U.uLamp, uLampC: U.uLampC, uL: U.uL, uLc: U.uLc, uLd: U.uLd, uTime: U.uTime };
+		this.qAir = quad(`varying vec2 u; uniform sampler2D z; uniform mat4 inv; uniform vec3 eye; uniform vec2 nf,px,asp; uniform vec3 thick;uniform float ao,uTime; uniform vec4 uLamp[${LAMPS}],uLampC[${LAMPS}],uL[${LIVE}],uLc[${LIVE}],uLd[${LIVE}];
 		float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);} float lin(float d){d=(d-${D0})/${1 - D0};return d<0.?.4:nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}
 		float room(vec3 p){float y=-p.z;return y<0.||y>11.||abs(p.x)>4.35||p.y>3.7?0.:y<6.74?1.:p.x<0.?2.:3.;}
 		float along(vec3 o,vec3 r,float L,vec3 p){vec3 q=o-p;float b=dot(q,r),c=sqrt(max(dot(q,q)-b*b,1e-3)+.02);return (atan((L+b)/c)-atan(b/c))/c;}
 		void main(){vec4 f=inv*vec4(u*2.-1.,1.,1.);vec3 ray=f.xyz/f.w-eye;float k=length(ray);ray/=k;float dz=lin(texture2D(z,u).r),far=k/nf.y,L=dz*far;vec3 a=vec3(0.);float here=room(eye);
-		for(int i=0;i<${LAMPS};i++){float R=uLampC[i].w;if(R<=0.)continue;float w=uLamp[i].w,s=w>.5?(abs(w-here)<.1?.5:.12):1.;a+=uLampC[i].rgb*min(along(eye,ray,L,uLamp[i].xyz),14.)*thick*s;}
-		for(int i=0;i<${LIVE};i++){if(uL[i].w<=0.||uLd[i].w>-.5)continue;a+=uLc[i].rgb*min(along(eye,ray,L,uL[i].xyz),6.)*thick*.22;}
+		for(int i=0;i<${LAMPS};i++){float R=uLampC[i].w;if(R<=0.)continue;float w=uLamp[i].w;a+=uLampC[i].rgb*min(along(eye,ray,L,uLamp[i].xyz),14.)*(w<.5?thick.x:abs(w-here)<.1?thick.y:thick.y*.25);}
+		for(int i=0;i<${LIVE};i++){if(uL[i].w<=0.||uLd[i].w>-.5)continue;a+=uLc[i].rgb*min(along(eye,ray,L,uL[i].xyz),6.)*thick.z;}
+		a/=1.+max(a.r,max(a.g,a.b))*2.5;
 		float o=1.;if(ao>.01&&dz>.6&&dz<60.){float s=0.,n=0.,rot=h(gl_FragCoord.xy)*6.28,rad=clamp(.42/dz,.004,.09);for(int i=0;i<9;i++){float g=rot+float(i)*2.4,e=sqrt((float(i)+.6)/9.);vec2 d=vec2(cos(g)/asp.x,sin(g))*rad*e;float q=lin(texture2D(z,u+d).r),x=dz-q,m=lin(texture2D(z,u-d).r);float bend=q+m-2.*dz;s+=step(.02*dz*.35,-bend*.5)*smoothstep(1.1,.15,abs(x));n+=1.;}o=1.-ao*s/n*.95;}
 		gl_FragColor=vec4(a,o);}`, this.air);
 		this.fin = { t: T(), b: T(), a: T(), uTime: U.uTime, noir: { value: 0 }, hurt: { value: 0 }, fade: { value: 0 }, focus: { value: 0 }, exp: { value: 7.5 }, asp: { value: 1 }, grain: { value: 1 }, heat: { value: 0 }, mask: { value: 0 }, bars: { value: 0 }, rush: { value: 0 }, apx: { value: new THREE.Vector2() }, airOn: { value: 1 }, wetEye: { value: 0 } };
@@ -257,19 +260,19 @@ export class View {
 		c=pow(max(c,0.),vec3(1./2.2));c+=(h(u*vec2(931.,617.))-.5)*.030*grain*(1.-l*.5);c*=1.-fade;c*=step(bars*.115,u.y)*step(u.y,1.-bars*.115);gl_FragColor=vec4(c,1.);}`, this.fin);
 	}
 	size(w, h, q) {
-		const s = Math.min(devicePixelRatio || 1, q > 1 ? 2 : q ? 1.25 : 1) * (q ? 1 : .70) * this.scale; if (this.W === w && this.H === h && this.S === s && this.qual === q) return; Object.assign(this, { W: w, H: h, S: s, qual: q });
+		const s = Math.min(devicePixelRatio || 1, q > 1 ? 2 : q ? 1.25 : 1) * (q ? 1 : .70) * this.scale; if (w < 2 || h < 2 || this.W === w && this.H === h && this.S === s && this.qual === q) return false; Object.assign(this, { W: w, H: h, S: s, qual: q });
 		this.r.setPixelRatio(s); this.r.setSize(w, h, false); const W = Math.max(8, Math.round(w * s)), H = Math.max(8, Math.round(h * s)), o = { type: THREE.HalfFloatType, depthBuffer: false }, half = q > 1 ? 2 : q ? 2 : 3;
 		for (const t of [this.rt, this.at, this.mt, ...(this.bl || [])]) { t?.depthTexture?.dispose(); t?.dispose(); }
 		this.rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: q ? 4 : 0 }); const z = this.rt.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedIntType); z.minFilter = z.magFilter = THREE.NearestFilter;
 		this.at = new THREE.WebGLRenderTarget(W >> 1, H >> 1, o); this.mt = new THREE.WebGLRenderTarget(Math.max(8, W / half | 0), Math.max(8, H / half | 0), { type: THREE.HalfFloatType }); U.uMirror.value = this.mt.texture;
-		this.bl = []; for (let i = 1; i <= 5; i++) this.bl.push(new THREE.WebGLRenderTarget(Math.max(2, W >> i), Math.max(2, H >> i), o)); this.cam.aspect = this.handCam.aspect = w / h; this.cam.updateProjectionMatrix(); this.handCam.updateProjectionMatrix(); this.fin.asp.value = w / h; this.fin.apx.value.set(2 / W, 2 / H);
+		this.bl = []; for (let i = 1; i <= 5; i++) this.bl.push(new THREE.WebGLRenderTarget(Math.max(2, W >> i), Math.max(2, H >> i), o)); this.cam.aspect = this.handCam.aspect = w / h; this.cam.updateProjectionMatrix(); this.handCam.updateProjectionMatrix(); this.fin.asp.value = w / h; this.fin.apx.value.set(2 / W, 2 / H); return true;
 	}
 	pass(q, to, clear = true) { this.fq.children.length = 0; this.fq.add(q); this.r.setRenderTarget(to); if (clear) this.r.clear(); this.r.render(this.fq, this.flat); }
 	reflect() { // what the wet road shows: the street once more, upside down, small and without the details
 		const c = this.cam, m = this.mirror; m.fov = c.fov; m.aspect = c.aspect; m.near = .1; m.far = 200; m.updateProjectionMatrix(); m.position.set(c.position.x, 2 * this.road - c.position.y, c.position.z); const f = this.f ||= new V3(), up = this.up ||= new V3(); c.getWorldDirection(f); f.y *= -1; up.set(0, 1, 0).applyQuaternion(c.quaternion); up.y *= -1; up.negate(); m.up.copy(up); m.lookAt(f.add(m.position)); m.updateMatrixWorld(); m.matrixWorldInverse.copy(m.matrixWorld).invert();
 		U.uMirrorM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(m.projectionMatrix).multiply(m.matrixWorldInverse); m.layers.set(1); const r = this.r; r.setRenderTarget(this.mt); r.setClearColor(0x06080d, 1); r.clear(); r.render(this.scene, m);
 	}
-	draw(dt, withHands = true, wet = true) { if (this.blind) return;
+	draw(dt, withHands = true, wet = true) { if (this.blind) { U.uTime.value += dt; lights.end(dt, this.cam.position); return; }
 		const r = this.r, gl = r.getContext(), c = this.cam; r.info.reset(); U.uTime.value += dt; lights.end(dt, c.position); lamps.update(c.position, c.getWorldDirection(this.tmp ||= new V3())); c.updateMatrixWorld();
 		gl.depthRange(0, 1); if (wet && this.qual > 0) this.reflect(); else if (this.qual === 0) { r.setRenderTarget(this.mt); r.setClearColor(0x05070b, 1); r.clear(); }
 		r.setRenderTarget(this.rt); r.setClearColor(0x04060a, 1); r.clear(); gl.depthRange(D0, 1); r.render(this.scene, c);

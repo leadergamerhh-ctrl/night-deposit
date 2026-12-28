@@ -15,6 +15,7 @@ from mathutils.bvhtree import BVHTree  # noqa: E402
 DATA = ROOT + "/Web/data/"
 VIEW = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))   # first person: muzzle and gaze along -Z
 WORLD = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))  # people and things: faces +Z
+MASK_TRIS = 6000                                                            # for one mask on a head
 GRAIN = 4.0                                                                # metres covered by the second UV set, -1..1
 
 
@@ -232,6 +233,29 @@ def small(o, tris):
     n = sum(len(q.vertices) - 2 for q in o.data.polygons); return None if n <= tris else tris / n
 
 
+def fused(G, tris):
+    """All parts of a prop as one object with at most `tris` triangles. The cheapest edges of the whole prop go first, so small parts give way before the outline does."""
+    D = [arrays(o) for o in G.obj.values()]; P = np.concatenate([d[0] for d in D]); mats = [m for d in D for m in d[2]]; vi, n = [], 0
+    for d in D: _, i = np.unique(np.round(d[0] * 1e6).astype(np.int64), axis=0, return_inverse=True); vi.append(i.ravel() + n); n += i.max() + 1
+    vi = np.concatenate(vi); co = np.zeros((n, 3)); co[vi] = P; f = vi.reshape(-1, 3); ok = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); names = list(dict.fromkeys(mats))
+    me = bpy.data.meshes.new("fused"); me.from_pydata((co * 100).tolist(), [], f[ok].tolist())
+    for k in names: me.materials.append(bpy.data.materials.get("M_" + k) or bpy.data.materials.new("M_" + k))
+    me.polygons.foreach_set("material_index", np.array([names.index(m) for m in mats])[ok]); me.polygons.foreach_set("use_smooth", np.ones(int(ok.sum()), bool)); o = bpy.data.objects.new("fused", me); bpy.context.scene.collection.objects.link(o); want = min(1, tris / ok.sum())
+    w = np.ones(n); [w.__setitem__(f[np.array([m == k for m in mats])].ravel(), .8) for k in ("M_Chrome", "M_Night", "M_Teal") if k in names]; vg = o.vertex_groups.new(name="give")      # bright rims and curls show their corners first
+    for v in (.8, 1): vg.add(np.flatnonzero(w == v).tolist(), v, "REPLACE")
+    for _ in range(6):                                                        # material seams keep a few edges back, so ask again until it fits
+        o.modifiers.clear(); d = o.modifiers.new("thin", "DECIMATE"); d.ratio, d.vertex_group, d.vertex_group_factor = want, "give", 1; me2 = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); k = len(me2.polygons)
+        if k <= tris: break
+        want *= tris / k * .995
+    o.modifiers.clear(); o.data = me2; me2.set_sharp_from_angle(angle=math.radians(56)); me2.transform(Matrix.Scale(.01, 4)); return o
+
+
+def lined(P, mats):
+    """The inside of a mask is bare pressed felt: what you see while you put it on. Inside means: looks at the axis of the head and lies close to it."""
+    T_ = P.reshape(-1, 3, 3); n = np.cross(T_[:, 1] - T_[:, 0], T_[:, 2] - T_[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]; c = T_.mean(1); r = np.hypot(c[:, 0], c[:, 1]); q = (n[:, 0] * c[:, 0] + n[:, 1] * c[:, 1]) / np.maximum(r, 1e-6)
+    return ["A_CanvasFelt" if q[i] < -.25 and (m.startswith("A_Paint") and r[i] < .125 or m != "M_Elastic" and r[i] < .104 and abs(c[i, 0]) < .066) else m for i, m in enumerate(mats)]
+
+
 def lit(P, N, bvh, reach=.05, floor=.30): return floor + (1 - floor) * shade(P, N, bvh, reach)
 
 
@@ -266,11 +290,11 @@ def first_person(B, only=None, quick=False):
     if not quick:
         for q in (lab, ~lab): f = np.arange(q.sum()).reshape(-1, 3).tolist(); L[q] = .4 + .6 * shade(P[q], N[q], BVHTree.FromPolygons([V(v) for v in P[q]], f), .03)
     w8 = np.round(W / W.sum(1, keepdims=True) * 255).astype(int); w8[np.arange(len(w8)), w8.argmax(1)] += 255 - w8.sum(1); mi, size = B.mesh("arms", P, N, mm, I4, L, skin=(J, w8)); sk = B.skin("arms", names, bind, size); B.node("arms", "fp", mesh=mi, skin=sk)
-    # things in the hands
-    hold = dict(mask=a.heron, drill=a.drill, jemmy=a.jemmy, cord=a.tielength, bag=lambda: a.bag("cash"), wheel=a.wheel, clockkey=a.clockkey) if not only or "items" in only else {}; It, tr = {}, {}
+    # things in the hands; item_mask stays empty, the page hangs one of the mask_ nodes in it
+    hold = dict(mask=dict(a.MASKS)["heron"], drill=a.drill, jemmy=a.jemmy, cord=a.tielength, bag=lambda: a.bag("cash"), wheel=a.wheel, clockkey=a.clockkey) if not only or "items" in only else {}; It, tr = {}, {}
     for n, f in hold.items():
         G = It[n] = f(); B.node("item_" + n, "gun"); bv = tree(list(G.obj.values()))
-        for k, o in G.obj.items(): P, N, mm, _ = arrays(o, small(o, 9000)); put_mask(B, f"item_{n}_{k}", "item_" + n, P, N, mm, None if quick else lit(P, N, bv, .06), S=VIEW)
+        for k, o in G.obj.items() if n != "mask" else (): P, N, mm, _ = arrays(o, small(o, 9000)); put_mask(B, f"item_{n}_{k}", "item_" + n, P, N, mm, None if quick else lit(P, N, bv, .06), S=VIEW)
         meta["items"][n] = "item_" + n
     # clips
     def put(name, clip, gun):
@@ -290,8 +314,9 @@ def first_person(B, only=None, quick=False):
                 else: m = conj(gi @ m); q = "item_" + k
                 add(q, "translation", m.translation[:]); add(q, "rotation", rq(m.to_3x3()))
         B.clip(name, 1 / a.FPS * (clip.dur * a.FPS / n), {k: v for k, v in tr.items() if len(v) == n + 1}, (.0012, .0002)); meta["clips"][name] = {"length": round(clip.dur, 3), "loop": clip.loop, "events": clip.events, "items": list(clip.items)}; print(f"  {name} {clip.dur:.2f}s wrist {bend[0]:.0f} {bend[1]:.0f} deg", flush=True)
+    bag = a.bag_left(It["bag"]) if It else None
     for n, G in Gs.items():
-        for k, cl in a.gun_clips(n, G, Hs[n]).items(): put(f"{n}_{k}", cl, n)
+        for k, cl in a.gun_clips(n, G, Hs[n], bag).items(): put(f"{n}_{k}", cl, n)
     if It:
         def view(n):
             if n not in tr: tr[n] = a.Holder(list(It[n].obj.values()))
@@ -304,6 +329,8 @@ def scenery(B):
     """Masks for the heads, things that lie about, and light guns for the hands of other people."""
     from kit import arsenal as a
     out = {}
+    for n, f in a.MASKS:
+        G = f(); bv = tree(list(G.obj.values())); P, N, mm, _ = arrays(fused(G, MASK_TRIS)); mm = lined(P, mm); put_mask(B, "mask_" + n, None, P, N, mm, lit(P, N, bv, .03, .35)); out["mask_" + n] = {"node": "mask_" + n}; print("mask", n, B.tri["mask_" + n], "tris", flush=True)
     for n, f in a.THINGS:
         if n in ("wheel", "jemmy", "cord"): continue
         G = f(); B.node("thing_" + n); bv = tree(list(G.obj.values())); out[n] = {"node": "thing_" + n, "parts": [f"thing_{n}_{k}" for k in G.obj], **{k: [round(x, 4) for x in WORLD @ a.GUN @ (V(v) * .001)] for k, v in G.sock.items() if isinstance(v, tuple)}}; total = sum(len(q.vertices) - 2 for o in G.obj.values() for q in o.data.polygons)

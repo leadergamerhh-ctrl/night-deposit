@@ -1,0 +1,121 @@
+// Promises of the wheel: how the cars pull, stop, turn, slide and hit, the same at every frame rate. Prints the player metrics as a Markdown table.
+// Usage: drive_tests [--table]     --table prints only the metrics
+#include "NRDrive.h"
+#include <cstdio>
+#include <cstring>
+using namespace nr;
+static int Pass = 0, Fail = 0;
+#define T(x) do { if (x) ++Pass; else { ++Fail; std::printf("FAIL line %d: %s\n", __LINE__, #x); } } while (0)
+static constexpr float Mph = 0.44704f, H = Drive::H;
+
+// An open field of 200 by 560 m without anybody in it, or the real district with its streets emptied.
+struct Bench {
+	Heist Hs{7, EHardness::Normal, {}}; World W{Hs.Map}; std::unique_ptr<Drive> D; int Wall = 0;
+	explicit Bench(bool bField, bool bKeepParked = false) {
+		D = std::make_unique<Drive>(W, 7, EHardness::Normal); D->T.Traffic = D->T.People = D->T.Beat = 0; D->bDispatch = false; for (Walker& P : D->People) P.bUsed = false; for (Auto& C : D->Cars) if (!bKeepParked || C.By != EDriver::None) C.bGhost = true;
+		if (bField) { D->Everywhere = 0; D->Flat.Bake(-100.f, -60.f, 100.f, 500.f, [&](Pt P) { return P.X < 60.f; }); } D->Step();
+	}
+	Auto& Car() { return D->Cars[size_t(D->Mine)]; }
+	Auto& Sit(EAuto M, bool bWet, Pt At = {}, float Yaw = 0.f, float Speed = 0.f) { // a fresh car, the player in it
+		if (D->Mine >= 0) { D->Cars[size_t(D->Mine)].bGhost = true; D->Mine = -1; } D->bRain = bWet; D->Wet = bWet ? 1.f : 0.f; const int I = D->AddCar(M, At, Yaw, EDriver::None); D->SeatIn(I); Auto& C = Car(); C.V = Ahead(Yaw) * Speed; D->Cues.clear(); return C;
+	}
+	void Go(float Throttle, float Steer = 0.f, bool bHand = false) { D->Wheel = {Throttle, Steer, bHand, false}; D->Step(); D->Cues.clear(); }
+	void Hold(float Speed, float Steer) { const float E = Speed - Car().Speed(); Go(std::clamp(E * 0.8f + 0.12f, -0.3f, 1.f), Steer); }
+};
+static float To40(Bench& B, EAuto M, bool bWet) { Auto& C = B.Sit(M, bWet); float S = 0.f; while (C.Speed() < 40.f * Mph && S < 30.f) { B.Go(1.f); S += H; } return S; }
+static float TopSpeed(Bench& B, EAuto M) { Auto& C = B.Sit(M, false); for (int K = 0; K < 60 * 14; ++K) B.Go(1.f); C.At.Y = 0.f; for (int K = 0; K < 60 * 14; ++K) B.Go(1.f); return C.Speed(); }
+static float StopFrom(Bench& B, EAuto M, bool bWet, float Speed) { Auto& C = B.Sit(M, bWet, {}, 0.f, Speed); const Pt A = C.At; for (int K = 0; K < 600 && C.Speed() > 0.1f; ++K) B.Go(-1.f); return A.Dist(C.At); }
+static float Circle(Bench& B, EAuto M, bool bWet, float Speed) { // diameter with the wheel fully turned
+	Auto& C = B.Sit(M, bWet, {-20.f, 200.f}, 0.f, Speed); for (int K = 0; K < 60 * 4; ++K) B.Hold(Speed, 1.f); float V = 0.f, W = 0.f; for (int K = 0; K < 60 * 3; ++K) { B.Hold(Speed, 1.f); V += Len(C.V); W += std::fabs(C.Spin); } return 2.f * V / std::max(0.01f, W);
+}
+struct Flick { float Angle = 0.f, Time = 0.f, To90 = 0.f, To180 = 0.f, Room = 0.f; };
+static Flick HandTurn(Bench& B, EAuto M, bool bWet, float Speed) { // wheel over, handbrake held until the car stands
+	Auto& C = B.Sit(M, bWet, {0.f, 200.f}, 0.f, Speed); Flick F; const Pt A = C.At; float Was = C.Yaw;
+	for (; F.Time < 6.f && (Len(C.V) > 1.f || F.Time < 0.3f); F.Time += H) { B.Go(0.f, 1.f, true); F.Angle += Turned(C.Yaw - Was); Was = C.Yaw; const float Q = F.Angle * 57.2958f; if (Q >= 90.f && F.To90 == 0.f) F.To90 = F.Time; if (Q >= 180.f && F.To180 == 0.f) F.To180 = F.Time; F.Room = std::max(F.Room, A.Dist(C.At)); } F.Angle *= 57.2958f; return F;
+}
+struct Scrape { float Kept = 0.f, Off = 0.f, Worst = 9.f; };
+static Scrape Glance(Bench& B, EAuto M, float Angle, float Speed) { // into a straight wall at x = 60, foot down, wheel straight
+	Auto& C = B.Sit(M, true, {60.f - 1.f - 12.f * std::sin(Angle) - 2.f, 200.f}, -Angle, Speed); Scrape S; float Since = -1.f; for (int K = 0; K < 60 * 5 && Since < 1.f; ++K) { B.Go(0.5f); if (C.Impact > 0.5f && Since < 0.f) Since = 0.f; if (Since >= 0.f) { Since += H; S.Worst = std::min(S.Worst, Len(C.V) / Speed); } } S.Kept = Len(C.V) / Speed; S.Off = std::fabs(Turned(C.Yaw)) * 57.2958f; return S;
+}
+// Seconds of holding the gas until the car drives again. How: 0 nose in the wall, 1 wedged between wall and cars, 2 on its side, 3 on its roof
+static float Recover(Bench& B, EAuto M, int How) {
+	Auto& Me = B.Sit(M, true, How < 2 ? Pt{60.f - AutoDefs[size_t(M)].Long - 0.05f, 200.f} : Pt{0.f, 200.f}, How < 2 ? -1.5708f : 0.f); if (How == 1) for (float S : {-1.f, 1.f}) { const int I = B.D->AddCar(EAuto::Sedan, {56.9f, 200.f + S * 2.4f}, -1.5708f, EDriver::None); B.D->Cars[size_t(I)].bSleep = true; }
+	Auto& C = B.D->Cars[size_t(B.D->Mine)]; (void)Me; if (How > 1) { C.Tip = How == 2 ? 1.5f : 3.1f; C.Upset = 0.f; } const Pt A = C.At; float S = 0.f; while (S < 20.f && !(C.Tip == 0.f && C.Freeing <= 0.f && Len(C.V) > 2.5f && (How > 1 || C.At.Dist(A) > 1.5f))) { B.Go(1.f, How < 2 ? 0.6f : 0.f); S += H; }
+	for (Auto& O : B.D->Cars) if (&O != &C) O.bGhost = true; return S;
+}
+static void Table(Bench& B) {
+	const EAuto Ms[4] = {EAuto::Sedan, EAuto::Getaway, EAuto::Taxi, EAuto::Truck};
+	const auto Row = [&](const char* Name, const char* Form, auto&& F) { std::printf("| %s |", Name); for (EAuto M : Ms) { std::printf(" "); std::printf(Form, double(F(M))); std::printf(" |"); } std::printf("\n"); };
+	std::printf("| Car metric | Black sedan | Getaway sedan | Taxi | Delivery truck |\n|---|---|---|---|---|\n");
+	Row("0 to 40 mph, dry", "%.1f s", [&](EAuto M) { return To40(B, M, false); }); Row("0 to 40 mph, wet", "%.1f s", [&](EAuto M) { return To40(B, M, true); });
+	Row("Top speed", "%.0f mph", [&](EAuto M) { return TopSpeed(B, M) / Mph; });
+	Row("Braking from 40 mph, dry", "%.1f m", [&](EAuto M) { return StopFrom(B, M, false, 40.f * Mph); }); Row("Braking from 40 mph, wet", "%.1f m", [&](EAuto M) { return StopFrom(B, M, true, 40.f * Mph); });
+	for (float V : {10.f, 25.f, 40.f}) { char N[64]; std::snprintf(N, 64, "Turning circle at %.0f mph, wet", double(V)); Row(N, "%.1f m", [&](EAuto M) { return Circle(B, M, true, V * Mph); }); }
+	for (float V : {25.f, 35.f}) { char N[80]; std::snprintf(N, 80, "Handbrake turn from %.0f mph, wet: angle", double(V)); Row(N, "%.0f degrees", [&](EAuto M) { return HandTurn(B, M, true, V * Mph).Angle; }); std::snprintf(N, 80, "Handbrake turn from %.0f mph, wet: time", double(V)); Row(N, "%.1f s", [&](EAuto M) { return HandTurn(B, M, true, V * Mph).Time; }); std::snprintf(N, 80, "Handbrake turn from %.0f mph, wet: first 90 degrees", double(V)); Row(N, "%.2f s", [&](EAuto M) { return HandTurn(B, M, true, V * Mph).To90; }); }
+	for (float A : {15.f, 30.f, 45.f, 60.f}) { char N[64]; std::snprintf(N, 64, "Speed kept 1 s after a wall at %.0f degrees", double(A)); Row(N, "%.0f %%", [&](EAuto M) { return Glance(B, M, A / 57.2958f, 15.f).Kept * 100.f; }); }
+	const char* Hows[4] = {"Back on the road, nose in a wall", "Back on the road, wedged in", "Back on the road, on its side", "Back on the road, on its roof"}; for (int K = 0; K < 4; ++K) Row(Hows[K], "%.1f s", [&](EAuto M) { return Recover(B, M, K); });
+}
+static void Metrics(Bench& B) {
+	for (EAuto M : {EAuto::Sedan, EAuto::Getaway, EAuto::Taxi, EAuto::Truck}) {
+		const bool bTruck = M == EAuto::Truck; const float Dry = To40(B, M, false), Damp = To40(B, M, true); T(Dry > (bTruck ? 8.f : 3.4f) && Dry < (bTruck ? 11.5f : 6.f)); T(Damp >= Dry && Damp < Dry * 1.25f);
+		const float V = TopSpeed(B, M) / Mph; T(bTruck ? V > 38.f && V < 48.f : V > 52.f && V < 68.f);
+		const float A = StopFrom(B, M, false, 40.f * Mph), Z = StopFrom(B, M, true, 40.f * Mph); T(A > 12.f && A < 21.f); T(Z > A * 1.12f && Z < A * 1.45f);
+		const float C1 = Circle(B, M, true, 10.f * Mph), C2 = Circle(B, M, true, 25.f * Mph), C3 = Circle(B, M, true, 40.f * Mph); T(C1 > 10.f && C1 < 13.5f); T(C2 > C1 * 2.f && C2 < 42.f); T(C3 > C2 && C3 < 90.f);
+		const Flick F = HandTurn(B, M, true, 25.f * Mph), G = HandTurn(B, M, true, 35.f * Mph); T(F.Angle > 150.f && F.Angle < 210.f && F.Time < 2.8f && F.To90 < 1.2f); T(G.Angle > 180.f && G.Time < 3.5f && G.To90 < 1.2f && G.Room < 28.f);
+		T(Glance(B, M, 0.2618f, 15.f).Kept > 0.9f); T(Glance(B, M, 0.5236f, 15.f).Kept > 0.75f); T(Glance(B, M, 0.5236f, 15.f).Worst > 0.5f); T(Glance(B, M, 0.7854f, 15.f).Kept > 0.5f);
+		T(Recover(B, M, 0) < 4.f); T(Recover(B, M, 1) < (bTruck ? 7.f : 4.f)); T(Recover(B, M, 2) < 4.5f); T(Recover(B, M, 3) < 5.f);
+	}
+}
+// The same drive at 30, 60 and 144 pictures a second: gas, two bends, handbrake, wall, reverse.
+struct Trip { Pt At; float Yaw = 0.f, Speed = 0.f, Health = 0.f, Worst = 0.f; };
+static Trip Drive_(int Fps) {
+	Bench B(true); Auto& C = B.Sit(EAuto::Sedan, true, {40.f, 60.f}); Trip R; double Time = 0.; Pt Was = B.D->ShownAt(C); float Step = 0.f;
+	for (int K = 0; K < 14 * Fps; ++K) {
+		const float S = float(K) / float(Fps); B.D->Wheel = {S < 9.f ? 1.f : S < 10.5f ? -1.f : S < 13.f ? -0.8f : 0.f, S < 3.f ? 0.f : S < 4.f ? 0.8f : S < 5.f ? -0.7f : S < 7.f ? 0.f : S < 7.5f ? 1.f : S < 9.f ? -0.5f : 0.f, S > 7.f && S < 7.5f, false}; B.D->Tick(1.f / float(Fps)); B.D->Cues.clear(); Time += 1. / Fps;
+		const Pt P = B.D->ShownAt(C); const float Go = P.Dist(Was) * float(Fps); if (S > 1.f && S < 6.f) R.Worst = std::max(R.Worst, std::fabs(Go - Step)); Step = Go; Was = P; // how evenly the picture moves
+	}
+	R.At = C.At; R.Yaw = C.Yaw; R.Speed = C.Speed(); R.Health = C.Health; return R;
+}
+static void Rates() {
+	const Trip A = Drive_(60); for (int Fps : {30, 144}) { const Trip Q = Drive_(Fps); std::printf("%d frames a second: ends %.2f m and %.1f degrees from the drive at 60, speed %.2f against %.2f m/s, largest change of speed between two pictures %.2f m/s\n", Fps, double(Q.At.Dist(A.At)), double(std::fabs(Turned(Q.Yaw - A.Yaw)) * 57.2958f), double(Q.Speed), double(A.Speed), double(Q.Worst)); T(Q.At.Dist(A.At) < 1.f); T(std::fabs(Turned(Q.Yaw - A.Yaw)) < 0.06f); T(std::fabs(Q.Speed - A.Speed) < 0.3f); T(std::fabs(Q.Health - A.Health) < 0.02f); T(Q.Worst < 0.9f); }
+}
+static void Body(Bench& B) { // what the springs, the gears and the rails do
+	{ Auto& C = B.Sit(EAuto::Sedan, false); float Least = 0.f, Most = 0.f, Dive = 0.f; int Gears = 1, Shifts = 0; for (int K = 0; K < 60 * 12; ++K) { B.Go(1.f); if (C.Gear != Gears) { T(C.Gear == Gears + 1); Gears = C.Gear; ++Shifts; } Most = std::max(Most, C.Pitch); } T(Shifts == 2 && Gears == 3); for (int K = 0; K < 60; ++K) { B.Go(-1.f); Dive = std::min(Dive, C.Pitch); } T(Most > 0.012f); T(Dive < -0.03f && Dive > -0.12f); (void)Least; }
+	{ Auto& C = B.Sit(EAuto::Sedan, false, {0.f, 100.f}, 0.f, 15.f); for (int K = 0; K < 60; ++K) B.Hold(15.f, 0.5f); T(C.Spin > 0.2f && C.Roll > 0.03f && C.Roll < 0.16f); T(C.Tip == 0.f); }
+	{ Auto& C = B.Sit(EAuto::Sedan, false); for (int K = 0; K < 60 * 3; ++K) B.Go(-1.f); T(C.Speed() < -5.f && C.Speed() > -9.f && C.Gear == -1); for (int K = 0; K < 50; ++K) B.Go(1.f, 0.f); T(C.Speed() > -1.f); } // reverse, and the brake out of it
+	{ Auto& C = B.Sit(EAuto::Sedan, true); C.Health = Drive::Limp; for (int K = 0; K < 60 * 8; ++K) B.Go(1.f); T(C.Speed() > 9.f); T(!C.bGhost && B.D->Mine >= 0); } // shot to pieces it still limps
+	{ Auto& C = B.Sit(EAuto::Sedan, true, {40.f, 200.f}, -1.5708f, 24.f); for (int K = 0; K < 60 * 4; ++K) B.Go(1.f); T(C.At.X < 60.f); T(C.Health > 0.05f); for (int R = 0; R < 12; ++R) { C.V = Ahead(C.Yaw) * 24.f; for (int K = 0; K < 60; ++K) B.Go(1.f); } T(C.Health >= 0.059f && C.At.X < 60.f); } // walls hurt but never strand, and nothing goes through
+	for (bool bWet : {false, true}) { // rails under every wheel: the car turns wider, and more so in the rain
+		float Way[2]; for (int On = 0; On < 2; ++On) { B.D->Rails.clear(); if (On) for (float X = -30.f; X < 30.f; X += 0.14f) B.D->Rails.push_back({{X, 90.f}, {X, 400.f}}); Auto& C = B.Sit(EAuto::Sedan, bWet, {0.f, 100.f}, 0.f, 14.f); for (int K = 0; K < 90; ++K) B.Hold(14.f, 1.f); Way[On] = std::fabs(C.Yaw); } B.D->Rails.clear(); T(Way[1] < Way[0] * (bWet ? 0.8f : 0.95f)); T(Way[1] > Way[0] * 0.25f);
+	}
+}
+static void City() { // in the real streets, emptied
+	Bench B(false, true); Drive& D = *B.D;
+	{ Auto& C = B.Sit(EAuto::Sedan, true, {-10.f, -10.1f}, -1.5708f, 12.f); float Low = 9.f, High = -9.f; for (int K = 0; K < 60 * 3; ++K) { B.Go(0.4f, K > 20 && K < 60 ? 0.7f : 0.f); T(D.Fits(C, C.At, C.Yaw, 0.12f)); Low = std::min(Low, C.Heave); High = std::max(High, C.Heave); } T(Low < -0.1f); }
+	for (int S = 0; S < 60; ++S) { // blind driving for eight seconds from sixty places: never in a wall, never through one, never stranded
+		Dice R(uint32_t(S * 77 + 5)); Pt P; float Yaw = 0.f; for (int Q = 0; Q < 400; ++Q) { P = {R.In(-100.f, 113.f), R.In(-83.f, 63.f)}; Yaw = R.In(-3.14f, 3.14f); Auto Try; Try.At = P; if (D.KindOf(P) == 0 && D.Fits(Try, P, Yaw, -0.2f)) { bool bFree = true; for (const Auto& O : D.Cars) bFree = bFree && (O.bGhost || O.At.Dist(P) > 7.f); if (bFree) break; } }
+		Auto& C = B.Sit(EAuto::Sedan, true, P, Yaw); int In = 0; Pt Was = C.At; float Jump = 0.f, Steer = 0.f; for (int K = 0; K < 60 * 8; ++K) { if (K % 40 == 0) Steer = R.In(-1.f, 1.f); B.Go(1.f, Steer, R.Below(200) == 0); In += !D.Fits(C, C.At, C.Yaw, 0.12f); Jump = std::max(Jump, C.At.Dist(Was)); Was = C.At; } T(In == 0); T(Jump < 0.75f); T(C.Health > 0.05f);
+	}
+	{ // in through the door, out to the pavement, back in
+		Auto& C = B.Sit(EAuto::Sedan, true, {-10.f, -10.1f}, -1.5708f); T(D.CanLeave()); T(D.Leave()); T(D.Mine < 0); const Pt Out = D.Me.At; T(D.Flat.At(Out) > 0.3f); T(Out.Dist(C.At) < 4.f); for (int K = 0; K < 60; ++K) D.Step(); float S = 0.f; for (int K = 0; K < 300 && D.Mine < 0; ++K) { D.SetFoot(Out, {0.f, 1.f}, 0.f, false, false, true); S = D.Enter(H); D.Step(); } T(S >= 1.f && D.Mine >= 0); C.V = Ahead(C.Yaw) * 12.f; T(!D.CanLeave()); T(!D.Leave()); }
+}
+static void Lanes() { // traffic starts on the road and never on top of somebody
+	int Off = 0, Moving = 0, Touch = 0; for (uint32_t Seed = 1; Seed <= 24; ++Seed) {
+		Heist Hs(Seed, EHardness::Normal, {}); World W(Hs.Map); auto D = std::make_unique<Drive>(W, Seed, EHardness::Normal); D->SetFoot({2.f, -2.2f}, {0.f, 1.f}, 0.f, false, false); const auto Check = [&] { for (const Auto& C : D->Cars) if (!C.bGhost && C.By == EDriver::Traffic) { ++Moving; Off += D->KindOf(C.At) != 0; Touch += Len(C.V) > 0.5f && Drive::Gap(C, D->Me.At) < 0.1f; } }; Check(); for (int K = 0; K < 60; ++K) D->Step(); Check();
+	} std::printf("traffic: %d cars seen in 24 towns, %d off the road, %d on the player\n", Moving, Off, Touch); T(Moving > 300); T(Off == 0); T(Touch == 0);
+}
+static void Standing() { // somebody on foot in the middle of a lane: the traffic waits
+	float Over = 0.f; int Near = 0; for (uint32_t Seed = 1; Seed <= 6; ++Seed) {
+		Heist Hs(Seed, EHardness::Normal, {}); World W(Hs.Map); auto D = std::make_unique<Drive>(W, Seed, EHardness::Normal); const Pt P{Seed & 1 ? 20.f : -50.f, Seed & 2 ? -8.3f : -11.9f}; for (int K = 0; K < 60 * 25; ++K) { D->SetFoot(P, {1.f, 0.f}, 0.f, false, false); D->Step(); D->Cues.clear(); for (const Auto& C : D->Cars) if (!C.bGhost) { const float G = Drive::Gap(C, P); if (C.By == EDriver::Traffic && G < 6.f) ++Near; if (Len(C.V) > 0.3f) Over = std::max(Over, -G); } }
+	} std::printf("standing in a lane: %d steps with a car within 6 m, deepest %.2f m into the player\n", Near, double(Over)); T(Near > 100); T(Over < 0.05f);
+}
+static void Gray() { // the plain test room: no lanes, no traffic, no people
+	Room Shop{Heist(1, EHardness::Easy, {}).Map}; World W(Shop, true); auto D = std::make_unique<Drive>(W, 1, EHardness::Easy); D->T.Traffic = D->T.People = 0; D->bDispatch = false; D->bRain = false; for (int K = 0; K < 30; ++K) D->Step(); int I = -1; for (size_t K = 0; K < D->Cars.size(); ++K) if (!D->Cars[K].bGhost) I = int(K); T(I >= 0); if (I < 0) return;
+	T(D->Cars.size() == 1); D->SeatIn(I); Auto& C = D->Cars[size_t(I)]; const Pt A = C.At; T(D->KindOf(A) == 1); for (int K = 0; K < 60 * 2; ++K) { D->Wheel = {0.6f, 0.f, false, false}; D->Step(); D->Cues.clear(); T(D->Fits(C, C.At, C.Yaw, 0.12f)); } T(C.At.Dist(A) > 5.f); T(std::fabs(C.Heave) < 0.05f);
+	float Way[2]; int N = 0; for (Pt P : {Pt{86.f, 54.f}, Pt{86.f, 43.f}}) { C.At = C.Was = P; C.Yaw = C.YawWas = -1.5708f; C.V = {11.f, 0.f}; C.Spin = 0.f; const Pt S = P; for (int K = 0; K < 200 && C.Speed() > 0.1f; ++K) { D->Wheel = {-1.f, 0.f, false, false}; D->Step(); } Way[N++] = S.Dist(C.At); } std::printf("gray room: stops from 11 m/s in %.1f m dry, %.1f m on the wet patch\n", double(Way[0]), double(Way[1])); T(Way[1] > Way[0] * 1.1f);
+}
+int main(int Argc, char** Argv) {
+	Bench Field(true); Table(Field); if (Argc > 1 && !std::strcmp(Argv[1], "--table")) return 0; std::printf("\n");
+	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Standing(); Gray();
+	std::printf("drive_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
+}

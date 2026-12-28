@@ -1,0 +1,64 @@
+// The plain gray test room (?room): the same rules, hands, camera and car as the game, in a hall and a yard with everything measured.
+// Its shapes come from the rules (graymap in NRWorld.h), so what you see is exactly what is solid.
+import { THREE, U, LIVE, at, lamps, lights } from './gfx.js';
+import { label, clamp } from './core.js';
+const V3 = THREE.Vector3, LAMPS = [[-3.5, -3, 13], [3.5, -3, 9], [0, 4.5, 10]], GRAY = [.42, .32, .34, 0, 0, .40], UP = new V3(0, 1, 0); // by kind: wall, block, , , , slope
+const VERT = 'attribute vec3 tone; varying vec3 vP,vN,vT; void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vT=tone;gl_Position=projectionMatrix*viewMatrix*w;}';
+const FRAG = `varying vec3 vP,vN,vT; uniform vec4 wet; uniform vec4 uL[${LIVE}],uLd[${LIVE}],uLc[${LIVE}];
+float line(float x,float w){float f=fwidth(x)+1e-5,d=abs(fract(x-.5)-.5);return (1.-smoothstep(w,w+f*1.5,d))*clamp(1.4-f*2.,0.,1.);}
+void main(){vec3 N=normalize(vN),V=normalize(cameraPosition-vP);if(!gl_FrontFacing)N=-N;vec3 c=vT;float x=vP.x,y=-vP.z,g;
+if(vT.x<.9){if(N.y>.7){g=max(line(x,.010),line(y,.010))*.30;g=max(g,max(line(x*.2,.004),line(y*.2,.004))*.62);if(vP.y>.02)g=max(g,.25*max(line(x*2.,.01),line(y*2.,.01)));}
+else{float a=abs(N.x)>.7?y:x;g=max(line(vP.y*2.,.012)*.16,line(vP.y,.010)*.34);g=max(g,line(a,.008)*.16);}c*=1.-g;}
+float sun=max(dot(N,normalize(vec3(-.45,.8,.35))),0.),L=.42+.30*N.y+.62*sun;L*=.80+.20*smoothstep(0.,.5,vP.y+step(.7,N.y));
+vec3 e=vec3(0.);for(int i=0;i<${LIVE};i++){if(uL[i].w<=0.||uL[i].w>50.)continue;vec3 d=uL[i].xyz-vP;float q=dot(d,d),l=sqrt(q);if(l>uL[i].w)continue;d/=l;float k=uLd[i].w<-.5?1.:smoothstep(uLd[i].w,mix(uLd[i].w,1.,.45),dot(-d,uLd[i].xyz)),s=1.-l/uL[i].w;e+=uLc[i].rgb*k*s*s/(q+.35)*max(dot(N,d),0.);}
+float w=step(wet.x,x)*step(x,wet.z)*step(wet.y,y)*step(y,wet.w)*step(vP.y,.02);vec3 col=c*(L*.072+e);
+if(w>.5){float f=pow(1.-max(dot(N,V),0.),4.);col=mix(col*vec3(.42,.48,.58),vec3(.055,.062,.075),.10+.75*f);}
+gl_FragColor=vec4(mix(col,vec3(.030,.032,.037),1.-exp(-length(cameraPosition-vP)*.0045)),1.);}`;
+const WORDS = `varying vec2 u; uniform sampler2D t; void main(){float a=texture2D(t,u).a;if(a<.02)discard;gl_FragColor=vec4(vec3(.19),a);}`;
+
+class Mesh { // boxes, wedges and flat pieces in one index
+	constructor() { this.p = []; this.n = []; this.t = []; this.i = []; }
+	face(v, tone) { const [a, b, c] = v, n = b.clone().sub(a).cross(c.clone().sub(a)).normalize(), k = this.p.length / 3; for (const q of v) { this.p.push(q.x, q.y, q.z); this.n.push(n.x, n.y, n.z); this.t.push(tone, tone, tone); } for (let j = 2; j < v.length; j++) this.i.push(k, k + j - 1, k + j); }
+	box([x, y, yaw, hx, hy, z0, z1, kind], tone) { // a slope rises along its own x axis
+		const c = Math.cos(yaw), s = Math.sin(yaw), low = kind === 5 ? z0 : z1, P = (a, b, h) => at(x + a * c - b * s, y + a * s + b * c, h), [A, B, C, D] = [[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy]], lo = q => P(q[0], q[1], z0), hi = q => P(q[0], q[1], q[0] < 0 ? low : z1);
+		this.face([hi(A), hi(B), hi(C), hi(D)], tone); if (z0 > .01) this.face([lo(D), lo(C), lo(B), lo(A)], tone); for (const [p, q] of [[A, B], [B, C], [C, D], [D, A]]) if (kind !== 5 || p !== D) this.face(kind === 5 && (p === A || p === C) ? (p === A ? [lo(A), lo(B), hi(B)] : [lo(C), lo(D), hi(C)]) : [lo(p), lo(q), hi(q), hi(p)], tone);
+	}
+	done(m) { const g = new THREE.BufferGeometry(); for (const [k, a] of [['position', this.p], ['normal', this.n], ['tone', this.t]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3)); g.setIndex(this.i); g.computeBoundingSphere(); const o = new THREE.Mesh(g, m); o.name = 'Concrete'; return o; }
+}
+const toned = (g, f) => { const n = g.attributes.position, t = new Float32Array(n.count * 3); for (let i = 0; i < n.count; i++) { const c = f(n.getX(i), n.getY(i), n.getZ(i)); t.set(c.length ? c : [c, c, c], i * 3); } g.setAttribute('tone', new THREE.BufferAttribute(t, 3)); return g; };
+
+export class Room {
+	constructor(app) {
+		this.a = app; const v = app.view, R = app.rules, D = this.data = JSON.parse(R.m.UTF8ToString(R.m._nj_room())); this.root = new THREE.Group(); this.root.name = 'gray room'; this.targets = new Map(); this.v = new V3(); this.hits = 0; this.note = '';
+		const m = this.mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, uniforms: { wet: { value: new THREE.Vector4(...D.wet) }, uL: U.uL, uLd: U.uLd, uLc: U.uLc } }), solid = new Mesh(); solid.face([at(29.7, 21.7), at(112.3, 21.7), at(112.3, 60.3), at(29.7, 60.3)], .33); for (const b of R.boxes()) solid.box(b, GRAY[b[7]] || .34);
+		this.solid = solid.done(m); this.root.add(this.solid, this.words(D.marks), this.sky()); // the words lie a hair above the floor
+		const cone = toned(new THREE.ConeGeometry(.17, .55, 16).translate(0, .3, 0), (x, y) => y > .22 && y < .4 ? .95 : [1.1, .36, .06]), foot = toned(new THREE.BoxGeometry(.4, .04, .4).translate(0, .02, 0), () => [1.1, .36, .06]); this.cones = D.cones.map(([x, y]) => { const o = new THREE.Group(); o.add(new THREE.Mesh(cone, m), new THREE.Mesh(foot, m)); o.position.copy(at(x, y)); this.root.add(o); return { o, x, y, down: 0, vx: 0, vy: 0 }; });
+		// a target has the exact size of a person's hit shape: a cylinder and a ball
+		this.dummy = [toned(new THREE.CylinderGeometry(.26, .26, 1.49, 24).translate(0, .795, 0), (x, y) => y > 1.0 && y < 1.3 ? .92 : .5), toned(new THREE.SphereGeometry(.14, 20, 14).translate(0, 1.64, 0), () => .92), toned(new THREE.CylinderGeometry(.34, .34, .04, 24).translate(0, .02, 0), () => .25)];
+		v.scene.add(this.root); this.keep = { sets: app.parts.rays.sets, solid: app.parts.rays.solid, lamps: lamps.all.splice(0), town: U.uTown.value.clone(), fog: U.uFog.value, thick: v.air.thick.value.clone(), door: app.shop.base?.visible };
+		const rays = app.parts.rays; rays.sets = []; rays.add(this.solid, .5); rays.solid = []; U.uTown.value.set(0, 0, 1); U.uFog.value = 0; v.air.thick.value.setScalar(0); for (const x of [36, 47, 57, 70, 84, 98, 108]) for (const y of [28, 41, 54]) lamps.add(x, y, 7, [6.5, 6.4, 6.2], 19, 0);
+		app.shop.base && (app.shop.base.visible = false); this.panel = document.createElement('div'); this.panel.id = 'room'; this.panel.style.cssText = 'position:fixed;left:18px;top:16px;z-index:4;pointer-events:none;font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#f2efe6;text-shadow:0 1px 3px #000;white-space:pre'; this.css = document.createElement('style'); this.css.textContent = '#hud #bags,#hud #goal,#hud #crew{display:none}'; document.body.append(this.panel, this.css);
+	}
+	sky() { const o = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, vertexShader: 'varying float h; void main(){h=normalize(position).y;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}', fragmentShader: 'varying float h; void main(){gl_FragColor=vec4(mix(vec3(.030,.032,.037),vec3(.010,.012,.017),smoothstep(0.,.6,h)),1.);}' })); o.position.copy(at(70, 41)); o.renderOrder = -1; return o; }
+	words(list) { // all of them in one picture
+		const T = [...new Set(list.map(m => m[5]))], N = 8, W = 256, H = 128, c = document.createElement('canvas'); c.width = N * W; c.height = Math.ceil(T.length / N) * H; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; const wide = T.map((t, i) => { x.font = '700 104px "Arial Narrow",Arial,sans-serif'; const w = x.measureText(t).width; if (w > 244) x.font = `700 ${104 * 244 / w | 0}px "Arial Narrow",Arial,sans-serif`; x.fillText(t, (i % N + .5) * W, ((i / N | 0) + .54) * H); return Math.min(1, 244 / w); });
+		const p = [], uv = [], ix = [], q = new V3(); for (const [X, Y, Z, yaw, size, text] of list) { const i = T.indexOf(text), flat = Z < .05, r = new V3(Math.cos(yaw), 0, -Math.sin(yaw)), u = flat ? new V3(-Math.sin(yaw), 0, -Math.cos(yaw)) : UP, o = at(X, Y, flat ? .006 : Z), h = size / .8 * .64 / wide[i], w = h * 2, k = p.length / 3; if (!flat) o.add(new V3(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(.004)); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { q.copy(o).addScaledVector(r, a * w / 2).addScaledVector(u, b * h / 2); p.push(q.x, q.y, q.z); uv.push((i % N + (a + 1) / 2) / N, 1 - ((i / N | 0) + (1 - b) / 2) * H / c.height); } ix.push(k, k + 1, k + 2, k, k + 2, k + 3); }
+		const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const t = this.tex = new THREE.CanvasTexture(c); t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true;
+		const o = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide, uniforms: { t: { value: t } }, vertexShader: 'varying vec2 u; void main(){u=uv;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}', fragmentShader: WORDS })); o.renderOrder = 2; return o;
+	}
+	station(id) { const s = this.data.stations.find(q => q[0] === id); if (!s) return false; const j = this.a.job; this.a.R.place(s[1], s[2], s[3]); this.a.R.read(); j.yaw = s[3]; j.pitch = 0; j.x = s[1]; j.y = s[2]; j.rig.reset(); return true; } // tests and the number keys jump here
+	frame(dt) {
+		const { R, job, hud } = this.a, s = R.s, d = R.d, car = d.in ? d : null; this.a.standing.clear(); const eye = this.a.view.cam.position; R.cars((H, p) => { const x = H[p + 3], y = H[p + 4]; if (x < 30 || Math.hypot(x - eye.x, y + eye.z) > 45) return; for (const [a, b, k] of LAMPS) lights.offer(this.v.set(x + a, 5, -y - b), [1, .98, .95], k, 60, -1); }); // studio lamps for the car: its material knows only the lamps of the city
+		R.things((H, p) => { if (H[p + 1] !== 15) return; const id = H[p], st = H[p + 6]; let q = this.targets.get(id); if (!q) { const o = new THREE.Group(), body = new THREE.Group(); body.add(new THREE.Mesh(this.dummy[0], this.mat), new THREE.Mesh(this.dummy[1], this.mat)); o.add(body, new THREE.Mesh(this.dummy[2], this.mat)); o.position.copy(at(H[p + 2], H[p + 3])); this.root.add(o); this.targets.set(id, q = { body, st: 1, k: 0, jolt: 0 }); } if (st < q.st) q.jolt = 1; if (st <= 0 && q.st > 0) this.hits++; q.st = st; q.jolt = Math.max(0, q.jolt - dt * 7); q.k = clamp(q.k + (st > 0 ? -dt * 3 : dt * 5), 0, 1); q.body.rotation.x = -(1.45 * q.k * q.k + .07 * q.jolt); if (st > 0) job.foes.push(job.foe(H[p + 2], H[p + 3], id)); });
+		for (const c of this.cones) { if (car && !c.down) { const fx = -Math.sin(d.yaw ?? s.yaw), fy = Math.cos(d.yaw ?? s.yaw), dx = c.x - d.x, dy = c.y - d.y; if (Math.abs(dx * fx + dy * fy) < 2.75 && Math.abs(dx * fy - dy * fx) < 1.12) { c.down = .01; c.vx = fx * d.speed * .7; c.vy = fy * d.speed * .7; } } if (c.down) { c.down = Math.min(1, c.down + dt * 5); const f = Math.exp(-dt * 2.4); c.vx *= f; c.vy *= f; c.o.position.x += c.vx * dt; c.o.position.z -= c.vy * dt; c.o.rotation.z = -1.45 * c.down; c.o.position.y = .16 * c.down; } }
+		if (!car && !s.busyKind && !s.offer && d.near >= 0 && (job.t > job.out || d.entering > 0)) hud.prompt_('Get in', label('use'), d.entering, true);
+		const f = (x, n = 2) => (x || 0).toFixed(n), knocked = this.cones.filter(c => c.down).length, t = car ? `GRAY ROOM\nspeed  ${f(d.speed)} m/s   ${f(Math.abs(d.speed) * 3.6, 0)} km/h\ncones  ${knocked} of ${this.cones.length} down${s.wet ? '\nwet ground' : ''}` : `GRAY ROOM\nspeed  ${f(s.speed)} m/s\neye    ${f(s.eyeH)} m\nfeet   ${f(s.floor)} m\nplace  ${f(s.x, 1)}  ${f(s.y, 1)}\nhits   ${this.hits}`; if (t !== this.note && (this.wait = (this.wait || 0) - dt) <= 0) { this.panel.textContent = this.note = t; this.wait = .08; } this.panel.hidden = document.body.classList.contains('shot');
+	}
+	reset() { for (const [i, c] of this.cones.entries()) { const [x, y] = this.data.cones[i]; c.down = c.vx = c.vy = 0; c.o.position.copy(at(x, y)); c.o.rotation.z = 0; } this.hits = 0; }
+	close() {
+		const a = this.a, k = this.keep; a.view.scene.remove(this.root); this.root.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); this.tex.dispose(); this.panel.remove(); this.css.remove(); a.parts.rays.sets = k.sets; a.parts.rays.solid = k.solid; lamps.all.length = 0; lamps.all.push(...k.lamps); U.uTown.value.copy(k.town); U.uFog.value = k.fog; a.view.air.thick.value.copy(k.thick); if (a.shop.base) a.shop.base.visible = k.door ?? true;
+	}
+}
+export async function open(app, o = {}) {
+	app.leave(true); app.job.begin({ seed: 7, level: 1, gun: 0, deploy: 0, style: 'gray', gray: true, ...o }); app.street.bare(true); app.room = new Room(app); app.job.yaw = app.R.s.yaw; app.enter('roam'); app.view.fade = 0; return app.room;
+}

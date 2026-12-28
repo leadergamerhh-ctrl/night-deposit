@@ -41,7 +41,7 @@ export class Panes {
 			for (let i = 0; i < I.length; i += 3) { const a = find(id[I[i]]), b = find(id[I[i + 1]]), c = find(id[I[i + 2]]); par[b] = a; par[find(c)] = find(a); }
 			const by = new Map(); for (let i = 0; i < I.length; i += 3) { const r = find(id[I[i]]); let g = by.get(r); if (!g) by.set(r, g = { mesh: o, tris: [], box: new THREE.Box3(), gone: false }); g.tris.push(i); for (let c = 0; c < 3; c++) g.box.expandByPoint(v.fromBufferAttribute(p, I[i + c]).applyMatrix4(o.matrixWorld)); } this.all.push(...by.values()); });
 	}
-	near(p, r = .06) { const b = new THREE.Box3(); return this.all.find(g => !g.gone && b.copy(g.box).expandByScalar(r).containsPoint(p)); }
+	near(p, r) { const b = new THREE.Box3(), t = g => !g.gone && b.copy(g.box).expandByScalar(r ?? .06).containsPoint(p); return r === undefined ? this.all.find(t) : this.all.filter(t); } // the pane at a point, or all panes in reach
 	smash(g) { if (g.gone) return; g.gone = true; const x = g.mesh.geometry.index; g.old = g.tris.map(i => [x.array[i], x.array[i + 1], x.array[i + 2]]); for (const i of g.tris) x.array[i] = x.array[i + 1] = x.array[i + 2] = 0; x.needsUpdate = true; }
 	mend() { for (const g of this.all) if (g.gone) { g.gone = false; const a = g.mesh.geometry.index; g.tris.forEach((i, k) => a.array.set(g.old[k], i)); a.needsUpdate = true; } }
 }

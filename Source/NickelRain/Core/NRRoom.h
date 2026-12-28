@@ -16,6 +16,8 @@ inline float Len(Pt A) { return std::hypot(A.X, A.Y); }
 inline Pt Norm(Pt A) { const float L = Len(A); return L > 1e-5f ? A * (1.f / L) : Pt{}; }
 inline Pt ToPt(pawnshop::XY A) { return Pt{A.X, A.Y}; }
 
+struct Leaf { Pt At, Dir; float Long; };       // a door that stands open: hinge, direction to its free edge, width. 0 office, 1 stock, 2 connecting, 3 back door, 4 and 5 the two halves of the street door
+inline constexpr Leaf OpenLeaf[6] = {{{-3.598f, 6.716f}, {-0.1736f, -0.9848f}, 0.9f}, {{2.702f, 6.716f}, {-0.1736f, -0.9848f}, 0.9f}, {{0.024f, 7.402f}, {0.9848f, -0.1736f}, 0.9f}, {{2.275f, 11.f}, {-0.2588f, -0.9659f}, 0.9f}, {{1.542f, -0.05f}, {-0.0872f, 0.9962f}, 0.65f}, {{2.858f, -0.05f}, {0.0872f, 0.9962f}, 0.65f}};
 struct Door { Pt At; bool bAlongY = false; bool bOpen = false; bool bLeftByThief = false; };
 struct Cloud { Pt At; float Radius = 0.f, Left = 0.f; };
 
@@ -35,6 +37,7 @@ public:
 				Opaque[I(X, Y)] = Digit(pawnshop::Opaque[Y][X]);
 			}
 		Inflate(BodyRadius, Wide); Inflate(0.16f, Slim);
+		for (int Y = 0; Y < NY; ++Y) for (int X = 0; X < NX; ++X) for (int K = 0; K < 6; ++K) if (const Leaf& L = OpenLeaf[K]; SegmentDistance(Mid(X, Y), L.At, L.At + L.Dir * L.Long) < 0.22f) Leaves[I(X, Y)] = uint8_t(Leaves[I(X, Y)] | 1 << K);
 	}
 
 	static constexpr float BodyRadius = 0.27f;
@@ -132,7 +135,9 @@ public:
 	}
 
 	// Shortest walk between two points, straightened. Empty when there is none.
-	std::vector<Pt> Path(Pt A, Pt B) const {
+	// People go round doors that stand open. More: bits 3 to 5 when the back door and the street door are open.
+	std::vector<Pt> Path(Pt A, Pt B, int More = 0) const {
+		for (size_t K = 0; K < Doors.size() && K < 3; ++K) if (Doors[K].bOpen) More |= 1 << K;
 		A = Nearest(A); B = Nearest(B);
 		const int S = I(CX(A.X), CY(A.Y)), G = I(CX(B.X), CY(B.Y));
 		std::vector<float> Cost(size_t(NX * NY), 1e9f); std::vector<int> From(size_t(NX * NY), -1);
@@ -148,7 +153,7 @@ public:
 					if ((!Dx && !Dy) || !In(X + Dx, Y + Dy)) continue;
 					const int N = I(X + Dx, Y + Dy);
 					if (Wide[size_t(N)] || Wide[size_t(I(X + Dx, Y))] || Wide[size_t(I(X, Y + Dy))]) continue;
-					const float W = Cost[size_t(C)] + (Dx && Dy ? 1.414f : 1.f);
+					const float W = Cost[size_t(C)] + (Dx && Dy ? 1.414f : 1.f) * (Leaves[size_t(N)] & More ? 12.f : 1.f);
 					if (W + 1e-4f < Cost[size_t(N)]) {
 						Cost[size_t(N)] = W; From[size_t(N)] = C;
 						Open.push({W + std::hypot(float(X + Dx - G % NX), float(Y + Dy - G / NX)), N});
@@ -163,7 +168,7 @@ public:
 		Raw.front() = A; Raw.back() = B;
 		for (size_t K = 0; K + 1 < Raw.size();) {
 			size_t Far = K + 1;
-			for (size_t T = std::min(Raw.size() - 1, K + 60); T > K + 1; --T) if (Clear(Raw[K], Raw[T])) { Far = T; break; }
+			for (size_t T = std::min(Raw.size() - 1, K + 60); T > K + 1; --T) if (Clear(Raw[K], Raw[T], More)) { Far = T; break; }
 			Out.push_back(Raw[Far]); K = Far;
 		}
 		if (Out.empty()) Out.push_back(B);
@@ -179,7 +184,7 @@ public:
 	}
 
 private:
-	std::array<uint8_t, size_t(NX * NY)> Solid{}, Opaque{};
+	std::array<uint8_t, size_t(NX * NY)> Solid{}, Opaque{}, Leaves{};
 	std::array<bool, size_t(NX * NY)> Wide{}, Slim{};
 	static size_t I(int X, int Y) { return size_t(Y * NX + X); }
 	static bool In(int X, int Y) { return X >= 0 && Y >= 0 && X < NX && Y < NY; }
@@ -205,9 +210,9 @@ private:
 				Out[I(X, Y)] = bHit;
 			}
 	}
-	bool Clear(Pt A, Pt B) const {
+	bool Clear(Pt A, Pt B, int Open = 0) const {
 		const float L = A.Dist(B); const int N = std::max(1, int(L / 0.05f));
-		for (int K = 0; K <= N; ++K) if (!Free(A + (B - A) * (float(K) / float(N)))) return false;
+		for (int K = 0; K <= N; ++K) { const Pt P = A + (B - A) * (float(K) / float(N)); if (!Free(P) || (Open && Leaves[I(CX(P.X), CY(P.Y))] & Open)) return false; }
 		return true;
 	}
 };

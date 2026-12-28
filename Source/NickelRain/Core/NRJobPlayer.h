@@ -3,7 +3,112 @@
 
 namespace nr {
 
-inline Job::Job(const JobSetup& S) : Setup(S), T(JobTune::For(S.Level)), H(S.Seed, S.Level, S.Bag, S.Counters), W(H.Map), Rng(S.Seed + 5u) {
+// ---- legs ----
+struct WalkWish { float X = 0.f, Y = 0.f, Yaw = 0.f; bool bRun = false, bRunNew = false, bLow = false, bLowNew = false, bAim = false, bHold = false; float Load = 1.f, Slow = 1.f; }; // Load: how much of his speed the bag leaves him, 1 without one. bHold: his hands are busy, he stands
+
+inline Pt EyeOf(const Hero& M) { const Pt F = Heading(M.Yaw); return M.At + Pt{F.Y, -F.X} * M.Lean; } // where his eye is on the plan, leaning included
+inline Pt Along(Pt V, Pt N, float Most) { const float D = V.X * N.X + V.Y * N.Y; return D > 0.f ? V - N * std::min(D, Most) : V; } // V without what it has along N
+inline void StepLegs(Hero& M, const World& W, const MoveTune& T, const WalkWish& I) {
+	Motion& G = M.Go; constexpr float H = Motion::Step; const bool bSense = ++G.Ticks % 4 == 0; // looking around costs more than walking: 60 times a second
+	const auto Less = [](float& V) { V = std::max(0.f, V - Motion::Step); }; const auto Toward = [](float A, float B, float S) { return A < B ? std::min(B, A + S) : std::max(B, A - S); };
+	Less(G.SlideWait); Less(G.NoRun); Less(G.Slow); G.Land = std::max(0.f, G.Land - H * 3.f); if (!M.bAir) G.RanAgo += H; G.Was = G.Pos; G.ZWas = G.Z; G.EyeWas = G.Eye; G.SideWas = G.Side;
+	const Pt F = Heading(I.Yaw), R{F.Y, -F.X}; const float Stick = std::min(1.f, std::hypot(I.X, I.Y)); const bool bGo = Stick > 0.05f && !I.bHold, bBag = I.Load < 0.999f, bDown = M.bDown; const Pt Dir = bGo ? Norm(F * I.Y + R * I.X) : Pt{};
+	const auto Eyes = [&](float To) { const float D = To - G.Eye, S = std::max(std::fabs(D) * (D < 0.f ? T.EyeFall : T.EyeRise), 0.5f) * H; G.Eye = Toward(G.Eye, To, S); };
+
+	if (G.Climbing()) { // over it: hands on top, the body follows, down on the other side
+		G.ClimbFor += H; const float K = std::min(1.f, G.ClimbFor / G.ClimbAll), S = K * K * (3.f - 2.f * K) + G.In * K * (1.f - K) * (1.f - K) - G.Out * K * K * (1.f - K); const auto Soft = [](float A) { A = std::clamp(A, 0.f, 1.f); return A * A * (3.f - 2.f * A); };
+		G.Pos = G.From + (G.To - G.From) * std::clamp(S, 0.f, 1.f); G.Z = G.Z0 + (G.Top - G.Z0) * Soft(K / 0.45f) + (G.Z1 - G.Top) * Soft((K - 0.6f) / 0.4f); G.Real = G.Pos.Dist(G.Was) / H; G.Side = Toward(G.Side, 0.f, T.Lean / T.LeanTime * H); M.V = (G.Pos - G.Was) * (1.f / H);
+		const float Mid = std::max(G.Z0 + 1.5f, G.Top + T.EyeClimb), Look = G.Eye0 + (Mid - G.Eye0) * Soft(K / 0.55f) + (G.Z1 + T.EyeLand - Mid) * Soft((K - 0.5f) / 0.5f); G.Eye = std::max(0.6f, Look - G.Z); // the head goes level, it does not follow the feet
+		if (K >= 1.f) { G.ClimbFor = 0.f; const Pt D = Norm(G.To - G.From); if (W.Fits(G.To, G.Z1, T.EyeLow + T.Crown)) { G.Pos = G.To; G.Z = G.Z1; M.V = D * (G.Out * G.To.Dist(G.From) / G.ClimbAll); G.RanAgo = 0.f; } else { G.Pos = G.From; G.Z = G.Z0; M.V = {}; } G.Land = std::max(G.Land, 0.25f); }
+		return;
+	}
+
+	// feet
+	const float Ground = W.Floor(G.Pos, G.Z);
+	if (!M.bAir) { if (Ground < G.Z - T.StepDown) { M.bAir = true; M.Up = 0.f; G.AirFor = 0.f; G.Peak = G.Z; } else G.Z = Ground; }
+	if (M.bAir) {
+		G.AirFor += H; M.Up = std::max(-T.FallMost, M.Up - T.Gravity * H); G.Z += M.Up * H;
+		if (G.Z <= Ground) { G.Z = Ground; M.bAir = false; M.Up = 0.f; if (const float Fall = G.Peak - Ground; Fall > 0.25f) { const float K = std::clamp((Fall - T.LandSoft) / (T.LandHard - T.LandSoft), 0.f, 1.f); G.Did |= Motion::Landed; G.Fell = Fall; G.Land = std::clamp(Fall / T.LandHard, 0.2f, 1.f); M.V = M.V * (1.f - 0.8f * K); G.Slow = 0.45f * K; } }
+	}
+	const bool bFeet = !M.bAir || G.AirFor < T.Coyote; const float Speed = Len(M.V);
+
+	// what he wants: the key pressed last wins between crouching and running. Crouch pressed in the air is kept until he lands
+	if (G.CrouchSoon > 0.f && !M.bAir) { G.CrouchSoon -= H; if (G.CrouchSoon <= 0.f && I.bLow) G.bLowWins = true; } if (!I.bLow) G.bLowWins = false;
+	const bool bUp = !G.bLow || W.Fits(G.Pos, G.Z, T.Eye + T.Crown);
+	G.bRun = I.bRun && bGo && I.Y > 0.3f && Stick > 0.6f && !bBag && !I.bAim && !bDown && !G.bWinded && !G.bLowWins && G.NoRun <= 0.f && bUp && !G.Sliding();
+	if (G.bRun && Speed >= T.SlideMin) G.RanAgo = 0.f;
+	if (G.CrouchSoon > 0.f && !M.bAir && G.RanAgo < T.Coyote && Speed >= T.SlideMin * 0.9f && G.SlideWait <= 0.f && !bBag && !bDown) {
+		G.CrouchSoon = 0.f; G.Did |= Motion::Slid; G.SlideDir = Norm(M.V); G.SlideV = std::max(T.SlideFrom, Speed); G.SlideLeft = G.SlideAll = T.SlideTime * (W.Wet(G.Pos) ? T.SlideWet : 1.f); G.bRun = false; if (I.bLow) G.bLowWins = true;
+	}
+	// posture
+	const bool bLow = bDown || G.Sliding() || G.CrouchSoon > 0.f || (I.bLow && !G.bRun); if (bLow) { G.bLow = true; G.bWaits = false; } else if (G.bLow) { if (bUp) { G.bLow = false; if (G.bWaits) G.Did |= Motion::StoodUp; G.bWaits = false; } else G.bWaits = true; }
+	Eyes(bDown ? T.EyeDown : G.Sliding() ? T.EyeSlide : !G.bLow ? T.Eye : G.bPop ? T.EyePop : T.EyeLow);
+	const float Low = G.Posture(T.Eye, T.EyeLow), Tall = (G.Sliding() ? T.EyeSlide : G.bLow ? std::min(G.Eye, T.Eye) : T.Eye) + T.Crown;
+	if (G.Sliding() && G.Eye > T.EyeSlide + 0.02f && !W.Fits(G.Pos + G.SlideDir * 0.25f, G.Z, G.Eye + T.Crown)) Eyes(T.EyeSlide), Eyes(T.EyeSlide), Eyes(T.EyeSlide); // the head goes down in time for a low roof
+
+	// speed
+	if (G.Sliding()) {
+		G.SlideLeft -= H * std::clamp(1.f + 2.f * G.Grade + (I.Y < -0.3f ? 2.f : 0.f), 0.4f, 4.f); const float K = std::max(0.f, G.SlideLeft / G.SlideAll), A = std::clamp(WrapAngle(YawOf(bGo ? Dir : G.SlideDir) - YawOf(G.SlideDir)), -T.SlideTurn * H, T.SlideTurn * H);
+		G.SlideDir = Heading(YawOf(G.SlideDir) + (I.Y > 0.f ? A : 0.f)); M.V = G.SlideDir * (T.SlideTo + (G.SlideV - T.SlideTo) * K); if (G.SlideLeft <= 0.f || M.bAir) { G.SlideLeft = 0.f; G.SlideWait = T.SlideWait; }
+	} else {
+		const float Y = Stick > 0.f ? I.Y / std::hypot(I.X, I.Y) : 0.f, Way = Y > 0.f ? T.Side + (1.f - T.Side) * Y * Y : T.Side + (T.Back - T.Side) * Y * Y, Stand = G.bRun ? T.Sprint : (T.Walk + (T.AimWalk - T.Walk) * G.Aim), Down = G.bRun ? T.Sprint : T.Sneak + (T.AimSneak - T.Sneak) * G.Aim;
+		const float Top = (bDown ? T.Crawl : Stand + (Down - Stand) * Low) * (G.bRun ? 1.f : Way) * I.Load * I.Slow * (G.Slow > 0.f ? 0.5f : 1.f) * (1.f - std::clamp(G.Grade * 0.4f, -0.08f, 0.35f)), Want = bGo ? Top * Stick : 0.f, Heft = 0.4f + 0.6f * I.Load;
+		if (M.bAir) { if (bGo) { const float A = M.V.X * Dir.X + M.V.Y * Dir.Y, S = std::min(T.Air * H, std::max(0.f, std::max(Want, 1.f) - A)); const float Was = Len(M.V); M.V = M.V + Dir * S; if (const float L = Len(M.V); L > std::max(Was, Want)) M.V = M.V * (std::max(Was, Want) / L); } }
+		else if (Want < 0.05f) { const float S = Toward(Speed, 0.f, (Speed > T.Walk ? T.StopRun : T.Stop) * Heft * (I.bHold ? 1.6f : 1.f) * H); M.V = S < 0.02f ? Pt{} : M.V * (S / Speed); }
+		else {
+			if (const float Kick = std::min(T.Kick * Heft, Want); Speed < Kick) M.V = Dir * Kick;
+			float A = M.V.X * Dir.X + M.V.Y * Dir.Y; Pt P = M.V - Dir * A; const float L = Len(P), Q = A / std::max(Want, 0.1f);
+			A = Toward(A, Want, H * Heft * (A < 0.f ? T.Stop : A > Want ? (A > T.Walk ? T.StopRun : T.Stop) : (A > T.Walk ? T.PushRun : T.Push) * (1.f - T.Ease * Q * Q)));
+			if (L > 1e-4f) { const float Q2 = std::max(0.f, L - (Speed > T.Walk * 1.05f ? T.TurnRun : T.Turn) * Heft * H); if (A > 0.4f * Speed) A = std::max(A, std::min(Want, std::sqrt(std::max(0.f, Speed * Speed - Q2 * Q2)))); P = P * (Q2 / L); } // a bend costs grip, not speed
+			M.V = Dir * A + P;
+		}
+	}
+
+	// the step itself
+	const Pt By = M.V * H + Pt{Dir.Y, -Dir.X} * (G.Nudge * H); const float B = Len(By); Pt Q = B > 1e-7f ? W.Walk(G.Pos, By, G.Z, Tall) : G.Pos;
+	if (G.bLow && !G.Sliding() && !M.bAir && W.Floor(Q, G.Z) < G.Z - T.EdgeSafe) { const Pt X = G.Pos + Pt{By.X, 0.f}, Y = G.Pos + Pt{0.f, By.Y}; const auto Safe = [&](Pt P) { return W.Floor(P, G.Z) >= G.Z - T.EdgeSafe && W.Fits(P, G.Z, Tall); }; Q = Safe(X) ? X : Safe(Y) ? Y : G.Pos; }
+	const Pt Got = Q - G.Pos, Lost = By - Got; G.Pos = Q; G.Real = std::min(Len(Got) / H, std::max(Speed, B / H)); if (G.Nudge == 0.f) if (const float L = Len(Lost); L > 0.02f * B && L > 1e-6f) M.V = Along(M.V, Lost * (1.f / L), L / H);
+	G.Held = bGo && G.Real < 0.35f * T.Walk * Stick ? G.Held + H : 0.f; if (G.Sliding() && G.Real < 1.5f) { G.SlideLeft = 0.f; G.SlideWait = T.SlideWait; }
+	const bool bTires = G.bRun && G.Real > T.Walk; M.Stamina = std::clamp(M.Stamina + H * (bTires ? -T.Tire : T.Rest), 0.f, 1.f); if (M.Stamina <= 0.f) G.bWinded = true; else if (M.Stamina > T.Winded) G.bWinded = false;
+	if (!M.bAir && !G.Sliding()) G.Stride = std::fmod(G.Stride + G.Real * H / (0.9f + 0.4f * G.Real), 1.f);
+
+	if (bSense) {
+		constexpr float S = H * 4.f; G.Nudge = 0.f;
+		// a shoulder that would catch on a door frame or a corner is steered past it
+		if (bGo && !M.bAir && !G.Sliding() && !I.bAim) { const float Far = 0.06f + 0.11f * Speed, Most = G.bRun ? T.CornerRun : T.Corner; if (const Pt A{Dir.Y, -Dir.X}; !W.Fits(G.Pos + Dir * Far, G.Z, Tall)) for (float D = 0.03f; D <= Most && G.Nudge == 0.f; D += 0.03f) for (float E : {D, -D}) if (W.Fits(G.Pos + A * E, G.Z, Tall) && W.Fits(G.Pos + A * E + Dir * Far, G.Z, Tall) && W.Fits(G.Pos + A * E + Dir * (Far + 0.3f), G.Z, Tall)) { G.Nudge = E > 0.f ? T.CornerPush : -T.CornerPush; break; } }
+		if (const float U = 0.2f; G.Real > 0.3f && !M.bAir) { const Pt N = Norm(M.V); const float A = W.Floor(G.Pos + N * U, G.Z), C = W.Floor(G.Pos - N * U, G.Z), D = (A - C) / (2.f * U); G.Grade += ((std::fabs(D) < 1.f ? D : 0.f) - G.Grade) * 0.2f; } else G.Grade *= 0.8f;
+		// climbing: hold sprint and push against something low. The time counts from just before he touches it, so a runner goes over without stopping
+		if (I.bRun && bGo && I.Y > 0.5f && !G.bLowWins && !bDown && bFeet && !G.Sliding() && !I.bAim) {
+			const float Reach = T.ClimbReach + Speed * T.ClimbHold; World::Vault O = W.Over(G.Pos, Dir, G.Z, Reach, T.ClimbMost); const Pt Aside{Dir.Y, -Dir.X};
+			for (float D : {0.16f, -0.16f}) if (!O.bOk && G.Held > 0.f && W.Fits(G.Pos + Aside * D, G.Z, Tall)) O = W.Over(G.Pos + Aside * D, Dir, G.Z, Reach, T.ClimbMost); // half beside it: he helps himself
+			G.PushFor = O.bOk ? G.PushFor + S : 0.f;
+			if (O.bOk && G.PushFor >= T.ClimbHold) {
+				if (!O.bOnto && Speed > T.SlideMin) for (int K = 0; K < 12 && O.To.Dist(G.Pos) < T.ClimbFar; ++K) { const Pt P = O.To + Dir * 0.05f; if (!W.Fits(P, O.Floor, T.EyeLow + T.Crown) || std::fabs(W.Floor(P, O.Floor) - O.Floor) > 0.01f) break; O.To = P; } // a runner lands further out and keeps his speed
+				const float D = G.Pos.Dist(O.To); G.PushFor = 0.f; G.Eye0 = G.Z + G.Eye; G.ClimbFor = H * 0.01f; G.ClimbAll = (T.ClimbTime + 0.12f * std::max(0.f, D - 1.6f)) * (bBag ? T.ClimbBag : 1.f); G.From = G.Pos; G.To = O.To; G.Z0 = G.Z; G.Z1 = O.Floor; G.Top = std::max(O.Top, G.Z); G.Did |= Motion::Climbed; M.bAir = false; M.Up = 0.f;
+				const float K = G.ClimbAll / std::max(D, 0.3f); G.In = std::clamp((M.V.X * Dir.X + M.V.Y * Dir.Y) * K, 0.f, 2.f); G.Out = std::clamp((O.bOnto ? 1.f : bBag ? 1.5f : std::max(T.ClimbOut, 0.7f * Speed)) * K, 0.f, 1.6f); return;
+			}
+		} else G.PushFor = 0.f;
+		// leaning: no key of its own, aiming beside a corner or behind a low wall is enough
+		if (I.bAim && !bDown && !M.bAir && !G.Sliding()) {
+			const int C = W.Corner(G.Pos, F, G.Z); if (C) { const float D = float(C) * W.EyeRoom(G.Pos, R * float(C), G.Z + G.Eye, T.Lean); G.LeanTo = D; G.LeanKeep = 0.12f; } else if ((G.LeanKeep -= S) <= 0.f) G.LeanTo = 0.f;
+			G.bPop = G.bLow && W.Low(G.Pos, F, G.Z);
+		} else { G.LeanTo = 0.f; G.bPop = false; }
+	}
+	G.Side = Toward(G.Side, G.LeanTo, T.Lean / T.LeanTime * H);
+}
+// One picture of walking. Reads the wish, moves Hero::At, Z, V, EyeH, Lean, Slide, Climb, Speed; Go.Did says what happened.
+inline void WalkHero(Hero& M, const World& W, const MoveTune& T, const WalkWish& I, float Dt) {
+	Motion& G = M.Go; G.Did = 0;
+	if (!G.bSeated || G.Shown.X != M.At.X || G.Shown.Y != M.At.Y) { // somebody put him here
+		G.bSeated = true; G.Pos = G.Was = G.Shown = M.At; G.Z = G.ZWas = W.Floor(M.At, M.Z); M.V = {}; M.Up = 0.f; M.bAir = false; G.SlideLeft = G.ClimbFor = G.Side = G.SideWas = G.LeanTo = G.Rest = G.Held = G.PushFor = 0.f; }
+	if (I.bLowNew) G.CrouchSoon = T.Buffer; if (I.bRunNew) { G.bLowWins = false; if (G.Real < T.SlideMin) G.CrouchSoon = 0.f; }
+	for (G.Rest += Dt; G.Rest >= Motion::Step; G.Rest -= Motion::Step) StepLegs(M, W, T, I);
+	const float K = G.Rest / Motion::Step; const Pt Old = G.Shown; const auto Mix = [K](float A, float B) { return A + (B - A) * K; };
+	M.At = G.Shown = Pt{Mix(G.Was.X, G.Pos.X), Mix(G.Was.Y, G.Pos.Y)}; M.Z = Mix(G.ZWas, G.Z); M.EyeH = Mix(G.EyeWas, G.Eye); M.Lean = Mix(G.SideWas, G.Side); M.Speed = Dt > 1e-6f ? M.At.Dist(Old) / Dt : 0.f;
+	M.Slide = G.Sliding() ? std::clamp(1.f - G.SlideLeft / G.SlideAll, 0.001f, 1.f) : 0.f; M.Climb = G.Climbing() ? std::clamp(G.ClimbFor / G.ClimbAll, 0.001f, 1.f) : 0.f; M.ClimbH = G.Climbing() ? G.Top - G.Z0 : 0.f; M.bCrouched = G.bLow && !M.bDown; M.bSprinting = G.bRun && G.Held < 0.25f;
+}
+
+inline Job::Job(const JobSetup& S) : Setup(S), T(JobTune::For(S.Level)), H(S.Seed, S.Level, S.Bag, S.Counters), W(H.Map, S.bGray), Rng(S.Seed + 5u) {
 	H.bJob = true; Cues.reserve(400); Cops.reserve(48); Civs.reserve(16); Queue.reserve(48); Words.reserve(32); Bags.reserve(12); Drops.reserve(24); Gas.reserve(16);
 	if (S.Tricks & SteelLining) T.Armour += 20.f;
 	if (S.Tricks & SpareRope) { T.Ropes += 4; T.TieTime = 1.f; }
@@ -11,7 +116,7 @@ inline Job::Job(const JobSetup& S) : Setup(S), T(JobTune::For(S.Level)), H(S.See
 	if (S.Tricks & MuleStraps) for (float& B : T.BagSpeed) B = 1.f - (1.f - B) * 0.5f;
 	Me.Gun[0] = S.Gun == EGun::Alderman ? EGun::Riveter : S.Gun; Me.Gun[1] = EGun::Alderman;
 	for (int K = 0; K < 2; ++K) { Me.Mag[K] = Def(Me.Gun[K]).Magazine; Me.Reserve[K] = Def(Me.Gun[K]).Reserve; }
-	Me.Health = T.Health; Me.Armour = T.Armour; Me.Ropes = T.Ropes; Me.Kits = S.Deploy == EDeploy::None ? 0 : 1; Me.At = Me.Last = W.Nearest(Pt{7.6f, -2.2f}); Me.Yaw = 1.2f;
+	Me.Health = T.Health; Me.Armour = T.Armour; Me.Ropes = T.Ropes; Me.Kits = S.Deploy == EDeploy::None ? 0 : 1; Me.At = Me.Last = W.Nearest(Pt{7.6f, -2.2f}); Me.Yaw = 1.2f; Me.EyeH = T.Move.Eye;
 	Bit.Seconds = T.DrillTime * (S.Tricks & OiledBit ? 0.85f : 1.f) * (S.Counters.count(ECounter::ReinforcedSafe) ? 1.3f : 1.f);
 	const int Jams = std::max(1, T.Jams - (S.Tricks & OiledBit ? 1 : 0)); for (int K = 0; K < Jams && K < 3; ++K) Bit.JamAt[K] = (float(K) + Rng.In(0.35f, 0.85f)) / float(Jams);
 	for (const auto& G : jobmap::Shelf) Counters.push_back(Counter{G.At, G.Stand, G.Kind, G.Kind == EBag::Furs ? 1 : 0});
@@ -94,23 +199,20 @@ inline bool Job::Handle() { return bDialling && H.PullHandle(); }
 inline void Job::StepMe(float Dt) {
 	Hero& M = Me; const uint32_t B = In.Buttons, New = B & ~Was; Was = B;
 	M.Last = M.At; M.Yaw = std::isfinite(In.Yaw) ? WrapAngle(In.Yaw) : M.Yaw; M.Pitch = std::isfinite(In.Pitch) ? std::clamp(In.Pitch, -1.4f, 1.4f) : M.Pitch;
-	M.HurtAgo += Dt; M.FireIn = std::max(0.f, M.FireIn - Dt); M.Switch = std::max(0.f, M.Switch - Dt); M.MeleeIn = std::max(0.f, M.MeleeIn - Dt); M.Stun = std::max(0.f, M.Stun - Dt); M.Tear = std::max(0.f, M.Tear - Dt * 0.5f);
-	const float Back = std::exp(-T.RecoilFall * Dt); M.RecoilPitch *= Back; M.RecoilYaw *= Back; M.Speed = 0.f; SayIn -= Dt;
-	if (M.bTaken) return;
-	if (M.bInCar) { M.bCrouched = M.bSprinting = false; M.At = CarAt; if (New & BtnUse) { M.bInCar = false; M.At = M.Last = W.Nearest(CarAt + Heading(M.Yaw) * 1.8f); bOffered = true; CarIn = 0.f; for (Mate& C : Crew) if (C.Up()) { if (C.Task == EMate::InCar) C.At = C.Last = W.Nearest(CarAt + Pt{float(C.Id - 101) * 0.8f, -1.8f}); C.Task = EMate::Follow; C.Order = EOrder::Follow; C.NextThink = 0.f; } Say(EJobCue::OutOfCar, 0, M.At); return; }
+	M.HurtAgo += Dt; M.FireIn = std::max(-Dt, M.FireIn - Dt); M.Switch = std::max(0.f, M.Switch - Dt); M.MeleeIn = std::max(0.f, M.MeleeIn - Dt); M.Stun = std::max(0.f, M.Stun - Dt); M.Tear = std::max(0.f, M.Tear - Dt * 0.5f);
+	const float Back = std::exp(-T.RecoilFall * Dt); M.RecoilPitch *= Back; M.RecoilYaw *= Back; SayIn -= Dt; M.Go.ShotAgo += Dt;
+	if (M.bTaken) { M.Speed = 0.f; return; }
+	if (M.bInCar) { M.bCrouched = M.bSprinting = M.Go.bSeated = false; M.Speed = M.Slide = M.Climb = M.Lean = 0.f; M.V = {}; M.Go.Eye = M.Go.EyeWas = M.EyeH = T.Move.Eye; M.At = CarAt; if (New & BtnUse) { M.bInCar = false; M.At = M.Last = W.Nearest(CarAt + Heading(M.Yaw) * 1.8f); bOffered = true; CarIn = 0.f; for (Mate& C : Crew) if (C.Up()) { if (C.Task == EMate::InCar) C.At = C.Last = W.Nearest(CarAt + Pt{float(C.Id - 101) * 0.8f, -1.8f}); C.Task = EMate::Follow; C.Order = EOrder::Follow; C.NextThink = 0.f; } Say(EJobCue::OutOfCar, 0, M.At); return; }
 		if (M.HurtAgo > T.ArmourWait) M.Armour = std::min(T.Armour, M.Armour + T.ArmourFill * Dt); M.bAiming = (B & BtnAim) && M.ReloadLeft <= 0.f; StepGuns(Dt, true); return; }
 	if (M.HurtAgo > T.ArmourWait && M.Armour < T.Armour && !M.bDown) { if (M.Armour <= 0.f) Say(EJobCue::ArmourBack, 0, M.At); M.Armour = std::min(T.Armour, M.Armour + T.ArmourFill * Dt); }
 	if (M.HurtAgo > T.HealWait && !M.bDown && M.Health < T.HealTo) M.Health = std::min(T.HealTo, M.Health + T.HealRate * Dt);
 	float X = std::clamp(std::isfinite(In.MoveX) ? In.MoveX : 0.f, -1.f, 1.f), Y = std::clamp(std::isfinite(In.MoveY) ? In.MoveY : 0.f, -1.f, 1.f); if (const float L = std::hypot(X, Y); L > 1.f) { X /= L; Y /= L; }
-	M.bCrouched = (B & BtnCrouch) && !M.bDown; const LootBag* Bag = M.Bag ? FindBag(M.Bag) : nullptr;
-	const bool bGun = M.bMasked && !bDialling && M.Busy.Do == EDo::None && M.Stun <= 0.f; M.bAiming = bGun && (B & BtnAim) && M.ReloadLeft <= 0.f;
-	M.bSprinting = (B & BtnSprint) && Y > 0.3f && !Bag && !M.bAiming && !M.bDown && M.Stamina > 0.03f && !(B & BtnFire); if (M.bSprinting) M.bCrouched = false;
-	M.Stamina = std::clamp(M.Stamina + Dt * (M.bSprinting ? -0.12f : 0.15f), 0.f, 1.f);
+	const LootBag* Bag = M.Bag ? FindBag(M.Bag) : nullptr; Motion& Go = M.Go; if ((B & BtnFire) || Go.FireSoon > 0.f) Go.NoRun = 0.25f; // the trigger ends a sprint
+	const bool bGun = M.bMasked && !bDialling && M.Busy.Do == EDo::None && M.Stun <= 0.f && !Go.Climbing(); M.bAiming = bGun && (B & BtnAim) && M.ReloadLeft <= 0.f;
 	if (bDialling && (std::hypot(X, Y) > 0.4f || M.bDown || !H.AtSafe() || M.Stun > 0.f)) bDialling = false;
-	if (M.Busy.Do == EDo::None && !bDialling && M.Stun <= 0.f && std::hypot(X, Y) > 0.05f) {
-		const Pt F = Heading(M.Yaw), R{F.Y, -F.X}; const float V = (M.bDown ? T.Crawl : M.bCrouched ? T.Sneak : M.bAiming ? T.AimWalk : M.bSprinting ? T.Sprint : T.Walk) * (Bag ? T.BagSpeed[int(Bag->Kind)] : 1.f) * (M.Tear > 0.3f ? 0.8f : 1.f);
-		M.At = W.Slide(M.At, (F * Y + R * X) * (V * Dt)); M.Speed = M.At.Dist(M.Last) / Dt;
-	} else if (!W.Free(M.At)) M.At = W.Slide(M.At, Heading(M.Yaw) * 0.001f);
+	WalkHero(M, W, T.Move, WalkWish{X, Y, M.Yaw, (B & BtnSprint) != 0, (New & BtnSprint) != 0, (B & BtnCrouch) != 0, (New & BtnCrouch) != 0, M.bAiming, bDialling || M.Busy.Do != EDo::None || M.Stun > 0.f, Bag ? T.BagSpeed[int(Bag->Kind)] : 1.f, M.Tear > 0.3f ? 0.8f : 1.f}, Dt);
+	if (Go.Did) { const auto Tell = [&](EJobCue C, float V, float Loud_) { Say(C, 0, M.At, M.Z, V); H.AddNoise(M.At, Loud_); if (Loud()) Ears(M.At, Loud_, 0); };
+		if (Go.Did & Motion::Slid) Tell(EJobCue::Slide, Go.SlideV, 6.f); if (Go.Did & Motion::Climbed) Tell(EJobCue::Climb, Go.Top - Go.Z0, 4.f); if (Go.Did & Motion::Landed) Tell(EJobCue::Land, Go.Fell, 4.f + 4.f * std::min(2.f, Go.Fell)); if (Go.Did & Motion::StoodUp) Say(EJobCue::StoodUp, 0, M.At, M.Z); }
 	if (Loud()) { if ((StepNoise -= Dt) <= 0.f && M.Speed > 1.8f) { StepNoise = 0.45f; Ears(M.At, M.bSprinting ? 14.f : 7.f, 0); } if (M.At.Dist(CampAt) > T.CampRadius) { CampAt = M.At; CampFor = 0.f; } else CampFor += Dt; }
 
 	if (M.bDown) {
@@ -118,8 +220,8 @@ inline void Job::StepMe(float Dt) {
 		else if (M.DownLeft <= 0.f) { M.bDown = false; M.bTaken = true; HomeIn = -1.f; TakenFor = 0.f; if (M.Bag) if (LootBag* L = FindBag(M.Bag)) { L->By = -2; L->At = M.At; M.Bag = 0; } Say(EJobCue::MateTaken, 0, M.At); }
 	}
 	// mask
-	if ((B & BtnMask) && !M.bDown && M.Busy.Do == EDo::None && !(M.bMasked && Stage != EJobStage::Quiet)) {
-		if (M.Mask >= 0.f && (M.Mask += Dt) >= T.MaskTime) { M.Mask = -1.f; if (!M.bMasked) { M.bMasked = true; Say(EJobCue::MaskOn, 0, M.At); if (Stage == EJobStage::Look) Stage = EJobStage::Quiet; } else Order(EOrder::Follow); }
+	if ((B & BtnMask) && !M.bDown && M.Busy.Do == EDo::None && (bFree || !(M.bMasked && Stage != EJobStage::Quiet))) {
+		if (M.Mask >= 0.f && (M.Mask += Dt) >= T.MaskTime) { M.Mask = -1.f; if (bFree) { M.bMasked = !M.bMasked; Say(M.bMasked ? EJobCue::MaskOn : EJobCue::MaskOff, 0, M.At); } else if (!M.bMasked) { M.bMasked = true; Say(EJobCue::MaskOn, 0, M.At); if (Stage == EJobStage::Look) Stage = EJobStage::Quiet; } else Order(EOrder::Follow); }
 	} else M.Mask = B & BtnMask ? M.Mask : 0.f;
 	if (New & BtnShout) Shout();
 	if (!M.bDown && M.bMasked) { if (New & BtnThrow) ThrowBag(); if (New & BtnMelee) Melee(); if (New & BtnGadget) UseGadget();
@@ -135,7 +237,7 @@ inline void Job::StepMe(float Dt) {
 // ---- hands ----
 inline JobOffer Job::Nearby() const {
 	JobOffer Best; float Low = 0.6f; const Pt F = Heading(Me.Yaw); using namespace jobmap;
-	if (Me.bDown || Me.bTaken || Me.bInCar || Over() || Stage == EJobStage::Getaway || bDialling) return Best;
+	if (Me.bDown || Me.bTaken || Me.bInCar || Over() || Stage == EJobStage::Getaway || bDialling || (bFree && !W.bGray)) return Best;
 	const auto Try = [&](Pt At, float Reach, EDo Do, int With, float Seconds, float Extra = 0.f) {
 		const float D = At.Dist(Me.At); if (D > Reach) return; const Pt To = Norm(At - Me.At); const float Look = D < 0.35f ? 0.7f : To.X * F.X + To.Y * F.Y; if (Look < 0.1f && D > 0.6f) return;
 		if (const float S = D / Reach * 0.5f - 0.6f * Look - Extra; S < Low) { Low = S; Best = JobOffer{Do, With, Seconds, At}; } };
@@ -165,11 +267,11 @@ inline JobOffer Job::Nearby() const {
 	return Best;
 }
 inline void Job::StepUse(float Dt) {
-	Hero& M = Me; const bool bHeld = (In.Buttons & BtnUse) != 0 && !M.bDown && M.Stun <= 0.f; const auto Let = [&] { if (M.Busy.Do == EDo::Takedown) H.Cancel(); M.Busy = {}; M.BusyFor = 0.f; };
-	if (!bHeld) { bOffered = false; if (M.Busy.Do != EDo::None) Let(); return; }
+	Hero& M = Me; const bool bHeld = (In.Buttons & BtnUse) != 0 && !M.bDown && M.Stun <= 0.f && !M.Go.Climbing(); float& Soon = M.Go.UseSoon; Soon = std::max(0.f, Soon - Dt); const auto Let = [&] { if (M.Busy.Do == EDo::Takedown) H.Cancel(); M.Busy = {}; M.BusyFor = 0.f; };
+	if (!bHeld) { bOffered = false; if (M.Busy.Do != EDo::None) Let(); if (Soon > 0.f && !M.bDown) if (const JobOffer O = Nearby(); O.Do != EDo::None && O.Seconds <= 0.f) { Soon = 0.f; Finish(O); } return; } // a tap a moment before the door still opens it
 	if (M.Busy.Do == EDo::None) {
-		const JobOffer O = Nearby(); if (O.Do == EDo::None || (bOffered && (O.Seconds <= 0.f || O.Do == EDo::EnterCar || O.Do == EDo::PlaceDrill))) return; // a held key goes on to the next piece of the same work, never to a door or the car
-		bOffered = true; if (O.Seconds <= 0.f) { Finish(O); return; }
+		const JobOffer O = Nearby(); if (O.Do == EDo::None && !bOffered) Soon = T.Move.Buffer; if (O.Do == EDo::None || (bOffered && (O.Seconds <= 0.f || O.Do == EDo::EnterCar || O.Do == EDo::PlaceDrill))) return; // a held key goes on to the next piece of the same work, never to a door or the car
+		bOffered = true; Soon = 0.f; if (O.Seconds <= 0.f) { Finish(O); return; }
 		M.Busy = O; M.BusyFor = 0.f; M.ReloadLeft = 0.f; if (O.Do == EDo::Takedown) H.Start({EAct::Takedown, O.With, O.Seconds});
 	}
 	M.BusyFor += Dt;
@@ -254,29 +356,31 @@ inline void Job::Shout() {
 inline void Job::StepGuns(float Dt, bool bCan) {
 	Hero& M = Me; if (M.bDown && M.Slot == 0) { M.Slot = 1; M.Switch = 0.3f; M.ReloadLeft = 0.f; }
 	const GunDef& G = Gun(); int& Mag = M.Mag[M.Slot]; int& Res = M.Reserve[M.Slot];
-	const float Rest = (M.bAiming ? G.SpreadAim : G.Spread) * (M.bCrouched ? 0.8f : 1.f) + G.SpreadMove * std::min(1.5f, M.Speed / T.Walk) * (M.bAiming ? 0.5f : 1.f);
-	M.Spread = M.Spread > Rest ? std::max(Rest, M.Spread - T.SpreadFall * Dt) : std::min(Rest, M.Spread + T.SpreadFall * 1.5f * Dt);
+	Motion& Go = M.Go; const float Quick = Setup.Tricks & QuickHands ? 1.33f : 1.f; Go.Aim = std::clamp(Go.Aim + (M.bAiming ? Dt : -Dt * 1.2f) / G.AimIn * Quick, 0.f, 1.f); Go.Ready = M.bSprinting || Go.Climbing() ? G.Ready : std::max(0.f, Go.Ready - Dt * Quick);
+	const float Low = Go.Posture(T.Move.Eye, T.Move.EyeLow), Rest = (G.Spread + (G.SpreadAim - G.Spread) * Go.Aim) * (1.f - 0.2f * Low) + G.SpreadMove * std::min(1.5f, M.Speed / T.Move.Walk) * (1.f - 0.5f * Go.Aim) + G.SpreadMove * (M.bAir ? 1.f : 0.5f * Go.Land);
+	M.Spread = M.Spread > Rest ? std::max(Rest, Rest + (M.Spread - Rest) * std::exp(-7.f * Dt) - T.SpreadFall * Dt) : std::min(Rest, M.Spread + T.SpreadFall * 1.5f * Dt);
+	const bool bFire = (In.Buttons & BtnFire) != 0, bPress = bFire && !bNear; bNear = bFire; Go.FireSoon = bPress ? T.Move.Buffer : Go.Ready > 0.f ? Go.FireSoon : std::max(0.f, Go.FireSoon - Dt); // a click that comes a little too early is kept
 	if (!bCan || M.Switch > 0.f) { if (!bCan) M.ReloadLeft = 0.f; return; }
-	const bool bFire = (In.Buttons & BtnFire) != 0, bPress = bFire && !bNear; bNear = bFire;
 	if (M.ReloadLeft > 0.f) {
 		if (G.bShells && bPress && Mag > 0) M.ReloadLeft = 0.f;
-		else if ((M.ReloadLeft -= Dt * (Setup.Tricks & QuickHands ? 1.33f : 1.f)) <= 0.f) {
+		else if ((M.ReloadLeft -= Dt * Quick) <= 0.f) {
 			const int N = G.bShells ? 1 : std::min(Res, G.Magazine - Mag); Mag += std::min(N, Res); Res -= std::min(N, Res); M.ReloadLeft = 0.f; Say(G.bShells ? EJobCue::ShellIn : EJobCue::Reloaded, 0, M.At);
 			if (G.bShells && Mag < G.Magazine && Res > 0) M.ReloadLeft = G.Reload; else if (G.bShells) Say(EJobCue::Reloaded, 0, M.At);
 		}
 		if (M.ReloadLeft > 0.f) return;
 	}
-	if (((In.Buttons & BtnReload) || (Mag <= 0 && bPress)) && Mag < G.Magazine && Res > 0 && !M.bSprinting) { M.ReloadLeft = G.Reload; Say(EJobCue::Reload, 0, M.At, 1.2f, G.Reload); return; }
-	if (M.FireIn > 0.f || M.bSprinting || !(G.bAuto ? bFire : bPress)) return;
-	if (Mag <= 0) { M.FireIn = 0.3f; Say(EJobCue::DryFire, 0, M.At); return; }
+	if (((In.Buttons & BtnReload) || (Mag <= 0 && bPress)) && Mag < G.Magazine && Res > 0) { M.ReloadLeft = G.Reload; Say(EJobCue::Reload, 0, M.At, 1.2f, G.Reload); return; }
+	if (M.FireIn > 0.f || M.bSprinting || Go.Ready > 0.f || !(G.bAuto ? bFire || Go.FireSoon > 0.f : Go.FireSoon > 0.f)) return;
+	Go.FireSoon = 0.f; if (Mag <= 0) { M.FireIn = 0.3f; Say(EJobCue::DryFire, 0, M.At); return; }
 	Shoot();
 }
 inline void Job::Shoot() {
-	Hero& M = Me; const GunDef& G = Gun(); --M.Mag[M.Slot]; M.FireIn = 1.f / G.Rate; ++Result.Shots;
-	if (Quietly()) GoLoud(1);
+	Hero& M = Me; const GunDef& G = Gun(); --M.Mag[M.Slot]; M.FireIn = std::min(0.f, M.FireIn) + 1.f / G.Rate; if (M.Go.ShotAgo > 0.4f) M.Go.Shot = 0; M.Go.ShotAgo = 0.f; ++Result.Shots;
+	if (Quietly() && !bFree) GoLoud(1);
 	bool bHit = false; const float Yaw = M.Yaw + M.RecoilYaw, Pitch = M.Pitch + M.RecoilPitch;
-	for (int K = 0; K < G.Pellets; ++K) { const float A = Rng.In(0.f, 6.2832f), R = M.Spread * std::sqrt(Rng.Unit()); const float Was_ = DamageMine; FireRay(RayAt(M.bInCar ? M.At + Heading(M.Yaw) * 2.7f : M.At, EyeOfMe() - 0.06f, Yaw + R * std::cos(A), Pitch + R * std::sin(A)), 0, G.Body, G.Head, G); bHit |= DamageMine > Was_; }
-	Result.Hits += bHit; M.RecoilPitch += G.KickPitch * (M.bAiming ? 0.75f : 1.f) * (M.bCrouched ? 0.85f : 1.f) * Rng.In(0.8f, 1.2f); M.RecoilYaw += G.KickYaw * Rng.In(-1.f, 1.f); M.Spread = std::min(G.SpreadMax, M.Spread + G.SpreadShot); Ears(M.At, G.Loud, 0);
+	for (int K = 0; K < G.Pellets; ++K) { const float A = Rng.In(0.f, 6.2832f), R = M.Spread * std::sqrt(Rng.Unit()); const float Was_ = DamageMine; FireRay(RayAt(M.bInCar ? M.At + Heading(M.Yaw) * 2.7f : EyeOf(M), EyeOfMe() - 0.06f, Yaw + R * std::cos(A), Pitch + R * std::sin(A)), 0, G.Body, G.Head, G); bHit |= DamageMine > Was_; }
+	Result.Hits += bHit; const float* Path = KickPath[M.Go.Shot++ % int(std::size(KickPath))]; const float Hold = (1.f - 0.25f * M.Go.Aim) * (1.f - 0.15f * M.Go.Posture(T.Move.Eye, T.Move.EyeLow));
+	M.RecoilPitch += G.KickPitch * Hold * (0.8f * Path[0] + 0.2f * Rng.In(0.f, 2.f)); M.RecoilYaw += G.KickYaw * Hold * (1.6f * Path[1] + 0.2f * Rng.In(-1.f, 1.f)); M.Spread = std::min(G.SpreadMax, M.Spread + G.SpreadShot); Ears(M.At, G.Loud, 0);
 }
 // One bullet from anybody. Thieves hit police and careless civilians, police hit thieves. Returns how far it went in metres.
 inline float Job::FireRay(const Ray& R, int Who, float Damage, float HeadDamage, const GunDef& G) {
@@ -285,7 +389,7 @@ inline float Job::FireRay(const Ray& R, int Who, float Damage, float HeadDamage,
 		for (Cop& Q : Cops) if (Q.bUp && !Q.bLeft && !Q.bTied) { RayHit K = HitPerson(R, Q.At, Q.Z, Q.Tall()); if (Q.Kind == EKind::Gasser && K.Part == EPart::Body && (R.Dir.X * Q.Face.X + R.Dir.Y * Q.Face.Y) > 0.2f) K.Part = EPart::Tank; if (K.Part != EPart::None && K.Along < Best.Along && K.Along < Max) { Best = K; C = &Q; } }
 		if (Who == 0) for (Civ& Q : Civs) if (Q.Task != ECiv::Gone && Q.Health > 0.f) { const RayHit K = HitPerson(R, Q.At, 0.f, Q.Tall()); if (K.Part != EPart::None && K.Along < Best.Along && K.Along < Max) { Best = K; V = &Q; C = nullptr; } }
 	} else {
-		for (int I = 0; I < CrewSize; ++I) if (ThiefUp(I)) { const RayHit K = HitPerson(R, ThiefAt(I), 0.f, ThiefTall(I)); if (K.Part != EPart::None && K.Along < Best.Along && K.Along < Max) { Best = K; Thief = I; } }
+		for (int I = 0; I < CrewSize; ++I) if (ThiefUp(I)) { const RayHit K = HitPerson(R, ThiefAt(I), I == 0 ? Me.Z : 0.f, ThiefTall(I)); if (K.Part != EPart::None && K.Along < Best.Along && K.Along < Max) { Best = K; Thief = I; } }
 	}
 	float Go = Best.Part != EPart::None ? Best.Along : Max; if (R.Rise < -1e-3f) Go = std::min(Go, R.Z / -R.Rise);
 	const float K = W.Reach(R.From, R.Z, R.From + R.Dir * Go, R.Z + R.Rise * Go), Far = Go * K; const Pt End = R.From + R.Dir * Far; const float ZE = R.Z + R.Rise * Far; const bool bLands = Best.Part != EPart::None && Go == Best.Along && (K > 0.995f || (Thief == 0 && Me.bInCar && End.Dist(Me.At) < 2.9f));
@@ -315,7 +419,7 @@ inline void Job::HurtMe(float D, int By, Pt From) {
 }
 inline void Job::DropMe() {
 	Hero& M = Me; if (M.bInCar) { M.bInCar = false; M.At = W.Nearest(CarAt); }
-	M.bDown = true; ++M.Downs; ++Result.Downs; M.DownLeft = T.DownTime; M.ReviveFor = 0.f; M.Busy = {}; M.ReloadLeft = 0.f; M.Slot = 1; M.Switch = 0.4f; H.Cancel(); if (M.Mag[1] == 0) M.Mag[1] = 6;
+	M.bDown = true; if (M.Go.Climbing()) M.At = M.Last = M.Climb > 0.5f ? M.Go.To : M.Go.From; ++M.Downs; ++Result.Downs; M.DownLeft = T.DownTime; M.ReviveFor = 0.f; M.Busy = {}; M.ReloadLeft = 0.f; M.Slot = 1; M.Switch = 0.4f; H.Cancel(); if (M.Mag[1] == 0) M.Mag[1] = 6;
 	if (LootBag* B = M.Bag ? FindBag(M.Bag) : nullptr) { B->By = -2; B->At = M.At; } M.Bag = 0;
 	Say(EJobCue::IAmDown, 0, M.At, 0.5f, float(M.Downs)); if (Quietly()) GoLoud(0);
 	if (M.Downs > T.DownsAllowed) M.DownLeft = 0.01f; // out of luck: they take him

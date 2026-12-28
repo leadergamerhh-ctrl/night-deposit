@@ -8,7 +8,7 @@
 using namespace nr;
 static int Pass = 0, Fail = 0;
 #define T(x) do { if (x) ++Pass; else { ++Fail; std::printf("FAIL line %d: %s\n", __LINE__, #x); } } while (0)
-static double Ms() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+static double Ms() { timespec T; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &T); return double(T.tv_sec) * 1e3 + double(T.tv_nsec) * 1e-6; } // time of this program alone, so a busy machine does not matter
 static Pt Any(const World& W, Dice& D) { for (;;) { const Pt P{D.In(district::MinX + 1.f, district::MaxX - 1.f), D.In(district::MinY + 1.f, district::MaxY - 1.f)}; if (W.Free(P)) return P; } }
 static const Pt Office{-2.2f, 8.5f}, Shopfront{2.2f, -1.4f};
 

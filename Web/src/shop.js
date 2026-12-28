@@ -32,6 +32,6 @@ export class Shop {
 	update(dt, eye) {
 		for (const id in this.movers) { const m = this.movers[id], v = m.m.move; if (!v || Math.abs(m.goal - m.open) < 1e-4) continue; m.open = lerp(m.open, m.goal, ease(m.r, dt)); const a = v.closed + (v.open - v.closed) * m.open; if (v.type === 'slide') m.hinge.position[v.axis === 'X' ? 'x' : 'z'] = v.axis === 'X' ? a : -a; else m.hinge.rotation[{ X: 'x', Y: 'z', Z: 'y' }[v.axis]] = a * Math.PI / 180 * (v.axis === 'Y' ? -1 : 1); }
 		const p = U.uPow.value, k = Math.min(1, dt * 14), o = id => this.movers[id]?.open || 0; p.x += (this.level[0] - p.x) * k; p.y += (this.level[1] - p.y) * k; p.z = this.level[2] + this.bolt * 9; U.uDoor.value.set(o('door_office'), o('door_stock'), o('door_connecting'), Math.max(o('street_door_l'), o('street_door_r')));
-		const near = eye.x * eye.x + (eye.z + 5) ** 2 < 900; for (const c of this.cone) { c.o.visible = near; c.m.uniforms.k.value = c.c === 1 ? p.x : p.y; } this.motes.visible = near && p.x > .02;
+		const far = eye.x * eye.x + (eye.z + 5) ** 2, near = far < 900; this.base.visible = far < 4900; for (const id in this.movers) if (!this.movers[id].m.on) this.movers[id].hinge.visible = far < 1600; for (const c of this.cone) { c.o.visible = near; c.m.uniforms.k.value = c.c === 1 ? p.x : p.y; } this.motes.visible = near && p.x > .02;
 	}
 }

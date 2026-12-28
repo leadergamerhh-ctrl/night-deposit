@@ -1,5 +1,5 @@
 // What the city remembers from night to night, and the text of the save file. No engine code, so it can be tested anywhere.
-// Web/bridge.cpp does the same for the browser playtest; the two are compared in tests.
+// Web/bridge_job.cpp does the same for the browser playtest; the two are compared in tests.
 #pragma once
 #include "Core/NRHeist.h"
 #include "Core/NRSave.h"

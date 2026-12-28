@@ -99,14 +99,18 @@ public:
 	std::string ResultJson() const;
 	static std::string NamesJson();
 	int SpreadWord(GossipNet& City, int Venue, int Night, int Owner, int PhoneLine) const; // run once after the job; returns the facts seen as bits
-	float EyeOfMe() const { return Me.bDown ? 0.5f : Me.bCrouched ? 0.98f : 1.62f; }
+	float EyeOfMe() const { return Me.Z + (Me.EyeH > 0.f ? Me.EyeH : Me.bDown ? 0.5f : Me.bCrouched ? 0.98f : 1.62f); } // height above the pavement
+	// ---- free walking: the open city, on foot in the getaway, and the gray test room. The same body and the same guns as in the job, without its rules.
+	bool bFree = false;                           // no offers, no alarm; the mask goes on and off at will
+	void OnFoot(float Dt);                        // instead of Tick, or before it while Stage is Getaway
+	void OpenRoom();                              // right after the constructor, with Setup.bGray
 
 	// ---- everything below is the machinery; tests may look ----
 	static bool Fights(const Cop& C) { return C.bUp && !C.bLeft && C.Task != ECop::Surrender; }
 	bool WatchmanUp() const { for (const Guard& G : H.Guards) if (G.Up()) return true; return false; }
 	bool ThiefUp(int I) const { return I == 0 ? !Me.bDown && !Me.bTaken : Crew[I - 1].Up() && Crew[I - 1].Task != EMate::InCar && (Loud() || bCrewIn); }
-	Pt ThiefAt(int I) const { return I == 0 ? Me.At : Crew[I - 1].At; }
-	float ThiefTall(int I) const { return I == 0 ? (Me.bDown ? 0.5f : Me.bCrouched ? 1.15f : 1.78f) : Crew[I - 1].Tall(); }
+	Pt ThiefAt(int I) const { return I == 0 ? Me.At + Pt{std::cos(Me.Yaw), std::sin(Me.Yaw)} * Me.Lean : Crew[I - 1].At; }
+	float ThiefTall(int I) const { return I == 0 ? (Me.bDown ? 0.5f : Me.EyeH > 0.f ? Me.EyeH + 0.16f : Me.bCrouched ? 1.15f : 1.78f) : Crew[I - 1].Tall(); }
 	void GoLoud(int Why = 0);     // 0 seen, 1 a shot, 2 the clock, 3 the front door, 4 the street
 	void HurtMe(float Damage, int By, Pt From);
 	void HurtMate(int I, float Damage, int By);
@@ -193,7 +197,25 @@ private:
 	void HurtCiv(Civ& C, int By);
 	void OpenSafe();
 	void Pay(float Kept);
+	std::vector<float> Fallen_;   // seconds until a target of the test room stands up again
 };
+
+inline void Job::OnFoot(float Dt) {
+	bFree = true;
+	for (Dt = std::clamp(Dt, 0.f, 0.5f); Dt > 1e-6f; Dt -= 0.05f) {
+		const float D = std::min(Dt, 0.05f); if (Stage != EJobStage::Getaway) Clock += D; ++Turn; StepMe(D); StepBags(D);
+		if (!W.bGray) continue;
+		for (int K = 0; K < 2; ++K) Me.Reserve[K] = Def(Me.Gun[K]).Reserve;
+		for (size_t K = 0; K < Cops.size(); ++K) { Cop& C = Cops[K]; C.PoseTime += D; C.HitAgo += D; if (C.bUp) { Fallen_[K] = 2.f; continue; } if ((Fallen_[K] -= D) <= 0.f) { C.bUp = true; C.Health = 75.f; C.Pose = EPose::Stand; C.PoseTime = 0.f; } }
+		Drops.clear();
+	}
+}
+inline void Job::OpenRoom() { // targets are police who never move: the guns, the hits and the marks are those of the game
+	Civs.clear(); Cops.clear(); H.Guards.clear(); H.bRaining = H.bTrain = false; Counters.clear(); Boxes.clear(); for (Mate& M : Crew) M.Task = EMate::Arrested; bFree = true; bOpen = false; Me.bMasked = true; Stage = EJobStage::Quiet;
+	for (const auto& Q : graymap::Targets) { Cop& C = AddCop(EKind::Patrolman, Pt{Q.X, Q.Y}, 0); C.Id = 900 + int(Cops.size()) - 1; C.Face = Pt{0.f, -1.f}; C.Pose = EPose::Stand; C.Gun = -1; } Fallen_.assign(Cops.size(), 0.f);
+	for (const auto& B : graymap::Bags) NewBag(EBag(B.Kind), Pt{B.At.X, B.At.Y});
+	const auto& S = graymap::Stations[0]; Me.At = Me.Last = Pt{S.X, S.Y}; Me.Z = 0.f; Me.Yaw = S.Yaw;
+}
 
 } // namespace nr
 #include "NRJobPlayer.h"

@@ -16,7 +16,8 @@ from nr_mesh import MATS, material
 MATS.update({
     "G_Park": (None, (0.060, 0.064, 0.066), 0.52, 0.85, 0), "G_ParkWorn": (None, (0.22, 0.225, 0.23), 0.36, 1, 0),
     "G_Hull": (None, (0.30, 0.016, 0.012), 0.48, 0, 0), "G_Lens": (None, (0.03, 0.055, 0.075), 0.05, 0.6, 0),
-    "A_Glove": (None, (0.020, 0.0165, 0.0175), 0.40, 0, 0), "A_GloveSeam": (None, (0.120, 0.085, 0.052), 0.7, 0, 0), "A_GloveWorn": (None, (0.046, 0.038, 0.036), 0.5, 0, 0),
+    "G_SteelWorn": (None, (.52, .53, .55), .25, 1, 0),
+    "A_CanvasFelt": (None, (0.085, 0.066, 0.047), .94, 0, 0), "A_Glove": (None, (0.020, 0.0165, 0.0175), 0.58, 0, 0), "A_GloveSeam": (None, (0.120, 0.085, 0.052), 0.7, 0, 0), "A_GloveWorn": (None, (0.040, 0.033, 0.031), 0.64, 0, 0),
     "A_Coat": (None, (0.026, 0.032, 0.042), 0.88, 0, 0), "A_CoatTrim": (None, (0.018, 0.022, 0.030), 0.85, 0, 0), "A_Shirt": (None, (0.36, 0.34, 0.30), 0.82, 0, 0),
     "A_Tin": (None, (0.48, 0.44, 0.35), 0.36, 0.25, 0), "A_TinRim": (None, (0.30, 0.30, 0.29), 0.34, 1, 0), "A_Rust": (None, (0.13, 0.052, 0.020), 0.8, 0.2, 0),
     "A_Heron": (None, (0.200, 0.245, 0.255), 0.34, 0.25, 0), "A_HeronDark": (None, (0.013, 0.022, 0.034), 0.34, 0.2, 0), "A_HeronBill": (None, (0.42, 0.185, 0.026), 0.32, 0.25, 0),
@@ -146,7 +147,7 @@ def alderman():
     p = G.part("loader", (0, 0, 0))                                          # six rounds on a brass star for the reload
     for i in range(6): cartridge(p, AX(0) @ RZ(60 * i) @ T(12.2, 0, 0), 4.8, 28, 9)
     p.add(lathe(fil([(0, -9), (17.5, -9), (17.5, 1.2), (0, 1.2)], 1.5, 2), 28), "G_BrassOld", AX(0), .4, 1, "G_Brass"); p.add(flute([(0, -21, 0), (6.4, -21, 0), (7.4, -19, 1), (7.4, -10, 1), (0, -10, 0)], 14, .7, 2, [0, 1]), "G_BrassOld", AX(0), sharp=30)
-    G.sock = dict(muzzle=(141.5, 0, 0), eject=(2, -12, -22), sight=(135, 18.6, 0), rear=(-6, 18.6, 0), eye=-300)
+    G.sock = dict(muzzle=(141.5, 0, 0), eject=(2, -12, -22), sight=(135, 18.6, 0), rear=(-6, 18.6, 0), eye=-385)
     return G.build()
 
 
@@ -165,7 +166,8 @@ def harbor():
     # barrel and bore, bead, clamp, magazine tube
     b.add(lathe([(9.3, 489), (9.3, 380), (0, 379.9), (0, 0), (15, 0), (15, 10), (13.6, 16), (12.4, 60), (11.4, 200), (11.0, 470), (11.4, 486), (11.4, 490.4), (10.6, 491), (9.9, 490.6)], -34), "G_Blued", AX(148), sharp=40)
     b.add(torus(10.5, .75, 34, 5, 490.6), "G_BluedWorn", AX(148))
-    b.add(box(7, 4.6, 6, 0, 0, 0), "G_Blued", T(630, 9.8, 0) @ RX(-90), .7, 2, "G_BluedWorn"); b.add(ball(2.5, 12, 8), "G_Brass", T(630, 17.0, 0))
+    b.add(ext([(612, 9), (640, 9), (635, 30.5), (626, 30.5), (620, 21)], 3.8, -1.9), "G_Blued", None, .6, 2, "G_BluedWorn"); b.add(ball(2.5, 12, 8), "G_Brass", T(630, 32.0, 0)) # tall front post and a ring behind, so the hand on the wrist of the stock stays under the line of sight
+    b.add(hull([(-30, 11, 27, 18, 2, 2), (-12, 11, 24, 18, 2, 2)], 3), "G_Blued", None, .5, 1, "G_BluedWorn"); b.add(torus(7.2, 1.25, 34, 8), "G_BluedWorn", AX(-21, 34.5)); b.screw(1.9, T(-21, 22, 5.6), "G_BluedWorn")
     b.add(lathe([(0, 0), (13.2, 0), (13.2, 366), (0, 366)], 30), "G_Blued", AX(148, -29.5))
     b.add(flute([(0, 0, 0), (14.4, 0, 0), (14.9, 1.5, 1), (14.9, 20, 1), (13.4, 25, 0), (8, 28, 0), (6.6, 31, 0), (0, 31.5, 0)], 22, .8, 2, [0, 1]), "G_BluedWorn", AX(512, -29.5), sharp=32)
     b.add(ext([(-14.6 * math.sin(a) , 14.6 * math.cos(a)) for a in np.linspace(-2.2, 2.2, 22)] + [(-16.4 * math.sin(a), -29.5 - 16.4 * math.cos(a)) for a in np.linspace(-2.2, 2.2, 22)][::1], 11, -5.5), "G_Blued", T(492, 0, 0) @ RY(90) @ RZ(0), .8, 1, "G_BluedWorn", limit=50)
@@ -191,7 +193,7 @@ def harbor():
     k.add(hull([(66, 5, 5, -5, 1, 1), (124, 5, 4, -4, 1, 1)], 2), "G_SteelDark", T(0, 0, 10.2), .4, 1); k.add(hull([(34, 6, 3.5, -3.5, 1, 1), (52, 6, 3.5, -3.5, 1, 1)], 2), "G_SteelDark", T(0, 0, 9.8), .4, 1)
     l = G.part("lifter", (16, -38, 0)); l.add(hull([(16, 20, -37, -41, 1, 1), (100, 20, -36, -40, 1, 1)], 2), "G_Steel", None, .5, 1)
     shell12(G.part("shell"), AX(0)); shell12(G.part("spent"), AX(0), True)
-    G.sock = dict(muzzle=(640, 0, 0), eject=(76, 0, 20), sight=(630, 19.4, 0), rear=(-20, 21.5, 0), eye=-160)
+    G.sock = dict(muzzle=(640, 0, 0), eject=(76, 0, 20), sight=(630, 34.5, 0), rear=(-21, 34.5, 0), eye=-99) # cheek on the stock: the grip hand is beside the eye and never in front of the ring
     return G.build()
 
 
@@ -293,7 +295,7 @@ def longshore():
     for s in (-1, 1): m.add(sweep([(69 + (y + 34) * -.05, y, s * 10) for y in np.linspace(-58, -94, 6)], 1.7, 6), "G_BluedWorn")
     cartridge(m, AX(34, -29, 3), 5.9, 50, 18, (4.0, 38))
     p = G.part("shell"); cartridge(p, AX(0), 5.9, 50, 0, (4.0, 38))
-    G.sock = dict(muzzle=(699, 0, 0), eject=(52, 8, 18), sight=(200, Y, 0), rear=(-138, Y, 0), eye=-214)
+    G.sock = dict(muzzle=(699, 0, 0), eject=(52, 8, 18), sight=(200, Y, 0), rear=(-138, Y, 0), eye=-262)
     return G.build()
 
 
@@ -515,6 +517,82 @@ class Holder:
         return at(x)
 
 
+class Fit:
+    """Settles a whole hand on a solid at once, with the real glove: no skin deeper than the leather gives, palm and finger pads on the surface,
+    joints within what a hand can do. Wrist and all 21 finger angles move together until nothing improves."""
+    GLOVE = None
+    GIVE = 1.0                                                              # mm the leather gives
+
+    def __init__(self, solid, mid, half=(105, 100, 95), step=2.6):
+        """solid: Holder. mid: middle of the part of the drawing the hand will be in."""
+        self.o, self.h = np.array(mid, float) - half, step; n = [int(2 * a / step) + 1 for a in half]; g_ = solid.gap
+        self.d = np.array([g_(V((self.o[0] + i * step, self.o[1] + j * step, self.o[2] + k * step))) for i in range(n[0]) for j in range(n[1]) for k in range(n[2])]).reshape(n)
+        if Fit.GLOVE is None:
+            p, W = glove(); v = p.v * 1000; k = v[:, 0] > -12; f = np.array([t[:3] for t in p.f]); N = np.zeros_like(v); c_ = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); [np.add.at(N, f[:, i], c_) for i in range(3)]; N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
+            W = W.copy(); W[:, 1] += W[:, 0]; W = W[:, 1:]; v, W, N = v[k], W[k], N[k]; pads = {}
+            for i, b in enumerate(BONES):                                   # the soft side of every link
+                M = np.array(BIND[b].inverted()); q = v @ M[:3, :3].T + M[:3, 3]; n_ = N @ M[:3, :3].T; L = (TH_L if b.startswith("thumb") else FING[b[:-2]][1])[int(b[-1]) - 1]; e = b[-1] == "3"
+                pads[b] = np.flatnonzero((W[:, 1 + i] > .55) & (n_[:, 2] < -.72) & (q[:, 0] > L * (.30 if e else .2)) & (q[:, 0] < L * (.95 if e else .85)))
+            near = lambda P, r: np.flatnonzero((np.linalg.norm(v - np.array(P), axis=1) < r) & (N[:, 2] < -.3))
+            pads.update(heel=near((24, 0, -24), 16), ball=near((46, 27, -28), 15), edge=near((46, -26, -23), 14), root=near((80, 4, -16), 16), web=np.flatnonzero((np.linalg.norm(v - np.array((60, 36, -10)), axis=1) < 15)))
+            Fit.GLOVE = v, W, N, pads
+        self.v, self.W, self.N, self.pads = Fit.GLOVE
+
+    def gap(self, P):
+        q = (P - self.o) / self.h; n = np.array(self.d.shape) - 1.001; far = np.linalg.norm(np.maximum(0, np.maximum(-q, q - n)), axis=1) * self.h; q = np.clip(q, 0, n); i = q.astype(int); f = q - i; r = 0
+        for a in (0, 1):
+            for b in (0, 1):
+                for c_ in (0, 1): r = r + self.d[i[:, 0] + a, i[:, 1] + b, i[:, 2] + c_] * (f[:, 0] if a else 1 - f[:, 0]) * (f[:, 1] if b else 1 - f[:, 1]) * (f[:, 2] if c_ else 1 - f[:, 2])
+        return r + far
+
+    def skin(self, H, pose, side):
+        """Glove points in the drawing, and the frames of the bones."""
+        S = H @ MIR if side else H; B, J = fk(pose); M = np.stack([np.eye(4)] + [np.array(B[b] @ BIND[b].inverted()) for b in BONES]); T4 = np.einsum("ni,ijk->njk", self.W, M[:, :3, :]); p = np.einsum("nij,nj->ni", T4[:, :, :3], self.v) + T4[:, :, 3]; A = np.array(S); return p @ A[:3, :3].T + A[:3, 3], B, J, S
+
+    LO = dict(finger=(-8, 0, 0, -12), thumb=(-15, -30, -14, -4, -6)); HI = dict(finger=(92, 106, 66, 12), thumb=(78, 36, 34, 48, 38))
+
+    def solve(self, H, pose, side=0, touch=None, aims=(), free_=(1, 1), rounds=60, say="", palm=False, way=None, top=None):
+        """touch: {pad: weight}. aims: (bone, share of its length, point, weight) brings the soft side of a link to a point of the drawing. free_: how freely the wrist may move and turn. palm: only the wrist moves and only the palm counts. way: where the fingers of a straight hand should point, so that the forearm can follow. top: the wrist stays below this height, out of the line of sight."""
+        ks = ("thumb", *FING); x0 = np.array([0.0] * 6 + [a for k in ks for a in pose[k]]); lo = np.array([-60] * 6 + [a for k in ks for a in self.LO["thumb" if k == "thumb" else "finger"]], float); hi = np.array([60] * 6 + [a for k in ks for a in self.HI["thumb" if k == "thumb" else "finger"]], float); x0 = np.clip(x0, lo, hi)
+        cen = V((70, 0, -14)); cen = V((70, 0, -14)) if not side else V((70, 0, -14)); touch = touch or {}
+        def unpack(x):
+            q, i = {}, 6
+            for k in ks: n = 5 if k == "thumb" else 4; q[k] = tuple(float(a) for a in x[i:i + n]); i += n
+            R = (rot(x[3], "X") @ rot(x[4], "Y") @ rot(x[5], "Z")).to_4x4(); C = Matrix.Translation(cen); return H @ Matrix.Translation(V(x[:3])) @ C @ R @ C.inverted(), q
+        def res(x):
+            A, q = unpack(x); P, B, J, S = self.skin(A, q, side); g_ = self.gap(P); g_ = np.where(back, 9, g_) if palm else g_; deep = np.maximum(0, -g_ - self.GIVE * .8); r = [hard * 2.4 * deep * (1 + .6 * deep)]
+            for k, w in touch.items(): d = g_[self.pads[k]]; m = -1.5 * math.log(float(np.exp(-np.clip(d, -4, 40) / 1.5).mean())); r.append(np.array([w * max(0, m + .3) * 1.0, w * .35 * max(0, float(np.clip(d, 0, 30).mean()) - 1.2)]))
+            for b, t, p, w in aims: L = (TH_L if b.startswith("thumb") else FING[b[:-2]][1])[int(b[-1]) - 1]; rr = (TH_R if b.startswith("thumb") else FING[b[:-2]][3])[int(b[-1]) - 1 + round(t)]; r.append(w * np.array(S @ (B[b] @ V((L * t, 0, -rr))) - V(p)))
+            if top is not None: r.append([1.6 * max(0, A.translation.y - top)])
+            if way is not None: r.append(60 * (np.array(A.to_3x3().col[0]) - way))
+            c_ = []                                                          # fingers lie beside each other, not in each other
+            pts = {k: [(J[k][i].lerp(J[k][i + 1], u), (TH_R if k == "thumb" else FING[k][3])[i] * (1 - u) + (TH_R if k == "thumb" else FING[k][3])[i + 1] * u) for i in range(3) for u in ((.45, .9) if i == 0 else (.2, .6, .95))] for k in ks}
+            for a, b in (("index", "middle"), ("middle", "ring"), ("ring", "pinky"), ("thumb", "index"), ("thumb", "middle"), ("thumb", "ring")):
+                for i, (p, ra) in enumerate(pts[a]):
+                    if a == "thumb" and i < 3: continue
+                    for j, (o, rb) in enumerate(pts[b]):
+                        if a != "thumb" and i < 1 and j < 1: continue
+                        c_.append(max(0, .90 * (ra + rb) - (p - o).length))
+            r.append(1.2 * np.array(c_)); f = x[11:].reshape(4, 4); r.append(.020 * (f[:, 2] - .55 * f[:, 1])); r.append(.05 * f[:, 3]); r.append(.012 * (f[1:, 0] - f[1:, 0].mean())); r.append(.010 * (f[1:, 1] - f[1:, 1].mean()))
+            r.append(np.array([.06 / free_[0]] * 3 + [.07 / free_[1]] * 3) * x[:6]); r.append(.012 * (x[6:] - x0[6:])); r.append(1.5 * np.maximum(0, lo - x) + 1.5 * np.maximum(0, x - hi)); self.last = r; return np.concatenate(r)
+        back = self.W[:, [3] + [i for f in range(1, 5) for i in (f * 3 + 2, f * 3 + 3)]].max(1) > .4; use = 6 if palm else len(x0); x, lam, hard = x0.copy(), 1.0, 1.0; self.trace = []; r = res(x); best = float(r @ r); st = np.array([.4] * 3 + [.5] * 3 + [.8] * 21)
+        for turn_ in range(rounds):
+            Jc = np.stack([(res(x + np.eye(len(x))[i] * st[i]) - r) / st[i] for i in range(use)], 1); A, b = Jc.T @ Jc, Jc.T @ r; was = best
+            while lam < 1e7:
+                dx = -np.linalg.solve(A + lam * np.diag(np.diag(A) + .01), b); dx = np.concatenate([np.clip(dx, -9, 9), np.zeros(len(x) - use)]); y = np.clip(x + dx, lo - 1, hi + 1); ry = res(y); v = float(ry @ ry)
+                if v < best: x, r, best, lam = y, ry, v, lam * .4; break
+                lam = max(lam, 1e-4) * 4
+            lam = min(lam, 10); self.trace.append(round(best))
+            if was - best < 1e-3 * (1 + best) and turn_ > 5: break
+        A, q = unpack(np.clip(x, lo, hi))
+        if say: self.report(A, q, side, touch, say, best)
+        self.cost = best; return A, q
+
+    def report(self, H, pose, side, touch=(), say="", cost=0):
+        P, *_ = self.skin(H, pose, side); g_ = self.gap(P); out = {k: round(float(np.percentile(g_[self.pads[k]], 12)), 1) for k in touch}; bad = {k: v for k, v in out.items() if v > .8}
+        print(f"  hold {say}: cost {cost:.0f}, deepest {max(0, -g_.min()):.1f} mm, {int((g_ < -2).sum())} points under 2 mm, pads off the surface {bad or 'none'}", flush=True); return -g_.min(), out
+
+
 def tree(objs, voxel=.0016):
     """Outer skin of all parts melted together, so that inside and outside are certain."""
     v, f = [], []
@@ -534,32 +612,34 @@ def relaxed(**k): return {**{f: (16, 24, 14, 0) for f in FING}, "thumb": (12, 0,
 
 def grips(name, G):
     """Every hold a hand takes on this gun: {hold: (side, hand matrix in drawing space, finger pose)}."""
-    solid = [o for n, o in G.obj.items() if n not in ("shell", "spent", "loader", "trigger", "ejector")]; S = Holder(solid); out = {}
-    def right(x, y, at, to, thumb, trig, home=(18, 40, 24, 2), seat=True, th=(30, -4, 8, 18, 14), pts=None, start=None):
-        H = put_hand(x, y, at, to); H = S.seat(H, REST, pts=pts) if seat else H; q = S.close(H, relaxed(index=home, thumb=th), fingers=("middle", "ring", "pinky"), start=start)
-        q, a = S.reach(H, q, "index", trig, home=home); q, b = S.reach(H, q, "thumb", thumb, home=th); print(f"  grip {name} right: trigger {a:.1f} thumb {b:.1f}", flush=True); return 0, H, q
-    def left(x, z, at, to, thumb, th=(8, 6, 6, 10, 8), pts=None, sol=S, hold=True, fingers=FING, seat=True):
-        """x fingers, z back of the hand, both in drawing space."""
-        x, z = V(x).normalized(), V(z); z = (z - x * z.dot(x)).normalized(); H = put_hand(x, z.cross(x), (at[0], -at[1], at[2]), to); H = sol.seat(H, REST, 1, pts=pts) if seat else H; q = relaxed(thumb=th)
-        if hold: q = sol.close(H, q, 1, fingers)
-        if thumb: q, b = sol.reach(H, q, "thumb", thumb, 1, home=th); print(f"  grip {name} left: thumb {b:.1f}", flush=True)
-        return 1, H, q
-    W3 = dict(middle=(64, 40, 20), ring=(52, 34, 16), pinky=(46, 32, 16))
+    solid = [o for n, o in G.obj.items() if n not in ("shell", "spent", "loader")]; S = Holder(solid); out = {}; F3 = ("middle", "ring", "pinky"); wrap = {**{f"{k}_{i}": w for k in F3 for i, w in ((1, .25), (2, .6), (3, 1.2))}, "root": .6, "heel": .4, "ball": .9, "web": 2.2}
+    def right(x, y, at, to, trig, thumb, th=(40, 0, 2, 12, 10), index=(6, 58, 30, 2), start=dict(middle=(64, 40, 20), ring=(60, 40, 20), pinky=(56, 40, 20)), free_=(1, 1), way=None, top=None, **k):
+        """x: fingers, y: thumb side, `at` of the hand lies on `to` of the gun; trig, thumb: where their pads go."""
+        way = np.array(V(way or x).normalized()); fit, best = Fit(S, put_hand(x, y, at, to) @ V((66, 0, -24))), None; w = {**wrap, "thumb_3": 1.1, "thumb_2": .5, "index_3": .8, **k}; aims = [("index_3", .55, trig, 1), ("thumb_3", .6, thumb, .3)]
+        for out_, roll in ((0, 0), (14, 0), (14, 12), (26, 0)):             # several ways to take hold; the best one stays
+            H = put_hand(x, y, at, to); H = Matrix.Translation(V(to)) @ RY(-out_) @ Matrix.Translation(-V(to)) @ H @ T(*at) @ RX(roll) @ T(*at).inverted()
+            H, _ = fit.solve(H @ T(0, 0, 20), relaxed(thumb=th), 0, dict(root=.8, heel=.4, ball=1, web=2, edge=.4), (), (3, 1.5), 24, palm=True, way=way, top=top); q = S.close(H, {**relaxed(), "index": index, "thumb": th}, 0, F3, start=start); H, q = fit.solve(H, q, 0, w, aims, free_, 34, way=way, top=top)
+            if best is None or fit.cost < best[0]: best = fit.cost, H, q
+        fit.report(*best[1:], 0, w, f"{name} right", best[0]); return 0, *best[1:]
+    def left(x, z, at, to, thumb, th=(8, 6, 6, 14, 12), free_=(1, 1), **k):
+        """x: fingers, z: back of the hand."""
+        x, z = V(x).normalized(), V(z); z = (z - x * z.dot(x)).normalized(); H = put_hand(x, z.cross(x), (at[0], -at[1], at[2]), to); fit = Fit(S, H @ V((66, 0, -24))); H, _ = fit.solve(H @ T(0, 0, 14), relaxed(thumb=th), 1, dict(root=1, heel=.3, ball=.7, edge=.5), (), (2, 1), 24, palm=True); q = S.close(H, relaxed(thumb=th), 1); w = {**wrap, "index_1": .5, "index_2": .8, "index_3": 1.2, "thumb_3": 1, "thumb_2": .5, "web": .4, "heel": .3, **k}
+        return 1, *fit.solve(H, q, 1, w, [("thumb_3", .6, thumb, .16)], free_, say=f"{name} left")
     if name == "alderman":
-        out["r"] = right((.95, -.27, .16), (.27, .96, 0), (61, 35, -12), (-37, -30, 0), (4, -25, -18.5), (19, -53, 2), home=(12, 45, 26, 2), th=(42, 4, 0, 10, 8), start=dict(middle=(64, 40, 20), ring=(40, 30, 15)))
+        out["r"] = right((.97, -.24, 0), (.24, .97, 0), (58, 34, -13), (-37, -26, 0), (18, -52, 0), (8, -30, -15), way=(.90, -.22, .36), th=(44, 2, 0, 12, 12))
     elif name == "harbor":
-        out["r"] = right((.86, -.45, .20), (.45, .88, 0), (61, 35, -12), (-97, -17, 3), (-54, -26, -17), (6, -62, 2), th=(46, 0, 4, 10, 8), start=W3); out["l"] = left((.52, .10, .86), (.05, -1, .12), (74, 0, -15), (352, -51, 0), (372, -20, -22))
+        out["r"] = right((.96, -.06, .26), (.06, .99, 0), (58, 34, -13), (-97, -15, 3), (10, -62, 0), (-62, -26, -17), way=(.95, .02, .30), top=-22); out["l"] = left((.40, .10, .90), (.05, -1, .10), (74, 0, -15), (346, -50.5, 0), (366, -24, -21))
     elif name == "riveter":
-        out["r"] = right((.95, -.27, .16), (.27, .96, 0), (61, 35, -12), (-63, -58, 0), (-24, -55, -15), (6, -60, 2), th=(42, 4, 0, 10, 8), start=W3); out["l"] = left((.52, .10, .86), (.05, -1, .12), (74, 0, -15), (228, -43, 0), (246, -18, -17))
+        out["r"] = right((.97, -.24, 0), (.24, .97, 0), (58, 34, -13), (-60, -60, 0), (10, -60, 0), (-24, -66, -14), way=(.90, -.22, .36), th=(44, 2, 0, 12, 12)); out["l"] = left((.40, .10, .90), (.05, -1, .10), (74, 0, -15), (228, -43, 0), (246, -20, -17))
     else:
-        out["r"] = right((.86, -.45, .20), (.45, .88, 0), (61, 35, -12), (-113, -19, 3), (-70, -30, -20), (-8, -62, 2), th=(46, 0, 4, 10, 8), start=W3); out["l"] = left((.52, .10, .86), (.05, -1, .12), (74, 0, -15), (232, -40, 0), (252, -14, -20))
+        out["r"] = right((.94, -.30, .10), (.30, .95, 0), (58, 34, -13), (-113, -17, 3), (-4, -62, 0), (-78, -28, -18), way=(.93, -.12, .30), top=-14); out["l"] = left((.40, .10, .90), (.05, -1, .10), (74, 0, -15), (232, -40, 0), (252, -16, -20))
     return out
 
 
 # ------------------------------------------------------------------------------------------------ first-person clips
 # View space is drawn like a gun: x ahead, y up, z to the right, millimetres, the eye at 0.
 FPS = 30
-HIP = {"alderman": ((470, -128, 112), (-2.0, 1.5, 2)), "harbor": ((338, -146, 112), (-3.0, 1.0, 4)), "riveter": ((330, -152, 114), (-3.0, 1.0, 3)), "longshore": ((342, -152, 110), (-2.5, .5, 4))}
+HIP = {"alderman": ((385, -98, 98), (-2.0, 3.0, 2)), "harbor": ((345, -138, 108), (-3.0, 1.5, 4)), "riveter": ((345, -136, 108), (-3.0, 1.5, 3)), "longshore": ((350, -146, 108), (-2.5, 1.0, 4))}
 SHOULDER = (V((-110, -300, 215)), V((-60, -300, -190)))
 POLE = (V((-.35, -.80, .50)), V((-.30, -.85, -.42)))
 RELOAD = {"alderman": 2.2, "harbor": .55, "riveter": 2.8, "longshore": 2.6}
@@ -633,7 +713,8 @@ def limb(W, side):
     """Shoulder, elbow and the three arm matrices for a hand at W (view space, mm). Thumb up with the elbow below is the arm's zero turn."""
     S, L1, L2 = SHOULDER[side].copy(), UPPER * 1000, FORE * 1000; w = W.translation; d = w - S; far = (L1 + L2) * .975
     if d.length > far: S = w - d.normalized() * far; d = w - S
-    L = max(d.length, 120); u = d.normalized(); p = POLE[side] * .45 + (w - (W.to_3x3() @ V((1, 0, 0))) * L2 - S) / L1; p = (p - u * p.dot(u)).normalized();       # the elbow goes where the wrist stays straight ca = max(-1, min(1, (L1 * L1 + L * L - L2 * L2) / (2 * L1 * L))); E = S + u * L1 * ca + p * L1 * math.sqrt(1 - ca * ca)
+    L = max(d.length, 120); u = d.normalized(); p = POLE[side] * .45 + (w - (W.to_3x3() @ V((1, 0, 0))) * L2 - S) / L1; p = (p - u * p.dot(u)).normalized()   # the elbow goes where the wrist stays straight
+    ca = max(-1, min(1, (L1 * L1 + L * L - L2 * L2) / (2 * L1 * L))); E = S + u * L1 * ca + p * L1 * math.sqrt(1 - ca * ca)
     x = (w - E).normalized(); y0 = -p if side == 0 else p; y0 = (y0 - x * y0.dot(x)).normalized(); z0 = x.cross(y0); h = W.to_3x3() @ V((0, 1, 0)); h = h - x * h.dot(x); a = math.atan2(h.dot(z0), h.dot(y0)) if h.length > .15 else 0
     F = Matrix((x, y0, z0)).transposed(); xu = (E - S).normalized(); yu = (y0 - xu * y0.dot(xu)).normalized(); U = Matrix((xu, yu, xu.cross(yu))).transposed()
     bend = math.degrees(math.acos(max(-1, min(1, x.dot(W.to_3x3() @ V((1, 0, 0)))))))
@@ -644,8 +725,17 @@ OUT_L = ("view", free((120, -470, -210), (.8, .3, .3), (-.3, .4, -.8)), curl(.45
 """Hands waiting out of sight."""
 
 
-def gun_clips(name, G, H):
-    """Everything the player does with one gun. H: the holds from grips()."""
+def bag_at(top, x, y, z, turn): return pose6((x, y, z), turn) @ RY(90) @ T(0, -top, 0)
+
+
+def bag_left(G):
+    """The left fist round the grip of a loot bag."""
+    top = G.sock["grip"][1]; S = Holder(list(G.obj.values())); H = S.seat(free((0, top + 13, 0), (-.05, .02, 1), (0, 1, .02), (82, 0, -16)), REST, 1); q = S.close(H, curl(.1, th=(38, -4, 4, 28, 20)), 1, start={k: (32, 35, 21) for k in FING})
+    return top, H, S.reach(H, q, "thumb", (-26, top - 4, 8), 1, home=q["thumb"])[0]
+
+
+def gun_clips(name, G, H, bag=None):
+    """Everything the player does with one gun. H: the holds from grips(). bag: from bag_left()."""
     r = ("gun",) + H["r"][1:]; C = {}; two = "l" in H; l = ("slide" if name == "harbor" else "gun",) + H["l"][1:] if two else OUT_L; S = Holder([o for n, o in G.obj.items() if n not in ("shell", "spent", "loader")])
     still = dict(right=[(0, r)], left=[(0, l)]); trig = {"trigger": [(0, (0, 0, 0, 0, 0, 0)), (.03, (0, 0, 0, 0, -16, 0)), (.12, (0,) * 6)]}; Z = (0,) * 6
     pull = {**H["r"][2], "index": tuple(a + b for a, b in zip(H["r"][2]["index"], (3, 8, 6, 0)))}; press = ("gun", H["r"][1], pull)
@@ -653,11 +743,21 @@ def gun_clips(name, G, H):
     breath = lambda k=1.0, N=3.2: [(0, Z), (N * .25, (0, 1.6 * k, .8 * k, .10 * k, .28 * k, .1)), (N * .5, (0, 2.6 * k, 0, .2 * k, .40 * k, .2)), (N * .75, (0, 1.2 * k, -.7 * k, .08 * k, .2 * k, .05)), (N, Z)]
     C["idle"] = Clip(3.2, breath(), loop=True, **still)
     C["walk"] = Clip(.96, [(0, (0, 0, -4, -.4, -.3, -.6)), (.12, (2, -5, -2, -.2, -.6, -.3)), (.24, (0, 2, 2, .2, .1, .4)), (.48, (0, 0, 5, .5, -.3, .8)), (.60, (2, -5, 2.5, .2, -.6, .4)), (.72, (0, 2, -1, -.2, .1, -.2)), (.96, (0, 0, -4, -.4, -.3, -.6))], loop=True, **still)
-    if two: s0 = (-46, -40, -34, -46, 24, 20); s1 = lambda k: tuple(a + b for a, b in zip(s0, k))
-    else: s0 = (-70, -46, -6, -8, 44, -8); s1 = lambda k: tuple(a + b for a, b in zip(s0, k))
+    if two: s0 = (-40, -44, -26, -44, 15, 20); s1 = lambda k: tuple(a + b for a, b in zip(s0, k))
+    else: s0 = (-40, -12, -4, -16, 36, -10); s1 = lambda k: tuple(a + b for a, b in zip(s0, k))
     C["sprint"] = Clip(.62, [(0, s1((0, 0, -14, -2, -1, -3))), (.10, s1((3, -13, -6, -1, -3.5, -1))), (.31, s1((0, 5, 14, 2.5, 1, 3))), (.41, s1((3, -13, 6, 1, -3.5, 1))), (.62, s1((0, 0, -14, -2, -1, -3)))], loop=True, **still)
     down = (-90, -330, 40, 8, -38, 10); C["draw"] = Clip(.55 if two else .45, [(0, down), (.26, (6, -26, 4, 1, 7, -4)), (.40, (0, 3, 0, 0, -1, 0)), (.55 if two else .45, Z)], right=[(0, r)], left=[(0, OUT_L if two else l), (.12, OUT_L), (.38, l)] if two else [(0, l)])
     C["away"] = Clip(.32, [(0, Z), (.08, (0, 6, 0, 0, 2, 0)), (.32, down)], **still)
+    # over a wall: the gun goes high and back in the right hand, the left lands flat on the edge and pushes the body past it. The page runs it with the climb
+    flat = lambda *p: ("view", free(p, (.93, -.02, .36), (.10, .99, -.05), (90, 0, -16)), curl(.10, th=(4, 22, 2, 6, 6), spread=5)); high = (-52, 14, 46, 10, 20, 20)
+    C["vault"] = Clip(1.0, [(0, Z), (.20, high), (.70, tuple(k * .8 for k in high)), (1.0, Z)], right=[(0, r)], left=[(0, l), (.17, flat(485, -158, -146)), (.32, flat(470, -170, -146)), (.62, flat(360, -300, -166)), (.76, flat(330, -430, -200)), (1.0, l)])
+    # a loot bag in the left fist, the gun alone in the right
+    if bag:
+        top, bh, bq = bag; at = lambda *k: ("view", bag_at(top, *k)); fist = ("bag", bh, bq); one = (-14, -14, 22, 3, 2, 7) if two else (-6, -10, 14, 2, 1, 4); sink = (430, -560, -250, (-10, -14, 6)); hang = (505, -190, -258, (-7, 12, -5))
+        C["carry_in"] = Clip(.30, [(0, Z), (.30, one)], right=[(0, r)], left=[(0, l), (.07, fist), (.30, fist)], items={"bag": [(0, *at(*sink)), (.06, *at(*sink)), (.30, *at(*hang))]})
+        C["carry"] = Clip(1.6, [(0, one), (.8, tuple(a + b for a, b in zip(one, (0, 2.4, 0, .1, .4, .2)))), (1.6, one)], right=[(0, r)], left=[(0, fist)], items={"bag": [(0, *at(*hang)), (.8, *at(505, -194, -258, (-7, 11, -4))), (1.6, *at(*hang))]}, loop=True)
+        C["carry_out"] = Clip(.20, [(0, one), (.20, Z)], right=[(0, r)], left=[(0, fist), (.03, fist), (.19, l), (.20, l)], items={"bag": [(0, *at(*hang)), (.13, *at(*sink)), (.20, *at(*sink))]})
+        C["carry_throw"] = Clip(.55, [(0, one), (.12, tuple(k * 1.6 for k in one)), (.30, (8, 6, -6, -3, 1, -3)), (.55, Z)], right=[(0, r)], left=[(0, fist), (.23, fist), (.31, ("view", free((560, -20, -170), (.92, .30, .2), (-.25, .85, -.4), (80, 0, -16)), curl(.06))), (.53, l), (.55, l)], items={"bag": [(0, *at(*hang)), (.10, *at(330, -330, -270, (-20, -16, -12))), (.24, *at(560, -120, -150, (4, 24, 4))), (.32, *at(1000, 40, -60, (10, 40, 8))), (.36, "view", T(0, -3000, 0))]}, events={"release": .25})
     # shout and point with the free hand; the gun dips
     pt = lambda *a: ("view", free(*a), curl(.92, index=.02, th=(34, -4, 6, 30, 20)))
     C["point"] = Clip(1.05, [(0, Z), (.22, (-26, -22, 14, 5, -5, 6)), (.72, (-24, -20, 14, 5, -5, 6)), (1.05, Z)], right=[(0, r)], left=[(0, l), (.10, l), (.27, pt((452, -58, -120), (.97, .10, .20), (.05, .9, -.42)) + ((0, 40, -40),)), (.36, pt((492, -46, -112), (.98, .10, .18), (.05, .9, -.42))), (.68, pt((486, -50, -112), (.98, .08, .18), (.05, .9, -.42))), (.98, l), (1.05, l)], events={"shout": .22})
@@ -974,8 +1074,8 @@ def bullhorn():
 
 def wheel():
     """Steering wheel of the getaway car with its column; the face is in the plane x = 0, the driver looks along +x."""
-    M = Thing("Wheel"); p = M.b; R = 205; q = [V((0, R * math.cos(TAU * i / 72), R * math.sin(TAU * i / 72))) for i in range(72)]; p.add(sweep(q, 11.5, 12, closed=True), "G_Bakelite")
-    for i in range(24): a = TAU * i / 24; p.add(torus(11.8, .9, 12, 4), "G_BrassOld" if False else "G_Bakelite", T(0, R * math.cos(a), R * math.sin(a)) @ RX(math.degrees(a) + 0) @ T())
+    M = Thing("Wheel"); p = M.b; R = 208; q = [V((0, R * math.cos(TAU * i / 72), R * math.sin(TAU * i / 72))) for i in range(72)]; p.add(sweep(q, 12.9, 12, closed=True), "G_Bakelite")
+    for i in range(24): a = TAU * i / 24; p.add(torus(13.2, .9, 12, 4), "G_BrassOld" if False else "G_Bakelite", T(0, R * math.cos(a), R * math.sin(a)) @ RX(math.degrees(a) + 0) @ T())
     for a in (90, 210, 330): b = math.radians(a - 90 + 90); d = V((0, math.cos(b), math.sin(b))); p.add(sweep([d * 30 + V((26, 0, 0)), d * 110 + V((18, 0, 0)), d * 198], fil([(-3, -9), (3, -9), (3, 9), (-3, 9)], 1.4, 2), up=(1, 0, 0)), "G_Steel", None, sharp=50)
     p.add(torus(120, 4, 48, 8), "G_Steel", T(16, 0, 0) @ RY(90)); p.add(lathe(fil([(0, -14), (30, -12), (40, -2), (42, 12), (30, 30), (24, 60), (24, 420), (0, 420)], 3, 2), 32), "G_Bakelite", RY(90), sharp=50); p.add(lathe([(0, -15.5), (22, -14.6), (24, -13), (0, -12)], 28), "G_Brass", RY(90)); M.sock = dict(R=R); return M.build()
 
@@ -1004,8 +1104,8 @@ def free_clips(I, view):
     out = lambda s, q=None: ("view", (OUT_L if s else OUT_R)[1], q or curl(.4))
     # mask: both hands on the rim, up from the lap, over the face, straps let go
     mr = fit("mask", free((50, 62, 106), (.86, .34, -.36), (.30, .35, .89), (84, 6, -15)), 0, .1, (40, 60, 88), (10, 14, 4, 8, 6)); ml = fit("mask", free((50, 62, -106), (.86, .34, .36), (.30, .35, -.89), (84, -6, -15)), 1, .1, (40, 60, -88), (10, 14, 4, 8, 6))
-    low, look, near, on = pose6((250, -520, 20), (6, -52, 8)), pose6((205, -262, 4), (3, -24, 3)), pose6((60, -170, 0), (0, -9, 0)), T(-92, -119, 0)
-    path = [(0, "view", low), (.34, "view", look), (.56, "view", pose6((196, -250, 0), (-3, -20, -3))), (.86, "view", near), (.98, "view", on)]; tie = lambda s: ("view", free((-60, -30, s * 128), (-.62, .12, -s * .78), (.30, .30, s * .90)), curl(.35))
+    low, look, near, on = pose6((250, -480, 20), (6, -52, 8)), pose6((300, -196, 6), (4, -16, 5)), pose6((96, -146, 0), (0, -6, 0)), T(-92, -119, 0)
+    path = [(0, "view", low), (.34, "view", look), (.56, "view", pose6((282, -178, 0), (-3, -12, -3))), (.86, "view", near), (.98, "view", on)]; tie = lambda s: ("view", free((-60, -30, s * 128), (-.62, .12, -s * .78), (.30, .30, s * .90)), curl(.35))
     C["mask_on"] = Clip(1.2, right=[(0, mr), (.98, mr), (1.08, tie(1)), (1.2, out(0))], left=[(0, ml), (.98, ml), (1.08, tie(-1)), (1.2, out(1))], items={"mask": path + [(1.03, "view", T(-140, -122, 0)), (1.08, "view", gone)]}, events={"dark": .90, "worn": 1.0})
     C["mask_off"] = Clip(.9, right=[(0, out(0)), (.18, mr), (.9, mr)], left=[(0, out(1)), (.18, ml), (.9, ml)], items={"mask": [(0, "view", on), (.18, "view", on), (.40, "view", near), (.60, "view", look), (.9, "view", low)]}, events={"dark": .18, "bare": .3})
     # drill: carried by its handle, pressed against the steel, clamps turned, switched on
@@ -1033,19 +1133,22 @@ def free_clips(I, view):
     # watchman's key in the time clock
     kr = ("clockkey", free((-2, 0, 0), (.80, -.05, -.58), (.45, .55, .68), (124, 16, -26)), curl(.62, th=(40, 4, 2, 14, 10), index=.44))
     C["key"] = Clip(1.4, right=[(0, kr), (1.4, kr)], left=[(0, out(1))], items={"clockkey": [(0, "view", pose6((330, -420, 170))), (.36, "view", pose6((470, -110, 60))), (.50, "view", pose6((520, -110, 60))), (.62, "view", pose6((520, -110, 60))), (.86, "view", pose6((520, -110, 60), (0, 0, 92))), (1.0, "view", pose6((520, -110, 60), (0, 0, 88))), (1.12, "view", pose6((470, -120, 66), (0, 0, 60))), (1.4, "view", pose6((330, -430, 170)))]}, events={"in": .5, "punch": .86})
+    # over a wall with empty hands
+    pl_ = lambda x, y, z, s: ("view", free((x, y, s * z), (.93, -.02, -s * .36), (.10, .99, s * .05), (90, 0, -16)), curl(.10, th=(4, 22, 2, 6, 6), spread=5))
+    C["vault"] = Clip(1.0, right=[(0, out(0)), (.18, pl_(488, -154, 140, 1)), (.60, pl_(330, -340, 165, 1)), (.80, out(0)), (1.0, out(0))], left=[(0, out(1)), (.15, pl_(478, -164, 150, -1)), (.62, pl_(330, -330, 170, -1)), (.82, out(1)), (1.0, out(1))])
     # loot bag: hauled up by the grip, held against the chest, thrown
     top = I["bag"].sock["grip"][1]; br = fit("bag", free((0, top + 13, 0), (-.05, .02, -1), (0, 1, .02), (82, 0, -16)), 0, .35, (-26, top - 4, -8), (38, -4, 4, 28, 20)); bl = fit("bag", free((-250, 60, -110), (.45, .55, .70), (-.45, -.55, -.70), (70, 0, -16)), 1, .06)
-    B = lambda x, y, z, r: pose6((x, y, z), r) @ RY(90) @ T(0, -top, 0); hold = B(330, -205, 40, (6, 4, 6))
+    B = lambda *k: bag_at(top, *k); hold = B(330, -205, 40, (6, 4, 6))
     C["bag_lift"] = Clip(.5, right=[(0, br), (.5, br)], left=[(0, bl), (.5, bl)], items={"bag": [(0, "view", B(420, -560, 60, (10, -20, 0))), (.32, "view", B(330, -190, 40, (6, 10, 8))), (.5, "view", hold)]})
     C["bag_hold"] = Clip(1.6, right=[(0, br)], left=[(0, bl)], items={"bag": [(0, "view", hold), (.8, "view", B(330, -209, 40, (6, 3, 5))), (1.6, "view", hold)]}, loop=True)
     fly = ("view", free((560, 20, 120), (.92, .30, -.2), (-.25, .85, .4), (80, 0, -16)), curl(.06)); fll = ("view", free((540, -10, -130), (.90, .32, .2), (.2, -.85, -.4), (80, 0, -16)), curl(.06))
     C["bag_throw"] = Clip(.62, right=[(0, br), (.25, br), (.33, fly), (.62, out(0))], left=[(0, bl), (.24, bl), (.33, fll), (.62, out(1))], items={"bag": [(0, "view", hold), (.13, "view", B(230, -300, 90, (22, -14, 12))), (.27, "view", B(520, -90, 0, (-4, 24, -4))), (.36, "view", B(900, 60, -20, (-10, 40, -8))), (.40, "view", gone)]}, events={"release": .28})
-    # driving: hands at ten to two; the `steer` clip runs from full left (t = 0) through straight (t = 1) to full right (t = 2)
+    # driving: hands at ten to two on the wheel of the town's cars, seen from the driver's eye in Web/src/drive.js; the `steer` clip runs from full left (t = 0) through straight (t = 1) to full right (t = 2)
     a = math.radians(58); R = I["wheel"].sock["R"]; at = lambda s: V((0, R * math.cos(a), s * R * math.sin(a))); tan = lambda s: V((0, math.sin(a), -s * math.cos(a)))
     wr = fit("wheel", free(at(1) + V((-9, 0, 0)), V((.55, .62, -.55)), V((-.80, .30, .50)), (82, 2, -17)), 0, .15, at(1) + tan(1) * 34 + V((-10, 0, 0)), (12, 10, 4, 14, 10)); wl = fit("wheel", free(at(-1) + V((-9, 0, 0)), V((.55, .62, .55)), V((-.80, .30, -.50)), (82, -2, -17)), 1, .15, at(-1) + tan(-1) * 34 + V((-10, 0, 0)), (12, 10, 4, 14, 10))
-    W = lambda d, x=0: pose6((455 + x, -262, 0), (0, -24, 0)) @ RX(d); grip = dict(right=[(0, wr)], left=[(0, wl)])
+    W = lambda d, x=0: pose6((435 + x, -275, 0), (0, -34.8, 0)) @ RX(d); grip = dict(right=[(0, wr)], left=[(0, wl)])
     C["drive"] = Clip(2.0, items={"wheel": [(0, "view", W(0)), (.5, "view", W(1.6, .6)), (1.0, "view", W(.3)), (1.5, "view", W(-1.4, .6)), (2.0, "view", W(0))]}, loop=True, **grip)
-    C["steer"] = Clip(2.0, items={"wheel": [(k / 8, "view", W(-78 + 156 * k / 16)) for k in range(17)]}, **grip)
+    C["steer"] = Clip(2.0, items={"wheel": [(k / 8, "view", W(-72 + 144 * k / 16)) for k in range(17)]}, **grip)
     # small throw with the left hand: gas grenade, coin, smoke
     th = lambda p, x, q: ("view", free(p, x, (-.35, .30, -.88), (84, 0, -30)), q); C["toss"] = Clip(.6, right=[(0, out(0))], left=[(0, out(1, curl(.62))), (.16, th((60, 30, -330), (.10, .95, .25), curl(.62))), (.27, th((430, 90, -190), (.90, .42, .1), curl(.5))), (.32, th((520, 10, -150), (.96, -.2, .15), curl(.05))), (.6, out(1))], events={"release": .27})
     return C

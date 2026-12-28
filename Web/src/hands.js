@@ -1,49 +1,100 @@
 // Your own two hands. They live in a layer of their own in front of the camera, so a wall never cuts through a gun.
-import { THREE, at } from './gfx.js';
+// The clips of arsenal.glb carry what the hands do; everything that follows the body (steps, turns, landings, walls) is laid on top of them here.
+import { THREE } from './gfx.js';
 import { Spring, clamp, lerp, ease, smooth, opt, rand } from './core.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-const V3 = THREE.Vector3, NAMES = ['alderman', 'harbor', 'riveter', 'longshore'];
-// Metres and radians in front of the eye. hip: where the gun rests; sight: height of the sights over the bore; eye: distance of the eye while aiming.
+import { FirstPerson } from '../data/crew_kit.js';
+const V3 = THREE.Vector3, { sin, cos, abs, min, max, PI } = Math, FOV = 54, MASK_T = 1.2; // seconds the mask key is held (MaskTime in the rules)
+export const NAMES = ['alderman', 'harbor', 'riveter', 'longshore'], MASKS = ['heron', 'moon', 'furnace', 'clock'];
+// kick: back, up and roll that a shot adds to its clip. fov: of the view while aiming. weight: how far the gun trails behind the body. low: length that has to fit in front of a wall, m
 const G = [
-	{ hip: [.085, -.105, -.40], rot: [.02, .05, 0], sight: .0186, eye: .36, muz: .1415, kick: [.045, .16, .05], fov: 60, ej: null },
-	{ hip: [.105, -.135, -.30], rot: [.015, .045, .02], sight: .0205, eye: .20, muz: .640, kick: [.075, .13, .035], fov: 62, ej: [.02, 0, -.076] },
-	{ hip: [.100, -.150, -.30], rot: [.01, .04, .015], sight: .0311, eye: .235, muz: .372, kick: [.018, .030, .012], fov: 62, ej: [.02, .012, -.082] },
-	{ hip: [.105, -.140, -.27], rot: [.015, .045, .02], sight: .0500, eye: .214, muz: .699, kick: [.070, .11, .03], fov: 24, ej: [.018, .008, -.052], scope: true }];
-const bell = (t, a, b, c, d) => smooth((t - a) / (b - a)) * (1 - smooth((t - c) / (d - c))); // up from a to b, down from c to d
+	{ kick: [.020, .060, .05], fov: 60, weight: .8, low: .62 }, { kick: [.034, .050, .035], fov: 62, weight: 1.15, low: .98 },
+	{ kick: [.009, .013, .012], fov: 62, weight: 1.2, low: .92 }, { kick: [.030, .045, .03], fov: 24, weight: 1.25, low: 1.0, scope: true }];
+// What the hands do while he works on something, by the number of the job (EDo). A number at the end: the clip follows the job, otherwise it repeats.
+const JOBS = { 3: ['use'], 4: ['use'], 5: ['use'], 7: ['use'], 8: ['use'], 9: ['use'], 10: ['use'], 11: ['key', 1], 14: ['drill_place', 1], 15: ['use'], 17: ['use'], 19: ['use'], 22: ['rope', 1], 24: ['revive'], 26: ['use'], 27: ['use'], 28: ['use'], 29: ['use'] };
+const bump = (t, a, b) => t > 0 && t < 1 ? smooth(t / a) * (1 - smooth((t - b) / (1 - b))) : 0;
 export class Hands {
 	constructor(view, fx) {
-		this.v = view; this.fx = fx; this.root = new THREE.Group(); view.hands.add(this.root); this.guns = []; this.i = -1; this.next = -1; this.ads = 0; this.up = 0; this.run = 0; this.near = 0; this.busy = 0; this.t = 0; this.bob = 0; this.pump = 1; this.bolt = 1; this.jab = 1; this.rel = 0; this.relT = 1; this.spin = 0; this.low = 0; this.toss = 1;
-		this.lagX = new Spring(90, 14); this.lagY = new Spring(90, 14); this.kz = new Spring(260, 20); this.kp = new Spring(210, 17); this.kr = new Spring(160, 14); this.drop = new Spring(120, 13); this.m = new V3(); this.q = new V3();
+		this.v = view; this.fx = fx; this.root = new THREE.Group(); this.root.visible = false; view.hands.add(this.root); this.still = []; this.q = new V3(); this.m = new V3(); this.e = new THREE.Euler(0, 0, 0, 'YXZ'); this.w = new THREE.Matrix4(); this.w2 = new THREE.Matrix4(); this.i = -1; this.next = -1; this.up = 0; this.ads = 0; this.kick = 0; this.sinceShot = 9;
+		const S = (k, d) => new Spring(k, d); this.s = { lx: S(110, 17), ly: S(110, 17), kz: S(260, 20), kp: S(210, 17), kr: S(160, 14), kx: S(160, 14), drop: S(130, 15) }; this.reset();
 	}
+	reset() { Object.assign(this, { mode: '', gate: 0, run: 0, near: 0, low: 0, crouch: 0, bag: 0, t: 0, amp: 0, step: 0, vx: 0, vf: 0, ve: 0, wx: 0, wf: 0, eye: null, rel: false, relWas: 0, shot: false, maskP: 0, helm: 0, out: 0 }); for (const k in this.s) this.s[k].x = this.s[k].v = 0; }
 	async load(get, gearSurfaces) {
-		const [meta, bin] = await Promise.all([fetch('data/arsenal.json').then(r => r.json()), get('data/arsenal.glb')]), g = await new GLTFLoader().parseAsync(bin, ''); this.sf = gearSurfaces(meta); this.sf.dress(g.scene); this.file = g; g.scene.updateMatrixWorld(true);
-		NAMES.forEach((n, i) => { const o = g.scene.getObjectByName(n); if (!o) return; const P = {}; o.traverse(c => { if (c.name.startsWith(n + '_') && !c.name.endsWith('_mesh')) { const k = c.name.slice(n.length + 1); P[k] = c; c.userData.p = c.position.clone(); c.userData.q = c.quaternion.clone(); } }); const h = new THREE.Group(); h.add(o); o.position.set(0, 0, 0); h.visible = false; this.root.add(h); const s = meta.sockets?.[n] || meta.sock?.[n]; if (s?.sight) { G[i].sight = Math.abs(s.sight[1]) < 1 ? s.sight[1] : s.sight[1] / 1000; } this.guns[i] = { h, o, P, d: G[i] }; });
-		return this;
+		const [meta, bin] = await Promise.all([fetch('data/arsenal.json').then(r => r.json()), get('data/arsenal.glb')]), g = await new GLTFLoader().parseAsync(bin, ''), sf = this.sf = gearSurfaces(meta), own = []; g.clips = Object.fromEntries(g.animations.map(a => [a.name, a]));
+		g.scene.traverse(o => { if (o.isMesh && (o.material.name === 'mask' || o.material.name === 'glow')) own.push([o, o.material.name]); }); sf.dress(g.scene);
+		const px = (...c) => { const t = new THREE.DataTexture(new Uint8Array([...c, 255]), 1, 1, THREE.RGBAFormat); t.needsUpdate = true; return t; }, ink = new THREE.TextureLoader().load('data/arsenal_masks_C.jpg'); ink.flipY = false; ink.anisotropy = 8;
+		sf.mask = sf.make('mask', ink, sf.T.steel, px(255, 92, 26), .2, .12); sf.glow = sf.make('glow', px(255, 106, 24), sf.T.steel, px(255, 160, 0), .2, 0); sf.glow.uniforms.uGlow.value = 1.4; for (const [o, k] of own) o.material = sf[k];
+		this.file = g; this.meta = meta; g.scene.updateMatrixWorld(true); NAMES.forEach((n, i) => { const o = g.scene.getObjectByName(n).clone(true), away = []; o.traverse(c => { if (/_(shell|spent|loader)$/.test(c.name)) away.push(c); c.visible = true; }); away.forEach(c => c.removeFromParent()); o.position.set(0, 0, 0); this.still[i] = o; });
+		this.fp = new FirstPerson(g, meta); this.root.add(this.fp.root); this.fp.gun(null); return this;
 	}
-	world(i) { const g = this.guns[i]; if (!g) return null; const o = g.o.clone(true); const drop = []; o.traverse(c => { if (/_hand_/.test(c.name)) drop.push(c); c.visible = true; }); drop.forEach(c => c.parent.remove(c)); return o; } // the same gun for other people's hands and for the floor
-	take(i, quick) { if (this.next === i || this.i === i && this.next < 0) return; this.next = i; this.swapT = quick ? .12 : .3; }
-	shoot(i, power = 1) { const k = G[i].kick, s = this.ads > .5 ? .62 : 1; this.kz.hit(k[0] * 26 * s * power); this.kp.hit(k[1] * 16 * s * power); this.kr.hit(rand(-1, 1) * k[2] * 16 * s); if (i === 1) this.pump = 0; if (i === 3) this.bolt = 0; if (i === 0) this.spin += Math.PI / 3; if (i === 2) this.bang = .05; }
-	hit() { this.jab = 0; } land(v) { this.drop.hit(-v); } throwBag() { this.toss = 0; }
-	reload(T) { this.rel = this.relT = T; this.relAt = 0; }
-	part(g, n, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) { const p = g.P[n]; if (!p) return; const u = p.userData; p.position.set(u.p.x + x, u.p.y + y, u.p.z + z); p.quaternion.copy(u.q); if (rx) p.rotateX(rx); if (ry) p.rotateY(ry); if (rz) p.rotateZ(rz); }
-	update(dt, s, o) { // o: lookX, lookY (this frame), ahead (metres to a wall), busy, hide, camera bob
-		const want = s.masked && !o.hide; this.t += dt; if (this.i < 0 || this.next >= 0) { if (this.i < 0) { this.i = this.next >= 0 ? this.next : s.gun; this.next = -1; } else { this.up = Math.max(0, this.up - dt / this.swapT); if (this.up <= 0) { this.i = this.next; this.next = -1; this.rel = 0; } } } else this.up = clamp(this.up + (want ? dt / .30 : -dt / .2), 0, 1); if (!want && this.up <= 0 && this.i !== s.gun) this.i = s.gun;
-		const g = this.guns[this.i]; this.root.visible = this.up > .01 && !!g; if (!g) return; for (const q of this.guns) if (q) q.h.visible = q === g; const d = g.d, M = opt.motion ? .35 : 1;
-		this.ads = lerp(this.ads, s.aiming && s.reloadLeft <= 0 && this.next < 0 && !o.busy ? 1 : 0, ease(17, dt)); this.run = lerp(this.run, s.sprinting && s.speed > 3.8 ? 1 : 0, ease(9, dt)); this.busy = lerp(this.busy, o.busy ? 1 : 0, ease(10, dt)); const block = this.i === 0 ? .55 : .9; this.near = lerp(this.near, clamp((block - o.ahead) / .5, 0, 1) * (1 - this.ads * .4), ease(12, dt)); const A = smooth(this.ads), free = 1 - A;
-		const cap = .06; this.lagX.hit(clamp(o.lookX * 1.5, -cap, cap) * 9 * M); this.lagY.hit(clamp(o.lookY * 1.5, -cap, cap) * 9 * M); const lx = this.lagX.step(dt), ly = this.lagY.step(dt), kz = this.kz.step(dt), kp = this.kp.step(dt), kr = this.kr.step(dt), dr = this.drop.step(dt); this.bob += dt * clamp(s.speed, 0, 6) * 2.05; const w = clamp(s.speed / 3.3, 0, 1.5) * (opt.bob ? M : .15) * (1 - A * .86), b = this.bob, breathe = Math.sin(this.t * 1.7) * .0022 * M, R = this.run;
-		const raise = 1 - smooth(this.up), x = lerp(d.hip[0], 0, A) + Math.cos(b) * .0085 * w + lx * .16 * (free * .8 + .2) - R * .03, y = lerp(d.hip[1], -d.sight, A) - Math.abs(Math.sin(b)) * .010 * w + breathe * (1 - A * .7) - ly * .13 * (free * .8 + .2) - raise * .30 - this.near * .05 - this.busy * .26 - R * .035 + dr * .02 - (s.crouched ? .008 : 0) * free, z = lerp(d.hip[2], -d.eye, A) + kz * .55 + this.near * .10 + raise * .06;
-		let rx = d.rot[0] * free + kp * .42 - raise * .7 + this.near * -.62 - this.busy * .7 - ly * .5 * free - R * .16 + Math.sin(b * 2) * .008 * w, ry = d.rot[1] * free + lx * .6 * free + R * .62 + this.near * .25 + Math.cos(b) * .008 * w, rz = d.rot[2] * free + kr * .5 - lx * .9 * free + R * .12; this.kick = kp;
-		// what the parts and the other hand do
-		const P = (n, ...a) => this.part(g, n, ...a), hl = [0, 0, 0, 0, 0, 0], hr = [0, 0, 0, 0, 0, 0]; let T = 9; if (s.reloadLeft > 0 && s.reloadTime > 0) T = 1 - s.reloadLeft / s.reloadTime; const L = T <= 1; let ox = 0, oy = 0, oz = 0;
-		if (this.i === 0) { this.turned = lerp(this.turned || 0, this.spin, ease(26, dt)); const op = L ? bell(T, .06, .18, .80, .92) : 0, dump = L ? bell(T, .20, .28, .36, .46) : 0; P('crane', 0, 0, 0, 0, 0, op * 1.5); if (!g.P.crane?.children.includes(g.P.cylinder)) P('cylinder', -op * .035, -op * .012, 0, 0, 0, this.turned); else P('cylinder', 0, 0, 0, 0, 0, this.turned); if (g.P.rounds) g.P.rounds.visible = !(L && T > .28 && T < .62); P('ejector', 0, 0, dump * .018); P('hammer', 0, 0, 0, this.jam ? 0 : -.5 * clamp(1 - (this.sinceShot ?? 1) / .12, 0, 1)); rx += op * .30 - dump * -.62; rz += op * .42; oy += op * .05; ox -= op * .05; }
-		if (this.i === 1) { this.pump = Math.min(1, this.pump + dt / .48); const p = bell(this.pump, .22, .42, .56, .80), shell = L ? bell(T, .1, .45, .6, .95) : 0; P('slide', 0, 0, p * .092); hl[2] += p * .092; P('bolt', 0, 0, p * .07); P('lifter', 0, 0, 0, shell * .25); rx += p * .045 + (L ? .22 : 0) * smooth(Math.min(1, this.inT || 0)); rz += (L ? .36 : 0) + p * .03; hl[0] += shell * .03; hl[1] -= (L ? .07 : 0) + shell * -.03; hl[2] += (L ? .20 : 0) - shell * .02; }
-		if (this.i === 2) { this.bang = Math.max(0, (this.bang || 0) - dt); const out = L ? bell(T, .10, .26, .52, .68) : 0, rack = L ? bell(T, .76, .83, .86, .92) : 0; P('bolt', 0, 0, (this.bang > .02 ? .03 : 0) + rack * .06); P('drum', out * -.05, -out * .34, out * .05, out * .4); P('rotor', 0, 0, 0, 0, 0, this.t * (this.bang > 0 ? 30 : 0)); hl[1] -= out * .30 + (L ? bell(T, .02, .12, .68, .76) : 0) * .06; hl[2] += (L ? bell(T, .02, .12, .66, .74) : 0) * .16 + rack * .19; hl[0] += rack * .10; rx += (L ? bell(T, .02, .14, .84, .97) : 0) * .24; rz += (L ? bell(T, .02, .14, .70, .80) : 0) * .30 - rack * .22; }
-		if (this.i === 3) { this.bolt = Math.min(1, this.bolt + dt / .62); const q = bell(this.bolt, .22, .36, .72, .86), p = bell(this.bolt, .34, .48, .56, .72), out = L ? bell(T, .12, .28, .54, .70) : 0; P('bolt', 0, 0, p * .078, 0, 0, q * 1.05); P('magazine', 0, -out * .28, out * .03); hr[0] += q * .02; hr[1] += q * .045; hr[2] += q * -.05 + p * .078; hl[1] -= out * .25; hl[2] += (L ? bell(T, .04, .14, .68, .78) : 0) * .13; rx += (L ? bell(T, .02, .14, .82, .97) : 0) * .22 + p * .05; rz += (L ? .22 * bell(T, .02, .14, .8, .95) : 0) - q * .10; }
-		this.sinceShot = (this.sinceShot ?? 9) + dt; P('trigger', 0, 0, 0, this.sinceShot < .08 ? .22 : 0); P('hand_l', ...hl); P('hand_r', ...hr); this.jab = Math.min(1, this.jab + dt / .42); const j = bell(this.jab, 0, .28, .36, 1); this.toss = Math.min(1, this.toss + dt / .5); const to = bell(this.toss, 0, .3, .4, 1); rx += j * .25; ry -= j * -.55; rz += j * .7;
-		g.h.position.set(x + ox - j * .10, y + oy + j * .05 - to * .22, z + oz - j * .20); g.h.rotation.set(rx - to * .5, ry, rz, 'YXZ');
+	world(i) { return this.still[i]?.clone(true) || null; }                                       // the same gun for other people's hands and for the floor
+	mask(i) { const o = this.file?.scene.getObjectByName('mask_' + (MASKS[i] || i)); return o ? o.clone(true) : null; } // a mask for a head: faces +z, chin on y 0, the head's axis at 0
+	face(i) { this.fp?.face(MASKS[i] || i); }                                                     // the one that you put on yourself
+	set_(i) { if (this.i === i && this.fp.g === NAMES[i] && this.mode === 'gun') return; this.i = i; this.fp.gun(NAMES[i]); this.mode = 'gun'; this.rel = false; }
+	take(i, quick) { if (this.next === i || this.i === i && this.next < 0) return; this.next = i; this.swap = quick ? .10 : .17; if (this.mode === 'gun') { this.rel = false; this.fp.play('away', { fade: .05, seconds: this.swap }); } this.out = this.swap; }
+	shoot(i, power = 1) { // called before update(), so the gun moves in the same picture as the flash
+		const k = G[i].kick, s = this.s, a = this.ads > .5 ? .55 : 1; if (this.fp) { this.set_(i); this.next = -1; this.gate = this.up = 1; const c = this.fp.cur; this.fp.play('fire', { fade: !c || c.k === 'fire' || c.k === 'idle' ? 0 : .05, at: .012 }); this.fp.cur.a.time = .012; this.rel = false; } this.shot = true; this.low = this.run = 0;
+		s.kz.hit(k[0] * 26 * a * power); s.kp.hit(k[1] * 16 * a * power); s.kr.hit(rand(-1, 1) * k[2] * 16 * a); s.kx.hit(rand(-1, 1) * k[1] * 5 * a);
 	}
-	place(l, out) { const g = this.guns[this.i]; if (!g) return null; const c = this.v.cam, h = this.v.handCam; this.q.set(...l).applyMatrix4(g.h.matrixWorld); this.q.project(h); const z = this.i === 0 ? .55 : .8; out.set(this.q.x, this.q.y, .5).unproject(c).sub(c.position).normalize().multiplyScalar(z).add(c.position); return out; } // where a point on the gun appears in the world
-	muzzle(out) { return this.place([0, 0, -(this.guns[this.i]?.d.muz || .3) - .02], out); }
-	eject(out) { const e = this.guns[this.i]?.d.ej; return e ? this.place(e, out) : null; }
-	get scoped() { return !!this.guns[this.i]?.d.scope && this.ads > .86; } get fov() { return this.guns[this.i]?.d.fov || 62; }
+	dry() { if (this.mode === 'gun' && !this.rel) this.fp.play('dry', { fade: .02 }); }
+	hit() { if (this.mode === 'gun') { this.rel = false; this.fp.play('melee', { fade: .05 }); } } land(v) { this.s.drop.hit(-v * 1.1); } reload() {}
+	throwBag() { if (this.mode === 'gun' && !this.rel && !this.shot) this.fp.play('carry_throw', { fade: .06 }); this.bag = 0; }
+	// What should the hands be doing? 'gun', a free clip, or nothing.
+	want(s, o) {
+		if (o.drive?.in && o.car && opt.seat) return 'steer'; if (!('masked' in s) || o.drive?.in || s.inCar || s.dial || s.stage > 3 || s.taken) return ''; const m = this.v.mask;
+		if (s.mask > 0 && (!s.masked || s.roam || s.gray)) return s.masked ? 'mask_off' : 'mask_on'; if (m > 0 && m < .5 || !s.masked && this.maskP > .02) return s.masked || this.mode === 'mask_on' ? 'mask_on' : ''; if (o.drive?.entering > .04 && !(s.climb > 0) && !s.aiming) return 'use'; if (!s.masked) return s.climb > 0 ? 'vault' : ''; if (s.climb > 0) return 'gun'; const j = s.busyKind > 2 && JOBS[s.busyKind]; return j ? j[0] : 'gun';
+	}
+	update(dt, s, o = {}) { // s: numbers of the rules. o: lookX, lookY (this frame), ahead (metres to a wall), drive (state of the drive), car (its body: x y yaw pitch roll heave dome tip steer), into (0..1 while the view moves into the car)
+		const F = this.fp, v = this.v; if (!F) return; v.handsOn = true; const M = opt.motion ? .35 : 1, B = opt.bob ? M : 0; this.t += dt; if (this.sinceShot === 0 && !this.shot) this.dry(); this.sinceShot += dt;
+		// one thing at a time: what is in the hands goes down before the next comes up, except for a shot, a mask and the wheel
+		this.door = smooth((o.drive?.entering || 0) * 1.6); // the hands go to the handle of the car
+		const to = this.want(s, o), gun = to === 'gun', now = this.mode; if (v.handCam.fov !== FOV && to !== 'steer') { v.handCam.fov = FOV; v.handCam.updateProjectionMatrix(); }
+		if (to !== now) { const fast = !now || to === 'steer' || now === 'steer' || to === 'vault'; this.gate = fast ? 0 : max(0, this.gate - dt / .13); if (this.gate <= 0) { this.mode = to; this.rel = false; if (gun) { this.i = this.next >= 0 ? this.next : s.gun; this.next = -1; F.gun(NAMES[this.i]); F.play('draw', { fade: 0, seconds: G[this.i].low > .7 ? .42 : .34 }); this.gate = 1; } else if (to) this.gate = to === 'mask_on' || to === 'vault' || to === 'steer' ? 1 : .01; } }
+		else if (to && !gun) this.gate = min(1, this.gate + dt / .14);
+		if (gun && this.mode === 'gun' && this.next < 0 && s.gun !== this.i && !this.shot) this.take(s.gun, s.down > 0);
+		if (this.next >= 0 && this.mode === 'gun' && (this.out -= dt) <= 0) { const n = this.next; this.next = -1; this.i = n; F.gun(NAMES[n]); F.play('draw', { fade: 0, seconds: s.down > 0 ? .24 : .36 }); }
+		this.up = this.mode === 'gun' ? this.gate : 0; const show = this.root.visible = !!this.mode; if (!show) { this.settle(dt, s, o); this.shot = false; this.ads = 0; return; }
+		if (this.mode === 'steer') return this.drive(dt, o); if (this.root.matrixAutoUpdate === false) { this.root.matrixAutoUpdate = true; this.root.position.set(0, 0, 0); this.root.quaternion.identity(); this.root.scale.set(1, 1, 1); }
+		this.settle(dt, s, o); if (this.mode === 'gun') this.gunClips(dt, s); else this.freeClips(dt, s); this.pose(s, M, B); F.update(dt, { aim: this.ads }); this.shot = false; if (this.scoped) v.handsOn = false; // the eye is at the glass
+	}
+	gunClips(dt, s) {
+		const F = this.fp, k = F.cur?.k, climb = s.climb > 0, bag = s.bagKind > 0, free = !F.busy || k === 'carry_in' || k === 'carry_out', quiet = this.next < 0 && k !== 'draw' && k !== 'away';
+		const a = s.aiming && s.reloadLeft <= 0 && !climb && quiet, own = 'aimIn' in s && s.gun === this.i; this.ads = own && quiet ? 1 - (1 - clamp(s.aimIn, 0, 1)) ** 2 : lerp(this.ads, a ? 1 : 0, ease(a ? 19 : 15, dt)); if (this.ads < .001) this.ads = 0; if (this.ads > .999) this.ads = 1;
+		const busy = s.aiming || s.reloadLeft > 0 || this.sinceShot < .9 || s.down > 0, carry = bag && !busy && !climb, run = s.sprinting && s.speed > 3.8 && !busy && !climb && !(s.slide > 0) && !carry; F.base = carry ? 'carry' : run ? 'sprint' : 'idle';
+		if (climb) { F.scrub('vault', s.climb, { fade: .07 }); this.vault = true; return; } if (this.vault) { this.vault = false; if (F.cur?.k === 'vault') F.play(F.base, { fade: .12 }); }
+		if (s.reloadLeft > 0 && s.gun === this.i && quiet) { // the clock of the rules drives the clip, so hands and magazine agree at any speed
+			const T = max(.1, s.reloadTime), fresh = !this.rel, shell = this.i === 1; if (fresh) { this.rel = true; this.empty = s.mag < 1; } const id = shell ? 'reload_shell' : this.empty ? 'reload_empty' : 'reload'; if (fresh || F.cur.k !== id) F.play(id, { fade: shell ? .17 : .10 }); F.scrub(id, (1 - s.reloadLeft / T) * F.length(id)); return;
+		}
+		if (this.rel) { this.rel = false; if (!this.shot && /^reload/.test(F.cur.k)) { if (this.i === 1) F.play(this.empty ? 'reload_out_empty' : 'reload_out', { fade: .08 }); else F.play(F.base, { fade: .14 }); } }
+		if (free && quiet && !this.shot) { const c = F.cur.k; if (carry && c !== 'carry' && c !== 'carry_in') F.play('carry_in', { fade: .05, then: 'carry' }); else if (!carry && (c === 'carry' || c === 'carry_in')) F.play('carry_out', { fade: .05 }); else if (!F.busy && c !== F.base) F.play(F.base, { fade: F.base === 'sprint' ? .20 : .11 }); }
+		if (F.cur.k === 'sprint') F.scrub('sprint', B_(s, this) * F.length('sprint'));
+	}
+	freeClips(dt, s) {
+		const F = this.fp, m = this.mode, P = clamp(s.busy || 0, 0, 1), hold = clamp((s.mask || 0) / MASK_T, 0, 1), id = 'free_' + m; this.ads = 0;
+		if (m === 'mask_on') { if (s.masked) F.scrub(id, .92 + clamp(this.v.mask / .5, 0, 1) * .28); else { this.maskP = s.mask > 0 ? hold : max(0, this.maskP - dt * 3.2); F.scrub(id, this.maskP * .92, { fade: 0 }); } if (s.masked) this.maskP = 0; return; } this.maskP = 0;
+		if (m === 'mask_off') return F.scrub(id, hold * F.length(id), { fade: 0 }); if (m === 'vault') return F.scrub(id, s.climb, { fade: 0 });
+		const j = JOBS[s.busyKind]; if (j?.[1]) F.scrub(id, P * F.length(id), { fade: 0 }); else if (F.cur?.k !== id) F.play(id, { fade: 0 });
+	}
+	drive(dt, o) { // the eye of the clips is the driver's head at rest, bolted to the car; the real camera leans away from it
+		const F = this.fp, v = this.v, c = o.car, a = -c.steer * 7, hold = 1.05 * Math.tanh(a / 1.05), T = c.tip, piv = T ? .62 : .42, truck = c.model === 4; this.ads = 0; this.helm = hold; c.held = v.handsOn = (o.into ?? 1) >= .6; F.scrub('free_steer', 1 + clamp(hold / 1.2566, -1, 1) * .995, { fade: 0 });
+		F.sway.p.set(0, 0, 0); F.sway.q.identity(); F.update(dt, { aim: 0 }); F.n.item_wheel.rotateZ(-(a - hold)); this.q.set(-.36, (truck ? 1.82 : 1.30) - piv, truck ? -.30 : .12); this.w.makeRotationFromEuler(this.e.set(c.pitch, c.yaw, -c.roll - T)); this.m.set(c.x, (T ? c.lift : c.heave + piv) + c.dome, -c.y); this.q.applyMatrix4(this.w).add(this.m); this.w.setPosition(this.q);
+		v.cam.updateMatrix(); this.root.matrixAutoUpdate = false; this.root.matrix.copy(v.cam.matrix).invert().multiply(this.w); this.root.matrixWorldNeedsUpdate = true; if (abs(v.handCam.fov - v.cam.fov) > .01) { v.handCam.fov = v.cam.fov; v.handCam.updateProjectionMatrix(); } this.shot = false;
+	}
+	settle(dt, s, o) { // slow states of the body
+		const S = this.s, M = opt.motion ? .35 : 1, L = (k, to, r) => this[k] = lerp(this[k], to, ease(r, dt)), cap = .06, Q = this.v.cam.quaternion, room = G[max(0, this.i)].low;
+		L('near', clamp((room - (o.ahead ?? 9)) / .45, 0, 1), (o.ahead ?? 9) < room ? 16 : 9); L('low', s.stun > 0 || s.busyKind > 2 && this.mode === 'gun' ? 1 : 0, 12); L('crouch', s.crouched ? 1 : 0, 11); L('bag', s.bagKind > 0 ? 1 : 0, 7); L('amp', s.climb > 0 || s.slide > 0 || s.air ? 0 : clamp(s.speed / 3.3, 0, 1.5), 9); this.step = B_(s, this, dt);
+		S.lx.hit(clamp((o.lookX || 0) * 1.5, -cap, cap) * 9 * M); S.ly.hit(clamp((o.lookY || 0) * 1.5, -cap, cap) * 9 * M); for (const k in S) S[k].step(dt); this.kick = S.kp.x;
+		this.q.set(1, 0, 0).applyQuaternion(Q); const rx = this.q.x, rz = this.q.z, n = Math.hypot(rx, rz) || 1, vx = ((s.velX || 0) * rx - (s.velY || 0) * rz) / n, vf = ((s.velX || 0) * rz + (s.velY || 0) * rx) / n; this.vx = clamp(vx, -7, 7); this.vf = clamp(vf, -7, 7); L('wx', this.vx, 10); L('wf', this.vf, 10);
+		const e = 'eyeH' in s ? s.eyeH + s.floor : null; if (e !== null) { const u = this.eye === null || dt <= 0 ? 0 : clamp((e - this.eye) / dt, -4, 4); this.eye = e; L('ve', abs(u) > 3.9 && !s.air && !(s.climb > 0) ? 0 : u, 16); }
+	}
+	pose(s, M, B) { // everything the body adds; each part fades out toward the sights
+		const S = this.s, A = smooth(this.ads), f = 1 - A, g = G[max(0, this.i)], W = g.weight, w = this.amp * B * (this.fp.cur?.k === 'sprint' ? .35 : 1) * (1 - A * .93) * (1 + this.bag * .25), b = this.step * 2 * PI, lag = f * .94 + .06, near = this.near * f, low = this.low, R = 1 - smooth(this.gate), lean = (s.lean || 0) * f, slide = bump(s.slide || 0, .2, .7) * f, breathe = sin(this.t * 1.7) * .0014 * M * f, down = s.down > 0 ? 1 : 0, dx = clamp((this.wx - this.vx) * .0075, -.028, .028) * M * f * W, dz = clamp((this.vf - this.wf) * .006, -.022, .022) * M * f * W;
+		const c = b - .55, x = -sin(c) * .0075 * w + S.lx.x * .16 * lag + dx + near * .03 - lean * .03, y = -(.5 + .5 * cos(2 * c)) * .0095 * w + .004 * w + breathe - S.ly.x * .13 * lag + S.drop.x * .022 * f - clamp(this.ve * .0075, -.026, .026) * M * f - near * .050 - low * .24 - R * .26 + this.crouch * .006 * f - this.bag * .006 * f + slide * .012, z = S.kz.x * .5 + dz + near * .06 + this.crouch * .012 * f + R * .05;
+		const rx = S.kp.x * .34 * (1 - A * .6) + S.drop.x * .05 * f + near * .80 - low * .7 - R * .75 - S.ly.x * .5 * f + cos(2 * c) * .006 * w + clamp(this.ve, -3, 3) * .010 * M * f + slide * .06 - down * .02 * f, ry = S.lx.x * .55 * f + S.kx.x * .5 * f - near * .10 - sin(c) * .009 * w, rz = S.kr.x * .5 * (1 - A * .7) - S.lx.x * .9 * f - this.wx * .0085 * M * f + this.crouch * .055 * f - lean * .30 + slide * .20 - near * .06 - sin(c) * .010 * w;
+		const P = this.fp.sway; P.eye = A; P.p.set(x, y, z); P.q.setFromEuler(this.e.set(rx, ry, rz)); if (this.mode !== 'gun') { P.p.set(x * .5, S.drop.x * .02 - R * .30 + this.door * .05, -this.door * .13); P.q.setFromEuler(this.e.set(-R * .3, 0, 0)); P.eye = 0; }
+	}
+	at_(k, z, out) { const F = this.fp; if (!F || this.mode !== 'gun' || !F.g || !this.meta.guns[F.g][k]) return null; const c = this.v.cam, h = this.v.handCam; F.world(k, this.q).project(h); out.set(this.q.x, this.q.y, .5).unproject(c).sub(c.position).normalize().multiplyScalar(z).add(c.position); return out; } // where a point on the gun appears in the world
+	muzzle(out) { return this.at_('muzzle', this.i === 0 ? .62 : .85, out); } eject(out) { return this.i === 0 ? null : this.at_('eject', .5, out); }
+	get scoped() { return this.mode === 'gun' && !!G[this.i]?.scope && this.ads > .93; } get fov() { return G[this.i]?.fov || 62; }
 }
+const B_ = (s, h, dt = 0) => 'stride' in s ? s.stride % 1 : h.step = (h.step + dt * clamp(s.speed, 0, 6) * .42) % 1; // place in the double step, the same that moves the camera

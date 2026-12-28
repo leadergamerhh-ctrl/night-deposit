@@ -14,7 +14,7 @@ The street lies at negative y. Art from `Art/render_street.py` sits at rules = a
 | Road, two lanes and parking on both sides | -16.1 to -4.1 |
 | Far sidewalk, far buildings start at -20.2 | -20.2 to -16.1 |
 
-The gap between the pawnshop and the Velvet Hour (x 4.5 to 6.7) is a walkway from the street to the alley. Height is only used for sight and for marksmen on roofs; everybody walks at ground level. Browser: three.js (x, height, y) as `Web/src/world.js` does today. Unreal: (x*100, -y*100, z*100), yaw negated.
+The gap between the pawnshop and the Velvet Hour (x 4.5 to 6.7) is a walkway from the street to the alley. Height is only used for sight and for marksmen on roofs; everybody walks at ground level. Browser: three.js (x, height, y) as function `at` in `Web/src/gfx.js` does. Unreal: (x*100, -y*100, z*100), yaw negated.
 
 ## 2. The parts
 | Part | Files | Job |
@@ -24,7 +24,7 @@ The gap between the pawnshop and the Velvet Hour (x 4.5 to 6.7) is a walkway fro
 | Drive | `Core/NRDrive.h`, `Tests/drive_*` | Cars, traffic, people on the street, heat, pursuit |
 | Gear | `Art/kit/arsenal.py`, `Art/kit/crew.py`, `Web/export_arsenal.py`, `Web/data/arsenal*`, `Web/data/crew*` | Guns, hands, masks, bags, drill, police kit, animations |
 | Sound | `Web/src/audio.js`, `AudioSource/`, `Web/data/voice/`, `Web/data/sfx/` | Voices, guns, music, ambience |
-| Game | `Web/src/*` except `audio.js`, `Web/index.html`, `Web/style.css`, `Web/bridge_job.cpp`, `Web/build.sh` | What the player sees and does |
+| Game | `Web/src/*` except `audio.js` (`camera.js` keeps the view out of walls, `hands.js` moves hands and guns, `room.js` is the gray room, `input.js` keys, mouse and controller), `Web/index.html`, `Web/style.css`, `Web/bridge_job.cpp`, `Web/build.sh` | What the player sees and does |
 
 Rules: only `Core/` decides what happens. The view reads state and cues and sends input. All `Core/` code is header-only C++17 without engine code, uses `nr::Dice` for chance, gives the same result for the same seed and input, never allocates without limit, and costs under 2 ms for each 1/60 s step with 14 police, 3 crew and 12 civilians in WebAssembly.
 
@@ -104,7 +104,7 @@ Reload times 2.2, 0.55 for each shell, 2.8, 2.6 s. Spread grows with movement an
 **Pay and memory:** bags x value x difficulty, minus penalties, split four ways, player's share to the bank. Tricks to buy (8) and guns. After the job `GossipNet` takes what survivors saw: ways in, drill, gas, trap, faces, the car. New counters: steel shutter, second bell on its own battery, sergeant on the street, roadblock on the way to the hideout, reinforced safe door. Every counter must be noticed and must have an answer.
 
 ## 5. Driving and the district, `Core/NRDrive.h`
-Arcade cars with weight: grip, slip, handbrake, wet road, body roll values for the view; no tunnelling at 30 m/s; damage from hits. Player can enter any parked or stopped car (1.2 s). At least 12 traffic cars and 24 people near the player, following lanes and lights, stopping for people, panicking at gunfire. **Heat** 0 to 4: seen crimes raise it, breaking sight for 25 s lowers it, changing cars or taking the mask off out of sight helps. Pursuit: up to 4 squad cars that follow, box in and set roadblocks on routes that avoid being unfair (a way round always exists). Lost when the car is destroyed or stopped for 6 s with police beside it: then on foot, not game over.
+Arcade cars with weight: three gears, grip by ground (road, pavement, alley; dry, wet), weight shift, handbrake, kerbs, body roll values for the view; no tunnelling at 30 m/s; damage from hits, which slows the player's car and never stops it for good. A car that is stuck, on its side or on its roof comes free by itself while the gas is held. The numbers are held by `Tests/drive_tests.cpp` (`--table` prints them). One car row of `nj_cars` is `Drive::CarFields` numbers; heave is the height of the body in the world (road -0.13). Player can enter any parked or stopped car (1.2 s). At least 12 traffic cars and 24 people near the player, following lanes and lights, stopping for people, panicking at gunfire. **Heat** 0 to 4: seen crimes raise it, breaking sight for 25 s lowers it, changing cars or taking the mask off out of sight helps. Pursuit: up to 4 squad cars that follow, box in and set roadblocks on routes that avoid being unfair (a way round always exists). Lost when the car is stopped for 6 s with police beside it: then on foot, not game over.
 Small scores (30 to 90 s, one idea each): cafe till, hotel desk, newsstand, delivery truck.
 
 ## 6. From the rules to the picture
@@ -127,6 +127,7 @@ nj_start with bag -9 opens the gray room: x 30 to 112, y 22 to 60, no people, fi
 nj_place(x, y, yaw)  in the gray room on top of what stands there        nj_car(x, y, yaw)  the player's car, standing, for tests
 nj_gap(x, y, z) -> metres to the nearest solid, 0 inside one, at most 0.5     nj_solid(x, y, z) -> 1 inside one     nj_floor(x, y, z)     nj_free(x, y, z, tall)
 nj_sees(x, y, z, x2, y2, z2) -> 1 when nothing solid is in between          nj_room() -> text (JSON): marks, stations, cones, targets, wet patch
+nj_pilot(dt, top speed m/s, cornering) -> throttle, steer (left is positive), 1 when it heads home, handbrake: what a decent driver would do; it moves nothing, a test presses the keys
 nj_result() -> text (JSON) for the newspaper        nj_save() / nj_load(text)
 ```
 Cues added at the end of the list for phase 2: Land (value: metres fallen), StoodUp.

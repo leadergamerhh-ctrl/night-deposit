@@ -7,6 +7,47 @@
 
 namespace nr {
 
+// The plain gray test room: x 30 to 112, y 22 to 60, far from the shop so that nothing of the city touches it. Open it with World(Room, true) or nj_start with bag -9.
+namespace graymap {
+struct Mark { float X, Y, Z, Yaw, Size; const char* Text; };      // big words and numbers. Yaw 0 reads for somebody who looks along +y; Z below 0.05: painted on the floor
+struct Station { const char* Id; float X, Y, Yaw; };              // where a test or a person starts, and which way to look
+constexpr district::BoxDef Boxes[] = {                             // kind 0 wall, 1 block, 5 slope: rises along its own x axis from Z0 to Z1
+	{29.85f, 41.f, 0.f, 0.15f, 19.3f, 0.f, 3.2f, 0, 0}, {71.f, 21.85f, 0.f, 41.3f, 0.15f, 0.f, 3.2f, 0, 0}, {71.f, 60.15f, 0.f, 41.3f, 0.15f, 0.f, 3.2f, 0, 0}, {112.15f, 41.f, 0.f, 0.15f, 19.3f, 0.f, 3.2f, 0, 0},
+	{62.f, 25.f, 0.f, 0.15f, 3.f, 0.f, 3.2f, 0, 0}, {62.f, 46.f, 0.f, 0.15f, 14.f, 0.f, 3.2f, 0, 0},                                                              // the wall to the yard, with its gate
+	{33.f, 25.6f, 0.f, 2.4f, 0.15f, 0.f, 1.f, 1, 0}, {36.f, 42.f, 0.f, 0.1f, 15.f, 0.f, 1.f, 1, 0},                                                              // shooting bench, long low wall
+	{42.f, 28.f, 0.f, 0.8f, 0.025f, 0.f, 2.6f, 0, 0}, {45.f, 28.f, 0.f, 0.8f, 0.05f, 0.f, 2.6f, 0, 0}, {48.f, 28.f, 0.f, 0.8f, 0.1f, 0.f, 2.6f, 0, 0}, {51.f, 28.f, 0.f, 0.8f, 0.2f, 0.f, 2.6f, 0, 0}, // thickness
+	{43.025f, 32.f, 0.f, 2.025f, 0.075f, 0.f, 2.6f, 0, 0}, {47.975f, 32.f, 0.f, 2.025f, 0.075f, 0.f, 2.6f, 0, 0}, {45.5f, 32.f, 0.f, 0.45f, 0.075f, 2.1f, 2.6f, 0, 0},           // doorway
+	{52.1f, 32.f, 0.f, 1.1f, 0.1f, 0.f, 2.6f, 0, 0}, {55.9f, 32.f, 0.f, 1.1f, 0.1f, 0.f, 2.6f, 0, 0}, {54.f, 32.f, 0.f, 0.8f, 0.1f, 0.f, 0.9f, 1, 0}, {54.f, 32.f, 0.f, 0.8f, 0.1f, 2.2f, 2.6f, 0, 0}, // sill
+	{41.9f, 37.55f, 0.f, 0.1f, 3.55f, 0.f, 2.6f, 0, 0}, {43.f, 37.f, 0.f, 0.1f, 3.f, 0.f, 2.6f, 0, 0}, {43.9f, 41.f, 0.f, 2.1f, 0.1f, 0.f, 2.6f, 0, 0}, {44.5f, 39.9f, 0.f, 1.5f, 0.1f, 0.f, 2.6f, 0, 0}, // corridor with a bend
+	{47.9f, 35.5f, 0.f, 0.1f, 1.5f, 0.f, 1.45f, 0, 0}, {49.3f, 35.5f, 0.f, 0.1f, 1.5f, 0.f, 1.45f, 0, 0}, {48.6f, 35.5f, 0.f, 0.6f, 1.5f, 1.25f, 1.45f, 0, 0},                     // crawl
+	{53.f, 36.f, 0.f, 2.f, 2.f, 1.95f, 2.15f, 0, 0}, {51.1f, 34.1f, 0.f, 0.1f, 0.1f, 0.f, 1.95f, 0, 0}, {54.9f, 34.1f, 0.f, 0.1f, 0.1f, 0.f, 1.95f, 0, 0}, {51.1f, 37.9f, 0.f, 0.1f, 0.1f, 0.f, 1.95f, 0, 0}, {54.9f, 37.9f, 0.f, 0.1f, 0.1f, 0.f, 1.95f, 0, 0}, // low ceiling
+	{48.15f, 43.f, 0.f, 0.15f, 1.f, 0.f, 0.17f, 1, 0}, {48.45f, 43.f, 0.f, 0.15f, 1.f, 0.f, 0.34f, 1, 0}, {48.75f, 43.f, 0.f, 0.15f, 1.f, 0.f, 0.51f, 1, 0}, {49.05f, 43.f, 0.f, 0.15f, 1.f, 0.f, 0.68f, 1, 0}, {49.35f, 43.f, 0.f, 0.15f, 1.f, 0.f, 0.85f, 1, 0},
+	{49.65f, 43.f, 0.f, 0.15f, 1.f, 0.f, 1.02f, 1, 0}, {49.95f, 43.f, 0.f, 0.15f, 1.f, 0.f, 1.19f, 1, 0}, {50.25f, 43.f, 0.f, 0.15f, 1.f, 0.f, 1.36f, 1, 0}, {50.55f, 43.f, 0.f, 0.15f, 1.f, 0.f, 1.53f, 1, 0}, {50.85f, 43.f, 0.f, 0.15f, 1.f, 0.f, 1.7f, 1, 0},
+	{51.15f, 43.f, 0.f, 0.15f, 1.f, 0.f, 1.87f, 1, 0}, {51.45f, 43.f, 0.f, 0.15f, 1.f, 0.f, 2.04f, 1, 0}, {51.75f, 43.f, 0.f, 0.15f, 1.f, 0.f, 2.21f, 1, 0}, {53.55f, 43.f, 0.f, 1.65f, 2.f, 0.f, 2.38f, 1, 0}, {58.15f, 43.f, 180.f, 2.95f, 1.f, 0.f, 2.38f, 5, 0}, // steps, platform, slope of 22 degrees
+	{42.2f, 48.6f, 0.f, 0.6f, 0.6f, 0.f, 0.3f, 1, 0}, {43.8f, 48.6f, 0.f, 0.6f, 0.6f, 0.f, 0.5f, 1, 0}, {45.4f, 48.6f, 0.f, 0.6f, 0.6f, 0.f, 0.7f, 1, 0}, {47.f, 48.6f, 0.f, 0.6f, 0.6f, 0.f, 0.9f, 1, 0}, {48.6f, 48.6f, 0.f, 0.6f, 0.6f, 0.f, 1.1f, 1, 0}, {50.2f, 48.6f, 0.f, 0.6f, 0.6f, 0.f, 1.3f, 1, 0}, {51.8f, 48.6f, 0.f, 0.6f, 0.6f, 0.f, 1.6f, 1, 0}, // ledges
+	{54.4f, 48.6f, 0.f, 0.7f, 0.15f, 0.f, 0.6f, 1, 0}, {56.2f, 48.6f, 0.f, 0.7f, 0.15f, 0.f, 0.9f, 1, 0}, {58.f, 48.6f, 0.f, 0.7f, 0.15f, 0.f, 1.1f, 1, 0}, {59.8f, 48.6f, 0.f, 0.7f, 0.15f, 0.f, 1.2f, 1, 0},                                                         // low walls
+	{42.25f, 54.f, 0.f, 0.75f, 0.75f, 0.f, 0.9f, 1, 0}, {43.75f, 54.f, 0.f, 0.75f, 0.75f, 0.f, 1.8f, 1, 0}, {46.f, 54.f, 0.f, 1.5f, 1.5f, 0.f, 2.7f, 1, 0},          // climb point
+	{52.5f, 53.f, 0.f, 1.5f, 0.1f, 0.f, 2.6f, 0, 0}, {57.5f, 53.f, 0.f, 1.25f, 0.15f, 0.f, 1.f, 1, 0},                                                           // corner to lean from, low cover
+	{65.8f, 58.f, 0.f, 0.1f, 2.f, 0.f, 1.f, 0, 0}, {69.f, 58.f, 0.f, 0.1f, 2.f, 0.f, 1.f, 0, 0}, {108.f, 36.f, 0.f, 0.05f, 2.f, 0.f, 1.2f, 0, 0}, {104.f, 43.f, 0.f, 0.15f, 0.15f, 0.f, 2.6f, 0, 0}, {68.5f, 47.f, 0.f, 2.5f, 1.6f, 0.f, 0.5f, 5, 0}}; // yard: bay, thin wall, post, ramp
+constexpr district::CarDef Cars[] = {{{68.f, 30.f}, {1.f, 0.f}, 0}};
+constexpr district::XY Cones[] = {{76.f, 30.f}, {89.f, 30.f}, {102.f, 30.f}, {84.f, 38.f}, {100.f, 38.f}, {84.f, 48.f}, {100.f, 48.f}};
+constexpr float WetPatch[] = {84.f, 38.f, 100.f, 48.f}; // x0, y0, x1, y1
+constexpr district::XY Targets[] = {{31.6f, 30.f}, {33.f, 40.f}, {34.4f, 55.f}, {53.7f, 58.5f}, {57.5f, 58.5f}}; // 5, 15 and 30 m from the line at y 25, one behind the corner, one behind the low cover
+constexpr struct { district::XY At; int Kind; } Bags[] = {{{43.6f, 23.6f}, 1}, {{43.6f, 24.6f}, 2}, {{65.f, 33.5f}, 4}}; // cash, silver, furs
+constexpr Station Stations[] = {{"start", 38.2f, 23.4f, 0.f}, {"track", 38.2f, 25.f, 0.f}, {"range", 33.f, 25.f, 0.f}, {"bags", 42.5f, 23.f, -1.5708f}, {"thin", 42.f, 26.6f, 0.f}, {"door", 45.5f, 30.4f, 0.f}, {"sill", 54.f, 30.6f, 0.f}, {"corridor", 42.45f, 33.2f, 0.f}, {"crawl", 48.6f, 33.f, 0.f}, {"ceiling", 53.f, 33.f, 0.f},
+	{"steps", 47.f, 43.f, -1.5708f}, {"slope", 61.45f, 43.f, 1.5708f}, {"drop", 53.55f, 43.f, 0.f}, {"ledges", 42.2f, 46.f, -0.7f}, {"walls", 54.4f, 46.8f, 0.f}, {"climb", 40.9f, 54.f, -1.5708f}, {"corner", 53.72f, 52.6f, 0.f}, {"cover", 57.5f, 52.5f, 0.f}, {"yard", 67.2f, 31.8f, -1.9f}};
+constexpr Mark Marks[] = {{33.f, 25.44f, 0.5f, 0.f, 0.3f, "SHOOT"}, {31.6f, 28.9f, 0.f, 0.f, 0.9f, "5"}, {33.f, 38.6f, 0.f, 0.f, 1.4f, "15"}, {34.4f, 52.6f, 0.f, 0.f, 2.f, "30"},
+	{39.4f, 25.f, 0.f, 0.f, 1.1f, "0"}, {39.4f, 30.f, 0.f, 0.f, 1.1f, "5"}, {39.4f, 35.f, 0.f, 0.f, 1.1f, "10"}, {39.4f, 40.f, 0.f, 0.f, 1.1f, "15"}, {39.4f, 45.f, 0.f, 0.f, 1.1f, "20"}, {39.4f, 50.f, 0.f, 0.f, 1.1f, "25"}, {39.4f, 55.f, 0.f, 0.f, 1.1f, "30"},
+	{45.5f, 23.f, 0.f, -1.5708f, 0.7f, "3 m"}, {48.5f, 23.f, 0.f, -1.5708f, 0.7f, "6 m"}, {42.f, 27.94f, 2.2f, 0.f, 0.26f, "5 cm"}, {45.f, 27.92f, 2.2f, 0.f, 0.26f, "10 cm"}, {48.f, 27.87f, 2.2f, 0.f, 0.26f, "20 cm"}, {51.f, 27.77f, 2.2f, 0.f, 0.26f, "40 cm"},
+	{45.5f, 31.9f, 2.36f, 0.f, 0.26f, "0.9 x 2.1"}, {54.f, 31.87f, 0.5f, 0.f, 0.3f, "0.9"}, {42.45f, 34.4f, 0.f, 0.f, 0.6f, "0.9"}, {48.6f, 33.98f, 1.35f, 0.f, 0.16f, "1.25"}, {53.f, 33.98f, 2.05f, 0.f, 0.17f, "1.95"},
+	{47.4f, 43.f, 0.f, -1.5708f, 0.4f, "2.4"}, {53.55f, 40.97f, 1.6f, 0.f, 0.5f, "2.4"}, {61.4f, 43.f, 0.f, 1.5708f, 0.4f, "22\u00b0"},
+	{42.2f, 47.4f, 0.f, 0.f, 0.6f, "0.3"}, {43.8f, 47.4f, 0.f, 0.f, 0.6f, "0.5"}, {45.4f, 47.4f, 0.f, 0.f, 0.6f, "0.7"}, {47.f, 47.4f, 0.f, 0.f, 0.6f, "0.9"}, {48.6f, 47.4f, 0.f, 0.f, 0.6f, "1.1"}, {50.2f, 47.4f, 0.f, 0.f, 0.6f, "1.3"}, {51.8f, 47.4f, 0.f, 0.f, 0.6f, "1.6"},
+	{54.4f, 47.6f, 0.f, 0.f, 0.6f, "0.6"}, {56.2f, 47.6f, 0.f, 0.f, 0.6f, "0.9"}, {58.f, 47.6f, 0.f, 0.f, 0.6f, "1.1"}, {59.8f, 47.6f, 0.f, 0.f, 0.6f, "1.2"}, {41.47f, 54.f, 0.55f, -1.5708f, 0.3f, "0.9"}, {42.97f, 54.f, 1.4f, -1.5708f, 0.3f, "1.8"}, {44.47f, 54.f, 2.3f, -1.5708f, 0.3f, "2.7"},
+	{45.4f, 47.97f, 0.4f, 0.f, 0.36f, "0.7"}, {47.f, 47.97f, 0.55f, 0.f, 0.36f, "0.9"}, {48.6f, 47.97f, 0.7f, 0.f, 0.36f, "1.1"}, {50.2f, 47.97f, 0.85f, 0.f, 0.36f, "1.3"}, {51.8f, 47.97f, 1.1f, 0.f, 0.36f, "1.6"}, {56.2f, 48.42f, 0.6f, 0.f, 0.36f, "0.9"}, {58.f, 48.42f, 0.75f, 0.f, 0.36f, "1.1"}, {59.8f, 48.42f, 0.85f, 0.f, 0.36f, "1.2"}, 
+	{52.5f, 52.88f, 1.9f, 0.f, 0.3f, "LEAN"}, {57.5f, 52.83f, 0.6f, 0.f, 0.3f, "1.0"}, {70.f, 52.2f, 0.f, 0.f, 1.6f, "0"}, {80.f, 52.2f, 0.f, 0.f, 1.6f, "10"}, {90.f, 52.2f, 0.f, 0.f, 1.6f, "20"}, {100.f, 52.2f, 0.f, 0.f, 1.6f, "30"}, {110.f, 52.2f, 0.f, 0.f, 1.6f, "40"},
+	{78.f, 27.9f, 0.f, 0.f, 1.4f, "8 m"}, {92.f, 43.f, 0.f, 0.f, 2.4f, "WET"}, {67.4f, 54.8f, 0.f, 0.f, 1.2f, "3.0"}};
+}
+
 struct Spot { Pt At; Pt Face; float Z = 0.f; int Kind = 0; }; // cover: 1 low, 2 tall corner. Spawns: 0 on foot, 1 by car. Posts: 0 window, 1 roof
 
 class World {
@@ -17,16 +58,19 @@ public:
 
 	Room& Shop;                                     // doors, power, smoke inside, as today
 	bool bShutterOpen = false, bBackOpen = false;   // the shop's street and back doors
-	static constexpr float Body = 0.27f;
+	bool bRain = false;                             // set by whoever runs the weather; Wet() asks it
+	const bool bGray;                               // the plain test room instead of the city
+	static constexpr float Body = 0.27f, StepUp = 0.30f, LeafGap = 0.22f;
 
-	explicit World(Room& InShop) : Shop(InShop), Map(Base()) {
-		for (const auto& C : district::Cars) CarList.push_back(Car{ToPt(C.At), ToPt(C.Face), C.Model, true});
-		Hide();
+	explicit World(Room& InShop, bool bInGray = false) : Shop(InShop), bGray(bInGray), Map(Base(bInGray)) {
+		const auto Put = [&](const district::CarDef& C) { CarList.push_back(Car{ToPt(C.At), ToPt(C.Face), C.Model, true}); };
+		if (bGray) for (const auto& C : graymap::Cars) Put(C); else for (const auto& C : district::Cars) Put(C);
+		Planned = CarList.size(); Hide();
 	}
 
-	bool Inside(Pt P) const { return std::fabs(P.X) < 4.2f && P.Y > 0.f && P.Y < 11.f; }
-	bool OnRoad(Pt P) const { for (const auto& R : district::Roads) if (P.X > R[0].X && P.X < R[1].X && P.Y > R[0].Y && P.Y < R[1].Y) return true; return false; }
-	float Ground(Pt P) const { for (const auto& F : district::Floors) if (P.X > F[0] && P.X < F[2] && P.Y > F[1] && P.Y < F[3]) return F[4]; return OnRoad(P) ? -0.13f : 0.f; } // pavement and shop floor are 0, a hotel lobby lies higher
+	bool Inside(Pt P) const { return !bGray && std::fabs(P.X) < 4.2f && P.Y > 0.f && P.Y < 11.f; }
+	bool OnRoad(Pt P) const { if (bGray) return false; for (const auto& R : district::Roads) if (P.X > R[0].X && P.X < R[1].X && P.Y > R[0].Y && P.Y < R[1].Y) return true; return false; }
+	float Ground(Pt P) const { if (bGray) return 0.f; for (const auto& F : district::Floors) if (P.X > F[0] && P.X < F[2] && P.Y > F[1] && P.Y < F[3]) return F[4]; return OnRoad(P) ? -0.13f : 0.f; } // pavement and shop floor are 0, a hotel lobby lies higher
 	bool Free(Pt P, float Radius = Body) const {
 		if (Inside(P)) return Doorway(P) || (Shop.Free(P, Radius < 0.2f) && Joined(P));
 		if (P.X < district::MinX || P.Y < district::MinY || P.X > district::MaxX || P.Y > district::MaxY) return false;
@@ -64,6 +108,88 @@ public:
 		return From;
 	}
 
+	// ---- heights, for the player's feet, hands and eyes. Metres; 0 is the pavement. The city itself is still flat: only the test room has things to stand on.
+	// The top of what carries feet that are at Z, never higher than one step above them.
+	float Floor(Pt P, float Z, float R = 0.1f) const {
+		if (!bGray) { if (const auto& F = district::Floors[1]; P.X > F[0] && P.X < F[2] && P.Y > F[1] && P.Y < F[3]) return F[4] * std::min(1.f, (P.Y - F[1]) / 0.75f); return Ground(P); } // the hotel's front steps
+		float H = 0.f; Around(P, R, [&](int I) { const Slab& Q = Map->Slabs[size_t(I)]; if (Off(Q, P) < R) if (const float T = Top(Q, P); T <= Z + StepUp + 0.002f) H = std::max(H, T); return true; }); return H;
+	}
+	// The lowest underside above the feet, 99 in the open.
+	float Roof(Pt P, float Z, float R = 0.2f) const {
+		if (Inside(P)) return 3.4f; float H = 99.f; Around(P, R, [&](int I) { const Slab& Q = Map->Slabs[size_t(I)]; if (Q.Z0 > Z + StepUp && Off(Q, P) < R) H = std::min(H, Q.Z0); return true; }); return H;
+	}
+	// Is there room for somebody this tall with his feet at Z?
+	bool Fits(Pt P, float Z, float Tall, float R = Body) const {
+		if (!bGray) return Free(P, R);
+		bool bOk = P.X > district::MinX && P.Y > district::MinY && P.X < district::MaxX && P.Y < district::MaxY;
+		if (bOk) Around(P, R, [&](int I) { const Slab& Q = Map->Slabs[size_t(I)]; bOk = !(Bars(Q, P, Z, Tall) && Off(Q, P) < R); return bOk; });
+		for (size_t K = 0; bOk && K < CarSlabs.size(); K += 2) bOk = !(Bars(CarSlabs[K], P, Z, Tall) && Off(CarSlabs[K], P) < R);
+		return bOk;
+	}
+	// Slide() for the player: goes up and down steps, under what hangs higher than he is tall, and along walls.
+	Pt Walk(Pt From, Pt By, float Z, float Tall) const {
+		if (!bGray) return Leaves(From, Slide(From, By));
+		const int N = std::max(1, int(std::ceil(Len(By) / 0.05f))); const Pt S = By * (1.f / float(N));
+		const auto Go = [&](Pt To) { if (!Fits(To, Z, Tall) && (Fits(From, Z, Tall) || Len(OutOf(To, Body, Z, Tall)) >= Len(OutOf(From, Body, Z, Tall)) - 1e-5f)) return false; From = To; if (const float F = Floor(To, Z); F > Z || Z - F <= StepUp) Z = F; return true; };
+		for (int K = 0; K < N; ++K) {
+			if (Go(From + S)) continue;
+			Pt Q = From + S; for (int T = 0; T < 4; ++T) { const Pt O = OutOf(Q, Body + 0.001f, Z, Tall); if (O.X == 0.f && O.Y == 0.f) break; Q = Q + O; }
+			if (Q.Dist(From) < 0.2f && (Q - From).X * S.X + (Q - From).Y * S.Y > 1e-7f && Go(Q)) continue;
+			if (!Go(From + Pt{S.X, 0.f}) && !Go(From + Pt{0.f, S.Y})) break;
+		}
+		return From;
+	}
+	int OpenDoors() const { return (bBackOpen ? 8 : 0) | (bShutterOpen ? 48 : 0); } // bits of OpenLeaf that Room does not know by itself
+	// Door leaves that stand open are solid for the player: he slides along them and round their edge. A leaf that swung into him lets him out.
+	Pt Leaves(Pt From, Pt To) const {
+		if (std::fabs(To.X) > 5.f || To.Y < -1.f || To.Y > 11.5f) return To;
+		for (int K = 0; K < 6; ++K) {
+			if (!(K < 3 ? Shop.Doors[size_t(K)].bOpen : OpenDoors() >> K & 1)) continue;
+			const auto& L = OpenLeaf[K]; const Slab Q{L.At + L.Dir * (L.Long * 0.5f), L.Dir, L.Long * 0.5f, 0.025f, 0.f, 2.1f, 0.5f, 3, -1, true, true}; const float A = Off(Q, From), B = Off(Q, To); if (B >= LeafGap || B >= A || A <= 0.f) continue;
+			Pt Best = To; float Deep = 0.f; Push(Q, To, std::min(LeafGap, A), Deep, Best); Pt P = Deep > 0.f ? To + Best : To; const Pt In = Local(Q, P); if (const float Rest = Q.HX - In.X; Rest > 0.f && Rest < 0.35f && P.Dist(From) < 0.4f * To.Dist(From)) P = P + L.Dir * (0.6f * To.Dist(From)); // round the free edge
+			To = Free(P) || (!Free(From) && Free(P, 0.16f)) ? P : From;
+		}
+		return To;
+	}
+	// The low thing in front of him and where he comes down behind it. Works at the shop's counters, at cars and railings, and in the test room.
+	struct Vault { bool bOk = false, bOnto = false; Pt To; float Top = 0.f, Floor = 0.f; }; // Top: how high it is. bOnto: he ends on it, because it has no far side within 1.3 m
+	Vault Over(Pt At, Pt Dir, float Z, float Reach = 0.45f, float Most = 1.12f) const {
+		Vault V; Dir = Norm(Dir); const Pt N{-Dir.Y, Dir.X}; const float Least = StepUp + 0.05f; float D0 = -1.f;
+		for (float D = 0.05f; D <= Reach + 1.4f; D += 0.05f) {
+			const Pt C = At + Dir * D; const float T = std::max({Height(C, Z + Most + 0.9f), Height(C + N * 0.2f, Z + Most + 0.9f), Height(C - N * 0.2f, Z + Most + 0.9f)}) - Z;
+			if (T > Most) break;
+			if (T > Least) { if (D0 < 0.f) { if (D > Reach) return V; D0 = D; } V.Top = std::max(V.Top, Z + T); } else if (D0 < 0.f) continue;
+			if (D0 >= 0.f && T <= Least && D - D0 <= 1.35f) { const float F = Floor(C, V.Top - StepUp - 0.01f); if (Fits(C, F, 1.15f)) { V.To = C; V.Floor = F; V.bOk = Reach_(At, V.Top + 0.45f, C, V.Top + 0.45f); return V; } }
+		}
+		if (D0 < 0.f || !bGray) return V;
+		const Pt C = At + Dir * (D0 + 0.32f); const float F = Floor(C, V.Top); V.bOk = V.bOnto = std::fabs(F - V.Top) < 0.02f && Fits(C, F, 1.15f) && Reach_(At, V.Top + 0.45f, C, V.Top + 0.45f); V.To = C; V.Floor = F; return V;
+	}
+	// Aiming past a tall corner: -1 the left is open, 1 the right, 0 there is none.
+	int Corner(Pt At, Pt Dir, float Z) const {
+		Dir = Norm(Dir); const Pt R{Dir.Y, -Dir.X}; const auto Bare = [&](Pt P, float Far) { return this->Reach(P, Z + 1.5f, P + Dir * Far, Z + 1.5f) >= 0.999f; };
+		if (Bare(At, 0.95f)) return 0;
+		for (const float S : {0.35f, 0.2f}) { const bool bR = EyeRoom(At, R, Z + 1.5f, S) >= S - 0.01f && Bare(At + R * S, 2.2f), bL = EyeRoom(At, R * -1.f, Z + 1.5f, S) >= S - 0.01f && Bare(At - R * S, 2.2f); if (bR != bL) return bR ? 1 : -1; if (bR) return 1; }
+		return 0;
+	}
+	// Low cover straight ahead that he could look over.
+	bool Low(Pt At, Pt Dir, float Z) const { Dir = Norm(Dir); float H = 0.f; for (float D = 0.25f; D <= 0.66f; D += 0.05f) H = std::max(H, Height(At + Dir * D, Z + 1.9f) - Z); return H > 0.7f && H < 1.2f; }
+	// How far an eye at height Z can move that way (unit vector), at most Want, and still have 0.12 m to every wall.
+	float EyeRoom(Pt At, Pt By, float Z, float Want) const { float Good = 0.f; for (float D = 0.025f; D <= Want + 1e-4f; D += 0.025f) { if (Gap(At + By * D, Z, 0.13f) < 0.12f) break; Good = D; } return Good; }
+	// Metres from a point to the nearest solid thing, 0 inside one, never more than Most. Floors, walls, doors, furniture and cars. For the eye, and for the camera tests.
+	float Gap(Pt P, float Z, float Most = 0.5f) const {
+		float D = std::min(Most, std::max(0.f, Z - Floor(P, Z)));
+		const auto Try = [&](const Slab& Q, bool bCar) { const float H = bCar ? Q.Z1 : Top(Q, P), Up = std::max({0.f, Q.Z0 - Z, Z - H}); D = std::min(D, std::hypot(Off(Q, P), Up)); };
+		Around(P, Most, [&](int I) { if (const Slab& Q = Map->Slabs[size_t(I)]; Q.Kind != 3) Try(Q, false); return true; }); for (const Slab& Q : CarSlabs) if (P.Dist(Q.At) < Q.R + Most) Try(Q, true);
+		if (bGray || std::fabs(P.X) > 5.5f || P.Y < -1.5f || P.Y > 12.5f) return D;
+		if (!bShutterOpen) Try(Leaf(0), true); if (!bBackOpen) Try(Leaf(1), true);
+		for (const Door& Dr : Shop.Doors) if (!Dr.bOpen) Try(Slab{Dr.At, Dr.bAlongY ? Pt{0.f, 1.f} : Pt{1.f, 0.f}, Room::DoorHalf, 0.03f, 0.f, 2.1f, 0.5f, 3, -1, true, true}, true);
+		const int R = int(Most / Room::Cell) + 1, X0 = int(std::floor((P.X + 4.2f) / Room::Cell)), Y0 = int(std::floor(P.Y / Room::Cell));
+		for (int Y = std::max(0, Y0 - R); Y <= std::min(Room::NY - 1, Y0 + R); ++Y) for (int X = std::max(0, X0 - R); X <= std::min(Room::NX - 1, X0 + R); ++X) if (const float H = Tenths(pawnshop::Solid[Y][X]); H > 0.f) {
+			const float Ax = -4.2f + (float(X) + 0.5f) * Room::Cell, Ay = (float(Y) + 0.5f) * Room::Cell; D = std::min(D, std::hypot(std::max(0.f, std::fabs(P.X - Ax) - 0.05f), std::max(0.f, std::fabs(P.Y - Ay) - 0.05f), std::max(0.f, Z - (H > 1.9f ? 3.5f : H)))); }
+		return D;
+	}
+	bool Wet(Pt P) const { if (bGray) { const auto& B = graymap::WetPatch; return P.X > B[0] && P.X < B[2] && P.Y > B[1] && P.Y < B[3]; } const auto& F = district::Floors[0]; return bRain && !Inside(P) && !(P.X > F[0] && P.X < F[2] && P.Y > F[1] && P.Y < F[3]); }
+
 	// Can someone with eyes at height ZA see a point at height ZB?
 	bool Sees(Pt A, float ZA, Pt B, float ZB) const {
 		for (const Cloud& C : Shop.Smoke) if (SegmentDistance(C.At, A, B) < C.Radius) return false;
@@ -94,7 +220,7 @@ public:
 	// Shortest walk, straightened. A closed shop door costs extra but does not end the path: whoever walks it has to open it. Empty when there is none.
 	std::vector<Pt> Path(Pt A, Pt B) const {
 		A = Nearest(A); B = Nearest(B); const bool bA = Inside(A), bB = Inside(B);
-		if (bA && bB) return Shop.Path(A, B);
+		if (bA && bB) return Shop.Path(A, B, OpenDoors());
 		if (!bA && !bB) return Outside(A, B);
 		const Pt In = bA ? A : B, Off = bA ? B : A; int Best = -1; float Cost = 1e9f; std::vector<Pt> Way;
 		for (int K = 0; K < 2; ++K) {
@@ -103,7 +229,7 @@ public:
 			if (C < Cost) { Cost = C; Best = K; Way = std::move(W); }
 		}
 		if (Best < 0) return {};
-		std::vector<Pt> R = bA ? Shop.Path(A, Mat_[Best]) : Shop.Path(Mat_[Best], B);
+		std::vector<Pt> R = bA ? Shop.Path(A, Mat_[Best], OpenDoors()) : Shop.Path(Mat_[Best], B, OpenDoors());
 		if (bA) { R.push_back(Step_[Best]); R.insert(R.end(), Way.begin(), Way.end()); return R; }
 		Way.push_back(Mat_[Best]); Way.insert(Way.end(), R.begin(), R.end()); return Way;
 	}
@@ -131,7 +257,7 @@ public:
 	const std::vector<Car>& Cars() const { return CarList; }
 	void Leave(int Id) { if (Id >= 0 && size_t(Id) < CarList.size() && CarList[size_t(Id)].bHere) { Car& C = CarList[size_t(Id)]; C.bHere = false; Stamp(C, -1); Hide(); } }
 	int Park(Pt At, Pt Face, int Model) {
-		size_t K = std::size(district::Cars); while (K < CarList.size() && CarList[K].bHere) ++K;
+		size_t K = Planned; while (K < CarList.size() && CarList[K].bHere) ++K;
 		if (K >= CarList.size()) CarList.resize(K + 1); CarList[K] = Car{At, Norm(Face), Model, true}; Stamp(CarList[K], 1); Hide(); return int(K);
 	}
 	static Pt CarSize(int Model) { return Model == 4 ? Pt{3.0f, 1.08f} : Pt{2.66f, 0.96f}; } // half length, half width
@@ -157,15 +283,27 @@ private:
 	struct Data {
 		std::vector<Slab> Slabs; std::vector<std::vector<int>> Bucket; int BX = 0, BY = 0;
 		int NX = 0, NY = 0, SX = 0, SY = 0; std::vector<uint8_t> Block; std::vector<Gate> Gates; std::vector<uint16_t> Far; // Far: sector * 16 * 16, eighths of a cell
-		std::array<std::vector<float>, 2> Indoor;
+		std::array<std::vector<float>, 2> Indoor; std::vector<uint8_t> Old; // Old: sectors whose Far is not true any more
 		std::vector<Spot> Spawns, Posts, Cover; std::vector<Lane> Lanes; std::vector<Place> Places;
 	};
-	std::shared_ptr<const Data> Map; std::vector<Car> CarList; std::vector<Slab> CarSlabs; std::vector<Spot> CoverList;
+	std::shared_ptr<const Data> Map; size_t Planned = 0; std::vector<Car> CarList; std::vector<Slab> CarSlabs; std::vector<Spot> CoverList;
 	mutable std::vector<float> G; mutable std::vector<int> Came; mutable std::vector<uint32_t> Mark; mutable uint32_t Now = 0; mutable float T0_ = 0.f, T1_ = 0.f;
 
 	static Pt Mix(Pt A, Pt B, float T) { return Pt{A.X + (B.X - A.X) * T, A.Y + (B.Y - A.Y) * T}; }
 	static Pt Local(const Slab& Q, Pt P) { const Pt D = P - Q.At; return Pt{D.X * Q.Dir.X + D.Y * Q.Dir.Y, D.Y * Q.Dir.X - D.X * Q.Dir.Y}; }
 	static Pt Turn(const Slab& Q, Pt V) { return Pt{V.X * Q.Dir.X - V.Y * Q.Dir.Y, V.X * Q.Dir.Y + V.Y * Q.Dir.X}; }
+	static float Tenths(char C) { return 0.1f * float(C <= '9' ? C - '0' : C - 'A' + 10); }
+	// Height of the top of a box over the point of it that is nearest to P. A slope rises along its own x axis.
+	static float Top(const Slab& Q, Pt P) { return Q.Kind == 5 ? Q.Z0 + (Q.Z1 - Q.Z0) * std::clamp((Local(Q, P).X + Q.HX) / (2.f * Q.HX), 0.f, 1.f) : Q.Z1; }
+	static bool Bars(const Slab& Q, Pt P, float Z, float Tall) { return Top(Q, P) > Z + StepUp + 0.002f && Q.Z0 < Z + Tall; }
+	bool Reach_(Pt A, float ZA, Pt B, float ZB) const { return Reach(A, ZA, B, ZB) >= 0.999f; }
+	// How high the solid things at a point are. What hangs above Under does not count.
+	float Height(Pt P, float Under) const {
+		if (Inside(P)) { for (const Door& D : Shop.Doors) if (!D.bOpen && D.At.Dist(P) < Room::DoorHalf) return 2.1f; const int X = std::clamp(int((P.X + 4.2f) / Room::Cell), 0, Room::NX - 1), Y = std::clamp(int(P.Y / Room::Cell), 0, Room::NY - 1); return Tenths(pawnshop::Solid[Y][X]); }
+		if (!bGray && std::fabs(P.X) < 4.4f && P.Y > -0.35f && P.Y < 11.3f && !Doorway(P)) return 3.5f; // the shop's own walls
+		float H = Floor(P, -1.f); const auto Try = [&](const Slab& Q) { if (Q.Z0 < Under && Off(Q, P) < 0.02f) H = std::max(H, Top(Q, P)); };
+		Around(P, 0.02f, [&](int I) { if (const Slab& Q = Map->Slabs[size_t(I)]; bGray || Q.bSolid) Try(Q); return true; }); for (const Slab& Q : CarSlabs) if (P.Dist(Q.At) < Q.R) Try(Q); return H;
+	}
 	static float Off(const Slab& Q, Pt P) { const Pt L = Local(Q, P); return std::hypot(std::max(0.f, std::fabs(L.X) - Q.HX), std::max(0.f, std::fabs(L.Y) - Q.HY)); }
 	static Slab Leaf(int K) { return K ? Slab{{2.75f, 11.1f}, {1.f, 0.f}, 0.46f, 0.09f, 0.f, 2.1f, 0.5f, 3, -1, true, true} : Slab{{2.2f, -0.19f}, {1.f, 0.f}, 0.61f, 0.16f, 0.f, 2.66f, 0.7f, 3, -1, true, true}; }
 	bool Joined(Pt P) const { const size_t C = Cell10(P); return Map->Indoor[0][C] < 1e5f || Map->Indoor[1][C] < 1e5f || !Shop.Free(P); }
@@ -190,14 +328,19 @@ private:
 		return bHit || (!bShutterOpen && Off(Leaf(0), P) < R) || (!bBackOpen && Off(Leaf(1), P) < R);
 	}
 	// How to leave the deepest thing touched.
+	static void Push(const Slab& Q, Pt P, float R, float& Deep, Pt& Best) {
+		const Pt L = Local(Q, P), E{std::fabs(L.X) - Q.HX, std::fabs(L.Y) - Q.HY}; const float Sx = L.X < 0.f ? -1.f : 1.f, Sy = L.Y < 0.f ? -1.f : 1.f; Pt V; float D;
+		if (E.X > 0.f && E.Y > 0.f) { const float H = std::hypot(E.X, E.Y); D = R - H; V = Pt{E.X * Sx, E.Y * Sy} * (D / std::max(H, 1e-4f)); }
+		else if (E.X > E.Y) { D = R - E.X; V = Pt{Sx * D, 0.f}; } else { D = R - E.Y; V = Pt{0.f, Sy * D}; }
+		if (D > Deep) { Deep = D; Best = Turn(Q, V); }
+	}
+	Pt OutOf(Pt P, float R, float Z, float Tall) const { // the same for a body with its feet at Z
+		Pt Best{}; float Deep = 0.f; Around(P, R, [&](int I) { if (const Slab& Q = Map->Slabs[size_t(I)]; Bars(Q, P, Z, Tall)) Push(Q, P, R, Deep, Best); return true; });
+		for (size_t K = 0; K < CarSlabs.size(); K += 2) if (P.Dist(CarSlabs[K].At) < CarSlabs[K].R + R && Bars(CarSlabs[K], P, Z, Tall)) Push(CarSlabs[K], P, R, Deep, Best);
+		return Best;
+	}
 	Pt Out(Pt P, float R) const {
-		Pt Best{}; float Deep = 0.f;
-		const auto Try = [&](const Slab& Q) {
-			const Pt L = Local(Q, P), E{std::fabs(L.X) - Q.HX, std::fabs(L.Y) - Q.HY}; const float Sx = L.X < 0.f ? -1.f : 1.f, Sy = L.Y < 0.f ? -1.f : 1.f; Pt V; float D;
-			if (E.X > 0.f && E.Y > 0.f) { const float H = std::hypot(E.X, E.Y); D = R - H; V = Pt{E.X * Sx, E.Y * Sy} * (D / std::max(H, 1e-4f)); }
-			else if (E.X > E.Y) { D = R - E.X; V = Pt{Sx * D, 0.f}; } else { D = R - E.Y; V = Pt{0.f, Sy * D}; }
-			if (D > Deep) { Deep = D; Best = Turn(Q, V); }
-		};
+		Pt Best{}; float Deep = 0.f; const auto Try = [&](const Slab& Q) { Push(Q, P, R, Deep, Best); };
 		Around(P, R, [&](int I) { if (Map->Slabs[size_t(I)].bSolid) Try(Map->Slabs[size_t(I)]); return true; });
 		for (size_t K = 0; K < CarSlabs.size(); K += 2) if (P.Dist(CarSlabs[K].At) < CarSlabs[K].R + R) Try(CarSlabs[K]);
 		if (!bShutterOpen) Try(Leaf(0)); if (!bBackOpen) Try(Leaf(1));
@@ -211,6 +354,7 @@ private:
 
 	// ---- sight
 	static float Hit(const Slab& Q, Pt A, float ZA, Pt B, float ZB) {
+		if (Q.Kind == 5) { Slab Flat = Q; Flat.Kind = 1; const float T = Hit(Flat, A, ZA, B, ZB); if (T > 1.f) return T; const float L = std::max(0.1f, A.Dist(B)); for (float K = T; K <= 1.f; K += 0.04f / L) { const Pt P = Mix(A, B, K); if (Off(Q, P) > 0.f && K > T + 0.05f / L) break; if (ZA + (ZB - ZA) * K < Top(Q, P)) return K; } return 2.f; }
 		const Pt P = Local(Q, A), E = Local(Q, B); float T0 = 0.f, T1 = 1.f; const float O[3] = {P.X, P.Y, ZA - (Q.Z0 + Q.Z1) * 0.5f}, D[3] = {E.X - P.X, E.Y - P.Y, ZB - ZA}, H[3] = {Q.HX, Q.HY, (Q.Z1 - Q.Z0) * 0.5f};
 		for (int K = 0; K < 3; ++K) {
 			if (std::fabs(D[K]) < 1e-7f) { if (std::fabs(O[K]) >= H[K]) return 2.f; continue; }
@@ -296,6 +440,7 @@ private:
 			for (int W = 0; W < 2; ++W) { // the sectors on both sides of the crossing
 				const int X = Sx + (W && !Dir), Y = Sy + (W && Dir), K = (W ? 2 * Slots : 0) + Dir * Slots + I % Slots; if (X >= M.SX || Y >= M.SY) continue; const float C = G[size_t(I)] + (W ? 8.f : 0.f);
 				const Gate E = End(M, X, Y, K); if (X == Sb && Y == Tb) { const uint16_t D = Db[(E.AY - Tb * Side) * Side + E.AX - Sb * Side]; if (D != Never && C + float(D) < Best) { Best = C + float(D); Last = I; } }
+				if (M.Old[size_t(Y * M.SX + X)]) { Data& Mine = const_cast<Data&>(M); Mine.Old[size_t(Y * M.SX + X)] = 0; Survey(Mine, X, Y); } // only a World's own copy ever has old ones
 				const uint16_t* F = &M.Far[size_t((Y * M.SX + X) * Ends * Ends + K * Ends)]; for (int J = 0; J < Ends; ++J) if (J != K && F[J] != Never) Put(Id(M, X, Y, J), C + float(F[J]), I);
 			}
 		}
@@ -320,9 +465,9 @@ private:
 		return bCab ? Slab{C.At + C.Face * (bVan ? -0.4f : -0.25f), C.Face, bVan ? 2.6f : 1.25f, bVan ? 1.0f : 0.72f, 0.9f, bVan ? 2.45f : 1.52f, bVan ? 2.8f : 1.45f, 4, Id, false, true} : Slab{C.At, C.Face, H.X, H.Y, 0.f, bVan ? 1.2f : 1.0f, Len(H), 4, Id, true, true}; }
 	void Stamp(const Car& C, int By) {
 		auto M = Map.use_count() == 1 ? std::const_pointer_cast<Data>(Map) : std::make_shared<Data>(*Map); const Slab Q = CarSlab(C, 0, false); Paint(*M, Q, By);
-		const int X0 = std::max(0, int((Q.At.X - Q.R - 0.6f - district::MinX) / (Fine * Side)) - 1), X1 = std::min(M->SX - 1, int((Q.At.X + Q.R + 0.6f - district::MinX) / (Fine * Side)) + 1), Y0 = std::max(0, int((Q.At.Y - Q.R - 0.6f - district::MinY) / (Fine * Side)) - 1), Y1 = std::min(M->SY - 1, int((Q.At.Y + Q.R + 0.6f - district::MinY) / (Fine * Side)) + 1);
+		const int X0 = std::max(0, int((Q.At.X - Q.R - 0.6f - district::MinX) / (Fine * Side)) - 1), X1 = std::min(M->SX - 1, int((Q.At.X + Q.R + 0.6f - district::MinX) / (Fine * Side))), Y0 = std::max(0, int((Q.At.Y - Q.R - 0.6f - district::MinY) / (Fine * Side)) - 1), Y1 = std::min(M->SY - 1, int((Q.At.Y + Q.R + 0.6f - district::MinY) / (Fine * Side)));
 		for (int Y = Y0; Y <= Y1; ++Y) for (int X = X0; X <= X1; ++X) for (int D = 0; D < 2; ++D) Doors(*M, X, Y, D);
-		for (int Y = Y0; Y <= std::min(M->SY - 1, Y1 + 1); ++Y) for (int X = X0; X <= std::min(M->SX - 1, X1 + 1); ++X) Survey(*M, X, Y);
+		for (int Y = Y0; Y <= std::min(M->SY - 1, Y1 + 1); ++Y) for (int X = X0; X <= std::min(M->SX - 1, X1 + 1); ++X) M->Old[size_t(Y * M->SX + X)] = 1; // surveyed when somebody walks there
 		Map = M;
 	}
 	void Hide() { // walls of cars, and the cover that goes with them
@@ -338,23 +483,26 @@ private:
 	}
 	static Pt ToPt(district::XY P) { return Pt{P.X, P.Y}; }
 
-	static std::shared_ptr<const Data> Base() { static const std::shared_ptr<const Data> B = Make(); return B; }
-	static std::shared_ptr<const Data> Make() {
+	static std::shared_ptr<const Data> Base(bool bGray) { if (bGray) { static const std::shared_ptr<const Data> G = Make(true); return G; } static const std::shared_ptr<const Data> B = Make(false); return B; }
+	static std::shared_ptr<const Data> Make(bool bGray) {
 		auto P = std::make_shared<Data>(); Data& M = *P; const float W = district::MaxX - district::MinX, H = district::MaxY - district::MinY;
-		M.BX = int(W / Wide) + 3; M.BY = int(H / Wide) + 3; M.Bucket.resize(size_t(M.BX * M.BY)); M.NX = int(W / Fine); M.NY = int(H / Fine); M.SX = (M.NX + Side - 1) / Side; M.SY = (M.NY + Side - 1) / Side; M.Block.assign(size_t(M.NX * M.NY), 0); M.Gates.resize(size_t(M.SX * M.SY * 2 * Slots)); M.Far.assign(size_t(M.SX * M.SY * Ends * Ends), Never);
-		for (const auto& B : district::Boxes) {
-			const float A = B.Yaw * 3.14159265f / 180.f; const Slab Q{{B.X, B.Y}, {std::cos(A), std::sin(A)}, B.HX, B.HY, B.Z0, B.Z1, std::hypot(B.HX, B.HY), B.Kind, -1, B.Z0 < 1.9f, !B.See}; const int I = int(M.Slabs.size()); M.Slabs.push_back(Q); Paint(M, Q, 1);
+		M.BX = int(W / Wide) + 3; M.BY = int(H / Wide) + 3; M.Bucket.resize(size_t(M.BX * M.BY)); M.NX = int(W / Fine); M.NY = int(H / Fine); M.SX = (M.NX + Side - 1) / Side; M.SY = (M.NY + Side - 1) / Side; M.Block.assign(size_t(M.NX * M.NY), 0); M.Gates.resize(size_t(M.SX * M.SY * 2 * Slots)); M.Far.assign(size_t(M.SX * M.SY * Ends * Ends), Never); M.Old.assign(size_t(M.SX * M.SY), 0);
+		const auto Build = [&](const district::BoxDef& B) {
+			const float A = B.Yaw * 3.14159265f / 180.f; const Slab Q{{B.X, B.Y}, {std::cos(A), std::sin(A)}, B.HX, B.HY, B.Z0, B.Z1, std::hypot(B.HX, B.HY), B.Kind, -1, B.Z0 < 1.9f && !(B.Kind == 5 || B.Z1 < 0.32f), !B.See}; const int I = int(M.Slabs.size()); M.Slabs.push_back(Q); Paint(M, Q, 1);
 			const float Rx = Q.HX * std::fabs(Q.Dir.X) + Q.HY * std::fabs(Q.Dir.Y), Ry = Q.HX * std::fabs(Q.Dir.Y) + Q.HY * std::fabs(Q.Dir.X);
 			for (int Y = std::max(0, int((B.Y - Ry - district::MinY + Wide) / Wide)); Y <= std::min(M.BY - 1, int((B.Y + Ry - district::MinY + Wide) / Wide)); ++Y) for (int X = std::max(0, int((B.X - Rx - district::MinX + Wide) / Wide)); X <= std::min(M.BX - 1, int((B.X + Rx - district::MinX + Wide) / Wide)); ++X) M.Bucket[size_t(Y * M.BX + X)].push_back(I);
-		}
+		};
+		if (bGray) for (const auto& B : graymap::Boxes) Build(B); else for (const auto& B : district::Boxes) Build(B);
 		Paint(M, Slab{{0.f, 5.4f}, {1.f, 0.f}, 4.4f, 5.75f, 0.f, 4.f, 7.3f, 3, -1, true, true}, 1); // the shop itself belongs to Room
-		for (const auto& C : district::Cars) Paint(M, CarSlab(Car{ToPt(C.At), ToPt(C.Face), C.Model, true}, 0, false), 1);
+		const auto Stand = [&](const district::CarDef& C) { Paint(M, CarSlab(Car{ToPt(C.At), ToPt(C.Face), C.Model, true}, 0, false), 1); };
+		if (bGray) for (const auto& C : graymap::Cars) Stand(C); else for (const auto& C : district::Cars) Stand(C);
 		for (int Y = 0; Y < M.SY; ++Y) for (int X = 0; X < M.SX; ++X) for (int D = 0; D < 2; ++D) Doors(M, X, Y, D);
 		for (int Y = 0; Y < M.SY; ++Y) for (int X = 0; X < M.SX; ++X) Survey(M, X, Y);
 		const Room R; for (int K = 0; K < 2; ++K) { // walking distance from each of the shop's doors, over the room's own grid
 			std::vector<float>& D = M.Indoor[size_t(K)]; D.assign(size_t(Room::NX * Room::NY), 1e6f); using Q = std::pair<float, int>; std::priority_queue<Q, std::vector<Q>, std::greater<Q>> Open; const int S = int(Cell10(R.Nearest(Mat_[K]))); D[size_t(S)] = 0.f; Open.push({0.f, S});
 			while (!Open.empty()) { const Q T = Open.top(); Open.pop(); if (T.first > D[size_t(T.second)]) continue; const int X = T.second % Room::NX, Y = T.second / Room::NX; for (int I = 0; I < 9; ++I) { const int A = X + I % 3 - 1, B = Y + I / 3 - 1; if (A < 0 || B < 0 || A >= Room::NX || B >= Room::NY || !R.Free(Pt{-4.2f + (float(A) + 0.5f) * Room::Cell, (float(B) + 0.5f) * Room::Cell})) continue; const float C = T.first + (I % 2 ? 0.1f : 0.1414f); float& O = D[size_t(B * Room::NX + A)]; if (C + 1e-5f < O) { O = C; Open.push({C, B * Room::NX + A}); } } }
 		}
+		if (bGray) return P;
 		const auto Copy = [](const district::SpotDef& S) { return Spot{ToPt(S.At), ToPt(S.Face), S.Z, S.Kind}; };
 		for (const auto& S : district::Spawns) M.Spawns.push_back(Copy(S)); for (const auto& S : district::Posts) M.Posts.push_back(Copy(S)); for (const auto& C : pawnshop::Cover) M.Cover.push_back(Spot{nr::ToPt(C), {0.f, -1.f}, 0.f, 1}); for (const auto& S : district::Cover) M.Cover.push_back(Copy(S));
 		for (const auto& L : district::Lanes) M.Lanes.push_back(Lane{ToPt(L.A), ToPt(L.B), {L.Next[0], L.Next[1], L.Next[2]}, L.Speed, L.bWalk, L.Junction, L.NorthSouth != 0, L.Kind});

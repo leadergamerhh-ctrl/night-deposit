@@ -1,18 +1,15 @@
-// Things that lie, stand or roll about: bags, the drill, kits, cars. Real models where the art files have them, plain careful shapes where they do not.
-import { THREE, at, get, has, meshes, sized, surface } from './gfx.js';
+// Things that lie, stand or roll about: bags, the drill, kits, cars. Real models where the art files have them, plain careful shapes where they do not. `city` is the district that draws the cars.
+import { THREE, surface } from './gfx.js';
 const B = (w, h, d, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); return o; }, C = (r, h, m, x = 0, y = 0, z = 0, n = 20) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, n), m); o.position.set(x, y, z); return o; };
 const M = (n, c, r = .7, m = 0, o = {}) => surface('Prop_' + n, { c, r, m }, o);
 export class Props {
-	constructor(v) { this.v = v; this.cars = null; }
-	async load(hands, items) { this.hands = hands; this.items = items; try { if (await has('data/cars.json')) { const [j, b] = await Promise.all([fetch('data/cars.json').then(r => r.json()), get('data/cars.bin')]); this.cars = { j, b }; } } catch { this.cars = null; } }
+	constructor(v) { this.v = v; this.cars = []; }
+	load(hands, items) { this.hands = hands; this.items = items; }
 	named(n) { const o = this.hands.file?.scene.getObjectByName(n); if (!o) return null; const c = o.clone(true); c.position.set(0, 0, 0); return c; }
 	gun(i) { const g = this.hands.world(i); if (!g) return null; const h = new THREE.Group(); g.position.set(0, 0, 0); g.rotation.y = Math.PI; h.add(g); return h; }
-	car(m) {
-		const o = new THREE.Group(); o.userData.wheels = []; const q = this.district?.(m); if (q) { return q; } if (!this.cars) return this.block(m); const { j, b } = this.cars, get = n => j.items[n] && sized(meshes(j, b, j.items[n], {}), j), body = get(['SM_Sedan_Body', 'SM_Sedan_Body', 'SM_Taxi_Body', 'SM_PoliceCar_Body', 'SM_DeliveryTruck_Body', 'SM_Sedan_Body'][m]), wn = m === 4 ? 'SM_Wheel_Truck' : m === 3 ? 'SM_Wheel_Police' : 'SM_Wheel_Sedan'; if (!body) return this.block(m);
-		body.rotation.y = Math.PI / 2; o.add(body); body.traverse(x => { if (x.isMesh) { x.layers.enable(1); if (m === 1 && /Paint|Body/.test(x.name)) x.material = surface('CarMaroon', { c: [.10, .012, .016], r: .22, m: .3 }, { shine: 1 }); else x.material.uniforms.uShine.value = 1; } }); const W = Object.keys(j.items).find(k => k === wn) || Object.keys(j.items).find(k => /Wheel/.test(k)), long = m === 4 ? 1.75 : 1.6, wide = m === 4 ? .9 : .78, r = m === 4 ? .42 : .37;
-		for (const f of [1, 0]) for (const s of [-1, 1]) { const st = new THREE.Group(), ro = new THREE.Group(), w = W && get(W); st.position.set(s * wide, r, f ? -long : long); if (w) { w.rotation.y = s > 0 ? 0 : Math.PI; ro.add(w); } st.add(ro); o.add(st); o.userData.wheels.push({ steer: st, roll: ro, front: !!f }); } return o;
-	}
-	block(m) { const o = new THREE.Group(), p = M('car' + m, [[.02, .02, .025], [.10, .012, .016], [.55, .33, .03], [.03, .035, .05], [.10, .12, .10], [.02, .02, .025]][m], .25, .3); o.add(B(1.8, .65, 5, p, 0, .65), B(1.5, .6, 2.4, p, 0, 1.25, .2)); o.userData.wheels = []; return o; }
+	// A car that the job brings. The city draws it; this empty group only says where it is, and it leaves the city when it leaves the scene.
+	car(model, lit) { const o = new THREE.Group(), h = this.city.cars.add(model); if (h) { h.lights(lit); this.cars.push({ o, h }); } return o; }
+	update() { for (let i = this.cars.length; i-- > 0;) { const { o, h } = this.cars[i]; if (!o.parent) { h.remove(); this.cars.splice(i, 1); continue; } h.show(o.visible); h.set(o.position.x, -o.position.z, o.rotation.y + Math.PI / 2, o.position.y); } }
 	bag(k) { const o = new THREE.Group(), c = [[.10, .085, .055], [.10, .085, .055], [.055, .06, .068], [.09, .045, .03], [.06, .045, .03]][k] || [.1, .08, .05], m = M('bag' + k, c, .9), s = M('strap', [.03, .02, .014], .6), g = new THREE.CapsuleGeometry(.17, .42, 6, 16); g.rotateZ(Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = Math.sin(x * 19 + z * 7) * .012 + Math.sin(y * 23 + x * 11) * .010; p.setXYZ(i, x * (1 + n), Math.max(-.12, y * .92 + n), z * 1.15 + n); } g.computeVertexNormals(); const b = new THREE.Mesh(g, m); b.position.y = .13; o.add(b, B(.03, .30, .40, s, -.16, .15), B(.03, .30, .40, s, .16, .15)); const h = new THREE.Mesh(new THREE.TorusGeometry(.12, .012, 8, 18, Math.PI), s); h.position.y = .28; o.add(h); return o; }
 	thing(k, st) {
 		if (k === 0) return this.named(['', 'bag_cash', 'bag_silver', 'bag_jewels', 'bag_furs'][st]) || this.bag(st);
@@ -21,7 +18,7 @@ export class Props {
 		if (k === 5) { const o = new THREE.Group(), l = M('leather', [.055, .024, .014], .45); o.add(B(.42, .22, .20, l, 0, .11), B(.40, .07, .12, l, 0, .25), B(.12, .02, .02, M('brassp', [.42, .27, .10], .3, 1), 0, .30), B(.10, .03, .005, M('redc', [.35, .02, .02], .6), 0, .13, .102), B(.03, .10, .005, M('redc', [.35, .02, .02], .6), 0, .13, .102)); return this.named('doctor_bag') || this.named('doctors_bag') || o; }
 		if (k === 6) { const o = new THREE.Group(), w = M('crate', [.12, .085, .045], .85); o.add(B(.62, .28, .36, w, 0, .14)); for (const x of [-.29, .29]) o.add(B(.03, .30, .38, M('crateb', [.07, .05, .03], .8), x, .15)); return this.named('ammo_crate') || o; }
 		if (k === 7) { const n = ['Tripwire', 'NoiseMaker', 'Smoke', 'Decoy', 'Magnet', 'FuseJumper', 'SleepGas', 'SpringTrap'][st]; return this.items['SM_Gadget_' + n]?.() || null; }
-		if (k === 9) return this.car(3); if (k === 10) return this.car(5); if (k === 13) { const o = new THREE.Group(); o.add(B(2.4, .18, .06, M('saw', [.42, .40, .34], .7), 0, .95), B(.08, .95, .5, M('crate', [.12, .085, .045], .85), -1, .47), B(.08, .95, .5, M('crate', [.12, .085, .045], .85), 1, .47)); return o; }
+		if (k === 9) return this.car('SM_PoliceCar', 2); if (k === 10) return this.car('SM_Sedan', 1); if (k === 13) { const o = new THREE.Group(); o.add(B(2.4, .18, .06, M('saw', [.42, .40, .34], .7), 0, .95), B(.08, .95, .5, M('crate', [.12, .085, .045], .85), -1, .47), B(.08, .95, .5, M('crate', [.12, .085, .045], .85), 1, .47)); return o; }
 		if (k === 14) return this.named('gas_grenade') || C(.035, .12, M('can', [.10, .12, .07], .4, .6)); return null;
 	}
 }
