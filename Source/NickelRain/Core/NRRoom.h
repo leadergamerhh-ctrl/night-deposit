@@ -1,0 +1,198 @@
+// Nickel Rain core: walls, sight lines, light and walking inside the pawnshop.
+#pragma once
+#include "NRGadgets.h"
+#include "NRPawnshopMap.h"
+#include <array>
+#include <cmath>
+#include <queue>
+#include <vector>
+
+namespace nr {
+
+inline Pt operator+(Pt A, Pt B) { return Pt{A.X + B.X, A.Y + B.Y}; }
+inline Pt operator-(Pt A, Pt B) { return Pt{A.X - B.X, A.Y - B.Y}; }
+inline Pt operator*(Pt A, float K) { return Pt{A.X * K, A.Y * K}; }
+inline float Len(Pt A) { return std::hypot(A.X, A.Y); }
+inline Pt Norm(Pt A) { const float L = Len(A); return L > 1e-5f ? A * (1.f / L) : Pt{}; }
+inline Pt ToPt(pawnshop::XY A) { return Pt{A.X, A.Y}; }
+
+struct Door { Pt At; bool bAlongY = false; bool bOpen = false; bool bLeftByThief = false; };
+struct Cloud { Pt At; float Radius = 0.f, Left = 0.f; };
+
+class Room {
+public:
+	static constexpr int NX = pawnshop::NX, NY = pawnshop::NY;
+	static constexpr float Cell = pawnshop::Cell, DoorHalf = 0.46f;
+	std::vector<Door> Doors;
+	std::vector<Cloud> Smoke;
+	std::array<bool, 3> Power{{true, true, true}}; // index 1 shop, 2 back rooms
+
+	Room() {
+		for (const auto& D : pawnshop::Doors) Doors.push_back(Door{ToPt(D.At), D.bAlongY});
+		for (int Y = 0; Y < NY; ++Y)
+			for (int X = 0; X < NX; ++X) {
+				Solid[I(X, Y)] = Digit(pawnshop::Solid[Y][X]);
+				Opaque[I(X, Y)] = Digit(pawnshop::Opaque[Y][X]);
+			}
+		Inflate(BodyRadius, Wide); Inflate(0.16f, Slim);
+	}
+
+	static constexpr float BodyRadius = 0.27f;
+	bool Free(Pt P, bool bSlim = false) const {
+		const int X = CX(P.X), Y = CY(P.Y);
+		return In(X, Y) && !(bSlim ? Slim : Wide)[I(X, Y)];
+	}
+	// The nearest place a person can stand.
+	Pt Nearest(Pt P) const {
+		if (Free(P)) return P;
+		const int X0 = std::clamp(CX(P.X), 0, NX - 1), Y0 = std::clamp(CY(P.Y), 0, NY - 1);
+		Pt Best = Mid(X0, Y0); float D = 1e9f;
+		for (int R = 0; R < std::max(NX, NY) && D > 1e8f; ++R)
+			for (int Y = Y0 - R; Y <= Y0 + R; ++Y)
+				for (int X = X0 - R; X <= X0 + R; ++X)
+					if (In(X, Y) && !Wide[I(X, Y)] && Mid(X, Y).Dist(P) < D) { Best = Mid(X, Y); D = Best.Dist(P); }
+		return Best;
+	}
+	// Is this inside the building and not in a wall or on top of a tall cabinet?
+	bool Lands(Pt P) const { const int X = CX(P.X), Y = CY(P.Y); return In(X, Y) && Solid[I(X, Y)] < 12; }
+	// Slide along walls instead of sticking to them. Closed doors stop you.
+	Pt Slide(Pt From, Pt By) const {
+		const float L = Len(By); const int N = std::max(1, int(std::ceil(L / 0.05f)));
+		const Pt S = By * (1.f / float(N));
+		for (int K = 0; K < N; ++K) {
+			const Pt Both = From + S, OnlyX = From + Pt{S.X, 0.f}, OnlyY = From + Pt{0.f, S.Y};
+			if (CanStep(From, Both)) From = Both;
+			else if (CanStep(From, OnlyX)) From = OnlyX;
+			else if (CanStep(From, OnlyY)) From = OnlyY;
+			else break;
+		}
+		return From;
+	}
+	bool CanStep(Pt A, Pt B) const {
+		if (!Free(B)) return !Free(A) && Free(B, true); // never trapped by a doubtful square
+		for (const Door& D : Doors) if (!D.bOpen && NearDoor(D, B) && Closer(D, A, B)) return false;
+		return true;
+	}
+
+	// Can someone with eyes at height ZA see a point at height ZB?
+	bool Sees(Pt A, float ZA, Pt B, float ZB) const {
+		for (const Door& D : Doors) if (!D.bOpen && Crosses(D, A, B)) return false;
+		for (const Cloud& C : Smoke) if (SegmentDistance(C.At, A, B) < C.Radius) return false;
+		const float L = A.Dist(B); const int N = std::max(1, int(L / 0.06f));
+		for (int K = 1; K < N; ++K) {
+			const float T = float(K) / float(N);
+			const Pt P{A.X + (B.X - A.X) * T, A.Y + (B.Y - A.Y) * T};
+			if (P.Dist(A) < 0.2f || P.Dist(B) < 0.2f) continue;
+			const int X = CX(P.X), Y = CY(P.Y);
+			if (In(X, Y) && Opaque[I(X, Y)] * 0.1f >= ZA + (ZB - ZA) * T) return false;
+		}
+		return true;
+	}
+	// How many walls a sound has to pass.
+	int Walls(Pt A, Pt B) const {
+		int Count = 0; bool bIn = false;
+		for (const Door& D : Doors) if (!D.bOpen && Crosses(D, A, B)) ++Count;
+		const float L = A.Dist(B); const int N = std::max(1, int(L / 0.08f));
+		for (int K = 1; K < N; ++K) {
+			const float T = float(K) / float(N);
+			const int X = CX(A.X + (B.X - A.X) * T), Y = CY(A.Y + (B.Y - A.Y) * T);
+			const bool bWall = In(X, Y) && Solid[I(X, Y)] >= 17;
+			if (bWall && !bIn) ++Count;
+			bIn = bWall;
+		}
+		return Count;
+	}
+	float LightAt(Pt P) const {
+		float L = 0.05f + (P.Y < 1.6f ? 0.14f * (1.f - P.Y / 1.6f) : 0.f); // street glow through the window
+		for (const auto& Lamp : pawnshop::Lamps) {
+			if (!Power[size_t(Lamp.Circuit)]) continue;
+			const Pt At = ToPt(Lamp.At); const float D = At.Dist(P);
+			if (D > 4.5f || (Lamp.Circuit == 1) != (P.Y < 6.74f) || !Sees(At, Lamp.Z, P, 0.9f)) continue;
+			const float K = 1.f - D / 4.5f;
+			L += 0.75f * K * K;
+		}
+		return std::min(1.f, L);
+	}
+
+	// Shortest walk between two points, straightened. Empty when there is none.
+	std::vector<Pt> Path(Pt A, Pt B) const {
+		A = Nearest(A); B = Nearest(B);
+		const int S = I(CX(A.X), CY(A.Y)), G = I(CX(B.X), CY(B.Y));
+		std::vector<float> Cost(size_t(NX * NY), 1e9f); std::vector<int> From(size_t(NX * NY), -1);
+		using Q = std::pair<float, int>;
+		std::priority_queue<Q, std::vector<Q>, std::greater<Q>> Open;
+		Cost[size_t(S)] = 0.f; Open.push({0.f, S});
+		while (!Open.empty()) {
+			const int C = Open.top().second; Open.pop();
+			if (C == G) break;
+			const int X = C % NX, Y = C / NX;
+			for (int Dy = -1; Dy <= 1; ++Dy)
+				for (int Dx = -1; Dx <= 1; ++Dx) {
+					if ((!Dx && !Dy) || !In(X + Dx, Y + Dy)) continue;
+					const int N = I(X + Dx, Y + Dy);
+					if (Wide[size_t(N)] || Wide[size_t(I(X + Dx, Y))] || Wide[size_t(I(X, Y + Dy))]) continue;
+					const float W = Cost[size_t(C)] + (Dx && Dy ? 1.414f : 1.f);
+					if (W + 1e-4f < Cost[size_t(N)]) {
+						Cost[size_t(N)] = W; From[size_t(N)] = C;
+						Open.push({W + std::hypot(float(X + Dx - G % NX), float(Y + Dy - G / NX)), N});
+					}
+				}
+		}
+		std::vector<Pt> Out;
+		if (S != G && From[size_t(G)] < 0) return Out;
+		std::vector<Pt> Raw;
+		for (int C = G; C >= 0; C = From[size_t(C)]) Raw.push_back(Mid(C % NX, C / NX));
+		std::reverse(Raw.begin(), Raw.end());
+		Raw.front() = A; Raw.back() = B;
+		for (size_t K = 0; K + 1 < Raw.size();) {
+			size_t Far = K + 1;
+			for (size_t T = std::min(Raw.size() - 1, K + 60); T > K + 1; --T) if (Clear(Raw[K], Raw[T])) { Far = T; break; }
+			Out.push_back(Raw[Far]); K = Far;
+		}
+		if (Out.empty()) Out.push_back(B);
+		return Out;
+	}
+	static float Length(Pt From, const std::vector<Pt>& P) { float L = 0.f; for (Pt Q : P) { L += From.Dist(Q); From = Q; } return L; }
+	static bool Crosses(const Door& D, Pt A, Pt B) {
+		const float a = D.bAlongY ? A.X - D.At.X : A.Y - D.At.Y, b = D.bAlongY ? B.X - D.At.X : B.Y - D.At.Y;
+		if ((a > 0.f) == (b > 0.f)) return false;
+		const float T = a / (a - b);
+		const float C = D.bAlongY ? A.Y + (B.Y - A.Y) * T - D.At.Y : A.X + (B.X - A.X) * T - D.At.X;
+		return std::fabs(C) <= DoorHalf;
+	}
+
+private:
+	std::array<uint8_t, size_t(NX * NY)> Solid{}, Opaque{};
+	std::array<bool, size_t(NX * NY)> Wide{}, Slim{};
+	static size_t I(int X, int Y) { return size_t(Y * NX + X); }
+	static bool In(int X, int Y) { return X >= 0 && Y >= 0 && X < NX && Y < NY; }
+	static int CX(float X) { return int(std::floor((X - pawnshop::MinX) / Cell)); }
+	static int CY(float Y) { return int(std::floor((Y - pawnshop::MinY) / Cell)); }
+	static Pt Mid(int X, int Y) { return Pt{pawnshop::MinX + (float(X) + 0.5f) * Cell, pawnshop::MinY + (float(Y) + 0.5f) * Cell}; }
+	static uint8_t Digit(char C) { return uint8_t(C <= '9' ? C - '0' : C - 'A' + 10); }
+	static bool NearDoor(const Door& D, Pt P) {
+		const float Across = std::fabs(D.bAlongY ? P.X - D.At.X : P.Y - D.At.Y), Along = std::fabs(D.bAlongY ? P.Y - D.At.Y : P.X - D.At.X);
+		return Across < 0.3f && Along < DoorHalf + 0.1f;
+	}
+	static bool Closer(const Door& D, Pt A, Pt B) {
+		return D.bAlongY ? std::fabs(B.X - D.At.X) < std::fabs(A.X - D.At.X) : std::fabs(B.Y - D.At.Y) < std::fabs(A.Y - D.At.Y);
+	}
+	void Inflate(float R, std::array<bool, size_t(NX * NY)>& Out) {
+		const int K = int(std::ceil(R / Cell));
+		for (int Y = 0; Y < NY; ++Y)
+			for (int X = 0; X < NX; ++X) {
+				bool bHit = false;
+				for (int Dy = -K; Dy <= K && !bHit; ++Dy)
+					for (int Dx = -K; Dx <= K && !bHit; ++Dx)
+						if (std::hypot(float(Dx), float(Dy)) * Cell <= R) bHit = !In(X + Dx, Y + Dy) || Solid[I(X + Dx, Y + Dy)] > 0;
+				Out[I(X, Y)] = bHit;
+			}
+	}
+	bool Clear(Pt A, Pt B) const {
+		const float L = A.Dist(B); const int N = std::max(1, int(L / 0.05f));
+		for (int K = 0; K <= N; ++K) if (!Free(A + (B - A) * (float(K) / float(N)))) return false;
+		return true;
+	}
+};
+
+} // namespace nr
