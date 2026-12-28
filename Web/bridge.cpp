@@ -18,6 +18,7 @@ static void Settle() { if (!City.Find(OwnerId)) City.Add(OwnerId, Shop, 1); for 
 API void nr_forget() { City = GossipNet(); Night = 0; Settle(); }
 API int nr_counters() { Settle(); int M = 0; for (ECounter C : City.Counters(Shop)) M |= 1 << int(C); return M; }
 API float nr_belief(int Fact) { return City.VenueBelief(Shop, EFact(Fact)); }
+API void nr_rest(int Nights) { Settle(); City.PassTime(24.f * float(Nights)); Night += Nights; } // lie low: people forget
 API int nr_night() { return Night; }
 
 API void nr_start(int Seed, int Level, int Bag) { // Bag: one hex digit per gadget, 1-based
@@ -45,6 +46,10 @@ API int nr_lands(float X, float Y) { return H->Map.Lands(Pt{X, Y}); }
 API void nr_calm() { for (Guard& G : H->Guards) { G.Task = ETask::Down; G.DownFor = -999.f; } } // for pictures and tests
 API int nr_path(float X, float Y, float Z, float W, float* Out, int Max) { const auto P = H->Map.Path(H->Map.Nearest(Pt{X, Y}), H->Map.Nearest(Pt{Z, W})); int N = 0; for (const Pt& Q : P) if (N < Max) { Out[N * 2] = float(Q.X); Out[N * 2 + 1] = float(Q.Y); ++N; } return N; } // for the test player
 API void nr_noise(float X, float Y, float Loud) { H->MakeNoise(Pt{X, Y}, Loud); } // a gramophone, a radio: anything in the room can be a lure
+API int nr_covers(float* Into) { int N = 0; for (const auto& C : pawnshop::Cover) { Into[N * 2] = C.X; Into[N * 2 + 1] = C.Y; ++N; } return N; }
+API float nr_due(float X, float Y) { return H->DueAt(Pt{X, Y}); } // seconds until the round comes back to this spot
+API int nr_combo(int K) { return H->Combo[size_t(K)]; } // for the note on the blotter
+API int nr_learned() { int M = 0; for (const auto& L : H->Learned) for (EFact F : L.second) M |= 1 << int(F); return M; } // what they would tell Moreau if you left now
 API void nr_tick(float Dt) { H->Tick(Dt); }
 
 // One flat picture of the world for the view. Layout is mirrored in game.js.

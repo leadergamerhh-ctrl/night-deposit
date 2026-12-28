@@ -25,13 +25,13 @@ struct Cue { ECue What; int Who = 0; Pt At; };
 struct Tuning {
 	int Guards = 1;
 	float Sight = 1.f, Hearing = 1.f, Walk = 1.3f, Run = 4.1f, WindUp = 0.6f;
-	float Linger = 1.f, WakeAfter = 100.f, PoliceAfter = 45.f;
+	float Linger = 1.f, WakeAfter = 100.f, PoliceAfter = 55.f;
 	float BellRinging = 40.f, SharpEyes = 0.4f, CounterWindow = 0.24f; // SharpEyes: chance he notices how you got in
-	int GuardToughness = 4, ThiefHealth = 4, Bullets = 3, SafeSlack = 1;
+	int GuardToughness = 4, ThiefHealth = 4, Bullets = 3, SafeSlack = 1, Searches = 2; // Searches: hiding places he checks after the first look
 	static Tuning For(EHardness H) {
 		Tuning T;
-		if (H == EHardness::Easy) { T.Sight = 0.75f; T.Hearing = 0.8f; T.WindUp = 0.75f; T.WakeAfter = 160.f; T.PoliceAfter = 60.f; T.ThiefHealth = 5; T.Bullets = 4; T.GuardToughness = 3; T.BellRinging = 25.f; T.SharpEyes = 0.2f; T.CounterWindow = 0.32f; }
-		if (H == EHardness::Hard) { T.Guards = 2; T.Sight = 1.1f; T.Hearing = 1.1f; T.Run = 4.4f; T.WindUp = 0.5f; T.WakeAfter = 80.f; T.PoliceAfter = 36.f; T.Linger = 1.7f; T.ThiefHealth = 3; T.Bullets = 2; T.SafeSlack = 0; T.BellRinging = 55.f; T.SharpEyes = 0.65f; T.CounterWindow = 0.2f; }
+		if (H == EHardness::Easy) { T.Sight = 0.75f; T.Hearing = 0.8f; T.WindUp = 0.75f; T.WakeAfter = 160.f; T.PoliceAfter = 85.f; T.Searches = 1; T.ThiefHealth = 5; T.Bullets = 4; T.GuardToughness = 3; T.BellRinging = 25.f; T.SharpEyes = 0.2f; T.CounterWindow = 0.32f; }
+		if (H == EHardness::Hard) { T.Guards = 2; T.Run = 4.4f; T.WindUp = 0.5f; T.WakeAfter = 80.f; T.PoliceAfter = 40.f; T.Searches = 4; T.Linger = 1.5f; T.ThiefHealth = 3; T.Bullets = 2; T.SafeSlack = 0; T.BellRinging = 55.f; T.SharpEyes = 0.65f; T.CounterWindow = 0.2f; }
 		return T;
 	}
 };
@@ -60,7 +60,7 @@ struct Guard {
 	Pt Interest;                 // where the trouble seems to be
 	int SearchLeft = 0;
 	float Unseen = 0.f;          // seconds since the thief was last in view
-	float WindUp = 0.f, Recover = 0.f, Stagger = 0.f;
+	float WindUp = 0.f, Recover = 0.f, Stagger = 0.f, Braced = 0.f;
 	bool bAiming = false;
 	float DownFor = 0.f;
 	float SeenFace = 0.f;
@@ -69,6 +69,8 @@ struct Guard {
 	int FuseTrips = 0;
 	bool bCalled = false;
 	bool bSawThief = false;
+	bool bFound = false;         // a colleague has seen him lying there
+	bool bErrand = false;        // answering the telephone, not suspicious
 	bool Up() const { return Task != ETask::Down; }
 };
 
@@ -121,7 +123,8 @@ public:
 		for (int K = 0; K < N; ++K) AddGuard(false, (Rng.Below(Stops) + K * (Stops / std::max(1, N))) % Stops);
 		Tools.FuseBoxes[1] = Tools.FuseBoxes[2] = ToPt(pawnshop::FuseStand);
 		RainStopsAt = Rng.In(50.f, 140.f); TrainAt = Rng.In(15.f, 70.f);
-		BlackoutAt = Rng.Unit() < 0.3f ? Rng.In(40.f, 160.f) : 1e9f;
+		BlackoutAt = Rng.Unit() < 0.4f ? Rng.In(40.f, 120.f) : 1e9f;
+		RingAt = Rng.Unit() < 0.6f ? Rng.In(25.f, 100.f) : 1e9f;
 		ChooseWay(EWay::BackDoor);
 	}
 
@@ -235,7 +238,8 @@ public:
 		if (Stage != EStage::Inside || Wren.Recover > 0.f || Wren.Stamina < 0.25f) return false;
 		Cancel(); Wren.Recover = 0.5f; Wren.Stamina -= 0.25f;
 		Guard* G = InFront(1.5f); if (!G) return false;
-		Interrupt(*G); G->Stagger = 1.f; G->At = Map.Slide(G->At, Norm(G->At - Wren.At) * 0.9f);
+		if (G->Braced > 0.f) { G->Braced = 4.f; Say(ECue::Parried, G->Id, G->At); Noise(Wren.At, 5.f); return false; } // he has planted his feet; the same trick twice is wasted breath
+		G->Braced = 4.f; Interrupt(*G); G->Stagger = 1.f; G->At = Map.Slide(G->At, Norm(G->At - Wren.At) * 0.9f);
 		Say(ECue::Shoved, G->Id, G->At); Noise(Wren.At, 5.f);
 		return true;
 	}
@@ -245,14 +249,14 @@ public:
 		if (Wren.Bullets <= 0) { Say(ECue::Click, 0, Wren.At); return false; }
 		--Wren.Bullets; Wren.GunOut = 2.f; Cancel();
 		Say(ECue::GunShot, 0, Wren.At); Noise(Wren.At, 60.f);
-		for (Guard& G : Guards) if (G.Up()) Learn(G, EFact::HeardGunfire);
-		CallPolice(T.PoliceAfter * 0.7f); // the whole street heard that
+				CallPolice(T.PoliceAfter * 0.7f); // the whole street heard that
 		Guard* Best = nullptr;
 		for (Guard& G : Guards) {
 			const Pt D = Norm(G.At - Wren.At);
 			if (G.Up() && D.X * Wren.Face.X + D.Y * Wren.Face.Y > 0.985f && Map.Sees(Wren.At, 1.4f, G.At, 1.2f) && (!Best || G.At.Dist(Wren.At) < Best->At.Dist(Wren.At))) Best = &G;
 		}
 		if (Best) Knock(*Best, false);
+		for (Guard& G : Guards) Learn(G, EFact::HeardGunfire); // nobody sleeps through that
 		return Best != nullptr;
 	}
 
@@ -274,6 +278,20 @@ public:
 	float Heat() const { float H = 0.f; for (const Guard& G : Guards) if (G.Up()) H = std::max(H, G.Mind.Level); return H; }
 	Pt LineBox() const { return Pt{3.55f, 10.35f}; }
 	int LootLeft() const { int N = 0; for (bool B : Taken) N += B ? 0 : 1; return N; }
+	// Seconds until a watchman on his round next comes within sight of a spot; -1 when nobody is walking it.
+	float DueAt(Pt At) const {
+		float Best = -1.f;
+		for (const Guard& G : Guards) if (G.Task == ETask::Patrol) {
+			Pt From = G.At; float S = std::max(0.f, G.Wait);
+			for (int K = 0; K < Stops; ++K) {
+				const pawnshop::Stop& P = pawnshop::Patrol[size_t(G.Leg + K) % size_t(Stops)]; const Pt To = ToPt(P.At);
+				S += From.Dist(To) / T.Walk; From = To;
+				if (To.Dist(At) < 3.f && Map.Walls(To, At) == 0) { if (Best < 0.f || S < Best) Best = S; break; }
+				S += P.Wait * T.Linger;
+			}
+		}
+		return Best;
+	}
 	const Guard* Find(int Id) const { for (const Guard& G : Guards) if (G.Id == Id) return &G; return nullptr; }
 
 	// Afterwards the guards talk. Citizens use the same ids as guards here.
@@ -289,7 +307,7 @@ private:
 	Dice Rng;
 	int MagnetSlack = 0, NextGuard = 1;
 	size_t LogRead = 0;
-	float StillFor = 0.f, LastNotch = -9.f, RainStopsAt, RainBackAt = 1e9f, TrainAt, TrainGoneAt = 0.f, BlackoutAt, PowerBackAt = 1e9f;
+	float StillFor = 0.f, LastNotch = -9.f, RainStopsAt, RainBackAt = 1e9f, TrainAt, TrainGoneAt = 0.f, BlackoutAt, PowerBackAt = 1e9f, RingAt = 1e9f;
 	struct Sound { Pt At; float Loud; };
 	std::vector<Sound> Sounds;
 	bool bGuardSawSafe = false, bBellUsed = false;
@@ -330,7 +348,8 @@ private:
 	}
 	void Knock(Guard& G, bool bCue) {
 		(void)bCue;
-		G.Task = ETask::Down; G.DownFor = 0.f; G.WindUp = 0.f; G.bAiming = false; G.Path.clear(); G.Stagger = 0.f; G.SeenNow = 0.f;
+		Learned[G.Id].clear(); G.bSawThief = false; G.SeenFace = 0.f; // a sore head remembers nothing: stop a witness and the city never hears
+		G.Task = ETask::Down; G.DownFor = 0.f; G.bFound = false; G.WindUp = 0.f; G.bAiming = false; G.Path.clear(); G.Stagger = 0.f; G.SeenNow = 0.f;
 		Tools.Foes[G.Id].bDown = true; Say(ECue::GuardDown, G.Id, G.At); Noise(G.At, 3.5f);
 	}
 	void Alarm(Guard& G) {
@@ -387,6 +406,11 @@ private:
 		if (!bTrain && Clock > TrainAt) { bTrain = true; TrainGoneAt = Clock + 9.f; Say(ECue::TrainComes, 0, Street); }
 		if (bTrain && Clock > TrainGoneAt) { bTrain = false; TrainAt = Clock + Rng.In(55.f, 90.f); Say(ECue::TrainGone, 0, Street); }
 		if (Clock > BlackoutAt) { BlackoutAt = 1e9f; if (Map.Power[1]) { Map.Power[1] = Map.Power[2] = false; PowerBackAt = Clock + 16.f; Say(ECue::Blackout, 0, Street); } }
+		if (Clock > RingAt) { // someone rings the shop: the nearest calm watchman goes to answer, unless the line is cut
+			RingAt = 1e9f; Guard* Best = nullptr;
+			for (Guard& G : Guards) if (G.Up() && !G.bPolice && G.Task == ETask::Patrol && G.Mind.Mind == EMind::Calm && (!Best || G.At.Dist(PhoneAt(0)) < Best->At.Dist(PhoneAt(0)))) Best = &G;
+			if (Best && !bLineCut && !bBell) { Say(ECue::Phoning, 0, ToPt(pawnshop::ShopPhone)); Best->Task = ETask::Look; Best->bErrand = true; Best->Interest = PhoneAt(0); Best->Wait = 8.f; GoTo(*Best, PhoneAt(0)); }
+		}
 		if (Clock > PowerBackAt) { PowerBackAt = 1e9f; if (!Map.Power[1]) { Map.Power[1] = Map.Power[2] = true; Say(ECue::LightsBack, 0, Street); } }
 	}
 	void StepThief(float Dt) {
@@ -438,7 +462,7 @@ private:
 			}
 			return;
 		}
-		G.Recover = std::max(0.f, G.Recover - Dt);
+		G.Recover = std::max(0.f, G.Recover - Dt); G.Braced = std::max(0.f, G.Braced - Dt);
 		if (G.Stagger > 0.f) { G.Stagger -= Dt; return; }
 		const float Seen = Look(G), Noisy = Listen(G, Heard);
 		G.SeenNow = Seen;
@@ -467,7 +491,7 @@ private:
 		const bool bHunting = G.Task == ETask::Chase;
 		if (S.Distance > 14.f || S.AngleDeg > (bHunting ? 95.f : 62.f)) return 0.f;
 		if (!Map.Sees(G.At, EyeStanding, Wren.At, Wren.bCrouched ? EyeSneaking : 1.6f)) return 0.f;
-		if (Hidden() && !(bHunting && G.Unseen < 1.f)) return S.Distance < (G.Task == ETask::Search ? 1.5f : 0.95f) ? 0.9f : 0.f;
+		if (Hidden() && !(bHunting && G.Unseen < 1.f)) return S.Distance < (G.Task == ETask::Search ? 0.8f : 0.4f) ? 0.9f : 0.f; // his round passes some hiding places closely; those must still work
 		S.Light = std::max(Map.LightAt(Wren.At), bHunting || G.Mind.Mind == EMind::Searching ? 0.4f : 0.f); // a searching guard switches on a torch
 		S.bCrouched = Wren.bCrouched; S.bMoving = Wren.Speed > 0.3f; if (bHunting) S.AngleDeg = std::min(S.AngleDeg, 55.f);
 		const float V = Visibility(S, 14.f, 62.f);
@@ -493,8 +517,8 @@ private:
 				WayNoticed[size_t(K)] = true; Learn(G, Entry[K]); Say(ECue::FoundOpen, G.Id, G.At); Worry(G, 0.65f, ToPt(pawnshop::Ways[K].Inside));
 			}
 		if (bSafeOpened && !bGuardSawSafe && InView(ToPt(pawnshop::SafeStand), 3.f)) { bGuardSawSafe = true; Say(ECue::FoundOpen, G.Id, G.At); Worry(G, 0.8f, ToPt(pawnshop::SafeStand)); G.bCalled = false; StartCall(G); }
-		for (Guard& B : Guards) if (!B.Up() && B.Id != G.Id && InView(B.At, 4.5f)) {
-			Say(ECue::FoundBody, G.Id, B.At); B.Task = ETask::Search; B.SearchLeft = 3; B.Mind.Level = 0.9f; B.Mind.Mind = EMind::Searching; B.Interest = B.At; Tools.Foes[B.Id].bDown = false; B.Toughness = std::max(1, T.GuardToughness - 1);
+		for (Guard& B : Guards) if (!B.Up() && !B.bFound && B.Id != G.Id && G.Task != ETask::Chase && B.DownFor >= 0.f && InView(B.At, 4.5f)) {
+			Say(ECue::FoundBody, G.Id, B.At); B.bFound = true; B.DownFor = std::max(B.DownFor, T.WakeAfter - 6.f); // shaken awake, but not at once
 			Worry(G, 0.9f, B.At);
 		}
 		for (Door& D : Map.Doors) if (D.bOpen && D.bLeftByThief && G.Task == ETask::Patrol && InView(D.At, 2.5f)) { D.bLeftByThief = false; Say(ECue::Huh, G.Id, G.At); Worry(G, 0.3f, D.At); }
@@ -553,7 +577,7 @@ private:
 					if (G->Task != ETask::Search) { G->Task = ETask::Look; GoTo(*G, P.At); G->Wait = P.Type == EGadget::Decoy ? 9.f : 5.f; Say(ECue::Huh, G->Id, G->At); }
 				}
 				break;
-			case EHappening::FoeDown: if (G && G->Up()) Knock(*G, true); break;
+			case EHappening::FoeDown: if (G && G->Up()) { Knock(*G, true); Learn(*G, Used[int(P.Type)]); } break; // but the thing that felled him is still on the floor
 			case EHappening::WireFound: if (G) { Learn(*G, Used[int(P.Type)]); Say(ECue::FoundOpen, G->Id, G->At); Worry(*G, 0.62f, P.At); } break;
 			default: break;
 			}
@@ -588,9 +612,10 @@ private:
 		}
 		case ETask::Look:
 			if (M == EMind::Searching && Was != EMind::Searching) { BeginSearch(G); return; }
+			if (G.bErrand && M == EMind::Curious) { G.bErrand = false; G.Wait = 3.f; GoTo(G, G.Interest); Say(ECue::GoLook, G.Id, G.At); return; }
 			if (G.Interest.Dist(G.Path.empty() ? G.At : G.Path.back()) > 1.5f && G.SeenNow > 0.02f) GoTo(G, G.Interest);
-			if (Walk(G, G.bPolice ? 2.6f : T.Walk * 1.15f, Dt)) {
-				Sweep(G, Dt);
+			if (StopsShort(G) || Walk(G, G.bPolice ? 2.6f : T.Walk * 1.15f, Dt)) {
+				if (!G.bErrand) Sweep(G, Dt);
 				if ((G.Wait -= Dt) <= 0.f) { if (M >= EMind::Searching) BeginSearch(G); else Resume(G); }
 			}
 			return;
@@ -620,13 +645,16 @@ private:
 		default: return;
 		}
 	}
+	// A man who only wonders looks a place over from two steps away. Someone tucked in properly is not trodden on.
+	bool StopsShort(const Guard& G) const { return !G.bErrand && !G.bPolice && G.At.Dist(G.Interest) < 1.5f && Map.Walls(G.At, G.Interest) == 0; }
 	void Sweep(Guard& G, float Dt) { const float A = std::atan2(G.Interest.Y - G.At.Y, G.Interest.X - G.At.X) + 1.3f * std::sin(Clock * 1.6f + float(G.Id)); Turn(G, Pt{std::cos(A), std::sin(A)}, Dt * 3.5f); }
 	void Resume(Guard& G) {
-		G.Task = ETask::Patrol; G.Path.clear(); G.Wait = 0.f; Say(ECue::AllClear, G.Id, G.At);
+		G.Task = ETask::Patrol; G.Path.clear(); G.Wait = 0.f; if (!G.bErrand) Say(ECue::AllClear, G.Id, G.At);
+		G.bErrand = false;
 		if (G.Mind.Level > 0.2f) { G.Mind.Level = 0.1f; G.Mind.Mind = EMind::Calm; }
 		float D = 1e9f; for (int K = 0; K < Stops; ++K) { const float E = ToPt(pawnshop::Patrol[K].At).Dist(G.At) + float(Map.Walls(G.At, ToPt(pawnshop::Patrol[K].At))) * 4.f; if (E < D) { D = E; G.Leg = K; } }
 	}
-	void BeginSearch(Guard& G) { G.Task = ETask::Search; G.SearchLeft = 3; G.Wait = 1.5f; GoTo(G, G.Interest); Say(ECue::Search, G.Id, G.At); }
+	void BeginSearch(Guard& G) { G.Task = ETask::Search; G.bErrand = false; G.SearchLeft = T.Searches; G.Wait = 1.5f; GoTo(G, G.Interest); if (!G.bPolice && G.Path.size() > 1 && G.Path[G.Path.size() - 2].Dist(G.Path.back()) < 1.5f) G.Path.pop_back(); Say(ECue::Search, G.Id, G.At); }
 	Pt NextHidingPlace(Guard& G) { // the likeliest places first: near the last trace, with room for a wrong guess
 		Pt Best = G.At; float Low = 1e9f;
 		for (const auto& C : pawnshop::Cover) {
