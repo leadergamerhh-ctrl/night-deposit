@@ -45,6 +45,13 @@ static void SafeAndLoot() {
 	for (int K = 0; K < 3; ++K) { T(A.Use()); A.Tick(0.8f); } T(A.Wren.Cash == 740);
 	A.Wren.At = ToPt(pawnshop::Ways[0].Inside); T(A.Nearby().Act == EAct::Leave); A.Use(); A.Tick(1.f); T(A.Stage == EStage::Escaped); A.Tick(5.f); T(A.Wren.Cash == 740);
 }
+static void Handles() { // every door opens and shuts by hand from both sides, for a player who walks up and looks at it
+	for (size_t K = 0; K < 3; ++K) for (const float Side : {-0.6f, 0.6f}) {
+		Heist A(6, EHardness::Normal, {}); GoIn(A); A.Guards[0].Task = ETask::Down; A.Guards[0].DownFor = -999.f; const Door D = A.Map.Doors[K]; const Pt Off = D.bAlongY ? Pt{Side, 0.1f} : Pt{0.1f, Side};
+		A.Map.Doors[K].bOpen = false; A.Wren.At = D.At + Off; A.Wren.Face = Norm(D.At - A.Wren.At); A.Wren.bCrouched = true;
+		T(A.Nearby().Act == EAct::OpenDoor); T(A.Nearby().With == int(K)); T(A.Use()); T(A.Map.Doors[K].bOpen); T(A.Use()); T(!A.Map.Doors[K].bOpen);
+	}
+}
 static void Fighting() {
 	Heist A(7, EHardness::Normal, {}); GoIn(A); A.Wren.At = Pt{2.75f, 3.2f}; Guard& G = A.Guards[0]; G.At = Pt{2.75f, 4.2f}; G.Face = Pt{0.f, -1.f}; G.Path.clear(); A.Wren.Face = Pt{0.f, 1.f}; A.Wren.bCrouched = false;
 	for (int K = 0; K < 100 && G.WindUp <= 0.f; ++K) A.Tick(0.05f);
@@ -93,4 +100,4 @@ static void Fumbling() { // someone hammering every button can never break it
 	}
 	++Pass;
 }
-int main() { Places(); Sneaking(); Bell(); Line(); SafeAndLoot(); Fighting(); Takedowns(); Traps(); Darkness(); Memory(); Same(); Fumbling(); std::printf("heist: %d passed, %d failed\n", Pass, Fail); return Fail != 0; }
+int main() { Places(); Sneaking(); Bell(); Line(); SafeAndLoot(); Handles(); Fighting(); Takedowns(); Traps(); Darkness(); Memory(); Same(); Fumbling(); std::printf("heist: %d passed, %d failed\n", Pass, Fail); return Fail != 0; }

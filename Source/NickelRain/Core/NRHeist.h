@@ -148,8 +148,14 @@ public:
 		if (Stage != EStage::Inside) return {};
 		for (const Guard& G : Guards)
 			if (G.Up() && G.Task != ETask::Chase && G.At.Dist(Wren.At) < 1.1f && Behind(G) && Map.Walls(G.At, Wren.At) == 0) return {EAct::Takedown, G.Id, G.bPolice ? 2.2f : 1.4f};
-		Offer Best; float D = Reach;
-		auto Try = [&](Pt At, Offer O) { const float E = At.Dist(Wren.At); if (E < D && Map.Walls(Wren.At, At) == 0) { D = E; Best = O; } };
+		Offer Best; float D = 99.f;
+		// Nearest wins, but what you are looking at counts as closer. A closed door must not hide its own handle, so sight is checked to just this side of it.
+		auto Try = [&](Pt At, Offer O) {
+			const float E = At.Dist(Wren.At); if (E >= Reach) return;
+			const Pt To = Norm(At - Wren.At), See = O.Act == EAct::OpenDoor ? (E > 0.3f ? At - To * 0.3f : Wren.At) : At;
+			const float Score = E - 0.45f * (To.X * Wren.Face.X + To.Y * Wren.Face.Y);
+			if (Score < D && Map.Walls(Wren.At, See) == 0) { D = Score; Best = O; }
+		};
 		if (!bSafeOpened) Try(ToPt(pawnshop::SafeStand), {EAct::Safe, 0, 0.f});
 		for (size_t K = 0; K < Taken.size(); ++K)
 			if (!Taken[K] && (!pawnshop::Loot[K].bInSafe || bSafeOpened)) {
@@ -249,6 +255,8 @@ public:
 		if (Best) Knock(*Best, false);
 		return Best != nullptr;
 	}
+
+	void MakeNoise(Pt At, float Loud) { if (Stage == EStage::Inside) Noise(At, Loud); } // things in the room the player can switch on
 
 	// ---- time ----
 	void Tick(float Dt) {

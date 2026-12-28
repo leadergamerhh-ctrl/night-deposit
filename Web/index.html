@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Nickel Rain playtest</title>
+<meta name="claude:search" content="Nickel Rain playtest: a first-person 1940s noir stealth heist game. Break into a pawnshop on a rainy night, hide from watchmen, crack the safe by ear, use gadgets and escape. The shop learns from what its guards saw. Black, amber and red film-noir look; keyboard, mouse, controller and touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Barlow+Condensed:wght@400;500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="view"></canvas>
+<div id="peek"></div>
+<div id="hud" hidden>
+	<div id="goal"></div><div id="event"></div>
+	<svg id="eyes" viewBox="-200 -200 400 400"></svg><div id="dot"></div>
+	<div id="sub"></div>
+	<div id="prompt"><svg viewBox="-20 -20 40 40"><circle r="16"/><circle id="ring" r="16" pathLength="100"/></svg><b></b><span></span></div>
+	<div id="me"><div id="health"></div><div id="breath"><i></i></div><div id="light"><svg viewBox="0 0 24 24"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7z"/><circle cx="12" cy="12" r="3.2"/></svg><span></span></div></div>
+	<div id="bag"></div><div id="purse"></div>
+	<div id="dial" hidden><div class="gauge"><i></i></div><p></p><div class="pips"><i></i><i></i><i></i></div></div>
+	<div id="keys"></div>
+</div>
+<div id="touch" hidden><div id="stick"><i></i></div><button data-t="use">Use</button><button data-t="crouch">Sneak</button><button data-t="gadget">Throw</button><button data-t="next">Next</button><button data-t="punch">Hit</button><button data-t="block">Block</button><button data-t="pause">II</button></div>
+<main id="screen"></main>
+<div id="load"><p>Port Sorrow, 1947</p><div><i></i></div><small>Opening the shop</small></div>
+<script src="build/rules.js"></script>
+<script type="module" src="src/game.js"></script>
+</body></html>

@@ -16,3 +16,4 @@ __pycache__/
 /Tests/build/
 /Art/renders/tmp/
 /Art/export/
+/Web/build/*.npz
