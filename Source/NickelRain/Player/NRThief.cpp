@@ -6,6 +6,7 @@
 #include "Engine/LocalPlayer.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "Heist/NRHeistDirector.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
 #include "InputMappingContext.h"
@@ -76,11 +77,29 @@ void ANRThief::BuildInput()
 	Mapping->MapKey(LookAction, EKeys::Mouse2D);
 	Mapping->MapKey(StickAction, EKeys::Gamepad_Right2D).Modifiers.Add(NewObject<UInputModifierDeadZone>(Mapping));
 	Mapping->MapKey(JumpAction, EKeys::SpaceBar);
-	Mapping->MapKey(JumpAction, EKeys::Gamepad_FaceButton_Bottom);
+	Mapping->MapKey(JumpAction, EKeys::Gamepad_LeftShoulder); // the bottom button is Use
 	Mapping->MapKey(SprintAction, EKeys::LeftShift);
 	Mapping->MapKey(SprintAction, EKeys::Gamepad_LeftThumbstick);
 	Mapping->MapKey(SneakAction, EKeys::C);
 	Mapping->MapKey(SneakAction, EKeys::Gamepad_FaceButton_Right);
+
+	auto Heisting = [&](const TCHAR* Name, FKey Board, FKey Pad)
+	{
+		UInputAction* A = Make(*FString::Printf(TEXT("IA_%s"), Name), EInputActionValueType::Boolean);
+		HeistActions.Add(FName(Name), A);
+		Mapping->MapKey(A, Board);
+		if (Pad.IsValid()) Mapping->MapKey(A, Pad);
+	};
+	Heisting(TEXT("Use"), EKeys::E, EKeys::Gamepad_FaceButton_Bottom);
+	Heisting(TEXT("Gadget"), EKeys::G, EKeys::Gamepad_FaceButton_Left);
+	Heisting(TEXT("Next"), EKeys::Q, EKeys::Gamepad_RightShoulder);
+	Heisting(TEXT("Punch"), EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger);
+	Heisting(TEXT("Block"), EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger);
+	Heisting(TEXT("Shove"), EKeys::F, EKeys::Gamepad_FaceButton_Top);
+	Heisting(TEXT("Gun"), EKeys::R, EKeys::Gamepad_DPad_Up);
+	Heisting(TEXT("Way1"), EKeys::One, EKeys::Gamepad_DPad_Left);
+	Heisting(TEXT("Way2"), EKeys::Two, EKeys::Gamepad_DPad_Down);
+	Heisting(TEXT("Way3"), EKeys::Three, EKeys::Gamepad_DPad_Right);
 }
 
 void ANRThief::PawnClientRestart()
@@ -109,11 +128,45 @@ void ANRThief::SetupPlayerInputComponent(UInputComponent* Input)
 	E->BindAction(SprintAction, ETriggerEvent::Completed, this, &ANRThief::SprintOff);
 	E->BindAction(SneakAction, ETriggerEvent::Started, this, &ANRThief::SneakPressed);
 	E->BindAction(SneakAction, ETriggerEvent::Completed, this, &ANRThief::SneakReleased);
+	for (const auto& A : HeistActions)
+	{
+		E->BindAction(A.Value, ETriggerEvent::Started, this, &ANRThief::Act);
+		E->BindAction(A.Value, ETriggerEvent::Completed, this, &ANRThief::ActEnded);
+	}
+}
+
+ANRHeistDirector* ANRThief::Heist() const { return ANRHeistDirector::Get(GetWorld()); }
+
+void ANRThief::Act(const FInputActionInstance& Instance)
+{
+	ANRHeistDirector* H = Heist();
+	const FName* Name = HeistActions.FindKey(const_cast<UInputAction*>(Instance.GetSourceAction()));
+	if (!H || !Name) return;
+	if (*Name == TEXT("Use")) H->UsePressed();
+	else if (*Name == TEXT("Gadget")) H->ThrowGadget();
+	else if (*Name == TEXT("Next")) H->NextGadget(1);
+	else if (*Name == TEXT("Punch")) H->Punch();
+	else if (*Name == TEXT("Block")) H->SetBlock(true);
+	else if (*Name == TEXT("Shove")) H->Shove();
+	else if (*Name == TEXT("Gun")) H->Shoot();
+	else if (*Name == TEXT("Way1")) H->ChooseWay(0);
+	else if (*Name == TEXT("Way2")) H->ChooseWay(1);
+	else if (*Name == TEXT("Way3")) H->ChooseWay(2);
+}
+
+void ANRThief::ActEnded(const FInputActionInstance& Instance)
+{
+	ANRHeistDirector* H = Heist();
+	const FName* Name = HeistActions.FindKey(const_cast<UInputAction*>(Instance.GetSourceAction()));
+	if (!H || !Name) return;
+	if (*Name == TEXT("Use")) H->UseReleased();
+	else if (*Name == TEXT("Block")) H->SetBlock(false);
 }
 
 void ANRThief::Move(const FInputActionValue& Value)
 {
 	const FVector2D V = Value.Get<FVector2D>();
+	if (ANRHeistDirector* H = Heist()) if (H->DialInput(V)) return; // sideways turns the dial, back lets go of it
 	const FRotationMatrix Facing(FRotator(0.f, GetControlRotation().Yaw, 0.f));
 	AddMovementInput(Facing.GetUnitAxis(EAxis::X), V.Y);
 	AddMovementInput(Facing.GetUnitAxis(EAxis::Y), V.X);
@@ -225,10 +278,12 @@ void ANRThief::Tick(float Dt)
 
 	EyeOffset = FMath::FInterpTo(EyeOffset, 0.f, Dt, 11.f);
 	LandDip = FMath::FInterpTo(LandDip, 0.f, Dt, 9.f);
+	JoltLeft = FMath::Max(0.f, JoltLeft - Dt * 2.4f);
+	const float Knock = JoltLeft * JoltLeft * 3.f, Beat = GetWorld()->GetTimeSeconds() * 41.f;
 	const float Speed = M->IsMovingOnGround() ? GetVelocity().Size2D() : 0.f;
 	StridePhase = FMath::Fmod(StridePhase + Speed * Dt / 75.f * UE_PI, 2.f * UE_PI);
 	const float Weight = FMath::Clamp(Speed / SprintSpeed, 0.f, 1.f) * HeadMotion;
 	const float Bob = FMath::Sin(StridePhase * 2.f) * 1.6f * Weight;
 	const float Sway = FMath::Sin(StridePhase) * 1.1f * Weight;
-	Camera->SetRelativeLocation(FVector(0.f, Sway, (M->IsCrouching() ? SneakingEye : StandingEye) + EyeOffset + Bob - LandDip * HeadMotion));
+	Camera->SetRelativeLocation(FVector(0.f, Sway + FMath::Sin(Beat) * Knock, (M->IsCrouching() ? SneakingEye : StandingEye) + EyeOffset + Bob - LandDip * HeadMotion + FMath::Sin(Beat * 1.3f) * Knock));
 }

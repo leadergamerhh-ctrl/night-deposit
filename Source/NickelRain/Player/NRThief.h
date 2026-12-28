@@ -6,7 +6,9 @@
 class UCameraComponent;
 class UInputAction;
 class UInputMappingContext;
+struct FInputActionInstance;
 struct FInputActionValue;
+class ANRHeistDirector;
 
 /** Wren Calloway: first-person movement with forgiving jumps and a camera that never snaps. */
 UCLASS()
@@ -30,6 +32,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Move") bool bToggleSneak = true;
 
 	void SetSprinting(bool bOn);
+	bool IsSprinting() const { return bSprinting && GetVelocity().SizeSquared2D() > 14400.0; }
+	/** A knock to the head, 0 to 1. */
+	void Jolt(float Strength) { JoltLeft = FMath::Max(JoltLeft, Strength * HeadMotion); }
 	void PressJump();
 	/** Current loudness in metres, for guard hearing. */
 	float FootstepLoudness() const;
@@ -56,6 +61,9 @@ private:
 	void SprintOn();
 	void SprintOff();
 	void ApplyLook(FVector2D Amount);
+	void Act(const FInputActionInstance& Instance);
+	void ActEnded(const FInputActionInstance& Instance);
+	ANRHeistDirector* Heist() const;
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UCameraComponent> Camera;
 	UPROPERTY(Transient) TObjectPtr<UInputMappingContext> Mapping;
@@ -66,6 +74,10 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> SprintAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> SneakAction;
 
+	/** Use, Gadget, Next, Punch, Block, Shove, Gun, Way1, Way2, Way3 */
+	UPROPERTY(Transient) TMap<FName, TObjectPtr<UInputAction>> HeistActions;
+
+	float JoltLeft = 0.f;
 	float EyeOffset = 0.f;      // smooths crouching and standing
 	float LandDip = 0.f;
 	float StridePhase = 0.f;
