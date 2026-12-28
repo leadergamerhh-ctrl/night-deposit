@@ -13,7 +13,7 @@ export class Street {
 	warm() { // every model goes to the graphics card behind the loading screen, not at the first street corner
 		const d = this.d; d.sets.forEach((s, k) => s.lods.forEach((_, l) => { for (const p of [0, 1]) { const m = d.mesh(k, l, p).mesh; m.visible = true; m.geometry.instanceCount = 1; } }));
 	}
-	take(d) { this.d = d; const ride = d.ride.bind(d); d.ride = c => ride(this.rideAt == null ? c : this.rideAt + 22 + 74 * (this.rides || 0)); // the train the rules hear is the train you see
+	take(d) { this.d = d; const ride = d.ride.bind(d); d.ride = c => { if (this.bared) return d.train.cars.forEach(q => q.show(false)); ride(this.rideAt == null ? c : this.rideAt + 22 + 74 * (this.rides || 0)); }; // the train the rules hear is the train you see
 		const fix = (m, a, b) => { if (!m.fragmentShader.includes(a)) console.warn('district shader changed: ' + a); m.fragmentShader = m.fragmentShader.replace(a, b); }; fix(d.sm.material, '.86 * smoothstep(.80, -.35, d)', 'max(.80 * smoothstep(.62, -.20, d), .93 * smoothstep(.16, -.06, d))'); // a dark edge right where the tyres stand, or cars seem to float
 		for (const S of d.sets) fix(S.M[0], 'mix(echo, light, r)', 'mix(echo * (1. - .85 * ground * uWet), light, r)'); // the wet road already has its mirror, and that one knows about the cars standing on it
 		this.root = d.group; this.v.scene.add(d.group); for (const l of d.lamps || []) { const p = l.at || l.p, c = l.c, red = l.neon ?? c[1] < c[0] * .12; lamps.add(p[0], p[1], p[2], c.map(v => v * (l.k ?? .30)), l.reach || l.r || 15, 0, red ? () => this.neonOn * this.fl : () => this.lampOn); } this.sky(); this.drops(); this.dry = d.dry || []; }

@@ -112,7 +112,7 @@ inline void Job::EachBody(const std::function<void(const Body&)>& F) const {
 	for (const Mate& M : Crew) if (M.Task != EMate::Arrested && M.Task != EMate::InCar) F(M); for (const Cop& C : Cops) if (!C.bLeft) F(C); for (const Civ& C : Civs) if (C.Task != ECiv::Gone) F(C);
 }
 inline void Job::EachThing(const std::function<void(int, EThing, Pt, float, float, float)>& F) const {
-	for (const LootBag& B : Bags) if (!B.bLoaded && B.By == -2) F(B.Id, EThing::Bag, B.At, B.Z, B.Yaw, float(int(B.Kind)));
+	for (const LootBag& B : Bags) if (!B.bLoaded && B.By == -2) F(B.Id, EThing::Bag, B.Fly > 0.f ? B.At + (B.To - B.At) * std::clamp(1.f - B.Fly / B.FlyTotal, 0.f, 1.f) : B.At, B.Z, B.Yaw, float(int(B.Kind)));
 	if (Bit.State != EDrill::None) F(590, EThing::Drill, ToPt(pawnshop::SafeStand) + Pt{0.f, 0.55f}, 1.05f, 0.f, float(int(Bit.State)));
 	for (const Puff& P : Gas) F(P.Id, EThing::Gas, P.At, 0.f, P.Radius, P.Left); for (size_t K = 0; K < H.Map.Smoke.size(); ++K) F(570 + int(K), EThing::Smoke, H.Map.Smoke[K].At, 0.f, H.Map.Smoke[K].Radius, H.Map.Smoke[K].Left);
 	for (const Drop& D : Drops) F(D.Id, EThing::Ammo, D.At, 0.f, float(D.Id), D.Left); for (const Kit& K : Kits) F(K.Id, K.Kind == EDeploy::DoctorsBag ? EThing::DoctorsBag : EThing::AmmoCrate, K.At, 0.f, 0.f, float(K.Left));

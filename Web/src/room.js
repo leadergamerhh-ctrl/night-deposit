@@ -36,7 +36,7 @@ export class Room {
 		// a target has the exact size of a person's hit shape: a cylinder and a ball
 		this.dummy = [toned(new THREE.CylinderGeometry(.26, .26, 1.49, 24).translate(0, .795, 0), (x, y) => y > 1.0 && y < 1.3 ? .92 : .5), toned(new THREE.SphereGeometry(.14, 20, 14).translate(0, 1.64, 0), () => .92), toned(new THREE.CylinderGeometry(.34, .34, .04, 24).translate(0, .02, 0), () => .25)];
 		v.scene.add(this.root); this.keep = { sets: app.parts.rays.sets, solid: app.parts.rays.solid, lamps: lamps.all.splice(0), town: U.uTown.value.clone(), fog: U.uFog.value, thick: v.air.thick.value.clone(), door: app.shop.base?.visible };
-		const rays = app.parts.rays; rays.sets = []; rays.add(this.solid, .5); rays.solid = []; U.uTown.value.set(0, 0, 1); U.uFog.value = 0; v.air.thick.value.setScalar(0); for (const x of [36, 47, 57, 70, 84, 98, 108]) for (const y of [28, 41, 54]) lamps.add(x, y, 7, [6.5, 6.4, 6.2], 19, 0);
+		const rays = app.parts.rays; rays.sets = []; rays.add(this.solid, .5); rays.solid = []; this.keep.city = rays.city; rays.city = null; U.uTown.value.set(0, 0, 1); U.uFog.value = 0; v.air.thick.value.setScalar(0); for (const x of [36, 47, 57, 70, 84, 98, 108]) for (const y of [28, 41, 54]) lamps.add(x, y, 7, [6.5, 6.4, 6.2], 19, 0);
 		app.shop.base && (app.shop.base.visible = false); this.panel = document.createElement('div'); this.panel.id = 'room'; this.panel.style.cssText = 'position:fixed;left:18px;top:16px;z-index:4;pointer-events:none;font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#f2efe6;text-shadow:0 1px 3px #000;white-space:pre'; this.css = document.createElement('style'); this.css.textContent = '#hud #bags,#hud #goal,#hud #crew{display:none}'; document.body.append(this.panel, this.css);
 	}
 	sky() { const o = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, vertexShader: 'varying float h; void main(){h=normalize(position).y;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}', fragmentShader: 'varying float h; void main(){gl_FragColor=vec4(mix(vec3(.030,.032,.037),vec3(.010,.012,.017),smoothstep(0.,.6,h)),1.);}' })); o.position.copy(at(70, 41)); o.renderOrder = -1; return o; }
@@ -56,7 +56,7 @@ export class Room {
 	}
 	reset() { for (const [i, c] of this.cones.entries()) { const [x, y] = this.data.cones[i]; c.down = c.vx = c.vy = 0; c.o.position.copy(at(x, y)); c.o.rotation.z = 0; } this.hits = 0; }
 	close() {
-		const a = this.a, k = this.keep; a.view.scene.remove(this.root); this.root.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); this.tex.dispose(); this.panel.remove(); this.css.remove(); a.parts.rays.sets = k.sets; a.parts.rays.solid = k.solid; lamps.all.length = 0; lamps.all.push(...k.lamps); U.uTown.value.copy(k.town); U.uFog.value = k.fog; a.view.air.thick.value.copy(k.thick); if (a.shop.base) a.shop.base.visible = k.door ?? true;
+		const a = this.a, k = this.keep; a.view.scene.remove(this.root); this.root.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); this.tex.dispose(); this.panel.remove(); this.css.remove(); a.parts.rays.sets = k.sets; a.parts.rays.solid = k.solid; a.parts.rays.city = k.city; lamps.all.length = 0; lamps.all.push(...k.lamps); U.uTown.value.copy(k.town); U.uFog.value = k.fog; a.view.air.thick.value.copy(k.thick); if (a.shop.base) a.shop.base.visible = k.door ?? true;
 	}
 }
 export async function open(app, o = {}) {

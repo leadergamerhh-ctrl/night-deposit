@@ -23,7 +23,7 @@ function nearSet(s, p, home) { // the triangles of one Rays grid
 	} }
 }
 export function gap(p, r, rays, boxes, home = p) { // how far the nearest surface is, at most r; best holds the way out
-	best.d = r; if (rays) { for (const s of rays.sets) nearSet(s, p, home); if (rays.solid) for (const b of rays.solid) if (Math.abs(b.x - p.x) + Math.abs(b.z - p.z) < b.hx + b.hy + 1) nearBox(b, p); } if (boxes) for (const b of boxes) nearBox(b, p); return best.d;
+	best.d = r; if (rays) { for (const s of rays.sets) nearSet(s, p, home); if (rays.solid) for (const b of rays.solid) if (Math.abs(b.x - p.x) + Math.abs(b.z - p.z) < b.hx + b.hy + 1) nearBox(b, p); rays.city?.gap(p, home, best, nearSet); } if (boxes) for (const b of boxes) nearBox(b, p); return best.d;
 }
 const step = new V3(), home = new V3();
 export function walk(p, to, r, rays, boxes) { // moves the ball from p to `to` in small steps; it slides along what it touches. Returns the free distance at the end
@@ -104,7 +104,7 @@ export class Rig {
 		c.position.copy(this.p); c.quaternion.copy(this.q); const near = clamp((free - SKIN * .6) / this.corner(this.f), .01, NEAR); if (Math.abs(this.f - c.fov) > .01 || Math.abs(near - c.near) > .002) { c.fov = this.f; c.near = near; c.updateProjectionMatrix(); }
 	}
 	look(dt) { // the wall in front (for the gun), and one more look around for how narrow it is here
-		const f = this.w.set(0, 0, -1).applyQuaternion(this.q), h = this.rays?.cast(this.p, f, 1.4, false); let a = h ? h.t : 9; for (const b of this.boxes) a = Math.min(a, hitBox(b, this.p, f, a)); this.ahead = a; const i = this.turn = (this.turn + 1) % 8, g = i * .7854; this.a.set(this.p.x, Math.max(this.p.y - .35, .3), this.p.z); f.set(Math.sin(g), 0, Math.cos(g)); const q = this.rays?.cast(this.a, f, 1.6, false); this.wide[i] = q ? q.t : 1.6; let m = 0; for (const x of this.wide) m += x; this.tight = lerp(this.tight, 1 - smooth((m / 8 - .55) / .75), ease(3, dt));
+		const f = this.w.set(0, 0, -1).applyQuaternion(this.q), h = this.rays ? this.rays.sight(this.p, f, 1.4) : 9; let a = h < 1.4 ? h : 9; for (const b of this.boxes) a = Math.min(a, hitBox(b, this.p, f, a)); this.ahead = a; const i = this.turn = (this.turn + 1) % 8, g = i * .7854; this.a.set(this.p.x, Math.max(this.p.y - .35, .3), this.p.z); f.set(Math.sin(g), 0, Math.cos(g)); this.wide[i] = this.rays ? this.rays.sight(this.a, f, 1.6) : 1.6; let m = 0; for (const x of this.wide) m += x; this.tight = lerp(this.tight, 1 - smooth((m / 8 - .55) / .75), ease(3, dt));
 	}
 }
 const dir = { x: 0, y: 0 }, V = yaw => { dir.x = -Math.sin(yaw); dir.y = Math.cos(yaw); return dir; };

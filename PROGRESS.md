@@ -7,7 +7,7 @@ Nickel Rain is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A
 | Phase | Gate for version 2 | Evidence | Missing |
 |---|---|---|---|
 | 1 Vision | **Passed** 2026-12-28 | `GAME_CARD.md` version 2 written from the owner's answers. `DESIGN.md`: hook, loop at three scales, three pillars, world, palette, sound, 16.7 ms budget; every scope item names its pillar | Nothing |
-| 2 Movement, camera, controls | In progress | 2026-12-28, browser: player rules 166 of 166, car rules 600 of 600, browser checks 234 of 234 (`Web/tests/phase2/run.sh`): metrics below, camera never in or behind a wall, every input answered in the next picture, whole loud job to the hideout with keys and with a make-believe controller. The inside of the shop is clearly visible | A person has to play it: feel is judged from pictures and numbers only. A real controller and a real graphics card were not available. See "Still weak" below. Unreal **unverified** |
+| 2 Movement, camera, controls | In progress | 2026-12-28, browser: player rules 171 of 171, world rules 3953 of 3953, car rules 600 of 600, browser checks 282 of 282 (`Web/tests/phase2/run.sh`): metrics below, camera never in or behind anything that is drawn, doors in motion and shop fronts included, hands in the picture for every job, every input answered in the next picture, whole loud job to the hideout with keys and with a make-believe controller. The inside of the shop is clearly visible | A person has to play it: feel is judged from pictures and numbers only. A real controller and a real graphics card were not available. See "Still weak" below. Unreal **unverified** |
 | 3 Map and world | Not started | | |
 | 4 Gameplay and AI | Not started | Quiet half from version 1: 224 rule checks passed, 720 simulated heists without a dead end | |
 | 5 Graphics | Not started | Seven asset families finished in Blender | |
@@ -125,7 +125,7 @@ Measured on 2026-12-28 in the browser version's rules, by `Tests/player_tests.cp
 | Fastest he ever gets with wild hands, 12 minutes | 6.46 m/s | 5.00 to 9.00 |
 
 ### Camera
-Checked by `Web/tests/phase2/camera.js` in about 13,000 pictures: on foot, climbing, sliding, leaning, in the car, in the shop, street and alley.
+Checked by `Web/tests/phase2/camera.js` in about 13,000 pictures: on foot, climbing, sliding, leaning, in the car, in the shop, street and alley. `drawn.js` asks the same against the triangles that are really drawn, not the boxes of the rules, in about 33,000 more: shop, street, alley, corners, 24 passes through the swinging inner doors, and a sedan and a truck backed against the fronts.
 
 | Camera | Measured |
 |---|---|
@@ -135,6 +135,11 @@ Checked by `Web/tests/phase2/camera.js` in about 13,000 pictures: on foot, climb
 | Nearest solid to the eye, shop, street, alley | 12.1, 11.2, 26.0 cm |
 | Nearest solid to the eye, climbing, sliding, leaning | 26.9 cm |
 | Nearest solid to the camera behind the car | 27.9 cm |
+| Longest step of the eye beside a swinging door | 7.2 cm |
+| Camera behind the car when backed against a front, middle distance | 5.5 m |
+| Longest step of that camera beyond the car's own | 0.73 m |
+| Slide from a sprint at 30, 60, 144 and mixed pictures, largest difference | 0.04 mm |
+| Middle of the picture hidden by the flash when aiming, worst gun | 4.5 % |
 | Longest wait from an input to the picture that shows it | 1 picture |
 
 ### Cars
@@ -171,12 +176,15 @@ Make-believe drivers in `Tests/drive_sim.cpp`, 40 chases for each number, half t
 | Level | New driver | Decent driver | Driver who knows the streets |
 |---|---|---|---|
 | Easy | 95 and 72 % | 92 and 90 % | 90 and 98 % |
-| Normal | 42 and 40 % | 60 and 65 % | 65 and 78 % |
+| Normal | 44 and 44 % | 65 and 56 % | 68 and 62 % |
 | Hard | 20 and 18 % | 60 and 32 % | 52 and 28 % |
 
-First number: start in the street. Second: start in the alley. The best driver was also taught to keep to his plan and not to turn back.
+First number: start in the street. Second: start in the alley. The row for normal was run again after the fronts got their steps and posts (80 chases each, 40 for the last number); the other rows are from before. The best driver was also taught to keep to his plan and not to turn back.
 
 ### Still weak
+- The key-tapping test driver of the browser check gets home in about half of his chases on easy (83 of 150, 75 of 150 before this repair), so `run.sh play` may need a second or third chase; it says so when it does.
+- When a wall or an awning comes between car and camera at speed, the camera still moves in by up to 0.7 m in one picture.
+- Aiming the revolver, the hand and sleeve cover the lower middle of the picture and the sight is small.
 - On hard the best make-believe driver gets home no more often than the decent one, and less often than planned (55 %). Boxing in is what stops him.
 - A long chase on easy can take ten minutes when the driver circles near the hideout without losing the police.
 - Policemen can stand at arm's length in the alley and fill the picture.

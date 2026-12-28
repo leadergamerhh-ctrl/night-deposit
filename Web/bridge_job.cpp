@@ -93,6 +93,7 @@ API float* nj_state() {
 	for (int K = 0; K < 3; ++K) { const Mate& C = J->Crew[K]; Put(std::max(0.f, C.Health / J->T.MateHealth)); Put(C.Armour / J->T.MateArmour); Put(float(int(C.Task))); Put(C.DownLeft); Put(C.Bag != 0); Put(float(int(C.Order))); } // 119, 6 numbers each
 	Put(J->EyeOfMe() - M.Z); Put(M.Z); Put(M.V.X); Put(M.V.Y); Put(M.Slide); Put(M.Climb); Put(M.ClimbH); Put(M.Lean); Put(M.bAir); Put(M.Up); // 137
 	Put(J->W.Wet(M.At)); Put(J->W.bGray); Put(float(J->W.Corner(M.At, Heading(M.Yaw), M.Z))); Put(M.Go.Aim); Put(M.Go.Stride); Put(M.Go.Land); Put(M.Go.bWinded); Put(M.Pitch); // 147..154
+	for (float A : H.Map.Ajar) Put(A); // 155..160
 	return State;
 }
 API float* nj_people() {

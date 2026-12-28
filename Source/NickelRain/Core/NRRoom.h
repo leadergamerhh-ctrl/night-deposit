@@ -18,6 +18,9 @@ inline Pt ToPt(pawnshop::XY A) { return Pt{A.X, A.Y}; }
 
 struct Leaf { Pt At, Dir; float Long; };       // a door that stands open: hinge, direction to its free edge, width. 0 office, 1 stock, 2 connecting, 3 back door, 4 and 5 the two halves of the street door
 inline constexpr Leaf OpenLeaf[6] = {{{-3.598f, 6.716f}, {-0.1736f, -0.9848f}, 0.9f}, {{2.702f, 6.716f}, {-0.1736f, -0.9848f}, 0.9f}, {{0.024f, 7.402f}, {0.9848f, -0.1736f}, 0.9f}, {{2.275f, 11.f}, {-0.2588f, -0.9659f}, 0.9f}, {{1.542f, -0.05f}, {-0.0872f, 0.9962f}, 0.65f}, {{2.858f, -0.05f}, {0.0872f, 0.9962f}, 0.65f}};
+// How a leaf hangs: which way it points when shut, the sense in which it turns to where OpenLeaf has it, and how far it goes that way and the other way, radians. Every door swings both ways: always away from the player.
+struct Hinge { Pt Shut; float Sense, Far, Back; };
+inline constexpr Hinge Hinges[6] = {{{1.f, 0.f}, -1.f, 1.745f, 1.745f}, {{1.f, 0.f}, -1.f, 1.745f, 1.745f}, {{0.f, 1.f}, -1.f, 1.745f, 1.745f}, {{1.f, 0.f}, -1.f, 1.833f, 1.466f}, {{1.f, 0.f}, 1.f, 1.658f, 1.361f}, {{-1.f, 0.f}, -1.f, 1.658f, 1.361f}};
 struct Door { Pt At; bool bAlongY = false; bool bOpen = false; bool bLeftByThief = false; };
 struct Cloud { Pt At; float Radius = 0.f, Left = 0.f; };
 
@@ -27,6 +30,7 @@ public:
 	static constexpr float Cell = pawnshop::Cell, DoorHalf = 0.46f;
 	std::vector<Door> Doors;
 	std::vector<Cloud> Smoke;
+	std::array<float, 6> Ajar{}; std::array<int8_t, 6> Swings{}; // for every leaf: its angle now, 0 shut, positive toward OpenLeaf; and which way it is opening
 	std::array<bool, 3> Power{{true, true, true}}; // index 1 shop, 2 back rooms
 
 	Room() {
@@ -37,9 +41,10 @@ public:
 				Opaque[I(X, Y)] = Digit(pawnshop::Opaque[Y][X]);
 			}
 		Inflate(BodyRadius, Wide); Inflate(0.16f, Slim);
-		for (int Y = 0; Y < NY; ++Y) for (int X = 0; X < NX; ++X) for (int K = 0; K < 6; ++K) if (const Leaf& L = OpenLeaf[K]; SegmentDistance(Mid(X, Y), L.At, L.At + L.Dir * L.Long) < 0.22f) Leaves[I(X, Y)] = uint8_t(Leaves[I(X, Y)] | 1 << K);
+		for (int Y = 0; Y < NY; ++Y) for (int X = 0; X < NX; ++X) for (int K = 0; K < 12; ++K) if (const Leaf& L = OpenLeaf[K % 6]; SegmentDistance(Mid(X, Y), L.At, L.At + (K < 6 ? L.Dir : LeafDir(K % 6, -Hinges[K % 6].Back)) * L.Long) < 0.22f) Leaves[I(X, Y)] = uint16_t(Leaves[I(X, Y)] | 1 << K);
 	}
 
+	static Pt LeafDir(int K, float A) { const Hinge& H = Hinges[K]; const float C = std::cos(A), S = std::sin(A) * H.Sense; return Pt{H.Shut.X * C - H.Shut.Y * S, H.Shut.X * S + H.Shut.Y * C}; } // where a leaf points at an angle of Ajar
 	static constexpr float BodyRadius = 0.27f;
 	bool Free(Pt P, bool bSlim = false) const {
 		const int X = CX(P.X), Y = CY(P.Y);
@@ -137,7 +142,7 @@ public:
 	// Shortest walk between two points, straightened. Empty when there is none.
 	// People go round doors that stand open. More: bits 3 to 5 when the back door and the street door are open.
 	std::vector<Pt> Path(Pt A, Pt B, int More = 0) const {
-		for (size_t K = 0; K < Doors.size() && K < 3; ++K) if (Doors[K].bOpen) More |= 1 << K;
+		for (size_t K = 0; K < Doors.size() && K < 3; ++K) if (Doors[K].bOpen) More |= 1 << (Ajar[K] < 0.f ? K + 6 : K);
 		A = Nearest(A); B = Nearest(B);
 		const int S = I(CX(A.X), CY(A.Y)), G = I(CX(B.X), CY(B.Y));
 		std::vector<float> Cost(size_t(NX * NY), 1e9f); std::vector<int> From(size_t(NX * NY), -1);
@@ -184,7 +189,7 @@ public:
 	}
 
 private:
-	std::array<uint8_t, size_t(NX * NY)> Solid{}, Opaque{}, Leaves{};
+	std::array<uint8_t, size_t(NX * NY)> Solid{}, Opaque{}; std::array<uint16_t, size_t(NX * NY)> Leaves{};
 	std::array<bool, size_t(NX * NY)> Wide{}, Slim{};
 	static size_t I(int X, int Y) { return size_t(Y * NX + X); }
 	static bool In(int X, int Y) { return X >= 0 && Y >= 0 && X < NX && Y < NY; }

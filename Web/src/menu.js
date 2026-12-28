@@ -16,7 +16,7 @@ const OPT = {
 };
 export class Menu {
 	constructor(app) {
-		this.a = app; this.name = ''; io.onKey2 = e => this.key(e); this.rep = 0; io.where = () => app.R?.d?.in && (app.mode === 'job' || app.mode === 'roam') ? 'car' : 'foot';
+		this.a = app; this.name = ''; io.onKey2 = e => this.key(e); this.rep = 0; io.where = () => app.R?.d?.in && (app.mode === 'job' || app.mode === 'roam') ? 'car' : 'foot'; io.slide = () => app.R?.s?.slide || 0;
 		io.onPad = (on, id) => { if (on) app.hud?.note('Controller ready'); else if (this.name) this.refresh?.(); this.lostPad = !on && !this.name; };
 	}
 	put(name, node, focus) { this.stop?.(); this.live = null; this.name = name; S.innerHTML = ''; S.append(node); S.classList.add('on'); this.last = null; const f = focus && node.querySelector(focus) || node.querySelector('.main,.sel,button'); if (f && !touch) f.focus({ preventScroll: true }); for (const b of S.querySelectorAll('button')) b.addEventListener('pointerenter', () => this.a.sound?.fx('tick', null, { gain: .25 })); }

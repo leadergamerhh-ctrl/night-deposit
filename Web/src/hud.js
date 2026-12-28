@@ -70,7 +70,7 @@ export class Hud {
 		if (!s.masked) return [o.calm && s.stage !== 0 ? 'walk' : 'look', [['mask', 'Hold: mask on'], ['sprint', 'Run'], ['crouch', run], ['map', 'Hold: map']], 'mask use crouch map pause'];
 		if (s.bagKind > 0) return ['bag', [['bag', 'Throw the bag'], ['aim', 'Aim'], ['order', 'Order'], s.stage < 2 && ['crouch', run]], 'fire aim use crouch reload swap bag order shout map pause'];
 		const kit = s.kits > 0 && s.deploy < 2; if (s.stage < 2) return ['quiet', [['crouch', run], ['melee', 'Knock down'], ['order', 'Order'], ['map', 'Hold: map']], `fire aim use crouch reload swap melee ${o.tool ? 'gadget ' : ''}order mask map pause`.replace(' mask', '')];
-		return ['loud', [['aim', 'Aim'], ['crouch', run], ['swap', 'Change gun'], ['order', 'Order'], ['shout', 'Shout'], ['map', 'Hold: map']], `fire aim use crouch reload swap melee ${kit ? 'kit ' : ''}order shout map pause`];
+		return ['loud', [['aim', 'Aim'], ['crouch', run], ['swap', 'Change gun'], ['order', 'Order'], ['shout', 'Shout'], ['map', 'Hold: map']], `fire aim use crouch reload swap melee ${kit ? 'kit ' : ''}${o.tool ? 'gadget ' : ''}order shout map pause`];
 	}
 	hints(dt, s, d, o) {
 		const [id, list, touch] = this.moment(s, d, o); touchShow(touch); if (this.keyId !== id) { this.keyId = id; this.keysT = 9; this.keys.classList.toggle('car', id === 'car'); } this.keysT = Math.max(0, this.keysT - dt); const show = opt.hints && dev.kind !== 'touch' && list.length && (opt.hints === 2 || this.keysT > 0); on(this.keys, show); cls(this.keys, this.keysT > 0 ? '' : 'rest'); if (show) { let t = ''; for (const q of list) if (q) t += `{${q[0]}} ${q[1]}\n`; const k = t + dev.stamp; if (this.keyIs !== k) { this.keyIs = k; this.keys.innerHTML = t.trim().split('\n').map(q => `<span>${caps(q)}</span>`).join(''); } }
@@ -102,7 +102,7 @@ export class Hud {
 		on(this.fpsn, o.fps); if (o.fps) put(this.fpsn, o.fps);
 	}
 	drive(d, on_, o = {}) {
-		on(this.car, on_); if (!on_) return; const mph = Math.abs(d.speed) * 2.237; css(this.hand ||= this.car.querySelector('.hand'), 'transform', `rotate(${clamp(mph / 80 * 180, 0, 184).toFixed(1)}deg)`); put(this.car.querySelector('b'), Math.round(mph)); css(this.car.querySelector('.hp s'), 'transform', `scaleX(${clamp(d.health, 0, 1).toFixed(2)})`); cls(this.car, d.health < .3 ? 'low' : '');
+		on(this.car, on_); if (!on_) return; const mph = Math.abs(d.speed) * 2.237; css(this.hand ||= this.car.querySelector('.hand'), 'transform', `rotate(${clamp(mph / 80 * 180, 0, 184).toFixed(1)}deg)`); put(this.car.querySelector('b'), Math.round(mph)); css(this.car.querySelector('.hp s'), 'transform', `scaleX(${clamp(d.health, 0, 1).toFixed(2)})`); cls(this.car, d.health < .3 ? 'low' : ''); if (this.hornOn !== !!o.horn) this.car.classList.toggle('horn', this.hornOn = !!o.horn);
 		const k = d.heat + (d.seen ? 's' : 'h'); if (this.hk !== k) { this.hk = k; this.car.querySelector('.heat').innerHTML = [1, 2, 3, 4].map(i => `<i class="${i <= d.heat ? 'on' : ''}"></i>`).join('') + `<span>${d.heat < 1 ? 'Nobody is after you' : d.seen ? 'They see you' : 'Out of sight'}</span>`; }
 	}
 	dialling(v, s, hint) { on(this.dialui, v); if (!v) return; put(this.dialui.children[1], String(Math.round(s.dialAt)).padStart(2, '0')); css(this.dialui.children[0].children[0], 'transform', `scaleX(${clamp(s.whisper, 0, 1).toFixed(2)})`); put(this.dialui.children[2], hint); }

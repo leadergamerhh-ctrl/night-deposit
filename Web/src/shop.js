@@ -25,8 +25,9 @@ export class Shop {
 		const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: U, vertexShader: 'attribute float s; uniform float uTime; uniform vec3 uPow; varying float a; void main(){vec3 p=position+vec3(sin(uTime*.13+s)*.25,mod(uTime*-.02+s,2.)-1.,cos(uTime*.11+s*2.)*.25);p.y=mod(p.y,2.5);vec4 v=viewMatrix*vec4(p,1.);a=(.3+.7*pow(.5+.5*sin(uTime*.5+s*7.),3.))*uPow.x*smoothstep(.2,1.,-v.z);gl_Position=projectionMatrix*v;gl_PointSize=min(4.,5./-v.z);}', fragmentShader: 'varying float a; void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.,.7,.4)*a*.22*smoothstep(.5,.1,d),1.);}' });
 		const o = this.motes = new THREE.Points(g, m); o.frustumCulled = false; o.renderOrder = 9; this.v.scene.add(o);
 	}
-	reset() { for (const m of Object.values(this.movers)) { m.open = m.goal = 0; m.back = 0; m.hinge.rotation.set(0, 0, 0); m.hinge.position.set(0, 0, 0); m.o.visible = true; } }
+	reset() { for (const m of Object.values(this.movers)) { m.open = m.goal = 0; m.leaf_ = 0; m.hinge.rotation.set(0, 0, 0); m.hinge.position.set(0, 0, 0); m.o.visible = true; } }
 	open(id, k = 1, r = 5, snap = false) { const m = this.movers[id]; if (!m) return; m.goal = k; m.r = r; if (snap) m.open = k; }
+	leaf(id, a) { const m = this.movers[id], v = m?.m.move, w = v && v.open - v.closed; if (!m || m.leaf_ === a) return; m.leaf_ = a; m.open = m.goal = Math.min(1, Math.abs(a * 57.29578 / w)); m.hinge.rotation.y = (v.closed + a * 57.29578 * Math.sign(w)) * Math.PI / 180; } // a door leaf stands exactly where the rules have it: a in radians, negative the other way
 	show(id, on) { const m = this.movers[id]; if (m) m.o.visible = on; }
 	turn(id, a) { const m = this.movers[id]; if (m) m.hinge.rotation.z = a; }
 	update(dt, eye) {

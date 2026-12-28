@@ -99,7 +99,8 @@ static void Leans() {
 }
 static void Bags() {
 	const char* N[] = {"", "cash", "silver", "jewellery", "furs"}; const float Must[] = {1.f, 0.85f, 0.6f, 0.85f, 0.8f};
-	for (int K = 1; K < 5; ++K) { Walker W; W.Put(Track); LootBag B; B.Id = 7000; B.Kind = EBag(K); B.By = -1; B.At = W.At(); W.J->Bags.push_back(B); W.M().Bag = 7000; W.Go(1.2f, 0, 1, Run); Check(!W.M().bSprinting, "no sprint with a bag"); const Pt P = W.At(); Hold((std::string("Walking with ") + N[K]).c_str(), W.M().Speed, 3.5f * Must[K] - 0.06f, 3.5f * Must[K] + 0.06f, "m/s"); W.Until(0, 0, 0, [&] { return W.V() == 0.f; }); W.Go(0.1f, 0, 0); if (K == 2) Hold("Distance to stand with silver", P.Dist(W.At()), 0.08f, 0.3f, "m"); const Pt Q = W.At(); W.One(0, 0, BtnThrow); W.Go(1.2f, 0, 0); if (K == 1) { const LootBag* L = nullptr; for (const LootBag& O : W.J->Bags) if (O.Id == 7000) L = &O; Hold("Throwing a bag", L ? L->At.Dist(Q) : 0.f, 5.5f, 6.2f, "m"); } }
+	for (int K = 1; K < 5; ++K) { Walker W; W.Put(Track); LootBag B; B.Id = 7000; B.Kind = EBag(K); B.By = -1; B.At = W.At(); W.J->Bags.push_back(B); W.M().Bag = 7000; W.Go(1.2f, 0, 1, Run); Check(!W.M().bSprinting, "no sprint with a bag"); const Pt P = W.At(); Hold((std::string("Walking with ") + N[K]).c_str(), W.M().Speed, 3.5f * Must[K] - 0.06f, 3.5f * Must[K] + 0.06f, "m/s"); W.Until(0, 0, 0, [&] { return W.V() == 0.f; }); W.Go(0.1f, 0, 0); if (K == 2) Hold("Distance to stand with silver", P.Dist(W.At()), 0.08f, 0.3f, "m"); const Pt Q = W.At(); W.One(0, 0, BtnThrow); Pt Seen = Q; float Leap = 0.f; for (int I = 0; I < 72; ++I) { W.One(0, 0); W.J->EachThing([&](int Id, EThing, Pt O, float, float, float) { if (Id == 7000) { Leap = std::max(Leap, Seen.Dist(O)); Seen = O; } }); } if (K == 1) Hold("Longest step of a flying bag", Leap, 0.05f, 0.3f, "m"); // it flies, it does not appear where it lands
+		 if (K == 1) { const LootBag* L = nullptr; for (const LootBag& O : W.J->Bags) if (O.Id == 7000) L = &O; Hold("Throwing a bag", L ? L->At.Dist(Q) : 0.f, 5.5f, 6.2f, "m"); } }
 }
 static void Corners() { // never caught on a frame, never slower along a wall than he should be
 	int In = 0, All = 0; float Slowest = 9.f; for (float Off = -0.45f; Off <= 0.451f; Off += 0.05f) { Walker W; W.Put(Pt{45.5f + Off, 30.f}); W.Go(1.f, 0, 1, Run); ++All; const bool b = W.At().Y > 33.f; In += b; if (std::fabs(Off) < 0.47f && b) Slowest = std::min(Slowest, W.V()); }
@@ -134,15 +135,30 @@ static void Pictures() {
 // ---- a door that stands open is solid: he meets it, slides round its edge, and is never held by it ----
 static void Leaves() {
 	int Met = 0, Through = 0, Held = 0; for (int K = 0; K < 6; ++K) for (float Side : {-1.f, 1.f}) for (float On : {0.35f, 0.7f}) {
-		Walker W(false, 60.f); W.J->W.bShutterOpen = W.J->W.bBackOpen = true; for (Door& D : W.J->H.Map.Doors) D.bOpen = true; const Leaf& L = OpenLeaf[K]; const Pt N = Pt{-L.Dir.Y, L.Dir.X} * Side, From = L.At + L.Dir * (L.Long * On) + N * 0.5f; if (!W.J->W.Free(From)) continue;
+		Walker W(false, 60.f); W.J->W.bShutterOpen = W.J->W.bBackOpen = true; for (Door& D : W.J->H.Map.Doors) D.bOpen = true; W.J->W.Settle(); const Leaf& L = OpenLeaf[K]; const Pt N = Pt{-L.Dir.Y, L.Dir.X} * Side, From = L.At + L.Dir * (L.Long * On) + N * 0.5f; if (!W.J->W.Free(From)) continue;
 		W.Put(From, std::atan2(N.X, -N.Y)); float Near = 9.f; for (int T = 0; T < 60; ++T) { W.One(0.f, 1.f, 0); Near = std::min(Near, SegmentDistance(W.At(), L.At, L.At + L.Dir * L.Long)); } ++Met; Through += Near < 0.2f;
 		const Pt P = W.At(); bool bOut = false; for (float A = 0.f; A < 6.3f && !bOut; A += 0.5f) { W.In.Yaw = A; W.Go(0.5f, 0, 1); bOut = P.Dist(W.At()) > 0.5f; } Held += !bOut; }
 	Check(Met >= 8, "open doors tried from both sides"); Check(Through == 0, "no walking through a door that stands open"); Check(Held == 0, "never held by an open door"); if (Met < 8 || Through || Held) std::printf("  open doors: %d tried, %d walked through, %d held\n", Met, Through, Held);
 }
+// ---- doors that move: a leaf never passes through him, never throws him or itself about, and opens for him from both sides ----
+static void Swinging() {
+	int Slow = 0, Hit = 0, Jumps = 0, Shut = 0; float Near = 9.f, Turn = 0.f;
+	for (int K = 0; K < 4; ++K) for (float Side : {-1.f, 1.f}) { // he opens it and walks on at once: the way must be clear
+		Walker W(false, 60.f); World& Q = W.J->W; const Hinge& H = Hinges[K]; const Leaf& L = OpenLeaf[K]; const Pt N = Pt{-H.Shut.Y, H.Shut.X} * Side, Mid = L.At + H.Shut * (L.Long * 0.52f); Q.Settle(); W.Put(Q.Nearest(Mid + N * 0.6f), std::atan2(N.X, -N.Y)); if (K < 3) Q.Shop.Doors[size_t(K)].bOpen = true; else Q.bBackOpen = true;
+		const Pt From = W.At(); W.Go(0.75f, 0, 1); if ((W.At() - From).X * N.X + (W.At() - From).Y * N.Y > -1.3f) { ++Slow; std::printf("  door %d side %.0f: he came only %.2f m\n", K, double(Side), double(-((W.At() - From).X * N.X + (W.At() - From).Y * N.Y))); } W.Go(1.5f, 0, 1); if (std::fabs(Q.Shop.Ajar[size_t(K)]) < 0.8f * H.Back) ++Shut; }
+	for (uint32_t Seed = 1; Seed <= 6; ++Seed) { // wild feet round every door while the doors open and shut
+		Walker W(false, 60.f, Seed); World& Q = W.J->W; Q.bShutterOpen = Q.bBackOpen = true; Q.Settle(); Dice R(Seed * 31u); const Pt Place[] = {{-3.2f, 6.f}, {3.2f, 7.6f}, {-.5f, 7.8f}, {2.75f, 10.2f}, {2.2f, .8f}, {2.75f, 11.9f}}; float Left = 0.f, X = 0.f, Y = 0.f, Yaw = 0.f; int Flip = 20;
+		for (int T = 0; T < 60 * 50; ++T) { if (T % 500 == 0) W.Put(Q.Nearest(Place[(size_t(T / 500) + Seed) % 6])); if ((Left -= W.Dt) < 0.f) { Left = R.In(0.05f, 0.7f); X = R.In(-1.f, 1.f); Y = R.In(-0.4f, 1.4f); Yaw = R.In(-5.f, 5.f); if (R.Unit() < 0.2f) X = Y = 0.f; }
+			if (--Flip < 0) { Flip = int(R.In(8.f, 70.f)); const int K = R.Below(5); bool& B = K < 3 ? Q.Shop.Doors[size_t(K)].bOpen : K == 3 ? Q.bBackOpen : Q.bShutterOpen; B = !B; }
+			const auto Was = Q.Shop.Ajar; const Pt Old = W.At(); W.In.Yaw += Yaw * W.Dt; W.One(X, Y, R.Unit() < 0.3f ? Run : 0u); const float Way = Old.Dist(W.At());
+			for (int K = 0; K < 6; ++K) { const float A = Q.Shop.Ajar[size_t(K)]; const Leaf& L = OpenLeaf[K]; const Pt D = Room::LeafDir(K, A), P = W.At(); const float G = SegmentDistance(P, L.At, L.At + D * L.Long), Moved = std::fabs(A - Was[size_t(K)]); if (P.Dist(L.At) > 0.34f && (A != 0.f || Moved > 0.f)) { Near = std::min(Near, G); Hit += G < 0.12f; } Turn = std::max(Turn, Moved); if (Moved > 0.20f + Way / std::max(0.25f, P.Dist(L.At)) * 1.6f) std::printf("  leaf %d from %.2f to %.2f, he at %.2f %.2f moved %.3f, open %d\n", K, double(Was[size_t(K)]), double(A), double(P.X), double(P.Y), double(Way), int(Q.Wants(K))); Jumps += Moved > 0.20f + Way / std::max(0.25f, P.Dist(L.At)) * 1.6f; }
+		} }
+	Check(Slow == 0, "a door that he opens is out of his way when he walks on"); Check(Shut == 0, "a door that he walks through stays open"); Check(Hit == 0, Str("no leaf swings through him: %.0f pictures, nearest %.3f m", double(Hit), double(Near))); Check(Jumps == 0, Str("no leaf jumps: %.0f times, most %.2f rad in a picture", double(Jumps), double(Turn)));
+}
 // ---- wild hands: never in a wall, never stuck, never broken ----
 static void Wild() {
 	long Steps = 0; int Bad = 0, Stuck = 0; float Jump = 0.f; for (int Place = 0; Place < 3; ++Place) for (uint32_t Seed = 1; Seed <= 4; ++Seed) {
-		Walker W(Place == 0, 60.f, Seed); if (Place) { W.J->W.bShutterOpen = W.J->W.bBackOpen = true; for (Door& D : W.J->H.Map.Doors) D.bOpen = true; } const Pt Start = Place == 0 ? Pt{38.2f + float(Seed) * 4.f, 30.f} : Place == 1 ? Pt{2.2f, 1.5f} : Pt{12.f, -2.2f}; W.Put(W.J->W.Nearest(Start)); Dice R(Seed * 77u + uint32_t(Place)); float Left = 0.f, X = 0.f, Y = 0.f, Turn = 0.f; uint32_t B = 0;
+		Walker W(Place == 0, 60.f, Seed); if (Place) { W.J->W.bShutterOpen = W.J->W.bBackOpen = true; for (Door& D : W.J->H.Map.Doors) D.bOpen = true; W.J->W.Settle(); } const Pt Start = Place == 0 ? Pt{38.2f + float(Seed) * 4.f, 30.f} : Place == 1 ? Pt{2.2f, 1.5f} : Pt{12.f, -2.2f}; W.Put(W.J->W.Nearest(Start)); Dice R(Seed * 77u + uint32_t(Place)); float Left = 0.f, X = 0.f, Y = 0.f, Turn = 0.f; uint32_t B = 0;
 		for (int K = 0; K < 60 * 60; ++K, ++Steps) { if ((Left -= W.Dt) < 0.f) { Left = R.In(0.05f, 1.2f); X = R.In(-1.3f, 1.3f); Y = R.In(-0.6f, 1.6f); X = std::fabs(X) < 0.4f ? 0.f : X; Turn = R.In(-3.f, 3.f); B = (R.Unit() < 0.6f ? Run : 0u) | (R.Unit() < 0.25f ? Low : 0u) | (R.Unit() < 0.15f ? Aim : 0u); }
 			W.In.Yaw += Turn * W.Dt; W.Dt = K % 400 < 200 ? 1.f / 60.f : R.In(0.002f, 0.05f); const Pt Old = W.At(); W.One(X, Y, B); const Hero& M = W.M(); Jump = std::max(Jump, Old.Dist(W.At()) / W.Dt);
 			if (!std::isfinite(M.At.X + M.At.Y + M.Z + M.EyeH + M.V.X) || (M.Climb == 0.f && !W.J->W.Fits(M.Go.Pos, M.Z, 1.f, World::Body - 0.03f))) { if (++Bad < 4) std::printf("  in a wall at %.2f %.2f z %.2f place %d seed %u\n", double(M.At.X), double(M.At.Y), double(M.Z), Place, Seed); } }
@@ -172,7 +188,7 @@ static void Compare() {
 
 int main(int C, char** A) {
 	const bool bTable = C > 1 && !std::strcmp(A[1], "table"); if (C > 1 && !std::strcmp(A[1], "compare")) { Compare(); return 0; }
-	Speeds(); Weight(); Posture(); Slides(); Climbs(); Falls(); Leans(); Bags(); Corners(); Reach(); Hands(); Pictures(); Leaves(); Wild();
+	Speeds(); Weight(); Posture(); Slides(); Climbs(); Falls(); Leans(); Bags(); Corners(); Reach(); Hands(); Pictures(); Leaves(); Swinging(); Wild();
 	if (!bTable) std::printf("player_tests: %d passed, %d failed\n\n", Passed, Failed);
 	std::printf("| Player | Measured | Must stay in |\n|---|---|---|\n"); for (const Row& R : Table) std::printf("| %s | %s | %s |\n", R.Name.c_str(), R.Got.c_str(), R.Must.c_str());
 	return Failed != 0;

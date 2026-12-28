@@ -121,7 +121,7 @@ inline Job::Job(const JobSetup& S) : Setup(S), T(JobTune::For(S.Level)), H(S.See
 	const int Jams = std::max(1, T.Jams - (S.Tricks & OiledBit ? 1 : 0)); for (int K = 0; K < Jams && K < 3; ++K) Bit.JamAt[K] = (float(K) + Rng.In(0.35f, 0.85f)) / float(Jams);
 	for (const auto& G : jobmap::Shelf) Counters.push_back(Counter{G.At, G.Stand, G.Kind, G.Kind == EBag::Furs ? 1 : 0});
 	for (int K = 0; K < 2; ++K) for (const Spot& P : W.Spawns()) { float L = 0.f; Pt Q = W.Nearest(P.At); for (const Pt& N : W.Path(Q, W.Nearest(K ? jobmap::BackOut : jobmap::FrontOut))) { L += Q.Dist(N); Q = N; } WayIn[K].push_back(L > 0.f ? L : 200.f); }
-	bRoadblock = S.Counters.count(ECounter::Roadblock) > 0; bOpen = S.OpenFor > 0.f; W.bShutterOpen = bOpen; ClockDue = T.ClockEvery + (bOpen ? S.OpenFor : 0.f); PunchesLeft = T.CrewPunches;
+	bRoadblock = S.Counters.count(ECounter::Roadblock) > 0; bOpen = S.OpenFor > 0.f; W.bShutterOpen = bOpen; W.Settle(); ClockDue = T.ClockEvery + (bOpen ? S.OpenFor : 0.f); PunchesLeft = T.CrewPunches;
 	bCarInAlley = true; CarAt = jobmap::CarAlley; CarYaw = 1.5708f; Car = ECarState::Here; CarSlot = W.Park(CarAt, Pt{-1.f, 0.f}, 0);
 	const EKind K[] = {EKind::Dot, EKind::Sal, EKind::Augie}; const int G[] = {3, 1, 2}; const Pt P[] = {{7.6f, 13.2f}, {1.6f, 13.4f}, {3.4f, 13.2f}};
 	for (int I = 0; I < 3; ++I) { Mate& M = Crew[I]; M.Id = 100 + I; M.Kind = K[I]; M.Gun = G[I]; M.At = M.Last = M.Goal = M.Slot = W.Nearest(P[I]); M.Face = Pt{0.f, -1.f}; M.Health = T.MateHealth; M.Armour = T.MateArmour; M.Mag = Guns[G[I]].Magazine; M.NextThink = 0.1f * float(I); }
@@ -148,7 +148,7 @@ inline void Job::Tick(float Dt) {
 		if (const int Lost = 50 - H.Wren.Health; Lost > 0 && !Over()) { HurtMe(float(Lost) * (100.f / float(H.T.ThiefHealth)) + T.Armour * 0.25f, 1, Me.At + Heading(Me.Yaw)); }
 		if (H.bPoliceCalled && Quietly()) GoLoud(H.bBell ? 0 : 1);
 		if (H.bSafeOpened && Bit.State != EDrill::Done) OpenSafe();
-		StepPeople(D); StepClock(D); StepDrill(D); StepCar(D); StepBags(D);
+		W.Swing(D, Me.bInCar || Me.bTaken ? nullptr : &Me.At); StepPeople(D); StepClock(D); StepDrill(D); StepCar(D); StepBags(D);
 		for (int I = 0; I < 3; ++I) StepMate(I, D);
 		StepPolice(D); StepGas(D); Apart(D);
 		if (Stage != EJobStage::Paid && Stage != EJobStage::Lost && !Standing()) Lose();
@@ -336,7 +336,8 @@ inline void Job::UseGadget() {
 		int Link = 0; if (G == EGadget::Tripwire) for (const auto& P : H.Tools.Gadgets) if (!P.second.bSpent && P.second.Type == EGadget::SleepGas && P.second.At.Dist(Me.At) < 4.f) Link = P.first;
 		const bool bSetDown = G == EGadget::SleepGas && Me.Pitch < -0.6f; // looking at your feet sets the gas down for a wire
 		const Pt At = G == EGadget::FuseJumper ? ToPt(pawnshop::FuseStand) : bThrown && !bSetDown ? Landing(5.8f) : W.Slide(Me.At, Heading(Me.Yaw) * 0.9f);
-		if (const int Id = H.PlaceGadget(size_t(GadgetSlot), At, Link)) { if (GadgetSlot >= int(H.Wren.Bag.size())) GadgetSlot = std::max(0, int(H.Wren.Bag.size()) - 1); if ((bThrown && !bSetDown) || G == EGadget::Magnet) { if (Loud()) ToolsOnCops(); H.TriggerGadget(Id); } return; }
+		int Id = 0; for (float K = 1.f; !Id && K > 0.1f; K -= 0.1f) Id = H.PlaceGadget(size_t(GadgetSlot), Me.At + (At - Me.At) * K, Link); // a table in the way shortens the throw, it does not swallow it
+		if (Id) { if (GadgetSlot >= int(H.Wren.Bag.size())) GadgetSlot = std::max(0, int(H.Wren.Bag.size()) - 1); if ((bThrown && !bSetDown) || G == EGadget::Magnet) { if (Loud()) ToolsOnCops(); H.TriggerGadget(Id); } return; }
 	}
 	for (const auto& P : H.Tools.Gadgets) if (!P.second.bSpent && (P.second.Type == EGadget::FuseJumper || P.second.Type == EGadget::SleepGas)) { if (Loud()) ToolsOnCops(); H.TriggerGadget(P.first); return; }
 }

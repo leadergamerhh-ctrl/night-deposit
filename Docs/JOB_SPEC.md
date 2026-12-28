@@ -122,7 +122,8 @@ nj_things() -> count, then for each: id, kind, x, y, z, yaw, state     kind 0 ba
 nj_cues()   -> count, then for each: cue, who, x, y, z, x2, y2, z2, value     shots carry start and end point; hits carry body part and damage
 nj_state(), behind the names above and the 18 crew numbers, from 137 on:
      eyeH eye above the feet, floor height of the feet, velX, velY m/s, slide 0..1, climb 0..1 (how much is done), climbH, lean metres to his right, air 1 while falling, rise m/s,
-     wet, gray, corner -1 0 1 (could lean), aimIn 0..1 gun at the eye, stride 0..1 of two steps, landing 0..1, breath 1 while winded, sight pitch the rules use
+     wet, gray, corner -1 0 1 (could lean), aimIn 0..1 gun at the eye, stride 0..1 of two steps, landing 0..1, breath 1 while winded, lookUp sight pitch the rules use,
+     leaf0 to leaf5 radians each hinged door leaf stands open. The leaves are solid: the view draws this angle and never swings a door by itself
 nj_start with bag -9 opens the gray room: x 30 to 112, y 22 to 60, no people, five targets, three bags, one car
 nj_place(x, y, yaw)  in the gray room on top of what stands there        nj_car(x, y, yaw)  the player's car, standing, for tests
 nj_gap(x, y, z) -> metres to the nearest solid, 0 inside one, at most 0.5     nj_solid(x, y, z) -> 1 inside one     nj_floor(x, y, z)     nj_free(x, y, z, tall)
@@ -130,8 +131,8 @@ nj_sees(x, y, z, x2, y2, z2) -> 1 when nothing solid is in between          nj_r
 nj_pilot(dt, top speed m/s, cornering) -> throttle, steer (left is positive), 1 when it heads home, handbrake: what a decent driver would do; it moves nothing, a test presses the keys
 nj_result() -> text (JSON) for the newspaper        nj_save() / nj_load(text)
 ```
-Cues added at the end of the list for phase 2: Land (value: metres fallen), StoodUp.
-**Tests of the feel:** `Web/tests/phase2/run.sh` presses real keys, moves the real mouse and holds a make-believe controller: feel, input, drive, camera, stuck, play. See the head of `kit.js`.
+Cues added at the end of the list for phase 2: Land (value: metres fallen), StoodUp. A bag in flight is listed where it is, from the hand to the landing place. GadgetPlaced and GadgetFired come in the same step for a thrown tool: the view shows the throw, the thing on the floor and its cloud.
+**Tests of the feel:** `Web/tests/phase2/run.sh` presses real keys, moves the real mouse and holds a make-believe controller: feel, input, drive, camera, stuck, controls, seen (hands, flash, tools, bag, slide at every picture rate), drawn (every picture against the drawn triangles: shop, street, alley, corners, doors, car against the fronts), play. See the head of `kit.js`.
 Cue numbers live in one enum in `NRJob.h` and are exported by `nj_names()` as JSON, so nobody copies numbers by hand.
 
 ## 7. Feel targets

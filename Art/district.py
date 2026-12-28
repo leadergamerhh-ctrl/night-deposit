@@ -12,7 +12,7 @@ CORE = os.path.join(HERE, "..", "Source", "NickelRain", "Core")
 VX, HY = (-96.16, -27.72, 52.72, 109.16), (-78.54, -10.1, 58.34)
 BLOCK = {"A": (-85.94, -37.94), "B": (-17.5, 42.5), "C": (62.94, 98.94)}
 ROWS = {"S": (-68.44, -20.2), "N": (0.0, 48.24)}
-EDGE, WALK, KERB = 10.1, 1.2, 6.22           # centre of the road to the walls; pavement walkers' line from the wall; kerb line
+EDGE, WALK, KERB = 10.1, 1.5, 6.22           # centre of the road to the walls; pavement walkers' line from the wall; kerb line
 WIDTH = {"Tenement": 13.0, "Hotel": 12.0, "VelvetHour": 14.0, "Cafe": 10.0, "Pawnshop": 9.0, "Garage": 14.0}
 TOPS = {"Tenement": 22.3, "Hotel": 24.8, "VelvetHour": 18.0, "Cafe": 19.1, "Pawnshop": 15.7, "Garage": 6.4}
 DEPTH = 12.0
@@ -39,7 +39,13 @@ def building(kind, x, y, yaw, variant=0, solid=True, **k):
     b = {"kind": kind, "x": round(x, 3), "y": round(y, 3), "yaw": yaw, "v": variant, **k}; P["buildings"].append(b)
     for q in ROOMS[k["room"]] if "room" in k else [(-WIDTH[kind] / 2, WIDTH[kind] / 2, 0, DEPTH, 0, TOPS[kind], 0, 0)] if solid else ():
         cx, cy = at(b, (q[0] + q[1]) / 2, (q[2] + q[3]) / 2); box(cx, cy, yaw, (q[1] - q[0]) / 2, (q[3] - q[2]) / 2, q[5], q[4], q[6], q[7])
+    for x0, x1, y0, h, kd, see in () if k.get("outer") else FRONT[kind if k.get("room") != "hotel" else "Lobby"]: cx, cy = at(b, (x0 + x1) / 2, y0 / 2); box(cx, cy, yaw, (x1 - x0) / 2, -y0 / 2, h, 0, kd, see)
     return b
+
+
+# What stands on the pavement in front of a house, as it is drawn: x0, x1, how far out, height, kind, see-through. Nobody walks into it and no eye looks out of it.
+FRONT = {"Tenement": [(-1.24, 1.24, -1.2, 1.0, 1, 1), (4.06, 5.32, -1.0, .52, 1, 1)], "Hotel": [(-1.64, 1.64, -.94, .6, 1, 1), (-1.62, -1.3, -.9, 1.04, 1, 1), (1.3, 1.62, -.9, 1.04, 1, 1)], "Lobby": [], "Cafe": [], "Pawnshop": [],
+         "VelvetHour": [(-4.42, -3.58, -.46, 3.2, 1, 1), (3.58, 4.42, -.46, 3.2, 1, 1), (-1.36, -1.2, -.42, 1.02, 2, 1), (1.2, 1.36, -.42, 1.02, 2, 1)], "Garage": [(-5.32, -5.04, -.56, .84, 2, 1), (-.96, -.68, -.56, .84, 2, 1)]}
 
 
 # Houses one can walk into, as boxes in the house's own frame: x0, x1, y0, y1, bottom, top, kind, see-through.
@@ -47,16 +53,16 @@ ROOMS = {
     "cafe": [(-5, 5, 4, 12, 0, 19.1, 0, 0), (-5, 5, 0, 4, 3.3, 19.1, 0, 0), (-5, -4.7, 0, 4, 0, 3.3, 0, 0), (4.7, 5, 0, 4, 0, 3.3, 0, 0), (-4.7, -3.12, -.06, .16, 0, .67, 1, 0), (-1.68, 4.7, -.06, .16, 0, .67, 1, 0), (-4.7, -3.12, 0, .12, .67, 3.3, 1, 1), (-1.68, 4.7, 0, .12, .67, 3.3, 1, 1),
              (-3.2, -3.1, .16, .85, 0, .67, 1, 0), (-1.7, -1.6, .16, .85, 0, .67, 1, 0), (-.8, 4.7, 1.95, 2.62, 0, 1.05, 1, 0), (-4.7, -3.52, .75, 2.9, 0, 1.12, 1, 0), (-.6, 4.7, 3.5, 4, 0, .95, 1, 0)] + [(-.42 + .82 * k, -.08 + .82 * k, 1.35, 1.69, 0, .74, 1, 0) for k in range(6)],
     "hotel": [(-6, 6, 4.6, 12, 0, 24.8, 0, 0), (-6, 6, 0, 4.6, 3.2, 24.8, 0, 0), (-6, -5.75, 0, 4.6, 0, 3.2, 0, 0), (5.75, 6, 0, 4.6, 0, 3.2, 0, 0), (-5.75, -1.0, -.05, .36, 0, .7, 1, 0), (1.0, 5.75, -.05, .36, 0, .7, 1, 0), (-5.75, -5.35, 0, .3, .7, 3.2, 1, 0), (-3.85, -3.35, 0, .3, .7, 3.2, 1, 0), (-1.85, -1.0, 0, .8, .7, 3.2, 1, 0), (1.0, 1.85, 0, .8, .7, 3.2, 1, 0), (3.35, 3.85, 0, .3, .7, 3.2, 1, 0), (5.35, 5.75, 0, .3, .7, 3.2, 1, 0),
-              (-1.62, -1.3, -.92, .0, 0, .9, 1, 0), (1.3, 1.62, -.92, .0, 0, .9, 1, 0), (1.62, 5.18, 2.62, 3.3, 0, 1.1, 1, 0), (-5.2, -4.2, 1.8, 2.8, 0, .8, 1, 0), (-3.1, -2.1, 2.0, 3.0, 0, .8, 1, 0), (-3.95, -3.3, 1.95, 2.6, 0, .55, 1, 0), (-4.1, -3.1, 3.5, 4.4, 0, .8, 1, 0), (-5.5, -5.1, .9, 1.3, 0, 1.6, 1, 0), (5.1, 5.5, .8, 1.2, 0, 1.6, 1, 0), (-1.65, -1.25, 3.7, 4.1, 0, 1.6, 1, 0)],
+              (-1.64, -1.02, -.94, .0, 0, 1.04, 1, 0), (1.02, 1.64, -.94, .0, 0, 1.04, 1, 0), (1.62, 5.18, 2.62, 3.3, 0, 1.1, 1, 0), (-5.2, -4.2, 1.8, 2.8, 0, .8, 1, 0), (-3.1, -2.1, 2.0, 3.0, 0, .8, 1, 0), (-3.95, -3.3, 1.95, 2.6, 0, .55, 1, 0), (-4.1, -3.1, 3.5, 4.4, 0, .8, 1, 0), (-5.5, -5.1, .9, 1.3, 0, 1.6, 1, 0), (5.1, 5.5, .8, 1.2, 0, 1.6, 1, 0), (-1.65, -1.25, 3.7, 4.1, 0, 1.6, 1, 0)],
     "hideout": [(-7, 7, 11.7, 12, 0, 6.4, 0, 0), (-7, -6.7, 0, 11.7, 0, 6.4, 0, 0), (6.7, 7, 0, 11.7, 0, 6.4, 0, 0), (-6.7, -5.4, 0, .35, 0, 6.4, 0, 0), (-.6, 6.7, 0, .35, 0, 6.4, 0, 0), (-5.4, -.6, 0, .35, 3.7, 6.4, 0, 0), (-6.7, 6.7, .35, 11.7, 4.7, 6.4, 0, 0), (.4, 5.6, 11.0, 11.7, 0, .95, 1, 0), (5.9, 6.7, 6.0, 9.4, 0, 1.9, 1, 0), (2.6, 4.6, 6.4, 7.4, 0, .8, 1, 0), (-6.6, -6.0, 10.6, 11.6, 0, .9, 1, 0), (5.6, 6.6, 1.2, 2.4, 0, 1.0, 1, 0)],
 }
 
 
 # name: half length, half width, height, z0, kind, see through
 SOLID = {"SM_StreetLamp": (.2, .2, 3.4, 0, 2, 0), "SM_PhoneBooth": (.5, .5, 2.6, 0, 1, 0), "SM_Mailbox": (.28, .26, 1.22, 0, 1, 0), "SM_Hydrant": (.2, .2, .79, 0, 1, 0), "SM_TrashCan": (.3, .3, .89, 0, 1, 0),
-         "SM_Crate": (.4, .4, .74, 0, 1, 0), "SM_Newsstand": (1.88, .97, 2.7, 0, 1, 0), "SM_Dumpster_Period": (1.42, .52, 1.21, 0, 1, 0), "SM_Bench": (.88, .35, .85, 0, 1, 0), "SM_FireAlarmBox": (.17, .17, 1.97, 0, 2, 0),
-         "SM_TrafficSignal": (.18, .18, 3.7, 0, 2, 0), "SM_StreetClock": (.22, .22, 4.2, 0, 2, 0), "SM_CrateStack": (.52, .37, 1.0, 0, 1, 0), "SM_TrunkStack": (.54, .32, 1.15, 0, 1, 0), "SM_PosterSet": None}
-OFFSET = {"SM_Newsstand": (0, -.34), "SM_Dumpster_Period": (.15, -.09)}
+         "SM_Crate": (.4, .4, .74, 0, 1, 0), "SM_Newsstand": (1.88, .76, 2.7, 0, 1, 0), "SM_Dumpster_Period": (1.42, .52, 1.21, 0, 1, 0), "SM_Bench": (.88, .35, .85, 0, 1, 0), "SM_FireAlarmBox": (.17, .17, 1.97, 0, 2, 0),
+         "SM_TrafficSignal": (.18, .18, 3.7, 0, 2, 0), "SM_StreetClock": (.22, .22, 4.2, 0, 2, 0), "SM_CrateStack": (.52, .37, 1.0, 0, 1, 0), "SM_TrunkStack": (.54, .32, 1.15, 0, 1, 0), "SM_SteamVent": (.27, .27, 1.71, 0, 2, 1), "SM_AlleyPipes": (1.47, .16, 2.2, 0, 1, 1), "SM_PosterSet": None}
+OFFSET = {"SM_SteamVent": (.26, .03), "SM_AlleyPipes": (.03, -.14), "SM_Newsstand": (0, -.22), "SM_Dumpster_Period": (.15, -.09)}
 
 
 def prop(name, x, y, yaw=0, z=0.0, **k):
@@ -370,7 +376,7 @@ def furnish():
     for i, (x, y) in enumerate(((-9.6, HY[1]), (18.4, HY[1]), (-60, HY[1]), (80, HY[1]))): prop("SM_CablesSpan", x, y, 90, 9.4, sx=2.45)
     for x, y, r in ((5.1, 7.6, -30), (18.0, 14.9, 80), (VX[2] + 12, -30, 10)): prop("SM_AlleyCat", x, y, r)
     for q in range(12): x, y = rnd.uniform(-12, 38), rnd.choice((-1.2, -2.6, -17.6, -18.6)); prop("SM_Pigeon", x, y, rnd.randrange(360))
-    for x, y in ((-6.2, -8.6), (24.6, -12.2), (VX[1] + 2.2, 20), (VX[2] - 1.5, -34), (70, -8), (-60, -12.5), (VX[1], -46)): prop("SM_SteamVent", x, y, 0, -.135)
+    for x, y in ((-6.2, HY[1]), (24.6, HY[1]), (VX[1], 20), (VX[2], -27), (70, HY[1]), (-60, HY[1]), (VX[1], -46)): prop("SM_SteamVent", x - .26, y - .03, 0, -.135)   # between the lanes, where nobody drives
     # light from shop fronts and signs
     for b in P["buildings"]:
         k = b["kind"]
