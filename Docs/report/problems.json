@@ -1,7 +1,8 @@
 [
 {"id": "glare", "what": "The inside of the shop is far too bright in the new heist", "status": "open", "note": "First job of phase 2."},
+{"id": "roof", "what": "At the start of a loud job your view is inside the roof of the car", "status": "open", "note": "Being fixed in phase 2."},
 {"id": "bright", "what": "The first in-game street picture was far too bright", "status": "fixed", "note": "The new street pictures show a proper rainy night."},
-{"id": "masks", "what": "The masks looked older than the 1950s", "status": "fixed", "note": "Redesigned as printed card giveaways from 1952."},
+{"id": "masks", "what": "The masks looked older than the 1950s", "status": "fixed", "note": "Redesigned as printed card giveaways from 1952. Old paint had slipped back onto them and was replaced again today."},
 {"id": "skip", "what": "A crew could leave rich without opening the safe", "status": "planned", "note": "Found by the Payday 3 research. The new rule is written and gets built in phase 4."},
 {"id": "hands", "what": "Fingers do not sit right on the guns", "status": "open", "note": "Holding the guns gets fixed in phase 2."},
 {"id": "alleys", "what": "One city check fails: a few alleys do not connect to the next street for drivers", "status": "open", "note": "Gets fixed in phase 3."},

@@ -35,7 +35,7 @@ struct Spot { Pt At; Pt Face; float Z = 0.f; int Kind = 0; };           // cover
 class World {
 public:
 	Room& Shop;                                    // doors, power, smoke inside, as today
-	explicit World(Room& InShop);
+	explicit World(Room& InShop, bool bGray = false); // bGray: the plain test room (namespace graymap) instead of the city
 	bool Inside(Pt P) const;                       // in the shop
 	bool Free(Pt P, float Radius = 0.27f) const;
 	Pt Nearest(Pt P) const;
@@ -43,6 +43,17 @@ public:
 	bool Sees(Pt A, float ZA, Pt B, float ZB) const; // walls, cars, doors, smoke
 	std::vector<Pt> Path(Pt A, Pt B) const;        // under 1 ms on average; the shop's street door, back door and alley connect both parts
 	int Walls(Pt A, Pt B) const;                   // for sound
+	// heights for the player: metres, 0 is the pavement, the road -0.13. The city is flat apart from the hotel's steps; the gray room is not
+	float Floor(Pt P, float Z) const;              // what carries feet that are at Z, never more than StepUp (0.30) above them
+	float Roof(Pt P, float Z) const;               // the lowest underside above them, 99 in the open
+	bool Fits(Pt P, float Z, float Tall) const;    // room for a body this tall
+	Pt Walk(Pt From, Pt By, float Z, float Tall) const; // Slide() with steps, slopes and low ceilings
+	Vault Over(Pt At, Pt Dir, float Z) const;      // low thing ahead, up to 1.12 m: where he lands, and whether on it or behind it
+	int Corner(Pt At, Pt Dir, float Z) const;      // tall corner to lean from: -1 left is open, 1 right, 0 none
+	bool Low(Pt At, Pt Dir, float Z) const;        // low cover ahead that he can look over
+	float EyeRoom(Pt At, Pt Side, float Z, float Want) const; // how far the eye may move that way and keep 0.12 m to every wall
+	float Gap(Pt P, float Z, float Most) const;    // metres to the nearest solid, 0 inside one
+	bool Wet(Pt P) const;                          // rain outside, the patch in the gray room
 	const std::vector<Spot>& Cover() const;        // at least 40 around the shop, inside and outside
 	const std::vector<Spot>& Spawns() const;       // police arrive here, out of the player's sight, at least 6 in 3 directions
 	const std::vector<Spot>& Posts() const;        // marksman posts across the street
@@ -107,10 +118,19 @@ nj_people() -> count, then for each: id, kind, x, y, yaw, speed, pose, poseTime,
      kind 0 watchman, 1 patrolman, 2 riot, 3 bulldog, 4 gasser, 5 lineman, 6 marksman, 7 civilian man, 8 civilian woman, 9 Dot, 10 Sal, 11 Augie, 12 sergeant
      pose 0 stand, 1 walk, 2 run, 3 aim, 4 fire, 5 reload, 6 crouch, 7 crouch aim, 8 hands up, 9 down on knees, 10 tied, 11 hurt, 12 downed, 13 dead, 14 revive, 15 use, 16 carry walk, 17 throw, 18 phone, 19 punch, 20 cower, 21 drive
      flags 1 masked, 2 carrying bag, 4 seen by crew, 8 armour broken, 16 speaking, 32 torch on
-nj_things() -> count, then for each: id, kind, x, y, z, yaw, state     kind 0 bag, 1 drill, 2 gas cloud, 3 smoke, 4 ammunition, 5 doctor's bag, 6 ammunition crate, 7 gadget, 8 broken counter, 9 squad car, 10 getaway car, 11 traffic car, 12 parked car, 13 roadblock, 14 grenade
+nj_things() -> count, then for each: id, kind, x, y, z, yaw, state     kind 0 bag, 1 drill, 2 gas cloud, 3 smoke, 4 ammunition, 5 doctor's bag, 6 ammunition crate, 7 gadget, 8 broken counter, 9 squad car, 10 getaway car, 11 traffic car, 12 parked car, 13 roadblock, 14 grenade, 15 target of the gray room (state 1 fresh, 0 down)
 nj_cues()   -> count, then for each: cue, who, x, y, z, x2, y2, z2, value     shots carry start and end point; hits carry body part and damage
+nj_state(), behind the names above and the 18 crew numbers, from 137 on:
+     eyeH eye above the feet, floor height of the feet, velX, velY m/s, slide 0..1, climb 0..1 (how much is done), climbH, lean metres to his right, air 1 while falling, rise m/s,
+     wet, gray, corner -1 0 1 (could lean), aimIn 0..1 gun at the eye, stride 0..1 of two steps, landing 0..1, breath 1 while winded, sight pitch the rules use
+nj_start with bag -9 opens the gray room: x 30 to 112, y 22 to 60, no people, five targets, three bags, one car
+nj_place(x, y, yaw)  in the gray room on top of what stands there        nj_car(x, y, yaw)  the player's car, standing, for tests
+nj_gap(x, y, z) -> metres to the nearest solid, 0 inside one, at most 0.5     nj_solid(x, y, z) -> 1 inside one     nj_floor(x, y, z)     nj_free(x, y, z, tall)
+nj_sees(x, y, z, x2, y2, z2) -> 1 when nothing solid is in between          nj_room() -> text (JSON): marks, stations, cones, targets, wet patch
 nj_result() -> text (JSON) for the newspaper        nj_save() / nj_load(text)
 ```
+Cues added at the end of the list for phase 2: Land (value: metres fallen), StoodUp.
+**Tests of the feel:** `Web/tests/phase2/run.sh` presses real keys, moves the real mouse and holds a make-believe controller: feel, input, drive, camera, stuck, play. See the head of `kit.js`.
 Cue numbers live in one enum in `NRJob.h` and are exported by `nj_names()` as JSON, so nobody copies numbers by hand.
 
 ## 7. Feel targets
@@ -159,3 +179,21 @@ hurt(health 0..1)                       heartbeat and dull hearing
 
 ## 12. The masks are of 1952
 The owner asked on 2026-12-28 for masks that fit the era. They are no longer painted tin but cheap printed card with an elastic string, given away in Port Sorrow's Harbor Week of 1952, each the mascot of a local firm (see `DESIGN.md` and `Art/kit/masks.py`). Names, crew and voice lines stay. Use the same firms on posters, signs and radio lines in the city. Leather straps, rivets and rust do not belong on them.
+
+## 13. Money and upgrades (built in phase 4)
+The owner asked on 2026-12-28 for a currency and for upgrading guns and other things. One currency: cash, 1952 dollars, earned only by playing. Never real money, never a second coin.
+
+- **Earning:** the job share, small scores in the city, secrets, clean work (no alarm, nobody hurt), jobs above the minimum. Losing keeps what was already in the safe at the hideout and pays nothing new.
+- **Keeping:** the money and everything bought are in the save. Prices are written in one table in Core, so rules, menus and bots read the same numbers.
+- **Guns:** each of the four has five places to work on: barrel, sight, magazine, stock, action. Two or three parts for each place, made for 1952 and fitted by hand. Every part gives something and takes something (a longer barrel reaches further but comes up slower), so no build is best everywhere. Parts are seen on the gun, in the hands and in its picture, change the sound where that makes sense, and can be taken off again for free.
+- **Other things:** the car (engine, tyres, steel plates, bigger boot), the drill (faster, quieter, jams less), vest, doctor's bag, the eight tricks, and one skill for each crew member. New masks and paint are looks only.
+- **Pace:** something small is affordable after the first job, a gun fully fitted after about five, everything after about twenty. The first run must be winnable without buying anything. Bots play with nothing, half and everything: upgrades help, but no level becomes a sure win, and no single purchase is right for every plan.
+- **Feel:** the shop shows what changes in numbers and in plain words before paying, with old and new side by side, and the part can be tried on the range first.
+
+## 14. The hideout: Bell and Son, Motor Repairs
+Augie's family garage in the north-west of the district, where the getaway ends, becomes a place to walk around in between jobs. The room exists in the city already (`Find("hideout")`, 14 by 12 m, 6.4 m high, open door on the yard).
+
+- **Workbench:** take a gun apart, fit parts. **Range:** a lane behind the garage to try them. **Car lift:** the getaway car and its upgrades. **Kit shelves:** vest, drill, tricks, doctor's bag. **Mask wall.** **Planning table:** the city model, jobs, what the police learned last time. **Safe:** the money, a pile that really grows. **Bed or radio:** save, news, music.
+- **Life:** Dot, Sal and Augie do things here, talk about the last job and react to what was bought or lost. The room gets better as the crew earns: light, furniture, tools, trophies from each job.
+- **Way in and out:** drive in at the end of a job without a loading break, walk or drive out to the city for the next one. It is safe: no police inside.
+- **Which phase does what:** 3 the walkable space, its doors, sizes and routes; 4 everything it does; 5 its final look; 6 and 7 its movement and sound; 8 its screens and saving; 9 how it grows and remembers.

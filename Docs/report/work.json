@@ -1,6 +1,10 @@
 [
-{"id": "game", "part": "One running game", "status": "working", "now": "Joining the parts into one game and fixing the glare inside the shop. The new heist already starts and gets you into the shop."},
-{"id": "feel", "part": "Movement, camera and driving", "status": "next", "now": "Walking, sprinting, crouching, sliding, climbing, aiming and driving, tuned by measuring."},
-{"id": "test", "part": "Testing phase 2", "status": "next", "now": "A separate agent tries to break it. If anything fails, it gets fixed and tested again, up to four times."},
-{"id": "parked", "part": "Everything else", "status": "waiting", "now": "Police, final art and sound are saved as they are. Each waits for its own phase."}
+{"id": "foot", "part": "Moving on foot", "status": "working", "now": "Walking, sprinting, crouching, sliding, climbing and leaning."},
+{"id": "camera", "part": "Camera", "status": "working", "now": "Smooth view that never goes through walls. Also fixes the view from inside the car."},
+{"id": "car", "part": "Driving", "status": "working", "now": "Weight, wet grip, handbrake, reverse and the chase camera."},
+{"id": "controls", "part": "Controls", "status": "working", "now": "Keyboard, mouse and controller, all changeable."},
+{"id": "game", "part": "One running game", "status": "working", "now": "Fixing the glare inside the shop and removing the old version."},
+{"id": "hold", "part": "Hands and guns", "status": "working", "now": "Hands that really hold the guns, and the 1952 masks in the game."},
+{"id": "room", "part": "Gray test room", "status": "working", "now": "A plain room and scripts that measure every movement."},
+{"id": "test", "part": "Testing phase 2", "status": "next", "now": "Starts when the seven are joined. Failures get fixed and tested again, up to four rounds."}
 ]

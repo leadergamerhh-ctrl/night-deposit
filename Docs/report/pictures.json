@@ -1,5 +1,6 @@
 [
 {"id": "street", "title": "The pawnshop street in the rain", "note": "Running in the browser. The pawnshop is on the left.", "hero": 1, "url": "/_blob/3fa74789fe4c77fc29cb902b66700359"},
+{"id": "driving", "title": "Driving through Port Sorrow", "note": "Running in the browser, taken by the driving agent during phase 2.", "hero": 0, "url": "/_blob/5611e2bc727fac7d59d84277bfeeb608"},
 {"id": "masks", "title": "The new crew masks, 1952", "note": "The Heron (you), the Moon (Dot), the Furnace (Sal) and the Clock (Augie).", "hero": 0, "url": "/_blob/8b9ba7c75c0404894dfed1f05980448b"},
 {"id": "shop", "title": "The pawnshop and the Velvet Hour", "note": "Running in the browser. Your first job is behind that window.", "hero": 0, "url": "/_blob/10c36414cbf8288e327f3f6b446c9456"},
 {"id": "railway", "title": "Under the elevated railway", "note": "Running in the browser. No people or traffic yet.", "hero": 0, "url": "/_blob/1a855ebfa529c45b93cc0a78b492f877"},
