@@ -30,6 +30,7 @@ ELEVENLABS PLAN, LIMIT:   Samples only, up to about 5,000 credits, then ask agai
 MUST HAVE:                Crew of four, masks, quiet or loud, drill, loot bags, police waves, getaway,
                           open district with driving, 1950s, guards and a city with memory, gadgets,
                           Unreal Engine, Blender assets, git, self-updating launcher,
-                          cash and upgrades for guns and gear, a working hideout (added 2026-12-28)
+                          cash and upgrades for guns and gear, a working hideout, a clear feeling of
+                          progression (added 2026-12-28)
 MUST AVOID:               Copied characters, brands or assets
 ```

@@ -197,3 +197,14 @@ Augie's family garage in the north-west of the district, where the getaway ends,
 - **Life:** Dot, Sal and Augie do things here, talk about the last job and react to what was bought or lost. The room gets better as the crew earns: light, furniture, tools, trophies from each job.
 - **Way in and out:** drive in at the end of a job without a loading break, walk or drive out to the city for the next one. It is safe: no police inside.
 - **Which phase does what:** 3 the walkable space, its doors, sizes and routes; 4 everything it does; 5 its final look; 6 and 7 its movement and sound; 8 its screens and saving; 9 how it grows and remembers.
+
+## 15. The climb: a feeling of progress
+The owner asked on 2026-12-28 for a progression feel: from four nobodies with one revolver each to the crew the whole city whispers about. Built in phase 4, shown properly in phase 8, dressed up in phase 9. Three kinds of progress run together, so every session moves at least one.
+
+- **Your name:** reputation from jobs, clean work, style, secrets and small scores. Ten ranks, from "Nobody" to "The Nickel Crew". Each rank opens something real (a gun, a part, a trick, a part of the hideout, a new way to start the job), never only a number. A lost job still earns a little name, never less than nothing.
+- **Your things:** cash and upgrades (section 13), the hideout that grows in five visible steps (section 14), guns that open their last parts by being used well.
+- **You and the crew:** three goals of the player's choice at a time (for example: no shots fired, all bags, under six minutes), and a bond with each crew member that opens one skill and new lines.
+- **The city answers:** more name brings better loot and smarter police, new counters from what they learned, other people talking on the street, headlines, wanted posters with the masks. Difficulty rises with what the player has, so strength is felt: old problems get easier, new ones appear.
+- **Always in sight:** after every job one paper shows what was gained and how far the next step is. On the planning table the next goal and the big one are visible from the first minute: the locked place on the city model, Meridian Bank. That job itself comes only after the pawnshop is finished to final quality.
+- **Pace:** a new thing in the first ten minutes, after every one of the first five jobs, and at least after every second job until rank ten, which takes about twenty jobs. No waiting timers, no daily chores, no paid shortcuts, nothing lost for not playing.
+- **Test:** bots of three skills play a whole career of twenty-five jobs. List what opened when, check that there is no job without progress, no dead stretch longer than two jobs, no way to repeat one trick for easy gains, and that the save carries everything.

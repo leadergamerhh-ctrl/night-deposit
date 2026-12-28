@@ -48,6 +48,9 @@ Tall verticals, stepped Deco shapes, wet reflective ground under matte walls. On
 ## Sound
 Quiet: brushed drums, upright bass, muted trumpet, vibraphone. Loud: the same theme as a driving big band with tom-toms and brass stabs. Rain on tin, glass and cloth; distant trains. **When the rain stops, you can be heard.**
 
+## The climb
+From nobodies to the crew the city whispers about: ten ranks of name, cash and upgrades, a garage that grows in five steps, a bond with each crew member, police and streets that answer. Every session moves something, and the next step is always in sight. Details: `Docs/JOB_SPEC.md` sections 13 to 15.
+
 ## Budget for each frame (16.7 ms at 1080p, hardware to be confirmed on the owner's PC)
 Rules and AI 2 ms, animation 2 ms, physics and cars 1 ms, drawing 10 ms, spare 1.7 ms.
 
