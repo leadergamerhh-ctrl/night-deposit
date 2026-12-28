@@ -23,7 +23,8 @@ Checked against the owner's WORLDFORGE guide on 2026-12-28. Status is based on e
 - ElevenLabs: works. 14 of about 5,000 sample credits used. The connected key cannot read plan or usage.
 - Pipeline proof, Blender and sound side: **passed** (post is 2.000 m and bends after export; sound made).
 - Pipeline proof, Unreal side: **unverified**. Run `Tools/setup.ps1` on the owner's PC; results go to `Saved/pipeline_proof.json`. It imports the rig with two scale settings; use the one that passes `root_scale_1` in `Art/build_assets.py`.
-- `Tools/setup.ps1` has never been run: there is no Windows or PowerShell where it was written.
+- `Tools/setup.ps1` has never been run against Unreal: there is no Windows or Unreal where it was written.
+- 2026-12-28: the C++ test, `nr_setup.py` and `setup.ps1` were reviewed and corrected by reading only. **Still not compiled or run in Unreal.** `setup.ps1` now stops if a pipeline check fails, if neither rig setting gives a root scale of 1, or if the gray room is missing.
 
 ## Departures from the guide
 1. Final art began before the gray blockout. Correction: no further art families until phases 2 and 3 pass; pieces that do not fit the measured player metrics get changed.
