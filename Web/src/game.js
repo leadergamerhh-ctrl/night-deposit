@@ -125,7 +125,7 @@ class Job {
 		const fresh = !save.finds.includes(f.id); if (fresh) { save.finds.push(f.id); keep(); snd.fx('coin'); this.event(`Found ${save.finds.length} of ${FINDS.length} secrets`); }
 		if (f.text) { this.reading = true; pause = true; document.exitPointerLock?.(); letter(f.text, 'Put it back', () => { this.reading = false; pause = false; show(null); lock(); }); } else if (f.once && fresh) this.event(f.once);
 	}
-	enterDial() { this.dial = 1; $('#dial').hidden = false; $('#dial p').innerHTML = `${usedPad ? 'Left stick' : touch ? 'Drag sideways' : `${this.k('left')} ${this.k('right')} or wheel`} turns. Listen: ticks sharpen near a number. A clunk means stop and turn back.<br>${this.k('use')} pulls the handle, ${usedPad ? 'B' : touch ? 'move the stick' : this.k('back')} steps away.`; this.turnT = 0; this.held = 0; snd.fx('click'); }
+	enterDial() { this.dial = 1; $('#dial').hidden = false; $('#dial p').innerHTML = `${usedPad ? 'Left stick' : touch ? 'Drag sideways' : `${this.k('left')} ${this.k('right')} or wheel`} turns. The bar and the ticks rise near a number. On the clunk, turn back the other way.<br>${this.k('use')} pulls the handle after the third, ${usedPad ? 'B' : touch ? 'move the stick' : this.k('back')} steps away.`; this.turnT = 0; this.held = 0; snd.fx('click'); }
 	leaveDial() { this.dial = 0; $('#dial').hidden = true; }
 	handle() { const ok = R._nr_handle(); this.pull = 1; if (ok) { this.leaveDial(); this.event('The safe is open.'); this.goal('Empty the safe, then get out.', 'Any way you opened, or the street door if you must'); } }
 	notch(d) { if (this.dial && !pause) { R._nr_turn(d); this.dialGoal = (this.dialGoal ?? this.S[18]) + d; } }
@@ -195,7 +195,7 @@ class Job {
 		let p; if (out) { p = [at(2.75, 10.72, 1.55), at(1.2, 3.1, 3.52), at(-3.05, .75, .32)][this.way]; c.position.copy(p); }
 		else { const e = this.enterT * this.enterT, h = this.eye + (this.way === 1 ? e * 2.0 : this.way === 2 ? -e * .9 : 0) - (this.way === 1 && this.enterT < .25 && this.enterT > 0 ? Math.sin(this.enterT * 12.5) * .22 : 0) - (this.out?.caught ? Math.min(1.2, this.out.t * 1.6) : 0); c.position.copy(at(S[2] + bx * Math.cos(this.yaw), S[3] + bx * Math.sin(this.yaw) + (this.way === 0 ? e * .8 : 0), h - by)); }
 		c.rotation.set(this.pitch + Math.sin(z) * q + (this.kick * .05), this.yaw + Math.sin(z * 1.3) * q, this.roll + Math.sin(z * .8) * q + (this.out?.caught ? Math.min(.9, this.out.t) : 0), 'YXZ'); this.kick = Math.max(0, this.kick - dt * 5);
-		this.dialK = lerp(this.dialK || 0, this.dial ? 1 : 0, ease(7, dt)); if (this.dialK > .002) { const m = at(-3.0, 9.36, 1.16), r = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.16, .24, 0, 'YXZ')); c.position.lerp(m, this.dialK); c.quaternion.slerp(r, this.dialK); if (this.dial) { this.yaw = lerp(this.yaw, Math.round(this.yaw / 6.2832) * 6.2832, ease(5, dt)); this.pitch = lerp(this.pitch, -.1, ease(5, dt)); } }
+		this.dialK = lerp(this.dialK || 0, this.dial ? 1 : 0, ease(7, dt)); if (this.dialK > .002) { const m = at(-3.10, 9.53, 1.075), r = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.17, .11, 0, 'YXZ')); c.position.lerp(m, this.dialK); c.quaternion.slerp(r, this.dialK); if (this.dial) { this.yaw = lerp(this.yaw, Math.round(this.yaw / 6.2832) * 6.2832, ease(5, dt)); this.pitch = lerp(this.pitch, -.1, ease(5, dt)); } }
 		c.fov = lerp(c.fov, opt.fov + (run && sp > 4 ? 7 : 0) - this.dialK * 26, ease(8, dt)); c.updateProjectionMatrix(); world.fin.focus.value = this.dialK * .9;
 	}
 	doors(dt, S) {
@@ -265,7 +265,7 @@ function tick(dt) {
 }
 async function boot() {
 	try {
-		R = await NickelRules(); cueAt = R._malloc(64 * 16); recall(); await Promise.all([world.load(p => { $('#load i').style.width = p * 100 + '%'; }), document.fonts.load('40px Limelight').catch(() => 0)]); title = new Title(world); world.size(innerWidth, innerHeight, opt.gfx); pics = GADGETS.map(g => world.picture(g.m)); look();
+		{ const f = window.fetch; window.fetch = (u, ...a) => String(u).startsWith('data:') ? Promise.resolve(new Response(Uint8Array.from(atob(String(u).split(',')[1]), c => c.charCodeAt(0)), { headers: { 'content-type': 'application/wasm' } })) : f(u, ...a); R = await NickelRules(); window.fetch = f; } cueAt = R._malloc(64 * 16); recall(); await Promise.all([world.load(p => { $('#load i').style.width = p * 100 + '%'; }), document.fonts.load('40px Limelight').catch(() => 0)]); title = new Title(world); world.size(innerWidth, innerHeight, opt.gfx); pics = GADGETS.map(g => world.picture(g.m)); look();
 		$('#load').style.opacity = 0; setTimeout(() => $('#load').remove(), 900); goTitle(false); requestAnimationFrame(t => { last = t; frame(t); });
 	} catch (e) { stats.errors.push(String(e.stack || e)); $('#load small').textContent = 'The shop would not open. Your browser may not support WebGL 2, or the download was interrupted. Reload to try again.'; }
 }

@@ -51,6 +51,9 @@ void main() {
 	#ifdef TEXTURED
 	col *= pow(texture2D(uMap, vU).rgb, vec3(2.2)); r = clamp(texture2D(uRgh, vU).g, .12, 1.); N = bump(N, vU, texture2D(uNor, vU).xyz * 2. - 1.);
 	#endif
+	#ifndef BAKED
+	col = min(col, vec3(.40)); // white paint in the hand must not outshine the lamps
+	#endif
 	float nv = max(dot(N, V), .04), a = max(r * r, .012); vec3 F0 = mix(vec3(.04), col, uMetal), dif = col * (1. - uMetal * .85), light = vec3(0.), spec = vec3(0.);
 	float here = room(vP - vec3(0., 0., 0.));
 	#ifdef BAKED
@@ -212,7 +215,7 @@ export class World {
 		U.uTime.value += dt; const r = this.r, p = U.uPow.value; p.x += (this.level.x - p.x) * Math.min(1, dt * 14); p.y += (this.level.y - p.y) * Math.min(1, dt * 14); p.z = this.level.z + this.lightning * 9; this.boltU.value = this.lightning;
 		for (const c of this.cones || []) c.m.uniforms.k.value = c.circuit === 1 ? p.x : p.y;
 		for (const m of cache.values()) if (m.uniforms.uGlow.value > 0) m.uniforms.uGlowOn.value = Math.max(p.x, .0);
-		r.setRenderTarget(this.rt); r.setClearColor(0x020305, 1); r.clear(); r.render(this.scene, this.cam); if (hands) { r.clearDepth(); r.render(this.hands, this.handCam); }
+		r.setRenderTarget(this.rt); r.setClearColor(0x020305, 1); r.clear(); r.render(this.scene, this.cam); if (hands) { const c = this.cam, h = this.hands; h.position.copy(c.position); h.quaternion.copy(c.quaternion); this.handCam.position.copy(c.position); this.handCam.quaternion.copy(c.quaternion); r.clearDepth(); r.render(this.hands, this.handCam); }
 		this.post();
 	}
 	post() {

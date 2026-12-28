@@ -62,11 +62,28 @@ public:
 		for (int K = 0; K < N; ++K) {
 			const Pt Both = From + S, OnlyX = From + Pt{S.X, 0.f}, OnlyY = From + Pt{0.f, S.Y};
 			if (CanStep(From, Both)) From = Both;
+			else if (const Pt Aside = Round(From, S); Aside.X != 0.f || Aside.Y != 0.f) From = From + Aside;
 			else if (CanStep(From, OnlyX)) From = OnlyX;
 			else if (CanStep(From, OnlyY)) From = OnlyY;
 			else break;
 		}
 		return From;
+	}
+	// Walking into the edge of a door frame or a cabinet steers you round it, if a clear way starts within 35 cm.
+	Pt Round(Pt From, Pt S) const {
+		const bool bX = std::fabs(S.X) >= std::fabs(S.Y); const float Main = bX ? S.X : S.Y, Minor = bX ? S.Y : S.X;
+		if (std::fabs(Main) < 1e-5f || std::fabs(Minor) > 0.45f * std::fabs(Main)) return {};
+		const auto Mk = [bX](float Ahead, float Side) { return bX ? Pt{Ahead, Side} : Pt{Side, Ahead}; };
+		const float Ahead = Main > 0.f ? Cell : -Cell, First = Minor < 0.f ? -1.f : 1.f;
+		if (CanStep(From, From + Mk(Ahead, 0.f))) return {};
+		bool bOn[2] = {true, true};
+		for (float D = 0.025f; D <= 0.36f; D += 0.025f)
+			for (int K = 0; K < 2; ++K) {
+				const float Side = (K ? -First : First) * D; const Pt Q = From + Mk(0.f, Side);
+				if (bOn[K] && !Free(Q)) bOn[K] = false;
+				if (bOn[K] && CanStep(Q, Q + Mk(Ahead, 0.f)) && Free(Q + Mk(Ahead * 2.f, 0.f))) return Mk(0.f, (Side > 0.f ? 1.f : -1.f) * std::min(D, std::fabs(Main) * 0.8f));
+			}
+		return {};
 	}
 	bool CanStep(Pt A, Pt B) const {
 		if (!Free(B)) return !Free(A) && Free(B, true); // never trapped by a doubtful square

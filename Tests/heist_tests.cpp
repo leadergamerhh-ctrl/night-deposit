@@ -50,6 +50,12 @@ static void Handles() { // every door opens and shuts by hand from both sides, f
 		Heist A(6, EHardness::Normal, {}); GoIn(A); A.Guards[0].Task = ETask::Down; A.Guards[0].DownFor = -999.f; const Door D = A.Map.Doors[K]; const Pt Off = D.bAlongY ? Pt{Side, 0.1f} : Pt{0.1f, Side};
 		A.Map.Doors[K].bOpen = false; A.Wren.At = D.At + Off; A.Wren.Face = Norm(D.At - A.Wren.At); A.Wren.bCrouched = true;
 		T(A.Nearby().Act == EAct::OpenDoor); T(A.Nearby().With == int(K)); T(A.Use()); T(A.Map.Doors[K].bOpen); T(A.Use()); T(!A.Map.Doors[K].bOpen);
+		A.Map.Doors[K].bOpen = true; // and nobody snags on the frame: straight through from anywhere in front of the opening
+		for (const float Off2 : {-0.38f, -0.25f, 0.f, 0.25f, 0.38f}) {
+			A.Wren.At = A.Map.Nearest(D.At + (D.bAlongY ? Pt{Side, Off2} : Pt{Off2, Side})); const Pt Go = D.bAlongY ? Pt{Side > 0.f ? -1.f : 1.f, 0.f} : Pt{0.f, Side > 0.f ? -1.f : 1.f};
+			for (int N = 0; N < 90; ++N) A.Move(Go, 1.f / 60.f, false);
+			T((D.bAlongY ? A.Wren.At.X - D.At.X : A.Wren.At.Y - D.At.Y) * Side < 0.f);
+		}
 	}
 }
 static void Fighting() {

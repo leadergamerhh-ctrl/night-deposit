@@ -1,0 +1,934 @@
+{
+ "name": "Moreau's Loans",
+ "units": "metres, Z up, yaw in degrees counter-clockwise seen from above",
+ "space": "x -4.2..4.2 across, y 0 (street wall) to 11 (alley wall), z 0 shop floor",
+ "unreal": "location = (x*100, -y*100, z*100) and yaw = -yaw if the FBX import mirrors Y; check one piece first",
+ "building_offset": [0, 0.8, 0.05],
+ "building_note": "add this to every position to seat the room inside SM_Bld_Pawnshop, whose origin is the centre of its front wall line",
+ "size": [8.4, 11.0, 3.6],
+ "pieces": [
+  {
+   "id": "floor_shop",
+   "asset": "SM_Pawn_Floor_Shop",
+   "pos": [0, 3.4, 0],
+   "yaw": 0
+  },
+  {
+   "id": "floor_back",
+   "asset": "SM_Pawn_Floor_Back",
+   "pos": [0, 8.9, 0],
+   "yaw": 0
+  },
+  {
+   "id": "ceiling_shop",
+   "asset": "SM_Pawn_Ceiling_Shop",
+   "pos": [0, 3.4, 3.6],
+   "yaw": 0
+  },
+  {
+   "id": "ceiling_back",
+   "asset": "SM_Pawn_Ceiling_Back",
+   "pos": [0, 8.9, 3.6],
+   "yaw": 0
+  },
+  {
+   "id": "wall_left_0",
+   "asset": "SM_Pawn_Wall_A",
+   "pos": [-4.2, 1.1, 0],
+   "yaw": 90
+  },
+  {
+   "id": "wall_right_0",
+   "asset": "SM_Pawn_Wall_B",
+   "pos": [4.2, 1.1, 0],
+   "yaw": -90
+  },
+  {
+   "id": "wall_left_1",
+   "asset": "SM_Pawn_Wall_A",
+   "pos": [-4.2, 3.3, 0],
+   "yaw": 90
+  },
+  {
+   "id": "wall_right_1",
+   "asset": "SM_Pawn_Wall_A",
+   "pos": [4.2, 3.3, 0],
+   "yaw": -90
+  },
+  {
+   "id": "wall_left_2",
+   "asset": "SM_Pawn_Wall_A",
+   "pos": [-4.2, 5.5, 0],
+   "yaw": 90
+  },
+  {
+   "id": "wall_right_2",
+   "asset": "SM_Pawn_Wall_A",
+   "pos": [4.2, 5.5, 0],
+   "yaw": -90
+  },
+  {
+   "id": "wall_left_3",
+   "asset": "SM_Pawn_Wall_B",
+   "pos": [-4.2, 7.7, 0],
+   "yaw": 90
+  },
+  {
+   "id": "wall_right_3",
+   "asset": "SM_Pawn_Wall_B",
+   "pos": [4.2, 7.7, 0],
+   "yaw": -90
+  },
+  {
+   "id": "wall_left_4",
+   "asset": "SM_Pawn_Wall_A",
+   "pos": [-4.2, 9.9, 0],
+   "yaw": 90
+  },
+  {
+   "id": "wall_right_4",
+   "asset": "SM_Pawn_Wall_A",
+   "pos": [4.2, 9.9, 0],
+   "yaw": -90
+  },
+  {
+   "id": "wall_front",
+   "asset": "SM_Pawn_Wall_Front",
+   "pos": [0, 0, 0],
+   "yaw": -180
+  },
+  {
+   "id": "wall_back",
+   "asset": "SM_Pawn_Wall_Back",
+   "pos": [0, 11.0, 0],
+   "yaw": 0
+  },
+  {
+   "id": "partition_0",
+   "asset": "SM_Pawn_Partition_Door",
+   "pos": [-3.15, 6.74, 0],
+   "yaw": 0
+  },
+  {
+   "id": "partition_1",
+   "asset": "SM_Pawn_Partition_Glazed",
+   "pos": [-1.05, 6.74, 0],
+   "yaw": 0
+  },
+  {
+   "id": "partition_2",
+   "asset": "SM_Pawn_Partition_Lettered",
+   "pos": [1.05, 6.74, 0],
+   "yaw": 0
+  },
+  {
+   "id": "partition_3",
+   "asset": "SM_Pawn_Partition_Door",
+   "pos": [3.15, 6.74, 0],
+   "yaw": 0
+  },
+  {
+   "id": "divider_door",
+   "asset": "SM_Pawn_Partition_Door",
+   "pos": [0, 7.85, 0],
+   "yaw": 90
+  },
+  {
+   "id": "divider_solid",
+   "asset": "SM_Pawn_Partition_Solid",
+   "pos": [0, 9.95, 0],
+   "yaw": 90
+  },
+  {
+   "id": "door_office",
+   "asset": "SM_Door_Office",
+   "pos": [-3.598, 6.716, 0],
+   "yaw": 0,
+   "move": {
+    "type": "hinge",
+    "axis": "Z",
+    "closed": 0,
+    "open": -100
+   },
+   "parent": "partition_0"
+  },
+  {
+   "id": "door_stock",
+   "asset": "SM_Door_Stock",
+   "pos": [2.702, 6.716, 0],
+   "yaw": 0,
+   "move": {
+    "type": "hinge",
+    "axis": "Z",
+    "closed": 0,
+    "open": -100
+   },
+   "parent": "partition_3"
+  },
+  {
+   "id": "door_connecting",
+   "asset": "SM_Door_Stock",
+   "pos": [0.024, 7.402, 0],
+   "yaw": 90,
+   "move": {
+    "type": "hinge",
+    "axis": "Z",
+    "closed": 0,
+    "open": -100
+   },
+   "parent": "divider_door"
+  },
+  {
+   "id": "back_door",
+   "asset": "SM_Door_Back",
+   "pos": [2.275, 11.0, 0],
+   "yaw": 0,
+   "move": {
+    "type": "hinge",
+    "axis": "Z",
+    "closed": 0,
+    "open": -105
+   }
+  },
+  {
+   "id": "street_door_l",
+   "asset": "SM_Door_Street",
+   "pos": [1.542, -0.05, 0],
+   "yaw": 0,
+   "optional": "Leave these out if the building model keeps its own street door.",
+   "move": {
+    "type": "hinge",
+    "axis": "Z",
+    "closed": 0,
+    "open": 95
+   }
+  },
+  {
+   "id": "street_door_r",
+   "asset": "SM_Door_Street",
+   "pos": [2.858, -0.05, 0],
+   "yaw": -180,
+   "optional": "Leave these out if the building model keeps its own street door.",
+   "move": {
+    "type": "hinge",
+    "axis": "Z",
+    "closed": 0,
+    "open": -95
+   }
+  },
+  {
+   "id": "scissor_gate",
+   "asset": "SM_ScissorGate",
+   "pos": [-1.3, -0.05, 0.754],
+   "yaw": -180
+  },
+  {
+   "id": "skylight",
+   "asset": "SM_Skylight_Frame",
+   "pos": [1.2, 3.1, 3.6],
+   "yaw": 0
+  },
+  {
+   "id": "skylight_sash",
+   "asset": "SM_Skylight_Sash",
+   "pos": [1.2, 3.1, 4.52],
+   "yaw": 0,
+   "move": {
+    "type": "hinge",
+    "axis": "Y",
+    "closed": 0,
+    "open": -65
+   },
+   "parent": "skylight"
+  },
+  {
+   "id": "grate",
+   "asset": "SM_Grate_Frame",
+   "pos": [-3.575, 0.525, 0],
+   "yaw": 0
+  },
+  {
+   "id": "grate_cover",
+   "asset": "SM_Grate_Cover",
+   "pos": [-3.944, 0.525, 0.003],
+   "yaw": 90,
+   "move": {
+    "type": "hinge",
+    "axis": "X",
+    "closed": 0,
+    "open": -95,
+    "note": "local axis; swings up against the left wall"
+   },
+   "parent": "grate"
+  },
+  {
+   "id": "counter_0",
+   "asset": "SM_Counter_Glass",
+   "pos": [-1.7, 2.2, 0],
+   "yaw": 90
+  },
+  {
+   "id": "counter_1",
+   "asset": "SM_Counter_Glass",
+   "pos": [-1.7, 4.04, 0],
+   "yaw": 90
+  },
+  {
+   "id": "cage",
+   "asset": "SM_Cage_Cashier",
+   "pos": [-0.85, 5.9, 0],
+   "yaw": 0
+  },
+  {
+   "id": "cage_gate",
+   "asset": "SM_Cage_Gate",
+   "pos": [-1.81, 6.576, 0],
+   "yaw": -90,
+   "move": {
+    "type": "hinge",
+    "axis": "Z",
+    "closed": 0,
+    "open": -85
+   },
+   "parent": "cage"
+  },
+  {
+   "id": "shelf_0",
+   "asset": "SM_Shelf_Goods_A",
+   "pos": [-3.945, 2.3, 0],
+   "yaw": 90
+  },
+  {
+   "id": "shelf_1",
+   "asset": "SM_Shelf_Goods_B",
+   "pos": [-3.945, 4.34, 0],
+   "yaw": 90
+  },
+  {
+   "id": "shelf_2",
+   "asset": "SM_Shelf_Goods_C",
+   "pos": [3.945, 5.35, 0],
+   "yaw": -90
+  },
+  {
+   "id": "instrument_rack",
+   "asset": "SM_Rack_Instruments",
+   "pos": [4.2, 2.75, 1.25],
+   "yaw": -90
+  },
+  {
+   "id": "console_radio",
+   "asset": "SM_Radio_Console",
+   "pos": [3.97, 1.2, 0],
+   "yaw": -90
+  },
+  {
+   "id": "trunks",
+   "asset": "SM_TrunkStack",
+   "pos": [3.72, 3.15, 0],
+   "yaw": -90
+  },
+  {
+   "id": "display_table",
+   "asset": "SM_DisplayTable",
+   "pos": [1.15, 4.75, 0],
+   "yaw": 0
+  },
+  {
+   "id": "register",
+   "asset": "SM_CashRegister",
+   "pos": [-1.67, 3.72, 1.034],
+   "yaw": -90,
+   "parent": "counter_1"
+  },
+  {
+   "id": "shop_telephone",
+   "asset": "SM_Telephone",
+   "pos": [-1.72, 1.58, 1.034],
+   "yaw": -105,
+   "parent": "counter_0"
+  },
+  {
+   "id": "cage_lamp",
+   "asset": "SM_Lamp_Banker",
+   "pos": [-1.47, 5.44, 1.04],
+   "yaw": -180,
+   "parent": "cage"
+  },
+  {
+   "id": "cage_cash",
+   "asset": "SM_Loot_Cash",
+   "pos": [-0.35, 5.44, 1.04],
+   "yaw": 8,
+   "loot": true,
+   "parent": "cage"
+  },
+  {
+   "id": "window_0",
+   "asset": "SM_Goods_Gramophone",
+   "pos": [-3.3, -0.36, 0.75],
+   "yaw": 18
+  },
+  {
+   "id": "window_1",
+   "asset": "SM_Goods_Guitar",
+   "pos": [-2.72, -0.385, 0.75],
+   "yaw": -10
+  },
+  {
+   "id": "window_2",
+   "asset": "SM_Goods_Radio",
+   "pos": [-2.2, -0.33, 0.75],
+   "yaw": 8
+  },
+  {
+   "id": "window_3",
+   "asset": "SM_Goods_Typewriter",
+   "pos": [-1.62, -0.36, 0.75],
+   "yaw": -14
+  },
+  {
+   "id": "window_4",
+   "asset": "SM_Goods_Accordion",
+   "pos": [-1.0, -0.33, 0.75],
+   "yaw": 10
+  },
+  {
+   "id": "window_5",
+   "asset": "SM_Goods_Suitcase",
+   "pos": [-0.32, -0.32, 0.75],
+   "yaw": -6
+  },
+  {
+   "id": "window_6",
+   "asset": "SM_Goods_Violin",
+   "pos": [0.2, -0.38, 0.75],
+   "yaw": 12
+  },
+  {
+   "id": "window_7",
+   "asset": "SM_Goods_SewingMachine",
+   "pos": [0.78, -0.34, 0.75],
+   "yaw": -8
+  },
+  {
+   "id": "safe",
+   "asset": "SM_Safe_Body",
+   "pos": [-3.15, 10.45, 0],
+   "yaw": 0
+  },
+  {
+   "id": "safe_door",
+   "asset": "SM_Safe_Door",
+   "pos": [-3.57, 9.982, 0],
+   "yaw": 0,
+   "move": {
+    "type": "hinge",
+    "axis": "Z",
+    "closed": 0,
+    "open": -115
+   },
+   "parent": "safe"
+  },
+  {
+   "id": "safe_bolts",
+   "asset": "SM_Safe_Bolts",
+   "pos": [-3.57, 9.982, 0],
+   "yaw": 0,
+   "rides_on": "safe_door",
+   "move": {
+    "type": "slide",
+    "axis": "X",
+    "closed": 0,
+    "open": -0.05
+   },
+   "parent": "safe"
+  },
+  {
+   "id": "safe_dial",
+   "asset": "SM_Safe_Dial",
+   "pos": [-3.15, 9.98, 1.045],
+   "yaw": 0,
+   "rides_on": "safe_door",
+   "move": {
+    "type": "turn",
+    "axis": "Y",
+    "closed": 0,
+    "open": 360,
+    "marks": 100
+   },
+   "parent": "safe"
+  },
+  {
+   "id": "safe_handle",
+   "asset": "SM_Safe_Handle",
+   "pos": [-3.15, 9.98, 0.735],
+   "yaw": 0,
+   "rides_on": "safe_door",
+   "move": {
+    "type": "turn",
+    "axis": "Y",
+    "closed": 0,
+    "open": 90
+   },
+   "parent": "safe"
+  },
+  {
+   "id": "safe_cash_0",
+   "asset": "SM_Loot_Cash",
+   "pos": [-3.28, 10.53, 0.2345],
+   "yaw": 90,
+   "loot": true,
+   "parent": "safe"
+  },
+  {
+   "id": "safe_cash_1",
+   "asset": "SM_Loot_Cash",
+   "pos": [-2.96, 10.52, 0.2345],
+   "yaw": 88,
+   "loot": true,
+   "parent": "safe"
+  },
+  {
+   "id": "safe_rings",
+   "asset": "SM_Loot_RingTray",
+   "pos": [-2.924, 10.35, 0.968],
+   "yaw": 0,
+   "loot": true,
+   "parent": "safe"
+  },
+  {
+   "id": "desk",
+   "asset": "SM_Desk_Banker",
+   "pos": [-1.35, 9.1, 0],
+   "yaw": -180
+  },
+  {
+   "id": "desk_drawer",
+   "asset": "SM_Desk_Drawer",
+   "pos": [-0.845, 9.452, 0.54],
+   "yaw": -180,
+   "move": {
+    "type": "slide",
+    "axis": "Y",
+    "closed": 0,
+    "open": -0.42
+   },
+   "parent": "desk"
+  },
+  {
+   "id": "desk_lamp",
+   "asset": "SM_Lamp_Banker",
+   "pos": [-1.65, 8.9, 0.7705],
+   "yaw": 174,
+   "parent": "desk"
+  },
+  {
+   "id": "office_telephone",
+   "asset": "SM_Telephone",
+   "pos": [-0.75, 8.9, 0.7705],
+   "yaw": -166,
+   "parent": "desk"
+  },
+  {
+   "id": "chair",
+   "asset": "SM_Chair_Banker",
+   "pos": [-1.22, 10.02, 0],
+   "yaw": 14
+  },
+  {
+   "id": "filing_cabinet",
+   "asset": "SM_FilingCabinet",
+   "pos": [-0.46, 10.61, 0],
+   "yaw": 0
+  },
+  {
+   "id": "filing_drawer",
+   "asset": "SM_FilingCabinet_Drawer",
+   "pos": [-0.46, 10.279, 1.0115],
+   "yaw": 0,
+   "move": {
+    "type": "slide",
+    "axis": "Y",
+    "closed": 0,
+    "open": -0.5
+   },
+   "parent": "filing_cabinet"
+  },
+  {
+   "id": "office_clock",
+   "asset": "SM_WallClock",
+   "pos": [-1.75, 11.0, 2.35],
+   "yaw": 0
+  },
+  {
+   "id": "shelf_3",
+   "asset": "SM_Shelf_Goods_B",
+   "pos": [1.12, 10.745, 0],
+   "yaw": 0
+  },
+  {
+   "id": "crates",
+   "asset": "SM_CrateStack",
+   "pos": [1.95, 8.55, 0],
+   "yaw": 8
+  },
+  {
+   "id": "trunks_stock",
+   "asset": "SM_TrunkStack",
+   "pos": [3.8, 8.0, 0],
+   "yaw": -90
+  },
+  {
+   "id": "fusebox",
+   "asset": "SM_FuseBox_Body",
+   "pos": [4.2, 9.45, 1.15],
+   "yaw": -90
+  },
+  {
+   "id": "fusebox_door",
+   "asset": "SM_FuseBox_Door",
+   "pos": [4.061, 9.65, 1.15],
+   "yaw": -90,
+   "move": {
+    "type": "hinge",
+    "axis": "Z",
+    "closed": 0,
+    "open": -120
+   },
+   "parent": "fusebox"
+  },
+  {
+   "id": "fusebox_lever",
+   "asset": "SM_FuseBox_Lever",
+   "pos": [4.135, 9.45, 1.475],
+   "yaw": -90,
+   "move": {
+    "type": "turn",
+    "axis": "X",
+    "closed": 0,
+    "open": 150,
+    "note": "0 is power on"
+   },
+   "parent": "fusebox"
+  },
+  {
+   "id": "alarm_bell_shop",
+   "asset": "SM_AlarmBell",
+   "pos": [-4.2, 0.62, 2.55],
+   "yaw": 90
+  },
+  {
+   "id": "alarm_bell_stock",
+   "asset": "SM_AlarmBell",
+   "pos": [4.2, 9.02, 2.55],
+   "yaw": -90
+  },
+  {
+   "id": "lamp_0",
+   "asset": "SM_Lamp_Pendant",
+   "pos": [-1.7, 2.15, 3.6],
+   "yaw": 0,
+   "light": {
+    "offset": [0, 0, -1.0],
+    "colour": [1, 0.66, 0.36],
+    "circuit": "shop"
+   }
+  },
+  {
+   "id": "lamp_1",
+   "asset": "SM_Lamp_Pendant",
+   "pos": [-1.7, 4.1, 3.6],
+   "yaw": 0,
+   "light": {
+    "offset": [0, 0, -1.0],
+    "colour": [1, 0.66, 0.36],
+    "circuit": "shop"
+   }
+  },
+  {
+   "id": "lamp_2",
+   "asset": "SM_Lamp_Pendant",
+   "pos": [2.7, 1.55, 3.6],
+   "yaw": 0,
+   "light": {
+    "offset": [0, 0, -1.0],
+    "colour": [1, 0.66, 0.36],
+    "circuit": "shop"
+   }
+  },
+  {
+   "id": "lamp_3",
+   "asset": "SM_Lamp_Pendant",
+   "pos": [2.85, 5.05, 3.6],
+   "yaw": 0,
+   "light": {
+    "offset": [0, 0, -1.0],
+    "colour": [1, 0.66, 0.36],
+    "circuit": "shop"
+   }
+  },
+  {
+   "id": "lamp_4",
+   "asset": "SM_Lamp_Pendant",
+   "pos": [-0.85, 5.8, 3.6],
+   "yaw": 0,
+   "light": {
+    "offset": [0, 0, -1.0],
+    "colour": [1, 0.66, 0.36],
+    "circuit": "shop"
+   }
+  },
+  {
+   "id": "lamp_5",
+   "asset": "SM_Lamp_Pendant",
+   "pos": [-1.44, 9.05, 3.6],
+   "yaw": 0,
+   "light": {
+    "offset": [0, 0, -1.0],
+    "colour": [1, 0.66, 0.36],
+    "circuit": "back"
+   }
+  },
+  {
+   "id": "lamp_6",
+   "asset": "SM_Lamp_Pendant",
+   "pos": [2.4, 8.55, 3.6],
+   "yaw": 0,
+   "light": {
+    "offset": [0, 0, -1.0],
+    "colour": [1, 0.66, 0.36],
+    "circuit": "back"
+   }
+  }
+ ],
+ "entry_routes": {
+  "back_door": {
+   "piece": "back_door",
+   "outside": [2.75, 11.9, 0],
+   "inside": [2.75, 10.05, 0],
+   "how": "pick the lock or slip the bolts; one step from the fuse box",
+   "risk": "guard stops here"
+  },
+  "skylight": {
+   "piece": "skylight_sash",
+   "outside": [1.2, 3.1, 4.6],
+   "inside": [1.2, 3.1, 0],
+   "how": "lift the sash, drop 3.6 m or use a rope",
+   "risk": "lands in the open shop"
+  },
+  "basement_grate": {
+   "piece": "grate_cover",
+   "outside": [-3.575, 0.525, -2.3],
+   "inside": [-2.95, 0.62, 0],
+   "how": "climb the rungs, unlock from below, hinge the grate against the wall",
+   "risk": "guard passes within a metre"
+  }
+ },
+ "patrol": {
+  "loop": true,
+  "points": [
+   {
+    "pos": [2.2, 1.0, 0],
+    "wait": 4,
+    "look_yaw": 0,
+    "note": "tries the street door"
+   },
+   {
+    "pos": [2.75, 2.2, 0],
+    "wait": 0
+   },
+   {
+    "pos": [2.75, 5.6, 0],
+    "wait": 0
+   },
+   {
+    "pos": [3.15, 6.1, 0],
+    "wait": 0
+   },
+   {
+    "pos": [3.15, 7.5, 0],
+    "wait": 0,
+    "note": "through the stock room door"
+   },
+   {
+    "pos": [3.05, 9.2, 0],
+    "wait": 0
+   },
+   {
+    "pos": [2.75, 10.05, 0],
+    "wait": 5,
+    "look_yaw": 180,
+    "note": "checks the alley door"
+   },
+   {
+    "pos": [1.05, 9.75, 0],
+    "wait": 0
+   },
+   {
+    "pos": [0.95, 7.85, 0],
+    "wait": 0
+   },
+   {
+    "pos": [-0.9, 7.85, 0],
+    "wait": 0,
+    "note": "through the connecting door"
+   },
+   {
+    "pos": [-2.6, 7.85, 0],
+    "wait": 0
+   },
+   {
+    "pos": [-2.95, 8.75, 0],
+    "wait": 6,
+    "look_yaw": 180,
+    "note": "looks the safe over"
+   },
+   {
+    "pos": [-3.15, 7.6, 0],
+    "wait": 0
+   },
+   {
+    "pos": [-3.15, 6.1, 0],
+    "wait": 0,
+    "note": "through the office door"
+   },
+   {
+    "pos": [-2.9, 5.4, 0],
+    "wait": 0
+   },
+   {
+    "pos": [-2.9, 1.05, 0],
+    "wait": 3,
+    "look_yaw": 90,
+    "note": "looks out through the gate"
+   },
+   {
+    "pos": [-2.6, 0.85, 0],
+    "wait": 0
+   },
+   {
+    "pos": [0.6, 0.85, 0],
+    "wait": 0
+   }
+  ]
+ },
+ "cover": [
+  {
+   "pos": [-1.0, 3.1, 0],
+   "height": "low",
+   "what": "customer side of the showcases"
+  },
+  {
+   "pos": [1.15, 5.52, 0],
+   "height": "low",
+   "what": "behind the display table"
+  },
+  {
+   "pos": [3.68, 4.02, 0],
+   "height": "low",
+   "what": "behind the steamer trunks"
+  },
+  {
+   "pos": [-2.38, 2.6, 0],
+   "height": "low",
+   "what": "clerk side of the showcases"
+  },
+  {
+   "pos": [0.45, 6.25, 0],
+   "height": "low",
+   "what": "beside the cashier's cage"
+  },
+  {
+   "pos": [1.95, 9.3, 0],
+   "height": "low",
+   "what": "behind the packing cases"
+  },
+  {
+   "pos": [1.95, 7.75, 0],
+   "height": "low",
+   "what": "in front of the packing cases"
+  },
+  {
+   "pos": [-1.98, 9.88, 0],
+   "height": "low",
+   "what": "behind the desk"
+  },
+  {
+   "pos": [-3.8, 7.2, 0],
+   "height": "tall",
+   "what": "corner beside the office door"
+  },
+  {
+   "pos": [3.78, 8.9, 0],
+   "height": "low",
+   "what": "behind the trunks, under the fuse box"
+  }
+ ],
+ "objective": {
+  "stand": [-3.05, 9.399999999999999, 0],
+  "look_yaw": 180
+ },
+ "checked": {
+  "patrol_clearance_m": [0.804, 0.656, 0.597, 0.347, 0.347, 0.679, 0.598, 0.389, 0.438, 0.86, 0.781, 0.85, 0.438, 0.737, 0.845, 0.716, 0.438, 0.78],
+  "patrol_length_m": 30.4,
+  "cover": [
+   {
+    "at": "customer side of the showcases",
+    "gap_m": 0.36,
+    "seen_from_patrol": 0.33
+   },
+   {
+    "at": "behind the display table",
+    "gap_m": 0.35,
+    "seen_from_patrol": 0.32
+   },
+   {
+    "at": "behind the steamer trunks",
+    "gap_m": 0.33,
+    "seen_from_patrol": 0.6
+   },
+   {
+    "at": "clerk side of the showcases",
+    "gap_m": 0.34,
+    "seen_from_patrol": 0.33
+   },
+   {
+    "at": "beside the cashier's cage",
+    "gap_m": 0.34,
+    "seen_from_patrol": 0.3
+   },
+   {
+    "at": "behind the packing cases",
+    "gap_m": 0.37,
+    "seen_from_patrol": 0.28
+   },
+   {
+    "at": "in front of the packing cases",
+    "gap_m": 0.43,
+    "seen_from_patrol": 0.45
+   },
+   {
+    "at": "behind the desk",
+    "gap_m": 0.39,
+    "seen_from_patrol": 0.23
+   },
+   {
+    "at": "corner beside the office door",
+    "gap_m": 0.36,
+    "seen_from_patrol": 0.5
+   },
+   {
+    "at": "behind the trunks, under the fuse box",
+    "gap_m": 0.36,
+    "seen_from_patrol": 0.4
+   }
+  ],
+  "route_steps_to_safe_m": {
+   "back_door": 9.3,
+   "skylight": 14.1,
+   "basement_grate": 8.8
+  },
+  "floor_reachable": 0.52
+ }
+}
