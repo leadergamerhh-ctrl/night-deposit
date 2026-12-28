@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 
 N = 1024
-TILE = {"Brick": 1.8, "Asphalt": 4.0, "Stone": 2.4, "Plaster": 3.0, "Wood": 1.2, "Metal": 1.0, "Sidewalk": 3.0}
+TILE = {"Brick": 1.8, "Asphalt": 4.0, "Stone": 2.4, "Plaster": 3.0, "Wood": 1.2, "Planks": 1.2, "Metal": 1.0, "Sidewalk": 3.0}
 
 
 def noise(seed, power=1.8, lo=1, stretch=(1, 1)):
@@ -68,6 +68,13 @@ def build(out):
     m, c, _ = grid(8, 1, 0.003)
     col = mix((0.10, 0.045, 0.022), (0.27, 0.135, 0.065), grain) * (0.35 + 0.65 * m)[..., None]
     save(out, "Wood", col, m * 0.5 + grain * 0.2, 0.42 + 0.25 * grain, 3)
+    # Wood has its fibres across the boards, for modules that map each board themselves. Planks is ready to lay flat.
+    shift = np.random.default_rng(12).integers(0, N, 8)[c]
+    along = noise(16, 1.3, 2, (1, 0.05))
+    grain = along[(np.arange(N)[:, None] + shift) % N, np.arange(N)[None, :]]
+    tone = np.random.default_rng(13).random(8)[c]
+    col = mix((0.10, 0.045, 0.022), (0.27, 0.135, 0.065), grain) * ((0.75 + 0.5 * tone) * (0.35 + 0.65 * m))[..., None]
+    save(out, "Planks", col, m * 0.5 + grain * 0.2, 0.42 + 0.25 * grain, 3)
     rust = ss(0.56, 0.72, mid)
     col = mix((0.085, 0.10, 0.10), (0.23, 0.10, 0.045), rust)
     save(out, "Metal", col * (0.8 + 0.4 * fine)[..., None], fine * 0.12 + rust * 0.15, 0.38 + 0.4 * rust, 3)

@@ -11,7 +11,7 @@ MATS = {
     "BrickTan": ("Brick", (1.15, 1.35, 1.25), 1, 0, 0),
     "Stone": ("Stone", (1, 1, 1), 1, 0, 0), "Plaster": ("Plaster", (1, 1, 1), 1, 0, 0),
     "Asphalt": ("Asphalt", (1, 1, 1), 1, 0, 0), "Sidewalk": ("Sidewalk", (1, 1, 1), 1, 0, 0),
-    "Wood": ("Wood", (1, 1, 1), 1, 0, 0), "Metal": ("Metal", (1, 1, 1), 1, 0.6, 0),
+    "Wood": ("Planks", (1, 1, 1), 1, 0, 0), "Metal": ("Metal", (1, 1, 1), 1, 0.6, 0),
     "Iron": (None, (0.018, 0.02, 0.023), 0.42, 0.7, 0), "Chrome": (None, (0.62, 0.64, 0.66), 0.14, 1, 0),
     "Brass": (None, (0.55, 0.33, 0.10), 0.28, 1, 0), "Rubber": (None, (0.012, 0.012, 0.013), 0.7, 0, 0),
     "PaintBlack": (None, (0.008, 0.009, 0.012), 0.12, 0.2, 0), "PaintMaroon": (None, (0.085, 0.008, 0.01), 0.14, 0.2, 0),
@@ -113,7 +113,7 @@ class Mesh:
             s = t.cross(up).normalized(); u = s.cross(t)
             k = 1 / max(0.6, t.dot(b or a))
             rings.append([p + (s * math.cos(q) - u * math.sin(q)) * r * k for q in (2 * math.pi * j / n for j in range(n))])
-        self.loft([r[::-1] for r in rings], mat)
+        self.loft(rings, mat)
 
     def bar(self, a, b, w, mat):
         self.tube([a, b], w * 0.7071, mat, 4)

@@ -22,8 +22,12 @@ for name, o in registry.collect(only).items():
         x.select_set(True)
     bpy.context.view_layer.objects.active = o
     rig = o.type == "ARMATURE"
+    if rig:
+        o.name = "Armature"  # Unreal drops an object of this name; any other becomes an extra root bone
     bpy.ops.export_scene.fbx(filepath=f"{OUT}/{name}.fbx", use_selection=True, object_types={"MESH", "ARMATURE", "EMPTY"}, use_mesh_modifiers=True, mesh_smooth_type="FACE",
-                             axis_forward="-Y", axis_up="Z", path_mode="STRIP", add_leaf_bones=False, bake_anim=rig, bake_anim_use_all_actions=rig, bake_anim_use_nla_strips=False)
+                             axis_forward="-Y", axis_up="Z", path_mode="STRIP", add_leaf_bones=False, bake_anim=rig, bake_anim_use_all_actions=rig, bake_anim_use_nla_strips=False,
+                             bake_anim_simplify_factor=0.0)  # simplifying the keys makes planted feet slide
+    o.name = name
     dg, tris, mats = bpy.context.evaluated_depsgraph_get(), 0, []
     lo, hi = [9e9] * 3, [-9e9] * 3
     for x in meshes:

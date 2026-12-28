@@ -18,7 +18,7 @@ MATS.update({
     "BldGalv": (None, (.11, .12, .13), .5, .7, 0), "BldGhost": (None, (.17, .155, .13), .95, 0, 0),
     # joinery, paint, shop surfaces
     "BldCast": (None, (.012, .035, .028), .38, .1, 0), "BldSash": (None, (.022, .026, .028), .5, 0, 0), "BldSashCream": (None, (.20, .175, .125), .55, 0, 0),
-    "BldOak": ("Wood", (.62, .55, .5), 1, 0, 0), "BldWalnut": (None, (.075, .026, .012), .3, 0, 0), "BldVitro": (None, (.007, .008, .011), .14, .1, 0),
+    "BldOak": ("Planks", (.62, .55, .5), 1, 0, 0), "BldWalnut": (None, (.075, .026, .012), .3, 0, 0), "BldVitro": (None, (.007, .008, .011), .14, .1, 0),
     "BldVitroRed": (None, (.10, .006, .008), .09, .1, 0), "BldTile": (None, (.33, .31, .25), .25, 0, 0), "BldTileDark": (None, (.02, .022, .026), .25, 0, 0),
     "BldGold": (None, (.55, .33, .09), .42, .35, 0), "BldFelt": (None, (.012, .045, .026), .95, 0, 0), "BldVelvet": (None, (.12, .005, .009), .8, 0, 0),
     "BldRoom": (None, (.30, .19, .10), .9, 0, 0), "BldBake": (None, (.03, .012, .008), .18, 0, 0), "BldHide": (None, (.16, .062, .022), .45, 0, 0), "BldChina": (None, (.5, .48, .42), .2, 0, 0),
