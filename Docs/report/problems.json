@@ -1,7 +1,7 @@
 [
-{"id": "edges", "what": "The camera can go through some thin things outside, and through a door that swings at you", "status": "open", "note": "Steam vent, hotel lamp, rope posts, cafe front, alley pipes, two inner doors. Being repaired."},
+{"id": "edges", "what": "The camera can go through some thin things outside, and through a door that swings at you", "status": "working", "note": "Repaired: 35,236 new test pictures outside without a fault, and swinging doors no longer throw your view. Round 2 has to confirm it."},
 {"id": "carcam", "what": "Backing the car into a shop front can put the outside view inside the building", "status": "open", "note": "It happened in 3 of 59 tries. Being repaired."},
-{"id": "nohands", "what": "Your hands are missing in four moments", "status": "open", "note": "Helping a friend up, smashing glass, picking up a bag and smashing the front door. Being repaired."},
+{"id": "nohands", "what": "Your hands are missing in four moments", "status": "working", "note": "Clips for your hands are being added; smashing the front door already shows a crowbar."},
 {"id": "flash", "what": "The flash of a gun looks like a checkered square", "status": "open", "note": "Being repaired."},
 {"id": "noise", "what": "Using the noisemaker shows nothing once the job is loud", "status": "open", "note": "Being repaired."},
 {"id": "dot", "what": "Dot's mask looks crumpled on her face", "status": "open", "note": "Passed on to the agent that joins the parts."},
