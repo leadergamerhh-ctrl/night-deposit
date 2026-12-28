@@ -2,11 +2,11 @@
 
 Checked against the owner's WORLDFORGE guide on 2026-12-28. Status is based on evidence in this repository, not intent.
 
-**Current phase:** 1, awaiting Game Card approval. Art for the slice was started early, before the gray blockout.
+**Current phase:** 2, waiting for the first build on the owner's PC. Art for the slice was started early, before the gray blockout.
 
 | Phase | Gate | Evidence | Missing |
 |---|---|---|---|
-| 1 Vision | Ready for approval | `DESIGN.md`, `GAME_CARD.md` | Owner's approval of the card |
+| 1 Vision | **PASSED** 2026-12-28 | Card approved; hook is specific; every scope item names its pillar | Nothing |
 | 2 Movement, camera, controls | Written, **not compiled or run** | Character, gray room script, metrics test | Build and test on the owner's PC; full key rebinding |
 | 3 Map and world | **Not started** | Pawnshop room layout in progress | District map, blockout, reachability check |
 | 4 Gameplay and AI | Part built, **gate not passed** | 63 rule tests pass: gossip, senses, gadgets, safe | Nothing runs in Unreal; no 20-run bot |

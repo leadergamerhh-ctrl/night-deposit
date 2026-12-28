@@ -1,4 +1,4 @@
-# GAME CARD (draft, awaiting approval)
+# GAME CARD (approved by the owner on 2026-12-28)
 
 Items marked *(my choice)* were not decided by the owner.
 
