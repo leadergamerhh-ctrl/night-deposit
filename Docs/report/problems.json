@@ -1,10 +1,12 @@
 [
-{"id": "floor", "what": "In the alley you can see through the edges of the ground", "status": "open", "note": "The joining agent is working on it."},
+{"id": "edges", "what": "Outside, the camera can cut into thin things when you stand right against them", "status": "open", "note": "Seen by a tester at a steam vent, the cafe, a hotel post and the Velvet Hour."},
+{"id": "carcam", "what": "The outside car view can end up inside a building", "status": "open", "note": "A tester is still collecting the exact spots."},
 {"id": "dot", "what": "Dot's mask looks crumpled on her face", "status": "open", "note": "Passed on to the agent that joins the parts."},
 {"id": "skip", "what": "A crew could leave rich without opening the safe", "status": "planned", "note": "Found by the Payday 3 research. The new rule is written and gets built in phase 4."},
 {"id": "alleys", "what": "One city check fails: a few alleys do not connect to the next street for drivers", "status": "open", "note": "Gets fixed in phase 3."},
 {"id": "cars", "what": "Parked cars may float slightly above the road", "status": "open", "note": "Seen in the shop picture. To be checked in phase 5."},
 {"id": "pc", "what": "Not tested on your PC: speed on your graphics card, how it sounds, and all of Unreal", "status": "open", "note": "Needs your computer. Nothing to do yet."},
+{"id": "floor", "what": "In the alley you can see through the edges of the ground", "status": "fixed", "note": "The alley ground is closed. It gets its proper paving in phase 3."},
 {"id": "skill", "what": "Very good drivers do not get home more often than decent ones", "status": "fixed", "note": "On normal, new drivers now get home in 41 of 100 chases, decent ones in 62 and very good ones in 71."},
 {"id": "hands", "what": "Fingers do not sit right on the guns", "status": "fixed", "note": "The hands were fitted to all four guns."},
 {"id": "home", "what": "The police chase is too hard", "status": "fixed", "note": "Simulated drivers now get home in about 89 of 100 chases on easy, 58 on normal and 35 on hard."},
