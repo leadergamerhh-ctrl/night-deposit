@@ -1,0 +1,15 @@
+# NICKEL RAIN: rules for every session
+
+This game is built with **WORLDFORGE**, the owner's guide: `Docs/WORLDFORGE.md` (original: https://claude.ai/artifact/MZbzDqwLCbcXv4Mbd4uQwY). Follow it for all game work.
+
+1. Read `GAME_CARD.md` (approved, so skip the interview), `DESIGN.md` and `PROGRESS.md` first. Continue from the current phase.
+2. Work through the ten phases in order. A phase is passed only when its whole gate is proven. Write the evidence in `PROGRESS.md`. If a check cannot be done where you are, mark it **unverified**, say how to check it, and continue.
+3. Finish the pawnshop slice to final quality before adding any other area.
+4. For visual work: capture from real player viewpoints, name the three weakest things, fix them, capture again. At least twice.
+5. Never say something ran, passed or was measured unless it did. Never quietly drop a feature.
+6. Rules live only in `Source/NickelRain/Core/` (no engine code) and are shared by Unreal and the browser playtest. After changing them, run `bash Tests/run.sh`, then `Web/build.sh`.
+7. Never write `.uasset` or `.umap` files as text. Unreal content is made by `Content/Python/nr_setup.py`, art by the scripts in `Art/`.
+8. ElevenLabs: about 5,000 credits of samples in total, then ask the owner. Log every file in `AudioSource/manifest.csv`. Never print, store or ask for a key.
+9. Commit to `main` after each passed phase or tested step. No pull requests, no force push.
+
+On the owner's PC, start with `Tools/setup.ps1`.
