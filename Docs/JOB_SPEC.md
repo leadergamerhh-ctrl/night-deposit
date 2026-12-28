@@ -52,6 +52,10 @@ public:
 };
 }
 ```
+Beyond the interface above, `NRWorld.h` also offers: `Reach` (how far a bullet gets, 0..1), `Clear`, `Ground` (road is 0.13 lower), `OnRoad`, `Places()` / `Find("hideout")`, `Cars()` / `Leave(id)` / `Park(at, face, model)` (standing cars are walls, sight blockers and cover; a car that drives off must `Leave`, one that stops for good must `Park`), `PushBox` (how a car gets out of what it hit), `Signal(lane, clock)` (0 red, 1 amber, 2 green; rules and picture both ask it). `Lane` has three more fields at its end: `Junction`, `bNorthSouth`, `Kind` (0 street or pavement, 1 turn or crossing, 2 alley; traffic stays out of alleys). Paths go through a closed shop door at a cost of 14 m: whoever walks there has to open it. `Face` is always a unit vector.
+
+The picture of the district is loaded by the module `Web/data/district.js` (belongs to World), not by generic chunk code: about 45 materials go into one palette, so a whole building is one instanced draw call. `const d = await District.load(U, 'data/', say); scene.add(d.group); d.update(camera, clock, dt)`. `U` is the shared uniform block of `gfx.js` (it uses `uTime, uTown, uL, uLd, uLc, uFog, uFogC, uRain, uWet, uMirror, uMirrorM`), so torches, flashes, lightning, power cuts and the mirror work on it. Detailed models are on layer 0, cheap ones for the mirror on layer 1. `d.lamps` lists lamps and neon for the view's own lights, `d.dry` the roofed areas, `d.lightAt(x, y, h)` the street light for people and cars, `d.park(id, on)` hides or shows a parked car, `d.cars.add(model)` gives a movable car.
+
 District for this version: at least 3 by 2 blocks, about 220 by 160 m, made from the finished building families, with the elevated railway over one street, one alley network, the hideout garage about 150 m of driving away from the pawnshop, and at least two different routes between them. Places on the map have ids and names: pawnshop, hideout, cafe till, hotel desk, newsstand, delivery truck, two police call boxes, five secrets.
 
 ## 4. The job, `Core/NRJob.h`
@@ -65,11 +69,11 @@ The existing `Heist` class stays the quiet half. `Job` owns one `Heist` and adds
 
 **Ways to open the safe:** dial by hand (existing, silent, no gun meanwhile) or drill: place it (4 s), 150 s on Normal (110, 150, 190), runs on the back-room circuit, jams 2 or 3 times (fix 5 s, Augie fixes by himself), loud inside the shop.
 
-**Loot and bags:** safe: 2 cash, 1 silver, 1 ledger page (not a bag, in a pocket). Shop floor: 3 jewellery bags from the glass counters (smash 0.6 s, then bag 2 s), 2 bags of furs and instruments. Weight: cash and jewellery walk at 85 %, furs 80 %, silver 60 %. No sprint with a bag. Throw up to 6 m. Minimum to leave: 3 bags. Full score: all 8.
+**Loot and bags:** safe: 2 cash, 1 silver, 1 ledger page (not a bag, in a pocket). Shop floor: 3 jewellery bags from the glass counters (smash 0.6 s, then bag 2 s), 2 bags of furs and instruments. Weight: cash and jewellery walk at 85 %, furs 80 %, silver 60 %. No sprint with a bag. Throw up to 6 m. Minimum for full pay: the ledger page and 3 bags. Leaving without the page pays half. Full score: all 8.
 
-**Getaway car:** quiet: waits in the alley. Loud: called by Augie, arrives after 75 s in the street or the alley (the free side), leaves again only when told. Load by throwing or carrying. The player leaves by getting in. Then `Getaway` runs on `NRDrive.h` until the hideout.
+**Getaway car:** quiet: waits in the alley. Loud: Augie calls it when the drill passes 50 % or the safe opens, whichever is first, or when the player orders it earlier. It arrives 75 s later in the street or the alley (the free side). Getting in starts 8 s in which the crew runs to the car; it leaves as soon as all are in, and stepping out stops the count. Load by throwing or carrying. The player leaves by getting in. Then `Getaway` runs on `NRDrive.h` until the hideout.
 
-**Player:** 100 health, 60 armour that comes back 3 s after the last hit. At 0: down, can shoot the revolver, 30 s to be revived (4 s). Fourth time down: arrested. Arrested crew can be traded for one hostage in the pause between waves. Nobody standing: `Lost`.
+**Player:** 100 health, 60 armour that comes back 3 s after the last hit. At 0: down, can shoot the revolver, 30 s to be revived (4 s). Health comes back by itself only up to 40, 3 a second, 7 s after the last hit; more needs the doctor's bag. Fourth time down: arrested. When the player is arrested the view moves to a standing crew member, who trades a tied hostage for you once in each job (see 11.11). Arrested crew can be traded for one hostage in the pause between waves. Nobody standing: `Lost`.
 
 **Guns** (all original designs and names):
 | Id | Name | Magazine, reserve | Damage body, head | Shots a second | Range, note |
@@ -78,13 +82,13 @@ The existing `Heist` class stays the quiet half. `Job` owns one `Heist` and adds
 | 1 | Harbor pump gun | 6, 30 | 8 pellets of 16 | 1.1 | falls off after 9 m, shell by shell |
 | 2 | Riveter submachine gun | 40, 160 | 19, 40 | 10.5 | 25 m, climbs |
 | 3 | Longshore rifle | 5, 35 | 80, 220 | 1.3 | 80 m, scope |
-Reload times 2.2, 0.55 for each shell, 2.8, 2.6 s. Spread grows with movement and fire, shrinks when aiming. Downed police drop ammunition. One deployable: doctor's bag (3 uses) or ammunition crate (3 uses).
+Reload times 2.2, 0.55 for each shell, 2.8, 2.6 s. Spread grows with movement and fire, shrinks when aiming. Each downed officer drops 10 % of the full reserve for both guns, rounded up, double for a gun under 25 %, taken by walking within 1.2 m. One deployable: doctor's bag (3 uses) or ammunition crate (3 uses).
 
 **People inside and outside:** 3 to 8 civilians by time and place. Shout (12 m): civilians get down for 20 to 40 s. Tie (1.5 s, 6 ropes). A free frightened civilian runs and tells the police what they saw. Every tied hostage makes the pause between waves 6 s longer (up to 4). Hurting a civilian costs 25 % of the pay and stops trades.
 
-**Police clock, Normal:** alarm; 25 s: 2 patrolmen; 55 s: two squad cars with 4. Then waves: 8 s warning (bullhorn, sirens), 70 s assault with at most 9 alive, 28 s pause (they fall back and shout). Waves 1 to 4 get harder; from wave 5 on only small steps, so a slow crew is squeezed but not cheated. Easy: at most 6 alive, damage 65 %. Hard: at most 13, damage 135 %. Police know only what somebody saw or heard and told by voice or whistle. They use cover, move in pairs, wait at doors, throw gas at campers, surrender when alone, hurt and shouted at. They never appear in view and never shoot without a tell of at least 0.35 s.
+**Police clock, Normal:** alarm; 25 s: 2 patrolmen; 55 s: two squad cars with 4. Then waves: 8 s warning (bullhorn, sirens), 70 s assault with at most 9 alive, 28 s pause (they fall back and shout). A wave that is beaten ends early (11.2). Each wave brings one new problem: riot officer, gasser, marksman, Bulldog; the lineman comes in any wave while the drill runs (11.3). Waves 1 to 4 get harder; from wave 5 on only small steps, so a slow crew is squeezed but not cheated. Easy: at most 6 alive, damage 65 %. Hard: at most 13, damage 135 %. Police know only what somebody saw or heard and told by voice or whistle. They use cover, move in pairs, wait at doors, throw gas at campers, surrender when alone, hurt and shouted at. They never appear in view and never shoot without a tell of at least 0.35 s.
 
-**Crew AI:** follow, hold a spot, cover the player, revive first the player and then each other, pick up bags when told, keep out of the player's line of fire, never block a doorway for more than 0.5 s, step aside when pushed. They do about 40 % of the damage on Normal: useful, never playing the game for you. Orders: follow me, hold here, take that bag, revive, get to the car. They speak when it matters. They wait outside while the job is quiet and come in on the mask signal or when it goes loud.
+**Crew AI:** follow, hold a spot, cover the player, revive first the player and then each other, move bags by themselves when no police are within 15 m (orders come first), keep out of the player's line of fire, never block a doorway for more than 0.5 s, step aside when pushed. They do about 40 % of the damage on Normal: useful, never playing the game for you. Orders: follow me, hold here, take that bag, revive, get to the car. They speak when it matters. They wait outside while the job is quiet and come in on the mask signal or when it goes loud.
 
 **Pay and memory:** bags x value x difficulty, minus penalties, split four ways, player's share to the bank. Tricks to buy (8) and guns. After the job `GossipNet` takes what survivors saw: ways in, drill, gas, trap, faces, the car. New counters: steel shutter, second bell on its own battery, sergeant on the street, roadblock on the way to the hideout, reinforced safe door. Every counter must be noticed and must have an answer.
 
@@ -143,5 +147,12 @@ hurt(health 0..1)                       heartbeat and dull hearing
 ```
 `who` is dot, sal, augie, wren, cop, sergeant, man, woman, sully, dobbs; `use` is listed in `Web/data/voice/lines.json`.
 
-## 10. Lessons from research
-`Docs/HEIST_LESSONS.md` holds research on how Payday 3 plays, asked for by the owner, and a ranked list of changes for this game. The integrator builds the top ten unless one breaks a rule above, and says which were done. The reviewer checks them. Mechanics only, never content.
+## 11. Lessons from research
+`Docs/HEIST_LESSONS.md` holds research on how Payday 3 plays, asked for by the owner. Mechanics only, never content. The numbers in its part C are the rules here; 11.N means change N of that table. The lead decided on 2026-12-28:
+
+- **Must be in this version:** changes 1 to 13 and 17. Section 4 above already carries the parts that changed. `CopHealth` is 1.0 on every level.
+- **If time is left, in this order:** 14 (five things that change with the seed), 16, 19, 15, 20, 18. If 15 is not built, take "clear a path for the car" out of section 9.
+- **Order of work:** 3, 4, 10, then 1, 2, 7, 8, then 5, 6, 11, 12, 13, 17, then 9.
+- These rules came after the job builder had started. The integrator checks each one in the code, builds what is missing, runs the balance bots again to the targets given to the job builder, and lists every change as done, not done or changed, with the reason. The reviewer tries each one in play.
+- A loud bot that skips the drill must earn clearly less than one that opens the safe. That is a test, not a hope.
+- All of this is a proposal until the bots and a person have played it. If a number feels wrong in play, change it here and say so.

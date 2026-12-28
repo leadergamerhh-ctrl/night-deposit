@@ -29,9 +29,9 @@ Port Sorrow, autumn 1952. Wren Calloway, a safecracker framed for a killing, put
 |---|---|---|
 | Patrolman, revolver | At once | Basic target; shouts before shooting |
 | Riot officer, pump shotgun, steel helmet | Wave 1 | Do not let him come close |
-| Bulldog, steel breastplate, submachine gun | Wave 2 | Flank him, or hit the head and the back |
+| Bulldog, steel breastplate, submachine gun | Wave 4 | Flank him, or hit the head and the back |
 | Gasser, tear gas and a tank on his back | Wave 2 | Move out of the cloud, or shoot the tank |
-| Lineman, wire cutters | Wave 2 | Cuts the power, so the drill stops. Kill him or throw the fuse lever |
+| Lineman, wire cutters | Any wave while the drill runs | Cuts the power, so the drill stops. Kill him or throw the fuse lever |
 | Marksman, across the street, scope glint | Wave 3 | Stay out of the window line, or let Dot take him |
 
 ## Art
