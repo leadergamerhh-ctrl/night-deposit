@@ -1,0 +1,17 @@
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+*.sln
+*.slnx
+*.VC.db
+*.opensdf
+*.sdf
+__pycache__/
+*.pyc
+*.blend1
+/Dist/
+/Tests/build/
+/Art/renders/tmp/
