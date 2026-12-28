@@ -156,3 +156,6 @@ hurt(health 0..1)                       heartbeat and dull hearing
 - These rules came after the job builder had started. The integrator checks each one in the code, builds what is missing, runs the balance bots again to the targets given to the job builder, and lists every change as done, not done or changed, with the reason. The reviewer tries each one in play.
 - A loud bot that skips the drill must earn clearly less than one that opens the safe. That is a test, not a hope.
 - All of this is a proposal until the bots and a person have played it. If a number feels wrong in play, change it here and say so.
+
+## 12. The masks are of 1952
+The owner asked on 2026-12-28 for masks that fit the era. They are no longer painted tin but cheap printed card with an elastic string, given away in Port Sorrow's Harbor Week of 1952, each the mascot of a local firm (see `DESIGN.md` and `Art/kit/masks.py`). Names, crew and voice lines stay. Use the same firms on posters, signs and radio lines in the city. Leather straps, rivets and rust do not belong on them.

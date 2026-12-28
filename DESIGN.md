@@ -17,12 +17,12 @@
 ## World
 Port Sorrow, autumn 1952. Wren Calloway, a safecracker framed for a killing, puts together a crew to rob the five vaults that hold pages of the ledger naming who did it. Forces: private guards, the bought police, and the Meridian Bank behind both. Dry, tense, a little funny.
 
-| Crew | Mask (Port Sorrow carnival, painted tin) | Good at |
+| Crew | Mask (free gifts of Harbor Week 1952, printed card with elastic string) | Good at |
 |---|---|---|
-| Wren Calloway (you) | The Heron | Safes, gadgets |
-| Dot Vance | The Moon | Marksman, spots threats first |
-| Sal Pruitt | The Furnace | Tough, carries heavy bags without slowing down |
-| Augie Bell | The Clock | Fixes the drill, drives |
+| Wren Calloway (you) | The Heron, bird of Heron Air | Safes, gadgets |
+| Dot Vance | The Moon, star of the Moonlight Drive-In | Marksman, spots threats first |
+| Sal Pruitt | The Furnace, smiling oil heater of Hearthmate | Tough, carries heavy bags without slowing down |
+| Augie Bell | The Clock, kitchen clock of Sorrow Electric | Fixes the drill, drives |
 
 ## Police
 | Type | First seen | What it asks of the player |
