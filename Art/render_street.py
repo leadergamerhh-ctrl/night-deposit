@@ -94,7 +94,7 @@ if shot != "cast":
     nt.links.new(vs.outputs[0], nt.nodes.new("ShaderNodeOutputMaterial").inputs["Volume"]); fog.data.materials.append(fm)
 
 CAM = {"street": ((-3.5, -3.0, 1.65), (16, 3.6, 3.0), 28), "club": ((9.5, -4.5, 1.6), (15.5, 9, 3.6), 26), "pawn": ((1.5, 1.6, 1.6), (5.5, 10, 3.0), 24),
-       "train": ((22, -6.5, 1.7), (44, 3, 6.4), 30), "stand": ((11.5, -4.6, 1.6), (17, -9.4, 1.5), 28), "car": ((4.2, 1.2, 1.35), (9, 4.7, .75), 35), "roof": ((-8, -13, 21), (26, 6, 5), 26), "cast": ((7.7, 3.6, 1.5), (7.2, 7.8, 1.1), 40)}[shot]
+       "train": ((22, -6.5, 1.7), (44, 3, 6.4), 30), "stand": ((12.2, -6.7, 1.6), (16.9, -9.3, 1.4), 28), "car": ((4.2, 1.2, 1.35), (9, 4.7, .75), 35), "roof": ((-8, -13, 21), (26, 6, 5), 26), "cast": ((7.7, 3.6, 1.5), (7.2, 7.8, 1.1), 40)}[shot]
 c = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", c); sc.collection.objects.link(co); sc.camera = co
 co.location = CAM[0]; co.rotation_euler = (V(CAM[1]) - V(CAM[0])).to_track_quat("-Z", "Y").to_euler(); c.lens = CAM[2]
 r = sc.render; r.engine = "CYCLES"; r.resolution_x, r.resolution_y, r.filepath = W, W * 9 // 16, out
