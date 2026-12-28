@@ -2,9 +2,9 @@
 
 This game is built with **WORLDFORGE**, the owner's guide: `Docs/WORLDFORGE.md` (original: https://claude.ai/artifact/MZbzDqwLCbcXv4Mbd4uQwY). Follow it for all game work.
 
-1. Read `GAME_CARD.md` (approved, so skip the interview), `DESIGN.md` and `PROGRESS.md` first. Continue from the current phase.
+1. Read `GAME_CARD.md` (version 2, approved, so skip the interview), `DESIGN.md`, `Docs/JOB_SPEC.md` (how the parts fit) and `PROGRESS.md` first. Continue from the current phase.
 2. Work through the ten phases in order. A phase is passed only when its whole gate is proven. Write the evidence in `PROGRESS.md`. If a check cannot be done where you are, mark it **unverified**, say how to check it, and continue.
-3. Finish the pawnshop slice to final quality before adding any other area.
+3. Finish the pawnshop job on its street, quiet and loud, to final quality before adding another job.
 4. For visual work: capture from real player viewpoints, name the three weakest things, fix them, capture again. At least twice.
 5. Never say something ran, passed or was measured unless it did. Never quietly drop a feature.
 6. Rules live only in `Source/NickelRain/Core/` (no engine code) and are shared by Unreal and the browser playtest. After changing them, run `bash Tests/run.sh`, then `Web/build.sh`.

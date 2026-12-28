@@ -1,21 +1,38 @@
-# NICKEL RAIN: design page
+# NICKEL RAIN: design page, version 2
 
-**Hook:** a thief's reputation travels by mouth and telephone. Cut a phone line or stop a witness and the next vault never hears about you.
+**Hook:** four masked thieves rob a rainy city that remembers how they work. Go loud through the front door twice, and the third shop has a steel shutter and a sergeant waiting.
 
-**What players tell a friend:** "I used the skylight twice, one guard rang the museum, and when I got there the skylights were locked."
+**What players tell a friend:** "We were four minutes into the drill when the lineman cut the power. Sal held the door, I carried the silver to the car, and the next morning the paper knew about the drill."
 
 ## Core loop
-- **10 seconds:** read a guard, place or trigger a gadget, move while attention is elsewhere.
-- **5 minutes:** find a way in, turn guards against their own routine, reach and crack the safe.
-- **Session:** pick a job, choose gadgets, rob it, control who talks, sell loot, upgrade, see how the city changed.
+- **10 seconds:** hold an angle, drop a patrolman, move a bag, shout an order, fix the drill.
+- **5 minutes:** look around, mask up, get in, open the safe, hold out against a wave, load the car.
+- **Session:** drive the district, pick a job or a small score, rob it, shake off the police, get paid, buy a gun or a trick, read what the city learned.
 
 ## Pillars
-1. **Outsmart:** a plan built from gadgets and guard habits beats force.
-2. **Reputation:** the city learns only through real contact, and the player can interfere.
-3. **Rain and neon:** light, water and sound are both the mood and the information.
+1. **The plan and the panic:** quiet play is rewarded, and going loud is a different good game, not a failure.
+2. **The crew:** three people who fight, carry, revive and talk. You never feel alone or in their way.
+3. **The city remembers:** what witnesses saw changes the next job, and the player can interfere.
 
 ## World
-Wren Calloway, a safecracker framed for a killing, returns to Port Sorrow in 1947. Five vaults hold pages of a ledger naming who did it. Forces: private guards, the bought police, and the Meridian Bank behind both. Dry, tense, a little funny.
+Port Sorrow, autumn 1952. Wren Calloway, a safecracker framed for a killing, puts together a crew to rob the five vaults that hold pages of the ledger naming who did it. Forces: private guards, the bought police, and the Meridian Bank behind both. Dry, tense, a little funny.
+
+| Crew | Mask (Port Sorrow carnival, painted tin) | Good at |
+|---|---|---|
+| Wren Calloway (you) | The Heron | Safes, gadgets |
+| Dot Vance | The Moon | Marksman, spots threats first |
+| Sal Pruitt | The Furnace | Tough, carries heavy bags without slowing down |
+| Augie Bell | The Clock | Fixes the drill, drives |
+
+## Police
+| Type | First seen | What it asks of the player |
+|---|---|---|
+| Patrolman, revolver | At once | Basic target; shouts before shooting |
+| Riot officer, pump shotgun, steel helmet | Wave 1 | Do not let him come close |
+| Bulldog, steel breastplate, submachine gun | Wave 2 | Flank him, or hit the head and the back |
+| Gasser, tear gas and a tank on his back | Wave 2 | Move out of the cloud, or shoot the tank |
+| Lineman, wire cutters | Wave 2 | Cuts the power, so the drill stops. Kill him or throw the fuse lever |
+| Marksman, across the street, scope glint | Wave 3 | Stay out of the window line, or let Dot take him |
 
 ## Art
 | Use | Hex |
@@ -26,17 +43,21 @@ Wren Calloway, a safecracker framed for a killing, returns to Port Sorrow in 194
 | Teal neon, sparingly | `#2FBFB8` |
 | Signal red: danger and goals only | `#D3202A` |
 
-Tall verticals, stepped Deco shapes, wet reflective ground under matte walls. One warm focal light per scene against cool ambient.
+Tall verticals, stepped Deco shapes, wet reflective ground under matte walls. One warm focal light per scene against cool ambient. 1950s signs: chrome, enamel, neon, early television sets in shop windows.
 
 ## Sound
-Brushed drums, upright bass, muted trumpet, vibraphone; rain on tin, glass and cloth; distant trains. Rain hides footsteps. **When the rain stops, you can be heard.**
+Quiet: brushed drums, upright bass, muted trumpet, vibraphone. Loud: the same theme as a driving big band with tom-toms and brass stabs. Rain on tin, glass and cloth; distant trains. **When the rain stops, you can be heard.**
 
-## Budget
-16.7 ms per frame at 1080p. Hardware to be confirmed on the owner's PC.
+## Budget for each frame (16.7 ms at 1080p, hardware to be confirmed on the owner's PC)
+Rules and AI 2 ms, animation 2 ms, physics and cars 1 ms, drawing 10 ms, spare 1.7 ms.
+
+## Genre module: heist shooter (written for this game, as the guide asks)
+The plan is visible before it is needed. Every obstacle has a quiet and a loud answer. Loud pressure comes in waves with room to breathe between them. Objectives pull the crew apart, threats push it together. Greed is the player's own choice: the minimum is easy, the last bag is dangerous. Escape is part of the job.
 
 ## Scope (number = pillar served)
-- **Areas:** street district (3), pawnshop (1), jazz club (2), museum (1), police evidence room (2), Meridian Bank (1, 2), hideout (2), sewers and roofs as routes (1)
-- **Opponents:** guard (1), paired patrol (2), detective who follows rumours (2), armed guard (2)
-- **Abilities:** eight gadgets (1), safecracking (1), rooftop and sewer entry (1), brawling and revolver (1), silencing witnesses (2)
-- **Items:** loot, ledger pages (2), newspapers (2), gadget upgrades (1)
-- **Events:** rain stops (3), blackout (1, 3), passing train covers noise (1, 3), police sweep (2)
+- **Areas:** first district blocks (3), pawnshop job (1, 2), hideout garage (2). Later: jazz club, museum, police evidence room, Meridian Bank
+- **Opponents:** watchmen (1, 3), six kinds of police (1, 2), squad cars in pursuit (1)
+- **Abilities:** four guns (1), eight gadgets (1), safe by hand or by drill (1), shouting, tying and trading hostages (1), crew orders (2), driving (1)
+- **Items:** loot bags (1), ledger page (3), newspapers (3), guns and tricks to buy (2)
+- **Events:** rain stops (3), blackout (1), passing train covers noise (1), police sweep (3), rival crew leaves the shop in a hurry (3)
+- **Later, only if the owner asks:** online co-op for four
