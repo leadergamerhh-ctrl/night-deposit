@@ -6,7 +6,7 @@ Checked against the owner's WORLDFORGE guide on 2026-12-28. Status is based on e
 
 | Phase | Gate | Evidence | Missing |
 |---|---|---|---|
-| 1 Vision | Ready for approval | `DESIGN.md`, `GAME_CARD.md` | Owner's answers to OPEN items |
+| 1 Vision | Ready for approval | `DESIGN.md`, `GAME_CARD.md` | Owner's approval of the card |
 | 2 Movement, camera, controls | **Not started** | None | Unreal project, gray room, metrics |
 | 3 Map and world | **Not started** | Pawnshop room layout in progress | District map, blockout, reachability check |
 | 4 Gameplay and AI | Part built, **gate not passed** | 63 rule tests pass: gossip, senses, gadgets, safe | Nothing runs in Unreal; no 20-run bot |
@@ -31,8 +31,9 @@ Checked against the owner's WORLDFORGE guide on 2026-12-28. Status is based on e
 ## Decisions
 - The gossip model is the hook, so it stays fully simulated: no scripted "the city knows" shortcuts.
 - Player metrics: not measured yet.
+- First version is the pawnshop slice only. Audio is limited to about 5,000 credits of samples until the owner agrees to more.
 
 ## Next
-1. Owner answers OPEN items and approves the card.
+1. Owner approves the card (their answers are in).
 2. Private GitHub repository, then a session on the owner's PC.
 3. Unreal project and pipeline proof, then the gray test room.
