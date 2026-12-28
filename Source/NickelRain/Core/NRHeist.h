@@ -107,6 +107,8 @@ public:
 	float Clock = 0.f, PoliceIn = 0.f;
 	std::vector<int> Combo;
 	std::map<int, std::set<EFact>> Learned; // what each guard will talk about afterwards
+	Pt Report; bool bReport = false;        // where somebody last saw or heard the thief; arriving police know this and nothing more
+	bool bJob = false, bLoud = false;       // set by Job: it moves the thief and decides what the alarm brings; once loud it runs the people too
 
 	static constexpr float SneakSpeed = 1.65f, WalkSpeed = 3.3f, SprintSpeed = 5.7f, Reach = 1.15f;
 	static constexpr float EyeStanding = 1.62f, EyeSneaking = 0.98f;
@@ -249,7 +251,7 @@ public:
 		if (Wren.Bullets <= 0) { Say(ECue::Click, 0, Wren.At); return false; }
 		--Wren.Bullets; Wren.GunOut = 2.f; Cancel();
 		Say(ECue::GunShot, 0, Wren.At); Noise(Wren.At, 60.f);
-				CallPolice(T.PoliceAfter * 0.7f); // the whole street heard that
+		Tell(Wren.At); CallPolice(T.PoliceAfter * 0.7f); // the whole street heard that
 		Guard* Best = nullptr;
 		for (Guard& G : Guards) {
 			const Pt D = Norm(G.At - Wren.At);
@@ -296,6 +298,7 @@ public:
 
 	// Afterwards the guards talk. Citizens use the same ids as guards here.
 	void SpreadWord(GossipNet& Net, int Venue, int HeistId, int PhoneLine) const {
+		if (bLineCut) Net.CutLine(PhoneLine); // dead until the telephone company comes the next day
 		for (const auto& L : Learned) {
 			if (!Net.Find(L.first)) Net.Add(L.first, Venue, PhoneLine);
 			for (EFact F : L.second) Net.Witness(L.first, F, HeistId);
@@ -310,14 +313,15 @@ private:
 	float StillFor = 0.f, LastNotch = -9.f, RainStopsAt, RainBackAt = 1e9f, TrainAt, TrainGoneAt = 0.f, BlackoutAt, PowerBackAt = 1e9f, RingAt = 1e9f;
 	struct Sound { Pt At; float Loud; };
 	std::vector<Sound> Sounds;
-	bool bGuardSawSafe = false, bBellUsed = false;
+	bool bGuardSawSafe = false, bBellUsed = false, bOwnPower = false;
 	float BellIn = 0.f, BellFor = 0.f;
 	int BellBy = 0;
 	std::array<bool, 3> WayNoticed{{false, false, false}};
 
 	static bool Has(const std::vector<EGadget>& B, EGadget G) { return std::find(B.begin(), B.end(), G) != B.end(); }
 	void Say(ECue W, int Who, Pt At) { Cues.push_back(Cue{W, Who, At}); }
-	void Noise(Pt At, float Loud) { Sounds.push_back({At, Loud}); }
+	void Noise(Pt At, float Loud) { if (Sounds.size() < 64) Sounds.push_back({At, Loud}); }
+	void Tell(Pt At) { Report = At; bReport = true; }
 	void Learn(Guard& G, EFact F) { Learned[G.Id].insert(F); }
 	void AddGuard(bool bPolice, int Leg) {
 		Guard G; G.Id = NextGuard++; G.bPolice = bPolice; G.Leg = Leg; G.Toughness = T.GuardToughness + (bPolice ? 1 : 0);
@@ -355,7 +359,7 @@ private:
 	void Alarm(Guard& G) {
 		if (!G.Up()) return;
 		if (G.Task != ETask::Chase) { Say(ECue::Spotted, G.Id, G.At); Noise(G.At, 14.f); }
-		G.Mind.Alarm(); G.Task = ETask::Chase; G.Unseen = 0.f; G.Interest = Wren.At; G.Path.clear(); G.Wait = 0.f;
+		G.Mind.Alarm(); G.Task = ETask::Chase; G.Unseen = 0.f; G.Interest = Wren.At; Tell(Wren.At); G.Path.clear(); G.Wait = 0.f;
 		if (!bBell && !bBellUsed && BellIn <= 0.f && !G.bPolice) { BellIn = 1.3f; BellBy = G.Id; } // his hand is on the button
 	}
 	void CallPolice(float In) {
@@ -371,22 +375,23 @@ private:
 		StepThief(Dt);
 		if (Over()) return;
 		if (Stage == EStage::Inside && Loudness() > 0.1f) Noise(Wren.At, Loudness());
+		if (bLoud) { Sounds.clear(); ReadTools(); StepBell(Dt); return; }
 		const std::vector<Sound> Heard = std::move(Sounds); Sounds.clear();
 		// Guards may be added by the police arriving, so walk by index.
 		for (size_t K = 0; K < Guards.size() && !Over(); ++K) StepGuard(Guards[K], Heard, Dt);
 		ReadTools();
 		StepBell(Dt);
-		if (bPoliceCalled && PoliceIn > 0.f && !Over()) {
+		if (bPoliceCalled && PoliceIn > 0.f && !Over() && !bJob) {
 			PoliceIn -= Dt;
 			if (PoliceIn <= 0.f) {
 				Say(ECue::PoliceHere, 0, ToPt(pawnshop::StreetDoor));
-				for (int K = 0; K < 2; ++K) { AddGuard(true, 0); Guard& G = Guards.back(); G.Mind.Level = 0.9f; G.Mind.Mind = EMind::Searching; G.Interest = Wren.At; G.Task = ETask::Look; GoTo(G, Wren.At); }
+				for (int K = 0; K < 2; ++K) { AddGuard(true, 0); Guard& G = Guards.back(); G.Mind.Level = 0.9f; G.Mind.Mind = EMind::Searching; G.Interest = bReport ? Report : ToPt(pawnshop::StreetDoor); G.Task = ETask::Look; GoTo(G, G.Interest); }
 			}
 		}
 	}
 	// The alarm is wired to the police station along the phone line and runs on the shop's own power.
 	void StepBell(float Dt) {
-		if (BellIn > 0.f) {
+		if (BellIn > 0.f && !bLoud) {
 			const Guard* G = Find(BellBy);
 			if (!G || !G->Up()) BellIn = 0.f; // stopped in time
 			else if (G->Stagger > 0.3f) return; // delayed, no more than that
@@ -395,7 +400,7 @@ private:
 				CallPolice(bLineCut ? T.PoliceAfter * 2.2f : T.PoliceAfter);
 			}
 		}
-		if (bBell && ((BellFor -= Dt) <= 0.f || !Map.Power[1])) { bBell = false; Say(ECue::BellStops, 0, Wren.At); }
+		if (bBell && ((BellFor -= Dt) <= 0.f || (!Map.Power[1] && !bOwnPower))) { bBell = false; Say(ECue::BellStops, 0, Wren.At); }
 	}
 	void Weather(float Dt) {
 		for (Cloud& C : Map.Smoke) C.Left -= Dt;
@@ -428,7 +433,12 @@ private:
 		}
 		W.BusyLeft -= Dt;
 		if (W.BusyLeft > 0.f) return;
-		const EAct A = W.Busy; const int With = W.BusyWith; W.Busy = EAct::None;
+		const EAct A = W.Busy; const int With = W.BusyWith; W.Busy = EAct::None; Finish(A, With);
+	}
+public:
+	// What an action does once it is done. Job times its own actions and calls this directly.
+	void Finish(EAct A, int With) {
+		Thief& W = Wren;
 		switch (A) {
 		case EAct::Enter: {
 			const bool bFirst = !WayOpened[size_t(Way)];
@@ -449,6 +459,18 @@ private:
 		default: break;
 		}
 	}
+	// ---- for Job ----
+	void AddNoise(Pt At, float Loud) { Noise(At, Loud); }
+	void RingBell(bool bBattery = false) { if (bBell || (!Map.Power[1] && !bBattery)) return; bBell = bBellUsed = true; bOwnPower = bBattery; BellFor = T.BellRinging; Say(ECue::BellRings, 0, ToPt(pawnshop::ShopPhone)); } // bBattery: a bell that needs no shop power
+	Guard* SendTo(Pt At, float Stay) { // the nearest calm watchman walks somewhere on business
+		Guard* Best = nullptr; for (Guard& G : Guards) if (G.Up() && !G.bPolice && G.Task == ETask::Patrol && G.Mind.Mind == EMind::Calm && (!Best || G.At.Dist(At) < Best->At.Dist(At))) Best = &G;
+		if (Best) { Best->Task = ETask::Look; Best->bErrand = true; Best->Interest = At; Best->Wait = Stay; GoTo(*Best, At); }
+		return Best;
+	}
+	void SendPatrolman(Pt Where) { AddGuard(true, 0); Guard& G = Guards.back(); G.Mind.Level = 0.5f; G.Mind.Mind = EMind::Curious; G.Interest = Where; G.Task = ETask::Look; G.Wait = 6.f; GoTo(G, Where); Say(ECue::PoliceHere, G.Id, G.At); }
+	void Raise(int Id) { if (Guard* G = Mutable(Id)) Alarm(*G); }
+	void KnockOut(int Id) { if (Guard* G = Mutable(Id)) if (G->Up()) Knock(*G, true); }
+private:
 	float EntryLoud() const { static const float L[] = {3.f, 5.f, 3.5f}; return L[int(Way)] + (EntrySeconds() > 6.f ? 3.f : 0.f); }
 	Guard* Mutable(int Id) { for (Guard& G : Guards) if (G.Id == Id) return &G; return nullptr; }
 
@@ -467,7 +489,7 @@ private:
 		const float Seen = Look(G), Noisy = Listen(G, Heard);
 		G.SeenNow = Seen;
 		if (Seen > 0.02f) {
-			G.Unseen = 0.f; G.Interest = Wren.At; G.bSawThief = true;
+			G.Unseen = 0.f; G.Interest = Wren.At; G.bSawThief = true; Tell(Wren.At);
 			if (Seen > 0.25f && Map.LightAt(Wren.At) > 0.35f && G.At.Dist(Wren.At) < 6.f) { G.SeenFace += Dt; if (G.SeenFace > 1.2f) Learn(G, EFact::SawFace); }
 		} else G.Unseen += Dt;
 		const EMind Was = G.Mind.Mind;
@@ -495,7 +517,8 @@ private:
 		S.Light = std::max(Map.LightAt(Wren.At), bHunting || G.Mind.Mind == EMind::Searching ? 0.4f : 0.f); // a searching guard switches on a torch
 		S.bCrouched = Wren.bCrouched; S.bMoving = Wren.Speed > 0.3f; if (bHunting) S.AngleDeg = std::min(S.AngleDeg, 55.f);
 		const float V = Visibility(S, 14.f, 62.f);
-		return V < 0.045f ? 0.f : std::min(1.f, V * T.Sight * 1.15f);
+		const float Poster = Counters.count(ECounter::WantedPosters) && S.Light > 0.35f && S.Distance < 8.f ? 1.6f : 1.f; // he has your picture on the wall; stay out of the light
+		return V < 0.045f ? 0.f : std::min(1.f, V * T.Sight * 1.15f * Poster);
 	}
 	float Listen(Guard& G, const std::vector<Sound>& Heard) {
 		float Best = 0.f;
@@ -504,7 +527,7 @@ private:
 			const float Rain = (bRaining ? 0.55f : 0.f) + (bTrain ? 0.45f : 0.f);
 			float A = Audibility(S.Loud * T.Hearing, D, Map.Walls(S.At, G.At), Rain);
 			if (bTrain) A *= 0.5f;
-			if (A > Best) { Best = A; if (A > 0.12f && G.SeenNow <= 0.02f && G.Task != ETask::Phone) G.Interest = S.At; }
+			if (A > Best) { Best = A; if (A > 0.12f && G.SeenNow <= 0.02f && G.Task != ETask::Phone) { G.Interest = S.At; if (A > 0.3f && G.Mind.Mind >= EMind::Searching) Tell(S.At); } }
 		}
 		return Best * 2.4f;
 	}
@@ -623,7 +646,7 @@ private:
 			if (Walk(G, T.Walk * 1.35f, Dt)) {
 				Sweep(G, Dt);
 				if ((G.Wait -= Dt) <= 0.f) {
-					if (G.SearchLeft-- <= 0) { if (G.bPolice) { G.SearchLeft = 6; } else { if (G.Mind.Level > 0.5f && !G.bCalled && G.bSawThief) { StartCall(G); return; } Resume(G); return; } }
+					if (G.SearchLeft-- <= 0) { if (G.bPolice && !bJob) { G.SearchLeft = 6; } else { if (G.Mind.Level > 0.5f && !G.bCalled && G.bSawThief) { StartCall(G); return; } Resume(G); return; } }
 					GoTo(G, NextHidingPlace(G)); G.Wait = Rng.In(1.2f, 2.4f);
 				}
 			}

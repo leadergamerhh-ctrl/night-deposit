@@ -1,0 +1,12 @@
+[
+{"n": 1, "name": "Vision", "needs": "A clear idea, and every feature serves it", "status": "passed", "note": "Game Card and design are written from your answers."},
+{"n": 2, "name": "Movement and camera", "needs": "Everything runs as one game; walking, aiming, climbing and driving feel right", "status": "now", "note": "One agent joins the parts into one game, one tunes how it feels, and a separate one tests it. Nothing moves on until it passes."},
+{"n": 3, "name": "Map and world", "needs": "The whole job can be played start to finish and nobody gets stuck", "status": "waiting", "note": ""},
+{"n": 4, "name": "Gameplay and AI", "needs": "Police waves, crew, bags and getaway work, with the Payday 3 research added and fair difficulty", "status": "waiting", "note": ""},
+{"n": 5, "name": "Graphics", "needs": "Final 1952 look with no placeholders", "status": "waiting", "note": ""},
+{"n": 6, "name": "Animation and feel", "needs": "Every important action gets at least three reactions, such as movement, sound and light", "status": "waiting", "note": ""},
+{"n": 7, "name": "Audio and music", "needs": "Every action and threat has a sound, and the music follows the job", "status": "waiting", "note": ""},
+{"n": 8, "name": "Menus and saving", "needs": "A full game with only a controller, or only keyboard and mouse", "status": "waiting", "note": ""},
+{"n": 9, "name": "Wow layer", "needs": "A strong first 10 seconds, three changing events and five secrets", "status": "waiting", "note": ""},
+{"n": 10, "name": "Performance and testing", "needs": "One agent checks phases 2 to 9 again and tries to break the game", "status": "waiting", "note": ""}
+]

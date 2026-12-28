@@ -1,0 +1,6 @@
+[
+{"id": "game", "part": "One running game", "status": "working", "now": "Joining the parts into one game and fixing the glare inside the shop. The new heist already starts and gets you into the shop."},
+{"id": "feel", "part": "Movement, camera and driving", "status": "next", "now": "Walking, sprinting, crouching, sliding, climbing, aiming and driving, tuned by measuring."},
+{"id": "test", "part": "Testing phase 2", "status": "next", "now": "A separate agent tries to break it. If anything fails, it gets fixed and tested again, up to four times."},
+{"id": "parked", "part": "Everything else", "status": "waiting", "now": "Police, final art and sound are saved as they are. Each waits for its own phase."}
+]

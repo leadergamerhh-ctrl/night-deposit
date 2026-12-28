@@ -1,0 +1,202 @@
+// Nickel Rain core: the whole pawnshop job, from looking through the window to getting paid.
+// The quiet half is Heist; Job owns one and adds masks, guns, police, crew, bags and the car.
+//
+//   Job J(Setup);            keep it on the heap or static, it cannot be copied
+//   each frame: J.Input(In); J.Tick(Dt);  read the public members, EachBody, EachThing;  read and clear J.Cues
+//
+// Ids: 0 the player, 1 to 99 watchmen, 100 Dot, 101 Sal, 102 Augie, 200 and up police, 400 and up people, 600 and up things.
+#pragma once
+#include "NRJobTypes.h"
+#include "NRWorld.h"
+#include <functional>
+
+namespace nr {
+
+namespace jobmap { // where the work is, in the shop's frame
+constexpr Pt BackOut{2.75f, 12.05f}, BackIn{2.75f, 10.1f}, BackDoor{2.75f, 11.1f}, FrontOut{2.2f, -1.1f}, FrontIn{2.2f, 0.75f}, FrontDoor{2.2f, -0.2f};
+constexpr Pt SkyOut{5.6f, 7.0f}, GrateOut{-3.3f, -1.0f}, ClockStand{1.2f, 10.15f}, Battery{-3.65f, 6.0f};
+constexpr Pt PileBack{2.3f, 9.6f}, PileFront{2.3f, 1.5f}, CarAlley{4.9f, 14.8f}, CarStreet{0.4f, -8.0f}, ShopMiddle{1.6f, 3.0f}, ClerkAt{-2.5f, 3.4f};
+struct Goods { Pt At, Stand; EBag Kind; };
+constexpr Goods Shelf[] = {{{-1.7f, 2.2f}, {-0.95f, 2.2f}, EBag::Jewels}, {{-1.7f, 4.04f}, {-0.95f, 3.9f}, EBag::Jewels}, {{1.15f, 4.75f}, {1.15f, 4.05f}, EBag::Jewels}, {{3.72f, 3.15f}, {3.05f, 3.1f}, EBag::Furs}, {{3.945f, 5.35f}, {3.05f, 5.3f}, EBag::Furs}};
+}
+
+class Job {
+public:
+	JobSetup Setup;
+	JobTune T;
+	Heist H;                      // doors, power, dial, gadgets, weather, watchmen while it is quiet. H.Wren follows Me.
+	World W;
+	EJobStage Stage = EJobStage::Look;
+	Hero Me;
+	Mate Crew[3];                 // 0 Dot, 1 Sal, 2 Augie; ids 100 to 102
+	std::vector<Cop> Cops;        // the sergeant on the street, and everybody once it is loud
+	std::vector<Civ> Civs;
+	std::vector<LootBag> Bags;
+	std::vector<Counter> Counters;
+	std::vector<ParkedBox> Boxes; // squad cars that have arrived or are rolling in
+	std::vector<Puff> Gas;
+	std::vector<Thrown> Grenades;
+	std::vector<Drop> Drops;
+	std::vector<Kit> Kits;
+	std::vector<JobCue> Cues;     // the view reads and clears these; never more than 400
+	Drill Bit;
+	float Clock = 0.f, LoudAt = -1.f;
+	EWave Phase = EWave::None;
+	int Wave = 0;                 // 0 before the first wave
+	float PhaseLeft = 0.f;
+	bool bLull = false;            // the short breath between two pushes
+	bool bPhone = false;           // the captain is on the shop telephone, or waits outside when the line is cut
+	int TradesLeft = 0;
+	float Nerve() const { return Phase == EWave::Assault && Planned > 0.f ? std::clamp(Fallen / Planned / T.NerveBreaks, 0.f, 1.f) : 0.f; } // 1: the wave breaks
+	int ViewFrom() const { if (Me.bTaken) for (int I = 0; I < 3; ++I) if (Crew[I].Up()) return I; return -1; } // the crew member to look over while the player is under arrest
+	Pt Pile() const { return bCarInAlley ? jobmap::PileBack : jobmap::PileFront; } // bags wait here for the car
+	ECarState Car = ECarState::None;
+	Pt CarAt; float CarYaw = 0.f, CarIn = 0.f; bool bCarInAlley = true; // CarIn: seconds until it is here, or until it leaves
+	bool bPage = false, bRoadblock = false; // bRoadblock: NRDrive.h must put one on the shortest way home
+	bool bOpen = true;            // the shop is still open to customers
+	bool bCrewIn = false;         // the crew has been called in while it is quiet
+	float ClockDue = 90.f; int PunchesLeft = 3;
+	bool ClockIsOurs() const { return Stage == EJobStage::Quiet && !WatchmanUp() && !H.Guards.empty(); } // nobody left to punch it but us
+	JobResult Result;
+
+	explicit Job(const JobSetup& S);
+	Job(const Job&) = delete;
+	Job& operator=(const Job&) = delete;
+
+	// ---- what the player does ----
+	void Input(const JobInput& I) { In = I; }
+	bool SwitchGun(int Slot);
+	void Order(EOrder O, Pt At = {});             // Hold and TakeBag use At. While it is quiet, Follow calls the crew in
+	bool PickGadget(int Slot) { GadgetSlot = std::max(0, Slot); return GadgetSlot < int(H.Wren.Bag.size()); } // BtnGadget uses H.Wren.Bag[Slot]
+	SafeLock::EEvent Dial(int Dir);               // one notch; only while AtDial()
+	bool Handle();
+	void LeaveDial() { bDialling = false; }
+	bool AtDial() const { return bDialling; }
+	void Tick(float Dt);
+
+	// ---- for NRDrive.h and the bridge while Stage is Getaway ----
+	void SetGetaway(Pt CarNow, float Yaw) { CarAt = CarNow; CarYaw = Yaw; if (Me.bInCar) Me.At = CarNow; for (Mate& M : Crew) if (M.Task == EMate::InCar) M.At = CarNow; }
+	void ReachHideout(float LootKept = 1.f);      // pays out
+	void GetawayLost() { if (Stage == EJobStage::Getaway) Lose(); } // caught on the way
+
+	// ---- for the view ----
+	JobOffer Nearby() const;
+	bool Over() const { return Stage == EJobStage::Paid || Stage == EJobStage::Lost; }
+	bool Loud() const { return Stage == EJobStage::Loud; }
+	float Busy() const { return Me.Busy.Do == EDo::None ? 0.f : std::min(1.f, Me.BusyFor / std::max(0.01f, Me.Busy.Seconds)); }
+	float Suspicion() const { return Stage == EJobStage::Quiet || Stage == EJobStage::Look ? std::max(H.Stage == EStage::Inside ? H.Heat() : 0.f, StreetHeat) : 0.f; }
+	bool Hidden() const { return H.Hidden(); }
+	float Noise() const { return H.Loudness(); }
+	int BagsLoaded() const { int N = 0; for (const LootBag& B : Bags) N += B.bLoaded; return N; }
+	int BagsLeft() const;                         // still in the shop or on the ground
+	int PoliceAlive() const { int N = 0; for (const Cop& C : Cops) N += Fights(C); return N; }
+	int Hostages() const { int N = 0; for (const Civ& C : Civs) N += C.Task == ECiv::Tied; for (const Cop& C : Cops) N += C.bTied; return N; }
+	EGoal Goal(Pt& At) const;                     // what to do next and where
+	const GunDef& Gun() const { return Def(Me.Gun[Me.Slot]); }
+	bool CarHere() const { return Car == ECarState::Here && CarIn <= 0.f; }
+	void EachBody(const std::function<void(const Body&)>& F) const; // watchmen, police, crew, people; not the player
+	void EachThing(const std::function<void(int Id, EThing Kind, Pt At, float Z, float Yaw, float State)>& F) const;
+	std::string ResultJson() const;
+	static std::string NamesJson();
+	int SpreadWord(GossipNet& City, int Venue, int Night, int Owner, int PhoneLine) const; // run once after the job; returns the facts seen as bits
+	float EyeOfMe() const { return Me.bDown ? 0.5f : Me.bCrouched ? 0.98f : 1.62f; }
+
+	// ---- everything below is the machinery; tests may look ----
+	static bool Fights(const Cop& C) { return C.bUp && !C.bLeft && C.Task != ECop::Surrender; }
+	bool WatchmanUp() const { for (const Guard& G : H.Guards) if (G.Up()) return true; return false; }
+	bool ThiefUp(int I) const { return I == 0 ? !Me.bDown && !Me.bTaken : Crew[I - 1].Up() && Crew[I - 1].Task != EMate::InCar && (Loud() || bCrewIn); }
+	Pt ThiefAt(int I) const { return I == 0 ? Me.At : Crew[I - 1].At; }
+	float ThiefTall(int I) const { return I == 0 ? (Me.bDown ? 0.5f : Me.bCrouched ? 1.15f : 1.78f) : Crew[I - 1].Tall(); }
+	void GoLoud(int Why = 0);     // 0 seen, 1 a shot, 2 the clock, 3 the front door, 4 the street
+	void HurtMe(float Damage, int By, Pt From);
+	void HurtMate(int I, float Damage, int By);
+	void HurtCop(Cop& C, float Damage, EPart Part, Pt From, int By);
+	Cop& AddCop(EKind K, Pt At, int Side);
+	int SecondsLoud() const { return LoudAt < 0.f ? 0 : int(Clock - LoudAt); }
+	float CampFor = 0.f;          // how long the player has stayed in one place while it is loud
+	float DamageMine = 0.f, DamageCrew = 0.f, StreetHeat = 0.f;
+
+private:
+	JobInput In; uint32_t Was = 0;
+	Dice Rng;
+	bool bDialling = false, bClosing = false, bStaff = false, bBattery = false, bCivHurt = false, bHalf = false, bNear = false, bLeverUsed = false, bOffered = false, bWind = false, bLineman = false, bBulldogSeen = false, bTradedMe = false, bFirstCall = false;
+	int GadgetSlot = 0, NextId = 600, NextCop = 200, PathsLeft = 2, SafeTaken = 0, Misses = 0, SideTurn = 0, SquadLeft = 0, SquadSide = 0, Turn = 0, LateSpawns = 0;
+	size_t ToolsRead = 0;
+	float MissLeft = -1.f, SpawnIn = 0.f, StepNoise = 0.f, DrillNoise = 0.f, HomeIn = -1.f, GasIn = 0.f, SayIn = 0.f, WhistleIn = 0.f, SirenAt = -1.f, PhoneIn = -1.f, TakenFor = 0.f, CourageIn = 0.f, Planned = 0.f, Fallen = 0.f, WaveFor = 0.f, PauseLong = 0.f, FirstMore = 0.f, JamFor = 0.f;
+	Pt CampAt, Rush; int CarSlot = -1;
+	std::vector<float> WayIn[2];  // metres on foot from each arrival point to the street door and the alley door
+	std::vector<EKind> Queue;     // still to come in this wave
+	struct Word { float In; int By, Who; Trace What; };
+	std::vector<Word> Words;      // shouts on their way
+	std::set<EFact> Facts;
+
+	void Say(EJobCue C, int Who, Pt At, float Z = 1.2f, float Value = 0.f, Pt To = {}, float ZTo = 0.f) { if (Cues.size() < 400) Cues.push_back(JobCue{C, Who, At, Z, To, ZTo, Value}); }
+	void Line(int I, ELine L, float Gap = 2.5f);  // crew member I speaks, unless somebody just did
+	int NewId() { return NextId++; }
+	static void SetPose(Body& B, EPose P) { if (B.Pose != P) { B.Pose = P; B.PoseTime = 0.f; } }
+	bool GetPath(Pt A, Pt B, std::vector<Pt>& Out);
+	bool WalkOn(Body& B, std::vector<Pt>& Path, float Speed, float Dt);
+	void Apart(float Dt);
+	static void TurnTo(Body& B, Pt Dir, float Step);
+	bool Quietly() const { return Stage == EJobStage::Quiet || Stage == EJobStage::Look; }
+	void Lose();
+	void Ears(Pt At, float Loud, int Who);
+	// player, NRJobPlayer.h
+	void StepMe(float Dt);
+	void StepUse(float Dt);
+	void Finish(JobOffer O);
+	void Shoot();
+	void StepGuns(float Dt, bool bCan);
+	void Melee();
+	void Shout();
+	void ThrowBag();
+	void UseGadget();
+	void DropMe();
+	void RaiseMe(float Health);
+	Pt Landing(float Far) const;
+	LootBag* FindBag(int Id) { for (LootBag& B : Bags) if (B.Id == Id) return &B; return nullptr; }
+	int NewBag(EBag K, Pt At);
+	float FireRay(const Ray& R, int Who, float Damage, float HeadDamage, const GunDef& G);
+	// police, NRJobPolice.h
+	void StepPolice(float Dt);
+	void StepWaves(float Dt);
+	void Compose();
+	void EndWave(bool bBroken);
+	void Fell(const Cop& C, int By);
+	void Trade(int With);
+	void CallCar();
+	static bool Special(EKind K) { return K == EKind::Gasser || K == EKind::Lineman || K == EKind::Marksman || K == EKind::Bulldog; }
+	void Spawn(float Dt);
+	int SpawnSpot(int Side) const;
+	void StepCop(Cop& C, float Dt);
+	void LookRound(Cop& C, float Passed);
+	void Think(Cop& C);
+	void SendTo(Cop& C, Pt To);
+	int PickCover(const Cop& C, Pt Where, bool bAway) const;
+	void CopFire(Cop& C, float Dt);
+	void StepGas(float Dt);
+	void ToolsOnCops();
+	// crew, NRJobCrew.h
+	void StepMate(int I, float Dt);
+	void ThinkMate(int I);
+	void MateFire(int I, float Dt);
+	Pt FollowSpot(int I) const;
+	bool Doorway(Pt P) const;
+	void DropMate(int I);
+	bool Standing() const;
+	// people, clock, drill, car, NRJobPeople.h
+	void StepPeople(float Dt);
+	void StepClock(float Dt);
+	void StepDrill(float Dt);
+	void StepCar(float Dt);
+	void StepBags(float Dt);
+	void HurtCiv(Civ& C, int By);
+	void OpenSafe();
+	void Pay(float Kept);
+};
+
+} // namespace nr
+#include "NRJobPlayer.h"
+#include "NRJobPolice.h"
+#include "NRJobCrew.h"
+#include "NRJobPeople.h"

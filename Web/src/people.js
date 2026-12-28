@@ -1,0 +1,90 @@
+// Everybody on the street and in the shop. One draw call each, three levels of detail, hands that really hold the gun.
+import { THREE, U, at, surface, get } from './gfx.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clamp, ease, lerp, wrap } from './core.js';
+const V3 = THREE.Vector3, Qt = THREE.Quaternion, UP = new V3(0, 1, 0), tv = Array.from({ length: 10 }, () => new V3()), tq = Array.from({ length: 6 }, () => new Qt());
+export const KIND = ['watchman', 'patrolman', 'riot', 'bulldog', 'gasser', 'lineman', 'marksman', 'man', 'woman', 'dot', 'sal', 'augie', 'sergeant'];
+export const POSE = ['stand', 'walk', 'run', 'aim', 'fire', 'reload', 'crouch', 'crouchaim', 'handsup', 'knees', 'tied', 'hurt', 'downed', 'dead', 'revive', 'use', 'carry', 'throw', 'phone', 'punch', 'cower', 'drive'];
+
+// Many small parts become one skinned mesh; each corner remembers which colour of the palette it wears.
+export function fuse(gltf, colours, skip = null) {
+	const parts = []; gltf.scene.updateMatrixWorld(true); gltf.scene.traverse(o => { if (o.isSkinnedMesh && !(skip && skip(o))) parts.push(o); }); if (!parts.length) return null;
+	const nv = parts.reduce((a, o) => a + o.geometry.attributes.position.count, 0), ni = parts.reduce((a, o) => a + o.geometry.index.count, 0), P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), J = new Uint16Array(nv * 4), W = new Float32Array(nv * 4), C = new Float32Array(nv), I = new Uint32Array(ni), pal = [], names = []; let v = 0, i = 0;
+	for (const o of parts) { const g = o.geometry, n = g.attributes.position.count, name = o.material.name.replace(/^M_/, '').replace(/\.\d+$/, ''); let s = names.indexOf(name); if (s < 0) { s = names.length; names.push(name); const d = colours[name] || { c: o.material.color ? o.material.color.toArray() : [.1, .1, .1], r: o.material.roughness ?? .8, m: o.material.metalness ?? 0 }; pal.push(new THREE.Vector4(...d.c.map(x => Math.min(x * (d.tex ? 1 : 1.2), 1)), clamp(d.r, .1, .99) + (d.m > .5 ? 1 : 0))); } const A = g.attributes;
+		for (let k = 0; k < n; k++) { P.set([A.position.getX(k), A.position.getY(k), A.position.getZ(k)], (v + k) * 3); N.set([A.normal.getX(k), A.normal.getY(k), A.normal.getZ(k)], (v + k) * 3); for (let c = 0; c < 4; c++) { J[(v + k) * 4 + c] = A.skinIndex.getComponent(k, c); W[(v + k) * 4 + c] = A.skinWeight.getComponent(k, c); } C[v + k] = s; } for (let k = 0; k < g.index.count; k++) I[i++] = g.index.getX(k) + v; v += n; }
+	const make = (P, N, J, W, C, I) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('skinIndex', new THREE.BufferAttribute(J, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4)); g.setAttribute('pal', new THREE.BufferAttribute(C, 1)); g.setIndex(new THREE.BufferAttribute(P.length / 3 > 65535 ? I : new Uint16Array(I), 1)); return g; };
+	const thin = cell => { const key = new Map(), to = new Int32Array(nv), keep = []; for (let k = 0; k < nv; k++) { const face = P[k * 3 + 1] > 1.45 ? .55 : 1, q = cell * face, h = Math.round(P[k * 3] / q) * 73856093 ^ Math.round(P[k * 3 + 1] / q) * 19349663 ^ Math.round(P[k * 3 + 2] / q) * 83492791 ^ C[k] * 2654435; let x = key.get(h); if (x === undefined) { x = keep.length; keep.push(k); key.set(h, x); } to[k] = x; }
+		const T = []; for (let k = 0; k < I.length; k += 3) { const a = to[I[k]], b = to[I[k + 1]], c = to[I[k + 2]]; if (a !== b && b !== c && a !== c) T.push(a, b, c); } const m = keep.length, p = new Float32Array(m * 3), n = new Float32Array(m * 3), j = new Uint16Array(m * 4), w = new Float32Array(m * 4), c = new Float32Array(m); keep.forEach((k, x) => { for (let a = 0; a < 3; a++) { p[x * 3 + a] = P[k * 3 + a]; } for (let a = 0; a < 4; a++) { j[x * 4 + a] = J[k * 4 + a]; w[x * 4 + a] = W[k * 4 + a]; } c[x] = C[k]; }); for (let k = 0; k < nv; k++) for (let a = 0; a < 3; a++) n[to[k] * 3 + a] += N[k * 3 + a]; return make(p, n, j, w, c, T); };
+	return { lods: [make(P, N, J, W, C, I), thin(.026), thin(.060)], pal, names, skeleton: parts[0].skeleton, bind: parts[0].bindMatrix, scene: gltf.scene, clips: gltf.animations };
+}
+function bonesOf(src) { // each person gets a private copy of the skeleton
+	const map = new Map(), root = new THREE.Group(); const walk = (o, to) => { const c = o.isBone ? new THREE.Bone() : new THREE.Object3D(); c.name = o.name; c.position.copy(o.position); c.quaternion.copy(o.quaternion); c.scale.copy(o.scale); map.set(o, c); to.add(c); for (const k of o.children) if (!k.isMesh) walk(k, c); }; for (const c of src.scene.children) if (!c.isMesh) walk(c, root); return { root, sk: new THREE.Skeleton(src.skeleton.bones.map(b => map.get(b)), src.skeleton.boneInverses) };
+}
+const COATS = [[.055, .046, .040], [.018, .022, .034], [.070, .054, .034], [.030, .030, .032], [.040, .018, .018], [.024, .036, .030], [.085, .075, .060], [.050, .036, .050]];
+const blobGeo = new THREE.PlaneGeometry(1.15, 1.15), blobMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexShader: 'varying vec2 u; void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u; void main(){float d=length(u);gl_FragColor=vec4(0.,0.,0.,.62*smoothstep(1.,.1,d));}' });
+
+// Turns a bone so its length points along a world direction, keeping its own roll.
+function point(b, dir, k = 1) { b.updateWorldMatrix(true, false); const q = b.getWorldQuaternion(tq[0]), y = tv[8].set(0, 1, 0).applyQuaternion(q), t = tq[1].setFromUnitVectors(y, tv[9].copy(dir).normalize()); if (k < 1) t.slerp(tq[2].identity(), 1 - k); const p = b.parent.getWorldQuaternion(tq[2]).invert(); b.quaternion.copy(p.multiply(t).multiply(q)); b.updateMatrix(); b.matrixWorld.multiplyMatrices(b.parent.matrixWorld, b.matrix); }
+export function reach(up, low, hand, target, pole, k = 1) { // two bones reach for a place; pole says where the elbow or knee goes
+	up.updateWorldMatrix(true, false); low.updateWorldMatrix(false, false); hand.updateWorldMatrix(false, false); const S = tv[0].setFromMatrixPosition(up.matrixWorld), E = tv[1].setFromMatrixPosition(low.matrixWorld), H = tv[2].setFromMatrixPosition(hand.matrixWorld), a = S.distanceTo(E), b = E.distanceTo(H), T = tv[3].copy(H).lerp(target, k), D = tv[4].copy(T).sub(S), d = clamp(D.length(), Math.abs(a - b) + .01, (a + b) * .995); D.normalize();
+	const x = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - x * x)), p = tv[5].copy(pole).addScaledVector(D, -pole.dot(D)).normalize(), e = tv[6].copy(S).addScaledVector(D, x).addScaledVector(p, h), end = tv[7].copy(S).addScaledVector(D, d); point(up, tv[0].copy(e).sub(S)); point(low, tv[1].copy(end).sub(e)); hand.updateWorldMatrix(false, true);
+}
+const LOOP1 = /Punch|Hit|Knocked|Down|Dead|Death|Die|Throw|Reload|Fire|Hurt|Fall/;
+export class Person {
+	constructor(crowd, model, kind, seed = 0) {
+		this.c = crowd; this.model = model; this.kind = kind; const src = crowd.models[model], b = bonesOf(src); this.src = src; this.root = new THREE.Group(); this.rig = b.root; this.root.add(b.root); this.sk = b.sk; this.pal = src.pal.map(v => v.clone()); this.dress(kind, seed);
+		this.mat = surface('person', { c: [1, 1, 1] }, { palette: true, pal: this.pal, once: true, rim: .8, amb: .07, two: true }); const m = this.mesh = new THREE.SkinnedMesh(src.lods[1], this.mat); m.bind(this.sk, src.bind); m.boundingSphere = new THREE.Sphere(new V3(0, .95, 0), 1.5); m.layers.enable(1); this.root.add(m); this.lod = 1;
+		this.shade = new THREE.Mesh(blobGeo, blobMat); this.shade.rotation.x = -Math.PI / 2; this.shade.renderOrder = 2; this.root.add(this.shade); this.mix = new THREE.AnimationMixer(b.root); this.acts = {}; for (const c of src.clips) { const a = this.mix.clipAction(c); if (LOOP1.test(c.name)) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } this.acts[c.name] = a; }
+		this.b = {}; b.root.traverse(o => { this.b[o.name.toLowerCase()] = o; }); this.gunAt = new THREE.Group(); this.root.add(this.gunAt); Object.assign(this, { face: 0, now: '', aim: 0, low: 0, kick: 0, hitT: 0, hitA: 0, legs: 0, crouch: 0, up: 0, knee: 0, skipped: 0, x: 0, y: 0, pitch: 0, seed, gun: -1, gone: 0, recoil: 0 }); this.lean = Math.random() * 6;
+	}
+	dress(kind, seed) { // small differences so that no two people on the street match
+		const set = (re, c, r) => this.src.names.forEach((n, i) => { if (re.test(n)) { const w = this.pal[i].w; this.pal[i].set(c[0], c[1], c[2], r ?? w); } }), c = COATS[(seed * 7 + 3) % COATS.length], d = c.map(v => v * .7), name = KIND[kind];
+		if (name === 'man' || name === 'woman') { set(/(Trench|Overcoat|WomanCoat|Suit|Uniform)$/, c); set(/(Trench|Overcoat|Woman|Suit|Uniform)Trim$/, d); if (seed % 3) set(/Felt$/, c.map(v => v * .55)); } if (/patrol|riot|bulldog|gasser|lineman|marksman|sergeant/.test(name) && this.model === 'guard') { set(/Uniform$/, [.012, .018, .040]); }
+		if (kind >= 9 && kind <= 11) { const k = [[.10, .030, .036], [.030, .034, .040], [.060, .050, .030]][kind - 9]; set(/(Trench|Overcoat|Uniform)$/, k); set(/(Trench|Overcoat|Uniform)Trim$/, k.map(v => v * .65)); }
+	}
+	clip(n) { return this.acts[n] ? n : null; }
+	play(n, fade = .22, rate = 1) { const a = this.acts[n]; if (!a) return; if (this.now !== n) { const o = this.acts[this.now]; a.reset(); a.enabled = true; a.setEffectiveWeight(1); a.play(); if (o) a.crossFadeFrom(o, fade, false); this.now = n; } a.timeScale = rate; }
+	hit(yaw, k = 1) { this.hitT = 1; this.hitA = yaw - this.face; this.hitK = k; }
+	// s: x, y, yaw, speed, pose, poseTime, gun, flags, aimPitch
+	set(s, dt, eye, look) {
+		const p = POSE[s.pose] || 'stand', C = this.crowdClips, first = this.gone === 0; this.gone = 1; this.x = s.x; this.y = s.y; const turn = wrap(Math.PI - s.yaw - this.face); this.face += first ? turn : turn * ease(p === 'dead' ? 3 : 13, dt); this.root.position.set(s.x, s.z || 0, -s.y); this.root.rotation.y = this.face; this.pose = p; this.pitch = lerp(this.pitch, s.aim || 0, ease(12, dt));
+		const d = this.root.position.distanceTo(eye), lod = d < 7 ? 0 : d < 22 ? 1 : 2, q = this.c.view.qual; const want = Math.min(2, lod + (q ? 0 : 1)); if (want !== this.lod) { this.lod = want; this.mesh.geometry = this.src.lods[want]; } this.d = d; this.shade.visible = d < 30;
+		const armed = s.gun >= 0 && !/handsup|knees|tied|downed|dead|revive|use|carry|throw|phone|punch|cower|drive|hurt/.test(p), aimed = armed && /aim|fire|reload/.test(p); this.aim = lerp(this.aim, aimed ? 1 : 0, ease(aimed ? 11 : 6, dt)); this.low = lerp(this.low, armed ? 1 : 0, ease(7, dt)); this.up = lerp(this.up, p === 'handsup' ? 1 : p === 'knees' ? .85 : 0, ease(8, dt)); this.crouch = lerp(this.crouch, /crouch|revive|use/.test(p) ? 1 : p === 'cower' ? 1.25 : 0, ease(8, dt)); this.knee = lerp(this.knee, /knees|tied/.test(p) ? 1 : 0, ease(6, dt)); this.kick = Math.max(0, this.kick - dt * 8); this.hitT = Math.max(0, this.hitT - dt * 3.4);
+		// clips first
+		const v = s.speed || 0; let n = 'Idle', rate = 1, f = .22; if (p === 'dead' || p === 'downed') { n = 'KnockedOut'; f = .1; } else if (p === 'hurt') { n = 'HitReact'; f = .06; } else if (p === 'punch') { n = 'Punch'; f = .07; rate = 1.6; } else if (v > 2.3) { n = 'Run'; rate = v / 3.6; } else if (v > .12) { n = 'Walk'; rate = clamp(v / 1.32, .5, 1.9); } else if (aimed) n = 'Alert'; else if ((s.id + this.seed) % 3 === 0) n = 'LookAround'; const own = this.c.names?.[p]; if (own && this.acts[own]) { n = own; } if (p !== this.was && this.now === n && LOOP1.test(n)) this.now = ''; this.was = p; this.play(n, f, rate);
+		this.skipped += dt; const every = d < 14 ? 0 : d < 35 ? .032 : .08; if (this.skipped < every && !first) return; this.mix.update(this.skipped); this.skipped = 0; if (own && this.acts[own] && this.c.trust) { this.arms(s, false); return; }
+		this.bend(s, d, look);
+	}
+	bend(s, d, look) { // then the parts no clip knows: aiming, kneeling, being hit
+		const B = this.b, r = this.root; r.updateMatrixWorld(true); const t = U.uTime.value, sp = B.spine_02, fx = Math.sin(this.face), fz = Math.cos(this.face); if (!sp) return;
+		if (this.crouch > .02 || this.knee > .02) { const drop = this.crouch * .36 + this.knee * .44, pel = B.pelvis, feet = tv[0]; const L = B.foot_l.getWorldPosition(new V3()), R = B.foot_r.getWorldPosition(new V3()); pel.position.y -= drop * (this.src.up || 1); B.spine_01.rotation.x += this.crouch * .42; pel.updateWorldMatrix(true, true); const f = feet.set(fx, .2, fz).clone(); if (this.knee > .3) { L.x -= fx * .34 * this.knee; L.z -= fz * .34 * this.knee; R.x -= fx * .34 * this.knee; R.z -= fz * .34 * this.knee; } else { L.x += fx * .14 * this.crouch; L.z += fz * .14 * this.crouch; R.x -= fx * .20 * this.crouch; R.z -= fz * .20 * this.crouch; } reach(B.thigh_l, B.calf_l, B.foot_l, L, f); reach(B.thigh_r, B.calf_r, B.foot_r, R, f); }
+		if (this.hitT > 0) { const k = Math.sin(this.hitT * 3.14) * .55 * (this.hitK || 1); sp.rotation.x += Math.cos(this.hitA) * k; sp.rotation.z += Math.sin(this.hitA) * k; B.neck_01.rotation.x += k * .5; } if (this.aim > .02) { B.spine_01.rotation.x += -this.pitch * .4 * this.aim; sp.rotation.x += -this.pitch * .4 * this.aim + .06 * this.aim; }
+		if (look && d < 9 && this.pose !== 'dead' && B.neck_01) { const a = wrap(Math.atan2(look.x - r.position.x, look.z - r.position.z) - this.face); if (Math.abs(a) < 1.2) B.neck_01.rotation.y += a * .55; } r.updateMatrixWorld(true); this.arms(s, true);
+	}
+	arms(s, solve) {
+		const B = this.b, r = this.root, fx = Math.sin(this.face), fz = Math.cos(this.face), right = tv[0].set(-fz, 0, fx).clone(), F = new V3(fx, 0, fz), sh = B.spine_03.getWorldPosition(new V3()), G = this.gunAt, a = this.aim, long = s.gun !== 0, k = Math.max(this.low, a);
+		if (s.gun !== this.gun) { G.clear(); this.gun = s.gun; if (s.gun >= 0) { const g = this.c.gun(s.gun); if (g) G.add(g); } } G.visible = k > .3 && s.gun >= 0 && this.pose !== 'dead'; if (!solve || this.d > 45) return;
+		if (k > .03) { const p = Math.sin(this.pitch), c = Math.cos(this.pitch), dir = F.clone().multiplyScalar(c).setY(p), low = F.clone().multiplyScalar(.55).addScaledVector(right, long ? -.62 : .1).setY(-.75).normalize(), D = low.lerp(dir, a).normalize(), O = sh.clone().addScaledVector(right, lerp(.13, long ? .13 : .04, a)).addScaledVector(F, lerp(.20, long ? .20 : .42, a)).setY(sh.y + lerp(-.30, long ? .10 : .16, a) + p * .25 * a); O.addScaledVector(D, -this.kick * .05); r.worldToLocal(G.position.copy(O)); const m = new THREE.Matrix4().lookAt(O, O.clone().sub(D), UP); G.quaternion.setFromRotationMatrix(m).premultiply(r.getWorldQuaternion(tq[3]).invert()); if (this.kick > 0) G.rotateX(-this.kick * .10);
+			const pole = right.clone().multiplyScalar(.7).setY(-1), pl = right.clone().multiplyScalar(-.7).setY(-1); reach(B.upperarm_r, B.lowerarm_r, B.hand_r, O.clone().addScaledVector(D, -.05).setY(O.y - .055), pole, k); point(B.hand_r, D.clone().addScaledVector(UP, -.25), k); if (long || a > .4) { const q = long ? .30 : .03; reach(B.upperarm_l, B.lowerarm_l, B.hand_l, O.clone().addScaledVector(D, q).addScaledVector(right, -.02).addScaledVector(UP, -.05), pl, long ? k : a); point(B.hand_l, D.clone().addScaledVector(UP, .5).addScaledVector(right, .4), k); } }
+		if (this.up > .03) { for (const [side, g] of [['r', 1], ['l', -1]]) reach(B['upperarm_' + side], B['lowerarm_' + side], B['hand_' + side], sh.clone().addScaledVector(right, g * .30).addScaledVector(F, .10).setY(sh.y + .42), right.clone().multiplyScalar(g).addScaledVector(F, .3), this.up); }
+		if (this.pose === 'tied' || this.pose === 'cower') for (const [side, g] of [['r', 1], ['l', -1]]) { const back = this.pose === 'tied' ? -.20 : .16; reach(B['upperarm_' + side], B['lowerarm_' + side], B['hand_' + side], sh.clone().addScaledVector(right, g * .06).addScaledVector(F, back).setY(sh.y + (back < 0 ? -.34 : .22)), right.clone().multiplyScalar(g).setY(back < 0 ? 0 : -.6), 1); }
+	}
+	muzzle(o) { if (!this.gunAt.visible || !this.root.parent) return null; return o.set(0, .02, [.16, .62, .42, .72][this.gun] ?? .3).applyMatrix4(this.gunAt.matrixWorld); }
+	shot() { this.kick = 1; } tell() { this.kick = Math.max(this.kick, .25); }
+	chest(o) { return o.set(this.root.position.x, 1.25, this.root.position.z); }
+}
+export class Crowd {
+	constructor(view) { this.view = view; this.models = {}; this.live = new Map(); this.spare = {}; this.gun = () => null; this.flags = {}; this.modelFor = k => k === 7 || k === 8 || k >= 9 && k <= 11 ? 'detective' : 'guard'; this.onNew = null; }
+	async load(say) { // the crew file when it exists, else the two people of version 1
+		const L = new GLTFLoader(), js = await fetch('data/people.json').then(r => r.json()), n = [0, 0], one = async (f, i) => L.parseAsync(await get('data/' + f, v => { n[i] = v; say(n[0] + n[1]); }), ''); const [g, d] = await Promise.all([one('SK_Guard.glb', 0), one('SK_Detective.glb', 1)]); this.add('guard', g, js); this.add('detective', d, js); return this;
+	}
+	add(name, gltf, colours) { this.models[name] = fuse(gltf, colours); }
+	get(id, kind) { // reuse bodies, never build one in the middle of a fight if it can be helped
+		let p = this.live.get(id); if (p) return p; const m = this.modelFor(kind), l = this.spare[m + kind] ||= []; p = l.pop() || new Person(this, m, kind, Math.abs(id * 5 + kind * 3) % 97); p.id = id; p.gone = 0; p.now = ''; p.hitT = 0; p.root.visible = true; this.view.scene.add(p.root); this.live.set(id, p); this.onNew?.(p); return p;
+	}
+	get all() { return this.live; }
+	begin() { for (const p of this.live.values()) p.seen = false; }
+	end() { for (const [id, p] of this.live) if (!p.seen) { this.view.scene.remove(p.root); this.live.delete(id); (this.spare[p.model + p.kind] ||= []).push(p); } }
+	clear() { this.begin(); this.end(); }
+	warm(kinds) { const list = []; for (const [k, n] of kinds) for (let i = 0; i < n; i++) { const m = this.modelFor(k); list.push([m + k, new Person(this, m, k, i * 13 + k)]); } for (const [k, p] of list) (this.spare[k] ||= []).push(p); }
+}

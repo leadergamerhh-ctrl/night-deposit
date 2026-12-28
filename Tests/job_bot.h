@@ -1,0 +1,204 @@
+// Plays the whole pawnshop job through the same input a player has, with human limits: he reacts late, aims with a shaking hand,
+// turns at a finite speed and knows only what he has seen or heard.
+#pragma once
+#include "NRJob.h"
+
+namespace nr {
+
+enum class EStyle : uint8_t { Quiet, Loud, Mixed, Camp, Rush, NoDrill, Count };
+constexpr const char* StyleNames[] = {"quiet", "loud", "mixed", "camp in back", "run at once", "never drill"};
+
+struct Skill { float React, AimError, Turn, LeadHead, Think, Calm; }; // Calm: how early he takes cover, 0..1
+constexpr Skill Skills[] = {{0.45f, 0.045f, 4.5f, 0.05f, 0.30f, 0.20f}, {0.35f, 0.022f, 7.5f, 0.2f, 0.18f, 0.65f}, {0.25f, 0.011f, 11.f, 0.45f, 0.1f, 0.85f}};
+
+class JobBot {
+public:
+	const char* Doing = "looking";
+	JobBot(Job& InJ, EStyle InS, int InSkill, uint32_t Seed) : J(InJ), Style(InS), K(Skills[InSkill]), Level(InSkill), R(Seed * 31u + 7u) { Want = Style == EStyle::Rush ? 3 : Level == 0 ? 3 + R.Below(3) : 4 + R.Below(5); Face = J.Me.Yaw; bDialPlan = Style == EStyle::Quiet && R.Unit() < 0.5f; }
+
+	void Tick(float Dt) {
+		In = JobInput{}; In.Yaw = Face; In.Pitch = Pitch; if (J.Over() || J.Stage == EJobStage::Getaway) { J.Input(In); return; }
+		Age += Dt; Hands = std::max(0.f, Hands - Dt); bBusyNow = false; LookFor = std::max(0.f, LookFor - Dt); LookYaw = 99.f;
+		if ((ThinkIn -= Dt) <= 0.f) { ThinkIn = 0.1f; See(0.1f); }
+		if (J.Me.bDown) Down(Dt); else if (J.Stage == EJobStage::Loud) Loudly(Dt); else Quietly(Dt);
+		Look(Dt); J.Input(In);
+	}
+
+private:
+	Job& J; EStyle Style; Skill K; int Level; Dice R; JobInput In;
+	struct Known { Pt At; float Z = 0.f, First = 0.f, Last = -99.f, Tall = 1.7f; EKind Kind = EKind::Patrolman; bool bNow = false; Pt Face; };
+	std::map<int, Known> Seen; int Want = 3, Target = 0; bool bDialPlan = false, bBusyNow = false, bWent = false, bFighting = false, bHiding = false, bLastUse = false, bLastFire = false; Pt HideAt;
+	float Age = 0.f, ThinkIn = 0.f, Face = 0.f, Pitch = 0.f, ErrA = 0.f, ErrB = 0.f, Hands = 0.f, LookYaw = 99.f, LookPitch = 0.f, LookFor = 0.f, PathAge = 9.f, OrderIn = 0.f, ShoutIn = 0.f, Strafe = 1.f, StrafeFor = 0.f, NotchIn = 0.f, Waited = 0.f, StuckFor = 0.f, HideFor = 0.f, MaskGap = 0.f; Pt PathTo{99.f, 99.f}, LastAt; std::vector<Pt> Path; size_t CueRead = 0; bool bPile = false;
+
+	Pt Me() const { return J.Me.At; }
+	void See(float Dt) {
+		const Pt F = Heading(J.Me.Yaw); for (auto& P : Seen) P.second.bNow = false;
+		J.EachBody([&](const Body& B) {
+			const bool bLaw = B.Kind <= EKind::Marksman || B.Kind == EKind::Sergeant; if (!bLaw || B.Pose == EPose::Dead || B.Pose == EPose::Downed || B.Pose == EPose::Tied || B.Pose == EPose::HandsUp) { Seen.erase(B.Id); return; }
+			const Pt D = B.At - Me(); const float L = Len(D); const Pt N = Norm(D); const bool bHear = L < 7.f && B.Speed > 0.8f && J.W.Walls(Me(), B.At) < 2; const bool bSee = L < 60.f && N.X * F.X + N.Y * F.Y > 0.55f && J.W.Sees(Me(), J.EyeOfMe(), B.At, B.Z + B.Tall() - 0.2f);
+			if (!bSee && !bHear) return; Known& Q = Seen[B.Id]; if (Age - Q.Last > 1.5f) Q.First = Age; Q.At = B.At; Q.Z = B.Z; Q.Last = Age; Q.Tall = B.Tall(); Q.Kind = B.Kind; Q.bNow = bSee; Q.Face = B.Face; });
+		for (auto It = Seen.begin(); It != Seen.end();) if (Age - It->second.Last > 8.f) It = Seen.erase(It); else ++It;
+		if (J.Cues.size() < CueRead) CueRead = 0; // somebody shooting at me: I turn towards it, roughly
+		for (; CueRead < J.Cues.size(); ++CueRead) { const JobCue& C = J.Cues[CueRead]; if (C.What == EJobCue::HitMe && C.To.Dist(Me()) > 0.5f) { LookFor = 0.6f; HitFrom = YawOf(C.To - Me()) + R.In(-0.25f, 0.25f); } }
+		(void)Dt; if ((StrafeFor -= 0.1f) <= 0.f) { StrafeFor = R.In(0.5f, 1.4f); Strafe = R.Unit() < 0.5f ? -1.f : 1.f; }
+		if (Me().Dist(LastAt) < 0.05f && (std::fabs(In.MoveX) + std::fabs(In.MoveY)) > 0.f) StuckFor += 0.1f; else StuckFor = 0.f; LastAt = Me();
+	}
+	float HitFrom = 0.f;
+	void Look(float Dt) {
+		float Y = LookYaw < 90.f ? LookYaw : Face, P = LookPitch; ErrA += (-ErrA * 2.5f * Dt) + K.AimError * 2.2f * std::sqrt(Dt) * (R.Unit() + R.Unit() - 1.f) * 1.7f; ErrB += (-ErrB * 2.5f * Dt) + K.AimError * 2.2f * std::sqrt(Dt) * (R.Unit() + R.Unit() - 1.f) * 1.7f;
+		const float D = WrapAngle(Y - Face), S = std::min(1.f, Dt * K.Turn * 1.3f); Face = WrapAngle(Face + std::clamp(D * S, -K.Turn * Dt, K.Turn * Dt)); Pitch += std::clamp((P - Pitch) * S, -K.Turn * Dt, K.Turn * Dt); In.Yaw = Face + ErrA; In.Pitch = Pitch + ErrB;
+	}
+	void LookAt(Pt At, float Z) { const float L = std::max(0.4f, At.Dist(Me())); LookYaw = YawOf(At - Me()); LookPitch = std::atan2(Z - J.EyeOfMe(), L); }
+	void Move(Pt Dir, float Sp = 1.f) { const Pt F = Heading(In.Yaw), Rt{F.Y, -F.X}; In.MoveX = (Dir.X * Rt.X + Dir.Y * Rt.Y) * Sp; In.MoveY = (Dir.X * F.X + Dir.Y * F.Y) * Sp; }
+	bool Press() { if (!bLastUse) { bLastUse = true; In.Buttons |= BtnUse; return true; } bLastUse = false; return false; }
+	bool GoTo(Pt To, float Dt, float Near = 0.35f, bool bRun = false) { // true when there
+		if (Me().Dist(To) < Near) return true; PathAge += Dt;
+		if (PathTo.Dist(To) > 0.4f || PathAge > 1.4f || StuckFor > 0.8f) { Path = J.W.Path(Me(), To); PathTo = To; PathAge = StuckFor > 0.8f ? 0.6f : 0.f; StuckFor = 0.f; if (Path.empty()) Path.push_back(To); }
+		while (Path.size() > 1 && Me().Dist(Path.front()) < 0.12f) Path.erase(Path.begin());
+		const Pt D = Path.front() - Me(), N = Norm(D);
+		// a shut door in the way: look at the handle and press
+		const Pt Ahead = Me() + N * 1.0f; Pt Door{99.f, 0.f}; for (const nr::Door& Q : J.H.Map.Doors) if (!Q.bOpen && Room::Crosses(Q, Me(), Ahead)) Door = Q.At;
+		if (!J.W.bShutterOpen && Me().Dist(jobmap::FrontDoor) < 1.35f && J.W.Inside(Path.back()) != J.W.Inside(Me())) Door = jobmap::FrontDoor; if (!J.W.bBackOpen && Me().Dist(jobmap::BackDoor) < 1.35f && J.W.Inside(Path.back()) != J.W.Inside(Me())) Door = jobmap::BackDoor;
+		if (Door.X < 90.f && J.Me.Busy.Do == EDo::None) { LookAt(Door, 1.1f); const JobOffer O = J.Nearby(); if (O.Do == EDo::OpenDoor) Press(); else if (O.Do == EDo::SmashFront || O.Do == EDo::PryBack || O.Do == EDo::CrankShutter) In.Buttons |= BtnUse; else if (Me().Dist(Door) > 0.7f) Move(N, 0.5f); return false; }
+		if (J.Me.Busy.Do == EDo::SmashFront || J.Me.Busy.Do == EDo::PryBack || J.Me.Busy.Do == EDo::CrankShutter) { In.Buttons |= BtnUse; return false; }
+		if (LookYaw > 90.f) { LookYaw = YawOf(N); LookPitch = 0.f; } Move(N, std::min(1.f, Len(D) / 0.12f)); if (bRun && Path.front().Dist(Me()) > 1.5f) In.Buttons |= BtnSprint; return false;
+	}
+	// Walk to a place, look at a thing and hold the key until it is done.
+	bool Work(EDo Do, Pt Stand, Pt At, float Dt, float Near = 0.45f) {
+		if (J.Me.Busy.Do == Do) { In.Buttons |= BtnUse; LookAt(At, 0.9f); bBusyNow = true; Doing = DoNames[int(Do)]; return true; }
+		const JobOffer O = J.Nearby(); if (O.Do == Do) { LookAt(O.At, 0.9f); if (bLastUse && !(J.Me.Busy.Do != EDo::None)) bLastUse = false; else { In.Buttons |= BtnUse; bLastUse = true; } bBusyNow = true; return true; }
+		bLastUse = false; if (GoTo(Stand, Dt, Near)) { LookAt(At, 0.6f); if (Me().Dist(Stand) > 0.15f) Move(Norm(Stand - Me()), 0.4f); } return false;
+	}
+
+	// ---- fighting ----
+	const Known* Pick() {
+		const Known* B = nullptr; float Low = 1e9f; for (const auto& P : Seen) { const Known& Q = P.second; if (!Q.bNow || Age - Q.First < K.React) continue; const float L = Q.At.Dist(Me()); if (L > (J.Me.Gun[0] == EGun::Longshore ? 70.f : J.Me.Gun[0] == EGun::Harbor ? 16.f : 38.f)) continue; float V = L - (P.first == Target ? 4.f : 0.f) - (Q.Kind == EKind::Marksman ? 15.f : 0.f); if (Q.Kind == EKind::Bulldog) V += 3.f; if (V < Low) { Low = V; B = &Q; Target = P.first; } }
+		return B;
+	}
+	bool Danger(Pt P) const { for (const auto& Q : Seen) if (Age - Q.second.Last < 3.f && J.W.Sees(Q.second.At, Q.second.Z + 1.5f, P, 1.1f)) return true; return false; }
+	Pt Shelter() { Pt Best = Me(); float Low = 1e9f; int N = 0; const auto Try = [&](Pt P) { const float D = P.Dist(Me()); if (D > 9.f || D < 0.4f || N > 24) return; ++N; const float V = D + (Danger(P) ? 12.f : 0.f) + (J.W.Walls(Me(), P) ? 1.5f : 0.f); if (V < Low) { Low = V; Best = P; } }; for (const auto& C : pawnshop::Cover) Try(ToPt(C)); for (const Spot& S : J.W.Cover()) if (S.At.Dist(Me()) < 7.f) Try(S.At); return Best; }
+	bool Fight(float Dt, bool bStay) {
+		for (const Puff& G : J.Gas) if (G.At.Dist(Me()) < G.Radius + 0.3f) { Doing = "out of the gas"; Pt Best = Me(); float D = 1e9f; for (const auto& C : pawnshop::Cover) { const Pt P = ToPt(C); if (P.Dist(G.At) > G.Radius + 1.f && P.Dist(Me()) < D) { D = P.Dist(Me()); Best = P; } } GoTo(Best, Dt); return true; }
+		Hero& M = J.Me; const Known* T = Pick(); const GunDef& G = J.Gun(); const bool bWeak = M.Armour < 8.f && (M.Health < 45.f + 40.f * K.Calm || M.HurtAgo < 1.f);
+		if (bHiding) { HideFor += Dt; if ((M.Armour > J.T.Armour * 0.8f && HideFor > 1.f) || HideFor > 9.f) bHiding = false; }
+		else if (bWeak && R.Unit() < Dt * 6.f * K.Calm) { bHiding = true; HideFor = 0.f; HideAt = Shelter(); }
+		if (M.Mag[M.Slot] == 0 && M.Reserve[M.Slot] == 0) J.SwitchGun(1 - M.Slot); else if (M.Slot == 1 && M.Mag[0] + M.Reserve[0] > 0 && !T) J.SwitchGun(0); else if (T && M.Slot == 0 && M.Mag[0] == 0 && T->At.Dist(Me()) < 8.f && Level > 0) J.SwitchGun(1);
+		if (T) {
+			const float L = T->At.Dist(Me()), Z = T->Z + T->Tall - (R.Unit() < K.LeadHead ? 0.14f : 0.55f); LookAt(T->At, bHead ? T->Z + T->Tall - 0.14f : Z); if (R.Unit() < Dt) bHead = R.Unit() < K.LeadHead; LookYaw -= M.RecoilYaw * K.Calm; LookPitch -= M.RecoilPitch * K.Calm;
+			const float Off = std::fabs(WrapAngle(YawOf(T->At - Me()) - In.Yaw)); if (L > 5.f) In.Buttons |= BtnAim; const float Need = std::max(0.02f, 0.3f / L) + K.AimError;
+			if (Off < Need && M.ReloadLeft <= 0.f) { if (G.bAuto ? (M.Spread < G.Spread * 2.f || L < 7.f) : !bLastFire) In.Buttons |= BtnFire; bLastFire = !bLastFire; } else bLastFire = false;
+			if (M.Mag[M.Slot] == 0) In.Buttons |= BtnReload;
+			if (L < 9.f && ShoutIn <= 0.f && Level > 0 && R.Unit() < 0.02f) { In.Buttons |= BtnShout; ShoutIn = 4.f; }
+			Doing = "shooting"; if (bHiding) { GoTo(HideAt, Dt); In.Buttons |= BtnCrouch; } else if (!bStay) { const Pt N = Norm(T->At - Me()); if (Level > 0) Move(Pt{N.Y, -N.X} * Strafe, 0.5f); else if (StrafeFor > 0.9f) Move(Pt{N.Y, -N.X} * Strafe, 0.7f); } return true;
+		}
+		bLastFire = false; if (bHiding) { GoTo(HideAt, Dt); In.Buttons |= BtnCrouch; if (M.Mag[M.Slot] < G.Magazine) In.Buttons |= BtnReload; if (LookFor > 0.f) { LookYaw = HitFrom; LookPitch = 0.f; } Doing = "catching breath"; return true; }
+		if (LookFor > 0.f && !bBusyNow) { LookYaw = HitFrom; LookPitch = 0.f; }
+		if (M.Mag[M.Slot] < G.Magazine / 2 && M.ReloadLeft <= 0.f) In.Buttons |= BtnReload;
+		return false;
+	}
+	bool bHead = false;
+	void Down(float) { Doing = "down"; const Known* T = Pick(); if (T) { LookAt(T->At, 1.2f); if (std::fabs(WrapAngle(YawOf(T->At - Me()) - In.Yaw)) < 0.08f && !bLastFire) In.Buttons |= BtnFire; bLastFire = !bLastFire; } else if (J.Me.Mag[1] == 0) In.Buttons |= BtnReload; }
+
+	// ---- the loud job ----
+	void Loudly(float Dt) {
+		ShoutIn -= Dt; OrderIn -= Dt; Hero& M = J.Me; const Pt Safe = ToPt(pawnshop::SafeStand);
+		if (M.bInCar) { const Known* Q = Pick(); Doing = "in the car"; if (Q) { LookAt(Q->At, Q->Z + 1.2f); if (std::fabs(WrapAngle(YawOf(Q->At - Me()) - In.Yaw)) < 0.1f) In.Buttons |= BtnFire; } return; }
+		if (!M.bMasked) { In.Buttons |= BtnMask; Doing = "mask"; return; }
+		if (J.AtDial()) J.LeaveDial();
+		const bool bHot = std::any_of(Seen.begin(), Seen.end(), [&](const auto& P) { return P.second.bNow && P.second.At.Dist(Me()) < 25.f; });
+		const bool bMust = M.Busy.Do != EDo::None && M.Busy.Do != EDo::Smash && (M.BusyFor > M.Busy.Seconds * 0.5f || M.Busy.Do == EDo::EnterCar || M.Busy.Do == EDo::Revive || M.Busy.Do == EDo::PlaceDrill) && M.Health > 40.f;
+		if (!bMust && Fight(Dt, false)) return; if (bMust) { In.Buttons |= BtnUse; LookAt(M.Busy.At, 0.9f); Doing = DoNames[int(M.Busy.Do)]; return; }
+		const bool bIn = J.W.Inside(Me()); const int Loaded = J.BagsLoaded(), Lying = LooseBags();
+		for (int I = 0; I < 3; ++I) if (J.Crew[I].Down() && J.Crew[I].DownLeft < 38.f - 6.f * float(Level) && !MateHelped(I)) { Doing = "helping up"; Work(EDo::Revive, J.Crew[I].At, J.Crew[I].At, Dt, 1.f); return; }
+		if (M.Kits > 0 && bIn && J.H.bSafeOpened == false && Me().Dist(Safe) < 3.f) In.Buttons |= BtnDeploy;
+		for (const Kit& Q : J.Kits) if (Q.Left > 0 && !bHot && ((Q.Kind == EDeploy::DoctorsBag && (M.Health < 45.f || M.Downs > 1) ) || (Q.Kind == EDeploy::AmmoCrate && M.Reserve[0] < Def(M.Gun[0]).Magazine)) && !M.Bag) { Work(Q.Kind == EDeploy::DoctorsBag ? EDo::UseDoctor : EDo::UseCrate, Q.At, Q.At, Dt, 1.f); Doing = "patching up"; return; }
+		// time to go?
+		const bool bEnough = Loaded >= std::min(8, Want) || (Loaded >= 3 && (M.Downs >= 2 || J.Wave >= 3 + Level || Style == EStyle::Rush)) || (Loaded >= 3 && Lying == 0 && Nothing());
+		if (J.CarHere() && bEnough && !M.Bag) { if (OrderIn <= 0.f && J.Crew[0].Order != EOrder::Car) { OrderIn = 5.f; J.Order(EOrder::Car, J.CarAt); } Doing = "to the car"; Work(EDo::EnterCar, J.CarAt + Norm(Me() - J.CarAt) * 1.7f, J.CarAt, Dt, 0.5f); return; }
+		if (!bIn && !M.Bag && Style != EStyle::Rush && !J.H.bSafeOpened && J.Bit.State == EDrill::None && Lying == 0) { Doing = "going in"; GoTo(J.W.bShutterOpen || !J.W.bBackOpen ? jobmap::FrontIn : jobmap::BackIn, Dt, 0.4f, true); return; }
+		if (ShoutIn <= 0.f) for (const Civ& C : J.Civs) if (C.Task == ECiv::Frozen && C.At.Dist(Me()) < 9.f) { In.Buttons |= BtnShout; ShoutIn = 6.f; break; }
+		if (Level > 0 && M.Ropes > 0 && !bHot && !M.Bag && J.Phase != EWave::Assault) for (const Civ& C : J.Civs) if (C.Task == ECiv::Floor && C.At.Dist(Me()) < 7.f && J.W.Inside(C.At) == bIn) { Work(EDo::Tie, C.At, C.At, Dt, 0.9f); Doing = "tying"; return; }
+		if (Style != EStyle::Rush && Style != EStyle::NoDrill && J.Bit.State == EDrill::None && !J.H.bSafeOpened && !M.Bag) { Doing = "drill"; Work(EDo::PlaceDrill, Safe, Safe + Pt{0.f, 0.5f}, Dt); if (J.Nearby().Do == EDo::Dial) { In.Buttons &= ~uint32_t(BtnUse); In.Buttons &= ~uint32_t(BtnCrouch); LookAt(Safe + Pt{0.f, 0.5f}, 0.9f); } return; }
+		if (J.Bit.State == EDrill::NoPower && !M.Bag && (J.Bit.Fixed < -3.f || Me().Dist(ToPt(pawnshop::FuseStand)) < 4.f)) { Doing = "power"; Work(EDo::Lever, ToPt(pawnshop::FuseStand), ToPt(pawnshop::FuseStand) + Pt{0.4f, 0.f}, Dt); return; }
+		if (J.Bit.State == EDrill::Jammed && !J.Crew[2].Up() && !M.Bag) { Doing = "fixing"; Work(EDo::FixDrill, Safe, Safe + Pt{0.f, 0.5f}, Dt); return; }
+		if (M.Bag) { Carry(Dt); return; }
+		if (J.bPhone && J.TradesLeft > 0 && J.Hostages() > 0 && !J.H.bLineCut && !bHot && Level > 0) { Doing = "telephone"; Work(EDo::Trade, J.W.Nearest(ToPt(pawnshop::ShopPhone) + Pt{-0.75f, -0.35f}), ToPt(pawnshop::ShopPhone), Dt); return; }
+		if ((Style == EStyle::Rush || Style == EStyle::NoDrill || J.SecondsLoud() > 900) && J.Car == ECarState::None && OrderIn <= 0.f) { OrderIn = 5.f; J.Order(EOrder::Car); }
+		if (J.H.bSafeOpened && J.BagsLeft() > 0 && SafeLeft()) { Doing = "emptying the safe"; Work(EDo::TakeSafe, Safe, Safe + Pt{0.f, 0.5f}, Dt); return; }
+		if (Lying > 0 && J.CarHere()) { if (OrderIn <= 0.f) { OrderIn = Level == 0 ? 6.f : 3.f; const LootBag* B = Loose(); if (B) J.Order(EOrder::TakeBag, B->At); } if (const LootBag* B = Loose(true)) if (!Holding() || Me().Dist(B->At) < 5.f) { Doing = "bag"; Work(EDo::PickBag, B->At, B->At, Dt, 1.f); return; } }
+		if (!J.H.bSafeOpened && Style != EStyle::Rush && Style != EStyle::NoDrill && J.Bags.size() >= (Level == 0 ? 2u : 3u) && Level < 2) { Hold(Dt); return; } // the safe pays better, leave hands for it
+		if (Style != EStyle::Camp || J.SecondsLoud() > 400) if (!Holding() || Level == 2) if (Shelf(Dt)) return;
+		Hold(Dt);
+	}
+	bool MateHelped(int I) const { for (int L = 0; L < 3; ++L) if (L != I && J.Crew[L].Up() && J.Crew[L].Task == EMate::Revive && J.Crew[L].Target == 100 + I) return true; return false; }
+	bool Holding() const { return J.Phase == EWave::Assault && J.PoliceAlive() > 2 && Style != EStyle::Rush && Style != EStyle::NoDrill; } // sit the wave out in the back room
+	bool SafeLeft() const { int N = 0; for (const LootBag& B : J.Bags) N += B.Kind == EBag::Cash || B.Kind == EBag::Silver; return N < 3; }
+	bool Nothing() const { return !SafeLeft() || Style == EStyle::Rush || Style == EStyle::NoDrill ? std::all_of(J.Counters.begin(), J.Counters.end(), [](const Counter& C) { return C.State > 1; }) : false; }
+	int LooseBags() const { int N = 0; for (const LootBag& B : J.Bags) N += B.By == -2 && !B.bLoaded; return N; }
+	const LootBag* Loose(bool bFree = false) const { const LootBag* B = nullptr; for (const LootBag& Q : J.Bags) if (Q.By == -2 && !Q.bLoaded && Q.Fly <= 0.f) { if (bFree) { bool bT = false; for (const Mate& M : J.Crew) bT |= M.Up() && M.Order == EOrder::TakeBag && M.Target == Q.Id; if (bT) continue; } if (!B || Q.At.Dist(J.CarAt) < B->At.Dist(J.CarAt)) B = &Q; } return B; }
+	bool Shelf(float Dt) {
+		const Counter* B = nullptr; int Id = 0; for (size_t I = 0; I < J.Counters.size(); ++I) { const Counter& C = J.Counters[I]; if (C.State < 2 && (!B || C.Stand.Dist(Me()) < B->Stand.Dist(Me()))) { B = &C; Id = int(I); } } if (!B || J.Bags.size() >= 8u || int(J.Bags.size()) >= Want + (SafeLeft() ? 0 : 1)) return false; (void)Id;
+		Doing = "shop floor"; Work(B->State ? EDo::BagGoods : EDo::Smash, B->Stand, B->At, Dt, 0.4f); return true;
+	}
+	void Carry(float Dt) {
+		const bool bIn = J.W.Inside(Me()); Doing = "carrying"; if (J.CarHere()) { if (Me().Dist(J.CarAt) < 6.f && J.W.Reach(Me(), 1.5f, J.CarAt, 1.5f) > 0.55f && Me().Dist(J.CarAt) > 3.2f) { LookAt(J.CarAt, 1.5f); if (std::fabs(WrapAngle(YawOf(J.CarAt - Me()) - In.Yaw)) < 0.12f) In.Buttons |= BtnThrow; } else if (Work(EDo::LoadBag, J.CarAt + Norm(Me() - J.CarAt) * 1.9f, J.CarAt, Dt, 0.4f)) return; return; }
+		const Pt Pile = J.Pile(); if (bIn && Me().Dist(Pile) < 2.2f) { LookAt(Pile, 0.2f); In.Buttons |= BtnThrow; return; } GoTo(Pile, Dt, 0.5f);
+	}
+	void Hold(float Dt) { // guard the drill or wait for the car, watching the doors
+		if (Style != EStyle::Camp && Me().Dist(jobmap::ShopMiddle) < 14.f && J.Me.Health > 45.f && J.Me.Armour > J.T.Armour * 0.6f) { // go and meet them
+			const Known* B = nullptr; for (const auto& P : Seen) if (Age - P.second.Last < 6.f && P.second.Z < 1.f && P.second.At.Dist(Me()) < 18.f && (!B || P.second.At.Dist(Me()) < B->At.Dist(Me()))) B = &P.second;
+			if (B && J.W.Inside(B->At)) { Doing = "meeting them"; GoTo(J.W.Nearest(B->At), Dt, 2.5f); LookYaw = YawOf(Path.empty() ? B->At - Me() : Path.front() - Me()); LookPitch = 0.f; return; }
+			if (J.Phase == EWave::Assault || J.Phase == EWave::Push || J.PoliceAlive() > 0) { const Pt Posts_[] = {{-0.6f, 5.9f}, {2.6f, 6.0f}, {-3.0f, 5.6f}}; const Pt P = J.W.Nearest(Posts_[(int(Age / 25.f) + Level) % 3]); Doing = "holding the shop"; if (GoTo(P, Dt, 0.4f)) { if ((Waited -= Dt) <= 0.f) { Waited = R.In(0.8f, 1.8f); WatchK = R.Below(4); } const Pt D[] = {{2.2f, 0.f}, {-1.f, 0.f}, {2.75f, 11.f}, {2.2f, 0.f}}; LookYaw = YawOf(D[WatchK] - Me()); LookPitch = 0.f; if (Level > 0) In.Buttons |= BtnCrouch; } return; } }
+		const Pt At = Style == EStyle::Rush || !J.H.bSafeOpened || Style == EStyle::Camp ? (Style == EStyle::Rush || Style == EStyle::NoDrill ? Pt{1.9f, 9.3f} : Pt{-1.98f, 9.88f}) : Pt{1.95f, 9.3f}; Doing = "holding"; const Pt Watch[] = {{-3.15f, 6.7f}, {0.f, 7.85f}, {3.15f, 6.7f}, {2.75f, 11.f}};
+		if (GoTo(J.W.Nearest(At), Dt, 0.4f)) { if ((Waited -= Dt) <= 0.f) { Waited = R.In(1.f, 2.2f); WatchK = R.Below(4); } const Pt D = Watch[WatchK]; LookYaw = YawOf(D - Me()); LookPitch = 0.f; if (Level > 0) In.Buttons |= BtnCrouch; }
+	}
+	int WatchK = 0;
+
+	// ---- the quiet job ----
+	void Quietly(float Dt) {
+		Hero& M = J.Me; ShoutIn -= Dt; OrderIn -= Dt; const bool bIn = J.W.Inside(Me()); const Pt Safe = ToPt(pawnshop::SafeStand);
+		if (Style != EStyle::Quiet && Style != EStyle::Mixed) { // straight in through the front
+			if (!M.bMasked) { Doing = "to the front"; if (GoTo(jobmap::FrontOut, Dt, 0.8f)) In.Buttons |= BtnMask; else if (M.Mask > 0.f) In.Buttons |= BtnMask; return; }
+			Doing = "through the front"; if (ShoutIn <= 0.f && bIn) { In.Buttons |= BtnShout; ShoutIn = 5.f; } if (GoTo(jobmap::FrontIn + Pt{0.f, 1.5f}, Dt, 0.4f)) { LookAt(jobmap::ShopMiddle + Pt{0.f, 3.f}, 2.6f); if (!bLastFire) In.Buttons |= BtnFire; bLastFire = !bLastFire; } return; }
+		if (!M.bMasked) { Doing = "round the back"; if (!GoTo(jobmap::BackOut, Dt, 0.5f)) return; if (J.bOpen || M.Mask > 0.f || true) In.Buttons |= J.bOpen ? 0u : uint32_t(BtnMask); return; }
+		const Guard* G = nullptr; bool bUp = false; for (const Guard& Q : J.H.Guards) { if (Q.Up()) { bUp = true; const auto It = Seen.find(Q.Id); if (It != Seen.end() && (!G || Q.At.Dist(Me()) < G->At.Dist(Me()))) G = &Q; } }
+		if (G && G->Task == ETask::Chase) { // caught: fight with the fists, or draw when that goes wrong
+			LookAt(G->At, 1.4f); Doing = "fist fight"; if (M.Health < 55.f || Level == 0) { if (std::fabs(WrapAngle(YawOf(G->At - Me()) - In.Yaw)) < 0.12f && !bLastFire) In.Buttons |= BtnFire; bLastFire = !bLastFire; return; }
+			if (G->WindUp > 0.f && G->WindUp < 0.2f && !G->bAiming) In.Buttons |= BtnAim; else if (G->At.Dist(Me()) < 1.4f && R.Unit() < 0.08f) In.Buttons |= BtnMelee; else if (G->At.Dist(Me()) > 1.3f) Move(Norm(G->At - Me())); return; }
+		if (!bIn && !bWent) { // wait until his steps are far away
+			Doing = "at the back door"; const JobOffer O = J.Nearby(); if (M.Busy.Do == EDo::PryBack) { In.Buttons |= BtnUse; LookAt(jobmap::BackDoor, 1.f); return; }
+			Waited += Dt; if (O.Do == EDo::PryBack && (!G || G->At.Dist(Me()) > 5.f || Waited > 40.f)) { LookAt(jobmap::BackDoor, 1.f); In.Buttons |= BtnUse; return; } if (J.W.bBackOpen) { bWent = true; return; } GoTo(jobmap::BackOut + Pt{0.f, -0.3f}, Dt, 0.25f); LookAt(jobmap::BackDoor, 1.f); return; }
+		bWent = true; In.Buttons |= BtnCrouch;
+		if (bUp) { // take the watchman from behind, or keep away from his eyes
+			if (M.Busy.Do == EDo::Takedown) { In.Buttons |= BtnUse; if (G) LookAt(G->At, 1.3f); Doing = "taking him down"; return; }
+			if (G) { const Pt To = Me() - G->At; const float L = Len(To); const Pt N = Norm(To); const float Facing = N.X * G->Face.X + N.Y * G->Face.Y; if (J.Nearby().Do == EDo::Takedown) { In.Buttons |= BtnUse; LookAt(G->At, 1.3f); return; }
+				if (Facing > 0.2f && L < 7.f && J.W.Walls(Me(), G->At) == 0) { Doing = "hiding"; for (const auto& C : pawnshop::Cover) if (ToPt(C).Dist(Me()) < 0.4f && L > 1.2f && J.H.Heat() < 0.75f) { LookYaw = YawOf(G->At - Me()); LookPitch = 0.f; return; } Pt B = Me(); float D = 1e9f; for (const auto& C : pawnshop::Cover) { const Pt P = ToPt(C); const float V = P.Dist(Me()) + (P.Dist(G->At) < 1.5f ? 8.f : 0.f); if (V < D) { D = V; B = P; } } GoTo(B, Dt, 0.2f); return; }
+				if (Facing > -0.3f || (L > 3.2f && G->At.Dist(jobmap::ClockStand) > 1.2f)) { Doing = "lurking"; Lurk(Dt); return; }
+				Doing = "creeping up"; GoTo(L < 4.f ? J.W.Nearest(G->At - G->Face * 0.8f) : G->At, Dt, 0.3f); if (L > 5.f && !J.H.Map.Power[1]) In.Buttons &= ~uint32_t(BtnCrouch); return; }
+			Doing = "waiting for him"; Lurk(Dt); return; }
+		In.Buttons &= ~uint32_t(BtnCrouch);
+		for (const Guard& Q : J.H.Guards) if (!Q.Up() && Q.DownFor > -100.f && M.Ropes > 0) { Doing = "tying him"; Work(EDo::Tie, Q.At, Q.At, Dt, 0.7f); return; }
+		if (Style == EStyle::Mixed && int(J.Bags.size()) + J.BagsLoaded() > 2 && Level > 0 && !M.Bag && R.Unit() < Dt * 0.05f) { In.Buttons |= BtnFire; return; }
+		if (OrderIn <= 0.f && !J.bCrewIn) { OrderIn = 4.f; J.Order(EOrder::Follow, Me()); }
+		if (J.ClockDue < 22.f && J.PunchesLeft > 0 && M.bKey) { if (J.AtDial()) J.LeaveDial(); if (!M.Bag) { Doing = "the clock"; Work(EDo::PunchClock, jobmap::ClockStand, jobmap::ClockStand + Pt{0.f, 0.5f}, Dt); return; } }
+		if (!J.H.bLineCut && Level > 0 && !M.Bag) { Doing = "phone line"; Work(EDo::CutLine, J.H.LineBox(), J.H.LineBox() + Pt{0.4f, 0.3f}, Dt); return; }
+		if (M.Bag) { Carry(Dt); return; }
+		const int Loaded = J.BagsLoaded(); if (Loaded >= Want || (Loaded >= 3 && (J.PunchesLeft == 0 && J.ClockDue < 30.f)) || (Loaded >= 3 && Nothing() && LooseBags() == 0)) { Doing = "slipping away"; Work(EDo::EnterCar, J.CarAt + Norm(Me() - J.CarAt) * 1.7f, J.CarAt, Dt, 0.5f); return; }
+		if (!J.H.bSafeOpened && Style == EStyle::Quiet && bDialPlan) { Doing = "the dial"; if (J.AtDial()) { Crack(Dt); return; } In.Buttons |= BtnCrouch; Work(EDo::Dial, Safe, Safe + Pt{0.f, 0.5f}, Dt, 0.25f); return; }
+		if (!J.H.bSafeOpened && J.Bit.State == EDrill::None) { Doing = "drill"; Work(EDo::PlaceDrill, Safe, Safe + Pt{0.f, 0.5f}, Dt); if (J.Nearby().Do == EDo::Dial) In.Buttons &= ~uint32_t(BtnUse); return; }
+		if (J.H.bSafeOpened && SafeLeft()) { Doing = "emptying the safe"; Work(EDo::TakeSafe, Safe, Safe + Pt{0.f, 0.5f}, Dt); return; }
+		if (LooseBags() > 0) { if (OrderIn <= 0.f && J.bCrewIn) { OrderIn = 2.f; if (const LootBag* B = Loose()) J.Order(EOrder::TakeBag, B->At); } if (const LootBag* B = Loose(true)) { Work(EDo::PickBag, B->At, B->At, Dt, 1.f); return; } }
+		if (Shelf(Dt)) { In.Buttons |= M.Busy.Do == EDo::None ? 0u : uint32_t(BtnUse); return; } Doing = "waiting"; GoTo(Pt{-0.8f, 8.f}, Dt, 0.5f);
+	}
+	void Lurk(float Dt) { // out of sight of the doors, near the clock he has to punch
+		if (LurkAt.X > 90.f) { float Low = 1e9f; for (const auto& C : pawnshop::Cover) { const Pt P = ToPt(C); if (P.Y < 8.1f || !J.W.Free(P)) continue; const float V = std::fabs(P.Dist(jobmap::ClockStand) - 2.f) + (J.W.Sees(Pt{0.f, 7.6f}, 1.6f, P, 1.f) ? 3.f : 0.f) + (J.W.Sees(Pt{3.15f, 6.4f}, 1.6f, P, 1.f) ? 3.f : 0.f) + R.In(0.f, 0.6f); if (V < Low) { Low = V; LurkAt = P; } } }
+		if (GoTo(LurkAt, Dt, 0.2f)) { LookYaw = YawOf(jobmap::ClockStand + Pt{0.f, -1.5f} - Me()); LookPitch = 0.f; }
+	}
+	Pt LurkAt{99.f, 0.f};
+	void Crack(float Dt) { // by ear, as a player does
+		LookAt(ToPt(pawnshop::SafeStand) + Pt{0.f, 0.5f}, 1.f); if ((NotchIn -= Dt) > 0.f) return; const int Dir = J.H.Safe.Progress() % 2 == 0 ? 1 : -1; const SafeLock::EEvent E = J.Dial(Dir); NotchIn = J.H.Whisper() > 0.f ? 0.34f : 0.2f;
+		if (E == SafeLock::EEvent::Gate) { NotchIn = 0.35f; if (R.Unit() < 0.15f - 0.05f * float(Level)) return; if (J.H.Safe.Progress() == 2) J.Handle(); else J.Dial(-Dir); }
+	}
+};
+
+} // namespace nr

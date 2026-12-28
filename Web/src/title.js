@@ -1,5 +1,6 @@
 // The opening: a nickel falls through the rain into a puddle, and the sign wakes up in its ripples. The same shot is the living title screen.
-import { THREE, U, surface } from './world.js';
+import { THREE, U, surface, at } from './gfx.js';
+import { clamp, lerp, smooth, opt } from './core.js';
 export const LAND = 3.3;
 export class Title {
 	constructor(world) {
@@ -34,10 +35,26 @@ void main(){vec2 u=(uv0-vec2(.5,.40))*zoom+vec2(.5,.40);vec2 p=vec2((u.x-.5)*asp
 	draw(dt, asp, snd, calm) {
 		const w = this.w, t = this.t += dt, u = this.u; u.asp.value = asp; u.calm.value = calm ? 1 : 0; this.cam.aspect = asp; this.cam.updateProjectionMatrix();
 		const zm = Math.min(1, t / (LAND + 2.2)); u.zoom.value = calm ? 1 : .80 + .20 * (zm * zm * (3 - 2 * zm)); const y0 = 1.5, y1 = -.54, k = Math.min(1, Math.max(0, (t - .5) / (LAND - .5))), fall = k < .12 ? k * 1.1 : .132 + (k - .12) * .986, slow = Math.pow(fall, 1.35); this.holder.visible = t < LAND; this.holder.position.set(Math.sin(k * 3) * .06, y0 + (y1 - y0) * slow, .55 - k * .55); this.holder.rotation.set(t * 5.3, t * 1.7, t * .8);
-		if (!this.landed && t >= LAND) { this.landed = true; u.hit.value = U.uTime.value; snd.fx('plink'); snd.fx('coin1'); for (const d of this.drops) { const a = Math.random() * 6.28, r = .15 + Math.random() * .55; d.d.visible = true; d.d.position.set(0, y1, 0); d.v.set(Math.cos(a) * r, 1.1 + Math.random() ** 2 * 2.6, Math.sin(a) * r * .6); d.d.scale.setScalar(.4 + Math.random()); } }
+		if (!this.landed && t >= LAND) { this.landed = true; u.hit.value = U.uTime.value; snd?.fx('plink'); snd?.fx('coin1'); for (const d of this.drops) { const a = Math.random() * 6.28, r = .15 + Math.random() * .55; d.d.visible = true; d.d.position.set(0, y1, 0); d.v.set(Math.cos(a) * r, 1.1 + Math.random() ** 2 * 2.6, Math.sin(a) * r * .6); d.d.scale.setScalar(.4 + Math.random()); } }
 		for (const d of this.drops) if (d.d.visible) { d.v.y -= 6.5 * dt; d.d.position.addScaledVector(d.v, dt); d.d.scale.y = d.d.scale.x * (1 + Math.abs(d.v.y) * 1.1); if (d.d.position.y < y1 - .1) d.d.visible = false; }
-		if (t > LAND + .55 && u.on.value < 1) { u.on.value = Math.min(1, u.on.value + dt * .95); if (!this.lit) { this.lit = true; snd.fx('fire'); snd.fx('thunder'); } }
+		if (t > LAND + .55 && u.on.value < 1) { u.on.value = Math.min(1, u.on.value + dt * .95); if (!this.lit) { this.lit = true; snd?.fx('neon'); snd?.fx('thunder'); } }
 		const L = U.uL.value, D = U.uLd.value, C = U.uLc.value, on = u.on.value; const keep = U.uPow.value.clone(); U.uPow.value.set(0, 0, 1); L[0].set(1.6, 1.4, 2.4, 9); D[0].set(0, 0, 0, -1); C[0].set(17, 15, 13, 0); L[1].set(-2, .4, 1, 9); D[1].set(0, 0, 0, -1); C[1].set(3 + on * 6, .5, .7, 0); L[2].set(0, -1.4, 1.2, 5); D[2].set(0, 0, 0, -1); C[2].set(1.6, 2.6, 4.6, 0); L[3].w = 0;
-		U.uTime.value += dt; const r = w.r; r.setRenderTarget(w.rt); r.setClearColor(0, 1); r.clear(); r.render(this.bg, w.flat); r.clearDepth(); r.render(this.sc, this.cam); U.uPow.value.copy(keep); L[0].w = L[1].w = L[2].w = 0; w.fin.exp.value = 1.75 + on * .35; w.post();
+		U.uTime.value += dt; const r = w.r; r.setRenderTarget(w.rt); r.setClearColor(0, 1); r.clear(); this.quad.material.depthTest = false; r.getContext().depthRange(0, 1); r.render(this.bg, w.flat); r.clearDepth(); r.render(this.sc, this.cam); U.uPow.value.copy(keep); L[0].w = L[1].w = L[2].w = 0; const e = w.exp; w.exp = 1.75 + on * .35; w.fin.airOn.value = 0; const q = w.qual; w.qual = 0; w.post(this.cam); w.qual = q; w.exp = e;
 	}
+}
+
+// After the coin: three looks at the same minute, then the title. A key ends it at any moment.
+export class Opening {
+	constructor(app) { this.a = app; this.t = 0; this.coin = null; this.ids = [100, 101, 102, 990]; }
+	start(skip) { this.t = skip ? 99 : 0; this.done = !!skip; this.coin ||= new Title({ ...this.a.view, r: this.a.view.r, items: this.a.shop.items, get rt() { return this.v.rt; }, v: this.a.view, get flat() { return this.v.flat; }, get fin() { return this.v.fin; }, get exp() { return this.v.exp; }, set exp(e) { this.v.exp = e; }, get qual() { return this.v.qual; }, set qual(q) { this.v.qual = q; }, post(c) { this.v.post(c); } }); this.coin.start(false); this.said = 0; this.shot = -1; }
+	walk(dt, y0, y1, k, gap = .85) { const C = this.a.parts.crowd, e = this.a.view.cam.position; this.ids.forEach((id, i) => { const x = .55 + (i - 1.5) * gap, y = lerp(y0, y1, k) + (i % 2) * .5 - (i === 1 ? .35 : 0), q = C.get(id, i === 3 ? 9 : 9 + i, i); q?.set({ id, kind: 9, x, y, z: y < -4.1 && y > -16.1 ? -.13 : 0, yaw: 0, speed: k < 1 ? 1.32 : 0, pose: k < 1 ? 1 : 0, gun: -1, flags: 1, aim: 0 }, dt, e, null); }); }
+	frame(dt) { // true when it is over
+		const a = this.a, v = a.view, c = v.cam, t = this.t += dt, calm = opt.motion; if (this.done) return true; const A = 6.4, B = 11.2, C = 15.6; v.handsOn = false;
+		if (t < A) { v.fade = t > A - .35 ? (t - A + .35) / .35 : 0; this.coin.draw(dt, innerWidth / innerHeight, a.sound, calm); return false; }
+		a.parts.crowd.begin(); const f = (x, y, h, tx, ty, th, fov) => { c.position.copy(at(x, y, h)); c.up.set(0, 1, 0); c.lookAt(at(tx, ty, th)); if (c.fov !== fov) { c.fov = fov; c.updateProjectionMatrix(); } };
+		if (t < B) { const k = (t - A) / (B - A), q = smooth(k); f(lerp(-7.5, -5.0, q), lerp(-15.5, -14.8, q), lerp(.42, .62, q), lerp(2.2, 1.2, q), -3.4, lerp(1.8, 1.5, q), 48); this.walk(dt, -14.0, -6.8, k); v.fade = clamp(1 - k * 7, 0, 1); if (this.said < 1 && t > A + .4) { this.said = 1; a.hud?.say?.('', ''); a.caption('Port Sorrow, 1952'); } }
+		else if (t < C) { const k = (t - B) / (C - B); f(lerp(-.9, -.45, smooth(k)), lerp(4.6, 4.1, k), 1.42, .7, -2, 1.38, 40); this.walk(dt, -6.8, -1.9, Math.min(1, k * 1.5), .74); if (this.said < 2) { this.said = 2; a.caption(''); } if (this.said < 3 && k > .52) { this.said = 3; a.street.strike(1.6); a.sound?.fx?.('thunder'); } v.fade = k > .93 ? (k - .93) / .07 : clamp(1 - k * 8, 0, 1); }
+		else { a.parts.crowd.end(); a.caption(''); this.done = true; v.fade = 0; return true; } a.parts.crowd.end(); return false;
+	}
+	stop() { this.done = true; this.a.view.fade = 0; this.a.caption(''); this.a.parts.crowd.clear(); }
 }

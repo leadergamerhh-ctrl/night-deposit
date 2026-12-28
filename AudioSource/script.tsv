@@ -1,0 +1,275 @@
+who	use	priority	style	text
+dot	mask	2	low and dry	Moon's up. Masks on.
+dot	mask	2	low and dry	Faces away, everybody.
+dot	loud	3	shouts	So much for quiet. Here we go!
+dot	loud	3	shouts	That's the bell! Make some noise!
+dot	patrol	3	shouts	Patrolmen, front door!
+dot	patrol	3	shouts	Blue coats coming in!
+dot	riot	4	shouts	Riot gun! Steel hat! Keep him back!
+dot	riot	4	shouts	Shotgun! Don't let him get close!
+dot	bulldog	4	shouts	Bulldog! Steel chest! Go around him!
+dot	bulldog	4	shouts	He's wearing a stove! Shoot the head!
+dot	gasser	4	shouts	Gas man! Pop the tank on his back!
+dot	gasser	4	shouts	Tear gas! Somebody ruin his day!
+dot	lineman	4	shouts	Lineman! He's after our power!
+dot	lineman	4	shouts	The fellow with the cutters! Drop him!
+dot	marksman	5	shouts	Rifle on the roof across the street! Keep your heads down!
+dot	marksman	5	shouts	Glint on the roof! Get off the window!
+dot	marksman_mine	2	focused	Rifle across the street. He's mine.
+dot	squad	3	shouts	Two squad cars, pulling up!
+dot	drill_jam	3	shouts	Drill's stopped! Somebody kick it!
+dot	power_cut	3	shouts	Lights are out! Get to the fuse box!
+dot	reload	2	shouts	Reloading!
+dot	reload	2	shouts	Empty! Cover me!
+dot	kill	1	dry	One down.
+dot	kill	1	dry	He'll feel that tomorrow.
+dot	kill_marksman	3	smug	Got the rifle. You're welcome.
+dot	hurt	3	in pain	I'm hit! Still pretty!
+dot	down	5	in pain	I'm down! Somebody, please!
+dot	down	5	in pain	On the floor! I could use a hand!
+dot	revive	3	urgent	Hold on, I'm coming!
+dot	revive	3	urgent	Don't you die on my good coat!
+dot	revived	2	breathless	I owe you a drink. A tall one.
+dot	up	2	warm	On your feet, handsome.
+dot	wren_down	5	shouts	Wren's down! Get to Wren!
+dot	wave_start	3	shouts	Here they come! Pick a window!
+dot	wave_start	3	shouts	Round two, boys! Or is it three?
+dot	wave_end	3	breathless	They're falling back. Breathe.
+dot	wave_end	3	wary	Quiet. I don't trust quiet.
+dot	hostage	2	firm	Stay down. Hands where I can see them.
+dot	trade	3	urgent	Give them one. Buy us a minute.
+dot	bag_take	2	urgent	I've got a bag. Moving!
+dot	bag_loaded	2	dry	That one's in the trunk.
+dot	car_here	4	shouts	Car's here! Leave the spoons!
+dot	go	5	shouts	Go, go, go!
+dot	chase	3	shouts	Two behind us! Keep it moving!
+dot	roadblock	4	shouts	Roadblock! Take the side street!
+dot	chase_lost	3	relieved	They're gone. Slow down. Act married.
+dot	paid	2	amused	Count mine twice. I always do.
+dot	lost	3	tired	Well. That was a night.
+dot	gas	4	coughs	Gas! Out of the cloud!
+dot	ack_follow	1	brisk	On your heels.
+dot	ack_hold	1	brisk	I'll hold here.
+dot	clear	1	wary	Street's clear. For now.
+dot	talk	0	low and dry	They remember the skylight, you know. Every shop on Canal Street bolted theirs.
+dot	talk	0	low and dry	Somebody told the papers about the masks. They got my good side.
+dot	talk	0	low and dry	This town forgets a murder and remembers a hat.
+dot	talk	0	low and dry	My landlady described me to the police. Wrong height. I was insulted.
+sal	mask	2	quiet, gruff	Furnace is lit.
+sal	mask	2	quiet, gruff	Tin face on. Smells like paint.
+sal	loud	3	shouts	Finally! I hate whispering!
+sal	loud	3	shouts	Everybody on the floor! Now!
+sal	patrol	3	shouts	Cops at the door!
+sal	patrol	3	shouts	Here come the flat feet!
+sal	riot	4	shouts	Big shotgun! Big hat!
+sal	bulldog	4	shouts	Bulldog! He's built like an icebox!
+sal	bulldog	4	shouts	Tin chest! Hit him from behind!
+sal	gasser	4	shouts	That one's got gas! Shoot the can!
+sal	lineman	4	shouts	He's going for the wires!
+sal	marksman	5	shouts	Roof! Rifle! Heads down!
+sal	drill_jam	3	shouts	Drill quit! Augie, your baby's crying!
+sal	reload	2	shouts	Loading!
+sal	reload	2	shouts	Gimme a second, I'm dry!
+sal	kill	1	gruff	Good night, officer.
+sal	kill	1	shouts	Next!
+sal	hurt	3	in pain	Ow! That's my bowling arm!
+sal	down	5	in pain	I'm down! It's not the knee, it's the bullet!
+sal	down	5	in pain	Little help! Big fella on the floor!
+sal	revive	3	shouts	Stay put! I'll carry you if I gotta!
+sal	revive	3	shouts	Coming! Don't go toward no light!
+sal	revived	2	groggy	Thanks. I saw my grandmother. She was mad.
+sal	up	2	warm, gruff	There you go. Good as used.
+sal	wren_down	5	shouts	They got Wren! Cover me!
+sal	wave_start	3	shouts	Here it comes! Hold the room!
+sal	wave_start	3	shouts	They brought friends!
+sal	wave_end	3	shouts	That's right, keep walking!
+sal	wave_end	3	breathless	They're backing off. Anybody got a sandwich?
+sal	bag_take	2	gruff	Gimme that. It's light.
+sal	bag_take	2	shouts	Bag's moving!
+sal	bag_loaded	2	shouts	One in the trunk!
+sal	bag_loaded	2	shouts	That's another one for the car!
+sal	bag_last	3	excited	Last bag! Then we're ghosts!
+sal	silver	2	straining	Who eats with this much silver?
+sal	furs	2	amazed	Furs. My mother would faint.
+sal	counters	2	shouts	Smash the glass! Grab the shiny!
+sal	hostage	2	calm	Nobody's a hero today, okay? Okay.
+sal	hostage	2	calm	Hands behind you, pal. Nice and easy.
+sal	car_here	4	shouts	That's our ride! Move!
+sal	go	5	shouts	Run! Run like it's rent day!
+sal	chase	3	shouts	They're on our tail!
+sal	chase	3	shouts	Hang on to something!
+sal	paid	2	happy	I'm buying a steak the size of a hat.
+sal	lost	3	sad	I still had a bag in my hand, too.
+sal	gas	4	coughs	My eyes! Open a window!
+sal	ack_follow	1	gruff	Right behind you.
+sal	ack_hold	1	gruff	I ain't moving.
+sal	talk	0	quiet, gruff	Last time we used the back door. Bet you a nickel he's sitting on it now.
+sal	talk	0	hurt feelings	The paper called me a large man. Large. I got feelings.
+sal	talk	0	quiet, gruff	Butcher on Ninth says he saw us. He says I was taller.
+sal	talk	0	quiet, gruff	You ever notice the rain stops right when you gotta be quiet?
+augie	mask	2	nervous, quiet	Clock's ticking.
+augie	mask	2	nervous, quiet	Can everybody breathe in these? Just me?
+augie	loud	3	panicked	Okay, loud. Loud is fine. Loud is fast!
+augie	drill_set	3	proud	Drill's set. Let her eat.
+augie	drill_set	3	proud	She's biting. Nobody touch her.
+augie	drill_jam	4	shouts	She's jammed! I'm on it!
+augie	drill_jam	4	shouts	Bit's stuck! Give me five seconds!
+augie	drill_fixed	3	relieved	There's my girl. Turning again.
+augie	drill_fixed	3	relieved	Fixed! I only cried a little!
+augie	drill_half	3	shouts	Halfway through the door!
+augie	drill_near	3	excited	Nearly there. Smell that? Money and hot oil.
+augie	drill_done	4	shouts	We're through! Open her up!
+augie	power_cut	4	shouts	No juice! Somebody throw the fuse lever!
+augie	power_back	3	shouts	Power's back! Drill's turning!
+augie	patrol	3	panicked	Police! So many police!
+augie	riot	4	panicked	Shotgun! Shotgun! Not near the drill!
+augie	bulldog	4	panicked	Tin man with a machine gun!
+augie	gasser	4	panicked	Gas bomb! Aim for the tank!
+augie	lineman	4	shouts	That's the power company! The bad kind!
+augie	marksman	5	panicked	Is that a rifle? That's a rifle! On the roof!
+augie	reload	2	shouts	Out! I'm out! Reloading!
+augie	reload	2	shouts	Where do the bullets go? Kidding!
+augie	kill	1	amazed	I got one! I think I got one!
+augie	hurt	3	in pain	That was my ear! I use that ear!
+augie	down	5	in pain	I'm down! Tell the drill I love her!
+augie	down	5	in pain	Help! Mechanic on the floor!
+augie	revive	3	shouts	I'm coming! I fix things!
+augie	revived	2	groggy	Am I alive? Nobody lie to me.
+augie	up	2	relieved	Up you get. All gears turning.
+augie	wren_down	5	panicked	Wren's down! Oh no. Oh no, no.
+augie	wave_start	3	panicked	They're coming back! All of them!
+augie	wave_end	3	breathless	They stopped! Why did they stop?
+augie	bag_take	2	straining	Got a bag. Had a back, too.
+augie	car_call	3	shouts	Calling the car! Hold on a minute!
+augie	car_call	3	shouts	Car's on its way! Clear the street!
+augie	car_here	4	shouts	Engine's running! Get in!
+augie	car_alley	4	shouts	Car's in the alley! Back door!
+augie	car_street	4	shouts	Car's out front! Go!
+augie	go	5	shouts	Get in, get in, get in!
+augie	chase	3	shouts	Hold your hats!
+augie	chase	3	nervous	That light was yellow! Mostly!
+augie	chase_lost	3	relieved	Nobody behind us. I can feel my hands again.
+augie	hideout	3	quiet	Garage ahead. Lights off.
+augie	paid	2	happy	Split four ways, minus the paint job.
+augie	lost	3	sad	I left my good wrench in there.
+augie	clock	4	urgent whisper	The watchman's clock! Somebody punch it!
+augie	gas	4	coughs	Can't see! Can't breathe! Don't like it!
+augie	train	1	whispers	Hear that train? That's free noise.
+augie	ack_follow	1	nervous	Coming, coming!
+augie	ack_hold	1	nervous	Staying. Staying is good.
+augie	talk	0	nervous, quiet	They bought a second bell. With its own battery. I respect that.
+augie	talk	0	nervous, quiet	The telephone girls know everything. One of them described my shoes.
+augie	talk	0	nervous, quiet	Every job, they fix the hole we used. We're practically the building inspector.
+augie	talk	0	nervous, quiet	If we skip the drill next time, they'll stop listening for it. That's science.
+wren	mask	2	low, calm	Masks on. No names.
+wren	mask	2	low, calm	Heron's ready. Let's go to work.
+wren	loud	3	shouts	Quiet's over! Do it the loud way!
+wren	shout_civ	3	shouts	Everybody down! Stay down and you go home!
+wren	shout_civ	3	shouts	On the floor! Hands flat!
+wren	shout_civ	3	shouts	Down! It's only Moreau's money!
+wren	shout_cop	3	shouts	Drop it! Walk away!
+wren	shout_cop	3	shouts	Put the gun down, son!
+wren	order_follow	2	shouts	With me!
+wren	order_hold	2	shouts	Hold this spot!
+wren	order_bag	2	shouts	Take that bag!
+wren	order_revive	3	shouts	Get them up!
+wren	order_car	3	shouts	Everybody to the car!
+wren	reload	2	shouts	Reloading!
+wren	reload	2	shouts	Cover me, loading!
+wren	down	5	in pain	I'm hit! I'm down!
+wren	down	5	in pain	Can't stand. Somebody get over here!
+wren	revived	2	breathless	Thanks. Where were we?
+wren	safe	1	whispers	Come on, sweetheart. Open up.
+wren	safe_open	2	quietly pleased	There she is.
+wren	page	3	low, serious	The ledger page. One name closer.
+wren	drill_jam	3	shouts	Drill's jammed!
+wren	bag_throw	1	shouts	Catch!
+wren	trade	3	shouts	Sergeant! One of yours for one of ours!
+wren	trade	3	shouts	I'm sending one out! Hold your fire!
+wren	chase	3	tense	Keep your heads down. I know this street.
+wren	paid	2	satisfied	Every nickel counts tonight.
+wren	lost	3	tired	They'll remember this one. So will I.
+wren	talk	0	low, tired	Twelve years, and the same rain.
+wren	talk	0	low, tired	I pawned a watch here once. Only honest thing I did that week.
+cop1	stop	3	shouts	Police! Drop the gun!
+cop1	stop	3	shouts	Freeze! You in the mask!
+cop1	spot	3	shouts	There! Behind the counter!
+cop1	spot	3	shouts	I see one! I see one!
+cop1	push	3	shouts	Move up! I got you covered!
+cop1	push	3	shouts	Go! Through the door!
+cop1	flank	3	shouts	Take the alley! Go around!
+cop1	reload	2	shouts	Reloading! Cover me!
+cop1	hurt	2	in pain	I'm hit!
+cop1	man_down	3	shouts	Officer down! Officer down!
+cop1	gas	4	shouts	Gas going in! Stand clear!
+cop1	fallback	3	shouts	Pull back! Pull back!
+cop1	surrender	3	terrified	Don't shoot! I'm done! I'm done!
+cop1	lost	2	wary	Where'd he go?
+cop1	drill	3	shouts	They got a drill running! Stop that drill!
+cop1	hostage	3	shouts	Hold fire! Civilians!
+cop1	chase	3	shouts	They're turning! Stay on them!
+cop1	street	0	friendly	Evening. Mind the puddles.
+cop1	odd_mask	2	suspicious	Hey. What's with the mask?
+cop2	stop	3	shouts	Hands up! Right now!
+cop2	stop	3	shouts	Port Sorrow police! Let me see those hands!
+cop2	spot	3	shouts	Shooter inside!
+cop2	spot	3	shouts	By the safe! By the safe!
+cop2	push	3	shouts	Keep moving! Don't bunch up!
+cop2	flank	3	shouts	Two of you, round the back!
+cop2	reload	2	shouts	I'm empty! Loading!
+cop2	hurt	2	in pain	Agh! My leg!
+cop2	man_down	3	shouts	We lost one! Man down!
+cop2	gas	4	shouts	Smoke them out!
+cop2	fallback	3	shouts	Everybody back to the cars!
+cop2	surrender	3	terrified	Okay, okay! I got kids!
+cop2	lost	2	wary	Check the back room.
+cop2	power	3	shouts	Cutting the power!
+cop2	marksman	3	calm	I got the window.
+cop2	street	0	bored	Move along, folks.
+cop2	chase	3	shouts	Cut them off at the bridge!
+cop3	riot	4	shouting, deep	Out of my way! I'm going in!
+cop3	riot	4	shouting, deep	Knock knock! Stand back, boys!
+cop3	bulldog	4	growling	Come on out, tin face!
+cop3	bulldog	4	laughing, growling	That all you got? That tickles!
+cop3	hurt	2	in pain	You dented it!
+sergeant	wave_1	5	shouts	This is Sergeant Malloy! Come out now, and nobody tells your mothers!
+sergeant	wave_2	5	shouts	You had your chance! Second squad, get in there!
+sergeant	wave_3	5	shouts	I got a man on the roof, I got all night, and I got a thermos!
+sergeant	wave_4	5	shouts	That was my last nice word! Go get them!
+sergeant	wave_5	5	shouts	Again! And this time, wipe your feet and shoot straight!
+sergeant	pause	4	shouts	Hold your fire! Let them sweat!
+sergeant	pause	4	shouts	Talk to me in there! Who's still breathing?
+sergeant	pause	4	shouts	Nobody has to die over a pawnshop!
+sergeant	trade_offer	4	shouts	Send me a hostage, and you get your friend back!
+sergeant	trade_done	4	shouts	A deal's a deal! Here comes your friend!
+sergeant	trade_time	4	shouts	All right! That buys you a minute. One!
+sergeant	memory_drill	4	shouts	We know about the drill! We read the papers too!
+sergeant	memory_way	4	shouts	Same trick as last time, boys! Watch the alley!
+sergeant	arrest	4	shouts	That's one in the wagon!
+sergeant	car	4	shouts	They got a car coming! Block the street!
+sergeant	escape	4	shouts	They're running! Get to the cars!
+sergeant	lost	3	bitter	Every time. Every single time.
+man1	scream	3	terrified	Oh my God! They've got guns!
+man1	cower	2	terrified, whispering	Please, I just came in for a toaster!
+man1	cower	2	terrified	Take it! Take the radio! Take everything!
+man1	tied	1	nervous	Not so tight. I play piano.
+man1	run	4	shouts	Help! Police! In the pawnshop!
+man1	tell	3	breathless	Tin faces, officer! Like the carnival!
+man1	freed	2	relieved	I can go? Really? I'm going!
+man1	odd_mask	2	amused	Say, is it carnival already?
+man1	gunfire	3	shouts	Get inside! They're shooting!
+man1	my_car	2	shouts	Hey! That's my car!
+man1	road	1	annoyed	Watch the road, bub!
+man1	street	0	gloomy	Lousy night for a walk.
+man1	street	0	gossiping	They say the ghosts wear tin faces now.
+woman1	scream	3	screams	Somebody call the police!
+woman1	cower	2	terrified	Don't hurt me! I'm only the bookkeeper!
+woman1	tied	1	annoyed	Is this going to take long? I left a roast in.
+woman1	phone	4	urgent	Operator! Get me the police, quick!
+woman1	tell	3	breathless	There were four of them! One was huge!
+woman1	freed	2	relieved	Thank you. I won't say a word. Not one.
+woman1	odd_mask	2	alarmed	Why is he wearing a mask?
+woman1	my_car	2	shouts	Stop! Thief! I just had it waxed!
+woman1	gunfire	3	screams	Everybody run!
+woman1	street	0	gossiping	They hit the pawnshop again, did you hear?
+woman1	street	0	gossiping	My cousin saw them. Well, she heard them.

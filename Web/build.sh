@@ -2,6 +2,6 @@
 # Compiles the game's C++ rules for the browser. Needs Emscripten.
 set -euo pipefail
 cd "$(dirname "$0")"; mkdir -p build
-emcc -std=c++17 -O2 -fexceptions -I../Source/NickelRain/Core bridge.cpp -o build/rules.js -s MODULARIZE=1 -s EXPORT_NAME=NickelRules -s SINGLE_FILE=1 -s ALLOW_MEMORY_GROWTH=1 \
-	-s EXPORTED_FUNCTIONS=_malloc,_free -s EXPORTED_RUNTIME_METHODS=ccall,UTF8ToString 2>&1 | grep -v "^cache\|^system\|INFO" || true
-ls -la build/rules.js
+em++ -std=c++20 -O2 -fno-exceptions -Wall -I../Source/NickelRain/Core bridge_job.cpp -o build/job.tmp.js -s MODULARIZE=1 -s EXPORT_NAME=NickelJob -s SINGLE_FILE=1 -s INITIAL_MEMORY=33554432 -s ALLOW_MEMORY_GROWTH=1 \
+	-s EXPORTED_FUNCTIONS=_malloc,_free -s EXPORTED_RUNTIME_METHODS=ccall,cwrap,UTF8ToString,HEAPF32
+mv build/job.tmp.js build/job.js; ls -la build/job.js

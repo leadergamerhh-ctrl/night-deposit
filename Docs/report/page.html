@@ -1,0 +1,87 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+#dash-root{--dash-gutter:0;--amber:#b3660a;--night:#0a1220}
+[data-theme=dark] #dash-root{--amber:#ffb057}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #dash-root{--amber:#ffb057}}
+.nr{font:16px/1.55 var(--font-anthropic-sans);color:var(--color-fg)}
+.nr *{box-sizing:border-box;min-width:0}
+.nr h1,.nr h2,.nr h3,.nr p,.nr ul,.nr figure{margin:0;padding:0}
+.nr-top{position:relative;background:var(--night);color:#f4efe6;display:grid;min-height:min(76vh,620px)}
+.nr-top>*{grid-area:1/1}
+.nr-hero img{width:100%;height:100%;object-fit:cover;object-position:42% 60%;display:block;position:absolute;inset:0}
+.nr-head{position:relative;align-self:end;padding:120px max(5vw,16px) 28px;background:linear-gradient(transparent,#0a1220d9 45%,#0a1220)}
+.nr-head h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:600;letter-spacing:-.01em}
+.nr-head .lead{font-size:clamp(18px,2.4vw,22px);line-height:1.4;max-width:40em;margin-top:12px}
+.nr-head .small{color:#c9cfd8;margin-top:8px;max-width:46em}
+.nr-track{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-top:22px;list-style:none}
+.nr-track li{height:12px;border-radius:3px;background:#ffffff2b}
+.nr-track .passed{background:#ffb057}.nr-track .now,.nr-track .next{background:repeating-linear-gradient(115deg,#ffb057 0 5px,#ffb05740 5px 10px)}.nr-track .failed{background:#ff6b62}
+.nr-band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.nr-alt{background:var(--color-panel);border-block:1px solid var(--color-border-line)}
+.nr-in{max-width:1200px;margin:0 auto}
+.nr h2{font-size:clamp(23px,3vw,30px);line-height:1.15;font-weight:600;margin-bottom:18px}
+.nr-list{list-style:none}
+.nr-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-top:1px solid var(--color-border-line);align-items:baseline}
+.nr-row:first-child{border-top:0}
+.nr-row .n{font-size:26px;line-height:1;font-weight:600;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.nr-row.passed .n,.nr-row.now .n,.nr-row.next .n{color:var(--amber)}
+.nr-row h3,.nr-card h3{font-size:18px;line-height:1.3;font-weight:600}
+.nr-row p,.nr-card p,.nr figcaption p{color:var(--color-fg-muted)}
+.nr-row .more{grid-column:2/4;color:var(--color-fg)}
+.nr-tag{font-size:14px;font-weight:600;white-space:nowrap;padding:3px 10px;border-radius:99px;border:1px solid var(--color-border-line);color:var(--color-fg-muted)}
+.nr-tag.passed,.nr-tag.fixed,.nr-tag.done{color:var(--color-ok);border-color:currentColor}
+.nr-tag.now,.nr-tag.next,.nr-tag.working,.nr-tag.planned{color:var(--amber);border-color:currentColor}
+.nr-tag.failed,.nr-tag.open{color:var(--color-bad);border-color:currentColor}
+.nr-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 32px}
+.nr-card{border-top:2px solid var(--color-border-line);padding-top:12px}
+.nr-card.working{border-color:var(--amber)}.nr-card.done{border-color:var(--color-ok)}
+.nr-card .hd{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-bottom:4px}
+.nr-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:24px 32px}
+.nr-nums b{font-size:40px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+.nr-nums .u{color:var(--color-fg-muted)}.nr-nums .l{font-weight:600}
+.nr-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 24px}
+.nr-pics figure:nth-child(3n+1){grid-column:1/3}
+.nr-pics img{display:block;width:100%;height:auto;border-radius:6px;background:var(--night)}
+.nr figcaption{margin-top:8px}.nr figcaption b{font-weight:600}
+.nr-log li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 16px;padding:10px 0;border-top:1px solid var(--color-border-line)}
+.nr-log li:first-child{border-top:0}.nr-log time{color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+@media(max-width:640px){.nr-pics{grid-template-columns:minmax(0,1fr)}.nr-pics figure:nth-child(3n+1){grid-column:auto}.nr-log li{grid-template-columns:minmax(0,1fr)}.nr-row{grid-template-columns:32px minmax(0,1fr)}.nr-row .nr-tag{grid-column:2;justify-self:start}.nr-row .more{grid-column:2}}
+</style>
+<div class="nr">
+<header class="nr-top" id="now">
+  <div class="nr-hero" data-draw="hero" data-source="pictures"></div>
+  <div class="nr-head"><div class="nr-in">
+    <h1>Nickel Rain build report</h1>
+    <p class="lead"><b data-draw="passed" data-source="summary" data-field="passed" data-row="0">—</b> of 10 phases passed. <span data-draw="headline" data-source="summary" data-field="headline" data-row="0">—</span></p>
+    <p class="small" data-draw="play" data-source="summary" data-field="play" data-row="0">—</p>
+    <ul class="nr-track" data-draw="track" data-source="phases" aria-hidden="true"></ul>
+    <p class="small">Updated <span data-draw="when" data-source="summary" data-field="at" data-row="0">—</span></p>
+  </div></div>
+</header>
+<section class="nr-band"><div class="nr-in"><h2 id="phases">The ten WORLDFORGE phases</h2><ul class="nr-list" data-draw="phases" data-source="phases"></ul></div></section>
+<section class="nr-band nr-alt"><div class="nr-in"><h2 id="work">Who is building what</h2><div class="nr-cards" data-draw="work" data-source="work"></div></div></section>
+<section class="nr-band"><div class="nr-in"><h2 id="pictures">Latest pictures</h2><div class="nr-pics" data-draw="pics" data-source="pictures"></div></div></section>
+<section class="nr-band nr-alt"><div class="nr-in"><h2 id="numbers">Checked numbers</h2><div class="nr-nums" data-draw="nums"></div></div></section>
+<section class="nr-band"><div class="nr-in"><h2 id="problems">Known problems</h2><ul class="nr-list" data-draw="problems" data-source="problems"></ul></div></section>
+<section class="nr-band nr-alt"><div class="nr-in"><h2 id="log">What changed</h2><ul class="nr-list nr-log" data-draw="log" data-source="log"></ul></div></section>
+</div>
+<script>
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const WORD={passed:'Passed',now:'In progress',next:'Next',waiting:'Waiting',failed:'Failed',working:'Working',done:'Done',fixed:'Fixed',planned:'Fix planned',open:'Open'};
+const kind=s=>Object.hasOwn(WORD,s)?s:'waiting';
+const tag=s=>E('span','nr-tag '+kind(s),WORD[kind(s)]);
+const time=(s,f)=>{const d=new Date(s);return isNaN(d)?'—':d3.timeFormat(f)(d)};
+const pic=u=>/^\/_blob\/[0-9a-f]{32}$/.test(u)?u:'';
+const list=(name,id,make)=>dash.draw(name,el=>{const g=dash.data(id);if(g.status==='ok')el.replaceChildren(...g.data.map(make).filter(Boolean));else el.replaceChildren(...(g.status==='error'?[E(el.tagName==='UL'?'li':'p','','This part could not be loaded.')]:[]))});
+const one=(name,f)=>dash.draw(name,el=>{const g=dash.data('summary');el.textContent=g.status==='ok'&&g.data[0]?f(g.data[0]):'—'});
+one('passed',r=>r.passed);one('headline',r=>r.headline);one('play',r=>r.play);one('when',r=>time(r.at,'%b %-d, %-I:%M %p'));
+list('track','phases',p=>E('li',kind(p.status)));
+dash.draw('hero',el=>{const g=dash.data('pictures'),p=g.status==='ok'&&g.data.find(x=>x.hero);if(!p){el.replaceChildren();return}const i=E('img');i.alt=p.title;i.src=pic(p.url);el.replaceChildren(i)});
+list('phases','phases',p=>{const r=E('li','nr-row '+kind(p.status)),b=E('div');b.append(E('h3','',p.name),E('p','',p.needs));r.append(E('span','n',p.n),b,tag(p.status));if(p.note)r.append(E('p','more',p.note));return r});
+list('work','work',w=>{const c=E('div','nr-card '+kind(w.status)),h=E('div','hd');h.append(E('h3','',w.part),tag(w.status));c.append(h,E('p','',w.now));return c});
+list('pics','pictures',p=>{if(p.hero||!pic(p.url))return;const f=E('figure'),i=E('img'),c=E('figcaption');i.src=pic(p.url);i.alt=p.title;i.loading='lazy';c.append(E('b','',p.title),E('p','',p.note));f.append(i,c);return f});
+list('nums','numbers',n=>{const d=E('div'),b=E('b','',Number(n.value).toLocaleString('en-US'));b.dataset.source='numbers';b.dataset.field='value';b.dataset.where='id='+encodeURIComponent(n.id);const v=E('p');v.append(b,E('span','u',n.unit?' '+n.unit:''));d.append(v,E('p','l',n.label),E('p','u',n.note));return d});
+list('problems','problems',p=>{const r=E('li','nr-row'),b=E('div');r.style.gridTemplateColumns='minmax(0,1fr) auto';b.append(E('h3','',p.what),E('p','',p.note));r.append(b,tag(p.status));r.lastChild.style.gridColumn='auto';return r});
+list('log','log',l=>{const r=E('li'),t=E('time','',time(l.at,'%b %-d, %-I:%M %p'));t.dateTime=l.at;r.append(t,E('span','',l.text));return r});
+</script>

@@ -14,7 +14,8 @@ namespace nr {
 enum class EFact : uint8_t {
 	EntryDoor, EntrySkylight, EntrySewer, EntryWindow,
 	UsedTripwire, UsedNoise, UsedSmoke, UsedDecoy, UsedMagnet, UsedFuse, UsedGas, UsedSpring,
-	SawFace, HeardGunfire, Count
+	SawFace, HeardGunfire,
+	EntryFront, UsedDrill, CutPower, CutLine, WentLoud, SawCar, Count // new facts go last: saves store the numbers
 };
 
 struct Rumour {
@@ -34,7 +35,8 @@ struct Citizen {
 
 enum class ECounter : uint8_t {
 	GuardedDoors, LockedSkylights, WeldedGrates, BarredWindows,
-	WireChecks, IgnoresNoise, GasMasks, SpareFuses, PairedPatrols, WantedPosters, ArmedGuards
+	WireChecks, IgnoresNoise, GasMasks, SpareFuses, PairedPatrols, WantedPosters, ArmedGuards,
+	SteelShutter, BatteryBell, Sergeant, Roadblock, ReinforcedSafe
 };
 
 class GossipNet {
@@ -72,7 +74,7 @@ public:
 		if (!A || !B || !LineUp(A->PhoneLine) || !LineUp(B->PhoneLine)) return 0;
 		return Meet(From, To);
 	}
-	void CutLine(int Line) { DeadLines.insert(Line); }
+	void CutLine(int Line, float Hours = 30.f) { DeadLines[Line] = Hours; } // until somebody repairs it
 	void RepairLine(int Line) { DeadLines.erase(Line); }
 	bool LineUp(int Line) const { return Line >= 0 && !DeadLines.count(Line); }
 
@@ -81,6 +83,7 @@ public:
 	// People forget: confidence halves every HalfLife hours.
 	void PassTime(float Hours, float HalfLife = 72.f) {
 		const float K = std::exp2(-Hours / HalfLife);
+		for (auto It = DeadLines.begin(); It != DeadLines.end();) { if ((It->second -= Hours) <= 0.f) It = DeadLines.erase(It); else ++It; }
 		for (auto& P : People)
 			for (auto It = P.second.Knows.begin(); It != P.second.Knows.end();) {
 				It->second.Confidence *= K;
@@ -106,7 +109,9 @@ public:
 			{EFact::UsedNoise, ECounter::IgnoresNoise}, {EFact::UsedDecoy, ECounter::IgnoresNoise},
 			{EFact::UsedGas, ECounter::GasMasks}, {EFact::UsedSmoke, ECounter::PairedPatrols},
 			{EFact::UsedMagnet, ECounter::PairedPatrols}, {EFact::UsedFuse, ECounter::SpareFuses},
-			{EFact::SawFace, ECounter::WantedPosters}, {EFact::HeardGunfire, ECounter::ArmedGuards}};
+			{EFact::SawFace, ECounter::WantedPosters}, {EFact::HeardGunfire, ECounter::ArmedGuards},
+			{EFact::EntryFront, ECounter::SteelShutter}, {EFact::CutPower, ECounter::BatteryBell}, {EFact::CutLine, ECounter::BatteryBell},
+			{EFact::WentLoud, ECounter::Sergeant}, {EFact::SawCar, ECounter::Roadblock}, {EFact::UsedDrill, ECounter::ReinforcedSafe}};
 		std::set<ECounter> Out;
 		for (const auto& Row : Table)
 			if (VenueBelief(Venue, Row.first) >= ActOnConfidence) Out.insert(Row.second);
@@ -132,7 +137,7 @@ private:
 		return News;
 	}
 	std::map<int, Citizen> People;
-	std::set<int> DeadLines;
+	std::map<int, float> DeadLines; // hours until it works again
 };
 
 } // namespace nr

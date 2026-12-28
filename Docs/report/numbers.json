@@ -1,0 +1,6 @@
+[
+{"id": "blocks", "label": "City blocks", "value": 6, "unit": "", "note": "In the new district, with 129 buildings"},
+{"id": "walks", "label": "Random walks with nobody stuck", "value": 2000, "unit": "of 2,000", "note": "Automatic walkers across the new district"},
+{"id": "rules", "label": "Stealth rule checks passed", "value": 287, "unit": "of 287", "note": "The quiet half, last run before the new build began"},
+{"id": "credits", "label": "ElevenLabs credits used", "value": 384, "unit": "of about 5,000", "note": "Counted from the sound list"}
+]

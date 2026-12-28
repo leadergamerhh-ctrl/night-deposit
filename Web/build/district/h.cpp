@@ -1,0 +1,41 @@
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <vector>
+struct Box { float x, y, c, s, hx, hy, z0, z1; int kind; float R; }; struct Lamp { float x, y, z, r, g, b, p, soft; int ch; }; struct Thing { float x0, y0, x1, y1, z0, z1; };
+static bool hit(const Box& q, const float* a, const float* b) {
+	const float ax = a[0] - q.x, ay = a[1] - q.y, bx = b[0] - q.x, by = b[1] - q.y; const float o[3] = {ax * q.c + ay * q.s, ay * q.c - ax * q.s, a[2] - (q.z0 + q.z1) * .5f}, e[3] = {bx * q.c + by * q.s, by * q.c - bx * q.s, b[2] - (q.z0 + q.z1) * .5f}, h[3] = {q.hx, q.hy, (q.z1 - q.z0) * .5f}; float t0 = 0, t1 = 1;
+	for (int k = 0; k < 3; ++k) { const float d = e[k] - o[k]; if (std::fabs(d) < 1e-7f) { if (std::fabs(o[k]) >= h[k]) return false; continue; } float u = (-h[k] - o[k]) / d, v = (h[k] - o[k]) / d; if (u > v) std::swap(u, v); t0 = std::max(t0, u); t1 = std::min(t1, v); if (t0 >= t1) return false; } return true; }
+static uint32_t S = 1; static float rnd() { S ^= S << 13; S ^= S >> 17; S ^= S << 5; return float(S >> 8) / 16777216.f; }
+int main(int, char** v) {
+	FILE* f = fopen(v[1], "r"); int nb, nl, nt, W, D, H, CW, CD; float X0, Y0, st, cell, B0, B1, B2, B3; if (fscanf(f, "%d %d %d %f %f %f %d %d %d %f %d %d %f %f %f %f", &nb, &nl, &nt, &X0, &Y0, &st, &W, &D, &H, &cell, &CW, &CD, &B0, &B1, &B2, &B3) != 16) return 1;
+	std::vector<Box> B(nb); std::vector<Lamp> L(nl); std::vector<Thing> T(nt); std::vector<float> z(H); for (float& q : z) if (fscanf(f, "%f", &q) != 1) return 1;
+	for (Box& q : B) { float a; if (fscanf(f, "%f %f %f %f %f %f %f %d", &q.x, &q.y, &a, &q.hx, &q.hy, &q.z0, &q.z1, &q.kind) != 8) return 1; q.c = std::cos(a); q.s = std::sin(a); q.R = std::hypot(q.hx, q.hy); }
+	for (Lamp& q : L) if (fscanf(f, "%f %f %f %f %f %f %f %f %d", &q.x, &q.y, &q.z, &q.r, &q.g, &q.b, &q.p, &q.soft, &q.ch) != 9) return 1; for (Thing& q : T) if (fscanf(f, "%f %f %f %f %f %f", &q.x0, &q.y0, &q.x1, &q.y1, &q.z0, &q.z1) != 6) return 1; fclose(f);
+	const size_t N = size_t(W) * D * H; std::vector<float> E(N * 8, 0.f); std::vector<uint8_t> solid(N, 0); // four kinds of light, a direction, open sky
+	const auto at = [&](int i, int j, int k) { return (size_t(k) * D + j) * W + i; };
+	for (const Box& q : B) if (q.hx > .5f && q.hy > .5f) for (int k = 0; k < H; ++k) for (int j = 0; j < D; ++j) for (int i = 0; i < W; ++i) { const float x = X0 + i * st - q.x, y = Y0 + j * st - q.y; if (z[k] > q.z0 && z[k] < q.z1 && std::fabs(x * q.c + y * q.s) < q.hx && std::fabs(y * q.c - x * q.s) < q.hy) solid[at(i, j, k)] = 1; }
+	for (const Lamp& l : L) {
+		const float R = std::min(26.f, 7.f + 13.f * std::sqrt(l.p)); std::vector<Box> near; for (const Box& q : B) if (std::hypot(q.x - l.x, q.y - l.y) < R + q.R && !(q.kind == 2 && std::hypot(q.x - l.x, q.y - l.y) < .6f)) near.push_back(q);
+		float o[6][3]; for (int k = 0; k < 6; ++k) { const float a = k * 2.4f, u = -1 + (k + .5f) / 3, w = std::sqrt(1 - u * u); o[k][0] = l.x + l.soft * w * std::cos(a); o[k][1] = l.y + l.soft * w * std::sin(a); o[k][2] = l.z + l.soft * .7f * u; }
+		for (int k = 0; k < H; ++k) for (int j = std::max(0, int((l.y - R - Y0) / st)); j <= std::min(D - 1, int((l.y + R - Y0) / st) + 1); ++j) for (int i = std::max(0, int((l.x - R - X0) / st)); i <= std::min(W - 1, int((l.x + R - X0) / st) + 1); ++i) {
+			const size_t n = at(i, j, k); if (solid[n]) continue; const float p[3] = {X0 + i * st, Y0 + j * st, z[k]}, dx = l.x - p[0], dy = l.y - p[1], dz = l.z - p[2], d2 = dx * dx + dy * dy + dz * dz; if (d2 > R * R) continue; int open = 0;
+			for (auto& s : o) { bool b = false; for (const Box& q : near) if (hit(q, p, s)) { b = true; break; } open += !b; } if (!open) continue;
+			const float w = 1 - d2 / (R * R), e = l.p * open / 6.f * w * w / (d2 + .8f), d = std::sqrt(d2) + 1e-3f; float* g = &E[n * 8]; if (l.ch == 0) g[0] += e; else if (l.ch == 1) { g[1] += e * l.r; g[2] += e * l.b; } else g[3] += e; g[4] += e * dx / d; g[5] += e * dy / d; g[6] += e * dz / d; } }
+	for (int k = 0; k < H; ++k) for (int j = 0; j < D; j += 3) for (int i = 0; i < W; i += 3) { // open sky, coarser
+		float sky = 0; const float p[3] = {X0 + std::min(i + 1, W - 1) * st, Y0 + std::min(j + 1, D - 1) * st, z[k] + .3f}; for (int r = 0; r < 20; ++r) { const float u = (r + .5f) / 20, a = r * 2.39996f, w = std::sqrt(1 - u * u), q[3] = {p[0] + 60 * w * std::cos(a), p[1] + 60 * w * std::sin(a), p[2] + 60 * u}; bool b = false; for (const Box& c : B) if (c.kind != 2 && c.z1 > 3 && hit(c, p, q)) { b = true; break; } sky += !b; }
+		for (int y = j; y < std::min(D, j + 3); ++y) for (int x = i; x < std::min(W, i + 3); ++x) E[at(x, y, k) * 8 + 7] = sky / 20; }
+	{ std::vector<float> A(E), C(N * 4); for (int c = 0; c < 4; ++c) { for (size_t n = 0; n < N; ++n) C[n * 4 + c] = E[n * 8 + c]; for (int ax = 0; ax < 2; ++ax) { std::vector<float> t(N); for (int k = 0; k < H; ++k) for (int j = 0; j < D; ++j) for (int i = 0; i < W; ++i) { float s = 0; int m = 0; for (int o = -5; o <= 5; ++o) { const int x = i + (ax ? 0 : o), y = j + (ax ? o : 0); if (x >= 0 && y >= 0 && x < W && y < D) { if (!solid[at(x, y, k)]) s += C[at(x, y, k) * 4 + c]; ++m; } } t[at(i, j, k)] = s / m; } for (size_t n = 0; n < N; ++n) C[n * 4 + c] = t[n]; } }
+		for (int k = 0; k < H; ++k) for (int j = 0; j < D; ++j) for (int i = 0; i < W; ++i) { const size_t n = at(i, j, k); if (!solid[n]) for (int c = 0; c < 4; ++c) E[n * 8 + c] += C[n * 4 + c] * .30f; } } // light thrown back by walls and road
+	for (int pass = 0; pass < 3; ++pass) { std::vector<uint8_t> was(solid); std::vector<float> A(E); for (int k = 0; k < H; ++k) for (int j = 0; j < D; ++j) for (int i = 0; i < W; ++i) { const size_t n = at(i, j, k); if (!was[n]) continue; float s[8] = {}; int m = 0; for (int y = -1; y <= 1; ++y) for (int x = -1; x <= 1; ++x) if (i + x >= 0 && j + y >= 0 && i + x < W && j + y < D && !was[at(i + x, j + y, k)]) { ++m; for (int c = 0; c < 8; ++c) s[c] += A[at(i + x, j + y, k) * 8 + c]; } if (m) { for (int c = 0; c < 8; ++c) E[n * 8 + c] = s[c] / m; solid[n] = 0; } } }
+	std::vector<uint8_t> out(N * 8); for (size_t n = 0; n < N; ++n) { const float* g = &E[n * 8]; for (int c = 0; c < 4; ++c) out[n * 4 + c] = uint8_t(std::min(255.f, std::sqrt(g[c] / 1.2f) * 255.f + .5f)); const float m = g[0] + g[1] + g[2] + g[3] + 1e-5f; for (int c = 0; c < 3; ++c) out[N * 4 + n * 4 + c] = uint8_t(std::clamp(g[4 + c] / m * 127.f + 128.f, 0.f, 255.f)); out[N * 4 + n * 4 + 3] = uint8_t(g[7] * 255.f); }
+	f = fopen(v[2], "wb"); fwrite(out.data(), 1, out.size(), f); fclose(f);
+	std::vector<Box> wall; for (const Box& q : B) if (q.kind == 0 && q.z1 > 3 && q.z0 < 1 && q.hx > 1 && q.hy > 1) wall.push_back(q);   // what is behind the houses
+	const int NT = nt, stride = (NT + 7) / 8; std::vector<uint8_t> vis(size_t(CW) * CD * stride, 0); const auto in = [&](float x, float y, float g) { if (std::fabs(x) < 4.4f && y > -.2f && y < 11.4f) return false; for (const Box& q : wall) { const float a = x - q.x, b = y - q.y; if (std::fabs(a * q.c + b * q.s) < q.hx + g && std::fabs(b * q.c - a * q.s) < q.hy + g) return true; } return false; };
+	for (int cy = 0; cy < CD; ++cy) for (int cx = 0; cx < CW; ++cx) { float e[14][3]; int ne = 0; for (int t = 0; t < 90 && ne < 14; ++t) { const float x = B0 + (cx + rnd()) * cell, y = B1 + (cy + rnd()) * cell; if (x > B2 + 1 || y > B3 + 1 || in(x, y, .05f)) continue; e[ne][0] = x; e[ne][1] = y; e[ne][2] = ne % 3 == 2 ? 3.6f : 1.3f + rnd(); ++ne; }
+		for (int t = 0; t < NT && ne; ++t) { const Thing& q = T[t]; bool see = false; for (int k = 0; k < ne && !see; ++k) for (int s = 0; s < 11 && !see; ++s) { const float u = s < 8 ? float(s & 1) * .96f + .02f : rnd(), w = s < 8 ? float(s >> 1 & 1) * .96f + .02f : rnd(), h = s < 8 ? (s & 4 ? .98f : .3f) : rnd(), p[3] = {q.x0 + (q.x1 - q.x0) * u, q.y0 + (q.y1 - q.y0) * w, q.z0 + (q.z1 - q.z0) * h}; bool b = false; for (const Box& c : wall) { if (hit(c, e[k], p)) { // a house does not hide itself
+				if (std::fabs((q.x0 + q.x1) * .5f - c.x) < 1.2f && std::fabs((q.y0 + q.y1) * .5f - c.y) < 1.2f) continue; b = true; break; } } see = !b; }
+			if (see) vis[(size_t(cy) * CW + cx) * stride + t / 8] |= uint8_t(1 << (t % 8)); } }
+	f = fopen(v[3], "wb"); fwrite(vis.data(), 1, vis.size(), f); fclose(f); return 0; }
