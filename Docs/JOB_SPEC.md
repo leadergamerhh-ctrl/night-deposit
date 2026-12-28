@@ -114,3 +114,13 @@ Input to visible answer: next frame. Every shot: gun kick, muzzle light, sound w
 
 ## 8. Limits for the browser version
 Whole download under 75 MB and no file over 12 MB, no network calls, no eval beyond WebAssembly. At 1080p on a mid-range card: under 450 draw calls, under 1.6 million triangles, at most 8 moving lights, skinned people thinned with distance, quality setting that scales all of it.
+
+## 9. Owner's priority: loud comes first
+On 2026-12-28 the owner sent a second reference, a full walkthrough played loud. So the loud job is the heart of this version and gets the most polish; quiet play stays complete. For the integrator and the reviewer, in this order:
+1. **The fight feels great** within the first minute: guns, hits, police reactions, sound, crew chatter.
+2. **Always a next step.** A loud job is a chain, never one long wait for the drill: secure the room, get the drill running, bag the counters while it turns, restore the power when it is cut, clear a path for the car, move the bags, leave. The goal line always names the current step. At most 20 s without something to do.
+3. **Rising pressure and real pauses.** Each wave brings one new problem. The pause is for bargaining: give a hostage back for more time or for an arrested crew member, patch up, refill, move bags.
+4. **Moving well under fire:** sprint, slide on the wet floor, lean or crouch behind counters, climb over the shop counter.
+5. **The last run** to the car is the peak: music, rain, headlights, crew shouting, then straight into the chase without a loading break.
+A player who picks "Go loud" on the job board starts at the shop door, mask in hand, within 15 s.
+Only the lessons are taken from the reference, never its content.
