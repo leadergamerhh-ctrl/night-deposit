@@ -1,5 +1,8 @@
 [
 {"id": "street", "title": "The pawnshop street in the rain", "note": "Running in the browser. The pawnshop is on the left.", "hero": 1, "url": "/_blob/3fa74789fe4c77fc29cb902b66700359"},
+{"id": "wheel", "title": "The driver's seat", "note": "Your hands turn one wheel now, with rain on the glass.", "hero": 0, "url": "/_blob/ada2eba0ce16f1185f30e2142a3f2cae"},
+{"id": "wetstreet", "title": "Driving at night", "note": "Passing traffic near the pawnshop.", "hero": 0, "url": "/_blob/d8c361817acc0a9b9071d8b91d8870a5"},
+{"id": "riveter2", "title": "The Riveter in the shop", "note": "Its small picture now matches the gun.", "hero": 0, "url": "/_blob/6462cd285fbdbe547a9c3f99017ab2ce"},
 {"id": "start", "title": "The start of the loud job", "note": "Moreau's Loans in the rain. Masks on, then through the front door.", "hero": 0, "url": "/_blob/6f9e15c5ed17a7e0615c934bb098980a"},
 {"id": "aim", "title": "Aiming the shotgun", "note": "The arm no longer covers the view.", "hero": 0, "url": "/_blob/c775cb839b9cf06bed32062ab4f7cc2a"},
 {"id": "getaway", "title": "The getaway, from alley to hideout", "note": "Four moments of one full test run. The last one is home: Bell and Son.", "hero": 0, "url": "/_blob/53438acab51fc344d49ce0b7e67cc156"},

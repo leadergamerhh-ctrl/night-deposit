@@ -6,6 +6,6 @@
 {"id": "game", "part": "One running game", "status": "done", "now": "Everything runs as one game, the glare is gone and the crew is visible."},
 {"id": "hold", "part": "Hands and guns", "status": "done", "now": "All four guns are held properly, and you see the mask from the inside when you put it on."},
 {"id": "room", "part": "Gray test room", "status": "done", "now": "The gray room and seven automatic tests are ready. The whole job has been played to the hideout once."},
-{"id": "join", "part": "Joining the parts", "status": "working", "now": "Aiming is fixed. Now making the police chase fair and winnable."},
+{"id": "join", "part": "Joining the parts", "status": "working", "now": "The chase can be won now, and two full test runs in a row reached the hideout. Last checks are running."},
 {"id": "test", "part": "Testing phase 2", "status": "next", "now": "Starts when the seven are joined. Failures get fixed and tested again, up to four rounds."}
 ]
