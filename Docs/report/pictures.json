@@ -1,5 +1,6 @@
 [
 {"id": "street", "title": "The pawnshop street in the rain", "note": "Running in the browser. The pawnshop is on the left.", "hero": 1, "url": "/_blob/3fa74789fe4c77fc29cb902b66700359"},
+{"id": "caper", "title": "The Caper café on the corner", "note": "Free roam in the rain, from the running game.", "hero": 0, "url": "/_blob/efadd827865a2c069fe9193ba539fb3d"},
 {"id": "corner", "title": "The street outside the pawnshop", "note": "Where you walk and take a car.", "hero": 0, "url": "/_blob/a79ec231cbc10a2d2e02a23eb80f93ee"},
 {"id": "home", "title": "Home: Bell and Son", "note": "The end of a full run, played with a simulated controller.", "hero": 0, "url": "/_blob/0e145fe54ed5b68e1abbb0f048a682d0"},
 {"id": "wheel", "title": "The driver's seat", "note": "Your hands turn one wheel now, with rain on the glass.", "hero": 0, "url": "/_blob/ada2eba0ce16f1185f30e2142a3f2cae"},
