@@ -124,3 +124,24 @@ On 2026-12-28 the owner sent a second reference, a full walkthrough played loud.
 5. **The last run** to the car is the peak: music, rain, headlights, crew shouting, then straight into the chase without a loading break.
 A player who picks "Go loud" on the job board starts at the shop door, mask in hand, within 15 s.
 Only the lessons are taken from the reference, never its content.
+
+## 10. Sound, `Web/src/audio.js`
+One class, `Sound`. Places are rules coordinates `[x, y]` or `[x, y, z]`; no place means "at the player". Every call is safe before `start()`, and unknown names are ignored. Everything `game.js` of version 1 called keeps working.
+```
+new Sound(opt)   opt: master, music, fx, voice, amb, ui (0..1), mute     apply() after a change      start() from a click or key
+walls = (x1, y1, x2, y2) => count                      listen(x, y, fx, fy, z)      space('shop' | 'back' | 'street' | 'alley' | 'car')
+gun(id, at, {to, inside, foe})      0 to 3, police use the same guns; at null = own hand; to [x, y, z] gives the bullet passing the ear
+impact('wood' | 'glass' | 'steel' | 'brick' | 'stone' | 'flesh' | 'armour', at, strength)      shell(id, at, surface)      reload(id, 'out' | 'in' | 'close' | 'shell' | 'pump' | 'bolt')
+step(at, loud 0..1, 'wood' | 'tile' | 'stone' | 'wet' | 'metal' | 'glass' | 'carpet', heavy)
+fx(name, at, {gain, pitch, delay})      names: Sound.names
+drill(state, at, load 0..1)             state 0 off, 1 turning, 2 jammed, 3 no power
+engine(id, at, {on, rev 0..1, load 0..1, slip 0..1, speed, inside})      siren(id, at, on)      bell(on, at)      phone(on, at)      gas(id, at, on)
+ambience({rain, train, traffic, inside, power, skylight, cover: 'tin' | 'glass' | 'cloth' | null})
+music(state, {heat 0..1, wave, urgent})     title, calm, tense, warning, assault, pause, chase, paid, lost; changes on the bar     sting('mask' | 'loud' | 'bag' | 'down' | 'up' | 'page' | 'drill')
+line(who, use, at, {horn, chance})      picks a take that was not heard lately, plays it, returns {id, who, name, text, len} for the subtitle, or null when somebody more important is speaking
+hurt(health 0..1)                       heartbeat and dull hearing
+```
+`who` is dot, sal, augie, wren, cop, sergeant, man, woman, sully, dobbs; `use` is listed in `Web/data/voice/lines.json`.
+
+## 10. Lessons from research
+`Docs/HEIST_LESSONS.md` holds research on how Payday 3 plays, asked for by the owner, and a ranked list of changes for this game. The integrator builds the top ten unless one breaks a rule above, and says which were done. The reviewer checks them. Mechanics only, never content.
