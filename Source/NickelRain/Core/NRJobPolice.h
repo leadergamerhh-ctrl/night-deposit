@@ -123,7 +123,10 @@ inline void Job::StepWaves(float Dt) {
 }
 
 inline void Job::StepPolice(float Dt) {
-	for (ParkedBox& B : Boxes) if (B.Coming > 0.f && (B.Coming -= Dt) <= 0.f) { B.Coming = 0.f; const Pt F = Heading(B.Yaw); B.Slot = W.Park(B.At, F, 3); const Pt N{0.f, -1.f}; Say(EJobCue::CarStops, B.Id, B.At);
+	for (ParkedBox& B : Boxes) if (B.Coming > 0.f) {
+		const Pt F = Heading(B.Yaw), P = B.Now(), D = Me.At - P; const float Far = D.X * F.X + D.Y * F.Y - 2.66f, Off = std::fabs(D.Y * F.X - D.X * F.Y), Fast = P.Dist(B.At) * 2.f / std::max(B.Coming, 0.1f); // the driver brakes for somebody in front of him
+		const float Go = Far > -0.5f && Off < 1.6f ? std::clamp((Far - 1.f) / (0.5f + Fast * 0.7f), 0.f, 1.f) : 1.f; B.Coming -= Dt * Go; if (Go < 0.05f && (B.Held += Dt) > 2.f) B.At = P, B.Coming = 0.f; if (B.Coming > 0.f) continue; B.Coming = 0.f; // stopped for good: the men get out where it stands
+		B.Slot = W.Park(B.At, F, 3); const Pt N{0.f, -1.f}; Say(EJobCue::CarStops, B.Id, B.At);
 		if (Loud()) for (int K = 0; K < 2; ++K) { Cop& C = AddCop(EKind::Patrolman, W.Nearest(B.At + N * 1.6f + F * (K ? 0.9f : -0.9f)), &B == &Boxes[0] ? 0 : 1); C.Task = ECop::Advance; C.Pair = K ? C.Id - 1 : C.Id + 1; } }
 	if (!Loud()) { // only the sergeant is out, walking up and down
 		for (Cop& C : Cops) { C.PoseTime += Dt; if (C.Kind != EKind::Sergeant) continue; if (C.Wait > 0.f) { C.Wait -= Dt; C.Speed = 0.f; SetPose(C, EPose::Stand); TurnTo(C, Heading(std::sin(Clock * 0.5f) * 1.4f + 3.14f), Dt * 2.f); continue; }

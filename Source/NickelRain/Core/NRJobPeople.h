@@ -117,7 +117,7 @@ inline void Job::EachThing(const std::function<void(int, EThing, Pt, float, floa
 	for (const Puff& P : Gas) F(P.Id, EThing::Gas, P.At, 0.f, P.Radius, P.Left); for (size_t K = 0; K < H.Map.Smoke.size(); ++K) F(570 + int(K), EThing::Smoke, H.Map.Smoke[K].At, 0.f, H.Map.Smoke[K].Radius, H.Map.Smoke[K].Left);
 	for (const Drop& D : Drops) F(D.Id, EThing::Ammo, D.At, 0.f, float(D.Id), D.Left); for (const Kit& K : Kits) F(K.Id, K.Kind == EDeploy::DoctorsBag ? EThing::DoctorsBag : EThing::AmmoCrate, K.At, 0.f, 0.f, float(K.Left));
 	for (const auto& G : H.Tools.Gadgets) if (!G.second.bSpent) F(500 + G.first % 60, EThing::Gadget, G.second.At, 0.f, 0.f, float(int(G.second.Type))); for (size_t K = 0; K < Counters.size(); ++K) if (Counters[K].State) F(580 + int(K), EThing::Counter, Counters[K].At, 0.f, 0.f, float(Counters[K].State));
-	for (const ParkedBox& B : Boxes) { const float K = std::clamp(B.Coming / 5.f, 0.f, 1.f); F(B.Id, B.Kind, B.At + (B.From - B.At) * (K * K), 0.f, B.Yaw, B.Coming); }
+	for (const ParkedBox& B : Boxes) F(B.Id, B.Kind, B.Now(), 0.f, B.Yaw, B.Coming);
 	if (Car == ECarState::Here || (Car == ECarState::Coming && CarIn < 4.f)) F(599, EThing::GetawayCar, CarAt, 0.f, CarYaw, Car == ECarState::Here ? 1.f : 0.f);
 	for (const Thrown& G : Grenades) { const float K = 1.f - G.Left / G.Total; F(G.Id, EThing::Grenade, G.From + (G.To - G.From) * K, 1.7f * (1.f - K) + 5.f * K * (1.f - K), 0.f, G.Left); }
 }

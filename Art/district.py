@@ -39,12 +39,12 @@ def building(kind, x, y, yaw, variant=0, solid=True, **k):
     b = {"kind": kind, "x": round(x, 3), "y": round(y, 3), "yaw": yaw, "v": variant, **k}; P["buildings"].append(b)
     for q in ROOMS[k["room"]] if "room" in k else [(-WIDTH[kind] / 2, WIDTH[kind] / 2, 0, DEPTH, 0, TOPS[kind], 0, 0)] if solid else ():
         cx, cy = at(b, (q[0] + q[1]) / 2, (q[2] + q[3]) / 2); box(cx, cy, yaw, (q[1] - q[0]) / 2, (q[3] - q[2]) / 2, q[5], q[4], q[6], q[7])
-    for x0, x1, y0, h, kd, see in () if k.get("outer") else FRONT[kind if k.get("room") != "hotel" else "Lobby"]: cx, cy = at(b, (x0 + x1) / 2, y0 / 2); box(cx, cy, yaw, (x1 - x0) / 2, -y0 / 2, h, 0, kd, see)
+    for x0, x1, y0, h, kd, see in FRONT[kind if k.get("room") != "hotel" else "Lobby"]: cx, cy = at(b, (x0 + x1) / 2, y0 / 2); box(cx, cy, yaw, (x1 - x0) / 2, -y0 / 2, h, 0, kd, see)
     return b
 
 
 # What stands on the pavement in front of a house, as it is drawn: x0, x1, how far out, height, kind, see-through. Nobody walks into it and no eye looks out of it.
-FRONT = {"Tenement": [(-1.24, 1.24, -1.2, 1.0, 1, 1), (4.06, 5.32, -1.0, .52, 1, 1)], "Hotel": [(-1.64, 1.64, -.94, .6, 1, 1), (-1.62, -1.3, -.9, 1.04, 1, 1), (1.3, 1.62, -.9, 1.04, 1, 1)], "Lobby": [], "Cafe": [], "Pawnshop": [],
+FRONT = {"Tenement": [(-1.24, 1.24, -1.2, 1.0, 1, 1), (4.06, 5.32, -1.0, .52, 1, 1)], "Hotel": [(-1.64, 1.64, -.94, .6, 1, 1), (-1.62, -1.3, -.9, 1.04, 1, 1), (1.3, 1.62, -.9, 1.04, 1, 1)], "Lobby": [], "Cafe": [], "Pawnshop": [(-3.78, 1.18, -.32, 2.66, 3, 1)],
          "VelvetHour": [(-4.42, -3.58, -.46, 3.2, 1, 1), (3.58, 4.42, -.46, 3.2, 1, 1), (-1.36, -1.2, -.42, 1.02, 2, 1), (1.2, 1.36, -.42, 1.02, 2, 1)], "Garage": [(-5.32, -5.04, -.56, .84, 2, 1), (-.96, -.68, -.56, .84, 2, 1)]}
 
 
@@ -504,7 +504,8 @@ def models():
     b = P["bounds"]; m.face([(b[0] - 40, b[1] - 60, -.27), (b[2] + 40, b[1] - 60, -.27), (b[2] + 40, b[3] + 60, -.27), (b[0] - 40, b[3] + 60, -.27)], "GndTar")   # nothing shows through a joint
     for q in P["yards"]:
         x0, x1 = q["x0"], q["x1"]; b = BLOCK[q["block"][0]], ROWS[q["block"][1]]; y0, y1 = b[1]
-        for lo, hi in ((y0 + .0, y0 + 12.16), (y0 + 16.14, y1 - 16.14), (y1 - 12.16, y1)):
+        for lo, hi in ((y0 + .0, y0 + 12.16), (y0 + 16.14, y1 - 16.14), (y1 - 12.16, y1)):   # each strip reaches over the alley's bed and turns down there
+            for e in (lo, hi): m.face([(x0, e, z), (x1, e, z), (x1, e, z - .06), (x0, e, z - .06)], "GndConcreteDark")
             n, k = round((x1 - x0) / 6), max(1, round((hi - lo) / 6))
             for i in range(n):
                 for j in range(k): a, c, e, g = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n, lo + (hi - lo) * j / k, lo + (hi - lo) * (j + 1) / k; m.face([(a, e, z), (c, e, z), (c, g, z), (a, g, z)], "GndConcreteDark")

@@ -16,6 +16,7 @@ List="core_tests    |$Safe|
 heist_tests   |$Deep -O1|
 player_tests  |$Deep -O1|
 drive_tests   |-O2|
+foot_tests    |-O2|
 world_tests   |-O2|600
 heist_sim     |-O2|$((N * 6)) 0
 heist_sim     |-O2|$((N * 6)) 1

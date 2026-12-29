@@ -1,5 +1,5 @@
 // Title, job board, settings, pause and the morning paper. Works with mouse, keyboard, controller and touch.
-import { $, el, opt, DEFAULTS, keepOptions, save, saveNote, money, clock, ACTIONS, GROUPS, bound, bind, clashes, keyName, padName, cap, dev, touch, esc } from './core.js';
+import { $, el, opt, DEFAULTS, keepOptions, save, saveNote, money, clock, ACTIONS, GROUPS, bound, bind, clashes, keysOf, keyName, padName, cap, dev, touch, esc } from './core.js';
 import { io, P_ } from './input.js';
 import { GADGETS, LEVELS, LEVELTEXT, GUNTEXT, KITS, TRICKS, GUNPRICE, PREPARED, FACTS, FINDS, paper } from './words.js';
 import { gunSvg } from './hud.js';
@@ -111,6 +111,7 @@ export class Menu {
 	}
 	key(e) {
 		if (!this.name) return false; if (e.code === 'Escape' && !e.repeat) { if (performance.now() - io.lostAt < 250) return true; if (this.asking) { this.asking(); return true; } if (this.name !== 'title') { this.back?.(); } return true; }
+		if (!e.repeat && this.name === 'pause' && !this.asking && keysOf('pause').includes(e.code)) { this.a.resume(); return true; } // the key that pauses also goes on
 		if (e.code === 'Delete' && document.activeElement?.clear) { document.activeElement.clear(); return true; }
 		const d = { ArrowDown: [0, 1], ArrowUp: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.code]; if (d) { if (document.activeElement?.type === 'range' && d[0]) return true; e.preventDefault(); this.move(...d); } return true;
 	}

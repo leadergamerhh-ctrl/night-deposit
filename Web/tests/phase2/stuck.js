@@ -5,10 +5,11 @@ K.main('stuck', async () => {
 		const g = await K.open(query, { w: 320, h: 180 }); for (const [name, starts] of Object.entries(areas)) {
 			const q = await g.run(([starts, min]) => {
 				const R = nr.R, M = R.m, s = R.s, F = 1 / 30, out = { t: 0, way: 0, stuck: [], solid: [], far: 0 }; let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, B = { sprint: 4, crouch: 8 }, go = (x, y, yaw, b, n) => { for (let i = 0; i < n; i++) { R.input(x, y, yaw, 0, b); M._nj_tick(F); out.t += F; } R.read(); R.cues(() => {}); R.driveCues?.(() => {}); };
+				const beside = () => { let on = false; R.cars?.((H, q) => { on ||= Math.hypot(H[q + 3] - s.x, H[q + 4] - s.y) < 3.4; }); return on; }; // a car that rolls against him is a few centimetres into his coat until his next step
 				const total = min * 60 / starts.length; for (const [x0, y0] of starts) {
 					R.place(x0, y0, 0); go(0, 0, 0, 0, 3); const end = out.t + total; let yaw = 0, hx = s.x, hy = s.y, still = 0; while (out.t < end) {
 						yaw += (rnd() - .5) * 3; const ax = s.x, ay = s.y, r = rnd(); go(r < .15 ? (rnd() < .5 ? -1 : 1) : 0, 1, yaw, r > .6 ? B.sprint : r > .5 ? B.crouch : 0, 8 + rnd() * 30 | 0); const m = Math.hypot(s.x - ax, s.y - ay); out.way += m; still = Math.hypot(s.x - hx, s.y - hy) < .25 ? still + 1 : 0; if (!still) { hx = s.x; hy = s.y; }
-						if (!M._nj_free(s.x, s.y, s.floor, 1.1) && !s.climb && out.solid.length < 20) out.solid.push([+s.x.toFixed(2), +s.y.toFixed(2), +s.floor.toFixed(2)]);
+						if (!M._nj_free(s.x, s.y, s.floor, 1.1) && !s.climb && !(beside() && M._nj_gap(s.x, s.y, s.floor + .6) > .12) && out.solid.length < 20) out.solid.push([+s.x.toFixed(2), +s.y.toFixed(2), +s.floor.toFixed(2)]);
 						if (still > 7) { let best = 0; for (let k = 0; k < 12; k++) { const bx = s.x, by = s.y; go(0, 1, k * Math.PI / 6, 0, 15); best = Math.max(best, Math.hypot(s.x - bx, s.y - by)); } if (best < .3) { out.stuck.push([+s.x.toFixed(2), +s.y.toFixed(2), +best.toFixed(2)]); R.place(x0, y0, 0); go(0, 0, 0, 0, 3); } still = 0; hx = s.x; hy = s.y; }
 					} } return out;
 			}, [starts, MIN]);

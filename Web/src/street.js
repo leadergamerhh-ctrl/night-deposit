@@ -24,7 +24,7 @@ export class Street {
 			k+=vec3(.55,.68,1.)*bolt*(pow(c,2.)*1.5+.15)*(.35+.65*exp(-pow(length(v.xz-vec2(cos(dir),sin(dir))),2.)));
 			float a=atan(v.z,v.x)*13.,i=floor(a),f=fract(a);float H=.05+.085*h(vec2(i,3.))+.05*step(.8,h(vec2(i,8.)))*step(.3,f)*step(f,.6);if(v.y<H){k=vec3(.0042,.0048,.0075)*(1.+bolt*3.);vec2 w=vec2(f*5.,v.y*62.);vec2 g=fract(w);if(h(floor(w)+i*7.)>.86&&g.x>.25&&g.x<.7&&g.y>.3&&g.y<.75)k+=vec3(.30,.16,.06)*(.4+h(floor(w)));k+=vec3(.010,.008,.009)*exp(-y*30.);}
 			gl_FragColor=vec4(k,1.);}` }), o = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20), m); this.skyO = o; o.frustumCulled = false; o.renderOrder = -10; o.layers.enable(1); this.v.scene.add(o);
-		const e = this.earth = new THREE.Mesh(new THREE.PlaneGeometry(420, 420).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(.0035, .0034, .004) })); e.position.y = -.17; this.v.scene.add(e); // dark earth under the town: gaps beside the paving showed the sky
+		const e = this.earth = new THREE.Mesh(new THREE.PlaneGeometry(420, 420).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(.0035, .0034, .004) })); e.position.y = -.35; this.v.scene.add(e); // dark earth under the town: beyond the plan there would be sky
 	}
 	drops() { // rain is drawn around the eye and lit by the same lamps and flashes as everything else
 		const n = RAIN[3], g = this.rg = new THREE.InstancedBufferGeometry(), s = new Float32Array(n * 4); for (let i = 0; i < s.length; i++) s[i] = Math.random(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('s', new THREE.InstancedBufferAttribute(s, 4)); g.instanceCount = RAIN[2];

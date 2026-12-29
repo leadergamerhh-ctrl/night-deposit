@@ -46,8 +46,10 @@ public:
 	// heights for the player: metres, 0 is the pavement, the road -0.13. The city is flat apart from the hotel's steps; the gray room is not
 	float Floor(Pt P, float Z) const;              // what carries feet that are at Z, never more than StepUp (0.30) above them
 	float Roof(Pt P, float Z) const;               // the lowest underside above them, 99 in the open
-	bool Fits(Pt P, float Z, float Tall) const;    // room for a body this tall
+	bool Fits(Pt P, float Z, float Tall) const;    // room for a body this tall, rolling cars counted; so does Gap()
 	Pt Walk(Pt From, Pt By, float Z, float Tall) const; // Slide() with steps, slopes and low ceilings
+	void Rolls(int Who, const std::vector<Car>&); void Stands(int Who, std::vector<Pt>); // what moves near the player, told anew before each picture: cars, people. Who: 0 the job, 1 the streets
+	Pt Past(Pt From, Pt To, float Z, float Tall, float Dt) const; // after Walk(): cars and people that move stop him or push him aside, never at a jump. A friend or customer in his way holds him up for a third of a second, then they squeeze past each other; police always block
 	Vault Over(Pt At, Pt Dir, float Z) const;      // low thing ahead, up to 1.12 m: where he lands, and whether on it or behind it
 	int Corner(Pt At, Pt Dir, float Z) const;      // tall corner to lean from: -1 left is open, 1 right, 0 none
 	bool Low(Pt At, Pt Dir, float Z) const;        // low cover ahead that he can look over
@@ -132,7 +134,7 @@ nj_pilot(dt, top speed m/s, cornering) -> throttle, steer (left is positive), 1 
 nj_result() -> text (JSON) for the newspaper        nj_save() / nj_load(text)
 ```
 Cues added at the end of the list for phase 2: Land (value: metres fallen), StoodUp. A bag in flight is listed where it is, from the hand to the landing place. GadgetPlaced and GadgetFired come in the same step for a thrown tool: the view shows the throw, the thing on the floor and its cloud.
-**Tests of the feel:** `Web/tests/phase2/run.sh` presses real keys, moves the real mouse and holds a make-believe controller: feel, input, drive, camera, stuck, controls, seen (hands, flash, tools, bag, slide at every picture rate), drawn (every picture against the drawn triangles: shop, street, alley, corners, doors, car against the fronts), play. See the head of `kit.js`.
+**Tests of the feel:** `Web/tests/phase2/run.sh` presses real keys, moves the real mouse and holds a make-believe controller: feel, input, drive, camera, stuck, solid (traffic, fronts, ground, presses while the controls change), controls, seen (hands, flash, tools, bag, slide at every picture rate), drawn (every picture against the drawn triangles: shop, street, alley, corners, doors, car against the fronts), play. See the head of `kit.js`.
 Cue numbers live in one enum in `NRJob.h` and are exported by `nj_names()` as JSON, so nobody copies numbers by hand.
 
 ## 7. Feel targets

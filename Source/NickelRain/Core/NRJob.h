@@ -141,6 +141,7 @@ private:
 	bool GetPath(Pt A, Pt B, std::vector<Pt>& Out);
 	bool WalkOn(Body& B, std::vector<Pt>& Path, float Speed, float Dt);
 	void Apart(float Dt);
+	void Around(float D); float Press = 0.f; // how long he has leaned on a friend or a customer who stands in his way
 	static void TurnTo(Body& B, Pt Dir, float Step);
 	bool Quietly() const { return Stage == EJobStage::Quiet || Stage == EJobStage::Look; }
 	void Lose();
@@ -201,7 +202,7 @@ private:
 };
 
 inline void Job::OnFoot(float Dt) {
-	bFree = true;
+	bFree = true; W.Rolls(0, {}); W.Stands(0, {});
 	for (Dt = std::clamp(Dt, 0.f, 0.5f); Dt > 1e-6f; Dt -= 0.05f) {
 		const float D = std::min(Dt, 0.05f); if (Stage != EJobStage::Getaway) Clock += D; ++Turn; StepMe(D); W.Swing(D, Me.bInCar ? nullptr : &Me.At); StepBags(D);
 		if (!W.bGray) continue;

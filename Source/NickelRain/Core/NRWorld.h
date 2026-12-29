@@ -120,7 +120,7 @@ public:
 	}
 	// Is there room for somebody this tall with his feet at Z?
 	bool Fits(Pt P, float Z, float Tall, float R = Body) const {
-		if (!bGray) return Free(P, R);
+		if (Rolled(P, Z, Tall, R)) return false; if (!bGray) return Free(P, R);
 		bool bOk = P.X > district::MinX && P.Y > district::MinY && P.X < district::MaxX && P.Y < district::MaxY;
 		if (bOk) Around(P, R, [&](int I) { const Slab& Q = Map->Slabs[size_t(I)]; bOk = !(Bars(Q, P, Z, Tall) && Off(Q, P) < R); return bOk; });
 		for (size_t K = 0; bOk && K < CarSlabs.size(); K += 2) bOk = !(Bars(CarSlabs[K], P, Z, Tall) && Off(CarSlabs[K], P) < R);
@@ -195,7 +195,7 @@ public:
 	float Gap(Pt P, float Z, float Most = 0.5f) const {
 		float D = std::min(Most, std::max(0.f, Z - Floor(P, Z)));
 		const auto Try = [&](const Slab& Q, bool bCar) { const float H = bCar ? Q.Z1 : Top(Q, P), Up = std::max({0.f, Q.Z0 - Z, Z - H}); D = std::min(D, std::hypot(Off(Q, P), Up)); };
-		Around(P, Most, [&](int I) { if (const Slab& Q = Map->Slabs[size_t(I)]; Q.Kind != 3) Try(Q, false); return true; }); for (const Slab& Q : CarSlabs) if (P.Dist(Q.At) < Q.R + Most) Try(Q, true);
+		Around(P, Most, [&](int I) { if (const Slab& Q = Map->Slabs[size_t(I)]; Q.Kind != 3) Try(Q, false); return true; }); for (const auto* L : {&CarSlabs, &Rolling[0], &Rolling[1]}) for (const Slab& Q : *L) if (P.Dist(Q.At) < Q.R + Most) Try(Q, true);
 		if (bGray || std::fabs(P.X) > 5.5f || P.Y < -1.5f || P.Y > 12.5f) return D;
 		if (!bShutterOpen) Try(Leaf(0), true); if (!bBackOpen) Try(Leaf(1), true);
 		for (int K = 0; K < 6; ++K) if (Shop.Ajar[size_t(K)] != 0.f) Try(Hung(K), true);
@@ -277,6 +277,20 @@ public:
 		size_t K = Planned; while (K < CarList.size() && CarList[K].bHere) ++K;
 		if (K >= CarList.size()) CarList.resize(K + 1); CarList[K] = Car{At, Norm(Face), Model, true}; Stamp(CarList[K], 1); Hide(); return int(K);
 	}
+	// What moves and still stops the player: cars that drive (0 from the job, 1 from the streets) and people on their feet. Only his own body and eye ask for them; everybody else has his own way round.
+	void Rolls(int Who, const std::vector<Car>& L) { auto& R = Rolling[size_t(Who)]; R.clear(); for (const Car& C : L) for (bool bCab : {false, true}) R.push_back(CarSlab(C, -2, bCab)); }
+	void Stands(int Who, std::vector<Pt> L) { Folk[size_t(Who)] = std::move(L); }
+	bool Rolled(Pt P, float Z, float Tall, float R = Body) const { for (const auto& L : Rolling) for (size_t K = 0; K < L.size(); K += 2) if (P.Dist(L[K].At) < L[K].R + R && Bars(L[K], P, Z, Tall) && Off(L[K], P) < R) return true; return false; }
+	// Where he ends up between them. What he walks into stops him; what comes to him pushes him along, no faster than Shove metres a second.
+	Pt Past(Pt From, Pt To, float Z, float Tall, float Dt) const {
+		constexpr float Shove = 9.f, Nudge = 1.4f, Arm = 0.5f;
+		for (const auto& L : Rolling) for (size_t K = 0; K < L.size(); K += 2) if (const Slab& Q = L[K]; To.Dist(Q.At) < Q.R + Body && Bars(Q, To, Z, Tall)) {
+			Pt O{}; float Deep = 0.f; Push(Q, To, Body + 0.001f, Deep, O); if (Deep <= 0.f) continue; Pt Q0{}; float Was = 0.f; Push(Q, From, Body + 0.001f, Was, Q0);
+			To = Walk(To, O * std::min(1.f, (std::max(0.f, Deep - Was) + Shove * Dt) / Deep), Z, Tall); if (Deep = 0.f, Push(Q, To, Body + 0.001f, Deep, O), Deep > std::max(Was, 0.002f)) To = From; } // no way round: he stays where he is
+		for (const auto& L : Folk) for (const Pt P : L) { const Pt D = To - P; if (std::fabs(D.X) > Arm || std::fabs(D.Y) > Arm) continue; const float Q = Len(D); if (Q >= Arm) continue;
+			To = Walk(To, (Q > 0.01f ? D * (1.f / Q) : Pt{1.f, 0.f}) * std::min(Arm - Q, std::max(0.f, std::min(Arm, From.Dist(P)) - Q) + Nudge * Dt), Z, Tall); if (To.Dist(P) < std::min(Arm, From.Dist(P)) - 1e-3f) To = From; }
+		return To;
+	}
 	static Pt CarSize(int Model) { return Model == 4 ? Pt{3.0f, 1.08f} : Pt{2.66f, 0.96f}; } // half length, half width
 	// The shortest way to move a box (a car, half sizes H) so that it touches nothing. Zero when it touches nothing. Skip: a standing car to ignore.
 	Pt PushBox(Pt At, Pt Face, Pt H, int Skip = -1) const {
@@ -303,7 +317,7 @@ private:
 		std::array<std::vector<float>, 2> Indoor; std::vector<uint8_t> Old; // Old: sectors whose Far is not true any more
 		std::vector<Spot> Spawns, Posts, Cover; std::vector<Lane> Lanes; std::vector<Place> Places;
 	};
-	std::shared_ptr<const Data> Map; size_t Planned = 0; std::vector<Car> CarList; std::vector<Slab> CarSlabs; std::vector<Spot> CoverList;
+	std::shared_ptr<const Data> Map; size_t Planned = 0; std::vector<Car> CarList; std::vector<Slab> CarSlabs; std::vector<Spot> CoverList; std::array<std::vector<Slab>, 2> Rolling; std::array<std::vector<Pt>, 2> Folk;
 	mutable std::vector<float> G; mutable std::vector<int> Came; mutable std::vector<uint32_t> Mark; mutable uint32_t Now = 0; mutable float T0_ = 0.f, T1_ = 0.f;
 
 	static Pt Mix(Pt A, Pt B, float T) { return Pt{A.X + (B.X - A.X) * T, A.Y + (B.Y - A.Y) * T}; }

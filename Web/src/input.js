@@ -71,8 +71,8 @@ function padRead() {
 // ---- once per frame ----
 const held = c => c ? tapped.has(c) || down.has(c) && !stale.has(c) : false, keyed = n => { const k = keysOf(n); return held(k[0]) || held(k[1]) || n === 'pause' && held('Escape'); }, since = n => Math.max(...keysOf(n).map(c => held(c) ? down.get(c) || 1 : 0)), padded = n => { const b = padOf(n); return !!P.b[b] && !P.stale[b]; }, src = {}, mem = { crouch: 9, idle: 0, still: 9 };
 const axis = (a, b) => { const p = since(a), q = since(b); return p > q ? 1 : q > p ? -1 : 0; }; // both at once: the later key wins
-export function poll(dt) {
-	io.ate = false; padRead(); const set = io.where?.() || 'foot'; if (set !== io.set) { io.set = set; for (const c of down.keys()) if (!moves(c)) stale.add(c); P.stale = P.b.slice(); latch.sprint = latch.aim = latch.crouch = false; } const car = set === 'car', touched = n => T.tap.has(n) || [...T.on.values()].includes(n);
+export function poll(dt) { // when the controls change, what was held before is let go and what is pressed in this very frame counts
+	io.ate = false; padRead(); const set = io.where?.() || 'foot'; if (set !== io.set) { io.set = set; for (const c of down.keys()) if (!moves(c) && !tapped.has(c)) stale.add(c); P.stale = P.b.map((b, i) => b && !!P.old[i]); latch.sprint = latch.aim = latch.crouch = false; } const car = set === 'car', touched = n => T.tap.has(n) || [...T.on.values()].includes(n);
 	for (const n of names) {
 		was[n] = raw[n]; const s = src[n] ||= [false, false, false, false], o = s.slice(), on = ACTIONS[n][4] === 'all' || ACTIONS[n][4] === set; s[0] = on && keyed(n); s[1] = on && padded(n); s[2] = on && touched(n); s[3] = down.has('test:' + n); raw[n] = s[0] || s[1] || s[2] || s[3]; edge[n] = raw[n] && !was[n] || on && keysOf(n).some(c => c && tapped.has(c)); gone[n] = was[n] && !raw[n]; now[n] = raw[n]; s.rise = s.map((v, i) => v && !o[i]);
 	}

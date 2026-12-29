@@ -44,7 +44,7 @@ inline void StepLegs(Hero& M, const World& W, const MoveTune& T, const WalkWish&
 	const bool bLow = bDown || G.Sliding() || G.CrouchSoon > 0.f || (I.bLow && !G.bRun); if (bLow) { G.bLow = true; G.bWaits = false; } else if (G.bLow) { if (bUp) { G.bLow = false; if (G.bWaits) G.Did |= Motion::StoodUp; G.bWaits = false; } else G.bWaits = true; }
 	Eyes(bDown ? T.EyeDown : G.Sliding() ? T.EyeSlide : !G.bLow ? T.Eye : G.bPop ? T.EyePop : T.EyeLow);
 	const float Low = G.Posture(T.Eye, T.EyeLow), Tall = (G.Sliding() ? T.EyeSlide : G.bLow ? std::min(G.Eye, T.Eye) : T.Eye) + T.Crown;
-	if (G.Sliding() && G.Eye > T.EyeSlide + 0.02f && !W.Fits(G.Pos + G.SlideDir * 0.25f, G.Z, G.Eye + T.Crown)) Eyes(T.EyeSlide), Eyes(T.EyeSlide), Eyes(T.EyeSlide); // the head goes down in time for a low roof
+	if (G.Sliding() && G.Eye > T.EyeSlide + 0.02f && !W.Fits(G.Pos + G.SlideDir * 0.25f, G.Z, G.Eye + T.Crown) && W.Fits(G.Pos + G.SlideDir * 0.25f, G.Z, T.EyeSlide + T.Crown)) Eyes(T.EyeSlide), Eyes(T.EyeSlide), Eyes(T.EyeSlide); // the head goes down in time for a low roof
 
 	// speed
 	if (G.Sliding()) {
@@ -65,7 +65,7 @@ inline void StepLegs(Hero& M, const World& W, const MoveTune& T, const WalkWish&
 	}
 
 	// the step itself
-	const Pt By = M.V * H + Pt{Dir.Y, -Dir.X} * (G.Nudge * H); const float B = Len(By); Pt Q = B > 1e-7f ? W.Walk(G.Pos, By, G.Z, Tall) : G.Pos;
+	const Pt By = M.V * H + Pt{Dir.Y, -Dir.X} * (G.Nudge * H); const float B = Len(By); Pt Q = W.Past(G.Pos, B > 1e-7f ? W.Walk(G.Pos, By, G.Z, Tall) : G.Pos, G.Z, Tall, H);
 	if (G.bLow && !G.Sliding() && !M.bAir && W.Floor(Q, G.Z) < G.Z - T.EdgeSafe) { const Pt X = G.Pos + Pt{By.X, 0.f}, Y = G.Pos + Pt{0.f, By.Y}; const auto Safe = [&](Pt P) { return W.Floor(P, G.Z) >= G.Z - T.EdgeSafe && W.Fits(P, G.Z, Tall); }; Q = Safe(X) ? X : Safe(Y) ? Y : G.Pos; }
 	const Pt Got = Q - G.Pos, Lost = By - Got; G.Pos = Q; G.Real = std::min(Len(Got) / H, std::max(Speed, B / H)); if (G.Nudge == 0.f) if (const float L = Len(Lost); L > 0.02f * B && L > 1e-6f) M.V = Along(M.V, Lost * (1.f / L), L / H);
 	G.Held = bGo && G.Real < 0.35f * T.Walk * Stick ? G.Held + H : 0.f; if (G.Sliding() && G.Real < 1.5f) { G.SlideLeft = 0.f; G.SlideWait = T.SlideWait; }
@@ -136,7 +136,7 @@ inline void Job::Tick(float Dt) {
 	for (Dt = std::clamp(Dt, 0.f, 0.5f); Dt > 1e-6f && !Over(); Dt -= 0.05f) {
 		const float D = std::min(Dt, 0.05f); Clock += D; PathsLeft = 2; ++Turn;
 		if (Stage == EJobStage::Getaway) { Was = In.Buttons; continue; }
-		StepMe(D);
+		Around(D); StepMe(D);
 		// the quiet half sees the player only where it can matter: masked, after closing time, or behind the counter
 		const bool bIn = W.Inside(Me.At) && !Me.bDown; bStaff = bIn && Me.At.Y > 6.9f;
 		H.Stage = bIn && (Me.bMasked || !bOpen || bStaff) ? EStage::Inside : EStage::Outside;
@@ -155,6 +155,20 @@ inline void Job::Tick(float Dt) {
 	}
 }
 
+// Who and what the player cannot walk through although it is not part of the map.
+inline void Job::Around(float D) {
+	std::vector<World::Car> Cars; std::vector<Pt> Up; const auto Near = [&](Pt P, float R) { return std::fabs(P.X - Me.At.X) < R && std::fabs(P.Y - Me.At.Y) < R; };
+	for (const ParkedBox& B : Boxes) if (B.Coming > 0.f && Near(B.Now(), 30.f)) Cars.push_back({B.Now(), Heading(B.Yaw), 3, true});
+	if (Car == ECarState::Coming && CarIn < 4.f) Cars.push_back({CarAt, Heading(CarYaw), 0, true});
+	const auto Put = [&](Pt P) { if (Near(P, 3.f)) Up.push_back(P); };
+	for (const Guard& G : H.Guards) if (G.Up()) Put(G.At);
+	for (const Cop& C : Cops) if (C.bUp && C.Z < 1.f && C.Task != ECop::Surrender) Put(C.At);
+	const size_t Foes = Up.size(); for (const Mate& M : Crew) if (M.Up() && M.Task != EMate::InCar) Put(M.At);
+	for (const Civ& C : Civs) if (C.Task != ECiv::Gone && C.Task != ECiv::Floor && C.Task != ECiv::Tied) Put(C.At);
+	bool bBy = false; for (size_t K = Foes; K < Up.size(); ++K) bBy |= Up[K].Dist(Me.At) < 0.62f; const bool bPush = std::hypot(In.MoveX, In.MoveY) > 0.3f && Me.Speed < 0.6f;
+	Press = !bBy ? 0.f : Press > 0.35f ? Press : bPush ? Press + D : std::max(0.f, Press - D); if (Press > 0.35f) Up.resize(Foes); // nobody friendly can shut him in: after a moment they squeeze past each other
+	W.Rolls(0, Cars); W.Stands(0, std::move(Up));
+}
 inline bool Job::GetPath(Pt A, Pt B, std::vector<Pt>& Out) { if (PathsLeft <= 0) return false; --PathsLeft; Out = W.Path(A, B); return true; }
 inline void Job::TurnTo(Body& B, Pt Dir, float Step) {
 	if (Len(Dir) < 0.01f) return;
@@ -191,7 +205,7 @@ inline bool Job::WalkOn(Body& B, std::vector<Pt>& Path, float Speed, float Dt) {
 
 inline bool Job::SwitchGun(int Slot) {
 	Slot = Slot < 0 ? 1 - Me.Slot : Slot & 1; if (Slot == Me.Slot || Me.Switch > 0.f || (Me.bDown && Slot == 0)) return false;
-	Me.Slot = Slot; Me.Switch = 0.55f * (Setup.Tricks & QuickHands ? 0.75f : 1.f); Me.ReloadLeft = 0.f; Say(EJobCue::GunSwitch, 0, Me.At, 1.2f, float(int(Me.Gun[Slot]))); return true;
+	Me.Slot = Slot; Me.Switch = 0.55f * (Setup.Tricks & QuickHands ? 0.75f : 1.f); Me.ReloadLeft = Me.Go.FireSoon = Me.Go.ReloadSoon = 0.f; Say(EJobCue::GunSwitch, 0, Me.At, 1.2f, float(int(Me.Gun[Slot]))); return true;
 }
 inline SafeLock::EEvent Job::Dial(int Dir) { return bDialling && Me.Stun <= 0.f ? H.Turn(Dir) : SafeLock::EEvent::None; }
 inline bool Job::Handle() { return bDialling && H.PullHandle(); }
@@ -360,7 +374,7 @@ inline void Job::StepGuns(float Dt, bool bCan) {
 	Motion& Go = M.Go; const float Quick = Setup.Tricks & QuickHands ? 1.33f : 1.f; Go.Aim = std::clamp(Go.Aim + (M.bAiming ? Dt : -Dt * 1.2f) / G.AimIn * Quick, 0.f, 1.f); Go.Ready = M.bSprinting || Go.Climbing() ? G.Ready : std::max(0.f, Go.Ready - Dt * Quick);
 	const float Low = Go.Posture(T.Move.Eye, T.Move.EyeLow), Rest = (G.Spread + (G.SpreadAim - G.Spread) * Go.Aim) * (1.f - 0.2f * Low) + G.SpreadMove * std::min(1.5f, M.Speed / T.Move.Walk) * (1.f - 0.5f * Go.Aim) + G.SpreadMove * (M.bAir ? 1.f : 0.5f * Go.Land);
 	M.Spread = M.Spread > Rest ? std::max(Rest, Rest + (M.Spread - Rest) * std::exp(-7.f * Dt) - T.SpreadFall * Dt) : std::min(Rest, M.Spread + T.SpreadFall * 1.5f * Dt);
-	const bool bFire = (In.Buttons & BtnFire) != 0, bPress = bFire && !bNear; bNear = bFire; Go.FireSoon = bPress ? T.Move.Buffer : Go.Ready > 0.f ? Go.FireSoon : std::max(0.f, Go.FireSoon - Dt); // a click that comes a little too early is kept
+	const bool bFire = (In.Buttons & BtnFire) != 0, bPress = bFire && !bNear; bNear = bFire; const bool bWait = bCan && M.Switch > 0.f; const auto Keep = [&](float& Soon, bool bNew, bool bHold) { Soon = bNew ? T.Move.Buffer : bHold ? Soon : std::max(0.f, Soon - Dt); }; Keep(Go.FireSoon, bPress, bWait || Go.Ready > 0.f); Keep(Go.ReloadSoon, (In.Buttons & BtnReload) != 0, bWait); // a tap that comes a little too early is kept, also while the other gun comes up
 	if (!bCan || M.Switch > 0.f) { if (!bCan) M.ReloadLeft = 0.f; return; }
 	if (M.ReloadLeft > 0.f) {
 		if (G.bShells && bPress && Mag > 0) M.ReloadLeft = 0.f;
@@ -370,7 +384,7 @@ inline void Job::StepGuns(float Dt, bool bCan) {
 		}
 		if (M.ReloadLeft > 0.f) return;
 	}
-	if (((In.Buttons & BtnReload) || (Mag <= 0 && bPress)) && Mag < G.Magazine && Res > 0) { M.ReloadLeft = G.Reload; Say(EJobCue::Reload, 0, M.At, 1.2f, G.Reload); return; }
+	if ((Go.ReloadSoon > 0.f || (Mag <= 0 && bPress)) && Mag < G.Magazine && Res > 0) { M.ReloadLeft = G.Reload; Go.ReloadSoon = 0.f; Say(EJobCue::Reload, 0, M.At, 1.2f, G.Reload); return; }
 	if (M.FireIn > 0.f || M.bSprinting || Go.Ready > 0.f || !(G.bAuto ? bFire || Go.FireSoon > 0.f : Go.FireSoon > 0.f)) return;
 	Go.FireSoon = 0.f; if (Mag <= 0) { M.FireIn = 0.3f; Say(EJobCue::DryFire, 0, M.At); return; }
 	Shoot();
