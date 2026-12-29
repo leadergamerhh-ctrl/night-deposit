@@ -1,6 +1,6 @@
 # PROGRESS
 
-Nickel Rain is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A phase starts only when the gate before it is passed. Status rests on evidence, not intent. The gates are judged on the browser version of the pawnshop job, its street and the district; everything in Unreal stays **unverified** until it runs on the owner's PC. Record of version 1: `Docs/PROGRESS_V1.md`.
+Nickel Rain is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A phase starts only when the gate before it is passed. Status rests on evidence, not intent. Phases 1 and 2 were judged on the browser version. From phase 3 on every phase is made and judged in Unreal, by the owner's order of 2026-12-29: here in the rules, the browser bench and the Unreal code, and at last on the owner's PC. Everything in Unreal stays **unverified** until it has run there. Record of version 1: `Docs/PROGRESS_V1.md`.
 
 **Current step (2026-12-29):** the move of the whole game to Unreal (`Docs/UNREAL_GAME.md`), by the owner's order. Phase 3 is paused and saved on the branch `phase3-paused`; it resumes after the move. The small Unreal test ran on the owner's PC (`Docs/PC_RUN.md`).
 
@@ -13,11 +13,11 @@ Nickel Rain is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A
 | 5 Graphics | Not started | Seven asset families finished in Blender | |
 | 6 Animation and game feel, 7 Audio and music, 8 Interface, saving, accessibility, 9 Wow layer, 10 Performance, testing, release | Not started | | |
 
-The move to Unreal began on 2026-12-29. Each later phase goes into Unreal as soon as it passes in the browser, and phases 2 to 10 are checked again there.
+The move to Unreal began on 2026-12-29. Each later phase is made in Unreal and is complete only after its run on the owner's PC. Phase 2 is checked again there with the move.
 
 ## Departures from the guide
 1. Parts for phases 2 to 8 were built side by side for about 40 minutes. The owner stopped that on 2026-12-28. Their unfinished files are kept, stay as they are, and are finished and judged only when their own phase comes.
-2. The guide has Unreal run the game. The browser version comes first because Unreal cannot run where this is being built. Both use the same rules in `Source/NickelRain/Core/`.
+2. The guide has Unreal run the game. Until the end of phase 2 the browser version came first, because Unreal cannot run where this is being built. Since then the browser is only the test bench. Both use the same rules in `Source/NickelRain/Core/`.
 3. Folder names differ: `Art/` and `Art/export/` instead of `ArtSource/` and `ArtExport/`.
 
 ## Toolchain
