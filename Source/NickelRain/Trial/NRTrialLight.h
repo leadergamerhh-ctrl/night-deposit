@@ -15,7 +15,7 @@ struct LightPlan {
 // THE NUMBERS TO TURN for full lighting. NEVER SEEN ON A SCREEN, only reckoned: the map makes up for things that full lighting has by itself.
 // Sky and mist stay below those of the map (1.4, and six tenths of the glow), because then the real mist shines around the lamps. The exposure goes back by half a stop only, because
 // our surfaces throw back about 4 % of the light, so that Lumen adds little but what windows and neon give.
-constexpr LightPlan FullLight{.95f, 1.4f, .6f};
+constexpr LightPlan FullLight{.8f, 1.4f, .6f};
 
 // What the player adds in the pause menu, in stops. 0 is exactly the plan
 constexpr float Darkest = -2.f, Brightest = 2.f, BrightStep = .25f;

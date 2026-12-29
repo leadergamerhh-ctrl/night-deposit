@@ -62,7 +62,7 @@ Everything in this section was checked in the cloud only, as far as that goes. *
 
 ### Light
 
-**Simple lighting, third plan.** On the PC the first light was too dark and the second, seen again later, a little too bright: the owner wants night. The numbers at the top of `nr_street.py` are now `EXPOSURE` 1.45, `SKY` 3.4, `MIST` .026 .032 .053 (60 % as bright as the second light, the owner's number), reckoned from the two pictures of the PC and **not yet seen in Unreal**. The game changes nothing of them, `Tools/check_street.py` fails if they are changed by accident.
+**Simple lighting, third plan.** On the PC the first light was too dark and the second, seen again later, a little too bright: the owner wants night. The numbers at the top of `nr_street.py` are now `EXPOSURE` 1.3, `SKY` 3.4, `MIST` .026 .032 .053 (55 % as bright as the second light, the owner's number), reckoned from the two pictures of the PC and **not yet seen in Unreal**. The game changes nothing of them, `Tools/check_street.py` fails if they are changed by accident.
 
 **Brightness** is new in the pause menu, first line after "Go on": -2 to 2 in steps of 0.25. **0 is exactly the light of the map**, 1 is twice as bright. A change is seen at once and kept between plays, and while this line is chosen the menu no longer darkens the street.
 
@@ -70,7 +70,7 @@ Everything in this section was checked in the cloud only, as far as that goes. *
 
 | Number | Simple | Full, a guess | Why |
 |---|---|---|---|
-| Exposure, in stops | 1.45 | 0.95 | our surfaces throw back only about 4 % of the light, so Lumen adds little but the light of windows and neon |
+| Exposure, in stops | 1.3 | 0.8 | our surfaces throw back only about 4 % of the light, so Lumen adds little but the light of windows and neon |
 | Sky | 3.4 | 1.4 | a little under the first plan |
 | Mist, times that of `nr_street.py` | 1 | 0.6 | a little under the first plan; then the real mist shines round the lamps |
 

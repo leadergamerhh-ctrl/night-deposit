@@ -53,7 +53,7 @@ Walking and mouse: both feel right. Car: feels right. Pictures per second: 20 to
 | Street: mean brightness of 255, almost black | 26, 59 % | 59, 15 % | 94 and 87, 0 % |
 | Shop door | 51, 38 % | 82, 13 % | |
 
-**Later that day the owner found this light a little too bright: it should look like night.** New plan, reckoned from both pictures and not yet seen in Unreal: `EXPOSURE` 1.45, `SKY` 3.4, `MIST` .026 .032 .053, 60 % as bright as the second light, the owner's number (the first was 44 % of it). The pale mist had made the sky look like dusk.
+**Later that day the owner found this light a little too bright: it should look like night.** New plan, reckoned from both pictures and not yet seen in Unreal: `EXPOSURE` 1.3, `SKY` 3.4, `MIST` .026 .032 .053, 55 % as bright as the second light, the owner's number (the first was 44 % of it). The pale mist had made the sky look like dusk.
 
 `check_street.py` passes; on Windows its `symlink` needs special rights, so it was run with links to a copy of `Art/`. `Docs/pc_run_street.jpg` shows the new light, start moved for the picture only.
 
