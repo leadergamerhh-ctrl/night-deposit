@@ -1,11 +1,11 @@
 [
-{"id": "move", "part": "The plan of the move", "status": "done", "now": "The full list and the shared part are written. 312,417 steps of the game run in both versions side by side gave no difference."},
+{"id": "move", "part": "The plan of the move", "status": "done", "now": "Written, joined, reviewed and repaired. Only the first run on your PC is left."},
 {"id": "m_town", "part": "The city in Unreal", "status": "done", "now": "Every building, lamp and piece of the shop stands where the browser game has it: 909 pieces, none missing."},
 {"id": "m_people", "part": "People in Unreal", "status": "done", "now": "All 22 poses, outfits and grips. Six whole nights checked here."},
 {"id": "m_hands", "part": "Guns, hands and effects", "status": "done", "now": "Checked against 40,000 recorded pictures of the browser game; the joints differ by 2.3 mm at most."},
 {"id": "m_screen", "part": "Menus and screens", "status": "done", "now": "From the opening to the newspaper, with mouse, keyboard or controller. 11,690 checks passed here."},
 {"id": "m_sound", "part": "Sound and music", "status": "done", "now": "160 sounds, 48 spoken lines and the band. Nobody has listened to them in Unreal yet."},
-{"id": "m_check", "part": "Joining and checking", "status": "working", "now": "The review is finished. It found nothing that would surely stop the build. One agent now repairs its list, for example the pause when a controller is unplugged and the rain on your car's windows."},
+{"id": "m_check", "part": "Joining and checking", "status": "done", "now": "Reviewed and repaired. The rain on the car's windows, the pause for an unplugged controller and a guard against low speed were added."},
 {"id": "unreal", "part": "Repairs after your first run", "status": "done", "now": "Your brighter light is in, with a brightness setting in the pause menu and a new way to bring in people. The last two wait for the next run on your PC."},
-{"id": "phase3", "part": "Phase 3: map and world", "status": "next", "now": "Paused. The five builders’ work is saved and gets joined after the move."}
+{"id": "phase3", "part": "Phase 3: map and world", "status": "working", "now": "Started again. One agent joins the five finished parts, another builds them into Unreal, then three testers try to break it."}
 ]
