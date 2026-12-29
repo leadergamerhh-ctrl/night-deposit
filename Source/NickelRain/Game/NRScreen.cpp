@@ -331,7 +331,15 @@ void ANRScreen::Choose(int32 To)
 	Scalability::FQualityLevels L = Scalability::GetQualityLevels();
 	L.SetFromSingleQualityLevel(Level[To]);
 	L.ResolutionQuality = Percent[To];
+	if (To < 2) // what the owner saw on the PC had simple light, but sharp surfaces and nothing that vanishes early
+	{
+		L.TextureQuality = To + 1;
+		L.ViewDistanceQuality = To == 0 ? 1 : 3;
+		L.ShadingQuality = To + 1;
+	}
 	Scalability::SetQualityLevels(L);
+	// plainer shadows also halve the distance at which Unreal still shows a lamp, and at the lowest level nearly take it away. The town has planned that distance itself
+	if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.LightMaxDrawDistanceScale"))) V->Set(To == 0 ? .6f : To == 1 ? .8f : 1.f, ECVF_SetByGameSetting);
 	UE_LOG(LogNRScreen, Display, TEXT("NR_GAME quality %d: level %d, %.0f percent of the dots"), To, Level[To], Percent[To]);
 }
 

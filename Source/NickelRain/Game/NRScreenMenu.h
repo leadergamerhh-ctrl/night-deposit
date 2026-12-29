@@ -1,6 +1,7 @@
 // The screen, the part without Unreal in it: every page with something to choose. A copy of Web/src/menu.js.
 // Mouse, keyboard and controller each reach everything. A page is laid out while it is drawn; what was laid out in the last picture is what the player can point at now.
 #pragma once
+#include <cstdio>
 #include "Game/NRScreenWords.h"
 
 namespace nrs {

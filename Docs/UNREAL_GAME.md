@@ -9,8 +9,9 @@ Everything the browser game does and shows is written for Unreal, driven by the 
 
 1. Fetch: `git pull` and then `git lfs pull` (about 110 MB of new models and sounds).
 2. Close the browser and other large programs, then run `powershell -ExecutionPolicy Bypass -File Tools\setup.ps1` as before. It is unchanged. It now also builds the whole game after the street, so step 4 of 6 takes longer; how long is not known. A problem of the game shows as a yellow note `whole_game`, the street still counts for itself.
-3. At the end it still opens the small street. Close it, and start the game with (one line):
-   `& "C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" "$PWD\NickelRain.uproject" /Game/NickelRain/Maps/L_PortSorrow -game -windowed -resx=1280 -resy=720`
+3. At the end it still opens the small street. Close it, and start the game with
+   `powershell -ExecutionPolicy Bypass -File Tools\play.ps1`
+   (it only starts Unreal with the map `L_PortSorrow` in a window; `-Start loud`, `look`, `roam` or `board` skips the menus, `-Room` opens the test room).
    The first minutes stutter and look gray in places, because shaders are made. Judge it after that.
 4. Look, in this order: the opening and the title; one loud job; one quiet job; driving home; the pause menu with settings. Then tell us: too dark or too bright, pictures per second (Settings, Picture), what is missing, what sounds wrong.
 5. If something is wrong, send `Saved\game.json`, `Saved\Logs\NickelRain.log` (lines with `NR_GAME`) and `Saved\TestReport\index.json`.
@@ -100,7 +101,7 @@ The street alone ran at 25 to 40 pictures a second with simple lighting (Lumen o
 | voices of sound | 32 | |
 | time of the rules | 1 ms a picture | measured in the cloud, keys and eye included: 0.12 ms a picture, worst 2.1 ms, with 44 people and 100 cars in the lists |
 
-Quality 0 and 2 may halve and double effects, rain, shadowed lights and distances. Simple is allowed: far houses as blocks, far people without face and fingers, mist instead of a far city, a mirrored sky instead of real reflections, window rooms as pictures. Not allowed to be simple: the shop, hands, guns, masks, the safe, faces within 5 m.
+Quality 0 and 1 have the simple light the owner approved (light, reflections, shadows, effects at level 0 or 1), but at 1 surfaces and distances stay sharp as they were on the PC. `r.LightMaxDrawDistanceScale` is set by the game (.6, .8, 1), because Unreal's plainer shadows would also let lamps vanish early. Quality 0 and 2 may halve and double effects, rain, shadowed lights and distances. Simple is allowed: far houses as blocks, far people without face and fingers, mist instead of a far city, a mirrored sky instead of real reflections, window rooms as pictures. Not allowed to be simple: the shop, hands, guns, masks, the safe, faces within 5 m.
 
 ## 6. How it starts
 
