@@ -62,17 +62,17 @@ Everything in this section was checked in the cloud only, as far as that goes. *
 
 ### Light
 
-**Simple lighting is settled.** The numbers at the top of `nr_street.py` (`EXPOSURE` 2.2, `SKY` 4.0, `MIST` .080 .076 .096) were chosen on the PC and approved by the owner. The game changes nothing of them, `Tools/check_street.py` fails if they are changed by accident.
+**Simple lighting, third plan.** On the PC the first light was too dark and the second, seen again later, a little too bright: the owner wants night. The numbers at the top of `nr_street.py` are now `EXPOSURE` 1.9, `SKY` 3.4, `MIST` .022 .027 .044, reckoned from the two pictures of the PC and **not yet seen in Unreal**. The game changes nothing of them, `Tools/check_street.py` fails if they are changed by accident.
 
-**Brightness** is new in the pause menu, first line after "Go on": -2 to 2 in steps of 0.25. **0 is exactly the approved picture**, 1 is twice as bright. A change is seen at once and kept between plays, and while this line is chosen the menu no longer darkens the street.
+**Brightness** is new in the pause menu, first line after "Go on": -2 to 2 in steps of 0.25. **0 is exactly the light of the map**, 1 is twice as bright. A change is seen at once and kept between plays, and while this line is chosen the menu no longer darkens the street.
 
-**Full lighting gets its own numbers**, because the approved ones make up for things that full lighting has by itself. **Nobody has seen this yet; it is reckoned, not measured.**
+**Full lighting gets its own numbers**, because the simple ones make up for things that full lighting has by itself. **Nobody has seen this yet; it is reckoned, not measured.**
 
-| Number | Simple, approved | Full, a guess | Why |
+| Number | Simple | Full, a guess | Why |
 |---|---|---|---|
-| Exposure, in stops | 2.2 | 1.7 | our surfaces throw back only about 4 % of the light, so Lumen adds little but the light of windows and neon |
-| Sky | 4.0 | 1.6 | the first plan |
-| Mist, times that of `nr_street.py` | 1 | 0.25 | the first plan; then the real mist shines round the lamps |
+| Exposure, in stops | 1.9 | 1.4 | our surfaces throw back only about 4 % of the light, so Lumen adds little but the light of windows and neon |
+| Sky | 3.4 | 1.4 | a little under the first plan |
+| Mist, times that of `nr_street.py` | 1 | 0.6 | a little under the first plan; then the real mist shines round the lamps |
 
 They stand in `FullLight` in `Source/NickelRain/Trial/NRTrialLight.h`. The game asks Unreal in every picture: full is quality 2 or more **and** `r.Lumen.DiffuseIndirect.Allow` not 0. Lumen alone would not tell, because Epic's guide says that newer versions keep a cheap form of it at quality 1, where the owner chose the light. In doubt it counts as simple. In the editor, before Play is pressed, the street always has the numbers for simple lighting.
 

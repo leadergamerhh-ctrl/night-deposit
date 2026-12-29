@@ -1,5 +1,5 @@
 // The small Unreal test: how bright the night is. No engine code, so that trial_check.cpp can prove it.
-// The map (EXPOSURE, SKY and MIST in Content/Python/nr_street.py) is lit for simple lighting, as the owner approved it on the PC. There the game changes nothing.
+// The map (EXPOSURE, SKY and MIST in Content/Python/nr_street.py) is lit for simple lighting: a dark blue night, as the owner asked after two tries on the PC. There the game changes nothing.
 #pragma once
 #include <algorithm>
 
@@ -13,9 +13,9 @@ struct LightPlan {
 };
 
 // THE NUMBERS TO TURN for full lighting. NEVER SEEN ON A SCREEN, only reckoned: the map makes up for things that full lighting has by itself.
-// Sky and mist go back to the first plan (1.6, and a quarter of the glow), because then the real mist shines around the lamps. The exposure goes back by half a stop only, because
+// Sky and mist stay below those of the map (1.4, and six tenths of the glow), because then the real mist shines around the lamps. The exposure goes back by half a stop only, because
 // our surfaces throw back about 4 % of the light, so that Lumen adds little but what windows and neon give.
-constexpr LightPlan FullLight{1.7f, 1.6f, .25f};
+constexpr LightPlan FullLight{1.4f, 1.4f, .6f};
 
 // What the player adds in the pause menu, in stops. 0 is exactly the plan
 constexpr float Darkest = -2.f, Brightest = 2.f, BrightStep = .25f;

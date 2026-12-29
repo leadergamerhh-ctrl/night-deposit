@@ -111,9 +111,9 @@ static void Eye() {
 
 // ---- how bright the night is ----
 static void Light_() {
-	using namespace nrt; const LightPlan Map{2.2f, 4.f, 1.f}, None{NotAsked, NotAsked, NotAsked};
+	using namespace nrt; const LightPlan Map{1.9f, 3.4f, 1.f}, None{NotAsked, NotAsked, NotAsked};
 	T(IsFull(2, 1) && IsFull(3, 1) && IsFull(3, -1) && !IsFull(1, 1) && !IsFull(1, 0) && !IsFull(0, 0) && !IsFull(3, 0) && !IsFull(-1, 1) && !IsFull(-1, -1));
-	T(Chosen(false, Map, None) == Map && Exposure(Chosen(false, Map, None), 0.f) == Map.Stops); // simple lighting, brightness in the middle: exactly the picture the owner approved
+	T(Chosen(false, Map, None) == Map && Exposure(Chosen(false, Map, None), 0.f) == Map.Stops); // simple lighting, brightness in the middle: exactly the light of the map
 	const LightPlan F = Chosen(true, Map, None); T(F == FullLight && F.Stops < Map.Stops && F.Sky < Map.Sky && F.Mist < Map.Mist);
 	LightPlan A = None; A.Stops = -1.f; A.Mist = 0.f; const LightPlan C = Chosen(false, Map, A); T(C.Stops == -1.f && C.Mist == 0.f && C.Sky == Map.Sky);
 	A.Sky = -5.f; T(Chosen(false, Map, A).Sky == 0.f);
