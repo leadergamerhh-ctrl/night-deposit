@@ -151,7 +151,7 @@ void ANRThief::SetupPlayerInputComponent(UInputComponent* Input)
 
 void ANRThief::Act(const FInputActionInstance& Instance) // the keys of the job wait for it, see Heist/unfinished
 {
-	const FName* Name = Actions.FindKey(const_cast<UInputAction*>(Instance.GetSourceAction()));
+	const FName* Name = Actions.FindKey(const_cast<UInputAction*>(ToRawPtr(Instance.GetSourceAction())));
 	if (!Name) return;
 	const UNRSettings& S = UNRSettings::Get();
 	if (*Name == TEXT("Run")) SetSprinting(S.bHoldToRun || !bSprinting);
@@ -165,7 +165,7 @@ void ANRThief::Act(const FInputActionInstance& Instance) // the keys of the job 
 
 void ANRThief::ActEnded(const FInputActionInstance& Instance)
 {
-	const FName* Name = Actions.FindKey(const_cast<UInputAction*>(Instance.GetSourceAction()));
+	const FName* Name = Actions.FindKey(const_cast<UInputAction*>(ToRawPtr(Instance.GetSourceAction())));
 	if (!Name) return;
 	const UNRSettings& S = UNRSettings::Get();
 	if (*Name == TEXT("Run")) { if (S.bHoldToRun) SetSprinting(false); }
