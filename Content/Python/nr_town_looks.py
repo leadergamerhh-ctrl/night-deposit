@@ -1,0 +1,288 @@
+"""The materials only the town has: windows that go dark one by one, night sky, rain, steam, light cones, signs that lead the way, the test room.
+What Unreal's nodes would need twenty boxes for stands here as a few lines of shader code (CODE); the numbers are those of the browser (Web/src/street.js, shop.js, ways.js, room.js).
+No Unreal at the top, so that a check can compile CODE elsewhere."""
+
+# name: (what goes in with its width, width of the result, the code). Unreal's x is east, y is south, z is up
+CODE = {
+    # Low clouds lit by the city, and roofs with a few late windows along the horizon. Bolt: 0 to 1.6
+    "sky": ((("V", 3), ("T", 1), ("Bolt", 1), ("Dir", 1)), 3, """
+float y = max(V.z, 0.0), c = 0.0;
+float2 q = V.xy / (y + 0.22);
+float3 often = float3(1.6, 3.7, 8.0), much = float3(0.55, 0.30, 0.15), drift = float3(0.012, -0.017, 0.020);
+for (int o = 0; o < 3; o++) {
+	float2 p = q * often[o] + T * drift[o], i = floor(p), f = frac(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float s = 0.0;
+	for (int k = 0; k < 4; k++) {
+		float2 e = float2(k % 2, k / 2), g = frac((i + e) * float2(123.34, 456.21));
+		g += dot(g, g + 45.32);
+		s += frac(g.x * g.y) * lerp(1.0 - f.x, f.x, e.x) * lerp(1.0 - f.y, f.y, e.y);
+	}
+	c += s * much[o];
+}
+float3 col = lerp(float3(0.020, 0.016, 0.017), float3(0.0045, 0.0065, 0.012), smoothstep(0.0, 0.55, y)) * (0.55 + c * 1.1);
+col += float3(0.018, 0.0095, 0.005) * exp(-y * 7.0) * (0.6 + c);
+float2 away = V.xy - float2(cos(Dir), sin(Dir));
+col += float3(0.55, 0.68, 1.0) * Bolt * (c * c * 1.5 + 0.15) * (0.35 + 0.65 * exp(-dot(away, away)));
+float a = atan2(V.y, V.x) * 13.0, i = floor(a), f = frac(a);
+float2 one = frac(float2(i, 3.0) * float2(123.34, 456.21)), two = frac(float2(i, 8.0) * float2(123.34, 456.21));
+one += dot(one, one + 45.32); two += dot(two, two + 45.32);
+float high = 0.05 + 0.085 * frac(one.x * one.y) + 0.05 * step(0.8, frac(two.x * two.y)) * step(0.3, f) * step(f, 0.6);
+if (V.z < high) {
+	col = float3(0.0042, 0.0048, 0.0075) * (1.0 + Bolt * 3.0);
+	float2 w = float2(f * 5.0, V.z * 62.0), g = frac(w), n = frac((floor(w) + i * 7.0) * float2(123.34, 456.21));
+	n += dot(n, n + 45.32);
+	float r = frac(n.x * n.y);
+	if (r > 0.86 && g.x > 0.25 && g.x < 0.7 && g.y > 0.3 && g.y < 0.75) col += float3(0.30, 0.16, 0.06) * (0.4 + r);
+	col += float3(0.010, 0.008, 0.009) * exp(-y * 30.0);
+}
+return col;"""),
+    # How bright the window with the number UV.x of this house burns, and in which light. UV.y is 0 above the ground floor
+    "window": ((("UV", 2), ("Seed", 1)), 3, """
+float r = frac(sin(floor(UV.x * 256.0) * 12.9898 + floor(Seed * 997.0) * 78.233) * 43758.5453);
+float on = UV.y > 0.5 ? 1.0 : step(0.46, r) * (0.55 + 1.1 * frac(r * 17.0));
+float3 warm = frac(r * 53.0) > 0.86 ? float3(0.62, 0.95, 1.25) : lerp(float3(1.12, 0.92, 0.72), float3(0.95, 1.04, 1.12), frac(r * 29.0));
+return on * (UV.y > 0.5 ? float3(1.0, 1.0, 1.0) : warm);"""),
+    # No two houses have the same brick
+    "brick": ((("Seed", 1),), 3, """
+float k = frac(Seed * 5.7);
+return k < 0.3 ? float3(1.0, 1.0, 1.0) : k < 0.55 ? float3(0.80, 0.86, 0.95) : k < 0.8 ? float3(1.18, 1.0, 0.86) : float3(0.72, 0.66, 0.66);"""),
+    # A single worn tube blinks. Fl is what the whole town's current does
+    "neon": ((("T", 1), ("Seed", 1), ("Fl", 1)), 1, """
+if (Seed < 0.87) return Fl;
+float n = frac(sin(floor(T * 13.0) * 12.9898 + Seed * 78.233) * 43758.5453);
+return Fl * (1.0 - 0.85 * step(0.72, n) * step(0.5, sin(T * 0.7 + Seed * 40.0)));"""),
+    # Drops: seen from the side they vanish, and right before the eye as well. Near is 0 at the eye
+    "drop": ((("N", 3), ("V", 3), ("Deep", 1), ("Much", 1), ("Warm", 1), ("Strong", 1)), 3, """
+float side = smoothstep(0.08, 0.45, abs(dot(N, V))) * smoothstep(40.0, 180.0, Deep);
+return lerp(float3(0.052, 0.066, 0.090), float3(0.34, 0.21, 0.11), saturate(Warm)) * Much * Strong * side;"""),
+    # Lamplight in dusty air: soft towards the rim of the cone and towards its end. Up is 1 at the lamp
+    "beam": ((("N", 3), ("V", 3), ("Up", 1), ("Place", 3), ("T", 1), ("On", 1)), 3, """
+float f = abs(dot(N, V)), s = 0.8 + 0.2 * sin(Place.x * 0.05 + Place.z * 0.03 + T * 0.3) * sin(Place.y * 0.04 - T * 0.2);
+return float3(1.0, 0.64, 0.33) * pow(f, 2.2) * pow(saturate(Up), 1.9) * 0.08 * On * s;"""),
+    "dust": ((("Glint", 1), ("T", 1), ("On", 1)), 3, """
+return float3(1.0, 0.7, 0.4) * (0.3 + 0.7 * pow(0.5 + 0.5 * sin(T * 0.5 + Glint * 44.0), 3.0)) * 0.22 * On;"""),
+    "float": ((("Glint", 1), ("T", 1)), 3, """
+float s = Glint * 100.0;
+return float3(sin(T * 0.13 + s) * 25.0, cos(T * 0.11 + s * 2.0) * 25.0, sin(T * 0.09 + s * 3.0) * 12.0);"""),
+    # A floodlight on the roof, always from the side, so that round things look round
+    "uplit": ((("N", 3), ("V", 3)), 1, """
+float3 u = float3(0.0, 0.0, 1.0), F = normalize(normalize(cross(V, u) + 0.0001) * 0.75 + V * 0.35 - u * 0.62);
+return 0.04 + 1.7 * pow(max(dot(N, F), 0.0), 1.7) + 3.0 * pow(max(dot(N, normalize(V + F)), 0.0), 40.0) + 0.3 * pow(1.0 - max(dot(N, V), 0.0), 4.0);"""),
+    "run": ((("T", 1), ("Phase", 1)), 1, "return 0.16 + 1.5 * smoothstep(0.55, 1.0, frac(T * 0.55 + Phase));"),
+    "blink": ((("T", 1), ("Phase", 1)), 1, "return smoothstep(-0.1, 0.5, sin(T * 2.1 + Phase));"),
+    "wind": ((("T", 1), ("Place", 3), ("Much", 1)), 3, """
+float a = sin(T * 1.3 + Place.x * 0.004 - Place.y * 0.007) + 0.5 * sin(T * 2.9 - Place.y * 0.017);
+return float3(a * 6.0 * Much, 0.0, a * 2.0 * Much);"""),
+    # Bare walls with a measure on them: thin lines every metre, strong ones every five. Place in centimetres
+    "measure": ((("Place", 3), ("N", 3), ("Tone", 1)), 3, """
+float3 n = abs(N);
+float2 p = (n.z > 0.6 ? Place.xy : n.x > n.y ? Place.yz : Place.xz) * 0.01;
+float2 e = max(fwidth(p), 0.0001) * 0.8, a = abs(frac(p - 0.5) - 0.5), b = abs(frac(p * 0.2 - 0.5) - 0.5) * 5.0;
+float2 thin = 1.0 - smoothstep(float2(0.008, 0.008), 0.008 + e, a), wide = 1.0 - smoothstep(float2(0.022, 0.022), 0.022 + e, b);
+float dim = saturate(1.0 - max(e.x, e.y) * 2.5);
+return Tone * (1.0 - 0.30 * max(thin.x, thin.y) * dim - 0.45 * max(wide.x, wide.y)) * float3(1.0, 1.0, 1.02);"""),
+}
+NEON = ("M_NeonRed", "M_NeonAmber", "M_NeonTeal", "M_PR_NeonGreen")
+WINDOWS = ("M_BldBlindLit", "M_BldRoom", "M_BldDrapeLit", "M_BldWallLit", "M_BldShadow", "M_BldPrism", "M_BldPrismDim", "M_BldBlock")
+CAR = {"M_VhBeam": 0, "M_VhLens": 0, "M_VhPark": 0, "M_VhTail": 1, "M_VhBeacon": 2}  # lamps of the cars: which number of the car switches them
+NIGHT = "T_Drops", "T_Splash", "T_Puff", "T_WaySigns_C", "T_WaySigns_R", "T_WayTone_C", "T_WayTone_R"  # pictures of Art/unreal/town
+
+
+def make(man, tex, stock):
+    """All of them. man: nr_plan.made(). tex: the pictures by name. stock: the ordinary materials by slot, from nr_assets. Returns slot -> material for models of the town only, and name -> material for the rest."""
+    import unreal
+    import nr_assets as art
+    from nr_assets import MEL, feed, node, scalar, times, wire
+    HOME = f"{art.GAME}/Town"
+    LC = unreal.LinearColor
+
+    def code(m, name, **come):
+        """A box with shader code; everything in `come` goes into the input of the same name."""
+        row, wide, text = CODE[name]
+        ins = []
+        for n, _ in row:
+            i = unreal.CustomInput()
+            i.set_editor_property("input_name", n)
+            ins.append(i)
+        kind = unreal.CustomMaterialOutputType
+        x = node(m, "Custom", code=text.strip(), inputs=ins, description=name, output_type={1: kind.CMOT_FLOAT1, 2: kind.CMOT_FLOAT2, 3: kind.CMOT_FLOAT3}[wide])
+        if set(come) != {n for n, _ in row}:
+            raise RuntimeError(f"{name} wants {[n for n, _ in row]}")
+        for n, a in come.items():
+            wire(a, x, n)
+        return x
+
+    own = lambda m, i, v=1.0, name="Data": scalar(m, f"{name}{i}", v, use_custom_primitive_data=True, primitive_data_index=i)  # a number the game writes on the thing
+    each = lambda m, i, v: wire(node(m, "PerInstanceCustomData", data_index=i, const_default_value=v), node(m, "VertexInterpolator"))  # a number every copy has for itself. The corners know it, so they hand it to the picture points, as in nr_hands.py
+    mask = lambda m, a, c: wire(a, node(m, "ComponentMask", r="r" in c, g="g" in c, b="b" in c, a=False))
+    colour = lambda m, *c: node(m, "Constant3Vector", constant=LC(*c, 1))
+    corner = lambda m, **k: node(m, "TextureCoordinate", **k)
+    shown = lambda m, name, kind, uv=None: (lambda x: wire(uv, x) and x if uv else x)(node(m, "TextureSample", texture=tex[name], sampler_type=getattr(unreal.MaterialSamplerType, "SAMPLERTYPE_" + kind)))
+    nanite = lambda m: MEL.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_NANITE)
+    copies = lambda m: MEL.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
+    glowing = lambda m, blend="ADDITIVE": art.put(m, blend_mode=getattr(unreal.BlendMode, "BLEND_" + blend), shading_model=unreal.MaterialShadingModel.MSM_UNLIT, two_sided=True)
+    tint = lambda m: node(m, "VectorParameter", parameter_name="Color", default_value=LC(1, 1, 1, 1))
+
+    def window(m, t):
+        lit, c = code(m, "window", UV=corner(m), Seed=each(m, 0, .37)), tint(m)
+        feed(wire(times(m, c, lit), node(m, "Multiply", const_b=.35)), "BASE_COLOR")
+        feed(node(m, "Constant", r=.35), "ROUGHNESS")
+        feed(times(m, times(m, c, scalar(m, "Glow", .5)), lit), "EMISSIVE_COLOR")
+        nanite(m), copies(m)
+
+    def brick(m, t):
+        c = times(m, times(m, art.picture(m, "BaseMap", t["T_Brick_C"], "COLOR"), tint(m)), code(m, "brick", Seed=each(m, 0, .37)))
+        feed(c, "BASE_COLOR")
+        feed(times(m, art.picture(m, "RoughMap", t["T_Brick_R"], "MASKS"), scalar(m, "Roughness", 1.0), "R"), "ROUGHNESS")
+        feed(art.picture(m, "NormalMap", t["T_Brick_N"], "NORMAL"), "NORMAL")
+        nanite(m), copies(m)
+
+    def neon(m, t):
+        c = tint(m)
+        feed(wire(c, node(m, "Multiply", const_b=.1)), "BASE_COLOR")
+        feed(node(m, "Constant", r=.3), "ROUGHNESS")
+        feed(times(m, times(m, c, scalar(m, "Glow", 12.0)), code(m, "neon", T=node(m, "Time"), Seed=each(m, 0, .5), Fl=own(m, 0))), "EMISSIVE_COLOR")
+        nanite(m), copies(m)
+
+    def carlamp(which):
+        def graph(m, t):
+            c = tint(m)
+            feed(wire(c, node(m, "Multiply", const_b=.35)), "BASE_COLOR")
+            feed(node(m, "Constant", r=.15), "ROUGHNESS")
+            feed(times(m, times(m, c, scalar(m, "Glow", 1.0)), own(m, which, 0.0)), "EMISSIVE_COLOR")
+        return graph
+
+    def sky(m, t):
+        art.put(m, shading_model=unreal.MaterialShadingModel.MSM_UNLIT, two_sided=True, is_sky=True)
+        ahead = wire(node(m, "CameraVectorWS"), node(m, "Multiply", const_b=-1.0))
+        feed(code(m, "sky", V=ahead, T=node(m, "Time"), Bolt=own(m, 0, 0.0), Dir=own(m, 1, .6)), "EMISSIVE_COLOR")
+
+    def seen(m):
+        return dict(N=node(m, "VertexNormalWS"), V=node(m, "CameraVectorWS"))
+
+    def drops(m, t):
+        glowing(m)
+        fall = node(m, "AppendVector")
+        wire(node(m, "Constant", r=0.0), fall, "A")
+        wire(wire(own(m, 0, 0.0), node(m, "Multiply", const_b=-1 / 3)), fall, "B")
+        uv = wire(corner(m), node(m, "Add"))
+        wire(fall, uv, "B")
+        look = code(m, "drop", **seen(m), Deep=node(m, "PixelDepth"), Much=each(m, 0, 1.0), Warm=each(m, 1, 0.0), Strong=own(m, 1))
+        feed(times(m, look, shown(m, "T_Drops", "COLOR", uv), "", "R"), "EMISSIVE_COLOR")
+        copies(m)
+
+    def soft(picture, much):
+        def graph(m, t):
+            glowing(m)
+            feed(times(m, times(m, shown(m, picture, "COLOR"), each(m, 0, 0.0)), colour(m, *much)), "EMISSIVE_COLOR")
+            copies(m)
+        return graph
+
+    def smoke(m, t):
+        """Dark smoke has to cover what lies behind it."""
+        glowing(m, "TRANSLUCENT")
+        tone = each(m, 1, .1)
+        feed(times(m, colour(m, .9, .92, 1.0), tone), "EMISSIVE_COLOR")
+        feed(times(m, shown(m, "T_Puff", "COLOR"), each(m, 0, 0.0), "R"), "OPACITY")
+        copies(m)
+
+    def beam(m, t):
+        glowing(m)
+        feed(code(m, "beam", **seen(m), Up=mask(m, corner(m), "g"), Place=node(m, "WorldPosition"), T=node(m, "Time"), On=own(m, 0)), "EMISSIVE_COLOR")
+
+    def dust(m, t):
+        glowing(m)
+        glint = mask(m, corner(m), "r")
+        feed(code(m, "dust", Glint=glint, T=node(m, "Time"), On=own(m, 0)), "EMISSIVE_COLOR")
+        feed(code(m, "float", Glint=glint, T=node(m, "Time")), "WORLD_POSITION_OFFSET")
+
+    way = man.get("ways", {"glow": 1.0, "sign_glow": 1.0})
+
+    def paint(kind):
+        """Plain parts of the signs: colour and glow stand in one small picture, the number that starts a blinking lamp in the other corner."""
+        def graph(m, t):
+            tone, shine = shown(m, "T_WayTone_C", "COLOR"), shown(m, "T_WayTone_R", "LINEAR_COLOR")
+            phase = wire(mask(m, corner(m), "g"), node(m, "OneMinus"))
+            power = wire(times(m, shine, shine, "R", "R"), node(m, "Multiply", const_b=way["glow"]))
+            more = {"Run": lambda: code(m, "run", T=node(m, "Time"), Phase=phase), "Blink": lambda: code(m, "blink", T=node(m, "Time"), Phase=phase), "Uplit": lambda: code(m, "uplit", N=node(m, "PixelNormalWS"), V=node(m, "CameraVectorWS")), "Neon": lambda: own(m, 0)}.get(kind)
+            if more:
+                power = times(m, power, more())
+            feed(wire(tone, node(m, "Multiply", const_b=.3)) if kind == "Uplit" else tone, "BASE_COLOR", "" if kind == "Uplit" else "RGB")
+            feed(node(m, "Constant", r=.55), "ROUGHNESS")
+            feed(times(m, tone, power, "RGB"), "EMISSIVE_COLOR")
+            if kind == "Wind":
+                feed(code(m, "wind", T=node(m, "Time"), Place=node(m, "WorldPosition"), Much=phase), "WORLD_POSITION_OFFSET")
+            nanite(m)
+        return graph
+
+    def painted(m, t):
+        c, shine = shown(m, "T_WaySigns_C", "COLOR"), shown(m, "T_WaySigns_R", "MASKS")
+        feed(c, "BASE_COLOR", "RGB")
+        feed(node(m, "Constant", r=.6), "ROUGHNESS")
+        feed(times(m, c, wire(times(m, shine, shine, "R", "R"), node(m, "Multiply", const_b=way["sign_glow"])), "RGB"), "EMISSIVE_COLOR")
+        nanite(m)
+
+    def chalk(m, t):
+        art.put(m, blend_mode=unreal.BlendMode.BLEND_MASKED, opacity_mask_clip_value=.04)
+        feed(colour(m, .40, .39, .35), "BASE_COLOR")
+        feed(node(m, "Constant", r=.95), "ROUGHNESS")
+        feed(shown(m, "T_WaySigns_C", "COLOR"), "OPACITY_MASK", "G")
+
+    def measure(m, t):
+        feed(code(m, "measure", Place=node(m, "WorldPosition"), N=node(m, "VertexNormalWS"), Tone=own(m, 0, .35)), "BASE_COLOR")
+        feed(wire(own(m, 1, 0.0), wire(node(m, "Constant", r=.06), wire(node(m, "Constant", r=.85), node(m, "LinearInterpolate"), "A"), "B"), "Alpha"), "ROUGHNESS")  # the second number: wet
+        copies(m)
+
+    def earth(m, t):
+        feed(colour(m, .0035, .0034, .004), "BASE_COLOR")
+        feed(node(m, "Constant", r=1.0), "ROUGHNESS")
+
+    def parent(name, graph):
+        """As art.parent, but in the folder of the town, and made again when the code or a number in it changes."""
+        import hashlib
+        import inspect
+        a = art.asset(name, HOME, unreal.Material, unreal.MaterialFactoryNew())
+        mark = art.RECIPE + hashlib.md5((inspect.getsource(make) + repr(CODE) + repr(sorted((k, v) for k, v in way.items() if k in ("glow", "sign_glow")))).encode()).hexdigest()
+        if not art.signed(a, mark):
+            MEL.delete_all_material_expressions(a)
+            graph(a, tex)
+            MEL.recompile_material(a)
+            art.sign(a, mark)
+        return a
+
+    out, bad = {}, []
+    graphs = {"M_TwnRain": drops, "M_TwnSplash": soft("T_Splash", (.30, .36, .46)), "M_TwnPuff": soft("T_Puff", (.10, .10, .115)), "M_TwnSmoke": smoke, "M_TwnBeam": beam, "M_TwnDust": dust, "M_TwnSky": sky, "M_TwnMeasure": measure, "M_TwnEarth": earth,
+              "M_TwnWaySign": painted, "M_TwnWayChalk": chalk, "M_TwnWindow": window, "M_TwnBrick": brick, "M_TwnNeon": neon, **{f"M_TwnCarLamp{i}": carlamp(i) for i in sorted(set(CAR.values()))},
+              **{"M_TwnWay" + k: paint(k) for k in ("Paint", "Run", "Uplit", "Blink", "Wind", "Neon")}}
+    for name, graph in graphs.items():
+        try:
+            out[name] = parent(name, graph)
+        except Exception as e:
+            bad.append(f"{name} ({e})")
+    art.tally("looks", len(graphs), bad)
+
+    def child(slot, base):
+        v = man["materials"][slot]
+        i = art.asset("MI_Twn" + slot[1:], HOME, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        mark = art.RECIPE + base + repr(sorted(v.items()))
+        if not art.signed(i, mark):
+            MEL.set_material_instance_parent(i, out[base])
+            MEL.set_material_instance_vector_parameter_value(i, "Color", LC(*v["color"], 1))
+            for key, k in (("Glow", "glow"), ("Roughness", "roughness")):
+                if (key == "Glow") != (base == "M_TwnBrick"):
+                    MEL.set_material_instance_scalar_parameter_value(i, key, v[k])
+            MEL.update_material_instance(i)
+            art.sign(i, mark)
+        return i
+
+    swap, bad = {}, []
+    for slot, v in man["materials"].items():
+        base = "M_TwnNeon" if slot in NEON else "M_TwnWindow" if slot in WINDOWS else "M_TwnBrick" if v.get("texture") == "Brick" else f"M_TwnCarLamp{CAR[slot]}" if slot in CAR else ""
+        if base in out:
+            try:
+                swap[slot] = child(slot, base)
+            except Exception as e:
+                bad.append(f"{slot} ({e})")
+    art.tally("look_children", len(swap) + len(bad), bad)
+    return swap, out

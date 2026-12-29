@@ -26,7 +26,7 @@ inline float TipLift(float A) { // how high the middle of a car on its side or r
 	return -Z;
 }
 
-class Viewer {
+class Viewer { // RunT: whatever has Shown() and Free() as TrialRun does. The whole game uses the two views from the car as well
 public:
 	float Yaw = 0.f, Pitch = 0.f;                 // where he looks on foot
 	bool bSeat = false;
@@ -36,7 +36,7 @@ public:
 		if (!bCar) { Yaw = nr::Turned(Yaw + Left); Pitch = std::clamp(Pitch + Up, -1.36f, 1.36f); return; }
 		if (std::fabs(Left) + std::fabs(Up) > 1e-4f) { Idle = 0.f; Round = std::clamp(Round + Left, -2.6f, 2.6f); Rise = std::clamp(Rise + Up, -0.7f, 0.6f); }
 	}
-	Sight See(const TrialRun& R, float Dt, const ViewWishes& W, bool bBehind) {
+	template <class RunT> Sight See(const RunT& R, float Dt, const ViewWishes& W, bool bBehind) {
 		const Picture& P = R.Shown(); const bool bCar = P.Mine >= 0 && size_t(P.Mine) < P.Cars.size(); Clock += Dt;
 		if (bCar != bWasCar && !bFirst) { From = Last; Glide = 1.f; if (!bCar) { Yaw = CarYaw; Pitch = 0.f; } Round = Rise = 0.f; Idle = 9.f; bCut = true; }
 		if (bSeat != bWasSeat || bBehind != bWasBehind) bCut = true;
@@ -66,7 +66,7 @@ private:
 		const nr::Pt F = nr::Ahead(C.Yaw), Side{F.Y, -F.X}; const float Z = bTip ? (C.Front + C.Back) * 0.5f + TipLift(C.Tip) : C.Heave + LeanAt, N = W.bMotion ? 0.75f : 0.35f, Fast = std::clamp((std::fabs(C.Speed) - 9.f) / 20.f, 0.f, 1.f);
 		return {C.X + F.X * A2 + Side.X * B2, C.Y + F.Y * A2 + Side.Y * B2, Z + H2, nr::Turned(C.Yaw + (bBehind ? 2.72f : Round + Lead)), C.Pitch * N * (bBehind ? -1.f : 1.f) - 0.045f + Rise, (C.Roll * N + C.Tip) * (bBehind ? -1.f : 1.f), 66.f + 7.f * Fast * (W.bMotion ? 1.f : 0.f)};
 	}
-	Sight Chase(const TrialRun& R, const Picture& P, const CarShow& C, float Dt, const ViewWishes& W, bool bBehind) { // the view of Drive, turned by the mouse and taken in before a wall
+	template <class RunT> Sight Chase(const RunT& R, const Picture& P, const CarShow& C, float Dt, const ViewWishes& W, bool bBehind) { // the view of Drive, turned by the mouse and taken in before a wall
 		const bool bTruck = C.Model == int(nr::EAuto::Truck); const float Tall = bTruck ? 0.75f : 0.f, Top = C.Heave + 1.45f + Tall, A = Round + (bBehind ? 3.1415927f : 0.f), Cos = std::cos(A), Sin = std::sin(A);
 		const nr::Pt Mid{C.X, C.Y}, F = nr::Ahead(C.Yaw); nr::Pt Eye = P.bCam ? nr::Pt{P.CamX, P.CamY} - Mid : F * -5.6f, To = P.bCam ? nr::Pt{P.LookX, P.LookY} - Mid : F * 3.f; float EyeZ = (P.bCam ? P.CamZ : 1.95f) + Tall, ToZ = (P.bCam ? P.LookZ : 1.1f) + Tall * 0.7f;
 		const auto Spin = [&](nr::Pt V) { return nr::Pt{V.X * Cos - V.Y * Sin, V.X * Sin + V.Y * Cos}; }; Eye = Spin(Eye); To = Spin(To);

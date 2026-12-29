@@ -1,0 +1,363 @@
+"""Writes everybody of the game for Unreal into Art/unreal/people:  Art/bl unreal/people/make_people.py [name ...]
+The figures are those of Art/kit/characters.py, the guns and masks those of Web/data/arsenal.glb, which Web/export_arsenal.py made from Art/kit/arsenal.py. New here is what the browser never had: helmet, breastplate, tank, gas mask, coil.
+Bones only, no animations: Source/NickelRain/Game/NRPeopleMove.h works every movement out while playing.
+
+Everybody and everything wears one material. The second UV set says which column of the palette a face takes, the material's Row says which clothes. rows() is the wardrobe;
+Game/NRPeopleData.inl gets its order. manifest.json carries what is checked after the import."""
+import json
+import math
+import os
+import sys
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+sys.path[:0] = [ROOT + "/Art", ROOT + "/Art/kit"]
+import bpy  # before bmesh, which comes with it
+import bmesh
+import numpy as np
+from mathutils import Matrix, Vector as V
+from mathutils.bvhtree import BVHTree
+import characters as kit
+import gadgets, pawnshop, props  # noqa: E401  they enter their colours into MATS
+from nr_mesh import MATS
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+COLUMNS, CELL, MAX = [], 4, 128          # names of the colours, pixels of a cell, columns and rows of the palette
+FACTS = {}
+FIGURES = {"SK_P_Officer": "SK_Guard", "SK_P_Trench": "SK_Detective", "SK_P_Suit": "SK_Citizen_Man", "SK_P_Woman": "SK_Citizen_Woman"}
+STEPS = (("", 1.0), ("_L1", 6500), ("_L2", 1900))  # triangles from 7 m, from 22 m
+
+OWN = {  # colour, roughness, metal
+    "P_Walnut": ((.085, .036, .016), .42, 0), "P_Helmet": ((.020, .026, .040), .42, .2), "P_HelmetEdge": ((.010, .012, .016), .5, .2), "P_Plate": ((.15, .155, .165), .36, 1), "P_PlateEdge": ((.045, .046, .05), .42, 1),
+    "P_Strap": ((.040, .020, .010), .62, 0), "P_Tank": ((.10, .125, .055), .40, .1), "P_TankBand": ((.36, .24, .03), .45, 0), "P_Rubber": ((.012, .012, .013), .72, 0), "P_Glass": ((.05, .065, .07), .08, .3), "P_Can": ((.075, .085, .05), .5, .2),
+    "P_Cable": ((.018, .018, .02), .55, 0), "P_Copper": ((.50, .20, .09), .34, 1), "P_Steel": ((.30, .31, .33), .32, 1), "P_Grip": ((.17, .018, .014), .5, 0), "P_Stripe": ((.42, .29, .07), .6, 0), "P_Bakelite": ((.012, .010, .010), .22, 0), "P_White": ((.55, .53, .48), .6, 0)}
+CLOTH = ("Ch_Trench", "Ch_Overcoat", "Ch_Uniform", "Ch_Suit", "Ch_Woman", "Ch_Trouser", "Ch_Shirt", "Ch_Felt", "Ch_Lining", "A_Canvas", "PR_Umbrella")
+
+
+def srgb(c): c = np.clip(np.asarray(c, float), 0, 1); return np.where(c < .0031308, 12.92 * c, 1.055 * c ** (1 / 2.4) - .055)
+def linear(c): c = np.asarray(c, float); return np.where(c < .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
+
+
+ARSENAL = {n: (linear([r / 255, g / 255, b / 255]), ro / 255, me / 255) for n, r, g, b, ro, me in json.load(open(ROOT + "/Web/data/arsenal.json"))["palette"]}
+
+
+def look(name):
+    """Colour, roughness, metal of a name from any of the kits."""
+    if name in OWN: return OWN[name]
+    if name in ARSENAL and name not in MATS: return ARSENAL[name]
+    m = MATS[name]; tex, c, r, me = m[0], m[1], m[2], m[3]
+    k = {"Wood": (.20, .115, .06), "Leather": (.30, .16, .09)}.get(tex)
+    return (np.array(c) * k if k else c), r, me
+
+
+def column(name):
+    if name not in COLUMNS: COLUMNS.append(name); assert len(COLUMNS) <= MAX, "the palette is full"
+    return COLUMNS.index(name)
+
+
+def paint(me, names, uv0=None):
+    """One slot for the whole mesh: metres in the first UV set for the weave of the cloth, the column in the second. names: one for each face."""
+    li = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", li); co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)[li]
+    fn = np.empty(len(me.polygons) * 3); me.polygons.foreach_get("normal", fn); n = np.array([len(p.vertices) for p in me.polygons]); ax = np.repeat(np.abs(fn.reshape(-1, 3)).argmax(1), n)
+    a, b = np.where(ax == 0, co[:, 1], co[:, 0]), np.where(ax == 2, co[:, 1], co[:, 2])
+    while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
+    me.uv_layers.new(name="UVMap").data.foreach_set("uv", np.stack([a, b], 1).ravel() if uv0 is None else uv0)
+    c = np.repeat([(column(x) + .5) / MAX for x in names], n); me.uv_layers.new(name="Column").data.foreach_set("uv", np.stack([c, np.zeros_like(c)], 1).ravel())  # v 0 is 1 in Unreal: Row multiplies it
+    me.materials.clear(); me.materials.append(bpy.data.materials.get("M_People") or bpy.data.materials.new("M_People")); me.polygons.foreach_set("material_index", np.zeros(len(me.polygons), np.int32)); me.update()
+
+
+def link(name, me): o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
+def select(*os): bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in os]; bpy.context.view_layer.objects.active = os[0]
+
+
+def thinned(o, tris, soft=None):
+    """A copy with fewer triangles; the vertex group soft keeps more of them where it is small."""
+    d = o.modifiers.new("d", "DECIMATE"); d.ratio = min(1, tris / sum(len(p.vertices) - 2 for p in o.data.polygons)); d.use_collapse_triangulate = True
+    if soft: d.vertex_group, d.vertex_group_factor = soft, 1.0
+    off = [m for m in o.modifiers if m != d]; [setattr(m, "show_viewport", False) for m in off]; dg = bpy.context.evaluated_depsgraph_get(); dg.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); o.modifiers.remove(d); [setattr(m, "show_viewport", True) for m in off]
+    for a in [a for a in me.attributes if a.name == "custom_normal"]: me.attributes.remove(a)
+    me.shade_smooth(); me.set_sharp_from_angle(angle=1.0); return me
+
+
+def note(name, objs, rigged, scale=1.0):
+    p = np.array([o.matrix_world @ v.co for o in objs if o.type == "MESH" for v in o.data.vertices]); t = sum(len(q.vertices) - 2 for o in objs if o.type == "MESH" for q in o.data.polygons)
+    FACTS[name] = {"tris": t, "lo": [round(float(x), 4) for x in p.min(0)], "hi": [round(float(x), 4) for x in p.max(0)], "materials": sorted({m.name for o in objs if o.type == "MESH" for m in o.data.materials}), "rigged": rigged}
+    if rigged: FACTS[name].update(bones=list(kit.ORDER), head=round(kit.JOINTS["head"][1][2] * scale, 4))
+
+
+def write(name, objs, rig=False):
+    """Bones as Art/build_assets.py exports them: centimetres in the data, no scale on the armature."""
+    note(name, objs, rig, .935 if "Woman" in name else 1.0)
+    if rig:
+        for o in objs: o.data.transform(Matrix.Scale(100, 4))
+        objs[0].name = "Armature"
+    bpy.context.scene.unit_settings.scale_length = .01 if rig else 1; select(*objs)
+    bpy.ops.export_scene.fbx(filepath=f"{HERE}/{name}.fbx", use_selection=True, object_types={"MESH", "ARMATURE"}, use_mesh_modifiers=False, mesh_smooth_type="FACE", axis_forward="Y", axis_up="Z", path_mode="STRIP", add_leaf_bones=False, bake_anim=False)
+    big = max(b - a for a, b in zip(FACTS[name]["lo"], FACTS[name]["hi"])); assert .1 < big < 2, f"{name} is {big} m"
+    print("WROTE", name, FACTS[name]["tris"], os.path.getsize(f"{HERE}/{name}.fbx") // 1024, "KB")
+
+
+# ---------------------------------------------------------------- figures
+def figure(name, source):
+    fn, scale, tag = kit.CAST[source]; parts = fn()
+    me, W = kit.build_mesh(name, parts, scale); full = link(name + "_all", me)
+    for j, b in enumerate(kit.ORDER):
+        g = full.vertex_groups.new(name=b)
+        for i in np.flatnonzero(W[:, j]): g.add([int(i)], float(W[i, j]), "REPLACE")
+    co = np.array([v.co[:] for v in me.vertices]) / scale; face = np.flatnonzero((co[:, 2] > 1.52) & (co[:, 2] < 1.74) & (co[:, 1] < -.01)); g = full.vertex_groups.new(name="thin")
+    g.add(np.setdiff1d(np.arange(len(co)), face).tolist(), 1.0, "REPLACE"); g.add(face.tolist(), .5, "REPLACE")
+    for step, tris in STEPS:
+        m = me.copy() if step == "" else thinned(full, tris, "thin")
+        slots = [x.name[2:].split(".")[0] for x in m.materials]; names = [slots[p.material_index] for p in m.polygons]
+        paint(m, names); arm = kit.armature(name + step, scale, tag); o = link(name + step + "_Mesh", m)
+        for g in full.vertex_groups: o.vertex_groups.new(name=g.name)
+        o.vertex_groups.remove(o.vertex_groups["thin"]); o.parent = arm; o.modifiers.new("Armature", "ARMATURE").object = arm
+        write(name + step, [arm, o], True); bpy.data.objects.remove(o); bpy.data.objects.remove(arm)
+    bpy.data.objects.remove(full)
+
+
+# ---------------------------------------------------------------- things that are worn or held. A held thing has its grip at 0, z runs through the fist to the thumb and -y the way the fingers point; a gun lies as in the frame of the rest pose
+class Clay:
+    """Plain solids with a colour each."""
+    def __init__(self): self.bm, self.names = bmesh.new(), []
+    def add(self, name, made):
+        fs = [f for f in self.bm.faces if f.index == -1 or f.tag is False]
+        for f in self.bm.faces:
+            if not f.tag: f.tag = True; self.names.append(name)
+        return made
+    def tube(self, name, a, b, ra, rb=None, n=16, ends=True):
+        a, b = V(a), V(b); d = b - a; m = Matrix.Translation((a + b) / 2) @ d.to_track_quat("Z", "Y").to_matrix().to_4x4(); bmesh.ops.create_cone(self.bm, cap_ends=ends, segments=n, radius1=ra, radius2=ra if rb is None else rb, depth=d.length, matrix=m); self.add(name, None)
+    def ball(self, name, at, r, n=14): m = Matrix.Translation(at) @ Matrix.Diagonal((*(r if hasattr(r, "__len__") else (r,) * 3), 1)); bmesh.ops.create_uvsphere(self.bm, u_segments=n, v_segments=n // 2 + 1, radius=1, matrix=m); self.add(name, None)
+    def box(self, name, at, size, turn=None): m = Matrix.Translation(at) @ (turn.to_4x4() if turn else Matrix()) @ Matrix.Diagonal((*size, 1)); bmesh.ops.create_cube(self.bm, size=1, matrix=m); self.add(name, None)
+    def pipe(self, name, pts, r, n=8, closed=False):
+        pts = [V(p) for p in pts]; rings = []; N = len(pts)
+        for i, p in enumerate(pts):
+            d = (pts[(i + 1) % N] - pts[i - 1]) if closed or 0 < i < N - 1 else (pts[1] - pts[0] if i == 0 else pts[-1] - pts[-2]); q = d.to_track_quat("Z", "Y"); rings.append([self.bm.verts.new(p + q @ V((math.cos(t) * r, math.sin(t) * r, 0))) for t in (2 * math.pi * k / n for k in range(n))])
+        for i in range(N if closed else N - 1):
+            A, B = rings[i], rings[(i + 1) % N]; s = min(range(n), key=lambda s: sum((A[k].co - B[(k + s) % n].co).length for k in range(n))) if closed and i == N - 1 else 0
+            for k in range(n): self.bm.faces.new((A[k], A[(k + 1) % n], B[(k + 1 + s) % n], B[(k + s) % n]))
+        if not closed: self.bm.faces.new(rings[0][::-1]); self.bm.faces.new(rings[-1])
+        self.add(name, None)
+    def sheet(self, name, grid, thick):  # rows of points, given a thickness inwards
+        R, C = len(grid), len(grid[0]); G = [[V(p) for p in r] for r in grid]; out = [[self.bm.verts.new(p) for p in r] for r in G]; n = lambda i, j: (G[min(i + 1, R - 1)][j] - G[max(i - 1, 0)][j]).cross(G[i][min(j + 1, C - 1)] - G[i][max(j - 1, 0)]).normalized()
+        inn = [[self.bm.verts.new(G[i][j] - n(i, j) * thick) for j in range(C)] for i in range(R)]; f = self.bm.faces.new
+        for i in range(R - 1):
+            for j in range(C - 1): f((out[i][j], out[i + 1][j], out[i + 1][j + 1], out[i][j + 1])); f((inn[i][j], inn[i][j + 1], inn[i + 1][j + 1], inn[i + 1][j]))
+        for i in range(R - 1): f((out[i][0], inn[i][0], inn[i + 1][0], out[i + 1][0])); f((out[i][-1], out[i + 1][-1], inn[i + 1][-1], inn[i][-1]))
+        for j in range(C - 1): f((out[0][j], out[0][j + 1], inn[0][j + 1], inn[0][j])); f((out[-1][j], inn[-1][j], inn[-1][j + 1], out[-1][j + 1]))
+        self.add(name, None)
+    def done(self, name, turn=None):
+        me = bpy.data.meshes.new(name); self.bm.normal_update(); self.bm.to_mesh(me); self.bm.free()
+        if turn: me.transform(turn)
+        me.shade_smooth(); me.set_sharp_from_angle(angle=.7); return me, self.names
+
+
+def second(me, which, slot):  # some faces with a material of their own
+    me.materials.append(bpy.data.materials.get(slot) or bpy.data.materials.new(slot)); me.polygons.foreach_set("material_index", np.array(which, np.int32)); me.update()
+
+
+def piece(name, me, names):
+    paint(me, names); lit = [n == "G_Bulb" for n in names]
+    if any(lit): second(me, lit, "M_Bulb")
+    write(name, [link(name, me)])
+
+
+def from_kit(module, asset, tris, move):
+    import importlib
+    objs = {o.name: o for o in importlib.import_module(module).assets()}; o = objs[asset]; dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+    q = link("tmp", me); m2 = thinned(q, tris) if tris else me.copy(); m2.transform(move); names = [m2.materials[p.material_index].name[2:].split(".")[0] for p in m2.polygons]; bpy.data.objects.remove(q); [bpy.data.objects.remove(x) for x in objs.values()]; return m2, names
+
+
+def arsenal(nodes, tris, move, root=None):
+    """Some meshes of the browser's file as one. Its first UV set holds the cell of its own palette."""
+    if "arsenal" not in bpy.data.collections:
+        c = bpy.data.collections.new("arsenal"); bpy.context.scene.collection.children.link(c); have = set(bpy.data.objects); bpy.context.scene.unit_settings.scale_length = 1; bpy.ops.import_scene.gltf(filepath=ROOT + "/Web/data/arsenal.glb")
+        for o in set(bpy.data.objects) - have: [k.objects.unlink(o) for k in list(o.users_collection)]; c.objects.link(o)
+        bpy.context.view_layer.update()  # the parents hold the scale of the packed numbers
+    table = json.load(open(ROOT + "/Web/data/arsenal.json"))["palette"]; bm = bmesh.new(); names, uvs = [], []
+    for n in nodes:
+        o = bpy.data.objects[n + "_mesh"]; me = o.data.copy(); me.transform((bpy.data.objects[root].matrix_world.inverted() if root else Matrix()) @ o.matrix_world); kinds = [m.name.split(".")[0] for m in me.materials]; uv = np.empty(len(me.loops) * 2, np.float32); me.uv_layers[0].data.foreach_get("uv", uv); uv = uv.reshape(-1, 2)
+        for p in me.polygons:
+            k = kinds[p.material_index]; c = uv[p.loop_start:p.loop_start + p.loop_total].mean(0); names.append("P_Walnut" if k == "wood" else "MASK" if k == "mask" else table[int((1 - c[1]) * 16) * 16 + int(c[0] * 16)][0])
+        uvs.append(uv); bm.from_mesh(me)
+    me = bpy.data.meshes.new("tmp"); bm.to_mesh(me); bm.free(); me.materials.clear(); every = list(dict.fromkeys(names)); [me.materials.append(bpy.data.materials.new(x)) for x in every]; me.polygons.foreach_set("material_index", [every.index(x) for x in names]); me.transform(move)
+    bmm = bmesh.new(); bmm.from_mesh(me); bmesh.ops.remove_doubles(bmm, verts=bmm.verts, dist=.0002); bmm.to_mesh(me); bmm.free()
+    q = link("tmp", me); m2 = thinned(q, tris); names = [every[p.material_index] for p in m2.polygons]; bpy.data.objects.remove(q); return m2, names
+
+
+HALF = Matrix.Rotation(math.pi, 4, "Z")  # the browser's guns point to +y once they are in Blender, a figure looks to -y
+GUNS = {"Alderman": ("body crane cylinder ejector hammer trigger", 2600), "Harbor": ("body bolt slide trigger", 2600), "Riveter": ("body bolt drum trigger", 3000), "Longshore": ("body bolt magazine trigger", 3000)}
+
+
+def mask(which):
+    me, names = arsenal([f"mask_{which}"], 4200, Matrix.Translation(V(kit.JOINTS["head"][1]) + V((0, -.020, -.068)))); uv = np.empty(len(me.loops) * 2, np.float32); me.uv_layers[0].data.foreach_get("uv", uv)
+    paint(me, ["P_White" if n == "MASK" else n for n in names], uv); second(me, [n == "MASK" for n in names], "M_Mask"); write(f"SM_P_Mask_{which.title()}", [link("m", me)])
+
+
+def body_hull(arms):
+    me, W = kit.build_mesh("hull", kit.guard(), 1.0); a = W[:, [j for j, b in enumerate(kit.ORDER) if b[-2:] in ("_l", "_r") and b.startswith(("upperarm", "lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb"))]].sum(1)
+    return BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [tuple(p.vertices) for p in me.polygons if arms or max(a[i] for i in p.vertices) < .5])
+
+
+def shell(tree, z, a, gap, reach=.5):
+    """The outermost surface of the officer at a height and an angle (0 ahead, left positive), a little outside of it."""
+    d = V((math.sin(a), -math.cos(a), 0)); h = tree.ray_cast(V((0, .012, z)) + d * reach, -d); return (h[0] if h[0] else V((0, .012, z)) + d * .13) + d * gap
+
+
+def smooth(g, n=2):  # evens out the folds of the coat below
+    g = np.array([[p[:] for p in r] for r in g])
+    for _ in range(n): q = g.copy(); q[1:-1] = .5 * g[1:-1] + .25 * (g[:-2] + g[2:]); g = q.copy(); g[:, 1:-1] = .5 * q[:, 1:-1] + .25 * (q[:, :-2] + q[:, 2:])
+    return g
+
+
+def pieces(want):
+    go = lambda n: not want or n in want
+    for g, (parts, tris) in GUNS.items():
+        if go(f"SM_P_{g}"): me, names = arsenal([f"{g.lower()}_{p}" for p in parts.split()], tris, HALF, g.lower()); piece(f"SM_P_{g}", me, names)
+    for m in ("heron", "moon", "furnace", "clock"):
+        if go(f"SM_P_Mask_{m.title()}"): mask(m)
+    if go("SM_P_Umbrella"): me, n = from_kit("props", "SM_Umbrella", 1500, Matrix.Translation((0, 0, -.11))); piece("SM_P_Umbrella", me, n)
+    if go("SM_P_Torch"): me, n = from_kit("gadgets", "SM_Torch", 1100, Matrix.Rotation(-math.pi / 2, 4, "X") @ Matrix.Translation((0, 0, -.028))); piece("SM_P_Torch", me, n)
+    if go("SM_P_Suitcase"): me, n = from_kit("pawnshop", "SM_Goods_Suitcase", 0, Matrix(((0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 0, 0), (0, 0, 0, 1))) @ Matrix.Translation((0, 0, -.455))); piece("SM_P_Suitcase", me, n)
+    if go("SM_P_Bag"): me, n = arsenal(["thing_bag_cash_body", "thing_bag_cash_handle"], 2200, Matrix.Translation((0, 0, -.155))); piece("SM_P_Bag", me, n)
+    if go("SM_P_Grenade"): me, n = arsenal(["thing_grenade_body"], 700, Matrix.Translation((0, 0, -.06))); piece("SM_P_Grenade", me, n)
+    if go("SM_P_Rope"): me, n = arsenal(["thing_rope_body"], 900, Matrix()); piece("SM_P_Rope", me, n)
+    if go("SM_P_Phone"):  # a handset; the ear is at +z
+        c = Clay(); c.pipe("P_Bakelite", [(0, 0, -.085), (0, .012, -.05), (0, .016, 0), (0, .012, .05), (0, 0, .085)], .0125, 10); [c.tube("P_Bakelite", (0, .004, z), (0, -.034, z * 1.04), .021, .029, 18) for z in (-.085, .085)]; c.pipe("P_Cable", [(0, 0, -.09), (0, .02, -.16), (.02, .05, -.30), (.05, .10, -.48)], .004, 6); piece("SM_P_Phone", *c.done("p"))
+    if go("SM_P_Club"): c = Clay(); c.tube("P_Bakelite", (0, 0, -.07), (0, 0, .36), .013, .0165, 14); c.ball("P_Bakelite", (0, 0, .36), .0165); c.ball("P_Bakelite", (0, 0, -.07), .017); c.pipe("P_Strap", [(.0, -.013, -.05), (.0, -.05, -.10), (.0, 0, -.14), (0, .05, -.10), (0, .013, -.05)], .0025, 5); piece("SM_P_Club", *c.done("p"))
+    if go("SM_P_Cutters"):  # bolt cutters, held at one handle
+        c = Clay()
+        for s in (-1, 1): c.pipe("P_Grip", [(s * .055 - .055, 0, -.13), (s * .06 - .055, 0, 0)], .013, 10); c.pipe("P_Steel", [(s * .06 - .055, 0, 0), (s * .045 - .055, 0, .20), (s * .012 - .055, 0, .30)], .009, 8); c.box("P_Steel", (s * .013 - .055, 0, .335), (.022, .018, .07), Matrix.Rotation(-s * .16, 3, "Y"))
+        c.tube("P_PlateEdge", (-.055, -.014, .30), (-.055, .014, .30), .014, None, 12); piece("SM_P_Cutters", *c.done("p"))
+    if go("SM_P_Spanner"): c = Clay(); c.box("P_Steel", (0, 0, .04), (.026, .009, .24)); [c.tube("P_Steel", (0, -.006, z), (0, .006, z), .027, None, 14) for z in (-.09, .17)]; c.box("P_PlateEdge", (0, 0, .19), (.020, .014, .035)); piece("SM_P_Spanner", *c.done("p"))
+    if any(go(n) for n in ("SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask")): worn(go)
+
+
+def worn(go):
+    tree, D = body_hull(False), math.radians
+    if go("SM_P_Helmet"):  # a deep steel bowl with a rim, over the head without its cap
+        c = Clay(); z0, top, at = 1.700, .150, V((0, .012, 0)); prof = [(0, 1), (.30, .965), (.56, .86), (.78, .66), (.93, .40), (1.0, .10), (1.03, 0)]; g = []
+        for r, h in prof[1:]: g.append([at + V((math.sin(a) * r * .108, -math.cos(a) * r * .132, z0 + h * top - .016 * max(0, -math.cos(a)) * (h < .2) * -1)) for a in np.linspace(0, 2 * math.pi, 33)])
+        ring = [c.bm.verts.new(p) for p in g[0][:-1]]; tip = c.bm.verts.new(at + V((0, 0, z0 + top))); [c.bm.faces.new((tip, ring[k], ring[(k + 1) % 32])) for k in range(32)]; last = ring
+        for r in g[1:]:
+            now = [c.bm.verts.new(p) for p in r[:-1]]; [c.bm.faces.new((last[k], now[k], now[(k + 1) % 32], last[(k + 1) % 32])) for k in range(32)]; last = now
+        c.add("P_Helmet", None); low = [V(p) for p in g[-1][:-1]]; brim = [at + V(((p - at).x * 1.20, (p - at).y * (1.26 if p.y < 0 else 1.16), z0 - .014)) for p in low]
+        a = last; b = [c.bm.verts.new(p) for p in brim]; [c.bm.faces.new((a[k], b[k], b[(k + 1) % 32], a[(k + 1) % 32])) for k in range(32)]; i_ = [c.bm.verts.new(at + V(((p - at).x * .96, (p - at).y * .96, z0 - .002))) for p in low]; [c.bm.faces.new((b[k], i_[k], i_[(k + 1) % 32], b[(k + 1) % 32])) for k in range(32)]
+        t2 = c.bm.verts.new(at + V((0, 0, z0 + .05))); [c.bm.faces.new((i_[k], t2, i_[(k + 1) % 32])) for k in range(32)]; c.add("P_Helmet", None); c.pipe("P_HelmetEdge", brim, .0032, 6, True)
+        for s in (-1, 1): c.pipe("P_Strap", [(s * .092, .000, 1.700), (s * .080, -.028, 1.63), (s * .046, -.062, 1.565), (0, -.074, 1.552)], .0045, 6)
+        c.ball("P_Stripe", (0, -.1375, 1.745), (.020, .006, .024), 10); piece("SM_P_Helmet", *c.done("p"))
+    if go("SM_P_Plate"):  # breast and belly steel over the coat, one plate over the other, straps to the back
+        c = Clay(); A = np.linspace(D(-64), D(64), 17)
+        for z in ((1.455, 1.33, 1.22), (1.23, 1.15, 1.07), (1.08, 1.01, .93), (.94, .86, .78)):
+            zs = np.linspace(z[0], z[2], 5); k = np.linspace(0, 1, 5); w = lambda t: 1 if z[0] < 1.4 else .62 + .38 * min(1, t * 2.2); g = smooth([[shell(tree, q - (.028 * math.cos(a * 1.4) if t == 0 and z[0] > 1.4 else 0), a * w(t), .026 + .012 * t) for a in A] for q, t in zip(zs, k)]); c.sheet("P_Plate", g[::-1], .006)
+            c.pipe("P_PlateEdge", g[-1], .0065, 6)
+            for j in (2, 8, 14) if z[0] < 1.4 else (3, 13): p = V(g[2 if z[0] < 1.4 else 3][j]); c.ball("P_PlateEdge", p, .008, 8)
+        g = smooth([[shell(tree, q, math.pi + a, .024) for a in A * .8] for q in np.linspace(1.44, 1.02, 7)]); c.sheet("P_Plate", g[::-1], .006); c.pipe("P_PlateEdge", g[-1], .006, 6)
+        for s in (-1, 1):
+            c.pipe("P_Strap", [shell(tree, 1.40, s * D(42), .035), (s * .118, -.085, 1.485), (s * .120, .012, 1.522), (s * .116, .10, 1.485), shell(tree, 1.39, math.pi - s * D(40), .033)], .013, 7)
+            for z in (1.22, 1.06): c.pipe("P_Strap", [shell(tree, z, s * D(q), .026) for q in (58, 80, 102, 128)], .011, 6)
+        piece("SM_P_Plate", *c.done("p"))
+    if go("SM_P_Tank"):  # tear gas on the back, a hose over the shoulder
+        c = Clay(); y = shell(tree, 1.25, math.pi, .0).y + .082
+        for s in (-1, 1): c.tube("P_Tank", (s * .074, y, 1.04), (s * .074, y, 1.40), .068, None, 20); c.ball("P_Tank", (s * .074, y, 1.40), (.068, .068, .045), 20); c.ball("P_Tank", (s * .074, y, 1.04), (.068, .068, .035), 20); [c.tube("P_TankBand", (s * .074, y, z), (s * .074, y, z + .022), .0695, None, 20) for z in (1.12, 1.32)]; c.tube("P_PlateEdge", (s * .074, y, 1.43), (s * .074, y, 1.475), .014, None, 12)
+        c.pipe("P_PlateEdge", [(-.074, y, 1.47), (-.03, y, 1.495), (.03, y, 1.495), (.074, y, 1.47)], .009, 8); c.tube("P_Copper", (0, y, 1.49), (0, y, 1.53), .016, None, 12); c.tube("P_Grip", (0, y - .005, 1.53), (0, y + .005, 1.545), .030, None, 14); c.box("P_PlateEdge", (0, y - .055, 1.22), (.20, .02, .30))
+        c.pipe("P_Rubber", [(-.03, y, 1.495), (-.10, y - .03, 1.53), (-.155, .06, 1.515), (-.150, -.05, 1.48), shell(tree, 1.38, D(-46), .025), shell(tree, 1.24, D(-40), .025)], .010, 8)
+        for s in (-1, 1): c.pipe("P_Strap", [(s * .10, y - .055, 1.34), (s * .115, .11, 1.475), (s * .118, .012, 1.522), (s * .114, -.08, 1.475), shell(tree, 1.36, s * D(40), .014), shell(tree, 1.20, s * D(52), .014), shell(tree, 1.12, s * D(88), .016), shell(tree, 1.10, s * D(130), .016)], .010, 6)
+        piece("SM_P_Tank", *c.done("p"))
+    if go("SM_P_GasMask"):
+        c = Clay(); g = []; at = V((0, .012, 0))
+        for z in np.linspace(1.742, 1.560, 9): g.append([shell(tree, z, a, .010, .16) if abs(a) > .5 or z > 1.70 else at + V((math.sin(a), -math.cos(a), 0)) * max((shell(tree, z, a, .010, .16) - at).xy.length, 0) + V((0, 0, z)) for a in np.linspace(D(-78), D(78), 15)])
+        c.sheet("P_Rubber", smooth(g, 3)[::-1], .004)
+        for s in (-1, 1): c.tube("P_PlateEdge", (s * .034, -.078, 1.684), (s * .041, -.115, 1.684), .030, None, 18); c.tube("P_Glass", (s * .040, -.112, 1.684), (s * .0412, -.1165, 1.684), .025, None, 18); c.pipe("P_Strap", [(s * .078, -.045, 1.68), (s * .094, .01, 1.69), (s * .082, .075, 1.69), (0, .112, 1.69)], .006, 6)
+        c.tube("P_PlateEdge", (0, -.095, 1.612), (0, -.128, 1.600), .024, None, 16); c.tube("P_Can", (0, -.122, 1.602), (0, -.185, 1.578), .043, None, 20); c.tube("P_PlateEdge", (0, -.183, 1.579), (0, -.188, 1.577), .034, None, 16); piece("SM_P_GasMask", *c.done("p"))
+    if go("SM_P_Coil"):  # the lineman: cable over the shoulder, a belt with tools
+        c = Clay(); rng = np.random.default_rng(5)
+        for k in range(5):
+            o = .010 * (k - 2); pts = []
+            for t in np.linspace(0, 2 * math.pi, 40, endpoint=False):
+                h, s = math.cos(t), math.sin(t); x = -.155 + (.155 - h * .155) + o * .7; z = 1.285 + h * .235; z = min(z, 1.53); a = math.atan2(x, 1); w = shell(tree, min(z, 1.46), 0 if s > 0 else math.pi, 0); front = tree.ray_cast(V((x, -.6 if s > 0 else .6, min(z, 1.455))), V((0, 1 if s > 0 else -1, 0)))[0]; y = (front.y if front else 0) * (1 if abs(s) > .35 else abs(s) / .35) + (-1 if s > 0 else 1) * .020 * min(1, abs(s) * 3); pts.append((x + rng.normal(0, .002), y + o * .4, z + o * .5))
+            c.pipe("P_Cable" if k % 2 else "P_Rubber", pts, .0085, 7, True)
+        c.pipe("P_Strap", [shell(tree, 1.02, t, .014) for t in np.linspace(0, 2 * math.pi, 28, endpoint=False)], .017, 6, True)
+        for t, l, n in ((62, .16, "P_Grip"), (84, .13, "P_Steel"), (-66, .15, "P_Walnut")): p = shell(tree, 1.0, D(t), .036); c.box("P_Strap", p + V((0, 0, -.02)), (.045, .045, .10), Matrix.Rotation(D(t), 3, "Z")); c.tube(n, p + V((0, 0, .02)), p + V((0, 0, l * .6)), .011, .009, 10)
+        piece("SM_P_Coil", *c.done("p"))
+    for s, name in ((1, "SM_P_Stripes_L"), (-1, "SM_P_Stripes_R")):  # three chevrons on each upper arm, in the rest pose
+        if not go(name): continue
+        c = Clay(); a, b = V(kit.JOINTS["upperarm_l"][1]), V(kit.JOINTS["lowerarm_l"][1]); d = (b - a).normalized(); out = V((d.z, 0, -d.x)) * -1; out = out if out.z > 0 else -out; side = d.cross(out); tree = body_hull(True)
+        for k in range(3):
+            q = []
+            for t in np.linspace(-1, 1, 9): ang = t * .85; way = out * math.cos(ang) + side * math.sin(ang); o = a + d * (.115 + k * .020 + .030 * abs(t)); h = tree.ray_cast(o + way * .3, -way)[0]; p = (h if h else o + way * .06) + way * .003; q.append(V((p.x * s, p.y, p.z)))
+            c.pipe("P_Stripe", q, .0052, 5)
+        piece(name, *c.done("p"))
+
+
+# ---------------------------------------------------------------- the wardrobe
+SKIN = {"pale": ((.53, .32, .23), (.36, .15, .11)), "ruddy": ((.42, .205, .135), (.33, .14, .10)), "olive": ((.30, .165, .095), (.24, .10, .07)), "tan": ((.36, .20, .125), (.28, .12, .085)), "brown": ((.135, .068, .040), (.115, .045, .035)), "dark": ((.060, .031, .020), (.075, .030, .026))}
+HAIR = ((.012, .009, .007), (.035, .018, .009), (.075, .070, .066), (.070, .020, .009), (.10, .062, .026), (.018, .012, .009))
+COATS = ((.055, .046, .040), (.018, .022, .034), (.070, .054, .034), (.030, .030, .032), (.040, .018, .018), (.024, .036, .030), (.085, .075, .060), (.050, .036, .050))  # as in Web/src/people.js
+TIES = ((.16, .010, .012), (.012, .013, .020), (.02, .05, .035), (.12, .07, .012), (.045, .02, .06))
+
+
+def of(skin, hair, **more):
+    """What one person looks like: column name -> colour. A name that ends in * takes every column that begins so."""
+    s, l = SKIN[skin]; d = {k: s for k in ("Ch_Skin", "Ch_SkinRuddy", "Ch_SkinPale", "Ch_SkinOlive")}; d.update(Ch_Lip=l, Ch_Nail=tuple(x * 1.06 for x in s), Ch_Shave=tuple(x * .62 for x in s)); d.update({k: HAIR[hair] for k in ("Ch_HairDark", "Ch_HairBrown", "Ch_HairGrey", "Ch_HairAuburn")}); d.update(more); return d
+
+
+def coat(c, hat=None, trim=.7, **more):
+    t = tuple(x * trim for x in c); d = {k: c for k in ("Ch_Trench", "Ch_Overcoat", "Ch_Suit", "Ch_WomanCoat", "Ch_Uniform")}; d.update({k: t for k in ("Ch_TrenchTrim", "Ch_OvercoatTrim", "Ch_SuitTrim", "Ch_WomanTrim", "Ch_UniformTrim")})
+    if hat: d.update({k: hat for k in ("Ch_Felt", "Ch_FeltGrey", "Ch_FeltDark")})
+    d.update(more); return d
+
+
+def rows():
+    """name -> list of outfits. The name says who wears them; NRPeopleLook.h picks one of the list by the number of the person."""
+    navy, R = (.012, .018, .040), {}
+    skins = ("ruddy", "pale", "tan", "olive", "brown", "pale", "ruddy", "dark")
+    cop = lambda c, n, **m: [{**of(skins[i], (1, 0, 2, 0, 5, 3, 4, 5)[i]), **coat(c), **m} for i in range(n)]
+    R["Plain"] = [{}]
+    R["Watchman"] = cop((.050, .046, .036), 4, Ch_Brass=(.30, .30, .31), Ch_UniformTrim=(.024, .021, .016))
+    R["Patrolman"] = cop(navy, 8)
+    R["Riot"] = cop((.014, .017, .026), 4)
+    R["Bulldog"] = cop((.016, .016, .018), 4)
+    R["Gasser"] = cop((.034, .038, .026), 4)
+    R["Lineman"] = cop((.045, .036, .022), 4, Ch_UniformTrim=(.022, .017, .010))
+    R["Marksman"] = cop((.020, .024, .030), 4, Ch_Brass=(.05, .05, .05))
+    R["Sergeant"] = [{**of("ruddy", 2), **coat((.015, .022, .050))}]
+    man = lambda k, i: {**of(("pale", "olive", "ruddy", "tan", "brown", "pale", "dark", "olive")[(i * 5 + k) % 8], (0, 1, 2, 3, 4, 5)[(i * 7 + k) % 6]), **coat(COATS[i % 8], tuple(x * .55 for x in COATS[i % 8]) if i % 3 else None), "Ch_TieRed": TIES[(i * 3 + k) % 5], "Ch_TieDark": TIES[(i * 3 + k + 1) % 5], "Ch_Trouser": tuple(x * .55 for x in COATS[(i + 3) % 8])}
+    R["Suit"] = [man(0, i) for i in range(16)]
+    R["Trench"] = [man(1, i + (0 if i < 8 else 0)) if i else {**of("pale", 0)} for i in range(16)]
+    lips = ((.28, .012, .016), (.20, .02, .03), (.33, .05, .04))
+    R["Woman"] = [{**of(("pale", "tan", "brown", "olive", "pale", "dark", "ruddy", "pale")[i % 8], (3, 0, 5, 1, 4, 5, 2, 0)[i % 8]), **coat(COATS[(i * 3 + 1 + i // 8) % 8] if i % 5 else (.10, .012, .016), tuple(x * .5 for x in COATS[(i * 3 + 1) % 8])), "Ch_Lipstick": lips[i % 3], "Ch_RibbonRed": TIES[i % 5], "Ch_Stocking": tuple(x * .42 for x in SKIN[("pale", "tan", "brown", "olive", "pale", "dark", "ruddy", "pale")[i % 8]][0])} for i in range(16)]
+    R["Clerk"] = [{**of("pale", 2), **coat((.060, .050, .038)), "Ch_TieRed": (.02, .05, .035)}]
+    R["Dot"] = [{**of("pale", 0), **coat((.10, .030, .036), (.030, .010, .012), .65), "Ch_Lipstick": (.26, .012, .018), "Ch_RibbonRed": (.012, .010, .010)}]
+    R["Sal"] = [{**of("olive", 0), **coat((.030, .034, .040), (.016, .018, .022), .65), "Ch_TieDark": (.10, .012, .012)}]
+    R["Augie"] = [{**of("brown", 5), **coat((.060, .050, .030), (.034, .026, .016), .65), "Ch_TieDark": (.12, .07, .012)}]
+    R["Wren"] = [{**of("pale", 1), **coat((.022, .026, .034), (.012, .013, .016), .65), "Ch_TieDark": (.012, .013, .020)}]
+    return R
+
+
+def palette():
+    R = rows(); flat = [o for l in R.values() for o in l]; assert len(flat) <= MAX, len(flat); C, M = np.zeros((MAX, MAX, 3)), np.zeros((MAX, MAX, 3))  # no alpha: Unreal would paint over whatever is under an alpha of 0
+    for x, n in enumerate(COLUMNS):
+        c, r, m = look(n); C[:, x], M[:, x] = c, (r, m, float(n.startswith(CLOTH)))
+        for y, o in enumerate(flat):
+            if n in o: C[y, x] = o[n]
+    C = srgb(C); big = lambda a: a.repeat(CELL, 0).repeat(CELL, 1)
+    picture("T_People_C", big(C)); picture("T_People_R", big(M)); at, order = 0, []
+    for k, l in R.items(): order.append((k, at, len(l))); at += len(l)
+    with open(ROOT + "/Source/NickelRain/Game/NRPeopleData.inl", "w") as f:
+        f.write("// Written by Art/unreal/people/make_people.py: the wardrobe. Do not change by hand.\n// Name, first row of the palette, how many outfits.\n" + "".join(f'\t{{"{k}", {a}, {n}}},\n' for k, a, n in order))
+    return order
+
+
+def picture(name, a):
+    h, w = a.shape[:2]; a = np.dstack([a, np.ones((h, w))]) if a.shape[2] == 3 else a; im = bpy.data.images.new(name, w, h, alpha=True); im.alpha_mode = "STRAIGHT"; im.colorspace_settings.name = "Non-Color"; im.file_format = "PNG"; im.filepath_raw = f"{HERE}/{name}.png"; im.pixels.foreach_set(a[::-1].astype(np.float32).ravel()); im.save(); bpy.data.images.remove(im)
+
+
+if __name__ == "__main__":
+    names = {a for a in sys.argv[1:] if not a.startswith("-")}; mf = f"{HERE}/manifest.json"; old = json.load(open(mf)) if os.path.exists(mf) else {}
+    COLUMNS += old.get("columns", [])                                 # columns keep their place, so that one model can be made anew by itself
+    for n, s in FIGURES.items():
+        if not names or n in names: figure(n, s)
+    if not names or any(n.startswith("SM_") for n in names): pieces({n for n in names if n.startswith("SM_")} if names else None)
+    import shutil
+    for t in ("masks_C.jpg", "twill_N.jpg"): shutil.copyfile(f"{ROOT}/Web/data/arsenal_{t}", f"{HERE}/T_People_{t[:-6].title()}_{t[-5]}.jpg")
+    order = palette(); man = {"meshes": {**old.get("meshes", {}), **FACTS}, "columns": COLUMNS, "rows": order, "cells": MAX}; json.dump(man, open(mf, "w"), indent=1); print("COLUMNS", len(COLUMNS), "ROWS", sum(n for _, _, n in order))

@@ -104,3 +104,132 @@ def lights(d):
 def unreal_place(x, y, z=0.0):
     """Unreal counts centimetres and its y runs the other way; turns change their sign for the same reason."""
     return x * 100, -y * 100, z * 100
+
+
+# ---------------------------------------------------------------- the whole town, for the game itself (nr_town.py)
+OWN_HOUSES = ("Tenement", "Cafe", "Hotel", "VelvetHour", "Pawnshop", "Garage")  # their windows can be dark one by one: Art/unreal/town
+FAR = {"SM_Pigeon": 45, "SM_AlleyCat": 60, "SM_Crate": 90, "SM_CrateStack": 110, "SM_TrunkStack": 90, "SM_TrashCan": 90, "SM_Hydrant": 90, "SM_FireAlarmBox": 90, "SM_Mailbox": 110, "SM_Bench": 110, "SM_PosterSet": 110, "SM_SteamVent": 90, "SM_AlleyPipes": 120, "SM_Dumpster_Period": 130, "SM_RugRack": 90, "SM_Laundry": 160, "SM_CablesSpan": 160}  # metres; beyond, nobody would see them. Everything else is always there
+SHOP_LIGHT = (12, 9, (1, .64, .33))  # candela, metres, colour of the pendants in the pawnshop
+ALIVE = ("SM_Pigeon", "SM_AlleyCat")
+SEEN = {"lamp": 39, "neon": 26, "sign": 17, "door": 15, "room": 18}  # so far away a light is still counted, in metres
+
+
+def made():
+    """What stands in Art/unreal and Art/unreal/town: the facts of all models and materials in one."""
+    out = {"meshes": {}, "materials": {}}
+    for folder in ((), ("town",)):
+        path = os.path.join(ROOT, "Art", "unreal", *folder, "manifest.json")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                d = json.load(f)
+            for n, m in d["meshes"].items():
+                out["meshes"][n] = dict(m, folder=os.path.join("Art", "unreal", *folder))
+            out["materials"].update(d["materials"])
+            out.update({k: v for k, v in d.items() if k not in ("meshes", "materials")})
+    return out
+
+
+def grown(d):
+    """The town of phase 3 names its landmarks. A few models have a version of their own for it."""
+    return bool(d.get("landmarks"))
+
+
+def seed(b):
+    """The number that decides which windows of a house are lit and how its brick looks, the same as in the browser."""
+    return round((b["x"] * .137 + b["y"] * .311 + b["v"] * .27) % 1, 4)
+
+
+def town(d, meshes):
+    """Every thing of the whole town: name of the model, place, turn, and the seed of a house. j: a traffic light of that junction. No cars: the code shows them."""
+    new = lambda n: n + "_New" if grown(d) and n + "_New" in meshes else n
+    out = [put(new("SM_Yards"), 0, 0)]
+    for t in d["tiles"]:
+        out.append(put(new(t["n"]), t["x"], t["y"], 0 if "Alley" in t["n"] else -.165, t["yaw"], t["sx"]))
+    for b in d["buildings"]:
+        s, home = seed(b), b.get("id") == "hideout"
+        name = new("SM_Bld_Hideout") if home else ("SM_House_" if b["kind"] in OWN_HOUSES else "SM_Bld_") + b["kind"]
+        out.append(put(name, b["x"], b["y"], 0, b["yaw"], 1, TOPS.get("SM_Bld_" + b["kind"], 1) if not home else 1, seed=s))
+        if home and "home" in d:
+            out += [put(n, b["x"], b["y"], 0, b["yaw"]) for n in ("SM_Hideout_Room", "SM_Hideout_Lane")]
+        if b["kind"] in NAMED:
+            out.append(put(f"SM_Name_{b['kind']}_{b['v'] % 3}", b["x"], b["y"], 0, b["yaw"], seed=s))
+    for p in d["props"]:
+        out.append(put(new(p["n"]), p["x"], p["y"], p["z"], p["yaw"], p.get("sx", 1), **({"j": p["j"]} if "j" in p else {})))
+    return out
+
+
+def beyond(d, meshes):
+    """Boxes of the rules that no model fills, as in blocks(), for the whole town; a check, and plain stand-ins for what has no model yet."""
+    placed = [t for t in town(d, meshes) if t["n"] in meshes]
+    solid = [t for t in placed if not t["n"].startswith(GROUND)]
+    cells = {}
+    for t in solid:
+        m = meshes[t["n"]]; r = max(map(abs, m["lo"][:2] + m["hi"][:2])) * max(t["sx"], t["sy"]) * 1.5
+        for i in range(int((t["x"] - r) // 20), int((t["x"] + r) // 20) + 1):
+            for j in range(int((t["y"] - r) // 20), int((t["y"] + r) // 20) + 1):
+                cells.setdefault((i, j), []).append(t)
+    return [b[:7] for b in d["boxes"] if max(b[3], b[4]) < 60 and not any(outside(t, meshes[t["n"]], b) < SLACK for t in cells.get((int(b[0] // 20), int(b[1] // 20)), []))]
+
+
+def together(all_things):
+    """Things of the same model stand in one group, so that they cost one draw. Name -> list of things. Traffic lights stay single, because each has its own lamps."""
+    out = {}
+    for t in all_things:
+        if "j" not in t:
+            out.setdefault(t["n"], []).append(t)
+    return out
+
+
+def area(b, x0, y0, x1, y1):
+    """A rectangle in front of or inside a house, in the frame of the town."""
+    a = math.radians(b["yaw"]); P = [(b["x"] + x * math.cos(a) - y * math.sin(a), b["y"] + x * math.sin(a) + y * math.cos(a)) for x in (x0, x1) for y in (y0, y1)]
+    return [round(f(p[k] for p in P), 3) for f, k in ((min, 0), (min, 1), (max, 0), (max, 1))]
+
+
+def dry(d):
+    """Where no rain falls: under the railway, in the shop, in the hideout, under roofs one can walk below."""
+    r, B = d["rail"], d["bounds"]
+    out = [[-4.6, -.4, 4.6, 11.6], [r["x"] - 4.9, B[1] - 30, r["x"] + 4.9, B[3] + 30], [9, -1.9, 17.5, 0]]
+    inside = {"hideout": (-6.9, .1, 6.9, 11.95), "cafe": (-4.8, -1.1, 4.8, 4), "hotel": (-5.8, -1.3, 5.8, 4.7)}
+    out += [area(b, *inside[b["id"]]) for b in d["buildings"] if b.get("id") in inside]
+    return out + [area(p, -1.85, -1.62, 1.85, .78) for p in d["props"] if p["n"] == "SM_Newsstand"]
+
+
+def town_lights(d):
+    """Every lamp of the town. Candela and metres as on the street of the test; far: from where on it is left out."""
+    kinds = {"lamp": (24, 13), "neon": (30, 8), "sign": (12, 6), "door": (12, 6), "room": (24, 9)}
+    out = []
+    for l in d["lights"]:
+        power, radius = kinds[l["k"]]
+        x, y, z = l["at"]
+        out.append(dict(x=x, y=y, z=z, color=l["c"], cd=round(power * l["p"], 3), radius=radius, kind=l["k"], far=SEEN[l["k"]]))
+    return out
+
+
+def shop():
+    """The pawnshop piece by piece, in the frame of the rules. move: how it opens. on: the piece it hangs on."""
+    with open(os.path.join(ROOT, "Art", "kit_data", "pawnshop_layout.json"), encoding="utf-8") as f:
+        rows = json.load(f)["pieces"]
+    return [dict(id=e["id"], n=e["asset"], x=e["pos"][0], y=e["pos"][1], z=e["pos"][2], yaw=e["yaw"], move=e.get("move"), on=e.get("rides_on"), loot=e.get("loot", False), light=e.get("light")) for e in rows]
+
+
+def panes(man):
+    """Every sheet of glass in the shop that can break: its model, and the piece it sits in."""
+    of = {}
+    for n, m in man["meshes"].items():
+        if "pane" in m:
+            of.setdefault(m["pane"], []).append(n)
+    return [dict(n=n, piece=e) for e in shop() for n in sorted(of.get(e["n"], []))]
+
+
+def signs(d, man):
+    """Landmarks and signs that lead the way: name of the model, place, turn, and what moves it. Only for the town they were painted for."""
+    if not grown(d):
+        return []
+    out = []
+    for n, m in man["meshes"].items():
+        if n.startswith("SM_Way_"):
+            at = m.get("at", (0, 0, 0))
+            turns = (0, 90, 180, -90) if m.get("move") in ("Hour", "Minute") else (0,)  # the Ferry House has a dial on every side
+            out += [put(n, *at, yaw, move=m.get("move")) for yaw in turns]
+    return out

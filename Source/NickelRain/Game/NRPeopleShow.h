@@ -1,0 +1,83 @@
+// People in Unreal, the part without Unreal in it: whom the picture shows, how finely, how often he moves, who sits in which car, and what falls off somebody.
+#pragma once
+#include "Game/NRGameFlow.h"
+#include "Game/NRPeopleAct.h"
+#include "Game/NRPeopleLook.h"
+#include <algorithm>
+#include <map>
+#include <vector>
+
+namespace nrp {
+
+constexpr int MostBodies = 24, MostTorches = 3, MostFlying = 4; // the budget of Docs/UNREAL_GAME.md
+constexpr float FarOff = 85.f, TooClose = .4f, MaskOff = 45.f;
+
+struct Wish { nrg::Person P; float D = 0.f; bool bSeat = false, bDrives = false, bDucks = false; V Eye; float CarYaw = 0.f, Steer = 0.f; int Key() const { return bSeat ? 30000 + P.Id : P.Key(); } }; // somebody who should be seen. D: metres from the eye, less through a scope and more behind the back
+
+class Bodies { // each body keeps its person as long as he is seen
+public:
+	struct One { int Key = -1; Mover Move; Clothes Dress; int Detail = 2; float Rest = 0.f, D = 0.f, ShownX = 0.f, ShownY = 0.f, ShownZ = 0.f; bool bUsed = false, bNew = false, bMoved = false, bDressed = false, bSeat = false, bTooClose = false, bNoTank = false; nrg::Person P; int Look = 0; };
+	struct Loose { EPiece What = EPiece::Helmet; V At, Speed, Spin; Q Turn; float Age = 9.f, Floor = 0.f; }; // a helmet or a steel plate that has come off
+	One All[MostBodies]; Loose Flying[MostFlying]; int Torch[MostTorches] = {-1, -1, -1};
+	std::vector<Wish> Wishes;
+
+	void Clear() { for (One& O : All) O = One(); for (Loose& L : Flying) L = Loose(); for (int& T : Torch) T = -1; TankGone.clear(); LastMine = 0; }
+	One* Find(int Key) { for (One& O : All) if (O.bUsed && O.Key == Key) return &O; return nullptr; }
+	const One* Find(int Key) const { return const_cast<Bodies*>(this)->Find(Key); }
+
+	void Step(const nrg::Moment& M) {
+		Gather(M); Choose(M); Hear(M); const float Dt = M.WorldDt; int Turn = 0;
+		for (One& O : All) { O.bMoved = false; if (!O.bUsed) continue; ++Turn; const Wish* W = nullptr; for (const Wish& X : Wishes) if (X.Key() == O.Key) { W = &X; break; } if (!W) continue; O.P = W->P; O.D = W->D; O.Rest += Dt; const float Every = O.D < 14.f ? 0.f : O.D < 35.f ? 1.f / 30.f : 1.f / 12.f;
+			if (O.bNew || (Dt > 0.f && O.Rest >= Every - .002f)) { O.Move.Rounds = O.Detail == 0 ? 3 : O.Detail == 1 ? 1 : 0; const float T = std::min(O.Rest, .12f); if (W->bSeat) O.Move.Seat(O.Key, W->P.Kind, W->Eye, W->CarYaw, W->Steer, W->bDrives, W->bDucks, O.bNew ? .5f : T); else O.Move.Step(W->P, O.bNew ? 0.f : T, M.View.Eye.X, M.View.Eye.Y, O.Dress.bHat && !O.Dress.WornCount); O.Rest = O.bNew ? .012f * float(Turn % 7) : 0.f; O.bMoved = true; O.bNew = false; O.ShownX = O.Move.X; O.ShownY = O.Move.Y; O.ShownZ = O.Move.Z; }
+			else if (!W->bSeat && Dt > 0.f) { O.ShownX = W->P.X; O.ShownY = W->P.Y; } // between two moves he still goes on
+			const V H = O.Move.World(O.Move.B.P[Head]); const nrt::Sight& E = M.View.Eye; O.bTooClose = std::hypot(H.X - E.X, H.Y - E.Y, H.Z - E.Z) < TooClose; }
+		for (Loose& L : Flying) if (L.Age < 8.f && Dt > 0.f) Fall(L, Dt);
+		for (int& T : Torch) T = -1; std::vector<std::pair<float, int>> Lit; for (int I = 0; I < MostBodies; ++I) if (All[I].bUsed && All[I].Move.bTorchLit && !All[I].bSeat && All[I].D < 60.f) Lit.push_back({All[I].D, I}); std::sort(Lit.begin(), Lit.end()); for (size_t I = 0; I < Lit.size() && I < size_t(MostTorches); ++I) Torch[I] = Lit[I].second;
+	}
+
+private:
+	std::map<int, bool> TankGone; int LastMine = 0;
+
+	static V Seat(const nrg::CarPic& C, float Ahead, float Left, float Up) { const nr::Pt F = nr::Heading(C.Yaw); return {C.X + F.X * Ahead - F.Y * Left, C.Y + F.Y * Ahead + F.X * Left, (C.Front + C.Back) * .5f + C.Heave + Up}; }
+	void Sit(const nrg::Moment& M, const nrg::CarPic& C, nr::EKind K, int Id, int Flags, int Place, float D) { // Place: 0 the wheel, 1 beside it, 2 and 3 behind
+		const bool bTruck = C.Model == nr::EAuto::Truck; if (bTruck && Place > 1) return; Wish W; W.P.Id = Id; W.P.Kind = K; W.P.Flags = Flags & nr::FlagMasked; W.P.X = C.X; W.P.Y = C.Y; W.P.Yaw = C.Yaw; W.P.Pose = nr::EPose::Drive; W.bSeat = true; W.bDrives = Place == 0; W.bDucks = C.Has(nrg::CarDucks); W.CarYaw = C.Yaw; W.Steer = C.Steer; W.D = D;
+		W.Eye = Seat(C, (Place < 2 ? -.12f : -1.02f) + (bTruck ? .42f : 0.f), Place == 0 || Place == 2 ? .36f : -.36f, (Place < 2 ? 1.30f : 1.28f) + (bTruck ? .52f : 0.f) - (K == nr::EKind::Dot || K == nr::EKind::Woman ? .04f : 0.f)); (void)M; Wishes.push_back(W);
+	}
+	void Gather(const nrg::Moment& M) {
+		Wishes.clear(); const nrt::Sight& E = M.View.Eye; const nr::Pt Look = nr::Heading(E.Yaw); const float Zoom = Clamp(.61f / std::tan(std::max(4.f, E.Up) * .5f * Deg), .8f, 4.f);
+		const auto Far = [&](float X, float Y) { const float D = std::hypot(X - E.X, Y - E.Y); return D < 3.f ? D : D / Zoom * ((X - E.X) * Look.X + (Y - E.Y) * Look.Y < -.2f * D ? 1.6f : 1.f); };
+		const auto Add = [&](const nrg::Person& P) { if (P.Pose == nr::EPose::Drive) return; const float D = Far(P.X, P.Y); if (D < FarOff) { Wish W; W.P = P; W.D = D; Wishes.push_back(W); } };
+		if (!M.Extras.empty()) { for (const nrg::Person& P : M.Extras) Add(P); return; }
+		bool bCrew = false; for (const nrg::Person& P : M.S.People) { Add(P); bCrew |= P.Crew(); }
+		if (M.Game.Screen == nrg::EScreen::Roam && !bCrew) if (const nr::World* T = M.World.Town()) { const char* Names[] = {"home_dot", "home_sal", "home_augie"}; for (int I = 0; I < 3; ++I) if (const auto* H = T->Find(Names[I])) { nrg::Person P; P.Id = 100 + I; P.Kind = nr::EKind(int(nr::EKind::Dot) + I); P.X = H->At.X; P.Y = H->At.Y; P.Z = T->Ground(H->At); P.Yaw = nr::YawOf(H->Face); Add(P); } } // at home between two jobs, where the town has a home for them
+		// in the cars: the crew with the player or before they leave, and a driver in the cars close by
+		const nr::Job* J = M.World.Rules(); if (const nrg::CarPic* C = M.S.Car()) LastMine = C->Id; const nrg::CarPic* Ours = nullptr; for (const nrg::CarPic& C : M.S.Cars) if (C.Id == 10599 || C.Id == 10598 || (LastMine && C.Id == LastMine)) { Ours = &C; if (C.Id == LastMine) break; }
+		if (J && Ours && Ours->Tip == 0.f) for (int I = 0; I < 3; ++I) if (J->Crew[size_t(I)].Task == nr::EMate::InCar) { const float D = Far(Ours->X, Ours->Y); if (D < 40.f) Sit(M, *Ours, nr::EKind(int(nr::EKind::Dot) + I), 100 + I, M.S.Masked > 0.f ? nr::FlagMasked : 0, 1 + I, std::max(D, .8f)); }
+		std::vector<std::pair<float, const nrg::CarPic*>> Near; for (const nrg::CarPic& C : M.S.Cars) if (C.By != nr::EDriver::None && C.By != nr::EDriver::Player && !C.Has(nrg::CarMine) && !C.Has(nrg::CarDead) && C.Tip == 0.f) { const float D = Far(C.X, C.Y); if (D < 26.f) Near.push_back({D, &C}); }
+		std::sort(Near.begin(), Near.end(), [](const auto& A, const auto& B) { return A.first < B.first; }); for (size_t I = 0; I < Near.size() && I < 4; ++I) { const nrg::CarPic& C = *Near[I].second; const bool bLaw = C.By == nr::EDriver::Police; Sit(M, C, bLaw ? nr::EKind::Patrolman : (C.Id * 7) % 5 < 2 ? nr::EKind::Woman : nr::EKind::Man, 1000 + C.Id % 9000 * 2, 0, 0, Near[I].first + 6.f); if (bLaw && I < 2) Sit(M, C, nr::EKind::Patrolman, 1001 + C.Id % 9000 * 2, 0, 1, Near[I].first + 6.f); }
+	}
+	void Choose(const nrg::Moment& M) {
+		const int Q_ = std::clamp(M.Opt.Quality, 0, 2); const size_t Most = Q_ == 0 ? 14 : Q_ == 1 ? 20 : size_t(MostBodies); const int Full = Q_ == 0 ? 4 : Q_ == 1 ? 6 : 8; const float One_ = Q_ == 0 ? 5.f : 7.f, Two = Q_ == 0 ? 14.f : 22.f;
+		std::stable_sort(Wishes.begin(), Wishes.end(), [&](const Wish& A, const Wish& B) { return A.D * (Find(A.Key()) ? .92f : 1.f) < B.D * (Find(B.Key()) ? .92f : 1.f); }); if (Wishes.size() > Most) Wishes.resize(Most);
+		for (One& O : All) if (O.bUsed) { bool bStays = false; for (const Wish& W : Wishes) bStays |= W.Key() == O.Key; if (!bStays) { O.bUsed = false; O.Key = -1; } }
+		int Rank = 0; for (const Wish& W : Wishes) { One* O = Find(W.Key()); const int Look = (W.P.Flags & (nr::FlagMasked | nr::FlagBroken)) | int(W.P.Kind) << 8 | W.P.Look << 16; const bool bTank = !W.bSeat && TankGone.count(W.Key());
+			if (!O) { for (One& X : All) if (!X.bUsed) { O = &X; break; } if (!O) continue; const Clothes Now_ = DressOf(W.P, bTank); for (One& X : All) if (!X.bUsed && X.Dress.Figure == Now_.Figure && X.bDressed) { O = &X; break; } const Clothes Had = O->Dress; const int HadDetail = O->Detail; const bool bHad = O->bDressed; *O = One(); O->Dress = Had; O->Detail = bHad ? HadDetail : 2; O->bUsed = O->bNew = true; O->Key = W.Key(); O->Look = ~Look; }
+			if (O->Look != Look || bTank != O->bNoTank) { O->Dress = DressOf(W.P, bTank); O->Move.Scale = O->Dress.Scale; O->Look = Look; O->bNoTank = bTank; O->bDressed = true; } O->bSeat = W.bSeat;
+			const float Slack = 1.1f; const bool bFirst = O->bNew; int Want = W.D < One_ * (O->Detail == 0 && !bFirst ? Slack : 1.f) && Rank < Full ? 0 : W.D < Two * (O->Detail <= 1 && !bFirst ? Slack : 1.f) ? 1 : 2; if (W.bSeat) Want = std::max(Want, 1); O->Detail = Want; ++Rank; }
+	}
+	void Hear(const nrg::Moment& M) {
+		using enum nr::EJobCue; for (const nrg::Event& E : M.Events) { if (E.From != nrg::EFrom::Job) continue; One* O = Find(E.Who); if (E.Is(TankBurst)) TankGone[E.Who] = true; if (!O || O->bSeat) continue; Mover& B = O->Move;
+			if (E.Is(Shot)) { if (E.bFirst) B.Shot(); } else if (E.Is(CopTell) || E.Is(Glint)) B.Tell(); else if (E.Is(HitBody) || E.Is(HitHead) || E.Is(HitPlate) || E.Is(HitMate)) { float Dx = std::sin(O->P.Yaw), Dy = -std::cos(O->P.Yaw); if (E.bMine) { Dx = O->P.X - M.S.X; Dy = O->P.Y - M.S.Y; } const float L = std::max(.01f, std::hypot(Dx, Dy)); B.Hit(Dx / L, Dy / L, E.Is(HitHead) ? 1.2f : E.Is(HitPlate) ? .45f : .8f); }
+			else if (E.Is(HelmetOff) || E.Is(PlateGone)) { Loose* L = &Flying[0]; for (Loose& X : Flying) if (X.Age > L->Age) L = &X; const bool bHat = E.Is(HelmetOff); const Spot S = B.B.Worn(bHat ? Head : Spine2); const float Dx = O->P.X - M.S.X, Dy = O->P.Y - M.S.Y, D = std::max(.1f, std::hypot(Dx, Dy)), T = std::fmod(float(E.Who) * .618f + float(E.Step) * .37f, 1.f) - .5f;
+				L->What = bHat ? EPiece::Helmet : EPiece::Plate; const V Mid = bHat ? V{0.f, .012f, 1.76f} : V{0.f, -.13f, 1.22f}; L->Turn = Rz(B.Face) * S.Turn; L->At = B.World(S * Mid); L->Floor = B.Z; L->Speed = {Dx / D * 1.6f + Dy / D * T, Dy / D * 1.6f - Dx / D * T, bHat ? 3.1f : 1.0f}; L->Spin = {5.f + 5.f * T, 7.f * T, 3.f}; L->Age = 0.f; } }
+	}
+	static void Fall(Loose& L, float Dt) {
+		L.Age += Dt; L.Speed.Z -= 9.8f * Dt; L.At += L.Speed * Dt; const float W = Len(L.Spin); if (W > .01f) L.Turn = About(L.Spin * (1.f / W), W * Dt) * L.Turn; const float Low = L.Floor + (L.What == EPiece::Helmet ? .085f : .06f);
+		if (L.At.Z < Low) { L.At.Z = Low; const bool bRest = std::fabs(L.Speed.Z) < .8f; L.Speed = {L.Speed.X * .5f, L.Speed.Y * .5f, bRest ? 0.f : -L.Speed.Z * .34f}; L.Spin = L.Spin * (bRest ? 0.f : .45f); if (bRest) L.Speed = V(); }
+	}
+};
+
+// where the origin of a loose piece lies when its middle is at L.At
+inline V OriginOf(const Bodies::Loose& L) { return L.At - L.Turn * (L.What == EPiece::Helmet ? V{0.f, .012f, 1.76f} : V{0.f, -.13f, 1.22f}); }
+
+} // namespace nrp

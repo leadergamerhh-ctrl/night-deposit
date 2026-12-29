@@ -197,5 +197,7 @@ except Exception:
 else:
     check("street_script_finished", True)
 os.makedirs(os.path.join(ROOT, "Saved"), exist_ok=True)
+art.report["checks"]["whole_game"] = {"ok": False, "detail": "Unreal stopped before it was through. Saved/game.json tells how far it came"}  # nr_game.py writes over this at its end
 with open(os.path.join(ROOT, "Saved", "street.json"), "w", encoding="utf-8") as f:
     json.dump(art.report, f, indent=1)
+step("whole_game", lambda: __import__("nr_game").run())  # the whole game, after the street and its report: if Unreal should stop here, the street is told already

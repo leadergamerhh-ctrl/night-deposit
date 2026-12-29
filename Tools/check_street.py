@@ -8,6 +8,7 @@ import re
 import struct
 import sys
 import tempfile
+import types
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "Content", "Python")]
@@ -142,8 +143,20 @@ def picture(e):
     return out
 
 
+class Engine(stand_in.Engine):
+    """nr_street.py calls nr_game.py at its end. The whole game has its own check, Tools/check_game.py; here it only answers that it is through, or breaks off."""
+    ends = True
+
+    def module(self):
+        def run():
+            if not self.ends: raise RuntimeError("made to fail by check_street.py")
+            f = os.path.join(self.project, "Saved", "street.json"); r = json.load(open(f)); r["checks"]["whole_game"] = {"ok": True, "detail": "not looked at here"}; json.dump(r, open(f, "w"))
+        sys.modules["nr_game"] = types.SimpleNamespace(run=run)
+        return super().module()
+
+
 api = json.load(open(sys.argv[sys.argv.index("--api") + 1])) if "--api" in sys.argv else None
-P = project(); E = stand_in.Engine(P, api); script = os.path.join(ROOT, "Content", "Python", "nr_street.py")
+P = project(); E = Engine(P, api); script = os.path.join(ROOT, "Content", "Python", "nr_street.py")
 E.run(os.path.join(ROOT, "Content", "Python", "nr_setup.py")); r = json.load(open(os.path.join(P, "Saved", "pipeline_proof.json")))["checks"]
 say(r["script_finished"]["ok"] and r["gray_room_saved"]["ok"], "nr_setup_runs_through", f"{sum(c['ok'] for c in r.values())} of {len(r)} checks" + ("" if r["script_finished"]["ok"] else "\n" + r["script_finished"]["detail"]))
 PC = {"none": (100, 200), "all": (1, 2), "cm": (1, 200)}  # scale of the root and height. The first two were measured in Unreal 5.8.2, the third is what is hoped for
@@ -155,7 +168,7 @@ say(r["rig_for_people"]["ok"] and [k for k in r if k.endswith("_root_scale_1")] 
 true_rig = stand_in.rig
 for scale, height, hope in ((100, 200, None), (1, 2, None)):  # no file with both: setup.ps1 must hear it and must not be given a favourite
     stand_in.rig = lambda path: {**true_rig(path), **({"scale": [scale] * 3, "height": height} if path.endswith("_cm.fbx") else {})}
-    Q = project(); stand_in.Engine(Q, api).run(os.path.join(ROOT, "Content", "Python", "nr_setup.py")); q = json.load(open(os.path.join(Q, "Saved", "pipeline_proof.json")))["checks"]
+    Q = project(); Engine(Q, api).run(os.path.join(ROOT, "Content", "Python", "nr_setup.py")); q = json.load(open(os.path.join(Q, "Saved", "pipeline_proof.json")))["checks"]
     say(not q["rig_for_people"]["ok"] and not any(k.endswith("_root_scale_1") for k in q) and q["script_finished"]["ok"], f"no_rig_fits_{scale}_{height}", "told, none recommended")
 stand_in.rig = true_rig
 E.run(script); r = json.load(open(os.path.join(P, "Saved", "street.json")))["checks"]
@@ -182,7 +195,7 @@ E.missing_classes.clear()
 # what goes wrong has to reach Tools/setup.ps1 under a name it knows, or it opens a street with half its houses as if nothing were wrong
 setup = open(os.path.join(ROOT, "Tools", "setup.ps1"), encoding="utf-8").read()
 known = set(re.findall(r"(\w+) = \"", re.search(r"\$words = @\{(.*?)\n\}", setup, re.S)[1])); stop = set(re.findall(r"'(\w+)'", re.search(r"\$stop = (.*)", setup)[1]))
-OWN = {"street_signals"}  # setup.ps1 shows this one under its own name and goes on
+OWN = {"street_signals", "whole_game"}  # setup.ps1 shows this one under its own name and goes on
 
 
 def again():
@@ -193,6 +206,8 @@ def again():
 good = again()
 tell(sorted(stop - set(good)) + sorted(set(good) - known - OWN), "setup_knows_the_checks", f"{len(good)} checks, all {len(stop)} that stop setup.ps1 are among them")
 tell([k for k, c in good.items() if not c["ok"]], "whole_again", "after the missing code came back")
+E.ends = False; broken = again(); E.ends = True
+say([k for k, c in broken.items() if not c["ok"]] == ["whole_game"], "broken_game_is_told", broken["whole_game"]["detail"])
 PARTS = {"street_models": "StreetLamp_", "street_blocks": "Block_", "street_lights": "Lamp_", "street_air": "Sky", "street_rain": "Rain", "street_game": "Start"}  # each part, and something it places
 for names in [[n] for n in PARTS] + [list(PARTS)]:
     def stumble(me, new_actor_label, mark_dirty=True, _heads=tuple(PARTS[n] for n in names)):

@@ -1,0 +1,122 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "Game/NRGamePart.h"
+#include "GameFramework/Actor.h"
+#include "NRTown.generated.h"
+
+class ANRTrialCar;
+class UExponentialHeightFogComponent;
+class UInstancedStaticMeshComponent;
+class ULightComponent;
+class UMaterialInterface;
+class UPointLightComponent;
+class UPrimitiveComponent;
+class USkyLightComponent;
+class USpotLightComponent;
+class UStaticMesh;
+class UStaticMeshComponent;
+class UTextRenderComponent;
+struct FNRTownWork;
+
+/** Everything of the city and the shop that moves or can break: cars and their lamps, sawhorses, traffic lights, rain, sky, mist, thunder, neon, the train, doors, safe, glass, light cones. What only stands there is in the map (Content/Python/nr_town.py). */
+UCLASS(NotPlaceable, Transient)
+class NICKELRAIN_API ANRTown : public AActor, public FNRPart
+{
+	GENERATED_BODY()
+public:
+	ANRTown();
+	virtual void Begin(const FNRParts& All) override;
+	virtual void NewJob(const nrg::Moment& M) override;
+	virtual void Show(const nrg::Moment& M) override;
+	/** How far the camera has to open for this map, in stops. The player's own brightness comes on top. */
+	float Stops() const { return Open; }
+	/** 0 dark to 1: how bright the lightning is at this moment, for effects and screen. Always 0 when the player wants no flashes. */
+	float Bolt() const { return Flash; }
+
+	/** Names of all models this part loads by itself, "Folder/Name", for the test. */
+	static TArray<FString> Wanted();
+
+private:
+	float Open = 0.f, Flash = 0.f;
+	/** Sums and lists without Unreal's own objects in them. */
+	TSharedPtr<FNRTownWork> W;
+
+	// what the map has. The actors belong to the map; these only keep hold of their parts
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> MoverMeshes;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> PaneMeshes;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Signals;
+	UPROPERTY() TArray<TObjectPtr<UPrimitiveComponent>> NeonMeshes;
+	UPROPERTY() TArray<TObjectPtr<UPrimitiveComponent>> PowerMeshes;
+	UPROPERTY() TArray<TObjectPtr<UPrimitiveComponent>> DustMeshes;
+	UPROPERTY() TArray<TObjectPtr<ULightComponent>> NeonLights;
+	UPROPERTY() TArray<TObjectPtr<ULightComponent>> ShopLights;
+	UPROPERTY() TArray<TObjectPtr<ULightComponent>> StreetLights;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> SignMeshes;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Night;
+	UPROPERTY() TObjectPtr<ULightComponent> Moon;
+	UPROPERTY() TObjectPtr<USkyLightComponent> Sky;
+	UPROPERTY() TObjectPtr<UExponentialHeightFogComponent> Mist;
+
+	// what is made here
+	UPROPERTY() TArray<TObjectPtr<ANRTrialCar>> Cars;
+	UPROPERTY() TMap<FName, TObjectPtr<UStaticMesh>> Meshes;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInterface>> CarLamps;
+	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> Heads;
+	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> Tails;
+	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> Beacons;
+	UPROPERTY() TObjectPtr<UPointLightComponent> Dash;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Wheel;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> RainNear;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> RainFar;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Splashes;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Puffs;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Smoke;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Horses;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Broken;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> TrainCars;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Slats;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> ShutterFoot;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> ShutterFrame;
+	UPROPERTY() TArray<TObjectPtr<USceneComponent>> RoomParts;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> RoomCones;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> RoomTargets;
+	UPROPERTY() TObjectPtr<UTextRenderComponent> RoomHits;
+
+	// NRTown.cpp: the map, light, current, signals
+	void FindThings();
+	void Light();
+	void ShowCurrent(const nrg::Moment& M);
+	void ShowSignals(const nrg::Moment& M);
+	void ChooseShadows(const nrg::Moment& M);
+	UStaticMesh* Mesh(const FString& Name, const TCHAR* Folder);
+	UStaticMeshComponent* Piece(const TCHAR* Name, const TCHAR* Folder, bool bShadow = true);
+	UInstancedStaticMeshComponent* Many(const TCHAR* Name, int32 Numbers, bool bShadow = false);
+	UPointLightComponent* Bulb(const FLinearColor& Colour, float Candela, float Radius);
+
+	// NRTownShop.cpp
+	void BeginShop();
+	void ShowShop(const nrg::Moment& M, bool bAtOnce);
+	void ShowGlass(const nrg::Moment& M);
+	void Break(int32 K, const FVector& At, const FVector& Way);
+	void ShowShutter(const nrg::Moment& M, bool bAtOnce);
+
+	// NRTownCars.cpp
+	void BeginCars();
+	void ShowCars(const nrg::Moment& M);
+	void ShowCarLamps(const nrg::Moment& M);
+	void ShowSmoke(const nrg::Moment& M);
+	void ShowHorses(const nrg::Moment& M);
+	void Dress(ANRTrialCar& A, int32 Model);
+
+	// NRTownSky.cpp
+	void BeginSky();
+	void ShowRain(const nrg::Moment& M);
+	void ShowStorm(const nrg::Moment& M);
+	void ShowTrain(const nrg::Moment& M);
+	void ShowSteam(const nrg::Moment& M);
+	void ShowSigns(const nrg::Moment& M);
+
+	// NRTownRoom.cpp
+	void BeginRoom();
+	void ShowRoom(const nrg::Moment& M);
+};
