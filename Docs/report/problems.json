@@ -4,6 +4,7 @@
 {"id": "paving", "what": "Parts of the alley have no paving", "status": "working", "note": "Repaired, round 3 has to confirm it. The alley has cobblestones up to the walls."},
 {"id": "taps", "what": "Quick taps get lost after changing guns", "status": "working", "note": "Repaired, round 3 has to confirm it. The game remembers a quick tap until the gun is up."},
 {"id": "padswap", "what": "A controller button pressed just as you leave the car is ignored", "status": "working", "note": "Repaired, round 3 has to confirm it."},
+{"id": "revload", "what": "Your arm hides the revolver for a moment while you reload it", "status": "planned", "note": "Partly repaired. The rest comes with the animations in phase 6."},
 {"id": "dot", "what": "Dot's mask looks crumpled on her face", "status": "open", "note": "Passed on to the agent that joins the parts."},
 {"id": "skip", "what": "A crew could leave rich without opening the safe", "status": "planned", "note": "Found by the Payday 3 research. The new rule is written and gets built in phase 4."},
 {"id": "alleys", "what": "One city check fails: a few alleys do not connect to the next street for drivers", "status": "open", "note": "Gets fixed in phase 3."},
