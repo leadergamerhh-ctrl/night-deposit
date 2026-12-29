@@ -2,13 +2,13 @@
 
 Nickel Rain is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A phase starts only when the gate before it is passed. Status rests on evidence, not intent. The gates are judged on the browser version of the pawnshop job, its street and the district; everything in Unreal stays **unverified** until it runs on the owner's PC. Record of version 1: `Docs/PROGRESS_V1.md`.
 
-**Current step (2026-12-29):** phase 2 only. The owner asked for the phases strictly in order.
+**Current step (2026-12-29):** phase 3 only. The owner asked for the phases strictly in order. Beside it, on its own files, the small Unreal test (`Docs/UNREAL_TEST.md`).
 
 | Phase | Gate for version 2 | Evidence | Missing |
 |---|---|---|---|
 | 1 Vision | **Passed** 2026-12-28 | `GAME_CARD.md` version 2 written from the owner's answers. `DESIGN.md`: hook, loop at three scales, three pillars, world, palette, sound, 16.7 ms budget; every scope item names its pillar | Nothing |
-| 2 Movement, camera, controls | In progress | 2026-12-29, browser: player rules 171 of 171, world rules 3954 of 3954, car rules 619 of 619, rules on foot 289 of 289, browser checks 538 of 538 (`Web/tests/phase2/run.sh`): metrics below; camera never in or behind anything that is drawn, and never left hanging high; a stuck car comes free by itself; every car that is drawn is solid and every solid one is drawn; every input answered in the next picture, also while his hands are busy; no car drives into another; whole loud job to the hideout with keys and with a make-believe controller | A person has to play it: feel is judged from pictures and numbers only. A real controller and a real graphics card were not available. See "Still weak" below. Unreal **unverified** |
-| 3 Map and world | Not started | | |
+| 2 Movement, camera, controls | **Passed** 2026-12-29 (browser, `f46d832`) | Two testers who built nothing passed both halves: 0 bad of about 136,000 pictures while driving and 85,000 at doors, lids and gates; 0 cars stuck or in one another in 12 h of blind driving; loud job home with keys and with a make-believe controller. Checks: player rules 171 of 171, world rules 3954 of 3954, car rules 619 of 619, rules on foot 289 of 289, browser checks 538 of 538 (`Web/tests/phase2/run.sh`): metrics below; camera never in or behind anything that is drawn, and no longer left hanging high for long; a stuck car comes free by itself; every car that is drawn is solid and every solid one is drawn; every input answered in the next picture, also while his hands are busy; no car drives into another; whole loud job to the hideout with keys and with a make-believe controller | A person has to play it: feel is judged from pictures and numbers only. A real controller and a real graphics card were not available. See "Still weak" below. Unreal **unverified** |
+| 3 Map and world | In progress | | |
 | 4 Gameplay and AI | Not started | Quiet half from version 1: 224 rule checks passed, 720 simulated heists without a dead end | |
 | 5 Graphics | Not started | Seven asset families finished in Blender | |
 | 6 Animation and game feel, 7 Audio and music, 8 Interface, saving, accessibility, 9 Wow layer, 10 Performance, testing, release | Not started | | |
@@ -183,17 +183,17 @@ Every press shows in the next picture. In these cases the hands only jolt at onc
 - Nobody has played it: feel, a real controller and a real graphics card are unchecked.
 - On this build the whole loud job was played once with keys and once with the controller, on easy with the same seed: both got home at the first try, after chases of about four and two minutes. The run over 12 seeds (12 finished, 9 got home) is from before the last repairs.
 - The key-tapping test driver gets home in about half of his chases on easy (83 of 150, counted before the last repairs), so `run.sh play` may need a second or third chase; it says so. A chase on easy can take ten minutes when he circles near the hideout.
-- Aiming the revolver, hand and sleeve cover the lower middle of the picture and the sight is small.
-- On hard the best make-believe driver gets home no more often than the decent one, less often than planned (55 %).
+- Aiming the revolver, hand and sleeve cover the lower middle of the picture and the sight is small. On hard the best make-believe driver gets home no more often than the decent one, less often than planned (55 %).
 - Under low canopies and in the narrowest yards the camera behind the car has no room: roof or side fill 2 to 3 % of the pictures from starts chosen near walls. The driver's seat (Q) is the way round it.
-- The bag and kit keys show nothing when he has neither. While the mask passes over the eyes the picture is black for about a quarter of a second, and no press can show.
+- The bag and kit keys show nothing when he has neither. While the mask goes on, aim, reload, change gun and shout show nothing in the drawn picture for about 0.9 to 1.1 s; fire shows after about 0.3 s. Putting the mask on is a listed wind-up. `busy.js` compares hand positions, not the drawn picture, so it cannot see this.
+- `node chase.js 5500 613` fails one of its 51 checks: the camera stayed at the low raised step (eye at 2.1 m) for 1.67 s with a free view, the limit is 1 s. The picture looks right. Its timer stands still while the car stands or creeps. Changing between gas and reverse every 1.3 s from a tight start can take over 10 s (43 of 389; 2 still there after 25 s). Holding one pedal always freed the car.
 - A car penned in between posts on all sides is lifted over one after about five seconds. During a chase it is not: there it stays until the police have him or lose him.
 - The wall map is coarse: the car's body can reach up to 0.29 m into a stone corner or a post. In 21 of 9,456 places only one of gas and reverse got the car out; the other one always did. A car that already stands in a wall may be carried over a post or a corner.
 - "Take the car" can show while the car is behind the player. Being down and very long fights were checked little.
 
 ### Left for later phases
-- Phase 4: swinging leaves do not push police and crew; they walk round open ones. Policemen can stand at arm's length in the alley and fill the picture.
+- Phase 4: swinging leaves do not push police and crew; they walk round open ones. Policemen can stand at arm's length in the alley and fill the picture. One getaway took 510 s, long for one chase. The watchman found the test player on the way out in both quiet jobs; that player does not hide.
 - Phase 5: far house fronts show loose shards of awnings and fire escapes against the sky; bags, doctor's bag, ammunition, grenade and roadblock are still drawn from plain shapes although finished models exist; the steel shutter's model is never drawn; the fuse box is very dark once the power is off.
-- Phase 6: a swinging inner door can come within 6 cm of the middle of his body at 30 pictures a second; the revolver's loading arm and sleeve hide it for about a fifth of the time; long guns float in a climb; the submachine gun's drum fills the lower picture when aiming; no arms are seen in an empty-handed slide.
-- Phase 8: text is small at 1920x1080 unless the text size is raised.
+- Phase 6: a swinging inner door can come within 3 cm of the middle of his body at 30 pictures a second; the revolver's loading arm and sleeve hide it for about a fifth of the time; long guns float in a climb; the submachine gun's drum fills the lower picture when aiming; no arms are seen in an empty-handed slide; the hand is bare and pale in a climb although he wears gloves.
+- Phase 8: text is small at 1920x1080 unless the text size is raised; after an arrest the drill card stays on the screen.
 - Unreal: the shop needs a fresh export (front door, drill, new leaves).
