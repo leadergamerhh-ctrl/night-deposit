@@ -3,6 +3,7 @@
 {"id": "getaway_start", "title": "The getaway starts", "note": "Police are already next to you in front of the pawnshop. From a full test run.", "hero": 0, "url": "/_blob/b829ce2417dc3136be71b77f8ebf326d"},
 {"id": "chase_velvet", "title": "The chase past the neon", "note": "From a full test run. Bell and Son is on the right.", "hero": 0, "url": "/_blob/efdc35eb86136b47f5f508184d81a85b"},
 {"id": "hideout_door", "title": "Turning in at Bell and Son", "note": "The end of the chase, at your hideout.", "hero": 0, "url": "/_blob/4fb3a0e071f71f42199e7bd3d33471f4"},
+{"id": "drill", "title": "The drill on the safe", "note": "New today. From a repair test version, not on the playtest link yet.", "hero": 0, "url": "/_blob/c7291d8737f0be15066197cc3135a9e4"},
 {"id": "caper", "title": "The Caper café on the corner", "note": "Free roam in the rain, from the running game.", "hero": 0, "url": "/_blob/efadd827865a2c069fe9193ba539fb3d"},
 {"id": "corner", "title": "The street outside the pawnshop", "note": "Where you walk and take a car.", "hero": 0, "url": "/_blob/a79ec231cbc10a2d2e02a23eb80f93ee"},
 {"id": "wheel", "title": "The driver's seat", "note": "Your hands turn one wheel now, with rain on the glass.", "hero": 0, "url": "/_blob/ada2eba0ce16f1185f30e2142a3f2cae"},
