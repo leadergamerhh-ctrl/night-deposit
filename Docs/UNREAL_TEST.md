@@ -151,9 +151,9 @@ The Unreal files themselves were only read by a C++ compiler with **pretended** 
 
 | Doubt | What is known |
 |---|---|
-| Calls renamed or removed since 5.5 | Not checked against 5.8. The official pages could not be opened from the cloud, only extracts in a web search |
+| Calls renamed or removed since 5.5 | Python: all 59 names the scripts use, and every member of them, still exist in the public list of 5.6; there is no public list of 5.8. C++: no list could be had, only the compiler on the PC decides |
 | Stricter compiler settings | The two `.Target.cs` files ask for `Latest`, which in 5.8 may turn more warnings into errors. They stay so, because an older setting can clash with an installed engine. If only warnings stop the compile, lower their level in `NickelRain.Build.cs` |
-| Classic FBX importer | A user of 5.8.2 reports in the Unreal forum that the switch still works. If not, `models` or `model_bounds` fails and setup stops with that reason |
+| Classic FBX importer | A user of 5.8.2 in the Unreal forum and another public project report that the switch still works. If not, `models` or `model_bounds` fails and setup stops with that reason |
 | `NickelRain.uproject` names 5.5 | `setup.ps1` names the engine itself, so it should not matter there. A double-click on the project may ask for a version. If Unreal offers to convert, choose the copy or cancel, and use `setup.ps1` |
 | Built-in graphics, little memory | `setup.ps1` then takes simple lighting and fewer files at once. The speed is not measured |
 
