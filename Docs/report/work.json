@@ -1,10 +1,10 @@
 [
 {"id": "move", "part": "The plan of the move", "status": "done", "now": "The full list and the shared part are written. 312,417 steps of the game run in both versions side by side gave no difference."},
-{"id": "m_town", "part": "The city in Unreal", "status": "working", "now": "Every street, the pawnshop inside and out, and the hideout for when phase 3 lands."},
-{"id": "m_people", "part": "People in Unreal", "status": "working", "now": "Crew, guards, customers and police, with their movements."},
-{"id": "m_hands", "part": "Guns, hands and effects", "status": "working", "now": "All guns, reloading, bags, drill, smoke, glass and rain."},
-{"id": "m_screen", "part": "Menus and screens", "status": "working", "now": "Title, job board, settings, everything on the screen while playing, saving."},
-{"id": "m_sound", "part": "Sound and music", "status": "working", "now": "Every sound, voice and music layer as files for Unreal."},
+{"id": "m_town", "part": "The city in Unreal", "status": "working", "now": "The city, shop, cars and sky are written. The builder is checking pictures of the models."},
+{"id": "m_people", "part": "People in Unreal", "status": "working", "now": "The figures, everything they wear and hold, and their movements are written. Now they are tested on people from real jobs."},
+{"id": "m_hands", "part": "Guns, hands and effects", "status": "working", "now": "Guns, gloves and masks follow the browser game's hands. Smoke, glass and other effects come next."},
+{"id": "m_screen", "part": "Menus and screens", "status": "working", "now": "The screens are written, from the opening to the map. They are being tested."},
+{"id": "m_sound", "part": "Sound and music", "status": "working", "now": "The sound files, the music and the code that plays them are written."},
 {"id": "m_check", "part": "Joining and checking", "status": "next", "now": "One joins the parts, one checks them without having built any, one repairs. Then a run on your PC."},
 {"id": "unreal", "part": "Repairs after your first run", "status": "done", "now": "Your brighter light is in, with a brightness setting in the pause menu and a new way to bring in people. The last two wait for the next run on your PC."},
 {"id": "phase3", "part": "Phase 3: map and world", "status": "next", "now": "Paused. The five builders’ work is saved and gets joined after the move."}
