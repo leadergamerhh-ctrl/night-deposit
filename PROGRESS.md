@@ -7,7 +7,7 @@ Nickel Rain is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A
 | Phase | Gate for version 2 | Evidence | Missing |
 |---|---|---|---|
 | 1 Vision | **Passed** 2026-12-28 | `GAME_CARD.md` version 2 written from the owner's answers. `DESIGN.md`: hook, loop at three scales, three pillars, world, palette, sound, 16.7 ms budget; every scope item names its pillar | Nothing |
-| 2 Movement, camera, controls | In progress | 2026-12-29, browser: player rules 171 of 171, world rules 3954 of 3954, car rules 613 of 613, rules on foot 282 of 282, browser checks 401 of 401 (`Web/tests/phase2/run.sh`): metrics below; camera never in or behind anything that is drawn, and never left hanging high; a stuck car comes free by itself; every car that is drawn is solid and every solid one is drawn; every input answered in the next picture; whole loud job to the hideout with keys and with a make-believe controller | A person has to play it: feel is judged from pictures and numbers only. A real controller and a real graphics card were not available. See "Still weak" below. Unreal **unverified** |
+| 2 Movement, camera, controls | In progress | 2026-12-29, browser: player rules 171 of 171, world rules 3954 of 3954, car rules 619 of 619, rules on foot 289 of 289, browser checks 538 of 538 (`Web/tests/phase2/run.sh`): metrics below; camera never in or behind anything that is drawn, and never left hanging high; a stuck car comes free by itself; every car that is drawn is solid and every solid one is drawn; every input answered in the next picture, also while his hands are busy; no car drives into another; whole loud job to the hideout with keys and with a make-believe controller | A person has to play it: feel is judged from pictures and numbers only. A real controller and a real graphics card were not available. See "Still weak" below. Unreal **unverified** |
 | 3 Map and world | Not started | | |
 | 4 Gameplay and AI | Not started | Quiet half from version 1: 224 rule checks passed, 720 simulated heists without a dead end | |
 | 5 Graphics | Not started | Seven asset families finished in Blender | |
@@ -84,6 +84,8 @@ Measured on 2026-12-29 by `Tests/foot_tests.cpp` (rules) and `Web/tests/phase2/s
 | Police cars and the getaway car arriving where he stands, six places: inside, longest step | 0 pictures, 0.15 m |
 | Nearest to a passer-by, to the watchman, middle to middle | 0.49, 0.50 m |
 | Taps on fire or reload while the other gun comes up, 176 tries: lost | 0 (84 before) |
+| Taps on fire while shells go into the pump gun, 720 tries: lost, latest shot after | 0 (449 before), 0.88 s |
+| Presses at the lever, the drawers, the dial, without a mask, aiming, reloading, changing guns: nothing to see in the next picture (`busy.js`) | none, 115 of 115 checks |
 | Eye in a slide, fall in one picture in the open and near a wall | 122, 122 mm (260 before) |
 | Places in front of houses where he stands inside something drawn, of about 40,000 | 0 |
 | Holes in the ground pieces, near, middle and far, worst piece | 0.14 % (30 % before) |
@@ -116,8 +118,10 @@ Checked by `Web/tests/phase2/camera.js` in about 13,000 pictures: on foot, climb
 | In and out of sedans, taxi and truck, seen from the seat: car in the eye | 0 pictures (the truck's door frame before) |
 | Camera behind the car at 59 places with standing cars: inside one | 0 of 2,006 pictures (80 before) |
 | Camera behind the car when backed against a front, middle distance | 5.6 m |
-| The same on the move, against the car as it is drawn, 21,036 pictures at 60 a second (`chase.js 7000`): largest step | 0.37 m (2.0 m before); at 144 and 30 a second 0.15 and 0.73 m |
-| Clean cuts, only where walls leave the eye no way | 3 of those 21,036, largest 0.48 m, on the roof in the passage beside the shop |
+| The same on the move, against the car as it is drawn, 30,132 pictures at 60 a second (`chase.js 6000 41`): largest step | 0.37 m (2.0 m before); at 144 and 30 a second 0.15 and 0.73 m |
+| Largest turn of the picture from one to the next | 8.6 degrees |
+| Clean cuts, only where walls leave the eye no way | 0 of those 30,132 (3 before) |
+| Out of the seat after a bend: the first picture points beside the car by | about 5 degrees, 15 at most beside a wall (up to 149 before, and half a second or more to come round) |
 | Longest time it stays high though the plain view is free; set high by hand, down after | 0.6 s (minutes before); 0.5 s |
 | At rest with a post, lamp or sign behind the car, 160 places: it stands right before the eye | 0 (13 before) |
 | The same places: no room at all, the car's roof fills the picture | at most 2 |
@@ -128,35 +132,24 @@ Checked by `Web/tests/phase2/camera.js` in about 13,000 pictures: on foot, climb
 ### Cars
 | Car metric | Black sedan | Getaway sedan | Taxi | Delivery truck |
 |---|---|---|---|---|
-| 0 to 40 mph, dry | 4.8 s | 3.8 s | 5.1 s | 9.8 s |
-| 0 to 40 mph, wet | 4.8 s | 4.0 s | 5.1 s | 9.8 s |
+| 0 to 40 mph, dry, wet | 4.8 s, 4.8 s | 3.8 s, 4.0 s | 5.1 s, 5.1 s | 9.8 s, 9.8 s |
 | Top speed | 57 mph | 63 mph | 55 mph | 43 mph |
-| Braking from 40 mph, dry | 15.8 m | 14.8 m | 16.1 m | 19.2 m |
-| Braking from 40 mph, wet | 18.8 m | 17.9 m | 19.2 m | 21.8 m |
-| Turning circle at 10 mph, wet | 11.6 m | 11.6 m | 11.6 m | 11.5 m |
-| Turning circle at 25 mph, wet | 32.1 m | 30.6 m | 32.7 m | 36.4 m |
-| Turning circle at 40 mph, wet | 75.1 m | 72.1 m | 76.5 m | 60.6 m |
-| Handbrake turn from 25 mph, wet: angle | 171 degrees | 168 degrees | 173 degrees | 190 degrees |
-| Handbrake turn from 25 mph, wet: time | 2.2 s | 2.1 s | 2.2 s | 2.5 s |
-| Handbrake turn from 25 mph, wet: first 90 degrees | 1.00 s | 0.98 s | 1.00 s | 1.08 s |
-| Handbrake turn from 35 mph, wet: angle | 209 degrees | 199 degrees | 214 degrees | 268 degrees |
-| Handbrake turn from 35 mph, wet: time | 2.7 s | 2.7 s | 2.7 s | 3.1 s |
-| Handbrake turn from 35 mph, wet: first 90 degrees | 0.98 s | 0.97 s | 0.98 s | 1.07 s |
-| Speed kept 1 s after a wall at 15 degrees | 108 % | 112 % | 107 % | 100 % |
-| Speed kept 1 s after a wall at 30 degrees | 93 % | 96 % | 92 % | 85 % |
-| Speed kept 1 s after a wall at 45 degrees | 74 % | 78 % | 74 % | 67 % |
-| Speed kept 1 s after a wall at 60 degrees | 30 % | 33 % | 30 % | 24 % |
-| Back on the road, nose in a wall | 2.7 s | 2.7 s | 2.9 s | 2.9 s |
-| Back on the road, wedged in | 3.9 s | 3.9 s | 4.0 s | 4.0 s |
+| Braking from 40 mph, dry, wet | 15.8 m, 18.8 m | 14.8 m, 17.9 m | 16.1 m, 19.2 m | 19.2 m, 21.8 m |
+| Turning circle at 10, 25, 40 mph, wet | 11.6 m, 32.1 m, 75.1 m | 11.6 m, 30.6 m, 72.1 m | 11.6 m, 32.7 m, 76.5 m | 11.5 m, 36.4 m, 60.6 m |
+| Handbrake turn from 25 mph, wet: angle, time, first 90 degrees | 171 degrees, 2.2 s, 1.00 s | 168 degrees, 2.1 s, 0.98 s | 173 degrees, 2.2 s, 1.00 s | 190 degrees, 2.5 s, 1.08 s |
+| Handbrake turn from 35 mph, wet: angle, time, first 90 degrees | 209 degrees, 2.7 s, 0.98 s | 199 degrees, 2.7 s, 0.97 s | 214 degrees, 2.7 s, 0.98 s | 268 degrees, 3.1 s, 1.07 s |
+| Speed kept 1 s after a wall at 15, 30, 45, 60 degrees | 108 %, 93 %, 74 %, 30 % | 112 %, 96 %, 78 %, 33 % | 107 %, 92 %, 74 %, 30 % | 100 %, 85 %, 67 %, 24 % |
+| Back on the road, nose in a wall, wedged in | 2.7 s, 3.9 s | 2.7 s, 3.9 s | 2.9 s, 4.0 s | 2.9 s, 4.0 s |
 | 1000 places close to walls, gas alone or reverse alone: not 3 m away after 10 s | 0 | (all kinds mixed) | | |
-| Two blind drives of 5.2 hours, 9520 places: held by gas and by reverse | 0 | slowest free after 7.3 s | | |
-| Back on the road, on its side | 1.6 s | 1.5 s | 1.6 s | 1.7 s |
-| Back on the road, on its roof | 2.1 s | 2.1 s | 2.2 s | 2.3 s |
+| Two blind drives of 5.2 hours, 9456 places: held by gas and by reverse | 0 | slowest free after 7.8 s | | |
+| Set down where it barely fits beside something solid, 14,400 places, gas then reverse: held | 1, a truck with the police after it | (3 before, for good) | | |
+| 18 hours of blind driving among other cars: deepest in another car | 0.10 m | (all kinds mixed; 2.14 m in 6 hours before) | | |
+| Back on the road, on its side, on its roof | 1.6 s, 2.1 s | 1.5 s, 2.1 s | 1.6 s, 2.2 s | 1.7 s, 2.3 s |
 
 Getting into a car takes 1.2 s and works from 1.35 m.
 
 ### Getting home in the chase
-The table is from before the third repair. The decent driver on normal after the closing round, 300 chases for each start: 65 % home from the street and 65 % from the alley (61 and 64 % with the rules before, same seeds). Easy, hard and the other drivers were not compared again.
+The table is from before the third repair. The decent driver after the last repair, same seeds with the rules before in brackets: normal, 300 chases for each start, 71 % home from the street and 65 % from the alley (70 and 66 %); easy, 120 each, 87 and 92 % (87 and 94 %); hard, 120 each, 59 and 47 % (56 % from the street, the alley was not read). The other drivers were not compared again.
 
 Make-believe drivers in `Tests/drive_sim.cpp`, 40 chases for each number, half the result from a street start and half from an alley start, with seeds that were not used for tuning.
 
@@ -169,30 +162,38 @@ Make-believe drivers in `Tests/drive_sim.cpp`, 40 chases for each number, half t
 First number: start in the street. Second: start in the alley. The row for normal was run again after the fronts got their steps and posts (80 chases each, 40 for the last number); the other rows are from before. The best driver was also taught to keep to his plan and not to turn back.
 
 ### Late on purpose
-Every press shows in the next picture. In these cases the hands only jolt at once and the thing itself comes later. A tap is kept and never lost, except where it says so.
+Every press shows in the next picture. In these cases the hands only jolt at once, or a note says why not, and the thing itself comes later. A tap is kept and never lost, except where it says so.
 
 | While | He presses | What happens |
 |---|---|---|
 | The other gun comes up (0.55 s, 0.41 s with Quick hands) | fire, reload; aim | done when the gun is up; sights come up while the button is held |
-| He climbs | fire, reload; aim | done after landing, a shot at most 0.17 s later; sights come up while held |
+| He climbs | fire, reload; aim | done after landing, a shot 0.15 to 0.18 s later, 0.25 s with the rifle; sights come up while held |
 | He climbs | crouch | becomes a slide on landing |
-| He reloads | fire, aim | a tap on fire is not kept; shells break off and the next press fires; aim waits for the end |
-| He reloads | reload | nothing to see, he is already at it |
-| The car slides free of a wall (1.9 s at most) | get out | not possible, like at speed |
+| He reloads, not the pump gun | fire, aim | a tap on fire is not kept; aim waits for the end |
+| He loads the pump gun | fire | loading ends and the tap fires, at most 0.9 s after the last shot; with an empty tube once the first shell is in |
+| He reloads, or the gun is full | reload | only the jolt |
+| He holds E on a job | fire, aim, reload, hit, a step | only the jolt, not kept; he has to let go of E |
+| He holds E on a job | other gun | changed at once, seen when the hands are free |
+| He works the dial | gun keys, shout | not possible; a note says how to step back. Hit steps back |
+| The mask has just gone on | aim; reload, other gun | sights after 0.58 s; hands free after 0.67 s. Fire works at once |
+| He wears no mask | fire, aim, reload, other gun, hit | not possible; a note names the mask key |
+| The car slides free of a wall (about 2 s, 2.25 s at most) | get out | not possible, like at speed |
 
 ### Still weak
 - Nobody has played it: feel, a real controller and a real graphics card are unchecked.
-- On this build the whole loud job was played once with keys and once with the controller, on easy with the same seed: both got home at the first try, after a chase of about five minutes. The run over 12 seeds (12 finished, 9 got home) is from before the last repairs.
+- On this build the whole loud job was played once with keys and once with the controller, on easy with the same seed: both got home at the first try, after chases of about four and two minutes. The run over 12 seeds (12 finished, 9 got home) is from before the last repairs.
 - The key-tapping test driver gets home in about half of his chases on easy (83 of 150, counted before the last repairs), so `run.sh play` may need a second or third chase; it says so. A chase on easy can take ten minutes when he circles near the hideout.
 - Aiming the revolver, hand and sleeve cover the lower middle of the picture and the sight is small.
 - On hard the best make-believe driver gets home no more often than the decent one, less often than planned (55 %).
-- Under low canopies and in the narrowest yards the camera behind the car has no room and looks at the roof. The driver's seat (Q) is the way round it.
-- In 6 and 8 of 4,750 and 4,770 places only one of gas and reverse got the car out; the other one always did. A car that already stands in a wall may be carried over a post or a corner.
+- Under low canopies and in the narrowest yards the camera behind the car has no room: roof or side fill 2 to 3 % of the pictures from starts chosen near walls. The driver's seat (Q) is the way round it.
+- The bag and kit keys show nothing when he has neither. While the mask passes over the eyes the picture is black for about a quarter of a second, and no press can show.
+- A car penned in between posts on all sides is lifted over one after about five seconds. During a chase it is not: there it stays until the police have him or lose him.
+- The wall map is coarse: the car's body can reach up to 0.29 m into a stone corner or a post. In 21 of 9,456 places only one of gas and reverse got the car out; the other one always did. A car that already stands in a wall may be carried over a post or a corner.
 - "Take the car" can show while the car is behind the player. Being down and very long fights were checked little.
 
 ### Left for later phases
 - Phase 4: swinging leaves do not push police and crew; they walk round open ones. Policemen can stand at arm's length in the alley and fill the picture.
-- Phase 5: bags, doctor's bag, ammunition, grenade and roadblock are still drawn from plain shapes although finished models exist; the steel shutter's model is never drawn; the fuse box is very dark once the power is off.
-- Phase 6: the revolver's loading arm and sleeve hide it for about a fifth of the time; long guns float in a climb; the submachine gun's drum fills the lower picture when aiming; no arms are seen in an empty-handed slide.
+- Phase 5: far house fronts show loose shards of awnings and fire escapes against the sky; bags, doctor's bag, ammunition, grenade and roadblock are still drawn from plain shapes although finished models exist; the steel shutter's model is never drawn; the fuse box is very dark once the power is off.
+- Phase 6: a swinging inner door can come within 6 cm of the middle of his body at 30 pictures a second; the revolver's loading arm and sleeve hide it for about a fifth of the time; long guns float in a climb; the submachine gun's drum fills the lower picture when aiming; no arms are seen in an empty-handed slide.
 - Phase 8: text is small at 1920x1080 unless the text size is raised.
 - Unreal: the shop needs a fresh export (front door, drill, new leaves).

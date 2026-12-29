@@ -72,6 +72,15 @@ static void Taps() { // Q, and a moment later a tap on the trigger or on R
 	JobSetup S; S.bGray = true; Job J(S); J.OpenRoom(); JobInput In; int Shots = 0; const auto Go = [&](int N, uint32_t B) { for (int I = 0; I < N; ++I) { In.Buttons = B; J.Input(In); J.OnFoot(Dt); } for (const JobCue& C : J.Cues) Shots += C.What == EJobCue::Shot; J.Cues.clear(); }; Go(5, 0); J.SwitchGun(-1); Go(3, BtnFire); Go(60, 0); T(Shots == 1); // one tap, one shot
 	J.SwitchGun(-1); Go(3, BtnFire); J.Me.Switch = 0.f; J.SwitchGun(-1); Shots = 0; Go(60, 0); T(Shots == 0); // the tap was meant for the gun he has put away
 }
+static void Shells() { // the pump gun: a tap on the trigger at any moment after R ends the loading, fires once and leaves the gun ready
+	int Tries = 0, Lost = 0, Twice = 0, Again = 0; float Late = 0.f; for (int Left : {0, 1, 3}) for (int Hold : {1, 3, 12, 200}) for (int K = 1; K < 60; K += 2) for (int Fresh = 0; Fresh < 2; ++Fresh) { // Hold: how long R stays down. Fresh: the last shot was just before R
+		JobSetup S; S.bGray = true; S.Gun = EGun::Harbor; Job J(S); J.OpenRoom(); JobInput In; int Shots = 0; const auto Go = [&](uint32_t B) { In.Buttons = B; J.Input(In); J.OnFoot(Dt); Shots += J.Result.Shots; J.Result.Shots = 0; J.Cues.clear(); }; for (int I = 0; I < 5; ++I) Go(0);
+		if (Fresh) { J.Me.Mag[0] = Left + 1; Go(BtnFire); if (Shots != 1) { T(false); continue; } Shots = 0; } else J.Me.Mag[0] = Left;
+		int N = 0; const auto R = [&] { return N++ < Hold ? uint32_t(BtnReload) : 0u; }; for (int I = 0; I < K; ++I) Go(R()); if (J.Me.ReloadLeft <= 0.f) continue;
+		++Tries; int Wait = 0; for (int I = 0; I < 3; ++I, Wait += !Shots) Go(R() | BtnFire); while (!Shots && Wait < 90) Go(R()), ++Wait; Lost += !Shots; if (Left || K > 40) Late = std::max(Late, float(Wait) * Dt); for (int I = 0; I < 90; ++I) { Go(R()); Again += J.Me.ReloadLeft > 0.f; } Twice += Shots > 1; }
+	std::printf("a tap on the pump gun while shells go in: %d tries, %d lost, %d fired twice, %d ticks of loading afterwards, the shot at most %.2f s later\n", Tries, Lost, Twice, Again, double(Late)); T(Tries > 500); T(Lost == 0); T(Twice == 0); T(Again == 0); T(Late < 0.95f);
+	JobSetup S; S.bGray = true; S.Gun = EGun::Harbor; Job J(S); J.OpenRoom(); JobInput In; J.Me.Mag[0] = 0; for (int K = 0; K < 300; ++K) { In.Buttons = K > 5 && K < 9 ? BtnFire : 0u; J.Input(In); J.OnFoot(Dt); J.Cues.clear(); } T(J.Result.Shots == 0); T(J.Me.Mag[0] == 6); // the click on the empty gun loads it, it does not fire later
+}
 static void Slides() { // a slide beside and into plain walls: only a low roof brings the head down faster
 	float Open = 0.f, Wall = 0.f; const auto Fall = [&](Pt P, float Yaw) { JobSetup S; S.bGray = true; Job J(S); J.OpenRoom(); J.Me.At = J.Me.Last = P; JobInput In; In.Yaw = Yaw; float Most = 0.f; bool bSlid = false; for (int K = 0; K < 120; ++K) { In.MoveY = 1.f; In.Buttons = BtnSprint | (K >= 55 && K < 70 ? BtnCrouch : 0u); const float Was = J.Me.EyeH; J.Input(In); J.OnFoot(Dt); J.Cues.clear(); bSlid |= J.Me.Slide > 0.f; if (J.Me.Climb == 0.f) Most = std::max(Most, Was - J.Me.EyeH); } T(bSlid); return Most; };
 	Open = Fall({38.2f, 25.f}, 0.f); for (float D : {5.2f, 5.6f, 6.f, 6.4f, 7.f}) for (float A : {0.f, 0.3f, 0.8f, -0.5f}) Wall = std::max(Wall, Fall(Pt{40.f, 60.f} - Heading(A) * D, A)); std::printf("the eye in a slide falls %.0f mm in a picture in the open, %.0f mm near a wall\n", double(Open * 1000.f), double(Wall * 1000.f)); T(Wall < Open + 0.01f);
@@ -129,6 +138,6 @@ static void DrillShown() { // the dial opens the safe without a drill; a drill i
 		J.H.bSafeOpened = true; Go(180, 0); T(J.Bit.State == EDrill::Done); T(Drills(J, At) == b); if (b) T(Room::Beside(7, J.H.Map.Ajar[7], At) < 0.05f); T(J.H.Map.Ajar[7] > Hinges[7].Far - 0.02f); }
 }
 int main() {
-	OneTown(); Standers(); BackAgain(); LetGo(); Traffic(); Crossing(); Arrivals(); BackDoor(); People(); Friends(); Taps(); Slides(); Fronts(); Openings(); DrillShown();
+	OneTown(); Standers(); BackAgain(); LetGo(); Traffic(); Crossing(); Arrivals(); BackDoor(); People(); Friends(); Taps(); Shells(); Slides(); Fronts(); Openings(); DrillShown();
 	std::printf("foot_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }

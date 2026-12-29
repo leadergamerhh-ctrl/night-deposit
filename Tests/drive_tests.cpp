@@ -122,6 +122,16 @@ static void Blind() { // somebody who presses anything for six minutes, in the t
 		} }
 	std::printf("36 minutes of blind driving: stood %d times, held %d times\n", Stood, Held); T(Stood > 100); T(Held == 0);
 }
+static void Touching() { // the same careless driver in cars from the whole list, among parked and moving ones: they shove each other, and none drives into another
+	float Most = 0.f, Leap = 0.f, Glide = 0.f; int Deep = 0; for (uint32_t Seed : {51006u, 51011u, 51013u, 51022u, 51025u, 51033u, 51043u, 51047u, 52000u, 52040u}) {
+		Heist Hs(Seed, EHardness::Normal, {}); World W(Hs.Map); auto D = std::make_unique<Drive>(W, Seed, EHardness(Seed % 3)); Dice R(Seed * 31 + 1); const EAuto M = std::array{EAuto::Getaway, EAuto::Taxi, EAuto::Truck}[Seed % 3]; float Left = 0.f, Slid = 0.f; Controls In;
+		for (float S = 0.f; S < 240.f; S += H) {
+			for (int K = 0; D->Mine < 0 && K < 4000; ++K) { Auto Try; Try.Model = M; Try.At = {R.In(-104.f, 117.f), R.In(-87.f, 66.f)}; const float Y = R.In(-3.14f, 3.14f); bool bFree = D->Fits(Try, Try.At, Y, -0.1f); for (const Auto& O : D->Cars) bFree = bFree && (O.bGhost || O.At.Dist(Try.At) > 6.5f); if (bFree && !W.Path({2.f, -2.f}, Try.At).empty()) D->SeatIn(D->AddCar(M, Try.At, Y, EDriver::None)); } if (D->Mine < 0) break;
+			if ((Left -= H) <= 0.f) { Left = R.In(0.3f, 3.f); In = {R.Unit() < 0.68f ? 1.f : -1.f, R.Unit() < 0.4f ? 0.f : R.Unit() < 0.5f ? 1.f : -1.f, R.Unit() < 0.08f, false}; } const int I = D->Mine; const Pt A = D->Cars[size_t(I)].At; D->Wheel = In; D->Step(); D->Cues.clear(); D->Meets.clear(); if (D->Mine != I) continue;
+			const Auto& C = D->Cars[size_t(I)]; const float Z = D->Into(C); Most = std::max(Most, Z); Deep += Z > 0.15f; Leap = std::max(Leap, C.At.Dist(A)); Slid = C.Freeing > 0.f ? Slid + H : 0.f; Glide = std::max(Glide, Slid);
+		} }
+	std::printf("40 minutes among other cars: deepest %.2f m into one, %d steps over 0.15 m, longest step %.2f m, longest slide out of a wall %.1f s\n", double(Most), Deep, double(Leap), double(Glide)); T(Most < 0.15f); T(Deep == 0); T(Leap < 0.7f); T(Glide < 2.5f);
+}
 static void Lanes() { // traffic starts on the road and never on top of somebody
 	int Off = 0, Moving = 0, Touch = 0; for (uint32_t Seed = 1; Seed <= 24; ++Seed) {
 		Heist Hs(Seed, EHardness::Normal, {}); World W(Hs.Map); auto D = std::make_unique<Drive>(W, Seed, EHardness::Normal); D->SetFoot({2.f, -2.2f}, {0.f, 1.f}, 0.f, false, false); const auto Check = [&] { for (const Auto& C : D->Cars) if (!C.bGhost && C.By == EDriver::Traffic) { ++Moving; Off += D->KindOf(C.At) != 0; Touch += Len(C.V) > 0.5f && Drive::Gap(C, D->Me.At) < 0.1f; } }; Check(); for (int K = 0; K < 60; ++K) D->Step(); Check();
@@ -141,11 +151,17 @@ static void Nook() { // a driver of the rules, squad cars too, with his nose in 
 	Bench B(false, true); const Pt P{-81.63f, -86.82f}; int Held = 0, Tries = 0; for (float Yaw = -3.1f; Yaw < 3.1f; Yaw += 0.2f) { Auto& C = B.Sit(EAuto::Getaway, true, P, Yaw); float Best = 0.f, Sum = 0.f, Gas = 0.f, Side = 0.f; for (int K = 0; K < 60 * 40 && Best < 2.f; ++K) { if (K % 2 == 0) { const Controls O = B.D->Pilot(C, B.D->Home, 21.5f, 8.f, 1.f / 30.f); Gas = O.Throttle > 0.15f ? 1.f : O.Throttle < -0.15f ? -1.f : 0.f; Sum += O.Steer; Side = Sum > 0.5f ? 1.f : Sum < -0.5f ? -1.f : 0.f; Sum -= Side; } B.Go(Gas, Side); Best = std::max(Best, C.At.Dist(P)); } ++Tries; Held += Best < 2.f; }
 	std::printf("nose in the narrow yard: %d of %d drivers stay there\n", Held, Tries); T(Held == 0);
 }
+static void Penned() { // four places where posts close a car in all round, so that no way out exists: it is lifted over a post, with gas and with reverse, and nobody waits there for ever
+	struct { EAuto M; Pt At; float Yaw; } const L[] = {{EAuto::Truck, {46.39f, 52.34f}, 0.17f}, {EAuto::Truck, {69.850f, -24.868f}, -1.694f}, {EAuto::Truck, {69.342f, -25.018f}, 1.207f}, {EAuto::Sedan, {-4.683f, -36.924f}, 0.553f}};
+	int Kept = 0; float Longest = 0.f, Leap = 0.f; for (uint32_t Seed : {5u, 347u, 5060u, 9295u}) for (const auto& Q : L) for (float Gas : {1.f, -1.f}) {
+		Heist Hs(Seed, EHardness::Normal, {}); World W(Hs.Map); auto D = std::make_unique<Drive>(W, Seed, EHardness::Normal); D->SeatIn(D->AddCar(Q.M, Q.At, Q.Yaw, EDriver::None)); const int I = D->Mine; float S = 0.f; for (; S < 12.f && D->Mine == I && D->Cars[size_t(I)].At.Dist(Q.At) < 3.f; S += H) { const Pt A = D->Cars[size_t(I)].At; D->Wheel = {Gas, 0.f, false, false}; D->Step(); D->Cues.clear(); D->Meets.clear(); Leap = std::max(Leap, D->Cars[size_t(I)].At.Dist(A)); } Kept += S >= 12.f; Longest = std::max(Longest, S); }
+	std::printf("penned in between posts: %d of 32 stay there, longest %.1f s, longest step %.2f m\n", Kept, double(Longest), double(Leap)); T(Kept == 0); T(Leap < 0.7f);
+}
 static void Halfway() { // while the car slides out of a wall he stays in it; then he gets out, it stands where it is, and nothing of the way is left for this car or the next
 	Bench B(false, true); Drive& D = *B.D; const Pt P{-81.63f, -86.82f}; int Glides = 0, Early = 0, Kept = 0, Wrong = 0; float Longest = 0.f; for (float Yaw = -3.1f; Yaw < 3.1f; Yaw += 0.2f) {
 		Auto* C = &B.Sit(EAuto::Getaway, true, P, Yaw); const int I = D.Mine; for (int K = 0; K < 60 * 8 && C->Freeing <= 0.f; ++K) B.Go(1.f); if (C->Freeing <= 0.f) continue; ++Glides; Early += D.Leave(); float S = 0.f; while (C->Freeing > 0.f && S < 9.f) { B.Go(0.f); S += H; } Longest = std::max(Longest, S); Kept += !D.Leave(); C = &D.Cars[size_t(I)];
 		const Pt A = C->At; for (int K = 0; K < 60; ++K) D.Step(); Wrong += C->At.Dist(A) > 0.6f; const Pt E = C->At; D.SeatIn(I); for (int K = 0; K < 60; ++K) B.Go(0.f); Wrong += D.Cars[size_t(I)].At.Dist(E) > 0.6f || D.Cars[size_t(I)].Freeing > 0.f; }
-	std::printf("getting out while it slides free: %d slides, longest %.1f s, out too early %d, not out afterwards %d, moved by itself %d\n", Glides, double(Longest), Early, Kept, Wrong); T(Glides > 5); T(Early == 0); T(Kept == 0); T(Wrong == 0); T(Longest < 4.f);
+	std::printf("getting out while it slides free: %d slides, longest %.1f s, out too early %d, not out afterwards %d, moved by itself %d\n", Glides, double(Longest), Early, Kept, Wrong); T(Glides > 5); T(Early == 0); T(Kept == 0); T(Wrong == 0); T(Longest < 2.5f);
 }
 static void Corner() { // pressed into the outer corner of the town, where the car no longer fits: gas or reverse must bring it out again
 	Bench B(false); int Held = 0, Tries = 0; for (const Pt P : {Pt{117.48f, -85.84f}, Pt{116.66f, -86.91f}}) for (int M = 0; M < 4; ++M) for (float Yaw : {0.f, 0.8f, 1.57f, 2.4f, 3.14f, 3.9f, 4.71f, 5.5f}) { float Best = 0.f; for (float Way : {1.f, -1.f}) { Auto& C = B.Sit(EAuto(M), true, P, Yaw); for (int K = 0; K < 60 * 9; ++K) { B.Go(Way); Best = std::max(Best, C.At.Dist(P)); } } ++Tries; Held += Best < 3.f; }
@@ -153,6 +169,6 @@ static void Corner() { // pressed into the outer corner of the town, where the c
 }
 int main(int Argc, char** Argv) {
 	Bench Field(true); Table(Field); if (Argc > 1 && !std::strcmp(Argv[1], "--table")) return 0; std::printf("\n");
-	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Wedged(); Blind(); Standing(); Gray(); Corner(); Nook(); Halfway();
+	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Wedged(); Blind(); Touching(); Standing(); Gray(); Corner(); Nook(); Penned(); Halfway();
 	std::printf("drive_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }

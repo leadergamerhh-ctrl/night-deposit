@@ -376,17 +376,17 @@ inline void Job::StepGuns(float Dt, bool bCan) {
 	Motion& Go = M.Go; const float Quick = Setup.Tricks & QuickHands ? 1.33f : 1.f; Go.Aim = std::clamp(Go.Aim + (M.bAiming ? Dt : -Dt * 1.2f) / G.AimIn * Quick, 0.f, 1.f); Go.Ready = M.bSprinting || Go.Climbing() ? G.Ready : std::max(0.f, Go.Ready - Dt * Quick);
 	const float Low = Go.Posture(T.Move.Eye, T.Move.EyeLow), Rest = (G.Spread + (G.SpreadAim - G.Spread) * Go.Aim) * (1.f - 0.2f * Low) + G.SpreadMove * std::min(1.5f, M.Speed / T.Move.Walk) * (1.f - 0.5f * Go.Aim) + G.SpreadMove * (M.bAir ? 1.f : 0.5f * Go.Land);
 	M.Spread = M.Spread > Rest ? std::max(Rest, Rest + (M.Spread - Rest) * std::exp(-7.f * Dt) - T.SpreadFall * Dt) : std::min(Rest, M.Spread + T.SpreadFall * 1.5f * Dt);
-	const bool bFire = (In.Buttons & BtnFire) != 0, bPress = bFire && !bNear; bNear = bFire; const bool bWait = (bCan && M.Switch > 0.f) || (M.bMasked && Go.Climbing()); const auto Keep = [&](float& Soon, bool bNew, bool bHold) { Soon = bNew ? T.Move.Buffer : bHold ? Soon : std::max(0.f, Soon - Dt); }; Keep(Go.FireSoon, bPress, bWait || Go.Ready > 0.f); Keep(Go.ReloadSoon, (In.Buttons & BtnReload) != 0, bWait); // a tap that comes a little too early is kept, also while the other gun comes up or his hands are on a ledge
+	const bool bFire = (In.Buttons & BtnFire) != 0, bPress = bFire && !bNear, bLoad = (In.Buttons & BtnReload) != 0, bAsk = bLoad && !bAsked; bNear = bFire; bAsked = bLoad; const bool bWait = (bCan && M.Switch > 0.f) || (M.bMasked && Go.Climbing()); const auto Keep = [&](float& Soon, bool bNew, bool bHold) { Soon = bNew ? T.Move.Buffer : bHold ? Soon : std::max(0.f, Soon - Dt); }; Keep(Go.FireSoon, bPress, bWait || Go.Ready > 0.f || (G.bShells && M.ReloadLeft > 0.f)); Keep(Go.ReloadSoon, bAsk, bWait); // a tap that comes a little too early is kept, also while the other gun comes up or his hands are on a ledge
 	if (!bCan || M.Switch > 0.f) { if (!bCan) M.ReloadLeft = 0.f; return; }
 	if (M.ReloadLeft > 0.f) {
-		if (G.bShells && bPress && Mag > 0) M.ReloadLeft = 0.f;
+		if (G.bShells && Go.FireSoon > 0.f && Mag > 0) { M.ReloadLeft = Go.ReloadSoon = 0.f; Go.FireSoon = T.Move.Buffer + std::max(0.f, M.FireIn); } // the trigger ends the loading, and the tap waits for the pump
 		else if ((M.ReloadLeft -= Dt * Quick) <= 0.f) {
 			const int N = G.bShells ? 1 : std::min(Res, G.Magazine - Mag); Mag += std::min(N, Res); Res -= std::min(N, Res); M.ReloadLeft = 0.f; Say(G.bShells ? EJobCue::ShellIn : EJobCue::Reloaded, 0, M.At);
 			if (G.bShells && Mag < G.Magazine && Res > 0) M.ReloadLeft = G.Reload; else if (G.bShells) Say(EJobCue::Reloaded, 0, M.At);
 		}
 		if (M.ReloadLeft > 0.f) return;
 	}
-	if ((Go.ReloadSoon > 0.f || (Mag <= 0 && bPress)) && Mag < G.Magazine && Res > 0) { M.ReloadLeft = G.Reload; Go.ReloadSoon = 0.f; Say(EJobCue::Reload, 0, M.At, 1.2f, G.Reload); return; }
+	if ((Go.ReloadSoon > 0.f || (Mag <= 0 && bPress)) && Mag < G.Magazine && Res > 0) { M.ReloadLeft = G.Reload; Go.ReloadSoon = Go.FireSoon = 0.f; Say(EJobCue::Reload, 0, M.At, 1.2f, G.Reload); return; }
 	if (M.FireIn > 0.f || M.bSprinting || Go.Ready > 0.f || !(G.bAuto ? bFire || Go.FireSoon > 0.f : Go.FireSoon > 0.f)) return;
 	Go.FireSoon = 0.f; if (Mag <= 0) { M.FireIn = 0.3f; Say(EJobCue::DryFire, 0, M.At); return; }
 	Shoot();

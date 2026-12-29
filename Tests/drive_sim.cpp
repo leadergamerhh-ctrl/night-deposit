@@ -1,5 +1,5 @@
 // Drives the getaway again and again and reports what happened.
-// Ends with 1 when a car stood in a wall, or when more than a quarter of 20 or more chases found no end. --speed: what one step costs.
+// Ends with 1 when a car stood in a wall or his in another car, or when more than a quarter of 20 or more chases found no end. --speed: what one step costs.
 // Usage: drive_sim [runs] [level 0-2, -1 all] [skill 0-2, -1 all] [side 0 street, 1 alley, -1 both] [first seed]
 //        drive_sim --trace seed level skill side     one run, a line every half second, then the track as numbers
 //        drive_sim --stuck [hours] [first seed]      somebody presses anything; from every place he reaches, held gas and held reverse are tried in a copy of the program (Linux and Mac). Ends with 1 when neither frees the car in ten seconds
@@ -42,14 +42,14 @@ private:
 	}
 };
 
-struct Tally { int Runs = 0, Home = 0, Lost = 0, Dead = 0, Boxed = 0, Slow = 0, Blocks = 0, Broke = 0, InWall = 0, Wrecks = 0; float Time = 0.f, Least = 1e9f, Most = 0.f, Fast = 0.f, Hurt = 0.f; std::vector<float> Times; double Ms = 0., Worst = 0.; long Steps = 0; std::vector<double> Each; };
+struct Tally { int Runs = 0, Home = 0, Lost = 0, Dead = 0, Boxed = 0, Slow = 0, Blocks = 0, Broke = 0, InWall = 0, InCar = 0, Wrecks = 0; float Time = 0.f, Least = 1e9f, Most = 0.f, Fast = 0.f, Hurt = 0.f; std::vector<float> Times; double Ms = 0., Worst = 0.; long Steps = 0; std::vector<double> Each; };
 static void Play(uint32_t Seed, int Level, int Skill, int Side, Tally& T, bool bTrace = false) {
 	Heist H(Seed, EHardness(Level), {}); World W(H.Map); auto Own = std::make_unique<Drive>(W, Seed, EHardness(Level)); Drive& D = *Own; D.bCrewAboard = true; D.SetFoot({2.f, -2.f}, {0.f, -1.f}, 0.f, false, false);
 	for (int K = 0; K < 60 * 8; ++K) { D.Step(); D.Cues.clear(); }
 	D.StartGetaway(Side ? Pt{-3.5f, 14.15f} : Pt{-2.f, -7.6f}, 1.5708f, 5, 3); Driver Me(D, Skill, Seed); float Next = 0.f, Slow = 0.f; bool bOut = false, bBoxed = false, bBlock = false;
 	while (D.Getaway == EGetaway::Running && D.ChaseFor < 300.f) {
 		D.Wheel = Me.Step(Drive::H); const auto A = std::chrono::steady_clock::now(); D.Step(); const double Ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - A).count(); T.Ms += Ms; T.Worst = std::max(T.Worst, Ms); ++T.Steps; T.Each.push_back(Ms);
-		if (D.Mine >= 0) { const Auto& C = D.Cars[size_t(D.Mine)]; T.Fast = std::max(T.Fast, Len(C.V)); if (Len(C.V) < 1.f) Slow += Drive::H; } if (D.Block.bUp && !bBlock) { bBlock = true; ++T.Blocks; }
+		if (D.Mine >= 0) { const Auto& C = D.Cars[size_t(D.Mine)]; T.Fast = std::max(T.Fast, Len(C.V)); T.InCar += D.Into(C) > 0.2f; if (Len(C.V) < 1.f) Slow += Drive::H; } if (D.Block.bUp && !bBlock) { bBlock = true; ++T.Blocks; }
 		for (const Auto& C : D.Cars) if (!C.bGhost && !D.Fits(C, C.At, C.Yaw, 0.12f)) ++T.InWall;
 		for (const DriveCue& Q : D.Cues) { if (Q.What == EDriveCue::ForcedOut) bOut = true; if (Q.What == EDriveCue::BoxedIn) bBoxed = true; if (Q.What == EDriveCue::SawhorseBreaks) ++T.Broke; if (Q.What == EDriveCue::SquadWrecked) ++T.Wrecks; if (bTrace && Q.What != EDriveCue::PersonGreets && Q.What != EDriveCue::GearShift && Q.What != EDriveCue::SignalChange && Q.What != EDriveCue::CallBox) printf("   %.1f %s %.1f\n", D.ChaseFor, DriveCueNames[int(Q.What)], Q.Value); } D.Cues.clear();
 		if (bTrace && D.ChaseFor > Next && D.Mine >= 0) { Next += 0.5f; const Auto& C = D.Cars[size_t(D.Mine)]; printf("T %.1f %.1f %.1f %.2f v %.1f hp %.2f heat %d unseen %.1f slip %.2f %s |", D.ChaseFor, C.At.X, C.At.Y, C.Yaw, C.Speed(), C.Health, D.Heat, D.Unseen, C.Slip, Me.bHome ? "home" : "away"); for (const Auto& O : D.Cars) if (!O.bGhost && O.By == EDriver::Police) printf(" %d:%.0f,%.0f,%.0f", int(O.Role), O.At.X, O.At.Y, O.Speed()); printf("\n"); }
@@ -87,8 +87,8 @@ int main(int Argc, char** Argv) {
 	const int N = Argc > 1 ? atoi(Argv[1]) : 40, L = Argc > 2 ? atoi(Argv[2]) : -1, S = Argc > 3 ? atoi(Argv[3]) : -1, V = Argc > 4 ? atoi(Argv[4]) : -1, First = Argc > 5 ? atoi(Argv[5]) : 1; static const char* Ln[] = {"easy", "normal", "hard"}; static const char* Sn[] = {"new", "decent", "expert"}; static const char* Vn[] = {"street", "alley"}; int Bad = 0;
 	printf("%-7s %-7s %-7s %5s %5s %6s %6s %5s | %5s %5s %5s %5s | %6s %6s %6s %7s %7s\n", "level", "driver", "from", "runs", "home", "wreck", "boxed", "slow", "min", "mid", "mean", "max", "blocks", "squads", "top", "ms", "worst");
 	for (int A = 0; A < 3; ++A) if (L < 0 || L == A) for (int B = 0; B < 3; ++B) if (S < 0 || S == B) for (int C = 0; C < 2; ++C) if (V < 0 || V == C) {
-		Tally T; for (int K = 0; K < N; ++K) Play(uint32_t(First + K), A, B, C, T); Bad += T.InWall + (N >= 20 && T.Slow * 4 > N); const float Q = 100.f / float(T.Runs); std::sort(T.Times.begin(), T.Times.end());
-		printf("%-7s %-7s %-7s %5d %4.0f%% %5.0f%% %5.0f%% %4.0f%% | %5.0f %5.0f %5.0f %5.0f | %6.1f %6.1f %6.1f %7.3f %7.2f%s\n", Ln[A], Sn[B], Vn[C], T.Runs, float(T.Home) * Q, float(T.Dead) * Q, float(T.Boxed) * Q, float(T.Slow) * Q, T.Times.empty() ? 0.f : T.Least, T.Times.empty() ? 0.f : T.Times[T.Times.size() / 2], T.Time / float(std::max(1, T.Home)), T.Most, float(T.Blocks) / float(T.Runs), float(T.Wrecks) / float(T.Runs), T.Fast, T.Ms / double(T.Steps), T.Worst, T.InWall ? "  CAR IN A WALL" : ""); fflush(stdout);
+		Tally T; for (int K = 0; K < N; ++K) Play(uint32_t(First + K), A, B, C, T); Bad += T.InWall + T.InCar + (N >= 20 && T.Slow * 4 > N); const float Q = 100.f / float(T.Runs); std::sort(T.Times.begin(), T.Times.end());
+		printf("%-7s %-7s %-7s %5d %4.0f%% %5.0f%% %5.0f%% %4.0f%% | %5.0f %5.0f %5.0f %5.0f | %6.1f %6.1f %6.1f %7.3f %7.2f%s\n", Ln[A], Sn[B], Vn[C], T.Runs, float(T.Home) * Q, float(T.Dead) * Q, float(T.Boxed) * Q, float(T.Slow) * Q, T.Times.empty() ? 0.f : T.Least, T.Times.empty() ? 0.f : T.Times[T.Times.size() / 2], T.Time / float(std::max(1, T.Home)), T.Most, float(T.Blocks) / float(T.Runs), float(T.Wrecks) / float(T.Runs), T.Fast, T.Ms / double(T.Steps), T.Worst, T.InWall ? "  CAR IN A WALL" : T.InCar ? "  BROKEN: CAR IN ANOTHER CAR" : ""); fflush(stdout);
 	}
 	return Bad ? 1 : 0;
 }
