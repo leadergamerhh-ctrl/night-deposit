@@ -2,7 +2,7 @@
 {"id": "dot", "what": "Dot's mask looks crumpled on her face", "status": "open", "note": "Passed on to the agent that joins the parts."},
 {"id": "alleys", "what": "One city check fails: a few alleys do not connect to the next street for drivers", "status": "working", "note": "Being fixed now, in phase 3."},
 {"id": "cars", "what": "Parked cars may float slightly above the road", "status": "open", "note": "Seen in the shop picture. To be checked in phase 5."},
-{"id": "pc", "what": "Not tested on your PC: speed on your graphics card, how it sounds, and all of Unreal", "status": "open", "note": "Needs your computer. A small Unreal test for it is being prepared now."},
+{"id": "pc", "what": "Not tested on your PC: speed on your graphics card, how it sounds, and all of Unreal", "status": "open", "note": "Your PC has been checked: Unreal 5.8 and the C++ tools are installed. Memory and graphics are weak, so the test starts with simple lighting. The setup script is approved but has not been run yet."},
 {"id": "lowstep", "what": "The view behind your car can stay slightly raised for up to 1.7 seconds", "status": "planned", "note": "The limit is 1 second. The picture looks right, so phase 2 passed with it."},
 {"id": "yardview", "what": "In very narrow yards your car's roof or side can fill the picture for a moment", "status": "planned", "note": "Press Q for the driver’s view. Phase 5 looks at it again."},
 {"id": "shards", "what": "Pale jagged shapes on building fronts far away", "status": "planned", "note": "Loose pieces of awnings and fire escapes. Phase 5."},
