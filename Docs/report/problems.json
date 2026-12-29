@@ -1,8 +1,7 @@
 [
+{"id": "overlap", "what": "Your car and another car can sink into each other for a moment, mostly in a chase", "status": "working", "note": "Found by the new car tester: up to 2.5 m deep, for up to 4 seconds."},
 {"id": "high", "what": "After you drive close to something, the view behind your car stays too high", "status": "working", "note": "Repaired, being checked. It comes back down in about half a second."},
 {"id": "chasejump", "what": "The view behind your car can jump in traffic, or when you swing the mouse past a wall", "status": "working", "note": "Repaired, being checked. Largest jump 0.37 m in 22,515 test pictures."},
-{"id": "fusedoor", "what": "You can look through the open fuse box door", "status": "working", "note": "Repaired, being checked."},
-{"id": "ghostdrill", "what": "Opening the safe by its dial makes a drill appear that nobody put there", "status": "working", "note": "Repaired, being checked."},
 {"id": "wedge", "what": "A car can get wedged for minutes between a parked car and a building", "status": "working", "note": "Repaired, being checked. Every stuck car got free with gas or reverse in a test of 5 hours."},
 {"id": "dot", "what": "Dot's mask looks crumpled on her face", "status": "open", "note": "Passed on to the agent that joins the parts."},
 {"id": "alleys", "what": "One city check fails: a few alleys do not connect to the next street for drivers", "status": "open", "note": "Gets fixed in phase 3."},
@@ -10,6 +9,8 @@
 {"id": "pc", "what": "Not tested on your PC: speed on your graphics card, how it sounds, and all of Unreal", "status": "open", "note": "Needs your computer. A small Unreal test is planned for it."},
 {"id": "revload", "what": "Your arm hides the revolver for a moment while you reload it", "status": "planned", "note": "Partly repaired. The rest comes with the animations in phase 6."},
 {"id": "skip", "what": "A crew could leave rich without opening the safe", "status": "planned", "note": "Found by the Payday 3 research. The new rule is written and gets built in phase 4."},
+{"id": "fusedoor", "what": "You can look through the open fuse box door", "status": "fixed", "note": "Repaired. A new tester confirmed it."},
+{"id": "ghostdrill", "what": "Opening the safe by its dial makes a drill appear that nobody put there", "status": "fixed", "note": "Repaired. A new tester confirmed it."},
 {"id": "arrest", "what": "Getting arrested while you walk the city freely freezes the traffic, and your car will not drive", "status": "fixed", "note": "Repaired. Test round 4 did not find it again."},
 {"id": "inside", "what": "Looking up from behind the wheel can put the outside view inside a parked car", "status": "fixed", "note": "Repaired. Test round 4 did not find it again."},
 {"id": "standing", "what": "In the free walk mode you can walk through people who stand still", "status": "fixed", "note": "Repaired. Test round 4 did not find it again."},
