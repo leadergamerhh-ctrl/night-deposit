@@ -1,10 +1,11 @@
 [
-{"id": "layout", "part": "The district", "status": "done", "now": "The new map is finished. It waits for the joining."},
-{"id": "hideout", "part": "Your hideout", "status": "done", "now": "Built: 17 places, two ways in by car and doors on foot. It goes into the shared game when the parts are joined."},
-{"id": "ways", "part": "Finding your way", "status": "done", "now": "The way to the shop, to the alley and home passed 81 of 81 view checks at 41 places."},
-{"id": "ground", "part": "Ground and solid things", "status": "done", "now": "Finished. Some far house fronts still flicker a little; that stays on the list."},
-{"id": "runs", "part": "Playing the space", "status": "working", "now": "Two changes for the cars are being combined into one and tested. After that everything is joined."},
-{"id": "join", "part": "Joining the parts", "status": "next", "now": "One agent joins the five parts into one city."},
-{"id": "test", "part": "Testing phase 3", "status": "next", "now": "Two new testers who built nothing."},
-{"id": "unreal", "part": "Small Unreal test", "status": "working", "now": "First run on your PC worked: it compiled, all 6 tests passed, and you walked and drove. Now being improved: it is too dark, and people do not come in at the right size yet."}
+{"id": "move", "part": "The plan of the move", "status": "working", "now": "One agent lists everything the game does and shows, and writes the part that all others build on."},
+{"id": "m_town", "part": "The city in Unreal", "status": "next", "now": "Every street, the pawnshop inside and out, and the hideout for when phase 3 lands."},
+{"id": "m_people", "part": "People in Unreal", "status": "next", "now": "Crew, guards, customers and police, with their movements."},
+{"id": "m_hands", "part": "Guns, hands and effects", "status": "next", "now": "All guns, reloading, bags, drill, smoke, glass and rain."},
+{"id": "m_screen", "part": "Menus and screens", "status": "next", "now": "Title, job board, settings, everything on the screen while playing, saving."},
+{"id": "m_sound", "part": "Sound and music", "status": "next", "now": "Every sound, voice and music layer as files for Unreal."},
+{"id": "m_check", "part": "Joining and checking", "status": "next", "now": "One joins the parts, one checks them without having built any, one repairs. Then a run on your PC."},
+{"id": "unreal", "part": "Repairs after your first run", "status": "working", "now": "More light, a brightness setting, and people at the right size."},
+{"id": "phase3", "part": "Phase 3: map and world", "status": "next", "now": "Paused. The five builders’ work is saved and gets joined after the move."}
 ]

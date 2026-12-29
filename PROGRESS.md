@@ -2,7 +2,7 @@
 
 Nickel Rain is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A phase starts only when the gate before it is passed. Status rests on evidence, not intent. The gates are judged on the browser version of the pawnshop job, its street and the district; everything in Unreal stays **unverified** until it runs on the owner's PC. Record of version 1: `Docs/PROGRESS_V1.md`.
 
-**Current step (2026-12-29):** phase 3 only. The owner asked for the phases strictly in order. Beside it, on its own files, the small Unreal test (`Docs/UNREAL_TEST.md`).
+**Current step (2026-12-29):** the move of the whole game to Unreal (`Docs/UNREAL_GAME.md`), by the owner's order. Phase 3 is paused and saved on the branch `phase3-paused`; it resumes after the move. The small Unreal test ran on the owner's PC (`Docs/PC_RUN.md`).
 
 | Phase | Gate for version 2 | Evidence | Missing |
 |---|---|---|---|
@@ -13,7 +13,7 @@ Nickel Rain is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A
 | 5 Graphics | Not started | Seven asset families finished in Blender | |
 | 6 Animation and game feel, 7 Audio and music, 8 Interface, saving, accessibility, 9 Wow layer, 10 Performance, testing, release | Not started | | |
 
-After phase 10 passes in the browser, the same rules move to Unreal and phases 2 to 10 are checked again there.
+The move to Unreal began on 2026-12-29. Each later phase goes into Unreal as soon as it passes in the browser, and phases 2 to 10 are checked again there.
 
 ## Departures from the guide
 1. Parts for phases 2 to 8 were built side by side for about 40 minutes. The owner stopped that on 2026-12-28. Their unfinished files are kept, stay as they are, and are finished and judged only when their own phase comes.
