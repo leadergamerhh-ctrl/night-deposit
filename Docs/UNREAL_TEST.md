@@ -74,7 +74,8 @@ People on the pavement are switched off in this test: no models for them come al
 - the plan has the same 802 boxes as `NRDistrictMap.h`; every one except the four that close the edge of the map is drawn, by a model or a plain block, none of the plain ones near the shop;
 - all 34 houses that can be reached are solid, all lamps stand on their posts, all roads are paved, the start is free;
 - `nr_setup.py` and `nr_street.py` run to the end, twice, with a stand-in for Unreal (`Tools/unreal_stand_in.py`). It knows the names, arguments and types of the Python interface of Unreal 5.5.4 (`Tools/unreal_api.json`) and refuses others. The same run passed once against the interface of 5.6;
-- `Tools/setup.ps1` was run in PowerShell on Linux with a pretended Windows and Unreal. The version now in the repository: 11 situations, 9 of them with something wrong, each ended with the right words. An earlier version: 32 situations.
+- `Tools/setup.ps1` was run in PowerShell on Linux with a pretended Windows and Unreal. The version now in the repository: 11 situations, 9 of them with something wrong, each ended with the right words. An earlier version: 32 situations;
+- when a part of the street breaks off, `setup.ps1` hears of it under a name it knows. Each of the six parts was made to fail, alone and all together. Houses, things or the start missing: it stops. Blocks, lights, sky or rain missing: it says so and goes on. A lens of a traffic light that is not found costs only that lens (`street_signals`). Before this repair a street without most of its houses was called READY.
 
 **A stand-in proves names and order, not Unreal.** Not proven at all: the import itself, how it looks, how fast it is, whether `setup.ps1` runs on Windows PowerShell 5.1.
 
@@ -86,7 +87,8 @@ People on the pavement are switched off in this test: no models for them come al
 | Models mirrored, lying down or 100 times too big; `model_bounds` fails | Unreal 5.5 and later may import FBX with Interchange. The switch to the classic importer is `Interchange.FeatureFlags.Import.FBX` | `DefaultEngine.ini`, `classic()` in `nr_assets.py` |
 | Gray or checkered surfaces | Slot names after import (`imported_material_slot_name`), names of material inputs, material use with Nanite | `nr_assets.py` |
 | Houses missing or coarse | Nanite needs DX12 with shader model 6. `r.Nanite 0` in the console shows whether that is it | `DefaultEngine.ini` |
-| Traffic lights all on or never change | Custom primitive data on a Nanite mesh | `lens()` in `nr_street.py` |
+| Traffic lights all on or never change | Custom primitive data on a Nanite mesh; or slot names, then setup says `street_signals` | `lens()` in `nr_street.py` |
+| Light looks flat, lamps have no halo in the mist | Expected with simple lighting, which a graphics card with less than 6 GB gets: Lumen is off, and shadow quality 1 most likely switches the volumetric fog off (a published list of Unreal 5.4's settings says so, not checked in 5.8). Do not tune `EXPOSURE` from such a picture. For one honest look: `-Full`, however slow | `$look` in `setup.ps1`, `air()` in `nr_street.py` |
 | Sky light black | Real-time capture of a sky sphere instead of a sky atmosphere | `air()` in `nr_street.py` |
 | Cars blocky from near | Screen sizes of the simpler versions | `distances()` in `nr_street.py` |
 
@@ -117,7 +119,7 @@ People on the pavement are switched off in this test: no models for them come al
 
 Once, by hand and with the town as it was before the bank came, the browser's own build (`Web/build/job.js`) was given 44 seconds of keys: at most 1 cm apart from the plain C++, with people and traffic.
 
-The Unreal files themselves were only read by a C++ compiler with **pretended** Unreal headers, and played for some seconds that way: in, drive, both views, pause, out. That finds slips of the pen. It does not show that the real engine takes the calls: **unverified**.
+The Unreal files themselves were only read by a C++ compiler with **pretended** Unreal headers, and played for some seconds that way: in, drive, both views, pause, out. That finds slips of the pen, and less than "without a warning" sounds like: in the pretended engine everything is public and every header brings everything, so it **cannot** see a forgotten `#include` or a call the engine does not allow from outside. Both were only looked for by eye. It does not show that the real engine takes the calls: **unverified**.
 
 **Tests inside Unreal**, run by `setup.ps1`, **unverified** until then: `NickelRain.Trial.Places`, `.SameKeys` (the path in `Tests/trial_path.txt`; within 2 cm for 28 seconds, then within half a metre, because a skid makes last digits grow), `.Car`, `.Names`. The path belongs to the rules as committed on 2026-12-29 (`a847e95d`). After a change of the rules `.SameKeys` only warns that it compared nothing: run `trial_check --write` and commit the new `trial_path.txt` together with the rules. Phase 3 has such a change under way. If something new stands in the way of the written walk, `trial_check` says so and the keys in `NRTrialScript.h` need a small change.
 
@@ -131,7 +133,7 @@ The Unreal files themselves were only read by a C++ compiler with **pretended** 
 | The picture is too narrow or too wide | `AspectRatioAxisConstraint` of the camera | `ANRTrialPawn` |
 | It pauses by itself or never when the window loses the keys | `FApp::HasFocus` | `PlayerTick()` |
 | A PlayStation controller does nothing | Unreal reads Xbox controllers by itself, others need a plugin or Steam | |
-| `.SameKeys` fails although the rules are the same | `#pragma float_control` | `NRTrialRules.h` |
+| `.SameKeys` fails although the rules are the same | Perhaps nothing is wrong: the maths library of Windows may round last digits differently, and a skid makes that grow. Read the distances in `Saved\TestReport\index.json` first. A few centimetres more: widen `Close()`. Metres: `#pragma float_control` | `NRTrialScript.h`, `NRTrialRules.h` |
 | An older file does not compile | `bUseUnity = false`: each file must now name everything it uses | `NickelRain.Build.cs` |
 | Headlamps too strong or too weak | 160 candela, chosen beside the 24 of the street lamps | `ANRTrialStreet::ANRTrialStreet` |
 | Cars are plain boxes | A model was not imported; the screen names it | |
@@ -150,10 +152,18 @@ The Unreal files themselves were only read by a C++ compiler with **pretended** 
 | Doubt | What is known |
 |---|---|
 | Calls renamed or removed since 5.5 | Not checked against 5.8. The official pages could not be opened from the cloud, only extracts in a web search |
-| Stricter compiler settings | The two `.Target.cs` files ask for `Latest`, which in 5.8 may turn more warnings into errors |
-| Classic FBX importer | A user of 5.8.2 reports in the Unreal forum that the switch still works |
+| Stricter compiler settings | The two `.Target.cs` files ask for `Latest`, which in 5.8 may turn more warnings into errors. They stay so, because an older setting can clash with an installed engine. If only warnings stop the compile, lower their level in `NickelRain.Build.cs` |
+| Classic FBX importer | A user of 5.8.2 reports in the Unreal forum that the switch still works. If not, `models` or `model_bounds` fails and setup stops with that reason |
 | `NickelRain.uproject` names 5.5 | `setup.ps1` names the engine itself, so it should not matter there. A double-click on the project may ask for a version. If Unreal offers to convert, choose the copy or cancel, and use `setup.ps1` |
 | Built-in graphics, little memory | `setup.ps1` then takes simple lighting and fewer files at once. The speed is not measured |
+
+**The first compile on the PC is the real test.** One round of repairs after it is likely enough to plan for; it needs only `Saved\build.log`.
+
+## Repaired after the review
+
+- The names of broken parts (see "The street", proven in the cloud), with cases for it in `Tools/check_street.py`. The old script fails these cases.
+- `NRThief.cpp` names `Engine/World.h`, and `NRTrialRules.h` brings `<functional>` before the rules, because `NRRoom.h` and `NRWorld.h` use `std::greater` without naming it. Whether Visual Studio would have refused is not known. `Core/` was not touched; its owner may add the line there.
+- Run again with the committed town and with the unfinished one of phase 3: `trial_check` and `check_street.py` pass. With the rules of phase 3 `trial_check` says that `trial_path.txt` has to be written anew when they are committed, as expected.
 
 ## What the owner does
 
@@ -162,16 +172,17 @@ Needed: Unreal Engine 5.5 or newer, Visual Studio or its Build Tools 2022 with C
 1. Close Unreal, the browser and other large programs.
 2. Open PowerShell in the project folder and run, one after the other: `git pull`, `git lfs install`, `git lfs pull`.
 3. `powershell -ExecutionPolicy Bypass -File Tools\setup.ps1 -Check`. It changes nothing and lists everything missing at once. It should end with "Everything needed is here."
-4. `powershell -ExecutionPolicy Bypass -File Tools\setup.ps1`. It compiles, imports, builds the street, runs the tests and opens the street. The first time takes long, with stretches where nothing seems to happen. Leave it alone until it says READY, STOPPED or THE STREET IS BUILT, BUT.
+4. `powershell -ExecutionPolicy Bypass -File Tools\setup.ps1`. It compiles, imports, builds the street, runs the tests and opens the street. The first time takes long, with stretches where nothing seems to happen. Leave it alone until it says READY, STOPPED or THE STREET IS BUILT, BUT. It has no time limit of its own. If no new line has come for two hours **and** the Task Manager shows the whole processor almost idle, it probably hangs: end `UnrealEditor-Cmd` in the Task Manager, close the window and send the files named below. (Two hours is a careful guess, not measured.)
 5. Wait until Unreal has finished its shaders (shown at the lower right), then click into the picture and press Play (Alt+P).
 6. Play five minutes: walk, run, slide, climb onto something low; hold E at a car, drive round the block, Q for the seat, E to get out. K shows the keys, O the pictures per second, P pauses. Esc ends the play.
-7. If it runs badly: the same command with `-Low`, or with `-Play` to start it as a game without the editor.
+7. This PC gets simple lighting by itself, so the street looks flatter and has less glow round the lamps than planned. Judge walking, car and speed first; the light only after a look with `-Full`.
+8. If it runs badly: the same command with `-Low`, or with `-Play` to start it as a game without the editor.
 
 If it stops, the last red line says why. Nothing needs to be repaired by hand: send back what is named below.
 
 ## What to send back
 
-- `Saved\setup_report.txt`; if it stopped while compiling also `Saved\build.log`, if later also `Saved\street.json` and `Saved\Logs\NickelRain.log`. They contain folder names of the PC.
+- `Saved\setup_report.txt`; if it stopped while compiling also `Saved\build.log`, if a test failed `Saved\TestReport\index.json`, if it stopped later also `Saved\street.json` and `Saved\Logs\NickelRain.log`. They contain folder names of the PC.
 - Pictures per second (O), and the size of the window.
 - One picture of the street.
 - What feels different from the browser: walking, mouse, car, light.

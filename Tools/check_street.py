@@ -159,6 +159,35 @@ E.run(script); second = picture(E)
 say(first == second and len(E.assets) == len(set(E.assets)), "second_run_changes_nothing", f"{len(second)} actors again")
 E.missing_classes.add("/Script/NickelRain.NRTrialGameMode"); E.run(script); r = json.load(open(os.path.join(P, "Saved", "street.json")))["checks"]
 say(not r["street_game"]["ok"], "missing_code_is_told", r["street_game"]["detail"])
+E.missing_classes.clear()
+
+# what goes wrong has to reach Tools/setup.ps1 under a name it knows, or it opens a street with half its houses as if nothing were wrong
+setup = open(os.path.join(ROOT, "Tools", "setup.ps1"), encoding="utf-8").read()
+known = set(re.findall(r"(\w+) = \"", re.search(r"\$words = @\{(.*?)\n\}", setup, re.S)[1])); stop = set(re.findall(r"'(\w+)'", re.search(r"\$stop = (.*)", setup)[1]))
+OWN = {"street_signals"}  # setup.ps1 shows this one under its own name and goes on
+
+
+def again():
+    E.run(script)
+    return json.load(open(os.path.join(P, "Saved", "street.json")))["checks"]
+
+
+good = again()
+tell(sorted(stop - set(good)) + sorted(set(good) - known - OWN), "setup_knows_the_checks", f"{len(good)} checks, all {len(stop)} that stop setup.ps1 are among them")
+tell([k for k, c in good.items() if not c["ok"]], "whole_again", "after the missing code came back")
+PARTS = {"street_models": "StreetLamp_", "street_blocks": "Block_", "street_lights": "Lamp_", "street_air": "Sky", "street_rain": "Rain", "street_game": "Start"}  # each part, and something it places
+for names in [[n] for n in PARTS] + [list(PARTS)]:
+    def stumble(me, new_actor_label, mark_dirty=True, _heads=tuple(PARTS[n] for n in names)):
+        if new_actor_label.startswith(_heads): raise stand_in.Refused("made to fail by check_street.py")
+        me._v["_label"] = new_actor_label
+    E.do_Actor_set_actor_label = stumble
+    r = again(); del E.do_Actor_set_actor_label
+    failed = {k for k, c in r.items() if not c["ok"]}
+    tell(sorted(failed ^ set(names)) + sorted(set(r) - known - OWN), "broken_" + (names[0] if len(names) == 1 else "everywhere"), "told under the name setup.ps1 knows: " + (", it stops" if failed & stop else "it notes it and goes on").strip(", "))
+lens = E.assets["/Game/NickelRain/Models/SM_TrafficSignal"]._v["static_materials"]; one = next(s for s in lens if s._v["imported_material_slot_name"] == "M_PR_NSRed")
+one._v["imported_material_slot_name"] = "M_PR_NSRed_1"; r = again(); one._v["imported_material_slot_name"] = "M_PR_NSRed"
+say({k for k, c in r.items() if not c["ok"]} == {"street_signals", "model_materials"} and [(a["label"], a["at"], a["yaw"]) for a in picture(E)] == [(a["label"], a["at"], a["yaw"]) for a in first], "lost_lens_costs_only_the_lens", r["street_signals"]["detail"])
+say(all(c["ok"] for c in again().values()) and picture(E) == first, "and_whole_again", "the street is as it was at first")
 if "--save" in sys.argv: json.dump(first, open(sys.argv[sys.argv.index("--save") + 1], "w"))
 if "--touched" in sys.argv: json.dump(sorted(E.touched), open(sys.argv[sys.argv.index("--touched") + 1], "w"))
 print("STREET CHECK", "FAILED" if bad else "OK", bad or "")

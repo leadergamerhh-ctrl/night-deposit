@@ -77,7 +77,7 @@ class Street:
         return a
 
     def things(self):
-        placed, missing = 0, set()
+        placed, missing, self.dark, signals = 0, set(), set(), 0
         self.placed, later = plan.known(plan.things(self.d), self.man["meshes"])
         for i, t in enumerate(self.placed):
             mesh = self.meshes.get(t["n"])
@@ -90,8 +90,10 @@ class Street:
                            ("NRSignal", f"J{t['j']}") if signal else (), shadow=t["n"] != "SM_StreetLamp")
             if signal:
                 self.lens(a, mesh, round(t["yaw"]) % 180 == 90)
+                signals += 1
             placed += 1
         check("street_models", placed and not missing, f"{placed} of {len(self.placed)} stand" + (", missing: " + ", ".join(sorted(missing)) if missing else "") + (", no model made yet: " + ", ".join(later) if later else ""))
+        check("street_signals", not self.dark, f"{signals} traffic lights" + (", these lenses were not found on their model and do not switch: " + ", ".join(sorted(self.dark)) if self.dark else ""))
 
     def lens(self, a, mesh, turned):
         """The numbers of the lenses count in directions of the town, so a turned post swaps them. Without the game north-south has green."""
@@ -100,7 +102,11 @@ class Street:
         c.set_mobility(unreal.ComponentMobility.MOVABLE)
         slots = [str(s.get_editor_property("imported_material_slot_name")) for s in mesh.get_editor_property("static_materials")]
         for i, (slot, _, _) in enumerate(LENSES):
-            c.set_material(slots.index(LENSES[(i + 2) % 4][0] if turned else slot), self.mats[slot])
+            place = LENSES[(i + 2) % 4][0] if turned else slot
+            if place in slots:
+                c.set_material(slots.index(place), self.mats[slot])
+            else:
+                self.dark.add(place)  # one lens is no reason to lose the houses that come after it
             c.set_default_custom_primitive_data_float(i, 1.0 if i in (1, 2) else 0.0)
 
     def blocks(self):
@@ -176,8 +182,9 @@ def build():
     meshes, mats = bring_in(man)
     s = Street(meshes, mats, man)
     s.open()
-    for part in (s.things, s.blocks, s.lights, s.air, s.rain, s.start):
-        step(part.__name__, part)
+    # a part that breaks off is reported under the name of its own check, because Tools/setup.ps1 decides by these names whether to stop
+    for name, part in (("street_models", s.things), ("street_blocks", s.blocks), ("street_lights", s.lights), ("street_air", s.air), ("street_rain", s.rain), ("street_game", s.start)):
+        step(name, part)
     check("street_saved", s.levels.save_current_level(), MAP)
 
 

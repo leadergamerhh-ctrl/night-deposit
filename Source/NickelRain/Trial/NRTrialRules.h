@@ -2,6 +2,7 @@
 // the two big headers bring a helper of the same name, and Unreal's default of fast, careless float arithmetic is switched off for them,
 // so that a walk and a chase go the same way as in the browser.
 #pragma once
+#include <functional> // for std::greater: NRRoom.h and NRWorld.h use it before NRJob.h brings it
 #if defined(_MSC_VER)
 #pragma warning(push)
 #pragma warning(disable : 4244 4267 4305 4456 4457 4458 4459 4701 4703 4996) // shortened numbers and reused names: the rules are checked by their own tests, not by Unreal's stricter list
