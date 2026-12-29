@@ -5,6 +5,7 @@ import json
 import math
 import os
 import random
+import hideout as home
 HERE = os.path.dirname(os.path.abspath(__file__))
 CORE = os.path.join(HERE, "..", "Source", "NickelRain", "Core")
 
@@ -13,11 +14,14 @@ VX, HY = (-96.16, -27.72, 52.72, 109.16), (-78.54, -10.1, 58.34)
 BLOCK = {"A": (-85.94, -37.94), "B": (-17.5, 42.5), "C": (62.94, 98.94)}
 ROWS = {"S": (-68.44, -20.2), "N": (0.0, 48.24)}
 EDGE, WALK, KERB = 10.1, 1.5, 6.22           # centre of the road to the walls; pavement walkers' line from the wall; kerb line
-WIDTH = {"Tenement": 13.0, "Hotel": 12.0, "VelvetHour": 14.0, "Cafe": 10.0, "Pawnshop": 9.0, "Garage": 14.0}
-TOPS = {"Tenement": 22.3, "Hotel": 24.8, "VelvetHour": 18.0, "Cafe": 19.1, "Pawnshop": 15.7, "Garage": 6.4}
+WIDTH = {"Tenement": 13.0, "Hotel": 12.0, "VelvetHour": 14.0, "Cafe": 10.0, "Pawnshop": 9.0, "Garage": 14.0, "Bank": 19.0, "Ferry": 18.0, "Power": 26.0, "Radio": 14.0, "Pier": 20.0}
+TOPS = {"Tenement": 22.3, "Hotel": 24.8, "VelvetHour": 18.0, "Cafe": 19.1, "Pawnshop": 15.7, "Garage": 6.4, "Bank": 18.0, "Ferry": 10.0, "Power": 16.0, "Radio": 16.0, "Pier": 9.0}
 DEPTH = 12.0
+TOWER = {"bank": (3.5, 6.0, 46.0), "ferry": (0.0, 8.0, 40.0), "power": (0.0, 16.0, 50.0), "radio": (0.0, 6.0, 54.0), "pier": (0.0, 18.0, 38.0)}    # what is seen from afar, in the house's own frame: x, y, height
 rnd = random.Random(1952)
-P = {"boxes": [], "buildings": [], "tiles": [], "props": [], "cars": [], "lamps": [], "lights": [], "lanes": [], "cover": [], "spawns": [], "posts": [], "places": [], "roads": [], "yards": [], "doors": []}
+P = {"boxes": [], "buildings": [], "tiles": [], "props": [], "cars": [], "lamps": [], "lights": [], "lanes": [], "cover": [], "spawns": [], "posts": [], "places": [], "roads": [], "yards": [], "doors": [], "ways": [], "landmarks": [], "teach": []}
+NAMES = {"H": ("Cannery Street", "Canal Street", "Chandler Street"), "V": ("Quay Road", "Union Avenue", "Railway Avenue", "Foundry Road")}
+CUT, COURT = 12.5, -53.2                     # where one drives through the two openings in the rows on Canal Street
 LOW, TALL = 1, 2
 
 
@@ -34,10 +38,10 @@ def box(x, y, yaw, hx, hy, h, z0=0.0, kind=0, see=False):
     P["boxes"].append([round(v, 3) for v in (x, y, yaw, hx, hy, z0, h)] + [kind, int(see)])
 
 
-def building(kind, x, y, yaw, variant=0, solid=True, **k):
+def building(kind, x, y, yaw, variant=0, solid=True, wide=0, **k):
     """x, y: middle of the front wall; yaw 0 looks south, 90 east, 180 north, -90 west."""
     b = {"kind": kind, "x": round(x, 3), "y": round(y, 3), "yaw": yaw, "v": variant, **k}; P["buildings"].append(b)
-    for q in ROOMS[k["room"]] if "room" in k else [(-WIDTH[kind] / 2, WIDTH[kind] / 2, 0, DEPTH, 0, TOPS[kind], 0, 0)] if solid else ():
+    for q in ROOMS[k["room"]] if "room" in k else [(-WIDTH[kind] / 2 - wide, WIDTH[kind] / 2 + wide, 0, DEPTH, 0, TOPS[kind], 0, 0)] if solid else ():
         cx, cy = at(b, (q[0] + q[1]) / 2, (q[2] + q[3]) / 2); box(cx, cy, yaw, (q[1] - q[0]) / 2, (q[3] - q[2]) / 2, q[5], q[4], q[6], q[7])
     for x0, x1, y0, h, kd, see in FRONT[kind if k.get("room") != "hotel" else "Lobby"]: cx, cy = at(b, (x0 + x1) / 2, y0 / 2); box(cx, cy, yaw, (x1 - x0) / 2, -y0 / 2, h, 0, kd, see)
     return b
@@ -45,23 +49,23 @@ def building(kind, x, y, yaw, variant=0, solid=True, **k):
 
 # What stands on the pavement in front of a house, as it is drawn: x0, x1, how far out, height, kind, see-through. Nobody walks into it and no eye looks out of it.
 FRONT = {"Tenement": [(-1.24, 1.24, -1.2, 1.0, 1, 1), (4.06, 5.32, -1.0, .52, 1, 1)], "Hotel": [(-1.64, 1.64, -.94, .6, 1, 1), (-1.62, -1.3, -.9, 1.04, 1, 1), (1.3, 1.62, -.9, 1.04, 1, 1)], "Lobby": [], "Cafe": [], "Pawnshop": [(-3.78, 1.18, -.32, 2.66, 3, 1)],
-         "VelvetHour": [(-4.42, -3.58, -.46, 3.2, 1, 1), (3.58, 4.42, -.46, 3.2, 1, 1), (-1.36, -1.2, -.42, 1.02, 2, 1), (1.2, 1.36, -.42, 1.02, 2, 1)], "Garage": [(-5.32, -5.04, -.56, .84, 2, 1), (-.96, -.68, -.56, .84, 2, 1)]}
+         "VelvetHour": [(-4.42, -3.58, -.46, 3.2, 1, 1), (3.58, 4.42, -.46, 3.2, 1, 1), (-1.36, -1.2, -.42, 1.02, 2, 1), (1.2, 1.36, -.42, 1.02, 2, 1)], "Garage": [(-5.32, -5.04, -.56, .84, 2, 1), (-.96, -.68, -.56, .84, 2, 1)], "Bank": [(-7.2, 7.2, -.9, .6, 1, 1), (-9.9, 9.9, -.4, 17, 0, 0)], "Ferry": [], "Power": [], "Radio": [], "Pier": []}
 
 
 # Houses one can walk into, as boxes in the house's own frame: x0, x1, y0, y1, bottom, top, kind, see-through.
 ROOMS = {
     "cafe": [(-5, 5, 4, 12, 0, 19.1, 0, 0), (-5, 5, 0, 4, 3.3, 19.1, 0, 0), (-5, -4.7, 0, 4, 0, 3.3, 0, 0), (4.7, 5, 0, 4, 0, 3.3, 0, 0), (-4.7, -3.12, -.06, .16, 0, .67, 1, 0), (-1.68, 4.7, -.06, .16, 0, .67, 1, 0), (-4.7, -3.12, 0, .12, .67, 3.3, 1, 1), (-1.68, 4.7, 0, .12, .67, 3.3, 1, 1),
-             (-3.2, -3.1, .16, .85, 0, .67, 1, 0), (-1.7, -1.6, .16, .85, 0, .67, 1, 0), (-.8, 4.7, 1.95, 2.62, 0, 1.05, 1, 0), (-4.7, -3.52, .75, 2.9, 0, 1.12, 1, 0), (-.6, 4.7, 3.5, 4, 0, .95, 1, 0)] + [(-.42 + .82 * k, -.08 + .82 * k, 1.35, 1.69, 0, .74, 1, 0) for k in range(6)],
+             (-3.2, -3.1, .16, .85, 0, .67, 1, 0), (-1.7, -1.6, .16, .85, 0, .67, 1, 0), (-.8, 4.7, 1.95, 2.62, 0, 1.05, 1, 0), (-4.7, -3.52, .75, 2.9, 0, 1.12, 1, 0), (-.6, 4.7, 3.5, 4, 0, .95, 1, 0)] + [(-.42 + .82 * k, -.08 + .82 * k, 1.35, 1.69, 0, .74, 1, 0) for k in range(6)] + [(-1.33, -1.23, 2.81, 2.91, 0, 1.97, 2, 1)],
     "hotel": [(-6, 6, 4.6, 12, 0, 24.8, 0, 0), (-6, 6, 0, 4.6, 3.2, 24.8, 0, 0), (-6, -5.75, 0, 4.6, 0, 3.2, 0, 0), (5.75, 6, 0, 4.6, 0, 3.2, 0, 0), (-5.75, -1.0, -.05, .36, 0, .7, 1, 0), (1.0, 5.75, -.05, .36, 0, .7, 1, 0), (-5.75, -5.35, 0, .3, .7, 3.2, 1, 0), (-3.85, -3.35, 0, .3, .7, 3.2, 1, 0), (-1.85, -1.0, 0, .8, .7, 3.2, 1, 0), (1.0, 1.85, 0, .8, .7, 3.2, 1, 0), (3.35, 3.85, 0, .3, .7, 3.2, 1, 0), (5.35, 5.75, 0, .3, .7, 3.2, 1, 0),
               (-1.64, -1.02, -.94, .0, 0, 1.04, 1, 0), (1.02, 1.64, -.94, .0, 0, 1.04, 1, 0), (1.62, 5.18, 2.62, 3.3, 0, 1.1, 1, 0), (-5.2, -4.2, 1.8, 2.8, 0, .8, 1, 0), (-3.1, -2.1, 2.0, 3.0, 0, .8, 1, 0), (-3.95, -3.3, 1.95, 2.6, 0, .55, 1, 0), (-4.1, -3.1, 3.5, 4.4, 0, .8, 1, 0), (-5.5, -5.1, .9, 1.3, 0, 1.6, 1, 0), (5.1, 5.5, .8, 1.2, 0, 1.6, 1, 0), (-1.65, -1.25, 3.7, 4.1, 0, 1.6, 1, 0)],
-    "hideout": [(-7, 7, 11.7, 12, 0, 6.4, 0, 0), (-7, -6.7, 0, 11.7, 0, 6.4, 0, 0), (6.7, 7, 0, 11.7, 0, 6.4, 0, 0), (-6.7, -5.4, 0, .35, 0, 6.4, 0, 0), (-.6, 6.7, 0, .35, 0, 6.4, 0, 0), (-5.4, -.6, 0, .35, 3.7, 6.4, 0, 0), (-6.7, 6.7, .35, 11.7, 4.7, 6.4, 0, 0), (.4, 5.6, 11.0, 11.7, 0, .95, 1, 0), (5.9, 6.7, 6.0, 9.4, 0, 1.9, 1, 0), (2.6, 4.6, 6.4, 7.4, 0, .8, 1, 0), (-6.6, -6.0, 10.6, 11.6, 0, .9, 1, 0), (5.6, 6.6, 1.2, 2.4, 0, 1.0, 1, 0)],
+    "hideout": home.build()["boxes"],
 }
 
 
 # name: half length, half width, height, z0, kind, see through
 SOLID = {"SM_StreetLamp": (.2, .2, 3.4, 0, 2, 0), "SM_PhoneBooth": (.5, .5, 2.6, 0, 1, 0), "SM_Mailbox": (.28, .26, 1.22, 0, 1, 0), "SM_Hydrant": (.2, .2, .79, 0, 1, 0), "SM_TrashCan": (.3, .3, .89, 0, 1, 0),
-         "SM_Crate": (.4, .4, .74, 0, 1, 0), "SM_Newsstand": (1.88, .76, 2.7, 0, 1, 0), "SM_Dumpster_Period": (1.42, .52, 1.21, 0, 1, 0), "SM_Bench": (.88, .35, .85, 0, 1, 0), "SM_FireAlarmBox": (.17, .17, 1.97, 0, 2, 0),
-         "SM_TrafficSignal": (.18, .18, 3.7, 0, 2, 0), "SM_StreetClock": (.22, .22, 4.2, 0, 2, 0), "SM_CrateStack": (.52, .37, 1.0, 0, 1, 0), "SM_TrunkStack": (.54, .32, 1.15, 0, 1, 0), "SM_SteamVent": (.27, .27, 1.71, 0, 2, 1), "SM_AlleyPipes": (1.47, .16, 2.2, 0, 1, 1), "SM_PosterSet": None}
+         "SM_Crate": (.4, .4, .74, 0, 1, 0), "SM_Newsstand": (1.4, .76, 2.7, 0, 1, 0), "SM_Dumpster_Period": (1.42, .52, 1.21, 0, 1, 0), "SM_Bench": (.88, .35, .85, 0, 1, 0), "SM_FireAlarmBox": (.17, .17, 1.97, 0, 2, 0),
+         "SM_TrafficSignal": (.18, .18, 3.7, 0, 2, 0), "SM_StreetClock": (.22, .22, 4.2, 0, 2, 0), "SM_CrateStack": (.52, .37, 1.0, 0, 1, 0), "SM_TrunkStack": (.54, .32, 1.15, 0, 1, 0), "SM_SteamVent": (.27, .27, 1.71, 0, 2, 1), "SM_AlleyPipes": (1.47, .16, 2.2, 0, 1, 1), "SM_RugRack": (1.45, .1, 2.3, 1.2, 1, 0), "SM_PosterSet": None}
 OFFSET = {"SM_SteamVent": (.26, .03), "SM_AlleyPipes": (.03, -.14), "SM_Newsstand": (0, -.22), "SM_Dumpster_Period": (.15, -.09)}
 
 
@@ -88,6 +92,7 @@ def row(kinds, x0, y, yaw):
     """Buildings side by side; x0 is the west (yaw 0/180) or south end."""
     x = x0
     for k in kinds:
+        if k.startswith("gap"): x += float(k[4:]); continue
         kind, v = (k.split(":") + ["0"])[:2]; w = WIDTH[kind]
         building(kind, *((x + w / 2, y) if yaw in (0, 180) else (y, x + w / 2)), yaw, int(v)); x += w
     return x
@@ -101,17 +106,17 @@ def blocks():
     building("VelvetHour", 13.7, 0, 0, 0); building("Hotel", 26.7, 0, 0, 0, room="hotel", id="hotel"); building("Cafe", 37.7, 0, 0, 0, room="cafe", id="cafe")
     row(["Hotel:1", "Tenement:1", "Tenement:2", "Cafe:1", "Hotel:2"], B[0] + .5, N[1], 180)
     # block A, north: the hideout stands in its west side
-    row(["Cafe:2", "Tenement:1", "Tenement:2", "Hotel:1"], A[0], 0, 0); row(["VelvetHour:1", "Hotel:2", "Hotel:0", "Cafe:0"], A[0], N[1], 180)
-    row(["Tenement:0", "Tenement:2", "Cafe:1"], C[0], 0, 0); row(["VelvetHour:2", "Hotel:1", "Cafe:2"][::-1], C[0], N[1], 180)
-    row(["Hotel:1", "Cafe:1", "VelvetHour:1", "Hotel:0"], A[0], S[1], 180); row(["Tenement:2", "Cafe:0", "Hotel:2", "Tenement:0"], A[0], S[0], 0)
-    row(["Tenement:0", "Hotel:2", "Cafe:2", "Tenement:1", "Hotel:0"], B[0], S[1], 180); row(["Tenement:1", "Tenement:2", "Hotel:0", "Cafe:0", "Hotel:1"], B[0], S[0], 0)
-    row(["Tenement:1", "Hotel:2"], C[0] + 11, S[1], 180); row(["Cafe:1", "Tenement:0", "Tenement:2"], C[0], S[0], 0)
+    row(["Tenement:1", "Tenement:2", "gap:10", "Hotel:1"], A[0], 0, 0); row(["VelvetHour:1", "Hotel:2", "Hotel:0", "Cafe:0"], A[0], N[1], 180)
+    row(["Tenement:0", "Tenement:2", "Cafe:1"], C[0], 0, 0); row(["Cafe:2", "Tenement:1", "Tenement:0"], C[0], N[1], 180)
+    row(["Hotel:1", "Cafe:1", "Tenement:2", "Tenement:0"], A[0], S[1], 180); row(["Tenement:2", "Cafe:0", "Hotel:2", "Tenement:0"], A[0], S[0], 0)
+    row(["Tenement:0", "Hotel:2", "gap:10", "Tenement:1", "Hotel:0"], B[0], S[1], 180); row(["Tenement:1", "Tenement:2", "Hotel:0", "Cafe:0", "Hotel:1"], B[0], S[0], 0)
+    building("Bank", C[1] - 9.5, S[1], 180, 0, wide=.4, id="bank"); row(["Cafe:1", "Tenement:0", "Tenement:2"], C[0], S[0], 0)
     building("Garage", 6.2, 16.4, 0, 2); building("Garage", 13, S[0] + 16.4, 0, 0)
     # between the two rows of every block: side houses on the avenues, alleys, yards
     for b, (x0, x1) in BLOCK.items():
         for r, (y0, y1) in ROWS.items():
             m = (y0 + y1) / 2; a = b + r
-            west = {"AN": "Garage:1", "BN": "Tenement:2", "CN": "Tenement:1", "AS": "Tenement:0", "BS": "VelvetHour:2", "CS": "Garage:0"}[a]
+            west = {"AN": "Garage:1", "BN": "Tenement:2", "CN": "Tenement:1", "AS": "Tenement:0", "BS": "Tenement:1", "CS": "Garage:0"}[a]
             east = {"AN": "Tenement:0", "BN": "Hotel:2", "CN": None, "AS": "Garage:0", "BS": "Tenement:2", "CS": None}[a]
             for k, x, yaw in ((west, x0, -90), (east, x1, 90)):
                 if k: kind, v = k.split(":"); building(kind, x, m, yaw, int(v), **({"id": "hideout", "room": "hideout"} if a == "AN" and yaw == -90 else {}))
@@ -122,6 +127,10 @@ blocks()
 
 
 # ---------------------------------------------------------------- roads
+# Ways for cars from one alley to the other, through the yards: block and x. The two openings on Canal Street end in the nearer alley.
+GATE = (ROWS["N"][0] + ROWS["N"][1]) / 2 + 3    # the garage's gates: one line from Quay Road through the house into the yard
+LINKS = {"AN": [COURT, -58.0], "BN": [27.0], "CN": [79.4], "AS": [-60.0], "BS": [CUT, 27.2], "CS": [81.0]}
+ONLY = {("BS", CUT): round(ROWS["S"][1] - 14.15, 3), ("AN", COURT): round(ROWS["N"][0] + 14.15, 3), ("AN", -58.0): round(ROWS["N"][1] - 14.15, 3)}       # these join only the alley nearer to Canal Street
 def lanes():
     L, key = P["lanes"], {}
     def add(k, a, b, speed, walk=0, junction=-1, ns=0, kind=0):
@@ -158,15 +167,61 @@ def lanes():
 KEY = lanes()
 
 
-def alley_lanes():
-    """Slow lanes through the alleys, for the getaway car and for chases. Traffic does not use them."""
-    L = P["lanes"]
-    near = lambda p, d: min((i for i, l in enumerate(L) if not l["walk"] and l["kind"] == 0 and (l["b"][1] - l["a"][1]) * d > 0), key=lambda i: abs(L[i]["a"][0] - p[0]) + max(0, min(L[i]["a"][1], L[i]["b"][1]) - p[1], p[1] - max(L[i]["a"][1], L[i]["b"][1])))
+MOUTH, NEAR, FAR = 8.3, 6.4, 10.2            # where an alley's lane ends, from the middle of the street; the two turns from there onto its lanes
+def back_lanes():
+    """Slow lanes through alleys, openings, yards and the garage, joined to one another and to both lanes of every street they meet. Traffic does not use them.
+    A lane that ends on a street lane, or leaves one (its last number, From), does so anywhere along it."""
+    L, E, node = P["lanes"], [], {}; V = lambda i, y, s: ("V", i, y, s); H = lambda k, x, s: ("H", k, x, s)
+    def n(x, y): k = (round(x, 3), round(y, 3)); node.setdefault(k, []); return k
     for a in P["alleys"]:
-        if a["axis"] != "x": continue
-        y, x0, x1 = a["c"], a["a"] - EDGE - .12, a["b"] + EDGE + .12
-        for p, q in (((x0 - 1.9 if 0 else x0 + 1.9, y), (x1 - 1.9, y)), ((x1 - 1.9, y), (x0 + 1.9, y))):
-            L.append({"a": [round(p[0], 3), y], "b": [round(q[0], 3), y], "next": [near(q, 1), near(q, -1)], "speed": 5, "walk": 0, "j": -1, "ns": 0, "kind": 2})
+        i = list(BLOCK).index(a["block"][0]); stops = [V(i, a["c"], 1)] + [n(x, a["c"]) for x in LINKS[a["block"]] if (a["block"], x) not in ONLY or a["c"] == ONLY[a["block"], x]] + [V(i + 1, a["c"], -1)]; E += list(zip(stops, stops[1:]))
+    for b, xs in LINKS.items():
+        y0, y1 = ROWS[b[1]]; lo, hi = y0 + 14.15, y1 - 14.15
+        for x in xs:
+            if x == COURT: E += [(n(-56.9, GATE), V(0, GATE, 1))]
+            elif (b, x) not in ONLY: E.append((n(x, lo), n(x, hi)))
+    E += [(H(1, CUT, -1), n(CUT, ROWS["S"][1] - 14.15)), (H(1, COURT, 1), n(COURT, ROWS["N"][0] + 14.15))]
+    for a, b in E:
+        for p, q in ((a, b), (b, a)):
+            if p in node: node[p].append(q)
+    def spot(s): t, i, u, side = s; return (VX[i] + side * MOUTH, u) if t == "V" else (u, HY[i] + side * MOUTH)
+    unit = lambda a, b: (lambda d: ((b[0] - a[0]) / d, (b[1] - a[1]) / d))(math.dist(a, b)); add = lambda a, d, r: (a[0] + d[0] * r, a[1] + d[1] * r)
+    where = lambda s: s if s in node else spot(s); R = 6.0; edge = {}
+    def lane(a, b, nxt, speed, turn, frm=-1): L.append({"a": [round(v, 3) for v in a], "b": [round(v, 3) for v in b], "next": nxt, "speed": speed, "walk": 0, "j": -1, "ns": 0, "kind": 2, "from": frm, "turn": turn}); return len(L) - 1
+    def bend(a, da, b, db, to, frm=-1):
+        """From a, driving da, to b, driving db. Returns the first piece."""
+        r = abs((b[0] - a[0]) * da[0] + (b[1] - a[1]) * da[1]); straight = abs(da[0] * db[0] + da[1] * db[1]) > .5; m = 1 if straight else 3; c = add(a, db, r); pts = [a] + [add(add(c, db, -r * math.cos(math.pi * q / 6)), da, r * math.sin(math.pi * q / 6)) for q in (1, 2)] + [b] if not straight else [a, b]
+        first = len(L); [lane(pts[q], pts[q + 1], [first + q + 1] if q < m - 1 else [to], 5 if straight else 4, 1, frm if q == 0 else -1) for q in range(m)]; return first
+    for a, b in E:
+        for p, q in ((a, b), (b, a)): d = unit(where(p), where(q)); edge[p, q] = lane(add(where(p), d, R) if p in node else where(p), add(where(q), d, -R) if q in node else where(q), [], 6, 0)
+    for (p, q), k in list(edge.items()):
+        d = unit(where(p), where(q)); end = tuple(L[k]["b"])
+        if q in node:
+            for o in node[q]:
+                if o != p: e = unit(q, where(o)); L[k]["next"].append(bend(end, d, add(q, e, R), e, edge[q, o]))
+            continue
+        t, i, u, side = q; k2 = 0 if u < HY[1] else 1; i2 = max(j for j in range(3) if VX[j] < u) if t == "H" else 0   # the street it meets
+        both = [(("N", i, k2), (0, 1), 1.9), (("S", i, k2 + 1), (0, -1), -1.9)] if t == "V" else [(("E", i2, i), (1, 0), -1.9), (("W", i2 + 1, i), (-1, 0), 1.9)]
+        for key, e, off in both:
+            r = NEAR if off * side > 0 else FAR; z = (VX[i] + off, u) if t == "V" else (u, HY[i] + off); L[k]["next"].append(bend(end, d, add(z, e, r), e, KEY[key]))
+            bend(add(z, e, -r), e, end, (-d[0], -d[1]), edge[q, p], KEY[key])
+        over = (t, i, u, -side)
+        if (o := next((o for o in edge if o[0] == over), None)): L[k]["next"].append(bend(end, d, spot(over), d, edge[o]))
+    # from the northern alley into the garage's yard and out again: a bend one way, then the other
+    hi = ROWS["N"][1] - 14.15; a = math.acos(1 - (hi - GATE) / 12); xe = -52.0; S = [(xe, hi)] + [(xe - 6 * math.sin(a * k / 3), hi - 6 + 6 * math.cos(a * k / 3)) for k in (1, 2, 3)]; S += [(2 * S[3][0] - q[0], 2 * S[3][1] - q[1]) for q in S[2::-1]]
+    ends = {(round(l["a"][0], 1), round(l["a"][1], 1), l["b"][0] > l["a"][0]): i for i, l in enumerate(L) if l["kind"] == 2 and not l["turn"]}; into = {(round(l["b"][0], 1), round(l["b"][1], 1), l["b"][0] > l["a"][0]): i for i, l in enumerate(L) if l["kind"] == 2 and not l["turn"]}
+    for pts, k, to in ((S, into[-52.0, round(hi, 1), False], ends[-62.9, round(GATE, 1), False]), (S[::-1], into[-62.9, round(GATE, 1), True], ends[-52.0, round(hi, 1), True])):
+        i = len(L); L[k]["next"].append(i); [lane(pts[q], pts[q + 1], [i + q + 1] if q < 5 else [to], 4, 1) for q in range(6)]
+    P["ways"] = [[*l["a"], *l["b"], l.pop("turn")] for l in L if l["kind"] == 2]
+
+
+def tight(x, y, r, straight=False):
+    """Is a car on a back lane closer than r to this point? The long straight alleys count only when asked: what stands along their walls belongs there."""
+    for x0, y0, x1, y1, turn in P["ways"]:
+        if not straight and not turn and abs(y0 - y1) < .01 and any(abs(y0 - a["c"]) < .01 for a in P["alleys"]): continue
+        dx, dy = x1 - x0, y1 - y0; t = max(0, min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy)))
+        if math.hypot(x - x0 - dx * t, y - y0 - dy * t) < r: return True
+    return False
 
 
 def walks():
@@ -208,8 +263,8 @@ P["alleys"] = []
 for b, (x0, x1) in BLOCK.items():
     for r, (y0, y1) in ROWS.items():
         for y in (y0 + 14.15, y1 - 14.15): P["alleys"].append({"axis": "x", "c": round(y, 3), "a": x0, "b": x1, "block": b + r})
-walks(); alley_lanes()
-P["roads"] = [{"x0": VX[0] - 6, "x1": VX[3] + 6, "y0": y - 6, "y1": y + 6} for y in HY] + [{"x0": x - 6, "x1": x + 6, "y0": HY[0] - 6, "y1": HY[2] + 6} for x in VX]
+walks(); back_lanes()
+P["roads"] = [{"x0": VX[0] - 6, "x1": VX[3] + 6, "y0": y - 6, "y1": y + 6} for y in HY] + [{"x0": x - 6, "x1": x + 6, "y0": HY[0] - (EDGE if i == 2 else 6), "y1": HY[2] + (EDGE if i == 2 else 6)} for i, x in enumerate(VX)]
 P["bounds"] = [VX[0] - EDGE - .12, HY[0] - EDGE - .12, VX[3] + EDGE + .12, HY[2] + EDGE + .12]
 
 
@@ -233,11 +288,22 @@ def yaw_at(seg, facing="road"):
 
 
 MOUTHS = [(x, a["c"]) for a in P["alleys"] for x in (a["a"], a["b"])]
+def room(x, y, yaw):
+    """May a car stand here without closing a back lane? A truck turning in needs the space as well."""
+    return not any(tight(*[a + b for a, b in zip((x, y), rot(u, 0, yaw))], 2.7) for u in (-3, -1.5, 0, 1.5, 3))
 def clear_of(x, y, r, *, mouth=True, props=True):
-    if mouth and any(abs(y - c) < 3.6 and abs(x - m) < 12 for m, c in MOUTHS): return False
-    h = next(b for b in P["buildings"] if b.get("id") == "hideout"); gx, gy = at(h, -3, -4)
-    if abs(x - gx) < 8 and abs(y - gy) < 5.5: return False
+    if mouth and any(abs(y - c) < 3.6 and abs(x - m) < 12 for m, c in MOUTHS) or tight(x, y, 2.0): return False
     return not props or all(math.hypot(x - q["x"], y - q["y"]) > r for q in P["props"])
+
+
+def on_steps(x, y, r=.3):
+    """Would a thing at the wall stand in somebody's front steps?"""
+    return any(q[5] < .9 and q[7] < 2 and abs(X) < q[3] + r and abs(Y) < q[4] + r for q in P["boxes"] for X, Y in [rot(x - q[0], y - q[1], -q[2])])
+
+
+def between(x, y):
+    """Are there tall walls on both sides of an alley, to tie a line to?"""
+    return all(any(TOPS[b["kind"]] > 14 and abs(q[0]) < WIDTH[b["kind"]] / 2 - 1 and -.5 < q[1] < DEPTH + .5 for b in P["buildings"] for q in [rot(x - b["x"], y + s * 2.6 - b["y"], -b["yaw"])]) for s in (-1, 1))
 
 
 def lamp(x, y, yaw):
@@ -277,32 +343,36 @@ def furnish():
     P["rail"] = {"x": VX[2], "y0": HY[0] - 70, "y1": HY[2] + 70, "z": 7.37, "gap": 1.88}
     # the far sides of the outer streets, never reached on foot
     out_ = lambda kinds, a, fixed, yaw: [building(k.split(":")[0], *((x, fixed) if yaw in (0, 180) else (fixed, x)), yaw, int((k + ":0").split(":")[1]), solid=False, outer=1) for k, x in fill(kinds, a)]
-    def fill(kinds, a):
-        x, r = a[0], []
-        while x < a[1] - 5:
-            left = a[1] - x; k = next((q for q in [kinds[(len(r) * 7 + int(a[0])) % len(kinds)]] + kinds if WIDTH[q.split(":")[0]] <= left + .6), "Cafe:1"); w = WIDTH[k.split(":")[0]]; r.append((k, x + w / 2)); x += w
+    def fill(kinds, a):   # from a[0] towards a[1], either way; what is left over lies at the far end, round the corner
+        x, r, g = a[0], [], 1 if a[1] > a[0] else -1
+        while (left := (a[1] - x) * g) > 5:
+            k = next((q for q in [kinds[(len(r) * 7 + int(abs(a[0]))) % len(kinds)]] + kinds if WIDTH[q.split(":")[0]] <= left + .6), "Cafe:1"); w = WIDTH[k.split(":")[0]]; r.append((k, x + g * w / 2)); x += g * w
         return r
-    K = ["Tenement:1", "Hotel:1", "Tenement:2", "Cafe:2", "Hotel:2", "Tenement:0", "VelvetHour:1", "Tenement:1", "Cafe:1", "Hotel:0", "VelvetHour:2"]
-    for y, yaw in ((HY[2] + EDGE, 0), (HY[0] - EDGE, 180)): out_(K, (VX[0] - 22, VX[2] - 10.2), y, yaw); out_(K[3:] + K[:3], (VX[2] + 10.2, VX[3] + 22), y, yaw)
-    out_(K[2:] + K[:2], (HY[0] - 10, HY[2] + 10), VX[0] - EDGE, 90); out_(K[5:] + K[:5], (HY[0] - 10, HY[2] + 10), VX[3] + EDGE, -90)
+    K = ["Tenement:1", "Hotel:1", "Tenement:2", "Cafe:2", "Hotel:2", "Tenement:0", "Tenement:2", "Cafe:1", "Hotel:0", "Tenement:0"]
+    N_, S_, W_, E_ = HY[2] + EDGE, HY[0] - EDGE, VX[0] - EDGE, VX[3] + EDGE
+    ends = [("Ferry", "ferry", "Ferry House", W_, HY[1], 90), ("Power", "power", "Sorrow Electric", E_, HY[1], -90), ("Radio", "radio", "Radio Sorrow", VX[1], N_, 0), ("Pier", "pier", "Pier 9", VX[1], S_, 180)]   # what closes the long views
+    for kind, i, _, x, y, yaw in ends: building(kind, x, y, yaw, solid=False, outer=1, id=i)
+    for y, yaw, w in ((N_, 0, 7), (S_, 180, 10)): out_(K, (VX[1] - w, VX[0] - 22), y, yaw); out_(K[2:] + K[:2], (VX[1] + w, VX[2] - 10.2), y, yaw); out_(K[3:] + K[:3], (VX[2] + 10.2, VX[3] + 22), y, yaw)
+    for x, yaw, w in ((W_, 90, 9), (E_, -90, 13)): out_(K[2:] + K[:2], (HY[1] - w, HY[0] - 10), x, yaw); out_(K[5:] + K[:5], (HY[1] + w, HY[2] + 10), x, yaw)
     for s, y in ((1, HY[2] + EDGE), (-1, HY[0] - EDGE)):
         for q, (l, r) in enumerate((("Tenement:2", "Tenement:0"), ("Hotel:1", "Tenement:1"))):
             for k, sx in ((l, -1), (r, 1)): kind, v = k.split(":"); building(kind, VX[2] + sx * EDGE, y + s * (12 + 6.5 + 13 * q), 90 if sx < 0 else -90, int(v), solid=False, outer=1)
         for x in (-4.3, -1.4, 1.5, 4.4): prop("SM_Barricade", VX[2] + x, y + s * 1.4, 180 if s > 0 else 0, -.13)
     # street lamps, parked cars and street furniture
     furn = [("SM_Hydrant", .12), ("SM_Mailbox", .1), ("SM_TrashCan", .3), ("SM_Bench", .12), ("SM_PhoneBooth", .06), (None, .3)]
-    hand = [("SM_PhoneBooth", 5.7, -3.45, 0), ("SM_Mailbox", -2.3, -3.45, 0), ("SM_Hydrant", 9.4, -3.6, 0), ("SM_Newsstand", 11.1, -16.96, 0), ("SM_Bench", -7.1, -3.2, 180), ("SM_TrashCan", -5.0, -.62, 0), ("SM_TrashCan", -5.65, -.55, 40), ("SM_StreetClock", 12.7, -3.3, 90), ("SM_Bench", 17.6, -3.3, 180), ("SM_Mailbox", 2.2, -16.85, 180),
-            ("SM_Crate", 4.92, 6.3, 6), ("SM_TrashCan", 6.3, 9.6, 0), ("SM_TrashCan", 4.86, 9.0, 40), ("SM_CrateStack", -3.55, 11.75, 0), ("SM_Dumpster_Period", .1, 11.75, 0), ("SM_Crate", 6.95, 11.95, 9), ("SM_TrashCan", -6.4, 12.5, 0), ("SM_CrateStack", 14.4, 12.45, 180), ("SM_Dumpster_Period", 20.0, 15.7, 180), ("SM_TrashCan", 25.4, 12.45, 20),
-            ("SM_FireAlarmBox", -16.4, -3.4, 0), ("SM_FireAlarmBox", 41.4, -16.8, 180)]
+    hand = [("SM_PhoneBooth", 8.9, -2.95, 0), ("SM_Mailbox", -2.3, -3.1, 0), ("SM_Hydrant", 10.6, -3.1, 0), ("SM_Newsstand", 21.6, -17.0, 0), ("SM_Bench", -7.1, -3.0, 180), ("SM_TrashCan", -5.0, -.62, 0), ("SM_TrashCan", -5.65, -.55, 40), ("SM_StreetClock", 12.7, -3.1, 90), ("SM_Bench", 17.6, -3.0, 180), ("SM_Mailbox", 2.2, -17.1, 180),
+            ("SM_Crate", 4.92, 6.3, 6), ("SM_TrashCan", 4.86, 9.0, 40), ("SM_CrateStack", -3.55, 11.75, 0), ("SM_Dumpster_Period", .1, 11.75, 0), ("SM_Crate", 9.3, 12.5, 9), ("SM_TrashCan", -6.4, 12.5, 0), ("SM_CrateStack", 14.4, 12.45, 180), ("SM_Dumpster_Period", 20.0, 16.2, 180), ("SM_TrashCan", 25.4, 12.45, 20),
+            ("SM_Crate", -9.4, -3.0, 14), ("SM_CrateStack", -13.2, 12.43, 180), ("SM_Crate", 22.2, 30.7, 9), ("SM_CrateStack", 8.15, -22.6, 90), ("SM_RugRack", 9.15, -26, 0), ("SM_Dumpster_Period", 8.2, -30.0, 90), ("SM_CrateStack", 16.85, -24.0, 90), ("SM_Crate", 16.8, -25.2, 8), ("SM_TrunkStack", 16.9, -29.0, -90), ("SM_FireAlarmBox", -16.4, -3.1, 0), ("SM_FireAlarmBox", 41.4, -17.1, 180)]
     for h in hand: prop(*h)
-    lamps_by = {}
+    for x in (-1.42, 1.42): box(9.15 + x, -26, 0, .05, .05, 2.3, 0, 2)   # the legs of the rug rack
+    lamp(16.75, -21.6, 90); lamp(8.1, -28.2, 90); lamp(-59.3, 4.6, 90); lamp(-50.5, 9.6, 90)     # the two openings
     for seg in segments():
         (x, y), (dx, dy), n, s, sid = seg; m = max(2, round(n / 15)); first = n / m / 2 + (1.4 if s > 0 else -1.4)
         for q in range(m):
-            u = first + n / m * q; lx, ly = on(seg, u, 6.72)
-            while not clear_of(lx, ly, 1.7): u += .5; lx, ly = on(seg, u, 6.72)
+            u = first + n / m * q; lx, ly = on(seg, u, 6.96)
+            while not clear_of(lx, ly, 1.7): u += .5; lx, ly = on(seg, u, 6.96)
             lamp(lx, ly, 0 if dx else 90)
-    main = [("SM_Taxi", 3.2, 1), ("SM_Sedan", -3.6, 1), ("SM_Sedan_Maroon", 13.6, 1), ("SM_Sedan", 20.6, 1), ("SM_Sedan", 35.0, 1), ("SM_Sedan", -12.2, 1), ("SM_Sedan", -.6, -1), ("SM_Sedan_Maroon", 6.4, -1), ("SM_Taxi", 17.2, -1), ("SM_Sedan", 25.4, -1), ("SM_Sedan_Maroon", 32.8, -1), ("SM_Sedan", -8.9, -1)]
+    main = [("SM_Taxi", 3.2, 1), ("SM_Sedan", -3.6, 1), ("SM_Sedan_Maroon", 13.6, 1), ("SM_Sedan", 20.6, 1), ("SM_Sedan", 35.0, 1), ("SM_Sedan", -12.2, 1), ("SM_Sedan", -.6, -1), ("SM_Sedan_Maroon", 5.4, -1), ("SM_Taxi", 21.6, -1), ("SM_Sedan", 28.4, -1), ("SM_Sedan_Maroon", 35.2, -1), ("SM_Sedan", -8.9, -1)]
     for n, x, s in main: car(n, x, HY[1] + s * 4.8, 180 if s > 0 else 0)
     kinds = ["SM_Sedan", "SM_Sedan", "SM_Sedan_Maroon", "SM_Taxi", "SM_Sedan", "SM_DeliveryTruck", "SM_Sedan_Maroon", "SM_Sedan"]
     for seg in segments():
@@ -311,7 +381,7 @@ def furnish():
         u, dense = 5.5, .34 if sid[0] == "H" else .28
         while u < n - 5:
             cx, cy = on(seg, u, 4.8)
-            if rnd.random() < dense and clear_of(cx, cy, 0, props=False): car(kinds[rnd.randrange(8)], cx, cy, (180 if s > 0 else 0) if dx else (90 if s > 0 else -90)); u += 7.4 + rnd.random() * 2
+            if rnd.random() < dense and room(cx, cy, 0 if dx else 90): car(kinds[rnd.randrange(8)], cx, cy, (180 if s > 0 else 0) if dx else (90 if s > 0 else -90)); u += 7.4 + rnd.random() * 2
             else: u += 3.2
     for seg in segments():
         (x, y), (dx, dy), n, s, sid = seg
@@ -321,15 +391,15 @@ def furnish():
             for name, w in furn:
                 if r < w: k = name; break
                 r -= w
-            d = {"SM_Bench": 6.85, "SM_TrashCan": 9.75}.get(k, 6.75); px, py = on(seg, min(u, n - 3), d)
-            if k and clear_of(px, py, 2.3, mouth=True): prop(k, px, py, yaw_at(seg) + (180 if k == "SM_Bench" else 0))
+            d = {"SM_Bench": 7.12, "SM_TrashCan": 9.75}.get(k, 7.0); px, py = on(seg, min(u, n - 3), d)
+            if k and clear_of(px, py, 2.3, mouth=True) and not (k == "SM_TrashCan" and on_steps(px, py)) and not (k == "SM_Bench" and any(math.hypot(px - c["x"], py - c["y"]) < 4.8 for c in P["cars"])): prop(k, px, py, yaw_at(seg) + (180 if k == "SM_Bench" else 0))
     # signals and corners
     for i, x in enumerate(VX):
         for k, y in enumerate(HY):
             for sx, sy, a in ((1, 1, 90), (-1, 1, 180), (-1, -1, -90), (1, -1, 0)): prop("SM_TrafficSignal", x + sx * 7.35, y + sy * 7.35, a, j=k * 4 + i)
-    c = P["yards"][5]; px, py = BLOCK["C"][0], ROWS["S"][1]    # the small square under the tracks
-    for n, x, y, r in (("SM_Newsstand", 7.0, -9.3, 180), ("SM_Bench", 2.4, -4.2, 90), ("SM_Bench", 2.4, -7.4, 90), ("SM_StreetClock", 5.4, -3.0, 0), ("SM_PhoneBooth", 9.9, -2.4, 0), ("SM_TrashCan", 9.9, -6.4, 0), ("SM_Hydrant", 1.2, -1.0, 0), ("SM_Crate", 10.2, -10.6, 12)): prop(n, px + x, py + y, r)
-    lamp(px + 5.4, py - 6.2, 0)
+    px, py = BLOCK["C"][0], ROWS["S"][1]    # Lantern Square: open to Canal Street, to the tracks and to the alley, the bank on its east side
+    for n, x, y, r in (("SM_StreetClock", 8.4, -5.4, 0), ("SM_Bench", 6.6, -5.4, 90), ("SM_Bench", 10.2, -5.4, -90), ("SM_Newsstand", 3.4, -10.6, 180), ("SM_PhoneBooth", 15.7, -1.7, 0), ("SM_TrashCan", 15.9, -3.4, 0), ("SM_Hydrant", 1.2, -1.0, 0), ("SM_Crate", 16.2, -10.8, 12), ("SM_CrateStack", 15.1, -11.2, 0), ("SM_Mailbox", 1.1, -3.4, 90)): prop(n, px + x, py + y, r)
+    lamp(px + 2.6, py - 6.6, 0); lamp(px + 14.0, py - 8.2, 0)
     # alleys and yards
     for a in P["alleys"]:
         near_shop = a["block"] == "BN" and a["c"] < 20
@@ -337,70 +407,80 @@ def furnish():
             if near_shop: break
             x = a["a"] + 5 + 7 * q + rnd.uniform(0, 3); s = 1 if rnd.random() < .5 else -1; k = rnd.choice(["SM_TrashCan", "SM_TrashCan", "SM_CrateStack", "SM_Crate", "SM_TrashCan", "SM_TrunkStack", None, "SM_Dumpster_Period"])
             if k == "SM_Dumpster_Period": continue
-            y = a["c"] + s * 1.72
+            y = a["c"] + s * 1.75
             if k and x < a["b"] - 4 and clear_of(x, y, 1.6, mouth=False): prop(k, x, y, 0 if s < 0 else 180)
         for q in range(int((a["b"] - a["a"]) / 16)):
-            x = a["a"] + 9 + 16 * q + rnd.uniform(-2, 2); prop("SM_Laundry" if q % 2 == 0 else "SM_CablesSpan", x, a["c"], 90, 6.9 + (q % 3) * 3.4 if q % 2 == 0 else 8.6, sx=.78 if q % 2 == 0 else .52)
-            light(x + 4, a["c"] - 1.75, 2.6, WARM, .22, .1, "door")
-    for x, y, a, z in ((-8.8, 12.02, 180, 0), (16.6, 12.02, 180, 0), (30.2, 12.02, 180, 0)): prop("SM_AlleyPipes", x, y, a, z)
+            x = a["a"] + 9 + 16 * q + rnd.uniform(-2, 2); between(x, a["c"]) and prop("SM_Laundry" if q % 2 == 0 else "SM_CablesSpan", x, a["c"], 90, 6.9 + (q % 3) * 3.4 if q % 2 == 0 else 8.6, sx=.8 if q % 2 == 0 else .52)
+    for x, y, w in ((5.6, 1.4, .3), (5.6, 5.4, .3), (5.6, 9.6, .34), *((x, 12.7, .34) for x in (-15.5, -8.5, 8.2, 16, 24, 32, 40, -40, -48, -64, -72, -80))): light(x, y, 3.5, WARM, w, .15, "door")   # one line of lamps from the shop to the hideout
+    light(0, -2.6, 9, AMBER, .8, .8, "sign"); light(-88.5, 24, 9, AMBER, .9, .8, "sign")
+    for x, y, a, z in ((-8.8, 12.02, 180, 0), (16.6, 12.02, 180, 0), (33.6, 12.02, 180, 0)): prop("SM_AlleyPipes", x, y, a, z)
     for b in P["buildings"]:
-        if not b.get("outer") and b["kind"] in ("Tenement", "Hotel", "VelvetHour") and rnd.random() < .5: x, y = at(b, -2.2 if b["kind"] != "Hotel" else 2.2, 12.02); prop("SM_AlleyPipes", x, y, b["yaw"] + 180)
+        if not b.get("outer") and b["kind"] in ("Tenement", "Hotel", "VelvetHour") and rnd.random() < .5: x, y = at(b, -2.2 if b["kind"] != "Hotel" else 2.2, 12.02); tight(x, y, 3.4) or prop("SM_AlleyPipes", x, y, b["yaw"] + 180)
     y = ROWS["N"][0] + 24
-    for n, x, yy, r in (("SM_CrateStack", 17.6, 20.5, 0), ("SM_CrateStack", 18.75, 20.6, 12), ("SM_Crate", 17.7, 22.0, 5), ("SM_Dumpster_Period", 28.9, 24.0, -90), ("SM_TrashCan", 29.9, 27.6, 0), ("SM_TrunkStack", 16.2, 30.6, 180), ("SM_Crate", -3.8, 19.5, 0), ("SM_Crate", -3.9, 20.4, 20), ("SM_TrashCan", -4.9, 22.8, 0), ("SM_Bench", -2.5, 28.8, 90)): prop(n, x, yy, r)
+    for n, x, yy, r in (("SM_CrateStack", 17.6, 20.5, 0), ("SM_CrateStack", 18.75, 20.6, 12), ("SM_Crate", 17.7, 22.0, 5), ("SM_Dumpster_Period", 29.85, 24.4, -90), ("SM_TrashCan", 29.9, 27.6, 0), ("SM_TrunkStack", 16.2, 30.6, 180), ("SM_Crate", -3.8, 19.5, 0), ("SM_Crate", -3.9, 20.4, 20), ("SM_TrashCan", -4.9, 22.8, 0), ("SM_Bench", -2.5, 28.8, 90)): prop(n, x, yy, r)
     car("SM_DeliveryTruck", 23.6, 22.6, 90, id="truck"); car("SM_Sedan", 19.6, 27.6, 90); lamp(15.2, 23.6, 90); lamp(-4.6, 26.2, 90)
     ax = BLOCK["A"][0]
-    for n, x, yy, r in (("SM_CrateStack", 14.6, 19, 90), ("SM_Dumpster_Period", 33.8, 24, -90), ("SM_Crate", 16.4, 29.4, 0), ("SM_CrateStack", 24, 29.8, 10), ("SM_TrashCan", 34.4, 20.4, 0), ("SM_TrunkStack", 28, 18.6, 0)): prop(n, ax + x, yy, r)
-    car("SM_Sedan", ax + 20, 21.5, 0); car("SM_DeliveryTruck", ax + 28, 26.4, 180); lamp(ax + 24, 24, 0)
+    for n, x, yy, r in (("SM_Dumpster_Period", 31.75, 18.6, 0), ("SM_CrateStack", 35.4, 18.6, 0), ("SM_CrateStack", 35.4, 26.4, 90), ("SM_Crate", 35.4, 27.5, 12), ("SM_TrashCan", 35.5, 21.4, 0), ("SM_TrunkStack", 14.0, 22.3, 180)): prop(n, ax + x, yy, r)   # feet pass from Bell's Court into the yard, cars come round by the northern alley
+    car("SM_DeliveryTruck", ax + 26.2, 23.1, 180); lamp(ax + 19.6, 22.3, 0); lamp(ax + 35.3, 30.0, 90)
     cx = BLOCK["C"][0]
-    for q in range(3): car(["SM_Sedan_Maroon", "SM_Sedan", "SM_Taxi"][q], cx + 17.5 + 4.6 * q, 25.6, 90)
+    for q in range(3): car(["SM_Sedan_Maroon", "SM_Sedan", "SM_Taxi"][q], cx + 20.6 + 3.5 * q, 25.6, 90)
     prop("SM_WaterTower", cx + 31.5, 27.5, 0); box(cx + 31.5, 27.5, 0, 1.5, 1.5, 3.4, 0, 1, 1); lamp(cx + 13.6, 23, 90); lamp(cx + 27.4, 18.6, 90)
     for n, x, yy, r in (("SM_Crate", 13.4, 28, 0), ("SM_CrateStack", 13.5, 29.6, 90), ("SM_Bench", 33.6, 20.2, -90), ("SM_Dumpster_Period", 22, 30.9, 180)): prop(n, cx + x, yy, r)
     for b, x0, y0 in (("AS", BLOCK["A"][0], ROWS["S"][0]), ("BS", BLOCK["B"][0], ROWS["S"][0]), ("CS", BLOCK["C"][0], ROWS["S"][0])):
         w = 12.6 if b != "CS" else 12.6
-        for n, x, yy, r in (("SM_CrateStack", 1.2, 18.4, 90), ("SM_Crate", 1.3, 20.2, 8), ("SM_TrashCan", .9, 25.5, 0), ("SM_TrunkStack", 3.4, 30.6, 180)): prop(n, x0 + 12.4 + x, y0 + yy, r)
+        for n, x, yy, r in (("SM_CrateStack", 1.2, 18.4, 90), ("SM_Crate", 1.3, 20.2, 8), ("SM_TrashCan", .9, 25.5, 0), ("SM_TrunkStack", 1.6, 30.6, 180)): prop(n, x0 + 12.4 + x, y0 + yy, r)
         lamp(x0 + 14, y0 + 23, 90)
     car("SM_Sedan", BLOCK["A"][0] + 17.8, ROWS["S"][0] + 22.8, 90); car("SM_DeliveryTruck", BLOCK["B"][0] + 40.6, ROWS["S"][0] + 23.4, 90); car("SM_Sedan_Maroon", BLOCK["C"][0] + 27, ROWS["S"][0] + 24, 0)
     # signs, posters and roofs
     put = lambda b, n, x, y, z, r=0: prop(n, *at(b, x, y), b["yaw"] + r, z)
     for b in P["buildings"]:
         k = b["kind"]
-        if k == "Hotel": put(b, "SM_Sign_Hotel", -5.35, 0, 7)
+        if k == "Hotel" and not b.get("outer"): put(b, "SM_Sign_Hotel", -5.35, 0, 7)
         if k == "VelvetHour" and b["v"] != 1: put(b, "SM_NeonCocktail", -5.8, -.14, 5.2)
-        if b.get("outer"): continue
+        if b.get("outer") or b["kind"] == "Bank": continue
         side = [sg for sg in (-1, 1) if (q := at(b, sg * (WIDTH[k] / 2 + 3), 6)) and not any(math.hypot(q[0] - c[0], q[1] - c[1]) < 6.4 for c in [at(o, 0, 6) for o in P["buildings"] if o is not b])]
         for sg in side:
             if k in ("Garage", "Pawnshop"): continue
             put(b, "SM_PosterSet", sg * (WIDTH[k] / 2 + .02), 5.6, .0, 90 * sg)
             if k == "Cafe": put(b, "SM_NeonArrow", sg * (WIDTH[k] / 2 + .04), 2.2, 4.6, 90 * sg)
         if rnd.random() < .22 and k == "Tenement": put(b, "SM_WaterTower", 3.2, 4.0, 21.05)
-    for i, (x, y) in enumerate(((-9.6, HY[1]), (18.4, HY[1]), (-60, HY[1]), (80, HY[1]))): prop("SM_CablesSpan", x, y, 90, 9.4, sx=2.45)
+    for i, (x, y) in enumerate(((-9.6, HY[1]), (25.0, HY[1]), (-62.5, HY[1]), (80, HY[1]))): prop("SM_CablesSpan", x, y, 90, 9.4, sx=2.45)
     for x, y, r in ((5.1, 7.6, -30), (18.0, 14.9, 80), (VX[2] + 12, -30, 10)): prop("SM_AlleyCat", x, y, r)
     for q in range(12): x, y = rnd.uniform(-12, 38), rnd.choice((-1.2, -2.6, -17.6, -18.6)); prop("SM_Pigeon", x, y, rnd.randrange(360))
-    for x, y in ((-6.2, HY[1]), (24.6, HY[1]), (VX[1], 20), (VX[2], -27), (70, HY[1]), (-60, HY[1]), (VX[1], -46)): prop("SM_SteamVent", x - .26, y - .03, 0, -.135)   # between the lanes, where nobody drives
+    for x, y in ((-6.2, HY[1]), (24.6, HY[1]), (VX[1], 24.1), (VX[2], -21), (70, HY[1]), (-66, HY[1]), (VX[1], -44.3)): prop("SM_SteamVent", x - .26, y - .03, 0, -.135)   # between the lanes, where nobody drives
     # light from shop fronts and signs
     for b in P["buildings"]:
         k = b["kind"]
         for x, y, z, c, p, r in {"Cafe": [(1.6, -1.2, 2.6, WARM, .55, .6), (.2, -1.0, 3.6, TEAL if b["v"] == 0 else AMBER, .3, .6)], "Hotel": [(0, -1.6, 2.6, WARM, .6, .5), (-5.3, -1.5, 10, AMBER, .3, .8)], "Pawnshop": [(-1.4, -1.0, 3.2, WARM, .45, .6), (2.2, .5, 2.6, WARM, .15, .2)], "Tenement": [(0, -.6, 2.8, WARM, .25, .2)],
-                                 "VelvetHour": [(0, -2.4, 3.2, RED if b["v"] != 1 else TEAL, .9, .8), (0, -2.0, 7.0, RED if b["v"] != 1 else TEAL, 1.1, 1), (0, -1.8, 13.5, RED if b["v"] != 1 else TEAL, .7, 1), (-5.8, -1.4, 6.2, TEAL if b["v"] != 1 else WARM, .3, .5)], "Garage": [(-3, -1.1, 3.9, WARM, .5, .2), (2.6, -1.1, 3.4, WARM, .25, .2)]}[k]:
+                                 "VelvetHour": [(0, -2.4, 3.2, RED if b["v"] != 1 else TEAL, .9, .8), (0, -2.0, 7.0, RED if b["v"] != 1 else TEAL, 1.1, 1), (0, -1.8, 13.5, RED if b["v"] != 1 else TEAL, .7, 1), (-5.8, -1.4, 6.2, TEAL if b["v"] != 1 else WARM, .3, .5)], "Garage": [(-3, -1.1, 3.9, WARM, .5, .2), (2.6, -1.1, 3.4, WARM, .25, .2)]}.get(k, ()):
             lx, ly = at(b, x, y); light(lx, ly, z, c, p, r, "neon" if c in (RED, TEAL) else "sign")
         if b.get("room") == "cafe": [light(*at(b, x, y), 2.5, WARM, .38, .3, "room") for x, y in ((-3.9, 1.8), (-1.3, 2.6), (1.2, 1.4), (3.4, 1.4))]
         if b.get("room") == "hotel": [light(*at(b, x, 2.1), 2.9, WARM, .42, .3, "room") for x in (-3.6, 0, 3.6)]
-        if b.get("room") == "hideout": [light(*at(b, x, y), 3.5, WARM, .5, .3, "room") for x, y in ((-3, 4), (-3, 9), (3.4, 6.6))]
+        if b.get("room") == "hideout": [light(*at(b, x, y), z, c, p, r, "room") for x, y, z, c, p, r in home.build()["lights"]]
     for q in P["props"]:
         if q["n"] == "SM_PhoneBooth": light(q["x"], q["y"], 2.2, COLD, .2, .1, "sign")
         if q["n"] == "SM_Newsstand": light(*at(q, 0, -.6), 2.3, WARM, .35, .2, "sign")
-    hide = next(b for b in P["buildings"] if b.get("id") == "hideout"); cafe = next(b for b in P["buildings"] if b.get("id") == "cafe"); hot = next(b for b in P["buildings"] if b.get("id") == "hotel")
+    bank = next(b for b in P["buildings"] if b.get("id") == "bank"); hide = next(b for b in P["buildings"] if b.get("id") == "hideout"); cafe = next(b for b in P["buildings"] if b.get("id") == "cafe"); hot = next(b for b in P["buildings"] if b.get("id") == "hotel")
     P["floors"] = [[*(round(v, 3) for v in at(hot, -5.75, -.05)), *(round(v, 3) for v in at(hot, 5.75, 4.6)), .54], [*(round(v, 3) for v in at(hot, -1.3, -.95)), *(round(v, 3) for v in at(hot, 1.3, -.05)), .54]]
     # the police
     P["spawns"] = [[VX[1] - 3, 21, 0, -1, 0, 0], [VX[1] + 8.6, 30.5, 0, -1, 0, 0], [VX[1] - 8.4, -53, 0, 1, 0, 0], [VX[1] + 3, -39, 0, 1, 0, 0], [VX[2] - 8.4, 29, 0, -1, 0, 0], [VX[2] + 8.4, -39, 0, 1, 0, 0], [VX[2] - 8.4, -40, 0, 1, 0, 0], [-9.0, 34.1, 1, 0, 0, 0], [34, 34.1, -1, 0, 0, 0], [VX[1] - 14, 14.2, 1, 0, 0, 0], [-1.0, 31.2, 0, -1, 0, 0], [22, 31.4, 0, -1, 0, 0],
                    [VX[0] + 1.9, HY[1] - 26, 0, 1, 0, 1], [VX[3] - 1.9, HY[1] + 26, 0, -1, 0, 1], [VX[1] + 1.9, HY[0] + 14, 0, 1, 0, 1], [VX[1] - 1.9, HY[2] - 14, 0, -1, 0, 1], [VX[2] - 1.9, HY[2] - 14, 0, -1, 0, 1], [VX[2] + 1.9, HY[0] + 14, 0, 1, 0, 1]]
-    P["posts"] = [[-2.8, -20.05, 0, 1, 6.3, 0], [5.0, -20.05, 0, 1, 9.7, 0], [14.6, -20.05, 0, 1, 6.3, 0], [-9.6, -20.05, 0, 1, 9.7, 0], [9.0, -20.0, 0, 1, 19.6, 1], [24.0, -20.0, 0, 1, 19.6, 1], [6.4, 16.3, 0, -1, 7.1, 1]]
-    pl = lambda i, n, p, f, k: P["places"].append([i, n, round(p[0], 3), round(p[1], 3), f[0], f[1], k])
+    P["posts"] = [[-2.8, -20.05, 0, 1, 6.3, 0], [5.0, -20.05, 0, 1, 9.7, 0], [19.9, -20.05, 0, 1, 6.3, 0], [-9.6, -20.05, 0, 1, 9.7, 0], [3.0, -20.0, 0, 1, 18.6, 1], [24.0, -20.0, 0, 1, 22.6, 1], [6.4, 16.3, 0, -1, 7.1, 1]]
+    pl = lambda i, n, p, f, k: P["places"].append([i, n, round(p[0], 3), round(p[1], 3), round(f[0], 3), round(f[1], 3), k])
     pl("pawnshop", "Moreau's Loans", (2.2, -1.3), (0, 1), 0); pl("hideout", "Bell and Son, Motor Repairs", at(hide, -3, 5.4), (1, 0), 1)
-    pl("cafe_till", "The Caper, till", at(cafe, -1.2, 2.3), (1, 0), 2); pl("hotel_desk", "Hotel Lantern, front desk", at(hot, 3.4, 2.2), (0, 1), 2); pl("newsstand", "Corner newsstand", (11.1, -18.6), (0, 1), 2); pl("truck", "Dray and Cartage truck", (23.6, 18.9), (0, 1), 2)
-    pl("callbox_1", "Police call box, Nickel Street west", (-16.4, -2.7), (0, -1), 3); pl("callbox_2", "Police call box, Nickel Street east", (41.4, -17.6), (0, 1), 3)
-    pl("secret_1", "A page behind the pipes", (-8.8, 12.7), (0, -1), 4); pl("secret_2", "The cat that wears a key", (5.2, 8.2), (0, -1), 4); pl("secret_3", "Chalk marks under the tracks", (VX[2] + 4.6, HY[1] + pitch * 1.5 - .9), (0, 1), 4); pl("secret_4", "The clock that is always wrong", (px + 5.4, py - 3.7), (0, 1), 4); pl("secret_5", "A bed under the water tower", (cx + 29.6, 27.5), (1, 0), 4)
-    pl("garage_door", "The hideout from the street", at(hide, -3, -2.2), (1, 0), 5); pl("alley", "Alley behind the shop", (2.75, 13.4), (0, -1), 5); pl("square", "Lantern Square", (px + 5.4, py - 1.6), (0, -1), 5); pl("yard", "Loading yard", (19.8, 18.2), (0, 1), 5)
+    pl("cafe_till", "The Caper, till", at(cafe, -1.2, 2.3), (1, 0), 2); pl("hotel_desk", "Hotel Lantern, front desk", at(hot, 3.4, 2.2), (0, 1), 2); pl("newsstand", "Corner newsstand", (21.6, -18.7), (0, 1), 2); pl("truck", "Dray and Cartage truck", (23.6, 18.9), (0, 1), 2)
+    pl("callbox_1", "Police call box, Canal Street west", (-16.4, -2.4), (0, -1), 3); pl("callbox_2", "Police call box, Canal Street east", (41.4, -17.8), (0, 1), 3)
+    pl("secret_1", "A page behind the pipes", (-8.8, 12.7), (0, -1), 4); pl("secret_2", "The cat that wears a key", (5.2, 8.2), (0, -1), 4); pl("secret_3", "Chalk marks under the tracks", (VX[2] + 4.6, HY[1] + pitch * 1.5 - .9), (0, 1), 4); pl("secret_4", "The clock that is always wrong", (px + 8.4, py - 4.6), (0, -1), 4); pl("secret_5", "A bed under the water tower", (cx + 29.6, 27.5), (1, 0), 4)
+    pl("garage_door", "The hideout from the street", at(hide, -3, -2.2), (1, 0), 5); pl("back_gate", "The hideout from the yard", at(hide, -3, 14.4), (-1, 0), 5); pl("court", "Bell's Court", (COURT - 1.8, 3.0), (0, 1), 5); pl("cut", "The Cut", (CUT, -26), (0, -1), 5); pl("phone_booth", "Telephone booth", (8.9, -2.0), (0, -1), 5)
+    pl("bank_front", "Meridian Bank, front doors", at(bank, 0, -1.5), (0, -1), 6); pl("bank_side", "Meridian Bank, night safe on the square", at(bank, 9.5 + .95, 6), (1, 0), 6); pl("bank_back", "Meridian Bank, delivery door in the alley", at(bank, -3, 12.7), (0, 1), 6)
+    for i, n, x, y, fx, fy, *_ in home.build()["places"]: pl(i, n, at(hide, x, y), rot(fx, fy, hide["yaw"]), 8)
+    for i, n, x, y, f in (("crew_dot", "Dot at the walkway's end", 7.6, 13.2, (-1, 0)), ("crew_sal", "Sal by the car", 1.6, 13.4, (1, 0)), ("crew_augie", "Augie at the back door", 3.4, 13.2, (0, -1))): pl(i, n, (x, y), f, 7)
+    P["home"] = [[*(round(v, 3) for v in (min(a[0], c[0]), min(a[1], c[1]), max(a[0], c[0]), max(a[1], c[1])))] for x0, x1, y0, y1 in home.build()["home"] for a, c in [(at(hide, x0, y0), at(hide, x1, y1))]]
+    P["teach"] = [["climb", -9.4, -3.0, .74], ["climb", 4.92, 6.3, .74], ["slide", 9.15, -26.0, 1.2]]   # safe places to try a move for the first time: what, where, how high
+    pl("alley", "Alley behind the shop", (2.75, 13.4), (0, -1), 5); pl("square", "Lantern Square", (px + 8.4, py - 2.2), (0, -1), 5); pl("yard", "Loading yard", (19.8, 18.2), (0, 1), 5)
+    P["landmarks"] = [[i, n, *(round(v, 2) for v in at(next(b for b in P["buildings"] if b.get("id") == i), *TOWER[i][:2])), TOWER[i][2]] for i, n in [("bank", "Meridian Bank")] + [e[1:3] for e in ends]]
+    P["streets"] = [[NAMES["H"][k], VX[0], y, VX[3], y] for k, y in enumerate(HY)] + [[NAMES["V"][i], x, HY[0], x, HY[2]] for i, x in enumerate(VX)]
+    P["junctions"] = [[f"{NAMES['H'][k]} and {NAMES['V'][i]}", x, y] for k, y in enumerate(HY) for i, x in enumerate(VX)]
     cover()
 
 
@@ -439,7 +519,7 @@ def models():
     from kit import buildings as B, ground, props  # noqa: F401  their paints
     from nr_mesh import Mesh as Plain
     T, put, C, out = B.T, B.put, "BldCast", []
-    for name, open_ in (("SM_Bld_Garage", 0), ("SM_Bld_Hideout", 1)):
+    for name, open_ in (("SM_Bld_Garage", 0),):
         r, m = random.Random(5 + open_), B.Mesh(name); W, D, top = 14, 12, 5.0
         B.shell(m, W, D, top, "Brick" if open_ else "BrickDark", 1, [".DAD"] if not open_ else [".D.D"], 4 + open_, gh=1.0, fh=3.4, parapet=.5, front_par=False, lot_windows="")
         gate, door, win = (-5.4, -.6, 0, 3.7), (1.2, 2.3, 0, 2.35), (3.2, 6.0, 1.05, 2.75)
@@ -466,32 +546,8 @@ def models():
         if open_: B.letters(m, "BELL & SON", -3.0, -.135, 4.13, .32, "BldGold", w=.26, t=.055, dep=.02); B.letters(m, "MOTOR REPAIRS", 3.1, -.13, 4.17, .24, "BldChina", w=.18, t=.04, dep=.018)
         else: B.letters(m, "DRAY & CARTAGE CO.", 0, -.13, 4.15, .29, "BldGold", w=.24, t=.05, dep=.02)
         for x in (-4.4, -1.6, 1.8, 4.6): B.goose_lamp(m, x, -.02, 4.62, .75)
-        if open_:   # the room behind the gate
-            B.inbox(m, -6.7, 6.7, .35, 11.7, .015, 4.7, "BldRender", "BldRender", "GndConcreteDark", "BldOak"); y = .36
-            for p, q in (((-6.7, -5.4), (0, 4.7)), ((-.6, 6.7), (0, 4.7)), ((-5.4, -.6), (3.7, 4.7))): m.face([(p[1], y, q[0]), (p[0], y, q[0]), (p[0], y, q[1]), (p[1], y, q[1])], "BldRender")
-            for sg in (-1, 1): m.box(*sorted((sg * 6.7, sg * 6.68)), .4, 11.7, 0, 1.3, "BldCast", "bd")
-            m.box(-6.7, 6.7, 11.68, 11.7, 0, 1.3, "BldCast", "bd")
-            for k in range(4): yy = 1.6 + k * 2.9; m.box(-6.7, 6.7, yy, yy + .14, 4.42, 4.7, "Iron", "lr"); m.bar((-6.7, yy + .07, 3.7), (-5.7, yy + .07, 4.42), .08, "Iron"); m.bar((6.7, yy + .07, 3.7), (5.7, yy + .07, 4.42), .08, "Iron")
-            for x, yy in ((-3, 4), (-3, 9), (3.6, 6.8)): B.pendant(m, x, yy, 4.42, 3.5, .26)
-            m.box(.4, 5.6, 11.0, 11.7, .86, .94, "BldOak"); m.box(.5, 5.5, 11.1, 11.68, .1, .16, "BldOak")
-            for x in (.45, 2.0, 3.6, 5.45): m.box(x, x + .1, 11.05, 11.65, 0, .86, "BldOak", "td")
-            m.box(1.0, 5.0, 11.64, 11.68, 1.25, 2.5, "BldWalnut", "b")                    # tool board
-            for k in range(13): x = 1.2 + k * .29; h = r.uniform(.25, .6); m.box(x, x + .05, 11.60, 11.64, 2.3 - h, 2.3, r.choice(["Chrome", "BldGalv", "Iron"]), "b"); m.box(x - .03, x + .08, 11.59, 11.64, 2.3 - h, 2.36 - h, "Chrome", "b")
-            m.box(1.0, 1.5, 11.15, 11.5, .94, 1.25, "BldRedSeat"); B.turn(m, [(.06, 0), (.06, .2), (0, .24)], "BldGalv", (2.4, 11.3, .94), 10); m.box(3.0, 3.35, 11.2, 11.45, .94, 1.16, "BldBake"); m.box(3.05, 3.3, 11.19, 11.2, 1.0, 1.12, "BldDial", "b")
-            for yy in (6.0, 7.65, 9.3):
-                for x in (5.95, 6.6): m.box(x, x + .06, yy, yy + .06, 0, 1.9, "Iron", "d")
-            for z in (.25, .8, 1.35, 1.88):
-                m.box(5.92, 6.68, 5.98, 9.38, z, z + .03, "BldOak")
-                for k in range(6): yy = 6.15 + k * .54; h = r.uniform(.16, .38); m.box(6.05, 6.5, yy, yy + r.uniform(.2, .42), z + .03, z + .03 + h, r.choice(["BldClay", "BldTin", "BldGalv", "PaintGreen", "BldWalnut", "BldLinen"]), "d")
-            m.box(2.6, 4.6, 6.4, 7.4, .74, .80, "BldOak"); [m.box(x, x + .07, yy, yy + .07, 0, .74, "BldOak", "td") for x in (2.68, 4.45) for yy in (6.48, 7.25)]   # the planning table
-            s = B.Mesh("p"); s.box(-.55, .55, -.36, .36, 0, .004, "BldLinen", "d"); [s.box(-.5 + k * .2, -.485 + k * .2, -.33, .33, .004, .006, "BldVitro", "d") for k in range(6)]; [s.box(-.5, .5, -.3 + k * .2, -.285 + k * .2, .004, .006, "PaintRed" if k == 1 else "BldVitro", "d") for k in range(4)]; put(m, s, T(3.5, 6.9, .80, 8))
-            put(m, B.cup(), T(4.3, 7.15, .80)); put(m, B.cup(), T(2.8, 6.6, .80, 70)); put(m, B.radio(1), T(4.35, 6.6, .80, 200))
-            for x, yy, c in ((-6.3, 11.1, "BldGalv"), (5.95, 1.6, "PaintGreen"), (6.3, 2.05, "BldRust")): B.turn(m, [(.29, 0), (.29, .02), (.275, .04), (.275, .28), (.29, .30), (.275, .32), (.275, .56), (.29, .58), (.275, .60), (.275, .84), (.29, .86), (.27, .88), (0, .875)], c, (x, yy, .015), 18)
-            for k in range(4): B.turn(m, [(.22, 0), (.33, .02), (.34, .09), (.33, .16), (.22, .18), (.20, .09), (.22, 0)], "Rubber", (-6.2, 9.7, .02 + k * .185), 18, top=False)
-            m.box(-4.6, -1.4, 2.6, 2.95, .02, .05, "BldTin"); m.box(-6.66, -6.62, 2.5, 5.7, 1.5, 2.9, "BldVitro", "l"); m.box(-6.62, -6.61, 2.7, 5.5, 1.62, 2.78, "BldLinen", "l")  # map of the city
-            for k in range(6): m.box(-6.61, -6.605, 2.8 + k * .48, 2.83 + k * .48, 1.66, 2.74, "BldVitro", "l")
-            for k in range(3): m.box(-6.61, -6.604, 2.75, 5.45, 1.85 + k * .32, 1.87 + k * .32, "BldVitro" if k != 1 else "PaintRed", "l")
         out.append(B.done(m))
+    import landmarks; out += home.models(P) + landmarks.models(globals())
     m = Plain("SM_Barricade")   # sawhorse with a lamp
     for x in (-1.2, 1.2):
         for s in (-1, 1): m.bar((x, s * .32, 0), (x, 0, 1.02), .07, "BldOak")
@@ -508,7 +564,7 @@ def models():
             for e in (lo, hi): m.face([(x0, e, z), (x1, e, z), (x1, e, z - .06), (x0, e, z - .06)], "GndConcreteDark")
             n, k = round((x1 - x0) / 6), max(1, round((hi - lo) / 6))
             for i in range(n):
-                for j in range(k): a, c, e, g = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n, lo + (hi - lo) * j / k, lo + (hi - lo) * (j + 1) / k; m.face([(a, e, z), (c, e, z), (c, g, z), (a, g, z)], "GndConcreteDark")
+                for j in range(k): a, c, e, g = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n, lo + (hi - lo) * j / k, lo + (hi - lo) * (j + 1) / k; m.face([(a, e, z), (c, e, z), (c, g, z), (a, g, z)], "GndRoad" if y0 + 13 < lo < y1 - 13 else "GndPaving")   # tar between the alleys, slabs in the openings to the street
     out.append(m.finish())
     for o in out: o.location = (0, 0, 0)
     return out
@@ -516,7 +572,7 @@ def models():
 
 furnish()
 b0 = P["bounds"]
-for x, y, hx, hy in ((b0[0] - 1, (b0[1] + b0[3]) / 2, 1, (b0[3] - b0[1]) / 2 + 2), (b0[2] + 1, (b0[1] + b0[3]) / 2, 1, (b0[3] - b0[1]) / 2 + 2), ((b0[0] + b0[2]) / 2, b0[1] - 1, (b0[2] - b0[0]) / 2 + 2, 1), ((b0[0] + b0[2]) / 2, b0[3] + 1, (b0[2] - b0[0]) / 2 + 2, 1)): box(x, y, 0, hx, hy, 20)
+for x, y, hx, hy in ((b0[0] - 1, (b0[1] + b0[3]) / 2, 1.15, (b0[3] - b0[1]) / 2 + 2), (b0[2] + 1, (b0[1] + b0[3]) / 2, 1.15, (b0[3] - b0[1]) / 2 + 2), ((b0[0] + b0[2]) / 2, b0[1] - 1, (b0[2] - b0[0]) / 2 + 2, 1.15), ((b0[0] + b0[2]) / 2, b0[3] + 1, (b0[2] - b0[0]) / 2 + 2, 1.15)): box(x, y, 0, hx, hy, 20)
 # the pawnshop's own walls, round the room that Room knows; the window hides nobody, the wall above it does
 for x0, x1, y0, y1, z0, z1, see in ((-4.5, -4.2, -.35, 11.2, 0, 15.7, 0), (4.2, 4.5, -.35, 11.2, 0, 15.7, 0), (-4.2, -3.75, -.35, -.02, 0, 15.7, 0), (-3.75, 1.15, -.35, -.02, 0, 2.66, 1), (1.15, 1.6, -.35, -.02, 0, 15.7, 0), (2.8, 4.2, -.35, -.02, 0, 15.7, 0),
                                     (-3.75, 2.8, -.35, -.02, 2.66, 15.7, 0), (-4.2, 2.3, 11.02, 11.2, 0, 15.7, 0), (3.2, 4.2, 11.02, 11.2, 0, 15.7, 0), (2.3, 3.2, 11.02, 11.2, 2.1, 15.7, 0), (-4.2, 4.2, -.02, 11.02, 3.6, 15.7, 0)):
@@ -529,7 +585,7 @@ def out():
     T = lambda rows, w=6: ",\n\t".join(", ".join(rows[i:i + w]) for i in range(0, len(rows), w))
     sit = lambda s: "{{" + f(s[0]) + ", " + f(s[1]) + "}, {" + f(s[2]) + ", " + f(s[3]) + "}, " + f(s[4]) + f", {s[5]}" + "}"
     cars = ["{{" + f(c["x"]) + ", " + f(c["y"]) + "}, {" + f(math.cos(math.radians(c["yaw"]))) + ", " + f(math.sin(math.radians(c["yaw"]))) + "}, " + str({"SM_Sedan": 0, "SM_Sedan_Maroon": 1, "SM_Taxi": 2, "SM_PoliceCar": 3, "SM_DeliveryTruck": 4}[c["n"]]) + "}" for c in P["cars"]]
-    lane = lambda l: "{{" + f(l["a"][0]) + ", " + f(l["a"][1]) + "}, {" + f(l["b"][0]) + ", " + f(l["b"][1]) + "}, {" + ", ".join(str(v) for v in (l["next"] + [-1] * 3)[:3]) + "}, " + f(l["speed"]) + f", {'true' if l['walk'] else 'false'}, {l['j']}, {l['ns']}, {l['kind']}" + "}"
+    lane = lambda l: "{{" + f(l["a"][0]) + ", " + f(l["a"][1]) + "}, {" + f(l["b"][0]) + ", " + f(l["b"][1]) + "}, {" + ", ".join(str(v) for v in (l["next"] + [-1] * 3)[:3]) + "}, " + f(l["speed"]) + f", {'true' if l['walk'] else 'false'}, {l['j']}, {l['ns']}, {l['kind']}, {l.get('from', -1)}" + "}"
     b = P["bounds"]
     s = f"""// Generated by Art/district.py from the same plan as the picture. Do not edit by hand.
 // Metres in the shop's frame. Boxes: middle, turn in degrees, half sizes, bottom, top, kind (0 building, 1 prop, 2 post, 3 the shop's walls), see-through.
@@ -540,10 +596,13 @@ struct XY {{ float X, Y; }};
 struct BoxDef {{ float X, Y, Yaw, HX, HY, Z0, Z1; int Kind; int See; }};
 struct SpotDef {{ XY At, Face; float Z; int Kind; }};
 struct CarDef {{ XY At, Face; int Model; }};                      // 0 black sedan, 1 maroon sedan, 2 taxi, 3 squad car, 4 delivery truck
-struct LaneDef {{ XY A, B; int Next[3]; float Speed; bool bWalk; int Junction, NorthSouth, Kind; }};
+struct LaneDef {{ XY A, B; int Next[3]; float Speed; bool bWalk; int Junction, NorthSouth, Kind, From; }};
+struct LandmarkDef {{ const char* Id; const char* Name; XY At; float Top; }};      // seen from afar, not reached
+struct StreetDef {{ const char* Name; XY A, B; }};
 struct PlaceDef {{ const char* Id; const char* Name; XY At, Face; int Kind; }};
 constexpr float MinX = {f(b[0])}, MinY = {f(b[1])}, MaxX = {f(b[2])}, MaxY = {f(b[3])};
 constexpr float Floors[][5] = {{{", ".join("{" + ", ".join(f(v) for v in r) + "}" for r in P["floors"])}}}; // x0, y0, x1, y1, height
+constexpr float Home[][4] = {{{", ".join("{" + ", ".join(f(v) for v in r) + "}" for r in P["home"])}}}; // where the crew is safe: x0, y0, x1, y1
 constexpr XY Roads[][2] = {{{", ".join("{{" + f(r["x0"]) + ", " + f(r["y0"]) + "}, {" + f(r["x1"]) + ", " + f(r["y1"]) + "}}" for r in P["roads"])}}};
 
 constexpr BoxDef Boxes[] = {{
@@ -563,6 +622,12 @@ constexpr SpotDef Posts[] = {{
 }};
 constexpr PlaceDef Places[] = {{
 	{T(['{"' + q[0] + '", "' + q[1] + '", {' + f(q[2]) + ", " + f(q[3]) + "}, {" + f(q[4]) + ", " + f(q[5]) + f"}}, {q[6]}" + "}" for q in P["places"]], 2)}
+}};
+constexpr LandmarkDef Landmarks[] = {{
+	{T(['{"' + q[0] + '", "' + q[1] + '", {' + f(q[2]) + ", " + f(q[3]) + "}, " + f(q[4]) + "}" for q in P["landmarks"]], 3)}
+}};
+constexpr StreetDef Streets[] = {{
+	{T(['{"' + q[0] + '", {' + f(q[1]) + ", " + f(q[2]) + "}, {" + f(q[3]) + ", " + f(q[4]) + "}}" for q in P["streets"]], 3)}
 }};
 constexpr LaneDef Lanes[] = {{
 	{T([lane(q) for q in P["lanes"]], 3)}

@@ -292,11 +292,11 @@ def elevated(L=12.0):
         for dx in (-.16, .16):
             m.box(dx - .03, dx + .03, y - .2, y + .2, 0, H, "Metal")
         m.box(-.13, .13, y - .02, y + .02, 0, H, "Metal")
-        m.box(-.35, .35, y - .35, y + .35, 0, .12, "Metal"); m.box(-.5, .5, y - .5, y + .5, -.05, .04, "Stone")
+        m.box(-.35, .35, y - .35, y + .35, 0, .12, "Metal"); m.box(-.5, .5, y - .5, y + .5, -.05, .07, "Stone")
         for z in (.4, .9, 5.2, 5.7):
             for dy in (-.13, .13):
                 for sx in (-1, 1):
-                    m.box(sx * .205 - .015, sx * .205 + .015, dy - .025, dy + .025, z - .025, z + .025, "Metal")
+                    m.box(sx * .205 - .015, sx * .205 + .015, y + dy - .025, y + dy + .025, z - .025, z + .025, "Metal")
         # arched braces along the line
         for s in (-1, 1):
             m.tube([(s * .15, y, H - 1.7), (s * .5, y, H - .8), (s * 1.2, y, H - .25), (s * 1.9, y, H)], .06, "Metal", 6)

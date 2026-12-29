@@ -1,9 +1,11 @@
 // Promises of the open district: everything can be reached, nobody gets stuck, sight is honest.
 #include "NRHeist.h"
 #include "NRWorld.h"
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <functional>
+#include <queue>
 #include <set>
 using namespace nr;
 static int Pass = 0, Fail = 0;
@@ -27,22 +29,92 @@ static void Arrivals(World& W) { // police never appear in sight of anybody in t
 	T(Seen == 0); int Good = 0; for (const Spot& S : W.Posts()) for (float X : {2.2f, -1.f, 5.6f}) Good += W.Sees(S.At, S.Z + 1.5f, {X, S.At.Y < 0.f ? -2.f : 12.8f}, 1.4f); T(Good >= int(W.Posts().size())); T(W.Posts().size() >= 4);
 	W.bShutterOpen = W.bBackOpen = false; for (Door& D : W.Shop.Doors) D.bOpen = false;
 }
+// ---- lanes
+static Pt Joint(const World& W, int A, int B) { // where one lane passes over into the next
+	const auto &P = W.Lanes()[size_t(A)], &Q = W.Lanes()[size_t(B)]; return P.Kind == 2 && Q.Kind != 2 ? P.B : Q.A;
+}
+static std::vector<std::vector<int>> Follow(const World& W) { // every way on, those off the middle of a street included
+	const auto& L = W.Lanes(); std::vector<std::vector<int>> On(L.size()); for (size_t K = 0; K < L.size(); ++K) { for (int N : L[K].Next) if (N >= 0) On[K].push_back(N); if (L[K].From >= 0) On[size_t(L[K].From)].push_back(int(K)); } return On;
+}
+static size_t Spread(const std::vector<std::vector<int>>& On, int From) { std::vector<char> Hit(On.size()); std::vector<int> S{From}; Hit[size_t(From)] = 1; size_t N = 0; while (!S.empty()) { const int K = S.back(); S.pop_back(); ++N; for (int J : On[size_t(K)]) if (!Hit[size_t(J)]) { Hit[size_t(J)] = 1; S.push_back(J); } } return N; }
 static void Roads(const World& W) { // everybody can drive and walk from any stretch to any other, and back
-	const auto& L = W.Lanes(); int Gaps = 0, Both = 0, Streets = 0;
-	for (const auto& A : L) for (int N : A.Next) if (N >= 0) { T(size_t(N) < L.size()); if ((A.Kind == 2 ? SegmentDistance(A.B, L[size_t(N)].A, L[size_t(N)].B) > 4.f : A.B.Dist(L[size_t(N)].A) > 0.3f) || A.bWalk != L[size_t(N)].bWalk) { ++Gaps; std::printf("  gap at %.1f %.1f, %.1f %.1f, kind %d\n", double(A.B.X), double(A.B.Y), double(L[size_t(N)].A.X), double(L[size_t(N)].A.Y), A.Kind); } } T(Gaps == 0);
-	for (int Kind = 0; Kind < 2; ++Kind) {
-		std::vector<int> Mine; for (size_t K = 0; K < L.size(); ++K) if (L[K].bWalk == (Kind == 1) && L[K].Kind != 2) Mine.push_back(int(K)); std::vector<std::vector<int>> On(L.size()), Back(L.size()); for (int K : Mine) for (int N : L[size_t(K)].Next) if (N >= 0) { On[size_t(K)].push_back(N); Back[size_t(N)].push_back(K); }
-		for (const auto* E : {&On, &Back}) { std::vector<char> Hit(L.size()); std::vector<int> S{Mine[0]}; Hit[size_t(Mine[0])] = 1; size_t N = 0; while (!S.empty()) { const int K = S.back(); S.pop_back(); ++N; for (int J : (*E)[size_t(K)]) if (!Hit[size_t(J)]) { Hit[size_t(J)] = 1; S.push_back(J); } } T(N == Mine.size()); if (N != Mine.size()) std::printf("  %zu of %zu\n", N, Mine.size()); }
-	}
+	const auto& L = W.Lanes(); int Gaps = 0, Both = 0, Streets = 0, Bent = 0; float Tight_ = 99.f; const auto Dot = [](Pt A, Pt B) { return A.X * B.X + A.Y * B.Y; }; const auto Way = [&](int K) { return Norm(L[size_t(K)].B - L[size_t(K)].A); };
+	const auto Meet = [&](int A, int B, bool bOut) { // A runs into B, or (bOut) B leaves A anywhere: no gap, and never round a corner on the spot
+		const auto &P = L[size_t(A)], &Q = L[size_t(B)]; const Pt X = bOut ? Q.A : Joint(W, A, B); const float D = std::max(bOut || (P.Kind == 2 && Q.Kind != 2) ? 0.f : P.B.Dist(Q.A), SegmentDistance(X, bOut ? P.A : Q.A, bOut ? P.B : Q.B));
+		if (D > 0.3f || P.bWalk != Q.bWalk) { ++Gaps; std::printf("  gap of %.2f at %.1f %.1f, kind %d\n", double(D), double(X.X), double(X.Y), P.Kind); } if ((P.Kind == 2 || Q.Kind == 2) && Dot(Way(A), Way(B)) < 0.85f) { ++Bent; std::printf("  kink at %.1f %.1f\n", double(X.X), double(X.Y)); } };
+	for (size_t K = 0; K < L.size(); ++K) { for (int N : L[K].Next) if (N >= 0) { T(size_t(N) < L.size()); Meet(int(K), N, false); } if (L[K].From >= 0) { T(L[K].Kind == 2 && L[size_t(L[K].From)].Kind == 0 && !L[size_t(L[K].From)].bWalk); Meet(L[K].From, int(K), true); } } T(Gaps == 0); T(Bent == 0);
+	for (int Kind = 0; Kind < 3; ++Kind) { // streets alone, pavements, then streets and back lanes together
+		const auto Mine_ = [&](size_t K) { return L[K].bWalk == (Kind == 1) && (Kind == 2 || L[K].Kind != 2); }; size_t Mine = 0; int First = -1; auto On = Follow(W); std::vector<std::vector<int>> Back(L.size());
+		for (size_t K = 0; K < L.size(); ++K) { if (!Mine_(K)) { On[K].clear(); continue; } ++Mine; if (First < 0) First = int(K); auto& O = On[K]; O.erase(std::remove_if(O.begin(), O.end(), [&](int N) { return !Mine_(size_t(N)); }), O.end()); for (int N : O) Back[size_t(N)].push_back(int(K)); }
+		const size_t A = Spread(On, First), B = Spread(Back, First); T(A == Mine && B == Mine); if (A != Mine || B != Mine) std::printf("  kind %d: %zu there, %zu back, of %zu\n", Kind, A, B, Mine); }
 	for (const auto& A : L) if (!A.bWalk && A.Kind == 0) { ++Streets; for (const auto& B : L) if (!B.bWalk && B.Kind == 0 && A.A.Dist(B.B) < 5.f && A.B.Dist(B.A) < 5.f) { ++Both; break; } } T(Both == Streets);
-	int Blocked = 0; for (const auto& A : L) if (!A.bWalk) { const Pt D = Norm(A.B - A.A); const float E = A.A.Dist(A.B); for (float S = 0.f; S <= E; S += 0.8f) { const Pt P = A.A + D * S, V = W.PushBox(P, D, A.Kind == 2 ? Pt{2.66f, 0.96f} : Pt{2.7f, 1.0f}); if (Len(V) > 0.02f) { ++Blocked; std::printf("  lane kind %d blocked at %.1f %.1f\n", A.Kind, double(P.X), double(P.Y)); break; } } } T(Blocked == 0);
+	int Blocked = 0, Back = 0; for (const auto& A : L) if (!A.bWalk) { Back += A.Kind == 2; const Pt D = Norm(A.B - A.A); const float E = A.A.Dist(A.B); for (float S = 0.f; S <= E; S += 0.4f) for (int Kind = 0; Kind < 2; ++Kind) { // room for the sedan with 15 cm to spare on each side, and for the truck
+		const Pt P = A.A + D * S, V = W.PushBox(P, D, Kind ? Pt{3.0f, 1.12f} : Pt{2.7f, 1.11f}); if (Len(V) > 0.02f) { ++Blocked; std::printf("  lane kind %d is too tight for the %s at %.1f %.1f, %.2f m\n", A.Kind, Kind ? "truck" : "sedan", double(P.X), double(P.Y), double(Len(V))); S = 1e9f; break; } } } T(Blocked == 0);
+	for (size_t K = 0; K < L.size(); ++K) if (L[K].Kind == 2) for (int N : L[K].Next) if (N >= 0 && L[size_t(N)].Kind == 2) { const float A = std::acos(std::clamp(Dot(Way(int(K)), Way(N)), -1.f, 1.f)); if (A > 0.3f) Tight_ = std::min(Tight_, 0.5f * (L[K].A.Dist(L[K].B) + L[size_t(N)].A.Dist(L[size_t(N)].B)) / A); } T(Tight_ > 5.8f); // the measured cars turn on 11.6 m
+	std::printf("%d back lanes, sharpest turn %.1f m\n", Back, double(Tight_));
 	Blocked = 0; for (const auto& A : L) if (A.bWalk) for (float S = 0.f; S <= 1.f; S += 0.1f) if (!W.Free(A.A + (A.B - A.A) * S, 0.25f)) { ++Blocked; const Pt P = A.A + (A.B - A.A) * S; std::printf("  pavement blocked at %.1f %.1f\n", double(P.X), double(P.Y)); break; } T(Blocked == 0);
-	// two ways home by car
-	const auto Drive = [&](const std::set<int>& Off, std::vector<int>& Way) { const Pt From{2.2f, -8.2f}, To = W.Find("garage_door")->At; const auto Closest = [&](Pt P) { int B = -1; float D = 1e9f; for (size_t K = 0; K < L.size(); ++K) if (!L[K].bWalk && L[K].Kind != 1) { const float E = SegmentDistance(P, L[K].A, L[K].B); if (E < D) { D = E; B = int(K); } } return B; };
-		const int A = Closest(From), Z = Closest(To); std::vector<float> D(L.size(), 1e9f); std::vector<int> Up(L.size(), -1); D[size_t(A)] = L[size_t(A)].B.Dist(From); using Q = std::pair<float, int>; std::priority_queue<Q, std::vector<Q>, std::greater<Q>> O; O.push({D[size_t(A)], A});
-		while (!O.empty()) { const Q C = O.top(); O.pop(); if (C.first > D[size_t(C.second)]) continue; for (int N : L[size_t(C.second)].Next) if (N >= 0 && !Off.count(N)) { const float E = C.first + (N == Z ? L[size_t(N)].A.Dist(To) : L[size_t(N)].A.Dist(L[size_t(N)].B)); if (E < D[size_t(N)]) { D[size_t(N)] = E; Up[size_t(N)] = C.second; O.push({E, N}); } } }
-		Way.clear(); for (int K = Z; K >= 0; K = Up[size_t(K)]) Way.push_back(K); return D[size_t(Z)]; };
-	std::vector<int> One, Two; const float A = Drive({}, One); std::set<int> Shut(One.begin() + 1, One.end() - 1); const float B = Drive(Shut, Two); T(A > 110.f && A < 260.f); T(B < 1e8f); std::printf("drive to the hideout: %.0f m, another way %.0f m\n", double(A), double(B));
+}
+// Ways home by car, from both sides of the shop: over the lanes, in the direction they run, streets dearer or cheaper than back lanes.
+struct Ride { float Long = 1e9f, Street = 0.f; std::vector<int> Way; };
+static Ride Home(const World& W, Pt From, const std::set<int>& Off, float Back, float Street) {
+	const auto& L = W.Lanes(); const Pt To = W.Find("hideout")->At; struct Stop { int Lane; float S; }; std::vector<Stop> St; std::vector<std::vector<int>> Of(L.size()); struct Edge { int To; float M; int Lane; }; std::vector<std::vector<Edge>> E;
+	const auto Along = [&](int K, Pt P) { const auto& A = L[size_t(K)]; const float M = A.A.Dist(A.B); return M < 0.01f ? 0.f : std::clamp(((P.X - A.A.X) * (A.B.X - A.A.X) + (P.Y - A.A.Y) * (A.B.Y - A.A.Y)) / M, 0.f, M); };
+	const auto Add = [&](int K, float S) { for (int I : Of[size_t(K)]) if (std::fabs(St[size_t(I)].S - S) < 0.01f) return I; St.push_back({K, S}); E.emplace_back(); Of[size_t(K)].push_back(int(St.size()) - 1); return int(St.size()) - 1; };
+	const auto Join = [&](int A, float S, int B, Pt P) { const int X = Add(A, S), Y = Add(B, Along(B, P)); E[size_t(X)].push_back({Y, 0.f, -1}); };
+	for (size_t K = 0; K < L.size(); ++K) if (!L[K].bWalk) { Add(int(K), 0.f); for (int N : L[K].Next) if (N >= 0) Join(int(K), L[K].A.Dist(L[K].B), N, Joint(W, int(K), N)); if (L[K].From >= 0) Join(L[K].From, Along(L[K].From, L[K].A), int(K), L[K].A); }
+	std::vector<int> Start; std::set<int> Goals; int Goal = -1; for (size_t K = 0; K < L.size(); ++K) if (!L[K].bWalk && !Off.count(int(K))) { if (L[K].A.Dist(L[K].B) > 8.f && SegmentDistance(From, L[K].A, L[K].B) < 4.2f) Start.push_back(Add(int(K), Along(int(K), From))); if (SegmentDistance(To, L[K].A, L[K].B) < 1.5f) Goals.insert(Add(int(K), Along(int(K), To))); }
+	for (size_t K = 0; K < L.size(); ++K) { auto& O = Of[K]; std::sort(O.begin(), O.end(), [&](int A, int B) { return St[size_t(A)].S < St[size_t(B)].S; }); if (!Off.count(int(K))) for (size_t I = 1; I < O.size(); ++I) E[size_t(O[I - 1])].push_back({O[I], St[size_t(O[I])].S - St[size_t(O[I - 1])].S, int(K)}); }
+	std::vector<float> D(St.size(), 1e9f), M(St.size()), Str(St.size()); std::vector<int> Up(St.size(), -1); using Q = std::pair<float, int>; std::priority_queue<Q, std::vector<Q>, std::greater<Q>> O; for (int S : Start) { D[size_t(S)] = 0.f; O.push({0.f, S}); }
+	while (!O.empty()) { const Q C = O.top(); O.pop(); const size_t K = size_t(C.second); if (C.first > D[K]) continue; if (Goals.count(C.second)) { Goal = C.second; break; } for (const Edge& G : E[K]) { const bool bBack = L[size_t(G.Lane < 0 ? 0 : G.Lane)].Kind == 2; const float F = C.first + G.M * (bBack ? Back : Street); const size_t T_ = size_t(G.To); if (F < D[T_]) { D[T_] = F; M[T_] = M[K] + G.M; Str[T_] = Str[K] + (bBack ? 0.f : G.M); Up[T_] = int(K); O.push({F, G.To}); } } }
+	Ride R; if (Goal < 0) return R; R.Long = M[size_t(Goal)]; R.Street = Str[size_t(Goal)]; for (int K = Goal; K >= 0; K = Up[size_t(K)]) if (const int A = St[size_t(K)].Lane; R.Way.empty() || R.Way.back() != A) R.Way.push_back(A); std::reverse(R.Way.begin(), R.Way.end()); return R;
+}
+static void Getaways(const World& W) { // two that feel different, whichever side of the shop the car stands on
+	const struct { const char* Name; Pt At; } Side[] = {{"street", {0.4f, -8.f}}, {"alley", {4.9f, 14.8f}}};
+	for (const auto& S : Side) {
+		const Ride A = Home(W, S.At, {}, 3.f, 1.f), B = Home(W, S.At, {}, 1.f, 3.f); std::set<int> Used; for (int K : A.Way) if (W.Lanes()[size_t(K)].A.Dist(S.At) > 45.f && W.Lanes()[size_t(K)].B.Dist(W.Find("hideout")->At) > 12.f) Used.insert(K); const Ride C = Home(W, S.At, Used, 1.f, 1.f);
+		int Same = 0; for (int K : B.Way) Same += int(std::count(A.Way.begin(), A.Way.end(), K)); std::printf("home from the %s: by the streets %.0f m (%.0f %% street), by the back lanes %.0f m (%.0f %% street), without the first way %.0f m; %d lanes in common\n", S.Name, double(A.Long), double(100.f * A.Street / A.Long), double(B.Long), double(100.f * B.Street / B.Long), double(C.Long), Same);
+		T(A.Long > 100.f && A.Long < 330.f); T(B.Long > 90.f && B.Long < 330.f); T(A.Street > 0.6f * A.Long); T(B.Street < 0.45f * B.Long); T(C.Long < 420.f); }
+}
+// ---- on foot: the graph of DESIGN.md, walked
+struct Floor_ { // what somebody of a given half width can reach, in squares of a quarter metre
+	static constexpr float S = 0.25f; int NX = int((district::MaxX - district::MinX) / S), NY = int((district::MaxY - district::MinY) / S); std::vector<uint8_t> Ok; std::vector<float> D;
+	Floor_(const World& W, float R) : Ok(size_t(NX * NY)) { for (int Y = 0; Y < NY; ++Y) for (int X = 0; X < NX; ++X) if (const Pt P = At(X, Y); !W.Inside(P)) Ok[size_t(Y * NX + X)] = W.Free(P, R); }
+	Pt At(int X, int Y) const { return {district::MinX + (float(X) + 0.5f) * S, district::MinY + (float(Y) + 0.5f) * S}; }
+	int Of(Pt P) const { int B = -1; float E = 1.6f; const int X0 = int((P.X - district::MinX) / S), Y0 = int((P.Y - district::MinY) / S); for (int Y = Y0 - 6; Y <= Y0 + 6; ++Y) for (int X = X0 - 6; X <= X0 + 6; ++X) if (X >= 0 && Y >= 0 && X < NX && Y < NY && Ok[size_t(Y * NX + X)]) if (const float F = At(X, Y).Dist(P); F < E) { E = F; B = Y * NX + X; } return B; }
+	float Walk(Pt A, Pt B, std::vector<int>* Way = nullptr) {
+		const int F = Of(A), Z = Of(B); if (F < 0 || Z < 0) return 1e9f; D.assign(Ok.size(), 1e9f); std::vector<int> Up(Way ? Ok.size() : 0, -1); using Q = std::pair<float, int>; std::priority_queue<Q, std::vector<Q>, std::greater<Q>> O; D[size_t(F)] = 0.f; O.push({0.f, F});
+		while (!O.empty()) { const Q C = O.top(); O.pop(); if (C.second == Z) break; if (C.first > D[size_t(C.second)]) continue; const int X = C.second % NX, Y = C.second / NX; for (int I = 0; I < 9; ++I) { const int A_ = X + I % 3 - 1, B_ = Y + I / 3 - 1; if (A_ < 0 || B_ < 0 || A_ >= NX || B_ >= NY || !Ok[size_t(B_ * NX + A_)] || !Ok[size_t(Y * NX + A_)] || !Ok[size_t(B_ * NX + X)]) continue; const float E = C.first + (I % 2 ? 1.f : 1.4142f) * S; if (E < D[size_t(B_ * NX + A_)]) { D[size_t(B_ * NX + A_)] = E; if (Way) Up[size_t(B_ * NX + A_)] = C.second; O.push({E, B_ * NX + A_}); } } }
+		if (Way) for (int K = D[size_t(Z)] < 1e8f ? Z : -1; K >= 0; K = Up[size_t(K)]) Way->push_back(K); return D[size_t(Z)]; }
+	float Other(Pt A, Pt B, float Keep, float Shut) { // the way that is left when the shortest one is closed, but for its two ends
+		std::vector<int> Way; if (Walk(A, B, &Way) > 1e8f) return 1e9f; const auto Was = Ok; const int R = int(Shut / S); for (int K : Way) { const Pt P = At(K % NX, K / NX); if (P.Dist(A) < Keep || P.Dist(B) < Keep) continue; for (int Y = -R; Y <= R; ++Y) for (int X = -R; X <= R; ++X) if (const int C = K + Y * NX + X; C >= 0 && size_t(C) < Ok.size() && std::hypot(float(X), float(Y)) <= float(R)) Ok[size_t(C)] = 0; }
+		const float L = Walk(A, B); Ok = Was; return L; }
+};
+static void Routes(World& W) {
+	W.bShutterOpen = W.bBackOpen = false; Floor_ Slim(W, 0.3f), Broad(W, 0.55f); const auto At = [&](const char* Id) { return W.Find(Id)->At; }; const Pt Front = At("pawnshop"), Alley = At("alley"), Way_{5.6f, 5.f};
+	const struct { const char* Name; Pt A, B; float Most; bool bTwo; } Links[] = { // the connections a job needs. Broad: 1.1 m free all the way, so that a man with a bag need not aim
+		{"Canal Street, the shop", {-14.f, -2.f}, Front, 20.f, false}, {"the shop, the walkway", Front, Way_, 10.f, true}, {"the walkway, the alley", Way_, Alley, 11.f, true}, {"the shop, the alley", Front, Alley, 20.f, true}, {"the alley, the yard", Alley, At("yard"), 22.f, true}, {"the yard, the alley to the north", At("yard"), {20.f, 34.1f}, 22.f, true},
+		{"the shop, the Cut", Front, At("cut"), 32.f, true}, {"the Cut, the lane to the south", At("cut"), {12.5f, -34.3f}, 12.f, true}, {"the shop, under the tracks", Front, {52.7f, -8.f}, 58.f, true}, {"the shop, Lantern Square", Front, At("square"), 80.f, true}, {"Canal Street, Bell's Court", {-50.f, -2.f}, At("court"), 12.f, true}, {"Bell's Court, the yard gate", At("court"), At("back_gate"), 40.f, true},
+		{"the yard gate, the hideout", At("back_gate"), At("hideout"), 11.f, true}, {"the hideout, Quay Road", At("hideout"), At("garage_door"), 11.f, true}, {"the square, the bank", At("square"), At("bank_front"), 25.f, true}, {"the bank's side, its back", At("bank_side"), At("bank_back"), 24.f, true}, {"Canal Street, the cafe till", {37.7f, -2.f}, At("cafe_till"), 10.f, false}, {"Canal Street, the hotel desk", {26.7f, -2.f}, At("hotel_desk"), 10.f, false}};
+	for (const auto& L : Links) { const float A = Slim.Walk(L.A, L.B), B = Broad.Walk(L.A, L.B), C = L.bTwo ? Slim.Other(L.A, L.B, std::min(6.f, 0.25f * A), 1.2f) : 0.f; const bool bOk = A <= L.Most && B <= A * 1.15f + 2.f && C < 260.f; T(A <= L.Most); T(B <= A * 1.15f + 2.f); T(C < 260.f); std::printf("%s %-34s %5.1f m, with 1.1 m of room %5.1f m, another way %5.1f m\n", bOk ? " " : "!", L.Name, double(A), double(std::min(B, 999.f)), double(std::min(C, 999.f))); }
+	for (const auto& P : W.Places()) { const bool bBig = P.Kind != 4 && P.Kind != 8 && P.Kind != 2; const float A = (bBig ? Broad : Slim).Walk(Front, P.At); T(A < 400.f); if (A > 400.f) std::printf("  place %s is hard to reach\n", P.Id); }
+}
+static bool Climbs(const World& W, Pt P) { // over something low, straight away from here
+	for (int K = 0; K < 16; ++K) { const Pt D{std::cos(0.3927f * float(K)), std::sin(0.3927f * float(K))}; bool bHigh = false; for (float S = 0.f; S < 2.6f && !bHigh; S += 0.1f) { const Pt Q = P + D * S; if (W.Linked(Q)) return true; for (const auto& B : district::Boxes) if (B.Z1 > 1.1f && B.Z0 < 1.9f) { const float A = B.Yaw * 0.0174533f, X = Q.X - B.X, Y = Q.Y - B.Y; if (std::fabs(X * std::cos(A) + Y * std::sin(A)) < B.HX + 0.27f && std::fabs(Y * std::cos(A) - X * std::sin(A)) < B.HY + 0.27f) { bHigh = true; break; } } } } return false;
+}
+static void Holes(World& W) { // nobody stands where he cannot walk away from, and nobody stays outside the town
+	int N = 0, Off = 0; float Worst = 0.f; Pt Was{1e3f, 1e3f}; for (float Y = district::MinY + 0.1f; Y < district::MaxY; Y += 0.2f) for (float X = district::MinX + 0.1f; X < district::MaxX; X += 0.2f) { const Pt P{X, Y}; if (!W.Free(P)) continue; ++N; if (W.Linked(P) || Climbs(W, P)) continue; ++Off; const Pt Q = W.Rescue(P); Worst = std::max(Worst, Q.Dist(P)); if (P.Dist(Was) > 1.5f) { std::printf("  hole at %.1f %.1f, way out %.1f m\n", double(X), double(Y), double(Q.Dist(P))); Was = P; } }
+	T(Off == 0); std::printf("%d places to stand, %d of them closed in\n", N, Off); Dice D(5); int Bad = 0;
+	for (int K = 0; K < 300; ++K) { const Pt P{D.In(district::MinX - 60.f, district::MaxX + 60.f), D.In(district::MinY - 60.f, district::MaxY + 60.f)}; const Pt Q = W.Rescue(P); const bool bBad = !W.Linked(Q) || !W.Free(Q, 0.25f) || W.Path(Q, Shopfront).empty(); if (bBad) std::printf("  rescue from %.1f %.1f to %.2f %.2f\n", double(P.X), double(P.Y), double(Q.X), double(Q.Y)); Bad += bBad; } T(Bad == 0); T(W.Rescue({5.6f, 5.f}).Dist({5.6f, 5.f}) < 0.01f);
+	int Out = 0; for (int K = 0; K < 400; ++K) { Pt P = K % 2 ? Pt{K % 4 == 1 ? district::MinX + 0.6f : district::MaxX - 0.6f, D.In(district::MinY + 1.f, district::MaxY - 1.f)} : Pt{D.In(district::MinX + 1.f, district::MaxX - 1.f), K % 4 ? district::MinY + 0.6f : district::MaxY - 0.6f}; P = W.Nearest(P); const Pt M{0.f, 0.f}, By = Norm(P - M); for (int J = 0; J < 200; ++J) P = W.Slide(P, By * 0.12f); Out += P.X < district::MinX || P.Y < district::MinY || P.X > district::MaxX || P.Y > district::MaxY; } T(Out == 0);
+}
+static void Fight(World& W) { // cover is never far where the shooting is, and never in the way
+	const auto Zone = [&](const char* Name, float X0, float X1, float Y0, float Y1, float Most, float Mean) { int N = 0, Far = 0; float Sum = 0.f, Worst = 0.f; Pt At; for (float Y = Y0; Y <= Y1; Y += 0.5f) for (float X = X0; X <= X1; X += 0.5f) { const Pt P{X, Y}; if (W.Inside(P) || !W.Linked(P)) continue; float D = 99.f; for (const Spot& S : W.Cover()) if (!W.Inside(S.At)) D = std::min(D, S.At.Dist(P)); ++N; Sum += D; Far += D > Most; if (D > Worst) { Worst = D; At = P; } }
+		T(Far == 0); T(Sum / float(N) < Mean); std::printf("cover %-14s %.1f m away on average, %.1f m at most (at %.0f %.0f)\n", Name, double(Sum / float(N)), double(Worst), double(At.X), double(At.Y)); };
+	Zone("on the street", -15.f, 34.f, -20.f, -0.3f, 7.f, 2.6f); Zone("in the alley", -15.f, 34.f, 12.f, 16.2f, 7.f, 2.8f); Zone("in the yard", 13.5f, 30.f, 16.5f, 32.f, 5.f, 2.5f); Zone("in the Cut", 7.8f, 17.2f, -32.f, -20.5f, 6.f, 3.2f);
+	for (int Side = 0; Side < 2; ++Side) { int N = 0; float Near = 1e9f, Far = 0.f; const Pt Door = Side ? Pt{2.75f, 12.05f} : Pt{2.2f, -1.1f}; for (const Spot& S : W.Spawns()) { const float L = Room::Length(S.At, W.Path(S.At, Door)); Near = std::min(Near, L); if (L < 75.f) ++N, Far = std::max(Far, L); } T(N >= 5); T(Near > 14.f); std::printf("police reach the %s door from %d places on foot, %.0f to %.0f m\n", Side ? "alley" : "street", N, double(Near), double(Far)); }
+}
+static void Marks(const World& W) { // something to steer by from every crossing
+	for (float Y : {-78.54f, -10.1f, 58.34f}) for (float X : {-96.16f, -27.72f, 52.72f, 109.16f}) { int N = 0; for (const auto& M : district::Landmarks) for (float Z : {0.95f, 0.75f}) { bool bSee = false; for (float A : {-1.5f, 1.5f}) for (float B : {-1.5f, 1.5f}) bSee |= W.Sees({X + A, Y + B}, 1.6f, {M.At.X, M.At.Y}, M.Top * Z); if (bSee) { ++N; break; } } std::printf("%d ", N); } std::printf("landmarks in sight from the crossings\n");
 }
 static void Wandering(World& W, int Walks) { // drunk walks through everything, then home
 	Dice D(7); int Stuck = 0, In = 0; W.bShutterOpen = W.bBackOpen = true; for (Door& Q : W.Shop.Doors) Q.bOpen = true;
@@ -92,6 +164,6 @@ static void Doors(World& W) { // the shop and the street are one place, joined b
 }
 int main(int C, char** V) {
 	const int N = C > 1 ? std::atoi(V[1]) : 2000; Room R; const double S = Ms(); World W(R); std::printf("built in %.1f ms\n", Ms() - S); { const double A = Ms(); World X(R); std::printf("a second one in %.2f ms\n", Ms() - A); }
-	Reachable(W); Arrivals(W); Roads(W); Doors(W); Cars(W); Looking(W, N * 4); Speed(W, N); Wandering(W, N);
+	Reachable(W); Arrivals(W); Roads(W); Getaways(W); Routes(W); Holes(W); Fight(W); Marks(W); Doors(W); Cars(W); Looking(W, N * 4); Speed(W, N); Wandering(W, N);
 	std::printf("world: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }

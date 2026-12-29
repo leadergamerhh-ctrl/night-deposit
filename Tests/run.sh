@@ -24,7 +24,10 @@ heist_sim     |-O2|$((N * 6)) 2
 job_sim       |-O2|$N 0
 job_sim       |-O2|$N 1
 job_sim       |-O2|$N 2
-drive_sim     |-O2|$((N * 2))"
+drive_sim     |-O2|$((N * 2))
+route_tests   |-O2|space
+route_tests   |-O2|jobs $N
+route_tests   |-O2|drives $((N * 20))"
 [ -z "${SPEED:-}" ] || List="drive_sim     |-O2|--speed" # what a step of a chase costs: only true on a quiet machine, so it is not part of the usual run
 Side() { # name of the job, command: runs it in the background as soon as a core is free
 	while [ "$(jobs -rp | wc -l)" -ge "$Cores" ]; do wait -n 2>/dev/null || true; done

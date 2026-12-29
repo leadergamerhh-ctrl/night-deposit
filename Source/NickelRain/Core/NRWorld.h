@@ -52,9 +52,9 @@ struct Spot { Pt At; Pt Face; float Z = 0.f; int Kind = 0; }; // cover: 1 low, 2
 
 class World {
 public:
-	struct Lane { Pt A, B; int Next[3]; float Speed; bool bWalk; int Junction; bool bNorthSouth; int Kind; }; // Next: straight, left, right or -1. Kind: 0 street, 1 crossing or turn, 2 alley
+	struct Lane { Pt A, B; int Next[3]; float Speed; bool bWalk; int Junction; bool bNorthSouth; int Kind; int From = -1; }; // Next: straight, left, right or -1. Kind: 0 street, 1 crossing or turn, 2 back lane: alley, yard, garage. A back lane that ends on a street lane does so anywhere along it; one that leaves a street lane names it in From
 	struct Car { Pt At, Face; int Model; bool bHere; int Who = 1; };                                                        // Model as in district::CarDef
-	struct Place { const char* Id; const char* Name; Pt At, Face; int Kind; };                                 // 0 job, 1 hideout, 2 small score, 3 call box, 4 secret, 5 other
+	struct Place { const char* Id; const char* Name; Pt At, Face; int Kind; };                                 // 0 job, 1 hideout, 2 small score, 3 call box, 4 secret, 5 other, 6 a job for later, 7 where one of the crew waits, 8 inside the garage
 
 	Room& Shop;                                     // doors, power, smoke inside, as today
 	bool bShutterOpen = false, bBackOpen = false;   // the shop's street and back doors
@@ -70,8 +70,13 @@ public:
 	}
 
 	bool Inside(Pt P) const { return !bGray && std::fabs(P.X) < 4.2f && P.Y > 0.f && P.Y < 11.f; }
+	bool Home(Pt P) const { if (bGray) return false; for (const auto& H : district::Home) if (P.X > H[0] && P.X < H[2] && P.Y > H[1] && P.Y < H[3]) return true; return false; } // in the crew's garage or its shooting lane
 	bool OnRoad(Pt P) const { if (bGray) return false; for (const auto& R : district::Roads) if (P.X > R[0].X && P.X < R[1].X && P.Y > R[0].Y && P.Y < R[1].Y) return true; return false; }
-	float Ground(Pt P) const { if (bGray) return 0.f; for (const auto& F : district::Floors) if (P.X > F[0] && P.X < F[2] && P.Y > F[1] && P.Y < F[3]) return F[4]; return OnRoad(P) ? -0.13f : 0.f; } // pavement and shop floor are 0, a hotel lobby lies higher
+	bool Corner(Pt P) const { if (bGray) return false; for (const auto& A : district::Roads) if (A[1].X - A[0].X > A[1].Y - A[0].Y && P.X > A[0].X && P.X < A[1].X) for (const auto& B : district::Roads) if (B[1].X - B[0].X < B[1].Y - B[0].Y && P.Y > B[0].Y && P.Y < B[1].Y) { const float U = 2.4f - std::max(B[0].X - P.X, P.X - B[1].X), V = 2.4f - std::max(A[0].Y - P.Y, P.Y - A[1].Y); if (U > 0.f && U < 2.4f && V > 0.f && V < 2.4f && U * U + V * V > 5.76f) return true; } return false; } // the kerb goes round the corner
+	float Dropped(Pt P) const { // how much lower the pavement is where the kerb goes down for prams, two at every corner
+		for (const auto& A : district::Roads) if (A[1].X - A[0].X > A[1].Y - A[0].Y && P.X > A[0].X && P.X < A[1].X) for (const auto& B : district::Roads) if (B[1].X - B[0].X < B[1].Y - B[0].Y && P.Y > B[0].Y && P.Y < B[1].Y) {
+			const float X = std::fabs(P.X - (B[0].X + B[1].X) * 0.5f), Y = std::fabs(P.Y - (A[0].Y + A[1].Y) * 0.5f), V = std::max(X, Y) - 8.98f, T = (std::min(X, Y) - 6.f) / 1.55f; if (T > 0.f && V < 0.98f) return 0.15f * std::max(0.f, 1.f - T - std::max(0.f, std::fabs(V) - 0.36f) / 0.62f); } return 0.f; }
+	float Ground(Pt P) const { if (bGray) return 0.f; for (const auto& F : district::Floors) if (P.X > F[0] && P.X < F[2] && P.Y > F[1] && P.Y < F[3]) return F[4]; return OnRoad(P) || Corner(P) ? -0.13f : -Dropped(P); } // pavement and shop floor are 0, a hotel lobby lies higher
 	bool Free(Pt P, float Radius = Body) const {
 		if (Inside(P)) return Doorway(P) || (Shop.Free(P, Radius < 0.2f) && Joined(P));
 		if (P.X < district::MinX || P.Y < district::MinY || P.X > district::MaxX || P.Y > district::MaxY) return false;
@@ -91,6 +96,16 @@ public:
 			for (int K = 0; K < N; ++K) { const float A = 6.2832f * float(K) / float(N); const Pt Q{P.X + R * std::cos(A), P.Y + R * std::sin(A)}; if (!Inside(Q) && Free(Q)) return Q; }
 		}
 		return P;
+	}
+	// Can he walk from here to the rest of the town? Not from a hole between boxes, nor from outside the town. Cars that were parked later are not counted.
+	bool Linked(Pt P) const { if (bGray) return Free(P); if (Inside(P)) return Joined(P) && Shop.Free(P, true); if (!Free(P, 0.25f)) return false; const int X = int((P.X - district::MinX) / Fine), Y = int((P.Y - district::MinY) / Fine); for (int J = Y - 1; J <= Y + 1; ++J) for (int I = X - 1; I <= X + 1; ++I) if (I >= 0 && J >= 0 && I < Map->NX && J < Map->NY && (*Map->Main)[size_t(J * Map->NX + I)]) return true; return false; }
+	// Where somebody goes who ended up where nobody can be: the nearest place that Linked() likes.
+	Pt Rescue(Pt P) const {
+		if (Linked(P)) return P; if (bGray) return Nearest(P);
+		for (float R = 0.2f; R < 3.f; R += 0.2f) for (int K = 0; K < 24; ++K) { const Pt Q{P.X + R * std::cos(0.2618f * float(K)), P.Y + R * std::sin(0.2618f * float(K))}; if (Inside(Q) == Inside(P) && Free(Q) && Linked(Q)) return Q; }
+		const Data& M = *Map; Pt Best = P; float D = 1e9f;
+		for (int Y = 0; Y < M.NY; ++Y) for (int X = 0; X < M.NX; ++X) if ((*M.Main)[size_t(Y * M.NX + X)]) if (const Pt Q = Mid(X, Y); Q.Dist(P) < D && Free(Q)) { D = Q.Dist(P); Best = Q; }
+		return Best;
 	}
 	// Slide along whatever is in the way instead of sticking to it. Closed doors stop you.
 	Pt Slide(Pt From, Pt By) const {
@@ -333,7 +348,7 @@ private:
 	struct Data {
 		std::vector<Slab> Slabs; std::vector<std::vector<int>> Bucket; int BX = 0, BY = 0;
 		int NX = 0, NY = 0, SX = 0, SY = 0; std::vector<uint8_t> Block; std::vector<Gate> Gates; std::vector<uint16_t> Far; // Far: sector * 16 * 16, eighths of a cell
-		std::array<std::vector<float>, 2> Indoor; std::vector<uint8_t> Old; // Old: sectors whose Far is not true any more
+		std::array<std::vector<float>, 2> Indoor; std::vector<uint8_t> Old; std::shared_ptr<const std::vector<uint8_t>> Main; // Old: sectors whose Far is not true any more. Main: cells joined to the street before the shop
 		std::vector<Spot> Spawns, Posts, Cover; std::vector<Lane> Lanes; std::vector<Place> Places;
 	};
 	std::shared_ptr<const Data> Map; size_t Planned = 0; std::vector<Car> CarList; std::vector<Slab> CarSlabs; std::vector<Spot> CoverList; std::array<std::vector<Slab>, 2> Rolling; std::array<std::vector<Pt>, 2> Folk; std::array<std::vector<Car>, 2> Told;
@@ -557,9 +572,12 @@ private:
 			while (!Open.empty()) { const Q T = Open.top(); Open.pop(); if (T.first > D[size_t(T.second)]) continue; const int X = T.second % Room::NX, Y = T.second / Room::NX; for (int I = 0; I < 9; ++I) { const int A = X + I % 3 - 1, B = Y + I / 3 - 1; if (A < 0 || B < 0 || A >= Room::NX || B >= Room::NY || !R.Free(Pt{-4.2f + (float(A) + 0.5f) * Room::Cell, (float(B) + 0.5f) * Room::Cell})) continue; const float C = T.first + (I % 2 ? 0.1f : 0.1414f); float& O = D[size_t(B * Room::NX + A)]; if (C + 1e-5f < O) { O = C; Open.push({C, B * Room::NX + A}); } } }
 		}
 		if (bGray) return P;
+		{ auto In = std::make_shared<std::vector<uint8_t>>(M.Block.size(), uint8_t(0)); const auto Ok = [&](int X, int Y) { return X >= 0 && Y >= 0 && X < M.NX && Y < M.NY && !M.Block[size_t(Y * M.NX + X)]; };
+			std::vector<int> S{int((-2.5f - district::MinY) / Fine) * M.NX + int((2.2f - district::MinX) / Fine)}; (*In)[size_t(S[0])] = 1;
+			while (!S.empty()) { const int C = S.back(), X = C % M.NX, Y = C / M.NX; S.pop_back(); for (int K = 0; K < 4; ++K) { const int A = X + (K == 0) - (K == 1), B = Y + (K == 2) - (K == 3); if (Ok(A, B) && !(*In)[size_t(B * M.NX + A)]) { (*In)[size_t(B * M.NX + A)] = 1; S.push_back(B * M.NX + A); } } } M.Main = In; }
 		const auto Copy = [](const district::SpotDef& S) { return Spot{ToPt(S.At), ToPt(S.Face), S.Z, S.Kind}; };
 		for (const auto& S : district::Spawns) M.Spawns.push_back(Copy(S)); for (const auto& S : district::Posts) M.Posts.push_back(Copy(S)); for (const auto& C : pawnshop::Cover) M.Cover.push_back(Spot{nr::ToPt(C), {0.f, -1.f}, 0.f, 1}); for (const auto& S : district::Cover) M.Cover.push_back(Copy(S));
-		for (const auto& L : district::Lanes) M.Lanes.push_back(Lane{ToPt(L.A), ToPt(L.B), {L.Next[0], L.Next[1], L.Next[2]}, L.Speed, L.bWalk, L.Junction, L.NorthSouth != 0, L.Kind});
+		for (const auto& L : district::Lanes) M.Lanes.push_back(Lane{ToPt(L.A), ToPt(L.B), {L.Next[0], L.Next[1], L.Next[2]}, L.Speed, L.bWalk, L.Junction, L.NorthSouth != 0, L.Kind, L.From});
 		for (const auto& Q : district::Places) M.Places.push_back(Place{Q.Id, Q.Name, ToPt(Q.At), ToPt(Q.Face), Q.Kind});
 		return P;
 	}

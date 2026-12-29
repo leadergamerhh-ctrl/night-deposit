@@ -8,12 +8,14 @@ namespace nr {
 enum class EStyle : uint8_t { Quiet, Loud, Mixed, Camp, Rush, NoDrill, Count };
 constexpr const char* StyleNames[] = {"quiet", "loud", "mixed", "camp in back", "run at once", "never drill"};
 
+enum class EWayIn : uint8_t { Own, Front, Back, Skylight, Grate }; // Own: what the style does by itself
+
 struct Skill { float React, AimError, Turn, LeadHead, Think, Calm; }; // Calm: how early he takes cover, 0..1
 constexpr Skill Skills[] = {{0.45f, 0.045f, 4.5f, 0.05f, 0.30f, 0.20f}, {0.35f, 0.022f, 7.5f, 0.2f, 0.18f, 0.65f}, {0.25f, 0.011f, 11.f, 0.45f, 0.1f, 0.85f}};
 
 class JobBot {
 public:
-	const char* Doing = "looking";
+	const char* Doing = "looking"; EWayIn WayIn = EWayIn::Own;
 	JobBot(Job& InJ, EStyle InS, int InSkill, uint32_t Seed) : J(InJ), Style(InS), K(Skills[InSkill]), Level(InSkill), R(Seed * 31u + 7u) { Want = Style == EStyle::Rush ? 3 : Level == 0 ? 3 + R.Below(3) : 4 + R.Below(5); Face = J.Me.Yaw; bDialPlan = Style == EStyle::Quiet && R.Unit() < 0.5f; }
 
 	void Tick(float Dt) {
@@ -156,10 +158,14 @@ private:
 
 	// ---- the quiet job ----
 	void Quietly(float Dt) {
-		Hero& M = J.Me; ShoutIn -= Dt; OrderIn -= Dt; const bool bIn = J.W.Inside(Me()); const Pt Safe = ToPt(pawnshop::SafeStand);
-		if (Style != EStyle::Quiet && Style != EStyle::Mixed) { // straight in through the front
+		Hero& M = J.Me; ShoutIn -= Dt; OrderIn -= Dt; const bool bIn = J.W.Inside(Me()); const Pt Safe = ToPt(pawnshop::SafeStand); const bool bLoudly = Style != EStyle::Quiet && Style != EStyle::Mixed, bSide = WayIn > EWayIn::Front;
+		if (bLoudly && bSide && bIn && M.bMasked) { Doing = "first shot"; LookAt(jobmap::ShopMiddle + Pt{0.f, 3.f}, 2.6f); if (!bLastFire) In.Buttons |= BtnFire; bLastFire = !bLastFire; return; }
+		if (bLoudly && !bSide) { // straight in through the front
 			if (!M.bMasked) { Doing = "to the front"; if (GoTo(jobmap::FrontOut, Dt, 0.8f)) In.Buttons |= BtnMask; else if (M.Mask > 0.f) In.Buttons |= BtnMask; return; }
 			Doing = "through the front"; if (ShoutIn <= 0.f && bIn) { In.Buttons |= BtnShout; ShoutIn = 5.f; } if (GoTo(jobmap::FrontIn + Pt{0.f, 1.5f}, Dt, 0.4f)) { LookAt(jobmap::ShopMiddle + Pt{0.f, 3.f}, 2.6f); if (!bLastFire) In.Buttons |= BtnFire; bLastFire = !bLastFire; } return; }
+		if (WayIn > EWayIn::Back && !bIn && !bWent) { // over the roof or through the cellar
+			const bool bSky = WayIn == EWayIn::Skylight; const EDo Do = bSky ? EDo::Skylight : EDo::Grate; const Pt At = bSky ? jobmap::SkyOut : jobmap::GrateOut; if (M.Busy.Do == Do) { In.Buttons |= BtnUse; LookAt(At, 1.f); return; } Doing = bSky ? "to the skylight" : "to the grate"; const Pt Side = J.W.Nearest(At); if (Me().Dist(At) > 1.1f && !GoTo(Side, Dt, 0.3f)) return; LookAt(At, 0.2f);
+			if (!M.bMasked) { if (!J.bOpen) In.Buttons |= BtnMask; return; } if (J.Nearby().Do == Do) { In.Buttons |= BtnUse; } else if (Me().Dist(Side) > 0.15f) Move(Norm(Side - Me()), 0.4f); return; }
 		if (!M.bMasked) { Doing = "round the back"; if (!GoTo(jobmap::BackOut, Dt, 0.5f)) return; if (J.bOpen || M.Mask > 0.f || true) In.Buttons |= J.bOpen ? 0u : uint32_t(BtnMask); return; }
 		const Guard* G = nullptr; bool bUp = false; for (const Guard& Q : J.H.Guards) { if (Q.Up()) { bUp = true; const auto It = Seen.find(Q.Id); if (It != Seen.end() && (!G || Q.At.Dist(Me()) < G->At.Dist(Me()))) G = &Q; } }
 		if (G && G->Task == ETask::Chase) { // caught: fight with the fists, or draw when that goes wrong

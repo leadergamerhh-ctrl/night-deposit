@@ -150,9 +150,26 @@ inline void Job::Tick(float Dt) {
 		if (H.bSafeOpened && Bit.State != EDrill::Done) OpenSafe();
 		Hinged(D); StepPeople(D); StepClock(D); StepDrill(D); StepCar(D); StepBags(D);
 		for (int I = 0; I < 3; ++I) StepMate(I, D);
-		StepPolice(D); StepGas(D); Apart(D);
+		StepPolice(D); StepGas(D); Apart(D); Rescue(D); for (size_t K = 0; K < 3; ++K) { const bool b = H.Map.Doors[K].bOpen; if (b && !WasOpen[K]) OpenedAt[K] = Clock; WasOpen[K] = b; }
 		if (Stage != EJobStage::Paid && Stage != EJobStage::Lost && !Standing()) Lose();
 	}
+}
+
+// The nearest place to P that has a way to the shop; where the player last stood when there is none close by.
+inline Pt Job::Way(Pt P) const {
+	if (std::isfinite(P.X + P.Y)) { const Pt Q = W.Nearest(P); if (Reachable(Q)) return Q; for (float R = 0.6f; R < 7.f; R += 0.8f) for (int K = 0; K < 10; ++K) { const float A = 0.6283f * float(K); const Pt N{P.X + R * std::cos(A), P.Y + R * std::sin(A)}; if (Reachable(N)) return N; } }
+	return Reachable(LastGood) ? LastGood : jobmap::FrontOut;
+}
+// Nobody and nothing is lost for good: who ends in a wall, outside the town or, bags and helpers, where no way leads comes back to the nearest good place. One look every tenth of a second, at one after the other.
+inline void Job::Rescue(float D) {
+	if (W.bGray || (LookIn -= D) > 0.f) return; LookIn = 0.1f;
+	if (!Me.bInCar && !Me.bTaken && Me.Climb <= 0.f) { const bool bReal = std::isfinite(Me.At.X + Me.At.Y); if (bReal && W.Free(Me.At, 0.15f)) { LostFor = 0.f; LastGood = Me.At; } else if ((LostFor += 0.1f) > 0.45f || !bReal) { LostFor = 0.f; Me.At = Me.Last = Way(Me.At); Me.V = {}; Me.Z = W.Floor(Me.At, 0.3f); } }
+	const auto Back = [&](Body& B, std::vector<Pt>& Path) { if (Reachable(B.At)) return; B.At = Way(B.At); B.Z = 0.f; Path.clear(); };
+	const size_t N = Bags.size() + 3 + Cops.size() + Civs.size(); size_t K = Asked++ % N;
+	if (K < Bags.size()) { LootBag& B = Bags[K]; if (B.By == -2 && !B.bLoaded && B.Fly <= 0.f && !Reachable(B.At)) { B.At = Way(B.At); B.Z = 0.f; Say(EJobCue::BagLands, B.Id, B.At, 0.1f, float(int(B.Kind))); } return; } K -= Bags.size();
+	if (K < 3) { Mate& M = Crew[K]; if (M.Task != EMate::InCar && M.Task != EMate::Arrested) Back(M, M.Path); return; } K -= 3;
+	if (K < Cops.size()) { Cop& C = Cops[K]; if (C.bUp && !C.bLeft && C.Kind != EKind::Marksman) Back(C, C.Path); return; } K -= Cops.size();
+	if (Civ& C = Civs[K]; C.Task != ECiv::Gone && C.Health > 0.f) Back(C, C.Path);
 }
 
 // Who and what the player cannot walk through although it is not part of the map.
@@ -302,7 +319,7 @@ inline void Job::Finish(JobOffer O) {
 	const auto Enter = [&](EWay Way, Pt In_, EFact) { const bool bWas = H.WayOpened[size_t(Way)]; H.Way = Way; H.Finish(EAct::Enter, int(Way)); (void)bWas; M.At = M.Last = W.Nearest(In_); };
 	switch (O.Do) {
 	case EDo::OpenDoor:
-		if (O.With < 3) { Door& D = H.Map.Doors[size_t(O.With)]; D.bOpen = !D.bOpen; D.bLeftByThief = D.bOpen && !Loud(); Say(D.bOpen ? EJobCue::DoorOpen : EJobCue::DoorShut, 0, D.At); H.AddNoise(D.At, M.bCrouched ? 1.6f : 4.f); }
+		if (O.With < 3) { Door& D = H.Map.Doors[size_t(O.With)]; const size_t K = size_t(O.With); if (D.bOpen && (!WasOpen[K] || Clock - OpenedAt[K] < 0.5f)) break; /* somebody else opened it while he reached for it: he does not shut it again */ D.bOpen = WasOpen[K] = !D.bOpen; OpenedAt[K] = -9.f; D.bLeftByThief = D.bOpen && !Loud(); Say(D.bOpen ? EJobCue::DoorOpen : EJobCue::DoorShut, 0, D.At); H.AddNoise(D.At, M.bCrouched ? 1.6f : 4.f); }
 		else { bool& B = O.With == 3 ? W.bShutterOpen : W.bBackOpen; B = !B; Say(B ? EJobCue::DoorOpen : EJobCue::DoorShut, 0, O.At); H.AddNoise(O.At, M.bCrouched ? 2.f : 4.f); if (O.With == 4 && B) H.WayOpened[0] = true; }
 		break;
 	case EDo::PryBack: { const Pt At = M.At; Enter(EWay::BackDoor, At, EFact::EntryDoor); M.At = M.Last = At; W.bBackOpen = true; Say(EJobCue::DoorOpen, 0, BackDoor); break; }
