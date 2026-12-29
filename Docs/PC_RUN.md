@@ -2,7 +2,7 @@
 
 2026-12-29, Unreal 5.8.2, starting from commit `539d26f` plus the repair below. Compiler 14.44.35229, Windows SDK 10.0.22621.0, Radeon 780M (built in, 4 GB), 11.8 GB usable memory.
 
-**Result: it compiles, the street is built, the 6 tests in Unreal pass, and the owner walked and drove in it.** Open: the street is too dark for the owner, and people cannot be imported at the right size and scale yet.
+**Result: it compiles, the street is built, the 6 tests in Unreal pass, and the owner walked and drove in it.** The owner found it too dark, so it was made brighter; the owner saw before and after pictures and keeps the new light. Open: people cannot be imported at the right size and scale yet.
 
 ## The setup, step by step
 
@@ -15,46 +15,48 @@
 
 ## The error, and what was repaired
 
-`Player/NRThief.cpp(154,38)` and `(168,38)`: `error C2440: 'const_cast': cannot convert from 'TObjectPtr<const T>' to 'UInputAction *'`. In 5.8 `FInputActionInstance::GetSourceAction()` returns a `TObjectPtr`. Repair: `ToRawPtr(...)` around the call, in both places. Nothing else was changed.
+`Player/NRThief.cpp(154,38)` and `(168,38)`: `error C2440: 'const_cast': cannot convert from 'TObjectPtr<const T>' to 'UInputAction *'`. In 5.8 `FInputActionInstance::GetSourceAction()` returns a `TObjectPtr`. Repair: `ToRawPtr(...)` around the call, in both places. Found on the second import: `rig_*_has_animation` failed. Over a rig that exists, Unreal refreshes the mesh and leaves the animation out. `nr_setup.py` now brings it in by itself, saves it, and no longer lets Unreal guess the file type. Passed on a clean folder and twice over an old one. Checked afterwards in the cloud: `people()` in `nr_assets.py` had the same fault whenever a figure was changed, and is repaired the same way; **not yet run on the PC**.
 
 ## Open: people (for the cloud session)
 
 | Proof file | Import setting | Scale of the root bone | Height (200 wanted) |
 |---|---|---|---|
-| `none` | as in `nr_setup.py` | 100 | 200 |
-| `none` | `convert_scene_unit` on | 100 | 200 |
+| `none` | as in `nr_setup.py`, or `convert_scene_unit` on | 100 | 200 |
 | `all` | as in `nr_setup.py` | 1 | 2 |
-| `all` | `convert_scene_unit` on | 100 | 200 |
-| `all` | `import_uniform_scale` 100 | 100 | 200 |
+| `all` | `convert_scene_unit` on, or `import_uniform_scale` 100 | 100 | 200 |
 
 So neither file passes both checks, and none of the import settings tried here helps. `setup.ps1` says "Root bone scale is 1 with: rig_all", but that rig is only 2 cm high: do not choose it for that line alone. The likely place for a repair is the export from Blender (`Art/`), for example from a scene in centimetres; **not tried**. Until then `setup.ps1` ends with BUT and exit code 1. The street needs no people.
 
+Added afterwards in the cloud: a third file, `cm`, and the setup now only recommends a file with the right scale **and** height. See "Round 2" in `Docs/UNREAL_TEST.md`; **not yet run on the PC**.
+
 ## Tests inside Unreal
 
-6 passed, 0 failed: `Trial.Places`, `Trial.SameKeys`, `Trial.Car`, `Trial.Names`, `Core`, `Metrics` (this one with a warning about a missing `EndPlay` in the test world). `SameKeys`: 220 points, furthest apart 0.8 cm on foot, 0.6 cm in the car.
+6 passed, 0 failed, the same again with the new light: `Trial.Places`, `Trial.SameKeys`, `Trial.Car`, `Trial.Names`, `Core`, `Metrics` (this one with a warning about a missing `EndPlay` in the test world). `SameKeys`: 220 points, furthest apart 0.8 cm on foot, 0.6 cm in the car.
 
-## Pictures per second
+## Pictures per second and the owner's answers
 
-Simple lighting, played inside the editor. The size of the picture on the screen was **not measured**, the screen is 2560 x 1440.
+Simple lighting, inside the editor, before the light was changed. The size of the picture on the screen was **not measured**, the screen is 2560 x 1440. Why the two differ is not known: moving, shaders made in the meantime or another picture size are possible. Not tried: `-Low`, `-Play`, `-Full`.
 
 | Who | Average | Slowest |
 |---|---|---|
 | The owner, 5 plays of 9, 71, 29, 10 and 14 seconds | 40.2, 29.5, 27.0, 25.2, 26.7 | 21 or lower |
-| By script, standing still, 14 and 20 seconds | 48.6, 49.5 | 39 |
-
-Why the two differ is not known: moving, shaders made in the meantime or another picture size are possible. Not tried: `-Low`, `-Play`, `-Full`.
-
-## The owner's answers
+| By script, standing still; again after the light was changed | 48.6, 49.5; 47.7, 48.0 | 39 |
 
 Walking and mouse: both feel right. Car: feels right. Pictures per second: 20 to 30. Different from the browser: **too dark**. The owner said it plays well.
 
-## Picture
+## Brightness, changed after the owner's answer
 
-`Docs/pc_run_street.jpg`: during play, simple lighting, 1280 x 720, start moved to x -9.0, y 4.2 for the picture only (not saved in the map). It shows rain, lamps, neon, parked cars with lamps and the help on the screen.
+`nr_street.py`: `EXPOSURE` 1.0 -> 2.2, sky light 1.6 -> 4.0, glow of the mist four times as strong. Simple lighting switches off most of the mist that lifts the shadows in the browser. Exposure alone (2.8) washed out the number over the shop door.
+
+| Same view, upper 62 % of the picture | Before | After | Browser (`p2_street`, `wetstreet`, other views) |
+|---|---|---|---|
+| Street: mean brightness of 255, almost black | 26, 59 % | 59, 15 % | 94 and 87, 0 % |
+| Shop door | 51, 38 % | 82, 13 % | |
+
+`check_street.py` passes; on Windows its `symlink` needs special rights, so it was run with links to a copy of `Art/`. `Docs/pc_run_street.jpg` shows the new light, start moved for the picture only.
 
 ## Still open
 
-- Brightness: `EXPOSURE` in `nr_street.py` is still 1.0. This picture has simple lighting, so look once with `-Full` before changing it for everyone.
+- The new light was chosen with simple lighting. With `-Full` it may be too bright: **not tried**.
 - Longer play: the owner's five plays were 133 seconds together. Controller and all of the town beyond the start: not tried.
 - Unreal adds a section `AndroidFileServerRuntimeSettings` with a security token to `Config/DefaultEngine.ini` by itself. It was not committed; it should stay out.
-- `Content/NickelRain/` (made by the setup) is not in `.gitignore`, so it shows up as new files.

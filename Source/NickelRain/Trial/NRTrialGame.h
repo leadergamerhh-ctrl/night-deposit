@@ -19,6 +19,8 @@ class NICKELRAIN_API ANRTrialPawn : public APawn
 public:
 	ANRTrialPawn();
 	void Show(const nrt::Sight& Eye, float Wide);
+	/** How far the camera opens, in stops. */
+	void Expose(float Stops);
 	UPROPERTY(VisibleAnywhere, Category = "View") TObjectPtr<UCameraComponent> Camera;
 };
 
@@ -39,7 +41,7 @@ public:
 	const nrt::Meter& Speed() const { return *Clock; }
 	bool IsHalted() const { return bHalted; }
 	int32 MenuRow() const { return Row; }
-	static constexpr int32 MenuRows = 11;
+	static constexpr int32 MenuRows = 12, BrightRow = 1;
 	void MenuLine(int32 K, FString& Label, FString& Value) const;
 
 private:

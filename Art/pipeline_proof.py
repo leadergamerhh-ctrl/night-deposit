@@ -1,14 +1,19 @@
-"""One-metre cube and a two-metre bending post, exported two ways, to settle scale and axes once."""
+"""One-metre cube and a two-metre bending post, exported three ways, to settle scale and axes once.
+cd Art && ./bl pipeline_proof.py          writes all of it
+cd Art && ./bl pipeline_proof.py cm       only the post in centimetres. That is how build_assets.py exports people, so this is the file that has to pass in Unreal"""
 import math
 import os
+import sys
 import bpy
+from mathutils import Matrix
+ONLY = set(sys.argv[1:])
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "proof")
 SET = dict(use_selection=True, axis_forward="-Y", axis_up="Z", mesh_smooth_type="FACE", add_leaf_bones=False, path_mode="STRIP")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, .5)); cube = bpy.context.object; cube.name = "SM_ProofCube"
 bpy.ops.object.transform_apply(location=True)
-bpy.ops.export_scene.fbx(filepath=f"{OUT}/SM_ProofCube.fbx", object_types={"MESH"}, bake_anim=False, **SET)
+if not ONLY: bpy.ops.export_scene.fbx(filepath=f"{OUT}/SM_ProofCube.fbx", object_types={"MESH"}, bake_anim=False, **SET)
 bpy.data.objects.remove(cube)
 
 # Unreal drops an armature object called exactly "Armature", so "root" stays the real root bone.
@@ -35,10 +40,14 @@ for f, a in ((1, 0), (16, 50), (31, 0)):
 rig.animation_data.action.name = "A_ProofBend"
 bpy.ops.object.select_all(action="SELECT"); bpy.context.view_layer.objects.active = rig
 for tag, opt in (("none", "FBX_SCALE_NONE"), ("all", "FBX_SCALE_ALL")):
-    bpy.ops.export_scene.fbx(filepath=f"{OUT}/SK_Proof_{tag}.fbx", object_types={"MESH", "ARMATURE"}, bake_anim=True, bake_anim_use_nla_strips=False, bake_anim_use_all_actions=False, apply_scale_options=opt, **SET)
-# Read one back: a wrong weight or lost animation shows up here, before Unreal ever sees it.
+    if not ONLY: bpy.ops.export_scene.fbx(filepath=f"{OUT}/SK_Proof_{tag}.fbx", object_types={"MESH", "ARMATURE"}, bake_anim=True, bake_anim_use_nla_strips=False, bake_anim_use_all_actions=False, apply_scale_options=opt, **SET)
+# The same post with metres turned into centimetres in the data itself, in a scene that counts in centimetres: nothing is left to scale. Same settings as export() in build_assets.py.
+for x in (rig.data, post.data): x.transform(Matrix.Scale(100, 4))
+sc.unit_settings.scale_length = .01
+bpy.ops.export_scene.fbx(filepath=f"{OUT}/SK_Proof_cm.fbx", object_types={"MESH", "ARMATURE"}, bake_anim=True, bake_anim_use_nla_strips=False, bake_anim_use_all_actions=True, bake_anim_simplify_factor=0.0, **{**SET, "axis_forward": "Y"})
+# Read one back: a wrong weight or lost animation shows up here, before Unreal ever sees it. Tools/check_street.py reads the numbers in all three.
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.fbx(filepath=f"{OUT}/SK_Proof_none.fbx")
+bpy.ops.import_scene.fbx(filepath=f"{OUT}/SK_Proof_cm.fbx")
 m = next(o for o in bpy.data.objects if o.type == "MESH"); r = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 def top(frame):
     bpy.context.scene.frame_set(frame); e = m.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()

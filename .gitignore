@@ -18,3 +18,7 @@ __pycache__/
 /Art/export/
 /Web/build/*.npz
 /Docs/report/store/
+# made by Tools/setup.ps1 on the PC, never by hand
+/Content/NickelRain/
+# Config/DefaultEngine.ini stays in git, but Unreal writes a section AndroidFileServerRuntimeSettings with a security token into it by itself.
+# Never commit that: git restore Config/DefaultEngine.ini

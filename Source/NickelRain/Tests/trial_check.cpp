@@ -4,6 +4,7 @@
 //   ./trial_check --write     after a change of the rules: writes Source/NickelRain/Tests/trial_path.txt anew
 #ifdef NR_TRIAL_CHECK
 #include "Tests/NRTrialScript.h"
+#include "Trial/NRTrialLight.h"
 #include "Trial/NRTrialView.h"
 #include "../../../Web/bridge_job.cpp" // the real bridge of the browser, compiled as plain C++, is what everything is held against
 #include <fstream>
@@ -108,8 +109,19 @@ static void Eye() {
 	std::printf("eye: %d pictures, %d not usable; behind the car %d pictures, %d with the eye inside something solid (%.2f %%), nearest %.2f m\n", N, Bad, Behind, InStone, 100.0 * InStone / std::max(1, Behind), double(Near)); T(Bad == 0); T(InStone < Behind / 200);
 }
 
+// ---- how bright the night is ----
+static void Light_() {
+	using namespace nrt; const LightPlan Map{2.2f, 4.f, 1.f}, None{NotAsked, NotAsked, NotAsked};
+	T(IsFull(2, 1) && IsFull(3, 1) && IsFull(3, -1) && !IsFull(1, 1) && !IsFull(1, 0) && !IsFull(0, 0) && !IsFull(3, 0) && !IsFull(-1, 1) && !IsFull(-1, -1));
+	T(Chosen(false, Map, None) == Map && Exposure(Chosen(false, Map, None), 0.f) == Map.Stops); // simple lighting, brightness in the middle: exactly the picture the owner approved
+	const LightPlan F = Chosen(true, Map, None); T(F == FullLight && F.Stops < Map.Stops && F.Sky < Map.Sky && F.Mist < Map.Mist);
+	LightPlan A = None; A.Stops = -1.f; A.Mist = 0.f; const LightPlan C = Chosen(false, Map, A); T(C.Stops == -1.f && C.Mist == 0.f && C.Sky == Map.Sky);
+	A.Sky = -5.f; T(Chosen(false, Map, A).Sky == 0.f);
+	T(Exposure(Map, .75f) == Map.Stops + .75f && Exposure(Map, 99.f) == Map.Stops + Brightest && Exposure(Map, -99.f) == Map.Stops + Darkest);
+}
+
 int main(int Argc, char** Argv) {
-	Conversion(); Keys_(); Pictures(); Eye();
+	Light_(); Conversion(); Keys_(); Pictures(); Eye();
 	Count_ C, L; for (uint32_t K = 1; K <= 12; ++K) Same(K, false, C); for (uint32_t K = 21; K <= 26; ++K) Same(K, true, L);
 	std::printf("same as Web/bridge_job.cpp: %d steps (%d on foot, %d in cars), %.1f km, in %d times, out %d times, %d slides, %d climbs\n", C.Steps, C.Walks, C.Drives_, double(C.Far) / 1000.0, C.Ins, C.Outs, C.Slides, C.Climbs);
 	std::printf("the same with people and police: %d steps (%d on foot, %d in cars), in %d times, out %d times, %d steps under arrest\n", L.Steps, L.Walks, L.Drives_, L.Ins, L.Outs, L.Caught); T(C.Ins > 5 && C.Outs > 3 && C.Slides > 5 && C.Climbs > 0 && C.Drives_ > 10000 && C.Walks > 10000);

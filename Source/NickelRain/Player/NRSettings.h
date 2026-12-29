@@ -30,6 +30,8 @@ public:
 	UPROPERTY(Config) float StickSpeed = 1.f;
 	UPROPERTY(Config) bool bInvertY = false;
 	UPROPERTY(Config) float FieldOfView = 95.f;
+	/** What the player adds to the exposure of the camera, in stops: 0 as planned, 1 twice as bright. */
+	UPROPERTY(Config) float Brightness = 0.f;
 	UPROPERTY(Config) float TextSize = 1.f;
 	UPROPERTY(Config) bool bSubtitles = true;
 	UPROPERTY(Config) bool bAdvice = true;

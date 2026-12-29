@@ -92,6 +92,19 @@ def shape(path):
     return dict(lo=lo, hi=hi, turned=any(abs(t) > .01 for t in turn), slots=slots, tris=tris, axes=axes, unit=settings["UnitScaleFactor"], normals=any(n[0] == "LayerElementNormal" for n in geometry[0][2]), uv=sum(n[0] == "LayerElementUV" for n in geometry[0][2]))
 
 
+def rig(path):
+    """The numbers of a file with bones: what is left to scale on the armature, the unit, the height as Unreal would see it, the bones and the seconds of its animation."""
+    top = {n[0]: n for n in fbx(path)}; unit = next(p[1][4] for n in top["GlobalSettings"][2] if n[0] == "Properties70" for p in n[2] if p[1][0] == b"UnitScaleFactor")
+    models, zs, seconds = {}, [], 0.0
+    for n in top["Objects"][2]:
+        values = {p[1][0].decode(): p[1][4:] for k in n[2] if k[0] == "Properties70" for p in k[2]}
+        if n[0] == "Model": models[n[1][1].split(b"\0")[0].decode()] = dict(kind=n[1][2].decode(), scale=values.get("Lcl Scaling", [1.0] * 3), at=values.get("Lcl Translation", [0.0] * 3))
+        if n[0] == "Geometry": zs = next(k[1][0] for k in n[2] if k[0] == "Vertices")[2::3]
+        if n[0] == "AnimationStack": seconds = max(seconds, values["LocalStop"][0] / 46186158000)
+    root = next(m for m in models.values() if m["kind"] == "Null"); mesh = next(m for m in models.values() if m["kind"] == "Mesh")
+    return dict(unit=unit, scale=root["scale"], height=(max(zs) - min(zs)) * mesh["scale"][2], bones={k: m for k, m in models.items() if m["kind"] == "LimbNode"}, seconds=seconds)
+
+
 # ---------------------------------------------------------------- the module
 class Engine:
     def __init__(self, project, api=None):
@@ -198,7 +211,8 @@ class Engine:
             if file.endswith(".png"): a = self.new_asset("Texture2D", path)
             elif file.endswith(".wav"): a = self.new_asset("SoundWave", path); a._v["duration"] = 1.0
             elif o._v.get("import_as_skeletal"):
-                a = self.new_asset("SkeletalMesh", path); self.new_asset("AnimSequence", path + "_Anim")
+                a = self.new_asset("SkeletalMesh", path); a._v["_rig"] = r = rig(file)
+                if r["seconds"]: self.new_asset("AnimSequence", path + "_Anim")
             else:
                 s = shape(file); a = self.new_asset("StaticMesh", path); a._v.update(_lo=s["lo"], _hi=s["hi"]); a._v["static_materials"] = [self.slot(n) for n in s["slots"]]
                 a._v["_nanite"] = bool(o.get_editor_property("static_mesh_import_data")._v.get("build_nanite"))
@@ -209,7 +223,8 @@ class Engine:
     def do_StaticMesh_get_bounding_box(self, me):
         b, V = self.cls("Box")(), self.cls("Vector"); b._v["min"], b._v["max"] = V(*me._v["_lo"]), V(*me._v["_hi"]); return b
     def do_StaticMesh_set_material(self, me, material_index, new_material): me._v["static_materials"][material_index]._v["material_interface"] = new_material
-    def do_SkeletalMesh_get_bounds(self, me): b = self.cls("BoxSphereBounds")(); b._v["box_extent"] = self.cls("Vector")(30, 30, 100); return b
+    def do_SkeletalMesh_get_bounds(self, me): b = self.cls("BoxSphereBounds")(); b._v["box_extent"] = self.cls("Vector")(30, 30, me._v["_rig"]["height"] / 2); return b
+    def do_SkinnedMeshComponent_set_skinned_asset_and_update(self, me, new_mesh, reinit_pose=True): me._v["_rig"] = new_mesh._v["_rig"]
 
     # ---- materials
     def do_MaterialEditingLibrary_create_material_expression(self, _, material, expression_class, node_pos_x=0, node_pos_y=0):
@@ -246,7 +261,7 @@ class Engine:
     def do_World_get_world_settings(self, me): return me._v.setdefault("_settings", self.cls("WorldSettings")())
     def do_SceneComponent_get_bone_name(self, me, bone_index=0): return "root"
     def do_SkinnedMeshComponent_get_bone_name(self, me, bone_index): return "root"
-    def do_SceneComponent_get_socket_transform(self, me, socket_name="", transform_space=None): t = self.cls("Transform")(); t._v["scale3d"] = self.cls("Vector")(1.0, 1.0, 1.0); return t
+    def do_SceneComponent_get_socket_transform(self, me, socket_name="", transform_space=None): t = self.cls("Transform")(); t._v["scale3d"] = self.cls("Vector")(*(me._v["_rig"]["scale"] if "_rig" in me._v else (1.0, 1.0, 1.0))); return t
 
     def module(self):
         E = self

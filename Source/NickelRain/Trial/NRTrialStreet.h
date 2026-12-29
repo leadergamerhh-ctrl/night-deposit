@@ -3,11 +3,13 @@
 #include "GameFramework/Actor.h"
 #include "NRTrialStreet.generated.h"
 
+class UExponentialHeightFogComponent;
 class UPointLightComponent;
+class USkyLightComponent;
 class USpotLightComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
-namespace nrt { class TrialRun; struct CarShow; struct CarParts; }
+namespace nrt { class TrialRun; struct CarShow; struct CarParts; struct LightPlan; }
 
 /** One car of the rules. It is only shown here: no physics, no collision, nothing decided. */
 UCLASS(NotPlaceable, Transient)
@@ -50,6 +52,8 @@ public:
 	void Play(float Dt);
 	/** What follows the eye: rain, and the lamps of the cars near it. */
 	void Follow(const FVector& Eye);
+	/** Fits sky and mist to the lighting Unreal runs with, and tells how far the camera has to open for it. With simple lighting everything stays as the map has it. Cheap when nothing changed, so it is asked in every picture. Null: this map has no exposure to go by. */
+	const nrt::LightPlan* Light();
 	nrt::TrialRun& Rules() { return *Run; }
 	const nrt::TrialRun& Rules() const { return *Run; }
 	bool IsReady() const;
@@ -63,11 +67,18 @@ private:
 	UPROPERTY() TArray<TObjectPtr<ANRTrialCar>> Cars;
 	UPROPERTY() TMap<FName, TObjectPtr<UStaticMesh>> Meshes;
 	UPROPERTY() TObjectPtr<AActor> Rain;
+	UPROPERTY() TObjectPtr<USkyLightComponent> Sky;
+	UPROPERTY() TObjectPtr<UExponentialHeightFogComponent> Mist;
+	FLinearColor MistColour;
+	/** As the map has them, and as they are now. */
+	TSharedPtr<nrt::LightPlan> MapLight, NowLight;
+	bool bEye = false, bLightTold = false;
 	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> Heads;
 	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> Tails;
 
 	UStaticMesh* Mesh(const char* Name);
 	void FindThings();
+	void FindLight();
 	void ShowCars();
 	void ShowSignals();
 };

@@ -319,6 +319,25 @@ def fitted(out, man, mats):
     return out
 
 
+def clips(folder):
+    every = (EAL.load_asset(str(p).split(".")[0]) for p in EAL.list_assets(folder, True))
+    return [x for x in every if isinstance(x, unreal.AnimSequence)]
+
+
+def bring_moves(file, folder, mesh, again):
+    """Over a figure that is already there Unreal refreshes the mesh and leaves the animations out (seen on the PC, Docs/PC_RUN.md). Then the old ones go and the new ones come in by themselves."""
+    old = clips(folder)
+    if old and not again:
+        return
+    for x in old:
+        EAL.delete_loaded_asset(x)
+    o = put(fbx(True, mesh.get_editor_property("skeleton")), import_mesh=False, mesh_type_to_import=unreal.FBXImportType.FBXIT_ANIMATION)
+    task = put(unreal.AssetImportTask(), filename=file, destination_path=folder, destination_name=f"{mesh.get_name()}_Anim", automated=True, replace_existing=True, replace_existing_settings=True, save=False, options=o)
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    if not clips(folder):
+        raise RuntimeError("its animations did not come in")
+
+
 def people(man, mats):
     """All figures have the same bones, so they share the guard's skeleton. Returns name -> mesh and name -> {clip: animation}."""
     out, moves, wrong, missing, skeleton = {}, {}, [], [], None
@@ -326,7 +345,8 @@ def people(man, mats):
     for n in names:
         try:
             folder, m = f"{GAME}/People/{n}", man[n]
-            a = bring_in(os.path.join(EXPORT, n + ".fbx"), folder, fbx(True, skeleton))
+            file, again = os.path.join(EXPORT, n + ".fbx"), EAL.does_asset_exist(f"{folder}/{n}")
+            a = bring_in(file, folder, fbx(True, skeleton), finish=lambda mesh: bring_moves(file, folder, mesh, again) if isinstance(mesh, unreal.SkeletalMesh) else None)
             if not isinstance(a, unreal.SkeletalMesh):
                 raise RuntimeError(f"came in as {type(a).__name__}")
             skeleton = skeleton or a.get_editor_property("skeleton")
@@ -335,13 +355,11 @@ def people(man, mats):
             off = misplaced(m, b.origin - b.box_extent, b.origin + b.box_extent, 5)
             if off:
                 wrong.append(f"{n} {off}")
-            for p in EAL.list_assets(folder, True):
-                x = EAL.load_asset(str(p).split(".")[0])
-                if isinstance(x, unreal.AnimSequence):
-                    clip = next((c for c in m["clips"] if str(x.get_name()).endswith("_" + c)), None)
-                    if clip:
-                        found[clip] = x
-                        EAL.save_loaded_asset(x, True)
+            for x in clips(folder):
+                clip = next((c for c in m["clips"] if str(x.get_name()).endswith("_" + c)), None)
+                if clip:
+                    found[clip] = x
+                    EAL.save_loaded_asset(x, True)
             for c, seconds in m["clips"].items():
                 have = unreal.AnimationLibrary.get_sequence_length(found[c]) if c in found else None
                 if have is None or abs(have - seconds) > .07:

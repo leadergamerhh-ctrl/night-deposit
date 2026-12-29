@@ -23,13 +23,27 @@ def bring_in(file, folder, skeletal=None):
     if skeletal is not None:
         o = unreal.FbxImportUI()
         o.import_mesh, o.import_as_skeletal, o.import_animations = True, skeletal, skeletal
-        o.import_materials = o.import_textures = False
+        o.import_materials = o.import_textures = o.automated_import_should_detect_type = False
         o.mesh_type_to_import = unreal.FBXImportType.FBXIT_SKELETAL_MESH if skeletal else unreal.FBXImportType.FBXIT_STATIC_MESH
         t.options = o
-    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
-    # The task may name only the main asset; the folder also shows what came with it, such as animations.
-    paths = [str(p) for p in t.imported_object_paths] + [str(p) for p in EAL.list_assets(folder, True)]
-    return [EAL.load_asset(p) for p in dict.fromkeys(paths)]
+    def run():
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
+        # The task may name only the main asset; the folder also shows what came with it, such as animations.
+        paths = [str(p) for p in t.imported_object_paths] + [str(p) for p in EAL.list_assets(folder, True)]
+        return [EAL.load_asset(p) for p in dict.fromkeys(paths)]
+
+    got = run()
+    if skeletal:
+        mesh = next((a for a in got if isinstance(a, unreal.SkeletalMesh)), None)
+        if mesh and not any(isinstance(a, unreal.AnimSequence) for a in got):
+            # Over a rig that is already there Unreal refreshes the mesh and leaves the animation out, so it comes in by itself.
+            o.import_mesh, o.mesh_type_to_import = False, unreal.FBXImportType.FBXIT_ANIMATION
+            o.skeleton = mesh.skeleton
+            t.destination_name = mesh.get_name() + "_Anim"
+            got = [mesh] + run()
+        for a in got:
+            EAL.save_loaded_asset(a, True)  # the task saves the mesh, not its skeleton and animation
+    return got
 
 
 def proof():
@@ -38,24 +52,48 @@ def proof():
     b = cube.get_bounding_box()
     size = [round(getattr(b.max, k) - getattr(b.min, k), 2) for k in "xyz"]
     check("cube_is_100_units", all(abs(s - 100) < .5 for s in size), size)
-    for variant in ("none", "all"):
-        got = bring_in(f"Art/proof/SK_Proof_{variant}.fbx", f"/Game/NickelRain/Proof/Rig_{variant}", True)
-        mesh = next((a for a in got if isinstance(a, unreal.SkeletalMesh)), None)
-        if not mesh:
-            check(f"rig_{variant}_imports", False); continue
-        actor = actors.spawn_actor_from_class(unreal.SkeletalMeshActor, unreal.Vector(0, 0, 0))
-        comp = actor.skeletal_mesh_component
-        comp.set_skinned_asset_and_update(mesh)
-        bone = comp.get_bone_name(0)
-        s = comp.get_socket_transform(bone, unreal.RelativeTransformSpace.RTS_COMPONENT).scale3d
-        ext = mesh.get_bounds().box_extent
-        check(f"rig_{variant}_root_scale_1", str(bone) == "root" and abs(s.x - 1) < .01, f"bone={bone} scale={s.x:.3f}")
-        check(f"rig_{variant}_height_200", abs(ext.z * 2 - 200) < 12, round(ext.z * 2, 1))
-        check(f"rig_{variant}_has_animation", any(isinstance(a, unreal.AnimSequence) for a in got))
-        actors.destroy_actor(actor)
+    choose_rig(actors)
     snd = [a for a in bring_in("AudioSource/proof_tumbler.wav", "/Game/NickelRain/Proof/Audio") if isinstance(a, unreal.SoundWave)]
     check("sound_imports", snd and snd[0].get_editor_property("duration") > .2, snd[0].get_editor_property("duration") if snd else "")
     return cube, snd[0] if snd else None
+
+
+RIGS = ("cm", "none", "all")  # Art/proof/SK_Proof_<name>.fbx, the way build_assets.py exports people first
+
+
+def measure_rig(variant, actors):
+    """Imports one test rig. Returns whether people could be made that way, and what was measured."""
+    got = bring_in(f"Art/proof/SK_Proof_{variant}.fbx", f"/Game/NickelRain/Proof/Rig_{variant}", True)
+    mesh = next((a for a in got if isinstance(a, unreal.SkeletalMesh)), None)
+    if not mesh:
+        return False, "was not imported"
+    actor = actors.spawn_actor_from_class(unreal.SkeletalMeshActor, unreal.Vector(0, 0, 0))
+    comp = actor.skeletal_mesh_component
+    comp.set_skinned_asset_and_update(mesh)
+    bone = comp.get_bone_name(0)
+    s = comp.get_socket_transform(bone, unreal.RelativeTransformSpace.RTS_COMPONENT).scale3d
+    height, moves = mesh.get_bounds().box_extent.z * 2, any(isinstance(a, unreal.AnimSequence) for a in got)
+    actors.destroy_actor(actor)
+    fits = str(bone) == "root" and abs(s.x - 1) < .01 and abs(height - 200) < 12 and moves
+    return fits, f"first bone {bone}, scale {s.x:.3f} (1 wanted), height {height:.1f} (200 wanted), animation {'yes' if moves else 'missing'}"
+
+
+def choose_rig(actors):
+    """Scale AND height AND animation have to be right in the same file. Tools/setup.ps1 recommends every rig_<name>_root_scale_1 that passes, so only the chosen one gets that name; the others are told as measurements."""
+    seen = {}
+    for v in RIGS:
+        try:
+            seen[v] = measure_rig(v, actors)
+        except Exception:
+            seen[v] = False, traceback.format_exc(limit=-2)
+    best = next((v for v in RIGS if seen[v][0]), None)
+    for v, (fits, words) in seen.items():
+        if v != best:
+            check(f"rig_{v}_measured", True, ("would do as well: " if fits else "NOT usable for people: ") + words)
+    if best:
+        check(f"rig_{best}_root_scale_1", True, seen[best][1])
+    report["rig"] = best
+    check("rig_for_people", best, f"use SK_Proof_{best}: scale, height and animation are right" if best else "no file has the right scale and height together: " + "; ".join(f"{v}: {w}" for v, (_, w) in seen.items()))
 
 
 def gray_material(name, color, rough=.8):

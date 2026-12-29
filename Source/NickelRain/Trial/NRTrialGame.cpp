@@ -1,5 +1,6 @@
 #include "Trial/NRTrialGame.h"
 #include "Trial/NRTrialControls.h"
+#include "Trial/NRTrialLight.h"
 #include "Trial/NRTrialMath.h"
 #include "Trial/NRTrialRun.h"
 #include "Trial/NRTrialStreet.h"
@@ -44,6 +45,13 @@ void ANRTrialPawn::Show(const nrt::Sight& E, float Wide)
 	Camera->SetFieldOfView(float(nrt::Across(E.Up, Wide)));
 }
 
+void ANRTrialPawn::Expose(float Stops)
+{
+	// what the camera asks for goes over the volume of the map, which also sets everything else of the exposure
+	Camera->PostProcessSettings.bOverride_AutoExposureBias = true;
+	Camera->PostProcessSettings.AutoExposureBias = Stops;
+}
+
 // ---------------------------------------------------------------- keys and time
 
 ANRTrialController::ANRTrialController()
@@ -70,6 +78,8 @@ void ANRTrialController::BeginPlay()
 void ANRTrialController::EndPlay(const EEndPlayReason::Type Reason)
 {
 	if (Clock->Seconds() > 1.0) UE_LOG(LogNRTrial, Display, TEXT("NR_TRIAL ends after %.0f s, %.1f pictures per second on average"), Clock->Seconds(), Clock->Average());
+	if (bHalted) UNRSettings::Get().SaveConfig(); // in the editor Escape ends the play, also out of the menu
+	UE_LOG(LogNRTrial, Display, TEXT("NR_TRIAL brightness of the player: %.2f"), UNRSettings::Get().Brightness);
 	Super::EndPlay(Reason);
 }
 
@@ -114,6 +124,8 @@ void ANRTrialController::PlayerTick(float Dt)
 	if (!Town || !Town->IsReady()) return;
 	UNRSettings& S = UNRSettings::Get();
 	nrt::TrialRun& Run = Town->Rules();
+	if (const nrt::LightPlan* Light = Town->Light()) // also in the menu, so that a change is seen at once
+		if (ANRTrialPawn* P = Cast<ANRTrialPawn>(GetPawn())) P->Expose(nrt::Exposure(*Light, S.Brightness));
 
 	nrt::Raw R;
 	Collect(R);
@@ -184,16 +196,17 @@ void ANRTrialController::Change(int32 By)
 	switch (Row)
 	{
 	case 0: if (!By) Halt(false); break;
-	case 1: Step(S.LookSpeed, .05f, .1f, 4.f); break;
-	case 2: Step(S.StickSpeed, .05f, .2f, 3.f); break;
-	case 3: S.bInvertY = !S.bInvertY; break;
-	case 4: Step(S.FieldOfView, 1.f, 75.f, 115.f); break;
-	case 5: S.bHeadMotion = !S.bHeadMotion; break;
-	case 6: S.bHoldToSneak = !S.bHoldToSneak; break;
-	case 7: S.bHoldToRun = !S.bHoldToRun; break;
-	case 8: S.bShowSpeed = !S.bShowSpeed; break;
-	case 9: if (!By) { Restart(); Halt(false); } break;
-	case 10: if (!By) { S.SaveConfig(); UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false); } break;
+	case BrightRow: Step(S.Brightness, nrt::BrightStep, nrt::Darkest, nrt::Brightest); break;
+	case 2: Step(S.LookSpeed, .05f, .1f, 4.f); break;
+	case 3: Step(S.StickSpeed, .05f, .2f, 3.f); break;
+	case 4: S.bInvertY = !S.bInvertY; break;
+	case 5: Step(S.FieldOfView, 1.f, 75.f, 115.f); break;
+	case 6: S.bHeadMotion = !S.bHeadMotion; break;
+	case 7: S.bHoldToSneak = !S.bHoldToSneak; break;
+	case 8: S.bHoldToRun = !S.bHoldToRun; break;
+	case 9: S.bShowSpeed = !S.bShowSpeed; break;
+	case 10: if (!By) { Restart(); Halt(false); } break;
+	case 11: if (!By) { S.SaveConfig(); UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false); } break;
 	default: break;
 	}
 }
@@ -202,18 +215,19 @@ void ANRTrialController::MenuLine(int32 K, FString& Label, FString& Value) const
 {
 	const UNRSettings& S = UNRSettings::Get();
 	const auto Yes = [](bool b) { return FString(b ? TEXT("On") : TEXT("Off")); };
-	const TCHAR* const Labels[MenuRows] = {TEXT("Go on"), TEXT("Mouse speed"), TEXT("Stick speed"), TEXT("Up and down swapped"), TEXT("Width of the view"), TEXT("Head and car movement in the view"), TEXT("Hold the key to crouch"), TEXT("Hold the key to run"), TEXT("Pictures per second"), TEXT("Start again"), TEXT("Leave the game")};
+	const TCHAR* const Labels[MenuRows] = {TEXT("Go on"), TEXT("Brightness"), TEXT("Mouse speed"), TEXT("Stick speed"), TEXT("Up and down swapped"), TEXT("Width of the view"), TEXT("Head and car movement in the view"), TEXT("Hold the key to crouch"), TEXT("Hold the key to run"), TEXT("Pictures per second"), TEXT("Start again"), TEXT("Leave the game")};
 	Label = Labels[FMath::Clamp(K, 0, MenuRows - 1)];
 	switch (K)
 	{
-	case 1: Value = FString::Printf(TEXT("%.2f"), S.LookSpeed); break;
-	case 2: Value = FString::Printf(TEXT("%.2f"), S.StickSpeed); break;
-	case 3: Value = Yes(S.bInvertY); break;
-	case 4: Value = FString::Printf(TEXT("%.0f"), S.FieldOfView); break;
-	case 5: Value = Yes(S.bHeadMotion); break;
-	case 6: Value = Yes(S.bHoldToSneak); break;
-	case 7: Value = Yes(S.bHoldToRun); break;
-	case 8: Value = Yes(S.bShowSpeed); break;
+	case BrightRow: Value = FString::Printf(TEXT("%.2f"), S.Brightness); break;
+	case 2: Value = FString::Printf(TEXT("%.2f"), S.LookSpeed); break;
+	case 3: Value = FString::Printf(TEXT("%.2f"), S.StickSpeed); break;
+	case 4: Value = Yes(S.bInvertY); break;
+	case 5: Value = FString::Printf(TEXT("%.0f"), S.FieldOfView); break;
+	case 6: Value = Yes(S.bHeadMotion); break;
+	case 7: Value = Yes(S.bHoldToSneak); break;
+	case 8: Value = Yes(S.bHoldToRun); break;
+	case 9: Value = Yes(S.bShowSpeed); break;
 	default: Value.Reset(); break;
 	}
 }
@@ -249,8 +263,10 @@ void ANRTrialHud::DrawHUD()
 
 	if (PC->IsHalted())
 	{
-		DrawRect(FLinearColor(0.f, 0.f, 0.f, .6f), 0.f, 0.f, W, H);
 		const float X = W * .5f - 230.f * U, Y = H * .2f;
+		// who sets the brightness has to see the street as it will be, so then only the menu itself lies on dark
+		if (PC->MenuRow() == ANRTrialController::BrightRow) DrawRect(FLinearColor(0.f, 0.f, 0.f, .8f), X - 40.f * U, Y - 66.f * U, 540.f * U, (ANRTrialController::MenuRows + 1.6f) * 32.f * U + 66.f * U);
+		else DrawRect(FLinearColor(0.f, 0.f, 0.f, .6f), 0.f, 0.f, W, H);
 		Line(TEXT("Paused"), W * .5f, Y - 50.f * U, T * 1.7f, Amber, 1);
 		for (int32 K = 0; K < ANRTrialController::MenuRows; ++K)
 		{

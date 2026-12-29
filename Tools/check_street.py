@@ -145,7 +145,19 @@ def picture(e):
 api = json.load(open(sys.argv[sys.argv.index("--api") + 1])) if "--api" in sys.argv else None
 P = project(); E = stand_in.Engine(P, api); script = os.path.join(ROOT, "Content", "Python", "nr_street.py")
 E.run(os.path.join(ROOT, "Content", "Python", "nr_setup.py")); r = json.load(open(os.path.join(P, "Saved", "pipeline_proof.json")))["checks"]
-say(r["script_finished"]["ok"] and r["gray_room_saved"]["ok"], "nr_setup_runs_through", f"{sum(c['ok'] for c in r.values())} of {len(r)} checks; the stand-in's two test rigs are made up" + ("" if r["script_finished"]["ok"] else "\n" + r["script_finished"]["detail"]))
+say(r["script_finished"]["ok"] and r["gray_room_saved"]["ok"], "nr_setup_runs_through", f"{sum(c['ok'] for c in r.values())} of {len(r)} checks" + ("" if r["script_finished"]["ok"] else "\n" + r["script_finished"]["detail"]))
+PC = {"none": (100, 200), "all": (1, 2), "cm": (1, 200)}  # scale of the root and height. The first two were measured in Unreal 5.8.2, the third is what is hoped for
+rigs = {v: stand_in.rig(os.path.join(ROOT, "Art", "proof", f"SK_Proof_{v}.fbx")) for v in PC}
+tell([f"{v}: scale {x['scale']}, height {x['height']:.1f}" for v, x in rigs.items() if abs(x["scale"][0] - PC[v][0]) > .001 or abs(x["height"] - PC[v][1]) > .1], "test_rigs", "the files of the two old test rigs explain what Unreal measured (scale 100 and height 200; scale 1 and height 2); the third has scale 1 and height 200")
+x = rigs["cm"]; b = x["bones"]
+say(x["unit"] == 1 and all(abs(s - 1) < 1e-6 for m in b.values() for s in m["scale"]) and list(b) == ["root", "lower", "upper"] and abs(b["lower"]["at"][1] - 20) < .01 and abs(b["upper"]["at"][1] - 80) < .01 and abs(x["seconds"] - 1) < .01, "rig_in_centimetres", f"unit {x['unit']:g}, nothing scaled, bones 20 and 80 long, {x['seconds']:.2f} s of animation")
+say(r["rig_for_people"]["ok"] and [k for k in r if k.endswith("_root_scale_1")] == ["rig_cm_root_scale_1"] and all(c["ok"] for k, c in r.items() if k.startswith("rig_")), "rig_is_chosen", r["rig_for_people"]["detail"])
+true_rig = stand_in.rig
+for scale, height, hope in ((100, 200, None), (1, 2, None)):  # no file with both: setup.ps1 must hear it and must not be given a favourite
+    stand_in.rig = lambda path: {**true_rig(path), **({"scale": [scale] * 3, "height": height} if path.endswith("_cm.fbx") else {})}
+    Q = project(); stand_in.Engine(Q, api).run(os.path.join(ROOT, "Content", "Python", "nr_setup.py")); q = json.load(open(os.path.join(Q, "Saved", "pipeline_proof.json")))["checks"]
+    say(not q["rig_for_people"]["ok"] and not any(k.endswith("_root_scale_1") for k in q) and q["script_finished"]["ok"], f"no_rig_fits_{scale}_{height}", "told, none recommended")
+stand_in.rig = true_rig
 E.run(script); r = json.load(open(os.path.join(P, "Saved", "street.json")))["checks"]
 for k, c in r.items(): print("    ", "ok " if c["ok"] else "NOT", k, c["detail"])
 say(all(c["ok"] for c in r.values()) and len(r) > 12, "nr_street_runs_through", f"{len(r)} of its own checks pass with the stand-in, {E.wires} material wires")
@@ -155,6 +167,12 @@ got = {(a["mesh"].rsplit("/", 1)[1], round(a["at"][0], 2), round(a["at"][1], 2),
 say(want == got, "placed_as_planned", f"{len(got)} places in centimetres, y and turns mirrored")
 tags = [t for a in first for t in a["tags"]]
 say(all("NRStreet" in a["tags"] for a in first) and tags.count("NRStart") == 1 and tags.count("NRRain") == 1 and tags.count("NRSignal") == sum("j" in t for t in things), "tags", f"NRStreet on all {len(first)}, one NRStart, one NRRain, {tags.count('NRSignal')} NRSignal")
+code = open(os.path.join(ROOT, "Source", "NickelRain", "Trial", "NRTrialStreet.cpp"), encoding="utf-8").read()
+tell([t for t in ("NRSky", "NRMist", "NREye") if tags.count(t) != 1 or f'TEXT("{t}")' not in code], "light_tags", "sky, mist and exposure stand once in the map, under the tags the code looks for")
+A = {a._v["_label"]: a._v for a in E.levels[E.path] if a._v.get("_label") in ("Sky_Light", "Mist", "Exposure")}
+lit = (A["Exposure"]["settings"]._v["auto_exposure_bias"], A["Sky_Light"]["light_component"]._v["intensity"], tuple(A["Mist"]["component"]._v["fog_inscattering_luminance"]._v[k] for k in "rgb"))
+say(lit == (2.2, 4.0, (.080, .076, .096)), "light_as_approved", f"exposure, sky and mist are those the owner approved on the PC, {lit}. Change this line together with nr_street.py")
+say("AndroidFileServer" not in open(os.path.join(ROOT, "Config", "DefaultEngine.ini"), encoding="utf-8", errors="replace").read(), "no_token", "Unreal's own section with a security token is not in Config/DefaultEngine.ini")
 E.run(script); second = picture(E)
 say(first == second and len(E.assets) == len(set(E.assets)), "second_run_changes_nothing", f"{len(second)} actors again")
 E.missing_classes.add("/Script/NickelRain.NRTrialGameMode"); E.run(script); r = json.load(open(os.path.join(P, "Saved", "street.json")))["checks"]

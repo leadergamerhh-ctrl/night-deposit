@@ -1,15 +1,20 @@
 #include "Trial/NRTrialStreet.h"
+#include "Trial/NRTrialLight.h"
 #include "Trial/NRTrialMath.h"
 #include "Trial/NRTrialRun.h"
 #include "Trial/NRTrialView.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SkyLightComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/PostProcessVolume.h"
 #include "Engine/Scene.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerStart.h"
+#include "HAL/IConsoleManager.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogNRTrialStreet, Log, All);
 
@@ -18,6 +23,12 @@ namespace
 	constexpr int32 HeadLamps = 5, TailLamps = 3;
 	constexpr float CarsSeen = 18000.f, WheelsSeen = 7000.f, LampsSeen = 70.f; // the last one in metres
 	FVector Vec(const nrt::Place& P) { return FVector(P.X, P.Y, P.Z); }
+
+	// To try other light while playing, open the console and type for example: nr.Light.Sky 5. What looks right belongs into nr_street.py for simple lighting, into NRTrialLight.h for full
+	TAutoConsoleVariable<float> AskedStops(TEXT("nr.Light.Exposure"), nrt::NotAsked, TEXT("Exposure of the street in stops, without the player's own brightness. -99: as planned"));
+	TAutoConsoleVariable<float> AskedSky(TEXT("nr.Light.Sky"), nrt::NotAsked, TEXT("Light of the sky on the street. -99: as planned"));
+	TAutoConsoleVariable<float> AskedMist(TEXT("nr.Light.Mist"), nrt::NotAsked, TEXT("Glow of the mist, times what the map has. -99: as planned"));
+	int32 Number(IConsoleVariable* V) { return V ? V->GetInt() : -1; }
 }
 
 // ---------------------------------------------------------------- a car
@@ -163,6 +174,7 @@ void ANRTrialStreet::Begin()
 	if (!Run) Run = MakeShared<nrt::TrialRun>();
 	Run->Begin(S);
 	if (Signals.IsEmpty() && !Rain) FindThings();
+	if (!MapLight) FindLight();
 	for (FSignal& Q : Signals) Q.Shown = -1;
 	ShowCars();
 	ShowSignals();
@@ -187,6 +199,45 @@ void ANRTrialStreet::FindThings()
 		}
 		if (bKnown && Q.Mesh.IsValid()) Signals.Add(Q);
 	}
+}
+
+void ANRTrialStreet::FindLight()
+{
+	nrt::LightPlan Map{1.f, 0.f, 1.f};
+	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+	{
+		if (It->ActorHasTag(TEXT("NRSky"))) Sky = It->FindComponentByClass<USkyLightComponent>();
+		if (It->ActorHasTag(TEXT("NRMist"))) Mist = It->FindComponentByClass<UExponentialHeightFogComponent>();
+		if (!It->ActorHasTag(TEXT("NREye"))) continue;
+		if (const APostProcessVolume* Eye = Cast<APostProcessVolume>(*It)) Map.Stops = Eye->Settings.AutoExposureBias;
+		bEye = true;
+	}
+	if (Sky) Map.Sky = Sky->Intensity;
+	if (Mist) MistColour = Mist->FogInscatteringLuminance;
+	if (!Sky || !Mist || !bEye) UE_LOG(LogNRTrialStreet, Warning, TEXT("NR_TRIAL light: sky %d, mist %d, exposure %d found. A map from before the brightness setting? Run Tools/setup.ps1"), Sky ? 1 : 0, Mist ? 1 : 0, bEye ? 1 : 0);
+	MapLight = MakeShared<nrt::LightPlan>(Map);
+	NowLight = MakeShared<nrt::LightPlan>(Map);
+}
+
+const nrt::LightPlan* ANRTrialStreet::Light()
+{
+	if (!MapLight || !bEye) return nullptr;
+	// looked up once: Unreal keeps them as long as it runs
+	static IConsoleVariable* const Quality = IConsoleManager::Get().FindConsoleVariable(TEXT("sg.GlobalIlluminationQuality"));
+	static IConsoleVariable* const Lumen = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Lumen.DiffuseIndirect.Allow"));
+	static IConsoleVariable* const Capture = IConsoleManager::Get().FindConsoleVariable(TEXT("r.SkyLight.RealTimeReflectionCapture"));
+	const bool bFull = nrt::IsFull(Number(Quality), Number(Lumen));
+	const nrt::LightPlan P = nrt::Chosen(bFull, *MapLight, {AskedStops.GetValueOnGameThread(), AskedSky.GetValueOnGameThread(), AskedMist.GetValueOnGameThread()});
+	const bool bNew = !(P == *NowLight);
+	if (bNew)
+	{
+		if (Sky && P.Sky != NowLight->Sky) Sky->SetIntensity(P.Sky);
+		if (Mist && P.Mist != NowLight->Mist) Mist->SetFogInscatteringColor(FLinearColor(MistColour.R * P.Mist, MistColour.G * P.Mist, MistColour.B * P.Mist, MistColour.A));
+		*NowLight = P;
+	}
+	if (bNew || !bLightTold) UE_LOG(LogNRTrialStreet, Display, TEXT("NR_TRIAL light: %s (quality %d, Lumen %d, live picture of the sky %d), exposure %.2f, sky %.2f, mist %.2f of the map"), bFull ? TEXT("full") : TEXT("simple"), Number(Quality), Number(Lumen), Number(Capture), P.Stops, P.Sky, P.Mist);
+	bLightTold = true;
+	return NowLight.Get();
 }
 
 void ANRTrialStreet::Play(float Dt)
