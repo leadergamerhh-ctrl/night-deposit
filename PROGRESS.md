@@ -2,7 +2,7 @@
 
 Nickel Rain is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A phase starts only when the gate before it is passed. Status rests on evidence, not intent. Phases 1 and 2 were judged on the browser version. From phase 3 on every phase is made and judged in Unreal, by the owner's order of 2026-12-29: here in the rules, the browser bench and the Unreal code, and at last on the owner's PC. Everything in Unreal stays **unverified** until it has run there. Record of version 1: `Docs/PROGRESS_V1.md`.
 
-**Current step (2026-12-29):** the move of the whole game to Unreal (`Docs/UNREAL_GAME.md`), by the owner's order. Phase 3 is paused and saved on the branch `phase3-paused`; it resumes after the move. The small Unreal test ran on the owner's PC (`Docs/PC_RUN.md`).
+**Current step (2026-12-29):** the whole game is written for Unreal, reviewed and repaired (`Docs/UNREAL_GAME.md`), and waits for its first run on the owner's PC. Phase 3 goes on: its five parts are joined, brought into Unreal and tested. The small Unreal test ran on the owner's PC (`Docs/PC_RUN.md`).
 
 | Phase | Gate for version 2 | Evidence | Missing |
 |---|---|---|---|
@@ -13,7 +13,7 @@ Nickel Rain is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A
 | 5 Graphics | Not started | Seven asset families finished in Blender | |
 | 6 Animation and game feel, 7 Audio and music, 8 Interface, saving, accessibility, 9 Wow layer, 10 Performance, testing, release | Not started | | |
 
-The move to Unreal began on 2026-12-29. Each later phase is made in Unreal and is complete only after its run on the owner's PC. Phase 2 is checked again there with the move.
+The move to Unreal began on 2026-12-29. Each later phase is made in Unreal and is complete only after its run on the owner's PC. Phase 2 is checked again there with the move. **Seen by the lead in the join's pictures of phase 3, to repair or disprove before the gate passes, in the browser and in Unreal:** (1) rain falls inside the hideout behind a car parked at the lift and just inside the gate (pictures 09c, 10c, 11), so check it from the car and on foot and add a test; (2) the marks "Bell and Son" and "Moreau's Loans" float in the middle of the room while the player is already home; (3) at the crossing of Canal Street and Quay Road the two street signs cover each other, and lamp posts stand in front of the letters on some lit boards.
 
 ## Departures from the guide
 1. Parts for phases 2 to 8 were built side by side for about 40 minutes. The owner stopped that on 2026-12-28. Their unfinished files are kept, stay as they are, and are finished and judged only when their own phase comes.
