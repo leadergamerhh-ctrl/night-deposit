@@ -2,7 +2,7 @@
 
 2026-12-29, Unreal 5.8.2, starting from commit `539d26f` plus the repair below. Compiler 14.44.35229, Windows SDK 10.0.22621.0, Radeon 780M (built in, 4 GB), 11.8 GB usable memory.
 
-**Result: it compiles, the street is built, the 6 tests in Unreal pass, and the owner walked and drove in it.** The owner found it too dark, so it was made brighter; the owner has not judged that yet. Open: people cannot be imported at the right size and scale yet.
+**Result: it compiles, the street is built, the 6 tests in Unreal pass, and the owner walked and drove in it.** The owner found it too dark, so it was made brighter; the owner saw before and after pictures and keeps the new light. Open: people cannot be imported at the right size and scale yet.
 
 ## The setup, step by step
 
