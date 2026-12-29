@@ -1,0 +1,324 @@
+"""Writes what the whole city needs on top of make_pieces.py into Art/unreal/town:  Art/bl unreal/make_town.py [--tree DIR] [shop] [city] [extra] [ways]
+shop   the pawnshop, every piece once; panes, doors and drawers by themselves
+city   houses whose windows can be dark one by one, the hollow pawnshop, the hideout, and what the bigger town of phase 3 adds
+extra  what the browser makes in code: sawhorses, steering wheel, shutter, rain, splashes, steam, dust, light cones, things of the test room
+ways   landmarks and signs that lead the way, from Web/src/ways.js. First:  node Art/unreal/dump_ways.mjs DIR OUT, then --ways OUT
+--tree names a checkout with another version of the town; its sources are only read. Without one everything comes from here.
+A set replaces only its own models. Art/unreal/town/manifest.json carries the facts that are checked after the import."""
+import json
+import math
+import os
+import sys
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); OUT = os.path.join(HERE, "town")
+args = sys.argv[1:]
+take = lambda k, d: (args.pop(args.index(k) + 1), args.remove(k))[0] if k in args else d
+TREE, WAYS = take("--tree", ROOT), take("--ways", "")
+SETS = args or ["shop", "city", "extra"]
+sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Content/Python"]
+import bpy  # before bmesh, which comes with it
+import bmesh
+import numpy as np
+from PIL import Image
+from nr_mesh import MATS
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+TAU = 2 * math.pi
+WINDOW = {"M_BldBlindLit", "M_BldRoom", "M_BldDrapeLit", "M_BldWallLit", "M_BldShadow", "M_BldPrism", "M_BldPrismDim", "M_BldBlock"}
+# texture, colour, roughness, metal, glow
+OWN = {"M_TwnSaw": (None, (.42, .40, .34), .7, 0, 0), "M_TwnSawRed": (None, (.30, .026, .018), .7, 0, 0), "M_TwnCrate": (None, (.12, .085, .045), .85, 0, 0), "M_TwnZinc": ("Metal", (.42, .44, .46), .75, .75, 0), "M_TwnBox": (None, (.045, .05, .055), .5, .6, 0), "M_TwnBrass": (None, (.42, .28, .10), .35, 1, 0),
+       "M_TwnWheel": (None, (.012, .012, .013), .35, 0, 0), "M_TwnChrome": (None, (.62, .64, .66), .18, 1, 0), "M_TwnCone": (None, (.82, .20, .03), .55, 0, 0), "M_TwnBand": (None, (.72, .72, .70), .5, 0, 0), "M_TwnRubber": (None, (.02, .02, .021), .85, 0, 0), "M_TwnTarget": (None, (.52, .10, .06), .6, 0, 0)}
+info, mats_used = {}, set()
+
+
+# ---------------------------------------------------------------- a small workshop
+class Shape:
+    """Faces with a material and their own corners in the texture."""
+    def __init__(self, name): self.name, self.v, self.f, self.m, self.uv, self.slots = name, [], [], [], [], []
+    def face(self, P, mat, uv=None):
+        i = len(self.v); self.v += P; self.f.append(tuple(range(i, i + len(P))))
+        if mat not in self.slots: self.slots.append(mat)
+        self.m.append(self.slots.index(mat)); self.uv += uv or self.flat(P)
+        return self
+    def flat(self, P):
+        n = np.cross(np.subtract(P[1], P[0]), np.subtract(P[2], P[0])); k = int(np.argmax(abs(n))); a, b = [(1, 2), (0, 2), (0, 1)][k]
+        return [(p[a], p[b]) for p in P]
+    def box(self, x0, x1, y0, y1, z0, z1, mat):
+        p = lambda i: (x1 if i & 1 else x0, y1 if i & 2 else y0, z1 if i & 4 else z0)
+        for q in ((0, 1, 5, 4), (3, 2, 6, 7), (1, 3, 7, 5), (2, 0, 4, 6), (4, 5, 7, 6), (2, 3, 1, 0)): self.face([p(i) for i in q], mat)
+        return self
+    def turn(self, prof, mat, n=20, at=(0, 0, 0)):
+        """A body round the upright axis: [(radius, height)] from below."""
+        for (r, a), (s, b) in zip(prof, prof[1:]):
+            for k in range(n):
+                c, d = k / n * TAU, (k + 1) / n * TAU; q = lambda r, h, t: (at[0] + r * math.cos(t), at[1] + r * math.sin(t), at[2] + h)
+                P = [q(r, a, c), q(r, a, d), q(s, b, d), q(s, b, c)]
+                if r < 1e-5: P = P[1:]
+                elif s < 1e-5: P = P[:3]
+                self.face(P, mat)
+        return self
+    def ring(self, R, r, mat, n=40, m=8, x=0):
+        """A tube round the x axis."""
+        q = lambda a, b: (x + r * math.sin(b), (R + r * math.cos(b)) * math.cos(a), (R + r * math.cos(b)) * math.sin(a))
+        for i in range(n):
+            for j in range(m):
+                a, c, b, d = i / n * TAU, (i + 1) / n * TAU, j / m * TAU, (j + 1) / m * TAU; self.face([q(a, b), q(a, d), q(c, d), q(c, b)], mat)
+        return self
+    def done(self, smooth=35):
+        me = bpy.data.meshes.new(self.name); me.from_pydata(self.v, [], self.f)
+        for s in self.slots: me.materials.append(bpy.data.materials.get(s) or bpy.data.materials.new(s))
+        me.polygons.foreach_set("material_index", self.m); me.uv_layers.new(name="UVMap").data.foreach_set("uv", [float(c) for p in self.uv for c in p])
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bm.to_mesh(me); bm.free()
+        if smooth: me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(smooth))
+        o = bpy.data.objects.new(self.name, me); bpy.context.scene.collection.objects.link(o); return o
+
+
+def bare(o):
+    """The finished shape of an object as one mesh of its own, with one set of corners in the texture and no empty slot."""
+    if o.name not in bpy.context.scene.collection.all_objects: bpy.context.scene.collection.objects.link(o)
+    dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+    while me.color_attributes: me.color_attributes.remove(me.color_attributes[0])
+    for l in [l for l in me.uv_layers if l.name != me.uv_layers[0].name]: me.uv_layers.remove(l)
+    q = bpy.data.objects.new("piece", me); bpy.context.scene.collection.objects.link(q); return q
+
+
+def clear(q, wrong):
+    """Takes away every face for which wrong(face) is true."""
+    bm = bmesh.new(); bm.from_mesh(q.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if wrong(f)], context="FACES"); bm.to_mesh(q.data); bm.free(); return q
+
+
+def slots(q):
+    me = q.data; used = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get("material_index", used); keep = sorted(set(used.tolist())); mats = [me.materials[i] for i in keep]
+    me.materials.clear(); [me.materials.append(s) for s in mats]; me.polygons.foreach_set("material_index", np.searchsorted(keep, used).astype(np.int32)); me.update(); return q
+
+
+def export(q, name, group, **more):
+    slots(q); q.name = name; q.data.name = name
+    bpy.ops.object.select_all(action="DESELECT"); q.select_set(True); bpy.context.view_layer.objects.active = q
+    bpy.ops.export_scene.fbx(filepath=f"{OUT}/{name}.fbx", use_selection=True, object_types={"MESH"}, mesh_smooth_type="FACE", axis_forward="Y", axis_up="Z", path_mode="STRIP", bake_anim=False)
+    me = q.data; me.calc_loop_triangles(); v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", v); v = v.reshape(-1, 3); mats = [m.name.split(".")[0] for m in me.materials]; mats_used.update(mats)
+    info[name] = {"set": group, "tris": len(me.loop_triangles), "lo": [round(float(c), 4) for c in v.min(0)], "hi": [round(float(c), 4) for c in v.max(0)], "materials": mats, "bytes": os.path.getsize(f"{OUT}/{name}.fbx"), **more}
+    print(f"{name:30} {info[name]['tris']:7} triangles {info[name]['bytes'] / 1e6:6.2f} MB", flush=True); bpy.data.objects.remove(q)
+
+
+# ---------------------------------------------------------------- the pawnshop from inside
+def loose(me, faces):
+    """The faces in groups that hang together by place."""
+    par = {}
+    def root(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    key = lambda f: [tuple(round(c * 250) for c in me.vertices[i].co) for i in f.vertices]
+    for f in faces:
+        k = key(f); [par.setdefault(p, p) for p in k]
+        for p in k[1:]: par[root(p)] = root(k[0])
+    out = {}
+    for f in faces: out.setdefault(root(key(f)[0]), []).append(f.index)
+    return [set(v) for v in out.values()]
+
+
+def shop():
+    from kit import pawnshop as p
+    by = {o.name: o for o in p.assets()}
+    for name in sorted({e["asset"] for e in p.layout()}):
+        q = bare(by[name]); me = q.data; glass = [f for f in me.polygons if "Glass" in me.materials[f.material_index].name and not any(k in me.materials[f.material_index].name for k in ("Edge", "Lit", "Dim"))]
+        panes = sorted(loose(me, glass), key=lambda s: [round(sum(me.polygons[i].center[k] for i in s) / len(s), 2) for k in (2, 1, 0)])
+        for i, some in enumerate(panes):
+            one = bpy.data.objects.new("pane", me.copy()); bpy.context.scene.collection.objects.link(one); clear(one, lambda f: f.index not in some); export(one, f"SM_Pane_{name[3:]}_{i}", "shop", pane=name)
+        if glass: gone = {f.index for f in glass}; clear(q, lambda f: f.index in gone)
+        export(q, name, "shop")
+    for k, a in p.ALPHA.items(): alpha["M_" + k] = a
+
+
+# ---------------------------------------------------------------- houses
+def windows(q):
+    """Every lit window gets a number, so that the material can put out some of them: it stands in the texture corners of the glowing faces, which have no texture. x: number, y: 1 above the ground floor."""
+    me = q.data; uv = me.uv_layers[0].data; hot = [f for f in me.polygons if me.materials[f.material_index].name.split(".")[0] in WINDOW]
+    if not hot: return q
+    P = [np.array([me.vertices[i].co for i in f.vertices]) for f in hot]
+    a = np.array([[p[:, 0].min() - .12, p[:, 2].min() - .12, p[:, 0].max() + .12, p[:, 2].max() + .12] for p in P]); side = np.array([p[:, 1].mean() > 9 for p in P]); lab = np.arange(len(P))
+    for _ in range(12):
+        new = np.array([lab[(a[:, 0] < b[2]) & (a[:, 2] > b[0]) & (a[:, 1] < b[3]) & (a[:, 3] > b[1]) & (side == s)].min() for b, s in zip(a, side)])
+        if (new == lab).all(): break
+        lab = new
+    number = np.unique(lab, return_inverse=True)[1]
+    for f, n, b in zip(hot, number, a):
+        high = max(b[3] for b, m in zip(a, number) if m == n) > 4.6
+        for i in f.loop_indices: uv[i].uv = ((n % 250 + .5) / 256, 1.0 if high else 0.0)
+    print(q.name, "windows", number.max() + 1); return q
+
+
+DOORS = {"SM_Bld_Cafe": (-3.0, -1.8, .72, .90, .06, 2.41), "SM_Bld_Hotel": (-.935, .935, .40, .60, .55, 2.59)}  # one can walk in there, as in make_pieces.py
+
+
+def city():
+    import export_district as town
+    src = town.sources(); new = os.path.exists(TREE + "/Art/hideout.py"); end = "_New" if new else ""
+    def house(name):
+        q = bare(src[name])
+        if name in DOORS:
+            x0, x1, y0, y1, z0, z1 = DOORS[name]; clear(q, lambda f: all(x0 < v.co.x < x1 and y0 < v.co.y < y1 and z0 - .02 < v.co.z < z1 + .02 for v in f.verts))
+        if name == "SM_Bld_Pawnshop":  # the real shop stands inside: the front, the walls and everything above stay
+            def inside(f): c = f.calc_center_median(); return c.z < 4.12 and .115 < c.y < 11.8 and abs(c.x) < 4.47 or c.z < 2.3 and c.y > 11.5 and 2.05 < c.x < 3.4
+            clear(q, inside)
+        return windows(q)
+    if TREE == ROOT or not new:
+        for k in ("Tenement", "Cafe", "Hotel", "VelvetHour", "Pawnshop", "Garage"): export(house("SM_Bld_" + k), "SM_House_" + k, "city")
+        export(bare(src["SM_TrainCar"]), "SM_TrainCar", "city")
+    export(windows(bare(src["SM_Bld_Hideout"])), "SM_Bld_Hideout" + end, "city" + end)
+    if new:
+        for n in ("SM_Alley_6m", "SM_Alley_Mouth_1m", "SM_Elevated_Bay", "SM_Yards"):
+            q = bare(src[n]); floor = -.3 if "Alley" in n else -9; export(clear(q, lambda f: f.calc_center_median().z < floor), n + "_New", "city_New")  # sewers under the grates
+        for n in ("SM_Bld_Bank", "SM_Bld_Ferry", "SM_Bld_Power", "SM_Bld_Radio", "SM_Bld_Pier"): export(windows(bare(src[n])), n, "city_New")
+        for n in ("SM_Hideout_Room", "SM_Hideout_Lane", "SM_RugRack"): export(bare(src[n]), n, "city_New")
+
+
+# ---------------------------------------------------------------- what the browser makes in code
+def crossed(name, mat, wide, low, high, tile, planes=2, spin=0):
+    s = Shape(name)
+    for k in range(planes):
+        a = spin + math.pi * k / planes; x, y = wide / 2 * math.cos(a), wide / 2 * math.sin(a); v = (high - low) / tile
+        s.face([(-x, -y, low), (x, y, low), (x, y, high), (-x, -y, high)], mat, [(k * .37, 0), (k * .37 + 1, 0), (k * .37 + 1, v), (k * .37, v)])
+    return s.done(0)
+
+
+def pictures():
+    """Three small pictures: falling drops, something soft for steam and smoke, and a splash."""
+    r = np.random.default_rng(7); n = 512; f = np.fft.fftfreq(n) * n; k = np.hypot(*np.meshgrid(f, f)); k[0, 0] = 1
+    noise = np.fft.ifft2(np.fft.fft2(r.normal(size=(n, n))) * k ** -1.75 * (k > 1.5)).real; noise = np.clip(.5 + noise / noise.std() * .19, 0, 1)
+    n = 512; img = np.zeros((n, n))
+    for i in range(10):
+        x, y, l, p = (i + r.uniform(.15, .85)) / 10 * n, r.uniform(0, n), r.uniform(.16, .36) / 3 * n, r.uniform(.55, 1)
+        for t in range(int(l)):
+            u = t / l; b = p * math.sin(math.pi * u) ** .5 * (.45 + .55 * u); j = int(y + t) % n  # brighter where it falls to
+            for d in (-1, 0, 1): img[j, int(x + d) % n] += b * (.38 if d else 1)
+    Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).convert("RGB").save(f"{OUT}/T_Drops.png")
+    n = 256; y, x = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1; d = np.hypot(x, y); q = noise[:256, :256]; puff = np.clip(1 - d, 0, 1) ** 1.5 * (.35 + 1.1 * q)
+    Image.fromarray((np.clip(puff, 0, 1) * 255).astype(np.uint8)).convert("RGB").save(f"{OUT}/T_Puff.png")
+    s = np.zeros((128, 128)); yy, xx = np.mgrid[0:128, 0:128] / 127.0
+    for i in range(9):
+        a = (i - 4) / 4 * 1.05; h = .55 + .4 * r.random()
+        for t in np.linspace(0, 1, 60): px, py = .5 + math.sin(a) * .42 * t, h * (1.9 * t - 1.35 * t * t); s += np.exp(-((xx - px) ** 2 + (1 - yy - py) ** 2) / .00022) * (.09 + .1 * t)
+    s += np.exp(-(((xx - .5) / .3) ** 2 + ((1 - yy - .02) / .035) ** 2)) * .8
+    Image.fromarray((np.clip(s, 0, 1) * 255).astype(np.uint8)).convert("RGB").save(f"{OUT}/T_Splash.png")
+
+
+def extra():
+    ex = lambda o: export(o, o.name, "extra")
+    # a police sawhorse; it points along +x as the rules turn it
+    for broken in (0, 1):
+        s = Shape("SM_Horse_Broken" if broken else "SM_Horse"); cut = [(-1.2, .12, 0), (.12, 1.2, 1)] if broken else [(-1.2, 1.2, 0)]
+        def lay(P, half):
+            if not broken: return P
+            a, (sx, dx, dy) = ((.30, (1, -.35, .10)) if half else (-.42, (1, .25, -.18))); c, d = math.cos(a), math.sin(a); return [(dx + x * c - y * d, dy + x * d + y * c, max(.02, .10 + (z - .95) * .9 + (.05 if half else 0) + x * (.10 if half else -.04))) for x, y, z in P]
+        def board(x0, x1, y0, y1, z0, z1, mat, half):
+            t = Shape("t"); t.box(x0, x1, y0, y1, z0, z1, mat)
+            for f in t.f: s.face(lay([t.v[i] for i in f], half), mat)
+        for x0, x1, half in cut:
+            edges = sorted({x0, x1, *[e for e in np.arange(-1.2, 1.21, .3) if x0 < e < x1]})
+            for i, (a, b) in enumerate(zip(edges, edges[1:])): board(a, b, -.03, .03, .86, 1.04, "M_TwnSaw" if i % 2 else "M_TwnSawRed", half)
+        for x in (-1, 1):
+            for e in (-1, 1):
+                if broken:
+                    for i in range(1): t = Shape("t"); t.box(-.5, .5, -.04, .04, 0, .08, "M_TwnCrate"); a = x * 1.1 + e * .45; [s.face([(x * .95 + p[0] * math.cos(a) - p[1] * math.sin(a), e * .30 + p[0] * math.sin(a) + p[1] * math.cos(a), p[2]) for p in (t.v[i] for i in f)], "M_TwnCrate") for f in t.f]
+                else:
+                    P = lambda z, w: [(x - .04, w - .035, z), (x + .04, w - .035, z), (x + .04, w + .035, z), (x - .04, w + .035, z)]; a, b = P(0, e * .27), P(.93, e * .045)
+                    for i in range(4): s.face([a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]], "M_TwnCrate")
+                    s.face(a[::-1], "M_TwnCrate")
+            if not broken: s.box(x - .03, x + .03, -.20, .20, .28, .35, "M_TwnCrate")
+        ex(s.done())
+    # a steering wheel round the x axis, its face towards -x, where the driver sits; a hair bigger than the still one in the body so that it covers it
+    s = Shape("SM_SteeringWheel"); s.ring(.208, .0145, "M_TwnWheel", 48, 10); s.ring(.122, .0062, "M_TwnChrome", 40, 8, -.004)
+    for a in (90, 210, 330):
+        c, d = math.cos(math.radians(a)), math.sin(math.radians(a)); t = Shape("t"); t.box(-.006, .008, .03, .205, -.012, .012, "M_TwnChrome")
+        for f in t.f: s.face([(x, y * c - z * d, y * d + z * c) for x, y, z in (t.v[i] for i in f)], "M_TwnChrome")
+    for r0, x0, r1, x1 in ((.046, .02, .046, -.012), (.046, -.012, .030, -.026), (.030, -.026, 0, -.030)):
+        for k in range(24):
+            a, b = k / 24 * TAU, (k + 1) / 24 * TAU; P = [(x0, r0 * math.cos(a), r0 * math.sin(a)), (x0, r0 * math.cos(b), r0 * math.sin(b)), (x1, r1 * math.cos(b), r1 * math.sin(b)), (x1, r1 * math.cos(a), r1 * math.sin(a))]; s.face((P if r1 else P[:3])[::-1], "M_TwnChrome")
+    ex(s.done())
+    # the steel shutter over the shop's door, for a town that has learned: a slat of .1 m, the foot with its padlock, and the box with the rails. x 0 is the middle of the door
+    s = Shape("SM_Shutter_Slat"); W = .66
+    for (y0, z0), (y1, z1) in zip([(.004, 0), (-.014, .018), (-.02, .05), (-.014, .082)], [(-.014, .018), (-.02, .05), (-.014, .082), (.004, .1)]):
+        s.face([(-W, y0, z0), (W, y0, z0), (W, y1, z1), (-W, y1, z1)], "M_TwnZinc"); s.face([(W, y0 + .005, z0), (-W, y0 + .005, z0), (-W, y1 + .005, z1), (W, y1 + .005, z1)], "M_TwnZinc")
+    ex(s.done())
+    s = Shape("SM_Shutter_Foot"); s.box(-W, W, -.03, .03, 0, .07, "M_TwnBox"); s.box(-.05, .05, -.07, -.03, .0, .085, "M_TwnBrass"); s.box(-.022, .022, -.062, -.045, .085, .115, "M_TwnChrome"); ex(s.done())
+    s = Shape("SM_Shutter_Frame"); s.box(-.70, .70, -.10, .14, 2.32, 2.56, "M_TwnBox")
+    for x in (-1, 1): s.box(min(x * .655, x * .71), max(x * .655, x * .71), -.035, .035, 0, 2.32, "M_TwnBox")
+    s.box(.71, .75, -.02, .02, 1.05, 2.44, "M_TwnBox"); s.box(.71, .83, -.012, .012, 1.05, 1.075, "M_TwnBox"); s.box(.81, .835, -.014, .014, .93, 1.07, "M_TwnBrass"); ex(s.done())
+    # air
+    ex(crossed("SM_RainColumn", "M_TwnRain", 1.5, -6, 6, 3)); ex(crossed("SM_Splash", "M_TwnSplash", 1, 0, 1, 1)); s = Shape("SM_Puff"); s.face([(0, .5, -.5), (0, -.5, -.5), (0, -.5, .5), (0, .5, .5)], "M_TwnPuff", [(0, 0), (1, 0), (1, 1), (0, 1)]); ex(s.done(0))
+    s, n = Shape("SM_LightCone"), 40
+    for k in range(n):
+        for i in range(8):
+            a, b, u, w = k / n * TAU, (k + 1) / n * TAU, i / 8, (i + 1) / 8; q = lambda t, v: ((.16 + 1.19 * v) * math.cos(t), (.16 + 1.19 * v) * math.sin(t), -2.3 * v); s.face([q(a, w), q(b, w), q(b, u), q(a, u)], "M_TwnBeam", [(k / n, w), ((k + 1) / n, w), ((k + 1) / n, u), (k / n, u)])
+    ex(s.done(180))
+    s, r = Shape("SM_Dust"), np.random.default_rng(3)  # one lamp's share, 60 motes; x of the texture says when each one glints
+    for i in range(60):
+        a, d, z, w, p = r.uniform(0, TAU), 1.2 * math.sqrt(r.random()), -r.uniform(.15, 2.2), r.uniform(.0012, .0026), r.random(); x, y = d * math.cos(a), d * math.sin(a); T = [(x + w, y, z), (x, y + w, z), (x - w, y, z), (x, y - w, z)]
+        for j in range(4): s.face([T[j], T[(j + 1) % 4], (x, y, z + w)], "M_TwnDust", [(p, 0)] * 3); s.face([T[(j + 1) % 4], T[j], (x, y, z - w)], "M_TwnDust", [(p, 0)] * 3)
+    ex(s.done(0))
+    # the plain test room: a cone that a car can knock over, and a target that falls back
+    s = Shape("SM_TestCone"); s.box(-.2, .2, -.2, .2, 0, .04, "M_TwnRubber"); s.turn([(.17, .04), (.118, .23)], "M_TwnCone"); s.turn([(.118, .23), (.077, .38)], "M_TwnBand"); s.turn([(.077, .38), (.022, .585), (0, .59)], "M_TwnCone"); ex(s.done())
+    s = Shape("SM_TestTarget"); s.turn([(.34, 0), (.34, .03), (.27, .05)], "M_TwnRubber"); s.turn([(.26, .05), (.26, 1.0)], "M_TwnTarget", 28); s.turn([(.262, 1.0), (.262, 1.3)], "M_TwnBand", 28); s.turn([(.26, 1.3), (.26, 1.5), (.20, 1.54), (.05, 1.55)], "M_TwnTarget", 28); s.turn([(.14 * math.cos(a) + 1e-6, 1.64 + .14 * math.sin(a)) for a in np.linspace(-math.pi / 2, math.pi / 2, 10)], "M_TwnTarget", 20); ex(s.done())
+    pictures()
+
+
+# ---------------------------------------------------------------- landmarks and signs that lead the way
+KINDS = {0: "", 1: "", 2: "", 3: "Run", 4: "Uplit", 5: "Uplit", 6: "Blink", 7: "Wind", 8: "Neon", 9: "Chalk", 10: "", 11: ""}
+MOVES = {1: "Bell", 5: "Bell", 2: "Wheel", 10: "Minute", 11: "Hour"}
+
+
+def ways():
+    """Web/src/ways.js builds all of it in the browser; dump_ways.mjs took it out. Colour and glow of plain parts become one small palette, painted signs share one picture."""
+    d = json.load(open(f"{WAYS}/ways.json")); V = np.array(d["v"], np.float64).reshape(-1, 14); T = np.array(d["i"]).reshape(-1, 3)
+    P = np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1); kind = V[:, 12].round().astype(int); phase = V[:, 13]
+    look = [tuple(r) for r in V[:, 6:10].round(4)]; table = {}
+    for i in np.flatnonzero(V[:, 10] < 0): table.setdefault(look[i], len(table))
+    n = 1 << math.ceil(math.log2(max(len(table), 2))); most = max(k[3] for k in table)
+    # two pictures of one row: colour and glow. Glow is stored as its root, because most of them are small
+    srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055); C, G = np.zeros((4, n, 3), np.uint8), np.zeros((4, n, 3), np.uint8)
+    top = max(1, max(max(k[:3]) for k in table))
+    for k, i in table.items(): C[:, i] = (srgb(np.array(k[:3]) / top) * 255).round(); G[:, i] = round(math.sqrt(k[3] / most) * 255)
+    Image.fromarray(C).save(f"{OUT}/T_WayTone_C.png"); Image.fromarray(G).save(f"{OUT}/T_WayTone_R.png")
+    atlas = Image.open(f"{WAYS}/ways.png").convert("RGB"); shine = np.zeros(atlas.size[::-1], np.float32); S = atlas.size[0]
+    def piece(name, tri, off=(0, 0, 0), **more):
+        o = Shape(name); off = np.array(off)
+        for t in tri:
+            i = t[0]; sign = V[i, 10] >= 0; k = KINDS[kind[i]]; mat = "M_TwnWay" + ("Chalk" if k == "Chalk" else "Sign" if sign else k or "Paint")
+            if sign:
+                uv = [(V[j, 10], V[j, 11] - (1 if V[j, 11] > 1 else 0)) for j in t]; b = np.array(uv); x0, x1 = (b[:, 0].min() * S, b[:, 0].max() * S); y0, y1 = ((1 - b[:, 1].max()) * S, (1 - b[:, 1].min()) * S); w = shine[int(y0) - 1:int(y1) + 2, int(x0) - 1:int(x1) + 2]; np.maximum(w, V[i, 9], out=w)
+            else: uv = [((table[look[j]] + .5) / n, phase[j]) for j in t]
+            o.face([tuple(P[j] - off) for j in t], mat, uv)
+        export(o.done(30), name, "ways", **more)
+    spots = {"Bell": d["pivot"], "Wheel": d["hub"]}; first = T[:, 0]
+    for part, (a, b) in d["parts"].items():
+        mine = T[(first >= a) & (first < b)]; move = np.array([MOVES.get(k, "") for k in kind[mine[:, 0]]]); c = P[mine] - np.array(d["hub"]); move[(abs(c[:, :, :2]) < .13).all((1, 2)) & (c[:, :, 2] < -.6).all(1)] = ""; title = part[0].upper() + part[1:]
+        if (move == "").any():
+            chalk = kind[mine[:, 0]] == 9; still = move == ""
+            if (still & ~chalk).any(): piece("SM_Way_" + title, mine[still & ~chalk])
+            if chalk.any(): piece("SM_Way_Chalk", mine[chalk])
+        for m in ("Bell", "Wheel"):
+            if (move == m).any(): piece("SM_Way_" + m + "Turning", mine[move == m], spots[m], at=[round(c, 4) for c in spots[m]], move=m)
+        for m in ("Hour", "Minute"):  # the hand of one dial is enough, it is placed four times
+            if (move == m).any(): own = mine[move == m]; one = own[np.abs(phase[own[:, 0]]) < 1e-6]; f = d["ferry"]; piece("SM_Way_" + m, one, (f[2], f[3], 26), at=[f[2], f[3], 26], move=m)
+    glow = np.sqrt(np.clip(shine / 2.5, 0, 1)); atlas.save(f"{OUT}/T_WaySigns_C.png"); Image.fromarray((glow * 255).round().astype(np.uint8)).resize((S // 4, S // 4), Image.BOX).convert("RGB").save(f"{OUT}/T_WaySigns_R.png")
+    facts["ways"] = {"glow": round(most, 3), "top": round(top, 4), "sign_glow": 2.5, "parts": [k for k in info if info[k]["set"] == "ways"], "landmarks": json.load(open(TREE + "/Art/kit_data/district.json"))["landmarks"]}
+    print("WAYS", len(table), "tones, most glow", most)
+
+
+# ----------------------------------------------------------------
+os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways}[s]()
+made = {v["set"] for v in info.values()}; meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
+for k in sorted(mats_used):
+    row = OWN.get(k) or MATS.get(k[2:])
+    if not row:
+        if not k.startswith("M_Twn"): sys.exit("nobody knows the material " + k)
+        mats[k] = {"own": True}; continue  # made by nr_town.py
+    d = mats[k] = dict(zip(("texture", "color", "roughness", "metallic", "glow"), row)); m = bpy.data.materials.get(k); a = alpha.get(k) or next((x.inputs["Alpha"].default_value for x in (m.node_tree.nodes if m and m.node_tree else []) if x.type == "BSDF_PRINCIPLED"), 1)
+    if a < 1: d["alpha"] = round(a, 3)
+used = {m for v in meshes.values() for m in v["materials"]}; mats = {k: v for k, v in sorted(mats.items()) if k in used}
+for f in os.listdir(OUT):
+    if f.endswith(".fbx") and f[:-4] not in meshes: os.remove(f"{OUT}/{f}")
+json.dump({**{k: v for k, v in have.items() if k not in ("meshes", "materials")}, **facts, "meshes": dict(sorted(meshes.items())), "materials": mats}, open(path, "w"), indent=1)
+print("TOWN OK", len(info), "new,", len(meshes), "models", round(sum(v["bytes"] for v in meshes.values()) / 1e6, 1), "MB", len(mats), "materials")

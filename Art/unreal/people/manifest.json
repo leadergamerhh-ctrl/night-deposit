@@ -1,0 +1,1592 @@
+{
+ "meshes": {
+  "SM_P_Alderman": {
+   "tris": 2600,
+   "lo": [
+    -0.0189,
+    -0.1412,
+    -0.1127
+   ],
+   "hi": [
+    0.0186,
+    0.0609,
+    0.0178
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Harbor": {
+   "tris": 2600,
+   "lo": [
+    -0.0225,
+    -0.6404,
+    -0.1624
+   ],
+   "hi": [
+    0.0225,
+    0.4099,
+    0.0417
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Riveter": {
+   "tris": 3000,
+   "lo": [
+    -0.0621,
+    -0.3709,
+    -0.1621
+   ],
+   "hi": [
+    0.0621,
+    0.3715,
+    0.0369
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Longshore": {
+   "tris": 2999,
+   "lo": [
+    -0.06,
+    -0.6978,
+    -0.1549
+   ],
+   "hi": [
+    0.0281,
+    0.4226,
+    0.0719
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Mask_Heron": {
+   "tris": 4200,
+   "lo": [
+    -0.0958,
+    -0.195,
+    1.5569
+   ],
+   "hi": [
+    0.0957,
+    0.102,
+    1.7289
+   ],
+   "materials": [
+    "M_Mask",
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Mask_Moon": {
+   "tris": 4199,
+   "lo": [
+    -0.1014,
+    -0.1433,
+    1.5226
+   ],
+   "hi": [
+    0.1014,
+    0.1022,
+    1.7254
+   ],
+   "materials": [
+    "M_Mask",
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Mask_Furnace": {
+   "tris": 4200,
+   "lo": [
+    -0.105,
+    -0.1453,
+    1.5384
+   ],
+   "hi": [
+    0.0887,
+    0.1019,
+    1.7746
+   ],
+   "materials": [
+    "M_Mask",
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Mask_Clock": {
+   "tris": 4199,
+   "lo": [
+    -0.113,
+    -0.1443,
+    1.513
+   ],
+   "hi": [
+    0.113,
+    0.102,
+    1.739
+   ],
+   "materials": [
+    "M_Mask",
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Umbrella": {
+   "tris": 1500,
+   "lo": [
+    -0.5481,
+    -0.5481,
+    -0.1102
+   ],
+   "hi": [
+    0.5481,
+    0.5481,
+    0.835
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Torch": {
+   "tris": 1100,
+   "lo": [
+    -0.0276,
+    -0.0275,
+    -0.0952
+   ],
+   "hi": [
+    0.028,
+    0.0273,
+    0.081
+   ],
+   "materials": [
+    "M_Bulb",
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Suitcase": {
+   "tris": 1220,
+   "lo": [
+    -0.093,
+    -0.454,
+    -0.303
+   ],
+   "hi": [
+    0.089,
+    0.0125,
+    0.303
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Bag": {
+   "tris": 2200,
+   "lo": [
+    -0.1994,
+    -0.3249,
+    -0.159
+   ],
+   "hi": [
+    0.1745,
+    0.3249,
+    0.2253
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Grenade": {
+   "tris": 700,
+   "lo": [
+    -0.0291,
+    -0.0328,
+    -0.06
+   ],
+   "hi": [
+    0.0291,
+    0.0291,
+    0.0813
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Rope": {
+   "tris": 900,
+   "lo": [
+    -0.1296,
+    -0.1319,
+    -0.0071
+   ],
+   "hi": [
+    0.0909,
+    0.1137,
+    0.0418
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Phone": {
+   "tris": 276,
+   "lo": [
+    -0.0286,
+    -0.0366,
+    -0.4811
+   ],
+   "hi": [
+    0.0534,
+    0.1039,
+    0.1173
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Club": {
+   "tris": 490,
+   "lo": [
+    -0.0166,
+    -0.0524,
+    -0.1424
+   ],
+   "hi": [
+    0.0166,
+    0.0524,
+    0.3765
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Cutters": {
+   "tris": 228,
+   "lo": [
+    -0.1274,
+    -0.014,
+    -0.1305
+   ],
+   "hi": [
+    0.0174,
+    0.014,
+    0.3713
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Spanner": {
+   "tris": 128,
+   "lo": [
+    -0.0263,
+    -0.007,
+    -0.117
+   ],
+   "hi": [
+    0.0263,
+    0.007,
+    0.2075
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Helmet": {
+   "tris": 1084,
+   "lo": [
+    -0.1367,
+    -0.1625,
+    1.5482
+   ],
+   "hi": [
+    0.1367,
+    0.1729,
+    1.85
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Plate": {
+   "tris": 3828,
+   "lo": [
+    -0.2348,
+    -0.2141,
+    0.7744
+   ],
+   "hi": [
+    0.2709,
+    0.1738,
+    1.5347
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Tank": {
+   "tris": 2588,
+   "lo": [
+    -0.2164,
+    -0.1478,
+    1.005
+   ],
+   "hi": [
+    0.2156,
+    0.2971,
+    1.5616
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_GasMask": {
+   "tris": 1092,
+   "lo": [
+    -0.1,
+    -0.2006,
+    1.5378
+   ],
+   "hi": [
+    0.1,
+    0.1175,
+    1.7429
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Coil": {
+   "tris": 3280,
+   "lo": [
+    -0.2265,
+    -0.1716,
+    0.93
+   ],
+   "hi": [
+    0.2832,
+    0.1843,
+    1.5383
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SK_P_Officer": {
+   "tris": 24514,
+   "lo": [
+    -0.6345,
+    -0.2078,
+    0.0
+   ],
+   "hi": [
+    0.6345,
+    0.2383,
+    1.8356
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": true,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "neck_01",
+    "head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "index_01_l",
+    "index_02_l",
+    "middle_01_l",
+    "middle_02_l",
+    "ring_01_l",
+    "ring_02_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "index_01_r",
+    "index_02_r",
+    "middle_01_r",
+    "middle_02_r",
+    "ring_01_r",
+    "ring_02_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "coat_f_01",
+    "coat_f_02",
+    "coat_fl_01",
+    "coat_fl_02",
+    "coat_l_01",
+    "coat_l_02",
+    "coat_bl_01",
+    "coat_bl_02",
+    "coat_b_01",
+    "coat_b_02",
+    "coat_br_01",
+    "coat_br_02",
+    "coat_r_01",
+    "coat_r_02",
+    "coat_fr_01",
+    "coat_fr_02",
+    "hat"
+   ],
+   "head": 1.61
+  },
+  "SK_P_Officer_L1": {
+   "tris": 6500,
+   "lo": [
+    -0.636,
+    -0.2068,
+    -0.0008
+   ],
+   "hi": [
+    0.636,
+    0.2376,
+    1.8345
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": true,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "neck_01",
+    "head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "index_01_l",
+    "index_02_l",
+    "middle_01_l",
+    "middle_02_l",
+    "ring_01_l",
+    "ring_02_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "index_01_r",
+    "index_02_r",
+    "middle_01_r",
+    "middle_02_r",
+    "ring_01_r",
+    "ring_02_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "coat_f_01",
+    "coat_f_02",
+    "coat_fl_01",
+    "coat_fl_02",
+    "coat_l_01",
+    "coat_l_02",
+    "coat_bl_01",
+    "coat_bl_02",
+    "coat_b_01",
+    "coat_b_02",
+    "coat_br_01",
+    "coat_br_02",
+    "coat_r_01",
+    "coat_r_02",
+    "coat_fr_01",
+    "coat_fr_02",
+    "hat"
+   ],
+   "head": 1.61
+  },
+  "SK_P_Officer_L2": {
+   "tris": 1899,
+   "lo": [
+    -0.6299,
+    -0.2068,
+    -0.0009
+   ],
+   "hi": [
+    0.6299,
+    0.2374,
+    1.8341
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": true,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "neck_01",
+    "head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "index_01_l",
+    "index_02_l",
+    "middle_01_l",
+    "middle_02_l",
+    "ring_01_l",
+    "ring_02_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "index_01_r",
+    "index_02_r",
+    "middle_01_r",
+    "middle_02_r",
+    "ring_01_r",
+    "ring_02_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "coat_f_01",
+    "coat_f_02",
+    "coat_fl_01",
+    "coat_fl_02",
+    "coat_l_01",
+    "coat_l_02",
+    "coat_bl_01",
+    "coat_bl_02",
+    "coat_b_01",
+    "coat_b_02",
+    "coat_br_01",
+    "coat_br_02",
+    "coat_r_01",
+    "coat_r_02",
+    "coat_fr_01",
+    "coat_fr_02",
+    "hat"
+   ],
+   "head": 1.61
+  },
+  "SK_P_Trench": {
+   "tris": 24111,
+   "lo": [
+    -0.6341,
+    -0.2175,
+    0.0
+   ],
+   "hi": [
+    0.6341,
+    0.2461,
+    1.8478
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": true,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "neck_01",
+    "head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "index_01_l",
+    "index_02_l",
+    "middle_01_l",
+    "middle_02_l",
+    "ring_01_l",
+    "ring_02_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "index_01_r",
+    "index_02_r",
+    "middle_01_r",
+    "middle_02_r",
+    "ring_01_r",
+    "ring_02_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "coat_f_01",
+    "coat_f_02",
+    "coat_fl_01",
+    "coat_fl_02",
+    "coat_l_01",
+    "coat_l_02",
+    "coat_bl_01",
+    "coat_bl_02",
+    "coat_b_01",
+    "coat_b_02",
+    "coat_br_01",
+    "coat_br_02",
+    "coat_r_01",
+    "coat_r_02",
+    "coat_fr_01",
+    "coat_fr_02",
+    "hat"
+   ],
+   "head": 1.61
+  },
+  "SK_P_Trench_L1": {
+   "tris": 6500,
+   "lo": [
+    -0.6338,
+    -0.2144,
+    -0.0008
+   ],
+   "hi": [
+    0.6338,
+    0.2447,
+    1.8484
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": true,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "neck_01",
+    "head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "index_01_l",
+    "index_02_l",
+    "middle_01_l",
+    "middle_02_l",
+    "ring_01_l",
+    "ring_02_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "index_01_r",
+    "index_02_r",
+    "middle_01_r",
+    "middle_02_r",
+    "ring_01_r",
+    "ring_02_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "coat_f_01",
+    "coat_f_02",
+    "coat_fl_01",
+    "coat_fl_02",
+    "coat_l_01",
+    "coat_l_02",
+    "coat_bl_01",
+    "coat_bl_02",
+    "coat_b_01",
+    "coat_b_02",
+    "coat_br_01",
+    "coat_br_02",
+    "coat_r_01",
+    "coat_r_02",
+    "coat_fr_01",
+    "coat_fr_02",
+    "hat"
+   ],
+   "head": 1.61
+  },
+  "SK_P_Trench_L2": {
+   "tris": 1899,
+   "lo": [
+    -0.6347,
+    -0.209,
+    -0.0009
+   ],
+   "hi": [
+    0.6347,
+    0.2441,
+    1.8467
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": true,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "neck_01",
+    "head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "index_01_l",
+    "index_02_l",
+    "middle_01_l",
+    "middle_02_l",
+    "ring_01_l",
+    "ring_02_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "index_01_r",
+    "index_02_r",
+    "middle_01_r",
+    "middle_02_r",
+    "ring_01_r",
+    "ring_02_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "coat_f_01",
+    "coat_f_02",
+    "coat_fl_01",
+    "coat_fl_02",
+    "coat_l_01",
+    "coat_l_02",
+    "coat_bl_01",
+    "coat_bl_02",
+    "coat_b_01",
+    "coat_b_02",
+    "coat_br_01",
+    "coat_br_02",
+    "coat_r_01",
+    "coat_r_02",
+    "coat_fr_01",
+    "coat_fr_02",
+    "hat"
+   ],
+   "head": 1.61
+  },
+  "SK_P_Suit": {
+   "tris": 22225,
+   "lo": [
+    -0.6341,
+    -0.2027,
+    0.0
+   ],
+   "hi": [
+    0.6341,
+    0.1734,
+    1.8408
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": true,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "neck_01",
+    "head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "index_01_l",
+    "index_02_l",
+    "middle_01_l",
+    "middle_02_l",
+    "ring_01_l",
+    "ring_02_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "index_01_r",
+    "index_02_r",
+    "middle_01_r",
+    "middle_02_r",
+    "ring_01_r",
+    "ring_02_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "coat_f_01",
+    "coat_f_02",
+    "coat_fl_01",
+    "coat_fl_02",
+    "coat_l_01",
+    "coat_l_02",
+    "coat_bl_01",
+    "coat_bl_02",
+    "coat_b_01",
+    "coat_b_02",
+    "coat_br_01",
+    "coat_br_02",
+    "coat_r_01",
+    "coat_r_02",
+    "coat_fr_01",
+    "coat_fr_02",
+    "hat"
+   ],
+   "head": 1.61
+  },
+  "SK_P_Suit_L1": {
+   "tris": 6500,
+   "lo": [
+    -0.6338,
+    -0.2042,
+    -0.0008
+   ],
+   "hi": [
+    0.6338,
+    0.1744,
+    1.8415
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": true,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "neck_01",
+    "head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "index_01_l",
+    "index_02_l",
+    "middle_01_l",
+    "middle_02_l",
+    "ring_01_l",
+    "ring_02_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "index_01_r",
+    "index_02_r",
+    "middle_01_r",
+    "middle_02_r",
+    "ring_01_r",
+    "ring_02_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "coat_f_01",
+    "coat_f_02",
+    "coat_fl_01",
+    "coat_fl_02",
+    "coat_l_01",
+    "coat_l_02",
+    "coat_bl_01",
+    "coat_bl_02",
+    "coat_b_01",
+    "coat_b_02",
+    "coat_br_01",
+    "coat_br_02",
+    "coat_r_01",
+    "coat_r_02",
+    "coat_fr_01",
+    "coat_fr_02",
+    "hat"
+   ],
+   "head": 1.61
+  },
+  "SK_P_Suit_L2": {
+   "tris": 1898,
+   "lo": [
+    -0.6347,
+    -0.2055,
+    -0.0009
+   ],
+   "hi": [
+    0.6347,
+    0.171,
+    1.8398
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": true,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "neck_01",
+    "head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "index_01_l",
+    "index_02_l",
+    "middle_01_l",
+    "middle_02_l",
+    "ring_01_l",
+    "ring_02_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "index_01_r",
+    "index_02_r",
+    "middle_01_r",
+    "middle_02_r",
+    "ring_01_r",
+    "ring_02_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "coat_f_01",
+    "coat_f_02",
+    "coat_fl_01",
+    "coat_fl_02",
+    "coat_l_01",
+    "coat_l_02",
+    "coat_bl_01",
+    "coat_bl_02",
+    "coat_b_01",
+    "coat_b_02",
+    "coat_br_01",
+    "coat_br_02",
+    "coat_r_01",
+    "coat_r_02",
+    "coat_fr_01",
+    "coat_fr_02",
+    "hat"
+   ],
+   "head": 1.61
+  },
+  "SK_P_Woman": {
+   "tris": 23048,
+   "lo": [
+    -0.5922,
+    -0.2233,
+    0.0
+   ],
+   "hi": [
+    0.5922,
+    0.2528,
+    1.727
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": true,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "neck_01",
+    "head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "index_01_l",
+    "index_02_l",
+    "middle_01_l",
+    "middle_02_l",
+    "ring_01_l",
+    "ring_02_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "index_01_r",
+    "index_02_r",
+    "middle_01_r",
+    "middle_02_r",
+    "ring_01_r",
+    "ring_02_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "coat_f_01",
+    "coat_f_02",
+    "coat_fl_01",
+    "coat_fl_02",
+    "coat_l_01",
+    "coat_l_02",
+    "coat_bl_01",
+    "coat_bl_02",
+    "coat_b_01",
+    "coat_b_02",
+    "coat_br_01",
+    "coat_br_02",
+    "coat_r_01",
+    "coat_r_02",
+    "coat_fr_01",
+    "coat_fr_02",
+    "hat"
+   ],
+   "head": 1.5054
+  },
+  "SK_P_Woman_L1": {
+   "tris": 6500,
+   "lo": [
+    -0.5911,
+    -0.2218,
+    0.0007
+   ],
+   "hi": [
+    0.5911,
+    0.2499,
+    1.7282
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": true,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "neck_01",
+    "head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "index_01_l",
+    "index_02_l",
+    "middle_01_l",
+    "middle_02_l",
+    "ring_01_l",
+    "ring_02_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "index_01_r",
+    "index_02_r",
+    "middle_01_r",
+    "middle_02_r",
+    "ring_01_r",
+    "ring_02_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "coat_f_01",
+    "coat_f_02",
+    "coat_fl_01",
+    "coat_fl_02",
+    "coat_l_01",
+    "coat_l_02",
+    "coat_bl_01",
+    "coat_bl_02",
+    "coat_b_01",
+    "coat_b_02",
+    "coat_br_01",
+    "coat_br_02",
+    "coat_r_01",
+    "coat_r_02",
+    "coat_fr_01",
+    "coat_fr_02",
+    "hat"
+   ],
+   "head": 1.5054
+  },
+  "SK_P_Woman_L2": {
+   "tris": 1898,
+   "lo": [
+    -0.5879,
+    -0.2218,
+    -0.001
+   ],
+   "hi": [
+    0.5879,
+    0.2514,
+    1.7264
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": true,
+   "bones": [
+    "root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "neck_01",
+    "head",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "index_01_l",
+    "index_02_l",
+    "middle_01_l",
+    "middle_02_l",
+    "ring_01_l",
+    "ring_02_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "index_01_r",
+    "index_02_r",
+    "middle_01_r",
+    "middle_02_r",
+    "ring_01_r",
+    "ring_02_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "coat_f_01",
+    "coat_f_02",
+    "coat_fl_01",
+    "coat_fl_02",
+    "coat_l_01",
+    "coat_l_02",
+    "coat_bl_01",
+    "coat_bl_02",
+    "coat_b_01",
+    "coat_b_02",
+    "coat_br_01",
+    "coat_br_02",
+    "coat_r_01",
+    "coat_r_02",
+    "coat_fr_01",
+    "coat_fr_02",
+    "hat"
+   ],
+   "head": 1.5054
+  },
+  "SM_P_Stripes_L": {
+   "tris": 258,
+   "lo": [
+    0.3057,
+    -0.0263,
+    1.33
+   ],
+   "hi": [
+    0.3473,
+    0.0814,
+    1.4079
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Stripes_R": {
+   "tris": 258,
+   "lo": [
+    -0.3464,
+    -0.0255,
+    1.33
+   ],
+   "hi": [
+    -0.3048,
+    0.0808,
+    1.4079
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  }
+ },
+ "columns": [
+  "G_Blued",
+  "G_BluedWorn",
+  "G_Void",
+  "G_Brass",
+  "G_Steel",
+  "P_Walnut",
+  "G_SteelDark",
+  "G_Red",
+  "G_White",
+  "G_Rubber",
+  "G_Park",
+  "G_ParkWorn",
+  "G_Bakelite",
+  "G_Copper",
+  "G_Black",
+  "G_Lens",
+  "A_Strap",
+  "A_CanvasFelt",
+  "P_White",
+  "A_Rust",
+  "M_Card",
+  "M_Coral",
+  "M_Butter",
+  "M_CoralDark",
+  "M_Teal",
+  "M_Cream",
+  "M_Chrome",
+  "M_Ink",
+  "M_Elastic",
+  "M_Gilt",
+  "M_Night",
+  "M_Orange",
+  "PR_Umbrella",
+  "PR_Black",
+  "PR_Steel",
+  "PR_Oak",
+  "PR_Brass",
+  "G_NickelBright",
+  "G_Bulb",
+  "G_RedDeep",
+  "G_Ink",
+  "PawnLeather",
+  "PawnBrass",
+  "PawnLeatherTan",
+  "A_Canvas",
+  "A_CanvasDark",
+  "G_BrassOld",
+  "G_Paper",
+  "G_InkRed",
+  "A_Olive",
+  "A_RoadWhite",
+  "A_ClockRed",
+  "A_Rope",
+  "P_Bakelite",
+  "P_Cable",
+  "P_Strap",
+  "P_Grip",
+  "P_Steel",
+  "P_PlateEdge",
+  "P_Helmet",
+  "P_HelmetEdge",
+  "P_Stripe",
+  "P_Plate",
+  "P_Tank",
+  "P_TankBand",
+  "P_Copper",
+  "P_Rubber",
+  "P_Glass",
+  "P_Can",
+  "Ch_SkinRuddy",
+  "Ch_HairBrown",
+  "Ch_Lip",
+  "Ch_HairDark",
+  "Ch_Pupil",
+  "Ch_IrisBlue",
+  "Ch_EyeWhite",
+  "Ch_Lining",
+  "Ch_UniformTrim",
+  "Ch_Uniform",
+  "Ch_Leather",
+  "Ch_Brass",
+  "Ch_Steel",
+  "Ch_Lens",
+  "Ch_Horn",
+  "Ch_Nail",
+  "Ch_Sole",
+  "Ch_Skin",
+  "Ch_IrisBrown",
+  "Ch_Felt",
+  "Ch_Ribbon",
+  "Ch_Trench",
+  "Ch_Shirt",
+  "Ch_TieDark",
+  "Ch_TrenchTrim",
+  "Ch_LeatherBrown",
+  "Ch_Trouser",
+  "Ch_SkinPale",
+  "Ch_FeltGrey",
+  "Ch_Suit",
+  "Ch_TieRed",
+  "Ch_HairAuburn",
+  "Ch_Lipstick",
+  "Ch_FeltDark",
+  "Ch_RibbonRed",
+  "Ch_WomanCoat",
+  "Ch_WomanTrim",
+  "Ch_Glove",
+  "Ch_Stocking"
+ ],
+ "rows": [
+  [
+   "Plain",
+   0,
+   1
+  ],
+  [
+   "Watchman",
+   1,
+   4
+  ],
+  [
+   "Patrolman",
+   5,
+   8
+  ],
+  [
+   "Riot",
+   13,
+   4
+  ],
+  [
+   "Bulldog",
+   17,
+   4
+  ],
+  [
+   "Gasser",
+   21,
+   4
+  ],
+  [
+   "Lineman",
+   25,
+   4
+  ],
+  [
+   "Marksman",
+   29,
+   4
+  ],
+  [
+   "Sergeant",
+   33,
+   1
+  ],
+  [
+   "Suit",
+   34,
+   16
+  ],
+  [
+   "Trench",
+   50,
+   16
+  ],
+  [
+   "Woman",
+   66,
+   16
+  ],
+  [
+   "Clerk",
+   82,
+   1
+  ],
+  [
+   "Dot",
+   83,
+   1
+  ],
+  [
+   "Sal",
+   84,
+   1
+  ],
+  [
+   "Augie",
+   85,
+   1
+  ],
+  [
+   "Wren",
+   86,
+   1
+  ]
+ ],
+ "cells": 128
+}

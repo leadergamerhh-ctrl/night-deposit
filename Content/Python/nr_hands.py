@@ -1,0 +1,227 @@
+"""The hands of the player, the guns, masks, bags, tools and gadgets, and the pictures of the effects: from Art/unreal/hands into /Game/NickelRain/Hands.
+Source/NickelRain/Game/NRHands.cpp and NRFx.cpp load all of it by name; the other parts may use SM_Gun_*, SM_Mask_*, SM_T_*, SM_Gadget_*, SM_Torch and SM_Coin.
+Called by nr_game.py. Safe to run again: only what changed comes in anew."""
+import glob
+import json
+import os
+import unreal
+import nr_assets as art
+from nr_assets import GAME, MEL, ROOT, check, feed, node, picture, put, scalar, tally, times, wire
+
+HERE = os.path.join(ROOT, "Art", "unreal", "hands")
+HOME = f"{GAME}/Hands"
+RECIPE = "1"  # change it when a material below changes
+FAR = ("gun", "mask", "thing", "gadget")  # what other people carry and what lies in the street gets simpler versions for far away
+# surface: (picture of the grain, strength of its slope). The size of each grain in metres stands in the manifest; the first picture frame of a model counts 4 m from edge to edge
+GRAIN = {"Hands_Hard": ("Steel_N", "steel", .13), "Hands_Leather": ("Leather_N", "leather", .4), "Hands_Cloth": ("Twill_N", "twill", .8), "Hands_Wood": ("Walnut_N", "walnut", .5), "Hands_Mask": ("Steel_N", "steel", .12)}
+SLOTS = {"FX_Puff": "FX_Smoke", "FX_Brass": "FX_Brass", "FX_Hull": "FX_Hull", "FX_Cord": "FX_Cord", "FX_Chip": "FX_Chip"}  # slot of a model: material
+
+
+def mine(work, *args):
+    """The helpers of nr_assets report under names of their own; here those names get the hands in front."""
+    before = art.report["checks"]
+    now = art.report["checks"] = {}
+    try:
+        return work(*args)
+    finally:
+        art.report["checks"] = before
+        before.update({k if k.startswith("hands_") else "hands_" + k: v for k, v in now.items()})
+
+
+# ---------------------------------------------------------------- pictures
+def pictures():
+    kind, still = unreal.TextureCompressionSettings, unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS
+
+    def finish(t):
+        name = str(t.get_name())
+        if "Palette" in name:  # one square for each colour: neither squeezed nor blended
+            put(t, compression_settings=kind.TC_EDITOR_ICON, filter=unreal.TextureFilter.TF_NEAREST, mip_gen_settings=still, srgb=name.endswith("_C"))
+        elif name.endswith("_N"):  # made with green pointing up; Unreal expects it pointing down
+            put(t, srgb=False, compression_settings=kind.TC_NORMALMAP, flip_green_channel=True)
+        elif name.endswith("_R"):
+            put(t, srgb=False, compression_settings=kind.TC_MASKS)
+        elif name == "T_FX_Marks":  # half grey has to stay half grey, or every mark would have a visible frame
+            put(t, srgb=False, compression_settings=kind.TC_EDITOR_ICON)
+    files = sorted(glob.glob(os.path.join(HERE, "T_*.png")) + glob.glob(os.path.join(HERE, "T_*.jpg")))
+    return art.family("pictures", files, HOME, finish=finish, kind=unreal.Texture2D)
+
+
+# ---------------------------------------------------------------- materials
+def usage(m, *names):
+    for n in names:
+        MEL.set_material_usage(m, getattr(unreal.MaterialUsage, "MATUSAGE_" + n))
+
+
+def solid(slot, tex, grain):
+    """Colour, roughness and metal from the palette (second picture frame), the grain from the first, dark corners from the corners' own colour."""
+    name, size, strength = GRAIN[slot]
+
+    def graph(m):
+        tile = 4.0 / grain[size]
+        fine, spot, shade = node(m, "TextureCoordinate", u_tiling=tile, v_tiling=tile), node(m, "TextureCoordinate", coordinate_index=1), node(m, "VertexColor")
+        slope = wire(fine, picture(m, "Grain", tex[f"T_Hands_{name}"], "NORMAL"))
+        feed(times(m, slope, node(m, "Constant3Vector", constant=unreal.LinearColor(strength, strength, 1, 1))), "NORMAL")
+        if slot == "Hands_Wood":
+            colour = wire(fine, picture(m, "Colour", tex["T_Hands_Walnut_C"], "COLOR"))
+            feed(wire(fine, picture(m, "Rough", tex["T_Hands_Walnut_R"], "MASKS")), "ROUGHNESS", "R")
+        elif slot == "Hands_Mask":
+            colour = wire(spot, picture(m, "Colour", tex["T_Hands_Masks_C"], "COLOR"))
+            feed(node(m, "Constant", r=.36), "ROUGHNESS")
+            feed(node(m, "Constant", r=.12), "METALLIC")
+        else:
+            colour = wire(spot, picture(m, "Colour", tex["T_Hands_Palette_C"], "COLOR"))
+            other = wire(spot, picture(m, "Rough", tex["T_Hands_Palette_R"], "LINEAR_COLOR"))
+            feed(other, "ROUGHNESS", "G")
+            feed(other, "METALLIC", "B")
+        feed(times(m, colour, shade), "BASE_COLOR")
+        usage(m, "SKELETAL_MESH", "INSTANCED_STATIC_MESHES")
+    return graph
+
+
+def lamp(tex):
+    """The fire behind the furnace mask, and the lantern of a sawhorse."""
+    def graph(m):
+        colour = wire(node(m, "TextureCoordinate", coordinate_index=1), picture(m, "Colour", tex["T_Hands_Palette_C"], "COLOR"))
+        feed(wire(colour, node(m, "Multiply", const_b=.1)), "BASE_COLOR")
+        feed(node(m, "Constant", r=.3), "ROUGHNESS")
+        feed(times(m, colour, scalar(m, "Glow", 3.0)), "EMISSIVE_COLOR")
+    return graph
+
+
+def each(m, first, count=1):
+    """Numbers that every copy has for itself, handed from the corners to the picture points. NRFx.cpp writes them: 0 1 2 colour, 3 how thick, 4 5 which picture on the sheet, 6 which of its colours."""
+    if count == 3:
+        a = node(m, "PerInstanceCustomData3Vector", data_index=first)
+    else:
+        a = node(m, "PerInstanceCustomData", data_index=first)
+        for k in range(1, count):
+            a = wire(node(m, "PerInstanceCustomData", data_index=first + k), wire(a, node(m, "AppendVector")), "B")
+    return a
+
+
+def handed(m, a):
+    return wire(a, node(m, "VertexInterpolator"))
+
+
+def sheet(m, first):
+    """The place on a sheet of 4 x 4 pictures."""
+    x = wire(each(m, first, 2), wire(node(m, "TextureCoordinate"), node(m, "Add")), "B")
+    return handed(m, wire(x, node(m, "Multiply", const_b=.25)))
+
+
+def either(m, tex, a, b):
+    """Colour channel a of the puffs, or b where number 6 is 1."""
+    p = wire(sheet(m, 4), picture(m, "Puffs", tex["T_FX_Puff_R"], "MASKS"))
+    mix = wire(p, node(m, "LinearInterpolate"), "", a)
+    wire(p, mix, "B", b)
+    return wire(handed(m, each(m, 6)), mix, "Alpha")
+
+
+def smoke(tex):
+    """Smoke, dust, gas, breath and drops: lit by the lamps around it, soft where it goes into a wall."""
+    def graph(m):
+        put(m, blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL, two_sided=True)
+        feed(handed(m, each(m, 0, 3)), "BASE_COLOR")
+        feed(node(m, "Constant", r=1.0), "ROUGHNESS")
+        much = times(m, either(m, tex, "R", "B"), handed(m, each(m, 3)))
+        feed(wire(wire(much, node(m, "Saturate")), node(m, "DepthFade", fade_distance_default=14.0)), "OPACITY")
+        usage(m, "INSTANCED_STATIC_MESHES")
+    return graph
+
+
+def light(tex):
+    """Sparks, tracers, the star of a muzzle: they shine by themselves. Power brings the browser's numbers to the exposure of this game."""
+    def graph(m):
+        put(m, blend_mode=unreal.BlendMode.BLEND_ADDITIVE, shading_model=unreal.MaterialShadingModel.MSM_UNLIT, two_sided=True)
+        colour = times(m, handed(m, each(m, 0, 3)), either(m, tex, "B", "G"))
+        feed(times(m, times(m, colour, handed(m, each(m, 3))), scalar(m, "Power", .5)), "EMISSIVE_COLOR")
+        usage(m, "INSTANCED_STATIC_MESHES")
+    return graph
+
+
+def mark(tex):
+    """Bullet holes and stains: twice their colour times what is behind them. Half grey leaves the wall as it is, dark digs in, light is broken plaster. So a hole is as dark or bright as its wall."""
+    def graph(m):
+        put(m, blend_mode=unreal.BlendMode.BLEND_MODULATE, shading_model=unreal.MaterialShadingModel.MSM_UNLIT, two_sided=True, translucency_pass=unreal.MaterialTranslucencyPass.MTP_BEFORE_DOF, use_translucency_vertex_fog=False)
+        feed(wire(wire(sheet(m, 0), picture(m, "Marks", tex["T_FX_Marks"], "LINEAR_COLOR")), node(m, "Multiply", const_b=2.0)), "EMISSIVE_COLOR")
+        usage(m, "INSTANCED_STATIC_MESHES")
+    return graph
+
+
+def plain(colour, rough, metal):
+    """One colour; None: each copy has its own."""
+    def graph(m):
+        feed(node(m, "Constant3Vector", constant=unreal.LinearColor(*colour, 1)) if colour else handed(m, each(m, 0, 3)), "BASE_COLOR")
+        feed(node(m, "Constant", r=rough), "ROUGHNESS")
+        feed(node(m, "Constant", r=metal), "METALLIC")
+        usage(m, "INSTANCED_STATIC_MESHES")
+    return graph
+
+
+def materials(tex, grain):
+    todo = {slot: lambda slot=slot: solid(slot, tex, grain) for slot in GRAIN}
+    todo.update(Hands_Glow=lambda: lamp(tex), FX_Smoke=lambda: smoke(tex), FX_Light=lambda: light(tex), FX_Mark=lambda: mark(tex), FX_Brass=lambda: plain((.55, .33, .10), .28, 1.0), FX_Hull=lambda: plain((.30, .02, .015), .5, 0.0),
+                FX_Cord=lambda: plain((.010, .010, .011), .62, 0.0), FX_Chip=lambda: plain(None, .8, 0.0), FX_Shard=lambda: plain((.40, .52, .50), .08, .4))
+    out, wrong = {}, []
+    for name, graph in todo.items():
+        try:
+            m = art.asset("M_" + name, HOME, unreal.Material, unreal.MaterialFactoryNew())
+            if not art.signed(m, RECIPE):
+                MEL.delete_all_material_expressions(m)
+                graph()(m)
+                MEL.recompile_material(m)
+                art.sign(m, RECIPE)
+            out[name] = m
+        except Exception as e:
+            wrong.append(f"{name} ({e})")
+    tally("hands_materials", len(todo), wrong)
+    return {**out, **{slot: out[name] for slot, name in SLOTS.items() if name in out}}
+
+
+# ---------------------------------------------------------------- models
+def models(man, mats):
+    flat = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+
+    def finish(m):
+        name = str(m.get_name())
+        s = flat.get_lod_build_settings(m, 0)  # the grain repeats up to 110 times along a sleeve: the usual rounding of the picture frame would show as steps
+        flat.set_lod_build_settings(m, 0, put(s, use_full_precision_u_vs=True, generate_lightmap_u_vs=False))
+        if man[name]["kind"] in FAR and man[name]["tris"] > 1500:
+            steps = [unreal.StaticMeshReductionSettings(percent_triangles=p, screen_size=z) for p, z in ((1.0, 1.0), (.4, .22), (.12, .07))]
+            flat.set_lods(m, unreal.StaticMeshReductionOptions(auto_compute_lod_screen_size=False, reduction_settings=steps))
+    o = art.fbx(False, collision=False)
+    put(o.get_editor_property("static_mesh_import_data"), vertex_color_import_option=unreal.VertexColorImportOption.REPLACE)
+    here = {n: m for n, m in man.items() if m["kind"] != "arms"}
+    out = art.family("models", [os.path.join(HERE, n + ".fbx") for n in here], HOME, options=o, finish=finish, kind=unreal.StaticMesh)
+    art.fitted(out, here, mats)
+    poor = [n for n, a in out.items() if here[n]["kind"] != "fx" and (not flat.has_vertex_colors(a) or flat.get_num_uv_channels(a, 0) < 2)]
+    tally("hands_two_picture_frames_and_shade", len(out), poor)
+
+
+def arms(facts, mats):
+    """38 bones side by side on one root. No moves in the file: the code bends them (NRHandsRig.h)."""
+    def finish(m):
+        kind = unreal.SkeletalMeshEditorSubsystem
+        kind.set_lod_build_settings(m, 0, put(kind.get_lod_build_settings(m, 0), use_full_precision_u_vs=True))
+    o = put(art.fbx(True), import_animations=False)
+    put(o.get_editor_property("skeletal_mesh_import_data"), vertex_color_import_option=unreal.VertexColorImportOption.REPLACE)
+    a = art.bring_in(os.path.join(HERE, "SK_Arms.fbx"), HOME, o, finish)
+    if not isinstance(a, unreal.SkeletalMesh):
+        raise RuntimeError(f"came in as {type(a).__name__}")
+    missing = []
+    art.dress(a, mats, "materials", missing)
+    skeleton = a.get_editor_property("skeleton")
+    if skeleton:
+        art.EAL.save_loaded_asset(skeleton, True)
+    box = a.get_imported_bounds()
+    off = art.misplaced(facts, box.origin - box.box_extent, box.origin + box.box_extent, 5)
+    check("hands_arms", not missing and not off, "; ".join(missing + ([off] if off else [])) or f"{len(facts['bones'])} bones")
+
+
+def build():
+    with open(os.path.join(HERE, "manifest.json"), encoding="utf-8") as f:
+        man = json.load(f)
+    tex = mine(pictures)
+    mats = mine(materials, tex, man["grain"])
+    mine(models, man["meshes"], mats)
+    art.step("hands_arms", arms, man["meshes"]["SK_Arms"], mats)

@@ -8,5 +8,6 @@ public class NickelRain : ModuleRules
 		bUseUnity = false; // each file for itself: the rules of version 1 and version 2 use the same short names
 		PublicIncludePaths.Add(ModuleDirectory);
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "UMG" }); // fonts and widgets of the screen
 	}
 }

@@ -199,3 +199,4 @@ else:
 os.makedirs(os.path.join(ROOT, "Saved"), exist_ok=True)
 with open(os.path.join(ROOT, "Saved", "street.json"), "w", encoding="utf-8") as f:
     json.dump(art.report, f, indent=1)
+step("whole_game", lambda: __import__("nr_game").run())  # the whole game, after the street and its report: if Unreal should stop here, the street is told already

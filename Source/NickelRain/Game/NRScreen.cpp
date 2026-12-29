@@ -1,0 +1,413 @@
+#include "Game/NRScreen.h"
+#include "Game/NRScreenOpening.h"
+#include "Game/NRGame.h"
+#include "Game/NRSound.h"
+#include "Game/NRTown.h"
+#include "Trial/NRTrialMath.h"
+#include "Camera/CameraComponent.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/Scene.h"
+#include "Engine/Texture2D.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "Engine/World.h"
+#include "Fonts/CompositeFont.h"
+#include "Fonts/FontMeasure.h"
+#include "Fonts/SlateFontInfo.h"
+#include "Framework/Application/SlateApplication.h"
+#include "GameFramework/PlayerInput.h"
+#include "HAL/IConsoleManager.h"
+#include "Layout/Clipping.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "Misc/Paths.h"
+#include "Rendering/DrawElements.h"
+#include "Rendering/RenderingCommon.h"
+#include "Rendering/SlateRenderTransform.h"
+#include "Scalability.h"
+#include "Styling/CoreStyle.h"
+#include "Styling/SlateBrush.h"
+#include "Widgets/SLeafWidget.h"
+#include <iterator>
+#include <type_traits>
+
+DEFINE_LOG_CATEGORY_STATIC(LogNRScreen, Log, All);
+
+/** Unreal keeps colours of corners as they look on the screen. If the signs come out much too bright or too dark while the letters are right, this version does it the other way round: type nr.ScreenLinear 1. */
+static TAutoConsoleVariable<int32> CVarScreenLinear(TEXT("nr.ScreenLinear"), 0, TEXT("0: colours of shapes as they look on the screen, 1: linear"));
+
+/** What the painter needs, and nothing that Unreal's garbage collector has to know. */
+struct FNRScreenInside
+{
+	nrs::Whole All;
+	FIntPoint Dots = FIntPoint(1280, 720);
+	TSharedPtr<FStandaloneCompositeFont> Fonts[int32(nrs::EFont::Count)];
+	FSlateBrush White, Images[int32(nrs::EImage::Count)];
+	bool bImages[int32(nrs::EImage::Count)] = {};
+	Scalability::FQualityLevels Before;
+	bool bBefore = false;
+
+	/** Size in dots of the screen. Slate counts in points, 96 dots for 72 of them. */
+	FSlateFontInfo Font(nrs::EFont F, int32 Size) const { return FSlateFontInfo(Fonts[int32(F)], float(Size) * .75f); }
+	static FColor Corner(const nrs::Colour& C, bool bLinear)
+	{
+		const auto B = [](float V) { return uint8(FMath::Clamp(FMath::RoundToInt(V * 255.f), 0, 255)); };
+		const FColor Q(B(C.R), B(C.G), B(C.B), B(C.A));
+		return bLinear ? FLinearColor::FromSRGBColor(Q).ToFColor(false) : Q;
+	}
+	static FLinearColor Tint(const nrs::Colour& C)
+	{
+		FLinearColor Q = FLinearColor::FromSRGBColor(Corner(C, false));
+		Q.A = FMath::Clamp(C.A, 0.f, 1.f);
+		return Q;
+	}
+};
+
+/** A sheet of glass over the whole window. It paints the list and lets every click through. */
+class SNRSheet : public SLeafWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SNRSheet) {}
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& Args, TSharedPtr<FNRScreenInside> InWhat)
+	{
+		What = InWhat;
+		SetCanTick(false);
+		ForceVolatile(true); // another picture every time
+		SetVisibility(EVisibility::HitTestInvisible);
+	}
+	virtual FVector2D ComputeDesiredSize(float Scale) const override { return FVector2D(1280.0, 720.0); }
+	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Room, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bEnabled) const override;
+
+private:
+	TSharedPtr<FNRScreenInside> What;
+};
+
+int32 SNRSheet::OnPaint(const FPaintArgs& Args, const FGeometry& Room, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bEnabled) const
+{
+	if (!What || !FSlateApplication::IsInitialized() || !FSlateApplication::Get().GetRenderer()) return Layer;
+	const nrs::Sheet& P = What->All.P;
+	const FVector2f Size = FVector2f(Room.GetLocalSize());
+	if (P.List.empty() || What->Dots.X < 8 || Size.X < 8.f) return Layer;
+	const float U = Size.X / float(What->Dots.X); // the sheet is measured in dots of the screen
+	const bool bLinear = CVarScreenLinear.GetValueOnAnyThread() != 0;
+	const FSlateRenderTransform& Place = Room.GetAccumulatedRenderTransform();
+	const TSharedRef<FSlateFontMeasure> Rule = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+	const FSlateResourceHandle Plain = FSlateApplication::Get().GetRenderer()->GetResourceHandle(What->White);
+	using Matrix = std::decay_t<decltype(Place.GetMatrix())>;
+	bool bWords = false;
+	int Cut = -1;
+	for (const nrs::Draw& D : P.List)
+	{
+		if (D.Cut != Cut) // a list that is rolled ends at its frame
+		{
+			if (Cut >= 0) Out.PopClip();
+			Cut = D.Cut;
+			if (Cut >= 0)
+			{
+				const nrs::Box& B = P.Cuts[size_t(Cut)];
+				Out.PushClip(FSlateClippingZone(Room.ToPaintGeometry(FVector2f(B.W, B.H), FSlateLayoutTransform(U, FVector2f(B.X, B.Y) * U))));
+			}
+		}
+		const nrs::Turn R = D.Turned >= 0 ? P.Turns[size_t(D.Turned)] : nrs::Turn();
+		const float Co = FMath::Cos(R.Angle) * R.Scale, Si = FMath::Sin(R.Angle) * R.Scale;
+		const auto To = [&R, Co, Si](float X, float Y) { X -= R.X; Y -= R.Y; return FVector2f(R.X + X * Co - Y * Si + R.MoveX, R.Y + X * Si + Y * Co + R.MoveY); };
+		const auto Box = [&](float X, float Y, float W, float H)
+		{
+			const FVector2f At = To(X, Y);
+			if (D.Turned < 0) return Room.ToPaintGeometry(FVector2f(W, H), FSlateLayoutTransform(U, At * U));
+			return Room.ToPaintGeometry(FVector2f(W, H), FSlateLayoutTransform(U, At * U), FSlateRenderTransform(Matrix(Co, Si, -Si, Co)), FVector2f(0.f, 0.f));
+		};
+		// what lies in the same layer is painted in any order. So only words that follow each other share one
+		if (D.What != nrs::EDraw::Word || !bWords) ++Layer;
+		bWords = D.What == nrs::EDraw::Word;
+		if (D.What == nrs::EDraw::Shape)
+		{
+			// only the corners this shape uses, each once
+			uint32 Low = MAX_uint32, High = 0;
+			for (size_t I = D.First; I < D.First + D.Count; ++I) { Low = FMath::Min(Low, P.Index[I]); High = FMath::Max(High, P.Index[I]); }
+			if (!D.Count || !Plain.IsValid()) continue;
+			TArray<FSlateVertex> Corners;
+			TArray<SlateIndex> Index;
+			Corners.Reserve(int32(High - Low + 1));
+			Index.Reserve(int32(D.Count));
+			for (uint32 I = Low; I <= High; ++I)
+			{
+				const nrs::Corner& C = P.Corners[I];
+				Corners.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Place, To(C.X, C.Y) * U, FVector2f(.5f, .5f), FNRScreenInside::Corner(C.C, bLinear)));
+			}
+			for (size_t I = D.First; I < D.First + D.Count; ++I) Index.Add(SlateIndex(P.Index[I] - Low));
+			FSlateDrawElement::MakeCustomVerts(Out, uint32(Layer), Plain, Corners, Index, nullptr, 0, 0);
+		}
+		else if (D.What == nrs::EDraw::Word)
+		{
+			const FSlateFontInfo Font = What->Font(D.Font, D.Size);
+			const float Up = float(Rule->GetMaxCharacterHeight(Font)) + float(Rule->GetBaseline(Font)); // from the top of the line to where the letters stand
+			FSlateDrawElement::MakeText(Out, uint32(Layer), Box(D.X, D.Y - Up, 4096.f, float(D.Size) * 2.f), FString(UTF8_TO_TCHAR(D.Text.c_str())), Font, ESlateDrawEffect::None, FNRScreenInside::Tint(D.C));
+		}
+		else if (What->bImages[int32(D.Image)])
+			FSlateDrawElement::MakeBox(Out, uint32(Layer), Box(D.Where.X, D.Where.Y, D.Where.W, D.Where.H), &What->Images[int32(D.Image)], ESlateDrawEffect::IgnoreTextureAlpha, FLinearColor(1.f, 1.f, 1.f, D.C.A));
+	}
+	if (Cut >= 0) Out.PopClip();
+	return Layer;
+}
+
+// ---------------------------------------------------------------- begin and end
+
+namespace
+{
+	const TCHAR* const ScreenFolder = TEXT("/Game/NickelRain/Screen");
+	FString AssetPath(const TCHAR* Name) { return FString::Printf(TEXT("%s/%s.%s"), ScreenFolder, Name, Name); }
+}
+
+TArray<FString> ANRScreen::Wanted()
+{
+	return {AssetPath(TEXT("M_Opening")), AssetPath(TEXT("M_Mood")), AssetPath(TEXT("M_Print"))};
+}
+
+FString ANRScreen::FontFile(int32 Font)
+{
+	return FPaths::ProjectContentDir() / TEXT("Slate/Fonts") / (FString(UTF8_TO_TCHAR(nrs::FontFiles[Font])) + TEXT(".ttf"));
+}
+
+ANRScreen::ANRScreen()
+{
+	PrimaryActorTick.bCanEverTick = false; // ANRPlayController calls Show
+}
+
+UMaterialInstanceDynamic* ANRScreen::Dress(const TCHAR* Name)
+{
+	UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, *AssetPath(Name));
+	if (!M)
+	{
+		UE_LOG(LogNRScreen, Warning, TEXT("NR_GAME material missing: Screen/%s"), Name);
+		return nullptr;
+	}
+	return UMaterialInstanceDynamic::Create(M, this);
+}
+
+UTextureRenderTarget2D* ANRScreen::Plate(int32 X, int32 Y)
+{
+	UTextureRenderTarget2D* T = NewObject<UTextureRenderTarget2D>(this);
+	T->RenderTargetFormat = RTF_RGBA8_SRGB;
+	T->TargetGamma = 1.f; // the texture itself turns light into picture values
+	T->ClearColor = FLinearColor::Black;
+	T->InitAutoFormat(uint32(X), uint32(Y));
+	T->UpdateResourceImmediate(true);
+	return T;
+}
+
+void ANRScreen::Begin(const FNRParts& All)
+{
+	FNRPart::Begin(All);
+	In = MakeShared<FNRScreenInside>();
+	In->Before = Scalability::GetQualityLevels();
+	In->bBefore = true;
+	for (int32 I = 0; I < int32(nrs::EFont::Count); ++I)
+	{
+		if (!FPaths::FileExists(FontFile(I))) UE_LOG(LogNRScreen, Warning, TEXT("NR_GAME letters missing: %s"), *FontFile(I));
+		In->Fonts[I] = MakeShared<FStandaloneCompositeFont>();
+		In->Fonts[I]->DefaultTypeface.AppendFont(TEXT("Regular"), FontFile(I), EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+	}
+	White = LoadObject<UTexture2D>(nullptr, TEXT("/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"));
+	In->White.DrawAs = ESlateBrushDrawType::Image;
+	In->White.ImageSize = FVector2f(4.f, 4.f);
+	if (White) In->White.SetResourceObject(ToRawPtr(White));
+	else UE_LOG(LogNRScreen, Warning, TEXT("NR_GAME texture missing: the white square of the engine"));
+
+	const auto Give = [this](nrs::EImage K, UObject* What, float X, float Y)
+	{
+		FSlateBrush& B = In->Images[int32(K)];
+		B.DrawAs = ESlateBrushDrawType::Image;
+		B.ImageSize = FVector2f(X, Y);
+		B.SetResourceObject(What);
+		In->bImages[int32(K)] = What != nullptr;
+	};
+	Film = Dress(TEXT("M_Opening"));
+	Mood = Dress(TEXT("M_Mood"));
+	ShopPrint = Dress(TEXT("M_Print"));
+	NewsPrint = Dress(TEXT("M_Print"));
+	ShopShot = Plate(720, 378);
+	NewsShot = Plate(560, 360);
+	if (ShopPrint) ShopPrint->SetTextureParameterValue(TEXT("Shot"), ToRawPtr(ShopShot));
+	if (NewsPrint)
+	{
+		NewsPrint->SetTextureParameterValue(TEXT("Shot"), ToRawPtr(NewsShot));
+		NewsPrint->SetScalarParameterValue(TEXT("Grey"), 1.f); // printed with one ink
+	}
+	Give(nrs::EImage::Opening, ToRawPtr(Film), 1920.f, 1080.f);
+	Give(nrs::EImage::Shop, ShopPrint ? static_cast<UObject*>(ToRawPtr(ShopPrint)) : static_cast<UObject*>(ToRawPtr(ShopShot)), 720.f, 378.f);
+	Give(nrs::EImage::News, NewsPrint ? static_cast<UObject*>(ToRawPtr(NewsPrint)) : static_cast<UObject*>(ToRawPtr(NewsShot)), 560.f, 360.f);
+
+	Lens = NewObject<USceneCaptureComponent2D>(this);
+	Lens->bCaptureEveryFrame = false;
+	Lens->bCaptureOnMovement = false;
+	Lens->bAlwaysPersistRenderingState = true;
+	Lens->CaptureSource = SCS_FinalColorLDR;
+	Lens->RegisterComponent();
+
+	nrs::Whole& W = In->All;
+	W.Open.bFilm = Film != nullptr;
+	W.Hud.bAlone = !Parts->Sound;
+	W.Hud.Secret = [this](int I) { const nr::Drive* D = Parts->Game->World.Streets(); return std::string(D && I >= 0 && I < int(std::size(D->Secrets)) ? D->Secrets[I].Text : ""); };
+	W.Menu.Leave = [this] { if (Parts->Player) Parts->Player->Quit(); };
+	const TWeakPtr<FNRScreenInside> Weak = In;
+	W.P.Measure = [Weak](nrs::EFont F, int Size, const std::string& Text)
+	{
+		const TSharedPtr<FNRScreenInside> I = Weak.Pin();
+		if (!I || !FSlateApplication::IsInitialized() || !FSlateApplication::Get().GetRenderer()) return float(Text.size()) * float(Size) * .4f;
+		return float(FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(FString(UTF8_TO_TCHAR(Text.c_str())), I->Font(F, Size)).X);
+	};
+	if (UGameViewportClient* V = GetWorld()->GetGameViewport())
+	{
+		Sheet = SNew(SNRSheet, In);
+		V->AddViewportWidgetContent(Sheet.ToSharedRef(), 10);
+	}
+}
+
+void ANRScreen::End()
+{
+	if (Sheet && GetWorld() && GetWorld()->GetGameViewport()) GetWorld()->GetGameViewport()->RemoveViewportWidgetContent(Sheet.ToSharedRef());
+	Sheet.Reset();
+	if (In && In->bBefore) Scalability::SetQualityLevels(In->Before); // the editor keeps its own
+}
+
+void ANRScreen::NewJob(const nrg::Moment& M)
+{
+	if (!In) return;
+	In->All.NewJob(M);
+	In->All.Menu.bNewsPicture = false;
+}
+
+// ---------------------------------------------------------------- pictures, moods, quality
+
+void ANRScreen::Shoot(UTextureRenderTarget2D* On, const nrg::Moment& M, bool bShop)
+{
+	if (!Lens || !On || !Parts->Eye) return;
+	const nrt::Sight E = bShop ? nrg::Rig::PhotoEye() : M.View.Eye;
+	Lens->TextureTarget = On;
+	Lens->SetWorldLocationAndRotation(NRPlace::At(E.X, E.Y, E.Z), NRPlace::Turned(E.Pitch, E.Yaw, 0.f));
+	Lens->FOVAngle = float(nrt::Across(E.Up, double(On->SizeX) / double(On->SizeY)));
+	if (Parts->Eye->Camera) Lens->PostProcessSettings = Parts->Eye->Camera->PostProcessSettings;
+	Lens->PostProcessSettings.WeightedBlendables.Array.Reset(); // what he feels is not in the photo
+	Lens->PostProcessSettings.bOverride_AutoExposureBias = true;
+	Lens->PostProcessSettings.AutoExposureBias = (Parts->Town ? Parts->Town->Stops() : 0.f) + (bShop ? 0.f : .5f); // paper swallows light
+	Lens->PostProcessBlendWeight = 1.f;
+	Lens->CaptureScene();
+}
+
+void ANRScreen::Feel()
+{
+	const nrs::Moods& F = In->All.Mood;
+	if (!Mood || !Parts->Eye || !Parts->Eye->Camera) return;
+	FPostProcessSettings& S = Parts->Eye->Camera->PostProcessSettings;
+	if (MoodAt < 0)
+	{
+		MoodAt = S.WeightedBlendables.Array.Num();
+		S.AddBlendable(ToRawPtr(Mood), 0.f);
+	}
+	if (!S.WeightedBlendables.Array.IsValidIndex(MoodAt)) return;
+	S.WeightedBlendables.Array[MoodAt].Weight = F.Any() ? 1.f : 0.f; // at 0 it costs nothing
+	if (!F.Any()) return;
+	const auto Set = [this](const TCHAR* Name, float V) { Mood->SetScalarParameterValue(Name, V); };
+	Set(TEXT("Hurt"), F.Hurt);
+	Set(TEXT("Noir"), F.Noir);
+	Set(TEXT("Focus"), F.Focus);
+	Set(TEXT("Mask"), F.Mask);
+	Set(TEXT("Wet"), F.Wet);
+	Set(TEXT("Rush"), F.Rush);
+	Set(TEXT("Shape"), float(In->Dots.X) / float(FMath::Max(In->Dots.Y, 1)));
+}
+
+void ANRScreen::Choose(int32 To)
+{
+	Quality = To;
+	// Low and medium: the simple light the owner chose on the PC. High: everything, with full lighting. Unreal's own screen percentage takes the place of the changing picture size of the browser
+	constexpr int32 Level[3] = {0, 1, 3};
+	constexpr float Percent[3] = {67.f, 85.f, 100.f};
+	To = FMath::Clamp(To, 0, 2);
+	Scalability::FQualityLevels L = Scalability::GetQualityLevels();
+	L.SetFromSingleQualityLevel(Level[To]);
+	L.ResolutionQuality = Percent[To];
+	Scalability::SetQualityLevels(L);
+	UE_LOG(LogNRScreen, Display, TEXT("NR_GAME quality %d: level %d, %.0f percent of the dots"), To, Level[To], Percent[To]);
+}
+
+// ---------------------------------------------------------------- one picture
+
+void ANRScreen::Show(const nrg::Moment& M)
+{
+	if (!In || !Parts->Player) return;
+	nrg::Flow& G = *Parts->Game;
+	ANRPlayController* const PC = Parts->Player;
+	nrs::Whole& W = In->All;
+	if (G.Opt.Quality != Quality) Choose(G.Opt.Quality);
+	int32 X = 0, Y = 0;
+	PC->GetViewportSize(X, Y);
+	if (X < 8 || Y < 8) return; // the window is folded away
+	In->Dots = FIntPoint(X, Y);
+
+	nrs::Hands H;
+	if (G.Menu())
+	{
+		float MX = -1.f, MY = -1.f;
+		if (PC->GetMousePosition(MX, MY)) { H.X = MX; H.Y = MY; }
+		H.bClick = PC->WasInputKeyJustPressed(EKeys::LeftMouseButton);
+		H.bHeld = H.bClick || PC->IsInputKeyDown(EKeys::LeftMouseButton);
+		H.Turned = int32(PC->WasInputKeyJustPressed(EKeys::MouseScrollUp)) - int32(PC->WasInputKeyJustPressed(EKeys::MouseScrollDown));
+		H.bClear = PC->WasInputKeyJustPressed(EKeys::Delete) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left);
+		if (const UPlayerInput* I = ToRawPtr(PC->PlayerInput))
+		{
+			H.bMoved = I->GetRawKeyValue(EKeys::MouseX) != 0.f || I->GetRawKeyValue(EKeys::MouseY) != 0.f;
+			H.LX = I->GetRawKeyValue(EKeys::Gamepad_LeftX);
+			H.LY = I->GetRawKeyValue(EKeys::Gamepad_LeftY);
+			H.RX = I->GetRawKeyValue(EKeys::Gamepad_RightX);
+			H.RY = I->GetRawKeyValue(EKeys::Gamepad_RightY);
+		}
+		H.bStick = G.Keys.bPad;
+		H.Down = [PC](const std::string& Key) { return PC->IsInputKeyDown(PC->KeyOf(Key)); };
+		if (W.Menu.Listening())
+		{
+			const FKey K = PC->Pressed();
+			if (K.IsValid()) H.Pressed = std::string(TCHAR_TO_UTF8(*K.ToString()));
+		}
+	}
+
+	// the shop's photo for the board: a few pictures after another, because light needs some of them to settle
+	if (M.Game.Screen == nrg::EScreen::Board && ShopShots < 12) { Shoot(ToRawPtr(ShopShot), M, true); W.Menu.bShopPicture = ++ShopShots > 3; }
+	if (M.Game.Screen != nrg::EScreen::Board) ShopShots = 0;
+	if (M.bPhoto) { Shoot(ToRawPtr(NewsShot), M, false); W.Menu.bNewsPicture = true; }
+
+	W.Frame(G, M, H, X, Y, GetWorld()->GetDeltaSeconds(), PC->Pictures());
+	if (Parts->Sound)
+		for (const char* Name : W.Menu.Clicks) Parts->Sound->Click(FName(UTF8_TO_TCHAR(Name)));
+
+	if (const nrs::Film& F = W.Open.Now; F.bOn && Film)
+	{
+		const auto Set = [this](const TCHAR* Name, float V) { Film->SetScalarParameterValue(Name, V); };
+		const float Shape = float(X) / float(Y);
+		Set(TEXT("Clock"), F.Time);
+		Set(TEXT("On"), F.On);
+		Set(TEXT("Hit"), F.Hit);
+		Set(TEXT("Zoom"), F.Zoom);
+		Set(TEXT("Calm"), F.Calm);
+		Set(TEXT("Shape"), Shape);
+		Set(TEXT("Fine"), 1.f / float(Y));
+		Set(TEXT("Soft"), FMath::Clamp(.9f - .5f * (float(X) / 1280.f - 1.f), 0.f, 2.f)); // which size of the sign's picture fits the window
+		Film->SetVectorParameterValue(TEXT("At"), FLinearColor(F.At[0], F.At[1], F.At[2], F.At[3]));
+		Film->SetVectorParameterValue(TEXT("Spin"), FLinearColor(F.Spin[0], F.Spin[1], F.Spin[2], 0.f));
+	}
+	Feel();
+}
+
+void ANRScreen::Say(const FString& Who, const FString& Text, float Seconds)
+{
+	if (In) In->All.Hud.Say(std::string(TCHAR_TO_UTF8(*Who)), std::string(TCHAR_TO_UTF8(*Text)), Seconds);
+}
+
+void ANRScreen::DrawHUD()
+{
+	Super::DrawHUD(); // everything is painted by the sheet, so that shapes have soft edges and letters stay sharp at any size
+}

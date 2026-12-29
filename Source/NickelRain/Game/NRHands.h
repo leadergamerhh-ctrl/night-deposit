@@ -1,0 +1,58 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "Game/NRGamePart.h"
+#include "GameFramework/Actor.h"
+#include "NRHands.generated.h"
+
+class UCameraComponent;
+class UInstancedStaticMeshComponent;
+class UMaterialInterface;
+class UPointLightComponent;
+class UPoseableMeshComponent;
+class UStaticMesh;
+class UStaticMeshComponent;
+struct FNRHandsWork;
+
+/** The player's hands and what they hold: four guns, bag, tools, mask, steering wheel. Also everything loose in the world that the rules call a thing: bags, drill, kits, crates, gadgets, gas grenades. */
+UCLASS(NotPlaceable, Transient)
+class NICKELRAIN_API ANRHands : public AActor, public FNRPart
+{
+	GENERATED_BODY()
+public:
+	ANRHands();
+	virtual void Begin(const FNRParts& All) override;
+	virtual void NewJob(const nrg::Moment& M) override;
+	virtual void Show(const nrg::Moment& M) override;
+	/** Where the shot leaves the player's gun as it is seen, in Unreal's frame. False: no gun is up. */
+	bool Muzzle(FVector& Out) const;
+	/** Where the empty case comes out, and which way. */
+	bool Port(FVector& Out, FVector& Way) const;
+
+	/** Names of everything this part loads, "Folder/Name", for the test. */
+	static TArray<FString> Wanted();
+
+private:
+	/** The sums (Game/NRHandsSums.h) and short lists, without Unreal's own objects in them. */
+	TSharedPtr<FNRHandsWork> W;
+
+	/** Stands where the eye stands. Everything of the first-person view hangs on it. */
+	UPROPERTY() TObjectPtr<USceneComponent> Eye;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> ViewMeshes;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Mask;
+	UPROPERTY() TObjectPtr<UPoseableMeshComponent> Arms;
+	UPROPERTY() TObjectPtr<UPointLightComponent> Shine;
+	UPROPERTY() TObjectPtr<UCameraComponent> Camera;
+	/** Things in the world. A component is used again for the next thing. */
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Things;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Cord;
+	UPROPERTY() TMap<FName, TObjectPtr<UStaticMesh>> Meshes;
+
+	UStaticMesh* Mesh(const char* Name);
+	UStaticMeshComponent* Near(const char* Name);
+	void ShowHands(const nrg::Moment& M);
+	void ShowArms();
+	void ShowLens(const nrg::Moment& M);
+	void ShowThings(const nrg::Moment& M);
+	void ShowCord(const nrg::Moment& M);
+	void Put(int32 Key, const char* Name, const FTransform& At);
+};
