@@ -152,7 +152,7 @@ static void Nook() { // a driver of the rules, squad cars too, with his nose in 
 	std::printf("nose in the narrow yard: %d of %d drivers stay there\n", Held, Tries); T(Held == 0);
 }
 static void Penned() { // four places where posts close a car in all round, so that no way out exists: it is lifted over a post, with gas and with reverse, and nobody waits there for ever
-	struct { EAuto M; Pt At; float Yaw; } const L[] = {{EAuto::Truck, {46.39f, 52.34f}, 0.17f}, {EAuto::Truck, {69.850f, -24.868f}, -1.694f}, {EAuto::Truck, {69.342f, -25.018f}, 1.207f}, {EAuto::Sedan, {-4.683f, -36.924f}, 0.553f}};
+	struct { EAuto M; Pt At; float Yaw; } const L[] = {{EAuto::Truck, {46.39f, 52.34f}, 0.17f}, {EAuto::Truck, {-3.244f, 26.567f}, 0.414f}, {EAuto::Truck, {12.469f, -1.541f}, 1.600f}, {EAuto::Truck, {91.020f, 17.041f}, 1.378f}};
 	int Kept = 0; float Longest = 0.f, Leap = 0.f; for (uint32_t Seed : {5u, 347u, 5060u, 9295u}) for (const auto& Q : L) for (float Gas : {1.f, -1.f}) {
 		Heist Hs(Seed, EHardness::Normal, {}); World W(Hs.Map); auto D = std::make_unique<Drive>(W, Seed, EHardness::Normal); D->SeatIn(D->AddCar(Q.M, Q.At, Q.Yaw, EDriver::None)); const int I = D->Mine; float S = 0.f; for (; S < 12.f && D->Mine == I && D->Cars[size_t(I)].At.Dist(Q.At) < 3.f; S += H) { const Pt A = D->Cars[size_t(I)].At; D->Wheel = {Gas, 0.f, false, false}; D->Step(); D->Cues.clear(); D->Meets.clear(); Leap = std::max(Leap, D->Cars[size_t(I)].At.Dist(A)); } Kept += S >= 12.f; Longest = std::max(Longest, S); }
 	std::printf("penned in between posts: %d of 32 stay there, longest %.1f s, longest step %.2f m\n", Kept, double(Longest), double(Leap)); T(Kept == 0); T(Leap < 0.7f);

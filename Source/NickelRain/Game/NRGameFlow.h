@@ -5,6 +5,7 @@
 //
 // The menus themselves are drawn by the screen (NRScreen). It reads Keys.Pick and calls the functions under "what a menu may do".
 #pragma once
+#include "Game/NRGameHome.h"
 #include "Game/NRGameView.h"
 
 namespace nrg {
@@ -43,7 +44,7 @@ public:
 	float Fade = 1.f;                  // 1 black, 0 clear
 	EStart Style = EStart::Loud; int Night = 1; float DrillTime = 150.f, Armour = 60.f; // of this job, for the screen
 	News Paper;                        // valid on the screen News
-	ENear Near = ENear::None; int WheelAt = -1; float WheelX = 0.f, WheelY = 0.f; bool WheelOpen() const { return WheelFor > 0.28f; } // WheelAt: slice of WheelOrders, -1 none
+	ENear Near = ENear::None; const nr::World::Place* HomeAt = nullptr; int WheelAt = -1; float WheelX = 0.f, WheelY = 0.f; bool WheelOpen() const { return WheelFor > 0.28f; } // WheelAt: slice of WheelOrders, -1 none. HomeAt: the place of the garage in reach, for phase 4; EOwn::HomePlace tells when it changes
 	bool Playing() const { return (Screen == EScreen::Job || Screen == EScreen::Roam) && !bPaused; } bool Menu() const { return bPaused || Screen == EScreen::Title || Screen == EScreen::Board || Screen == EScreen::News; }
 	bool bLostPad = false;             // the controller went away in the middle of the game: the pause page says so
 	bool bRelief = false;              // the pictures come too slowly: fewer people, cars and shadows until it is better. See Pace
@@ -108,7 +109,7 @@ private:
 	static bool Lies(nr::EPose P) { return P == nr::EPose::Downed || P == nr::EPose::Dead || P == nr::EPose::Tied; }
 	const Sees& Seen_() const { if (Screen == EScreen::Opening || Screen == EScreen::Title) { Stage_ = Sees(); Stage_.bHands = false; Stage_.Eye = Screen == EScreen::Title ? Rig::TitleEye(Time, Opt.bMotion) : Rig::OpeningEye(Time); return Stage_; } if (Screen == EScreen::Board) { Stage_ = Sees(); Stage_.bHands = false; Stage_.Eye = Rig::PhotoEye(); return Stage_; } return View.Last(); }
 	void Idle() { Plan P; P.Seed = 7; P.Level = 1; P.Gun = 2; P.Deploy = 0; P.OpenFor = 0.f; World.Begin(P, City); World.Roam(true, 60.f, -2.2f, 0.f); World.Clear(); World.Own(EOwn::Begin); bGray = false; } // the living street behind the title
-	void Leave() { bPaused = bGray = bLostPad = bPushed = bLoad = false; Keys.Drop(); WheelFor = DialIn = Stop = Over = 0.f; WheelAt = -1; DialX = Kills = 0; Best = -1.f; Near = ENear::None; Time = 0.f; Fade = 0.f; }
+	void Leave() { bPaused = bGray = bLostPad = bPushed = bLoad = false; Keys.Drop(); WheelFor = DialIn = Stop = Over = 0.f; WheelAt = -1; DialX = Kills = 0; Best = -1.f; Near = ENear::None; HomeAt = nullptr; Time = 0.f; Fade = 0.f; }
 	void Enter(EScreen To) { Screen = To; Fade = 1.f; View.Reset(); View.See(World, Opt, Keys, 0.f); }
 	void Finish() {
 		nr::Job& J = *World.Rules(); Paper = News(); Paper.R = J.Result; Paper.R.Stage = J.Stage; Paper.bPaid = J.Stage == nr::EJobStage::Paid; Paper.Night = Night; Paper.Seen = City.Finish(J); if (Paper.bPaid) { Owned.Cash += J.Result.Share; Owned.Best = std::max(Owned.Best, J.Result.Share); } ++Owned.Jobs; if (J.Result.bPage) Owned.bPage = true; Keep(); Leave(); Screen = EScreen::News;
@@ -153,7 +154,8 @@ private:
 	}
 	void Photo(float Worth) { if (Worth > Best) { Best = Worth; bPhoto_ = true; } }
 	void Look() { // what the free walk offers here
-		const State& S = World.Latest(); Near = ENear::None; if (Screen != EScreen::Roam || bGray || S.Driving() || S.Drive.Near >= 0.f) return; if (std::hypot(S.X - 2.2f, S.Y + 1.4f) < 3.f) Near = ENear::Shop; else if (std::hypot(S.X - S.Drive.HomeX, S.Y - S.Drive.HomeY) < 5.f) Near = ENear::Home;
+		const State& S = World.Latest(); Near = ENear::None; const nr::World::Place* H = !bGray && !S.Driving() && World.Town() ? HomeNear(*World.Town(), S.X, S.Y, S.Yaw) : nullptr; if (H != HomeAt) { HomeAt = H; World.Own(EOwn::HomePlace, 0, H ? float(H - World.Town()->Places().data()) : -1.f, S.X, S.Y); }
+		if (Screen != EScreen::Roam || bGray || S.Driving() || S.Drive.Near >= 0.f) return; if (std::hypot(S.X - 2.2f, S.Y + 1.4f) < 3.f) Near = ENear::Shop; else if (H && !std::strcmp(H->Id, "home_table")) Near = ENear::Home; // a job is planned at the table, not anywhere in the garage
 	}
 };
 

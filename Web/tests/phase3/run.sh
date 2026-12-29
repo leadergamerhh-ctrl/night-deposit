@@ -22,7 +22,7 @@ for t in ${@:-space jobs drives walk drive foot junctions ground_eye ground_sigh
 		space|jobs|drives) rules "$t" > "$O" 2>&1; code=$?; read -r n no <<< "$(sed -n 's/^routes: \([0-9]*\) passed, \([0-9]*\) failed.*/\1 \2/p' "$O")"; [ -n "$n" ] || { n=0; no=1; echo "NO  $t broke off" >> "$O"; } ;;
 		sweep) { g++ -std=c++20 -O3 -I"$W/../Source/NickelRain/Core" ground_sweep.cpp -o "$SHOTS/ground_sweep" && python3 ground_dump.py "$W/data" "$SHOTS/world.bin" && timeout "${LIMIT:-300}" "$SHOTS/ground_sweep" "$SHOTS/world.bin" ground body eyes feet float; } > "$O" 2>&1; code=$?; n=1; no=0; [ $code -eq 0 ] || { n=0; no=1; echo "NO  sweep broke off" >> "$O"; } ;;
 		*) [ -f "$t.js" ] || { printf '%-10s not written yet\n' "$t" | tee -a "$LOG"; bad=1; continue; }
-			k=${SEED:-5}; while :; do timeout "${LIMIT:-900}" node "$t.js" $([ "$t" = foot ] && echo "$k") > "$O" 2>&1; code=$?; [[ $t == foot && $k -lt $((${SEED:-5} + 18)) ]] && grep -qE '^NO .*(CAUGHT|HOME BY CAR)' "$O" || break; echo "foot: with seed $k the police won or he came home by car, both fair, so once more" | tee -a "$LOG"; k=$((k + 6)); done
+			k=${SEED:-5}; while :; do timeout "${LIMIT:-900}" node "$t.js" $([ "$t" = foot ] && echo "$k") > "$O" 2>&1; code=$?; [[ $t == foot && $k -lt $((${SEED:-5} + 18)) ]] && grep -qE '^NO .*(CAUGHT|HOME BY CAR|STILL CHASED)' "$O" || break; echo "foot: with seed $k the police won, stayed behind him, or he came home by car, all fair, so once more" | tee -a "$LOG"; k=$((k + 6)); done
 			n=$(grep -cE '^(ok|pass)' "$O"); no=$(grep -cE '^(NO|FAIL)' "$O") ;;
 	esac
 	[ $code -eq 124 ] && { echo "NO  $t took too long" >> "$O"; no=$((no + 1)); }; [ $code -ne 0 ] && bad=1

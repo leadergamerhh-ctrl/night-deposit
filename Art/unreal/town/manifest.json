@@ -17,6 +17,7 @@
    "SM_Way_Minute",
    "SM_Way_Pointers",
    "SM_Way_Adverts",
+   "SM_Way_Turns",
    "SM_Way_Bells",
    "SM_Way_Plates",
    "SM_Way_LampLine",
@@ -2850,7 +2851,7 @@
    "materials": [
     "M_TwnWayChalk"
    ],
-   "bytes": 15724
+   "bytes": 15708
   },
   "SM_Way_Corners": {
    "set": "ways",
@@ -2984,20 +2985,20 @@
    "set": "ways",
    "tris": 5184,
    "lo": [
-    -104.76,
-    -87.14,
+    -106.07,
+    -88.45,
     3.6
    ],
    "hi": [
-    117.76,
-    66.94,
+    119.07,
+    68.25,
     5.37
    ],
    "materials": [
     "M_TwnWayPaint",
     "M_TwnWaySign"
    ],
-   "bytes": 138604
+   "bytes": 138508
   },
   "SM_Way_Pointers": {
    "set": "ways",
@@ -3058,6 +3059,26 @@
     "M_TwnWayUplit"
    ],
    "bytes": 101596
+  },
+  "SM_Way_Turns": {
+   "set": "ways",
+   "tris": 1226,
+   "lo": [
+    -22.03,
+    -59.03,
+    2.92
+   ],
+   "hi": [
+    62.99,
+    36.2541,
+    7.9318
+   ],
+   "materials": [
+    "M_TwnWayPaint",
+    "M_TwnWaySign",
+    "M_TwnWayNeon"
+   ],
+   "bytes": 46284
   },
   "SM_Way_Walkway": {
    "set": "ways",

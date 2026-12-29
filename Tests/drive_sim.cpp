@@ -29,7 +29,7 @@ public:
 			if (bCan != bHome || (!bCan && (Slack <= 0.f || C.At.Dist(To) < 16.f || !Way.Ready()))) { bHome = bCan; Slack = Skill > 1 ? R.In(8.f, 13.f) : R.In(5.f, 9.f); if (!bHome) { To = Choose(C); Way.Start(D.Map, To); Way.Finish(D.Map); } }
 		}
 		const Pt Now_ = C.At; const float Yaw = C.Yaw, Late_ = float(Lag[Skill]) * Dt * 0.85f; const Pt Then = C.At + C.V * Late_; if (D.Flat.At(Then) > 1.2f) { C.At = Then; C.Yaw += C.Spin * Late_; } // he steers for where the car will be
-		Controls O = D.Pilot(C, bHome && D.Home.Ready() ? D.Home : Way.Ready() ? Way : D.Home, bHome && C.At.Dist(D.Hideout) < 14.f ? std::max(0.f, (C.At.Dist(D.Hideout) - 5.f) * 1.2f) : Cap[Skill], Bend[Skill], Dt); C.At = Now_; C.Yaw = Yaw;
+		Controls O = D.Pilot(C, bHome && D.Home.Ready() ? D.Home : Way.Ready() ? Way : D.Home, bHome && C.At.Dist(D.Hideout) < 14.f ? std::max(0.f, (C.At.Dist(D.Hideout) - 1.f) * 1.2f) : Cap[Skill], Bend[Skill], Dt); C.At = Now_; C.Yaw = Yaw;
 		if (C.Back <= 0.f) O.Steer = std::clamp(O.Steer + Err, -1.f, 1.f);
 		Late[Head] = O; const Controls Now = Late[(Head + 24 - Lag[Skill]) % 24]; Head = (Head + 1) % 24; return Now; // hands are slower than eyes
 	}

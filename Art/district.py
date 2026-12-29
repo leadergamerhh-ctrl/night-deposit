@@ -383,6 +383,7 @@ def furnish():
             cx, cy = on(seg, u, 4.8)
             if rnd.random() < dense and room(cx, cy, 0 if dx else 90): car(kinds[rnd.randrange(8)], cx, cy, (180 if s > 0 else 0) if dx else (90 if s > 0 else -90)); u += 7.4 + rnd.random() * 2
             else: u += 3.2
+    next(c for c in P["cars"] if math.hypot(c["x"] + 72.26, c["y"] + 73.74) < .1)["x"] = -75.2   # where it stood, a car on the pavement behind it could not turn out between the posts
     for seg in segments():
         (x, y), (dx, dy), n, s, sid = seg
         if sid == ("H", 1, 1): continue
@@ -412,6 +413,7 @@ def furnish():
         for q in range(int((a["b"] - a["a"]) / 16)):
             x = a["a"] + 9 + 16 * q + rnd.uniform(-2, 2); between(x, a["c"]) and prop("SM_Laundry" if q % 2 == 0 else "SM_CablesSpan", x, a["c"], 90, 6.9 + (q % 3) * 3.4 if q % 2 == 0 else 8.6, sx=.8 if q % 2 == 0 else .52)
     for x, y, w in ((5.6, 1.4, .3), (5.6, 5.4, .3), (5.6, 9.6, .34), *((x, 12.7, .34) for x in (-15.5, -8.5, 8.2, 16, 24, 32, 40, -40, -48, -64, -72, -80))): light(x, y, 3.5, WARM, w, .15, "door")   # one line of lamps from the shop to the hideout
+    for x, y, z, w in ((-19.9, -60, 7.4, .2), (60.5, -60, 7.4, .2), (12.5, -38.6, 4.8, .3), (29.1, 21.6, 7.4, .3), (15.2, 34.8, 4.8, .3)): light(x, y, z, WARM, w, .2, "sign")   # under the boards of ways.js turns()
     light(0, -2.6, 9, AMBER, .8, .8, "sign"); light(-88.5, 24, 9, AMBER, .9, .8, "sign")
     for x, y, a, z in ((-8.8, 12.02, 180, 0), (16.6, 12.02, 180, 0), (33.6, 12.02, 180, 0)): prop("SM_AlleyPipes", x, y, a, z)
     for b in P["buildings"]:

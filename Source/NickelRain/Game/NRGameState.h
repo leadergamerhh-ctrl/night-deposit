@@ -90,6 +90,7 @@ enum class EOwn : int {
 	Wait,       // a press that cannot be done yet. Value 0: the hands are busy, 1: the mask comes first, 2: he stands at the dial
 	Horn,       // the horn key went down
 	PadReady,   // a controller was plugged in while he plays
+	HomePlace,  // another place of the garage comes into reach. Value: its number in World.Town()->Places(), -1 none
 	Count };
 struct Event { // To: the other end, where there is one
 	EFrom From = EFrom::Own; int What = 0, Who = 0; float X = 0.f, Y = 0.f, Z = 0.f, ToX = 0.f, ToY = 0.f, ToZ = 0.f, Value = 0.f;

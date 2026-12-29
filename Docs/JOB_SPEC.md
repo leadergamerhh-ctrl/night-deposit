@@ -199,7 +199,7 @@ The owner asked on 2026-12-28 for a currency and for upgrading guns and other th
 - **Feel:** the shop shows what changes in numbers and in plain words before paying, with old and new side by side, and the part can be tried on the range first.
 
 ## 14. The hideout: Bell and Son, Motor Repairs
-Augie's family garage in the north-west of the district, where the getaway ends, becomes a place to walk around in between jobs. The room exists in the city already (`Find("hideout")`, 14 by 12 m, 6.4 m high, open door on the yard).
+Augie's family garage in the north-west of the district, where the getaway ends, becomes a place to walk around in between jobs. The room exists in the city (`Find("hideout")`, 14 by 12 m), with its lane behind it: 17 places with the ids `home_...` in `Places()` (kind 8), a gate on Quay Road (`garage_door`), a gate to the yard (`back_gate`) and three small doors. A car is home when it stands in there whole, slower than 4 m/s, within 6 m of `hideout` for one second, and nobody sees it; on foot within 6 m. "Plan a job" is offered at `home_table` only. No stranger and no police car gets in.
 
 - **Workbench:** take a gun apart, fit parts. **Range:** a lane behind the garage to try them. **Car lift:** the getaway car and its upgrades. **Kit shelves:** vest, drill, tricks, doctor's bag. **Mask wall.** **Planning table:** the city model, jobs, what the police learned last time. **Safe:** the money, a pile that really grows. **Bed or radio:** save, news, music.
 - **Life:** Dot, Sal and Augie do things here, talk about the last job and react to what was bought or lost. The room gets better as the crew earns: light, furniture, tools, trophies from each job.

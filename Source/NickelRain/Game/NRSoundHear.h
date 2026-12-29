@@ -141,7 +141,7 @@ public:
 		case C::Begin: NewNight(); return true; case C::Step: Foot_(S, nullptr, E.Value, false); return true; case C::StepOther: { const nrg::Person* P = S.Find(E.Who); Foot_(S, &At, E.Value, P && P->Kind == nr::EKind::Bulldog); return true; }
 		case C::Ordered: { static constexpr struct { nr::EOrder A; const char* B; } Use[] = {{nr::EOrder::Follow, "order_follow"}, {nr::EOrder::Hold, "order_hold"}, {nr::EOrder::TakeBag, "order_bag"}, {nr::EOrder::Revive, "order_revive"}, {nr::EOrder::Car, "order_car"}}; for (const auto& U : Use) if (int(U.A) == int(E.Value)) Mix.Speak("wren", U.B, nullptr); Mix.Play(ESound::Click, nullptr); return true; }
 		case C::NoTool: Mix.Play(ESound::Deny, nullptr); return true; case C::Wait: Mix.Play(ESound::Click, nullptr, {0.5f}); return true; case C::Horn: Mix.Play(ESound::CarHorn, nullptr); return true;
-		case C::Stage: case C::MyKill: case C::LetGo: case C::PadReady: return true;                      // the band; CopDown; the picture; words on the screen
+		case C::Stage: case C::MyKill: case C::LetGo: case C::PadReady: case C::HomePlace: return true;   // the band; CopDown; the picture; words on the screen; phase 4 gives the places of the garage a voice
 		default: return false; }
 	}
 

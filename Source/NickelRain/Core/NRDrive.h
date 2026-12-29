@@ -88,7 +88,7 @@ struct Auto {
 	float Braking = 0.f; bool bLamps = true, bSiren = false, bSleep = false, bGhost = false, bGuest = false; // bGhost: this place in the list is free. bGuest: a standing car of the job, which shows it and drives it away itself; here it is only something hard in the road
 	int Surface = 0;                             // 0 road, 1 pavement, 2 alley or yard
 	// thinking
-	int Leg = -1, NextLeg = -1, Granted = -1; float S = 0.f, Off = 0.f, OffTo = 0.f, Pace = 1.f, Blocked = 0.f, Halt = 0.f, MoodLeft = 0.f, NextHorn = 0.f, Waited = 0.f, Still = 0.f, Back = 0.f, BackSteer = 0.f, OnRole = 0.f, NextFire = 3.f, Tell = 0.f, Dodge = 0.f, SkidFor = 0.f, Jam = 0.f, Sees = 0.f, Age = 0.f, StopIn = 30.f, Crash = 0.f;
+	int Leg = -1, NextLeg = -1, Granted = -1; float S = 0.f, Off = 0.f, OffTo = 0.f, Pace = 1.f, Blocked = 0.f, Halt = 0.f, MoodLeft = 0.f, NextHorn = 0.f, Waited = 0.f, Still = 0.f, Back = 0.f, BackSteer = 0.f, OnRole = 0.f, NextFire = 3.f, Tell = 0.f, Dodge = 0.f, SkidFor = 0.f, Jam = 0.f, Sees = 0.f, Age = 0.f, StopIn = 30.f, Crash = 0.f, Astray = 0.f;
 	int BlockedBy = -1, Crew = 0, Stand = -1;    // Crew: officers still inside. Stand: number of its place in World::Cars() while it stands
 	Pt StoodAt; float StoodYaw = 0.f; bool bStamped = false;
 	float RollV = 0.f, PitchV = 0.f, HeaveV = 0.f, Along = 0.f, HF = 0.f, HR = 0.f, GripF = 1.f, GripR = 1.f, Graze = 0.f, Turnabout = 0.f; // HF, HR: ground the wheels climb to. Graze: the nose scrapes along something
@@ -286,7 +286,7 @@ public:
 	void MaskChanged(bool bOn) { Me.bMasked = bOn; if (!bOn && Unseen > 3.f && Known > 0.f) Fresh(); }
 	void Release();                              // after an arrest: free again, nobody looks for the player any more. Put him down somewhere first
 	void Tick(float Dt) { Know(); Acc += std::min(Dt, 0.1f); while (Acc >= H) { Step(); Acc -= H; } Alpha = Acc / H; }
-	void Step(); int KindOf(Pt P) const;         // 0 road, 1 pavement, 2 yards and alleys
+	void Step(); void KeepOut(); int KindOf(Pt P) const;         // 0 road, 1 pavement, 2 yards and alleys
 
 	// ---- for the view ----
 	Pt ShownAt(const Auto& C) const { return Blend(C.Was, C.At, Alpha); }
@@ -326,9 +326,9 @@ private:
 	Pt On(int L, float S) const; Pt Along(int L, float S) const; Pt Rail(const Auto& C, float More) const;
 	 int Pick(const Auto& C); bool MayGo(Auto& C); void Traffic(Auto& C); void Police(Auto& C); void Cruise(Auto& C, float Cap, bool bLaw); float GapAhead(const Auto& C, float Far, float& Lead, int& Who, bool& bStill) const;
 	void SteerTo(Auto& C, Pt Aim, float Want) const; Pt AroundCars(const Auto& C, Pt Aim, float& Free) const;
-	void Person(Walker& P); void Stroll(Walker& P, Pt To, float Speed); int Hire(int Kind, Pt At); void Idea(Walker& P); void NextCorner(Walker& P); bool PlaceWalker(Walker& P, bool bUnseen); void Alarm(Pt At, float Radius); void Solid(); void Touch();
+	void Person(Walker& P); Pt Beside(Pt From, Pt To) const; void Stroll(Walker& P, Pt To, float Speed); int Hire(int Kind, Pt At); void Idea(Walker& P); void NextCorner(Walker& P); bool PlaceWalker(Walker& P, bool bUnseen); void Alarm(Pt At, float Radius); void Solid(); void Touch();
 	void Law(); void Dispatch(); void Roles(); void PlanBlock(); void Report(int Level, Pt At); void Fresh() { Known = 0.f; bNewFace = true; } void StandDown(); bool Fill(Auto& C, bool bUnseen); void OutOfCar(bool bForced);
-	void SmallScores(); void Spoil(Score& S); void Hidden(); void Found(int K); void Camera(); void Deliver(); void Stands(); void Know();
+	void SmallScores(); void Spoil(Score& S); void Hidden(); void Found(int K); void Camera(); void Deliver(); void Stands(); void Rescue(); void Know();
 	static int Level_(ECrime C) { switch (C) { case ECrime::Mask: case ECrime::CarTheft: return 1; case ECrime::RanOver: case ECrime::Robbery: case ECrime::Gunfire: return 2; case ECrime::RamPolice: case ECrime::OfficerHurt: return 3; default: return 3; } }
 };
 
@@ -603,13 +603,18 @@ inline void Drive::Know() { // World::Cars() is the one list of what stands. Wha
 	for (size_t K = 0; K < L.size() && K < 256; ++K) if (const auto Q = L[K]; Q.bHere && !bOwned[K]) if (const int I = AddCar(EAuto(std::clamp(Q.Model, 0, 4)), Q.At, YawOf(Q.Face), EDriver::None); I >= 0) { Auto& C = Cars[size_t(I)]; C.Stand = int(K); C.bSleep = true; C.bLamps = false; C.bGuest = Q.Who == 0; bNew |= C.bGuest; C.Crew = C.bGuest ? 0 : C.Crew; }
 	if (bNew) for (Leg& G : Legs) if (G.bRoad) { G.bShut = false; const Pt D = Norm(G.P[1] - G.P[0]); for (const Auto& C : Cars) if (C.bGuest) { const Pt R = C.At - G.P[0]; const float S = Dot(R, D); G.bShut |= S > -3.f && S < G.Long + 3.f && std::fabs(Cross(D, R)) < 2.4f; } } // where the job's cars stand in the road nobody new drives in
 }
+inline void Drive::Rescue() { // a car whose middle has been outside the town or deep in a wall for a while: traffic is taken away, the player's comes back to the nearest piece of road
+	if (W.bGray) return; for (Auto& C : Cars) { const bool bIn = std::isfinite(C.At.X + C.At.Y) && C.At.X > Flat.X0 && C.At.Y > Flat.Y0 && C.At.X < Flat.X0 + float(Flat.NX) * Ground::Cell && C.At.Y < Flat.Y0 + float(Flat.NY) * Ground::Cell && Flat.At(C.At) > -0.6f; C.Astray = (bIn && Flat.At(C.At) > 0.f) || C.bGhost || C.Freeing > 0.f ? 0.f : C.Astray + H; if (C.Astray < (bIn ? 8.f : 1.5f)) continue; C.Astray = 0.f; // just inside a wall it mostly frees itself before that
+		if (&C != (Mine >= 0 ? &Cars[size_t(Mine)] : nullptr)) { if (C.By != EDriver::None || C.Stand < 0) { C.bGhost = true; ++Recycled; } continue; }
+		const Pt P = std::isfinite(C.At.X + C.At.Y) ? C.At : Hideout; float Low = 1e9f; Pt To = P; float Yaw = C.Yaw; for (const Leg& L : Legs) if (L.bRoad) for (float S = 4.f; S < L.Long - 4.f; S += 3.f) { const Pt Q = Blend(L.P[0], L.P[size_t(L.N) - 1], S / L.Long); if (const float D = Q.Dist(P); D < Low) { Auto Try = C; Try.At = Q; Try.Yaw = YawOf(L.P[size_t(L.N) - 1] - L.P[0]); if (Fits(C, Q, Try.Yaw) && Into(Try) < 0.05f) { Low = D; To = Q; Yaw = Try.Yaw; } } }
+		C.At = C.Was = C.Anchor = To; C.Yaw = C.YawWas = C.AnchorYaw = Yaw; C.V = {}; C.Spin = C.Stuck = 0.f; Nook.Phase = 0; Nook.Moves.clear(); Cam.bSet = false; } }
 inline void Drive::Stands() { // keep the map's standing cars and ours the same. Changing the map of the walkers takes a while: one car in each step
 	bool bDone = false;
 	for (Auto& C : Cars) {
-		if (C.At.X < district::MinX + 4.f || C.At.Y < district::MinY + 4.f || C.At.X > district::MaxX - 4.f || C.At.Y > district::MaxY - 4.f) continue; const bool bStill = !C.bGhost && C.bSleep && C.By == EDriver::None; if (C.bStamped && (!bStill || C.StoodAt.Dist(C.At) > 0.2f)) { Map.Stamp(C.StoodAt, 4.4f, -1, [&](Pt P) { return Gap(C.Model, C.StoodAt, Ahead(C.StoodYaw), P); }); C.bStamped = false; }
+		if (C.At.X < district::MinX + 4.f || C.At.Y < district::MinY + 4.f || C.At.X > district::MaxX - 4.f || C.At.Y > district::MaxY - 4.f) continue; const bool bWreck = C.Health <= 0.f && C.By != EDriver::Player && Len(C.V) < 0.05f, bStill = !C.bGhost && ((C.bSleep && C.By == EDriver::None) || bWreck); if (C.bStamped && (!bStill || C.StoodAt.Dist(C.At) > 0.2f)) { Map.Stamp(C.StoodAt, 4.4f, -1, [&](Pt P) { return Gap(C.Model, C.StoodAt, Ahead(C.StoodYaw), P); }); C.bStamped = false; }
 		if (bStill && !C.bStamped) { C.StoodAt = C.At; C.StoodYaw = C.Yaw; C.bStamped = true; Map.Stamp(C.At, 4.4f, 1, [&](Pt P) { return Gap(C, P); }); } if (C.bGuest) continue;
-		if (C.Stand >= 0 && (C.bGhost || C.By != EDriver::None || W.Cars()[size_t(C.Stand)].At.Dist(C.At) > 0.25f)) { if (bDone) continue; bDone = true; W.Leave(C.Stand); C.Stand = -1; }
-		if (!bDone && C.Stand < 0 && !C.bGhost && C.bSleep && C.By == EDriver::None) bDone = true, C.Stand = W.Park(C.At, Ahead(C.Yaw), C.Model == EAuto::Getaway ? 0 : int(C.Model));
+		if (C.Stand >= 0 && (C.bGhost || (C.By != EDriver::None && C.Health > 0.f) || W.Cars()[size_t(C.Stand)].At.Dist(C.At) > 0.25f)) { if (bDone) continue; bDone = true; W.Leave(C.Stand); C.Stand = -1; }
+		if (!bDone && C.Stand < 0 && bStill) bDone = true, C.Stand = W.Park(C.At, Ahead(C.Yaw), C.Model == EAuto::Getaway ? 0 : int(C.Model));
 	}
 }
 
@@ -702,6 +707,7 @@ inline void Drive::Traffic(Auto& C) {
 	if (C.Shoved > 0.f) { C.Shoved -= H; C.In = {}; return; }
 	if (C.Halt > 0.f || C.Mood == EMood::Duck) { C.Halt -= H; C.NextHorn -= H; if (C.NextHorn <= 0.f && C.Crash > 0.f) { C.NextHorn = 9.f; Say(EDriveCue::Horn, C.Id, C.At); } SteerTo(C, C.At + Ahead(C.Yaw) * 6.f, 0.f); return; }
 	if (C.Back > 0.f) { C.Back -= H; bool bRoom = true; const Pt B = C.At - Ahead(C.Yaw) * (Def(C).Long + 1.6f); for (const Auto& O : Cars) if (&O != &C && !O.bGhost && Gap(O, B) < 1.2f) bRoom = false; if (bRoom && Flat.At(B) > 0.8f) { C.In = {-0.6f, C.BackSteer, false, false}; return; } C.Back = 0.f; }
+	if (KindOf(C.At) == 2 && Home.Ready() && C.At.Dist(Hideout) > 30.f) { C.Leg = -1; C.In = Pilot(C, Home, 7.f, 5.f, H); return; } // somebody pushed it into an alley: out at the other end
 	// make way for a siren
 	bool bWay = false; for (const Auto& O : Cars) if ((O.bSiren || (O.By == EDriver::Player && (O.In.bHorn || Len(O.V) > 11.f))) && !O.bGhost && &O != &C && O.At.Dist(C.At) < 30.f && Len(O.V) > 4.f && Dot(C.At - O.At, O.V) > 0.f) bWay = true;
 	if (C.Leg >= 0 && !Legs[size_t(C.Leg)].bTurn && std::fabs(C.OffTo) < 1.5f) C.OffTo = bWay && C.S > 6.f && C.S < Legs[size_t(C.Leg)].Long - 16.f ? -0.9f : 0.f;
@@ -745,7 +751,7 @@ inline void Drive::Police(Auto& C) {
 	if (C.Crew <= 0 || C.Role == ERole::Block) { C.In = {0.f, C.Role == ERole::Block ? 0.5f : 0.f, true, false}; if (C.Role != ERole::Block) return; }
 	if (C.Shoved > 0.f) { C.Shoved -= H; C.In = {}; return; }
 	if (C.Halt > 0.f) { C.Halt -= H; SteerTo(C, C.At + Ahead(C.Yaw) * 5.f, 0.f); return; }
-	if (Heat > 0 && Known >= 1.f && bEye && D > 5.f && D < 25.f && Heat >= 2 && C.Crew > 0) { // the officer beside the driver leans out, and only then shoots
+	if (Heat > 0 && !W.Home(P) && Known >= 1.f && bEye && D > 5.f && D < 25.f && Heat >= 2 && C.Crew > 0) { // the officer beside the driver leans out, and only then shoots
 		if (C.Tell > 0.f) { C.Tell -= H; if (C.Tell <= 0.f) { const bool bHit = Rng.Unit() < T.HitChance * (1.15f - D / 30.f) * (C.Role == ERole::Block ? 1.35f : 1.f) * (PV > 14.f ? 0.7f : 1.f); Say(EDriveCue::OfficerFires, C.Id, C.At, bHit ? 1.f : 0.f); if (bHit && bCar) { Auto& M = Cars[size_t(Mine)]; const float Was = M.Health; M.Health = std::max(std::min(Was, Limp), M.Health - 0.02f * T.CarHurt / Def(M).Tough); Say(EDriveCue::CarHit, M.Id, M.At, 0.02f); if (Was > 0.35f && M.Health <= 0.35f) Say(EDriveCue::CarSmokes, M.Id, M.At); if (Was > 0.f && M.Health <= 0.f) Say(EDriveCue::CarDead, M.Id, M.At); } C.NextFire = Rng.In(2.4f, 4.6f); } }
 		else if (C.NextFire <= 0.f) { C.Tell = T.AimTell; Say(EDriveCue::OfficerAims, C.Id, C.At, T.AimTell); }
 	} else C.Tell = 0.f;
@@ -871,7 +877,7 @@ inline void Drive::Law() {
 	NextCrew -= H; if (Mine >= 0 && bCrewAboard && NextCrew <= 0.f && Known >= 1.f) { NextCrew = 0.4f; float D = 26.f; Auto* O = nullptr; for (Auto& C : Cars) if (!C.bGhost && C.By == EDriver::Police && C.Health > 0.f && C.At.Dist(P) < D && W.Sees(P, 1.4f, C.At, 1.2f)) { D = C.At.Dist(P); O = &C; } if (O) { NextCrew = Rng.In(1.2f, 2.1f); const bool bHit = Rng.Unit() < 0.42f - D * 0.006f; Say(EDriveCue::CrewFires, O->Id, O->At, bHit ? 1.f : 0.f); if (bHit) { const float Hp = O->Health; O->Health = std::max(0.f, O->Health - 0.095f); Say(EDriveCue::CarHit, O->Id, O->At, 0.095f); if (Hp > 0.f && O->Health <= 0.f) { Say(EDriveCue::CarDead, O->Id, O->At); O->Spin += Rng.In(-1.4f, 1.4f); NextDispatch = std::max(NextDispatch, T.Dispatch * 2.f); } } } }
 	// stopped with a squad car beside us
 	bool bBy = false; for (const Auto& C : Cars) if (!C.bGhost && C.By == EDriver::Police && C.Health > 0.f && C.At.Dist(P) < T.BoxNear && Len(C.V) < 5.f) bBy = true; for (const Walker& O : People) if (O.bUsed && O.Police() && O.Want == EWant::Hunt && O.At.Dist(P) < 4.f) bBy = true;
-	const float Old = Boxed; if (Mine >= 0 && Known >= 1.f && bBy && Fast < 1.3f) Boxed += H; else Boxed = std::max(0.f, Boxed - H * (Fast > 3.f ? 6.f : 1.5f)); if (Old < 1.5f && Boxed >= 1.5f) Say(EDriveCue::BoxedIn, 0, P, T.ForceOut - Boxed); if (Boxed >= T.ForceOut) OutOfCar(true);
+	const float Old = Boxed; if (Mine >= 0 && !W.Home(P) && Known >= 1.f && bBy && Fast < 1.3f) Boxed += H; else Boxed = std::max(0.f, Boxed - H * (Fast > 3.f ? 6.f : 1.5f)); if (Old < 1.5f && Boxed >= 1.5f) Say(EDriveCue::BoxedIn, 0, P, T.ForceOut - Boxed); if (Boxed >= T.ForceOut) OutOfCar(true);
 }
 
 // ---------------------------------------------------------------- people
@@ -885,12 +891,15 @@ inline bool Drive::PlaceWalker(Walker& P, bool bUnseen) {
 	if (bUnseen) { const float Far = At.Dist(Spot()); if (Far < 28.f || Far > 78.f || W.Sees(Spot(), 1.6f, At, 1.3f)) return false; } else if (Rng.Unit() < 0.5f && At.Dist(Spot()) > 80.f) return false;
 	P.At = P.Was = At; P.V = {}; P.Way = K; const bool bBack = Rng.Below(2) != 0; P.From = bBack ? Q.B : Q.A; P.To = bBack ? Q.A : Q.B; P.Face = D * (bBack ? -1.f : 1.f); P.Want = EWant::Walk; P.Path.clear(); P.Pal = P.Car = -1; return true;
 }
+inline Pt Drive::Beside(Pt From, Pt To) const { // a step of somebody else: past the player, never into him, not even in a panic
+	if (Mine >= 0) return To; const Pt R = To - Me.At; const float M = Len(R), Least = std::min(0.48f, From.Dist(Me.At)); return M < Least && M > 1e-3f ? Me.At + R * (Least / M) : To;
+}
 inline void Drive::Stroll(Walker& P, Pt To, float Speed) { // one step on foot: towards To, round walls and each other
 	Pt D = To - P.At; const float L = Len(D); D = L > 0.05f ? D * (1.f / L) : Pt{}; const float Near = Flat.At(P.At + D * 0.55f);
 	if (Near < 0.34f) { const Pt N = Flat.Normal(P.At + D * 0.55f); Pt G = LeftOf(N); if (std::fabs(Dot(G, D)) < 0.25f) G = G * (P.Id & 1 ? 1.f : -1.f); else if (Dot(G, D) < 0.f) G = G * -1.f; D = Norm(G + N * 0.35f); }
 	if (Speed > 0.f) for (const Walker& O : People) if (&O != &P && O.bUsed) { const Pt R = P.At - O.At; const float Q = R.X * R.X + R.Y * R.Y; if (Q < 0.64f && Q > 1e-6f) { const float S = std::sqrt(Q); D = D + (R * (1.f / S) + LeftOf(R) * (-0.7f / S)) * (0.8f - S); } }
 	if (Speed > 0.f && Mine < 0 && !P.Police()) { const Pt R = P.At - Me.At; const float Q = Len(R); if (Q < 1.3f && Q > 1e-3f && Dot(R, D) < 0.3f * Q) D = D + (R * (1.f / Q) + LeftOf(R) * (-1.2f / Q)) * (1.3f - Q); } // round the player, not through him
-	const Pt Want = L < 0.12f ? Pt{} : D * std::min(Speed, L * 4.f); P.V = P.V + (Want - P.V) * std::min(1.f, 9.f * H); Pt At = P.At + P.V * H; const float Q = Flat.At(At); if (Q < 0.26f) { At = At + Flat.Normal(At) * std::min(0.05f, 0.26f - Q); }
+	const Pt Want = L < 0.12f ? Pt{} : D * std::min(Speed, L * 4.f); P.V = P.V + (Want - P.V) * std::min(1.f, 9.f * H); Pt At = Beside(P.At, P.At + P.V * H); const float Q = Flat.At(At); if (Q < 0.26f) { At = At + Flat.Normal(At) * std::min(0.05f, 0.26f - Q); }
 	if (Flat.At(At) > 0.1f || Flat.At(At) > Flat.At(P.At)) P.At = At; if (Len(P.V) > 0.3f) { const Pt F = Norm(P.V); P.Face = Norm(P.Face + (F - P.Face) * std::min(1.f, 8.f * H)); }
 	P.Stuck = Speed > 0.5f && L > 0.5f && Len(P.V) < 0.25f ? P.Stuck + H : std::max(0.f, P.Stuck - H);
 }
@@ -918,7 +927,7 @@ inline void Drive::Person(Walker& P) {
 	case EWant::Wait: P.V = P.V * 0.85f; if (P.Left <= 0.f) Back(); break;
 	case EWant::Shelter: case EWant::Window: Stroll(P, P.Goal, 1.2f); if (P.At.Dist(P.Goal) < 0.35f) P.Face = Norm(P.Face + ((P.Want == EWant::Window ? P.Danger * -1.f : P.Danger) - P.Face) * 0.12f); if (P.Left <= 0.f || P.Stuck > 1.f || (P.Want == EWant::Shelter && !bRain)) Back(); break;
 	case EWant::Greet: Stroll(P, P.Goal, 1.f); if (P.Pal >= 0 && size_t(P.Pal) < People.size()) { const Walker& O = People[size_t(P.Pal)]; P.Face = Norm(P.Face + (Norm(O.At - P.At) - P.Face) * 0.12f); if (O.Want != EWant::Greet) P.Left = 0.f; } if (P.Left <= 0.f) Back(); break;
-	case EWant::Dive: P.At = Flat.At(P.At + P.V * H) > 0.26f ? P.At + P.V * H : P.At; P.V = P.V * (1.f - 1.5f * H); if (P.Left <= 0.f) { P.Want = P.Police() ? EWant::Walk : Rng.Unit() < 0.5f ? EWant::Flee : EWant::Cower; P.Left = Rng.In(3.f, 7.f); P.WantAge = 0.f; } break;
+	case EWant::Dive: if (const Pt To = Beside(P.At, P.At + P.V * H); Flat.At(To) > 0.26f) P.At = To; P.V = P.V * (1.f - 1.5f * H); if (P.Left <= 0.f) { P.Want = P.Police() ? EWant::Walk : Rng.Unit() < 0.5f ? EWant::Flee : EWant::Cower; P.Left = Rng.In(3.f, 7.f); P.WantAge = 0.f; } break;
 	case EWant::Flee: { Pt D = Norm(P.At - P.Danger); if (D.X == 0.f && D.Y == 0.f) D = P.Face; if (P.Stuck > 0.4f) { D = LeftOf(D) * (P.Id & 1 ? 1.f : -1.f); } if (KindOf(P.At + D * 1.5f) == 0 && KindOf(P.At) != 0) { const Pt N = LeftOf(D) * (P.Id & 1 ? 1.f : -1.f); if (KindOf(P.At + N * 1.5f) != 0) D = N; else if (KindOf(P.At - N * 1.5f) != 0) D = N * -1.f; } Stroll(P, P.At + D * 4.f, 4.3f); if (P.Left <= 0.f) Back(); break; }
 	case EWant::Cower: P.V = P.V * 0.8f; if (P.Left <= 0.f) Back(); break;
 	case EWant::Call: {
@@ -931,11 +940,12 @@ inline void Drive::Person(Walker& P) {
 		if (P.Car >= 0 && (Mine >= 0 || Heat == 0) && P.At.Dist(You) > 9.f) { Auto& C = Cars[size_t(P.Car)]; if (C.bGhost || C.By != EDriver::Police) { P.Car = -1; break; } const Pt Door = C.At + LeftOf(Ahead(C.Yaw)) * 1.5f; Stroll(P, Door, 4.8f); if (P.At.Dist(C.At) < 2.6f || P.WantAge > 25.f) { P.bUsed = false; ++C.Crew; Say(EDriveCue::CarDoor, C.Id, C.At); } break; }
 		if (Heat == 0) { Back(); break; } if (P.Car < 0 && P.WantAge > 45.f && P.At.Dist(You) > 40.f) { Back(); break; }
 		const Pt Goal = Unseen < 1.f ? You : LastSeen; const float D = P.At.Dist(You); const bool bEye = P.Fear > 0.f && D < 30.f;
+		if (W.Home(You) && P.Want == EWant::Aim) { P.Want = EWant::Hunt; P.WantAge = 0.f; break; } // nobody is shot or taken at home
 		if (P.Want == EWant::Aim) { P.V = P.V * 0.8f; P.Face = Norm(You - P.At); if (P.Left <= 0.f) { Say(EDriveCue::OfficerFires, P.Id, P.At, Rng.Unit() < T.HitChance * (1.2f - D / 24.f) ? 16.f : 0.f); P.Want = EWant::Hunt; P.Notice = 0.f; P.NextCheck = Rng.In(1.4f, 2.6f); } break; }
-		P.NextCheck -= H; if (Mine < 0 && bEye && D < 18.f && D > 3.f && P.NextCheck <= 0.f && (Me.bGun || Me.bMasked || Heat >= 3)) { P.Want = EWant::Aim; P.Left = T.AimTell; Say(EDriveCue::OfficerAims, P.Id, P.At, T.AimTell); break; }
+		P.NextCheck -= H; if (Mine < 0 && !W.Home(You) && bEye && D < 18.f && D > 3.f && P.NextCheck <= 0.f && (Me.bGun || Me.bMasked || Heat >= 3)) { P.Want = EWant::Aim; P.Left = T.AimTell; Say(EDriveCue::OfficerAims, P.Id, P.At, T.AimTell); break; }
 		if (Mine >= 0 && Gap(Cars[size_t(Mine)], P.At) < 0.9f) { P.V = {}; P.Face = Norm(You - P.At); break; } // at arm's length from the car he stands and shouts
 		if (Flat.Clear(P.At, Goal, 0.3f)) { P.Path.clear(); Stroll(P, Goal, 4.7f * T.Pace); } else { P.NextPath = std::min(P.NextPath - H, P.Path.empty() ? 0.35f : 9.f); if (P.NextPath <= 0.f && !bPathed) { bPathed = true; P.NextPath = 1.1f; P.Path = W.Path(P.At, Goal); if (P.Path.empty()) P.Path = {P.At}; } Follow(4.5f * T.Pace); }
-		if (Mine < 0 && D < 1.5f && Me.Speed < 3.f) { P.Stuck = 0.f; TooEarly += H; if (TooEarly > 2.2f && Getaway != EGetaway::Arrested) { Getaway = EGetaway::Arrested; Say(EDriveCue::Arrested, P.Id, P.At); Heat = 0; StandDown(); } } break; }
+		if (Mine < 0 && !W.Home(You) && D < 1.5f && Me.Speed < 3.f) { P.Stuck = 0.f; TooEarly += H; if (TooEarly > 2.2f && Getaway != EGetaway::Arrested) { Getaway = EGetaway::Arrested; Say(EDriveCue::Arrested, P.Id, P.At); Heat = 0; StandDown(); } } break; }
 	case EWant::Carry: { Stroll(P, P.Goal, 1.4f); if (P.Car >= 0 && P.At.Dist(P.Goal) < 0.6f) { Auto& C = Cars[size_t(P.Car)]; if (P.bCarrying) { P.V = {}; if (P.Left <= 0.f) { P.bCarrying = false; P.Goal = C.At + LeftOf(Ahead(C.Yaw)) * -1.7f; } } else { P.bUsed = false; if (C.By == EDriver::Traffic) C.Halt = 0.8f; } } if (P.WantAge > 40.f || (P.Car >= 0 && Cars[size_t(P.Car)].By == EDriver::Player)) { P.Want = EWant::Flee; P.Danger = You; P.Left = 9.f; } break; }
 	}
 }
@@ -996,8 +1006,9 @@ inline int Drive::StartGetaway(Pt At, float Yaw, int Bags, int FirstHeat) {
 }
 inline void Drive::Deliver() {
 	if (Getaway == EGetaway::Running) ChaseFor += H; if (Mine < 0) { AtHome = 0.f; return; } const Auto& C = Cars[size_t(Mine)]; if (C.Health <= 0.f && Len(C.V) < 1.2f) { OutOfCar(false); return; }
-	const bool bGoods = Getaway == EGetaway::Running || (Mine == TruckCar && Scores[3].State == EScoreState::Running); if (!bGoods || C.At.Dist(Hideout) > 9.f || Len(C.V) > 4.f) { AtHome = 0.f; NoticeIn = std::max(0.f, NoticeIn - H); return; }
+	const bool bGoods = Getaway == EGetaway::Running || (Mine == TruckCar && Scores[3].State == EScoreState::Running); if (!bGoods || C.At.Dist(Hideout) > 6.f || Len(C.V) > 4.f) { AtHome = 0.f; NoticeIn = std::max(0.f, NoticeIn - H); return; }
 	if (!Quiet()) { NoticeIn -= H; if (NoticeIn <= 0.f) { NoticeIn = 5.f; Say(EDriveCue::NotWhileSeen, C.Id, C.At, Heat > T.GateHeat ? float(Heat - T.GateHeat) * T.LoseAfter - Cool : T.OutBefore - Unseen); } AtHome = 0.f; return; }
+	const Pt Half = Ahead(C.Yaw) * (Def(C).Long - 0.3f); if (!W.Home(C.At + Half) || !W.Home(C.At - Half)) { AtHome = 0.f; return; } // the whole car, so that nothing stands in the gate
 	AtHome += H; if (AtHome < 1.f) return; AtHome = 0.f; Heat = 0; StandDown(); if (Mine == TruckCar && Scores[3].State == EScoreState::Running) { Scores[3].State = EScoreState::Done; Scores[3].Paid = 150; Say(EDriveCue::ScoreDone, 3, C.At, 150.f); } if (Getaway == EGetaway::Running) { Getaway = EGetaway::Delivered; Say(EDriveCue::Delivered, C.Id, C.At, float(C.Bags)); }
 }
 inline void Drive::Horn() {
@@ -1060,20 +1071,25 @@ inline void Drive::Camera() {
 }
 
 // ---------------------------------------------------------------- one step of 1/60 s
+inline void Drive::KeepOut() { // the garage is the crew's: no stranger and no police car gets in, however it was pushed
+	for (Walker& P : People) if (P.bUsed && P.At.Dist(Hideout) < 32.f && W.Home(P.At) && !W.Home(P.Was)) { P.At = P.Was; P.V = {}; }
+	const auto In = [&](Pt At, float Yaw) { const Pt F = Ahead(Yaw) * 2.7f, L = LeftOf(Ahead(Yaw)) * 0.95f; return W.Home(At + F + L) || W.Home(At + F - L) || W.Home(At - F + L) || W.Home(At - F - L); };
+	for (Auto& C : Cars) if (!C.bGhost && (C.By == EDriver::Police || C.By == EDriver::Traffic) && C.At.Dist(Hideout) < 36.f && In(C.At, C.Yaw) && !In(C.Was, C.YawWas)) { C.At = C.Was; C.Yaw = C.YawWas; C.V = C.V * -0.15f; C.Spin = 0.f; }
+}
 inline void Drive::Step() {
 	Clock += H; Wet += ((bRain ? 1.f : 0.f) - Wet) * H * (bRain ? 0.2f : 0.02f); Leaving = std::max(0.f, Leaving - H);
 	if ((EnterHeld -= H) <= 0.f) Entering = 0.f; Calls = 0; for (Walker& P : People) { P.Was = P.At; Calls += P.bUsed && P.Want == EWant::Call; } for (Auto& C : Cars) { C.Was = C.At; C.YawWas = C.Yaw; C.Bent = {C.Roll, C.Pitch, C.Heave, C.ZF, C.ZR, C.Tip, C.Steer}; }
 	bPathed = false; Law(); Dispatch(); PlanBlock(); const int Share = 450; Hunt.Step(Map, Share); if (!Hunt.Busy()) Cut.Step(Map, Share); if (!Cut.Busy()) Home.Step(Map, Share);
 	for (size_t K = 0; K < Cars.size(); ++K) { Auto& C = Cars[K]; if (C.bGhost || C.By == EDriver::None) continue; if (C.By == EDriver::Player) { C.In = Wheel; if (Wheel.bHorn && !bHornWas) Horn(); bHornWas = Wheel.bHorn; } else if (C.By == EDriver::Police) Police(C); else Traffic(C); }
 	for (int Half = 0; Half < 2; ++Half) { Pt Old[MostCars]; float OldYaw[MostCars]; for (size_t K = 0; K < Cars.size(); ++K) { Old[K] = Cars[K].At; OldYaw[K] = Cars[K].Yaw; } for (Auto& C : Cars) { if (C.bGhost || C.Freeing > 0.f) continue; const Pt At = C.At; const float Yaw = C.Yaw; const bool bSlept = C.bSleep; Roll(C, H * 0.5f); if (C.bSleep && bSlept) continue; Walls(C); if (!Fits(C, C.At, C.Yaw)) { if (Fits(C, At, C.Yaw)) C.At = At; else if (Fits(C, C.At, Yaw)) { C.Yaw = Yaw; C.Spin *= -0.2f; } else { C.At = At; C.Yaw = Yaw; const Pt N = Flat.Normal(At); C.V = C.By == EDriver::Player ? (C.V - N * std::min(0.f, Dot(C.V, N))) * 0.6f : C.V * -0.15f; C.Spin *= -0.2f; } } } Pairs(Old, OldYaw); }
-	for (Auto& C : Cars) if (!C.bGhost) Look(C); Stands(); for (size_t K = 0; K < People.size(); ++K) if (People[K].bUsed) Person(People[K]); Touch(); if (Mine >= 0) { Me.At = Cars[size_t(Mine)].At; Me.Face = Ahead(Cars[size_t(Mine)].Yaw); Me.Speed = std::fabs(Cars[size_t(Mine)].Speed()); }
+	for (Auto& C : Cars) if (!C.bGhost) Look(C); Rescue(); Stands(); for (size_t K = 0; K < People.size(); ++K) if (People[K].bUsed) Person(People[K]); Touch(); KeepOut(); if (Mine >= 0) { Me.At = Cars[size_t(Mine)].At; Me.Face = Ahead(Cars[size_t(Mine)].Yaw); Me.Speed = std::fabs(Cars[size_t(Mine)].Speed()); }
 	Solid(); TooEarly = std::max(0.f, TooEarly - 0.5f * H); Deliver(); SmallScores(); Hidden(); Camera();
 	for (int K = 0; K < 2; ++K) { const int N = World::Signal(5 + K, false, Clock); if (N != LampWas[K]) { LampWas[K] = N; Say(EDriveCue::SignalChange, 5 + K, Pt{}, float(N)); } }
 	// a beat policeman who does not ring in is missed
 	for (const Walker& P : People) if (P.bUsed && P.Police() && P.Want == EWant::Down && Heat == 0) { BoxMissed += H; if (BoxMissed > 40.f) { BoxMissed = 0.f; Report(1, P.At); } break; }
 	// keep the street full around the player, out of his sight
 	NextFill -= H; if (NextFill > 0.f) return; NextFill = 0.25f; const Pt Eye = Spot(); int Moving = 0, Folk = 0, Beat = 0; for (const Auto& C : Cars) Moving += !C.bGhost && C.By == EDriver::Traffic; for (const Walker& P : People) if (P.bUsed) { if (P.Police()) Beat += P.Car < 0; else ++Folk; }
-	for (Auto& C : Cars) { if (C.bGhost || &C == &Cars[size_t(std::max(0, Mine))] || C.By == EDriver::Player) continue; const bool bBad = C.By == EDriver::Traffic ? C.Jam > 25.f || C.Health <= 0.f || C.Still > 6.f : C.By == EDriver::None && !C.bGuest && C.Stand >= int(std::size(district::Cars)) && C.Bags == 0 && C.Model != EAuto::Getaway && C.Age > 60.f; if (!bBad || C.At.Dist(Eye) < 40.f || W.Sees(Eye, 1.6f, C.At, 1.2f)) continue; if (C.By == EDriver::Traffic) { if (Fill(C, true)) { ++Recycled; C.Health = 1.f; } } else { if (int(&C - Cars.data()) == TruckCar) TruckCar = -1; C.bGhost = true; } break; }
+	for (Auto& C : Cars) { if (C.bGhost || &C == &Cars[size_t(std::max(0, Mine))] || C.By == EDriver::Player) continue; const bool bBad = C.By == EDriver::Traffic ? C.Jam > 25.f || C.Health <= 0.f || C.Still > 6.f || (KindOf(C.At) != 0 && Len(C.V) < 1.f) : C.By == EDriver::None && !C.bGuest && C.Stand >= int(std::size(district::Cars)) && C.Bags == 0 && C.Model != EAuto::Getaway && C.Age > 60.f; if (!bBad || C.At.Dist(Eye) < 40.f || W.Sees(Eye, 1.6f, C.At, 1.2f)) continue; if (C.By == EDriver::Traffic) { if (Fill(C, true)) { ++Recycled; C.Health = 1.f; } } else { if (int(&C - Cars.data()) == TruckCar) TruckCar = -1; C.bGhost = true; } break; }
 	if (Moving < T.Traffic) { const EAuto M = TruckCar < 0 ? EAuto::Truck : Rng.Below(5) == 0 ? EAuto::Squad : EAuto(Rng.Below(3)); Auto New; New.Model = M; const int I = AddCar(M, {}, 0.f, EDriver::Traffic); if (I >= 0) { if (!Fill(Cars[size_t(I)], true)) Cars[size_t(I)].bGhost = true; else if (M == EAuto::Truck) TruckCar = I; } }
 	if (Folk < T.People || Beat < T.Beat) { const int I = Hire(Beat < T.Beat ? 1 : Rng.Below(2) ? 7 : 8, {}); if (I >= 0 && !PlaceWalker(People[size_t(I)], true)) People[size_t(I)].bUsed = false; }
 	else if (!People.empty()) { Walker& P = People[NextWalker++ % People.size()]; if (P.bUsed && P.Want != EWant::Call && P.Want != EWant::Hunt && P.Want != EWant::Carry && P.At.Dist(Eye) > 82.f && !W.Sees(Eye, 1.6f, P.At, 1.3f)) PlaceWalker(P, true); }

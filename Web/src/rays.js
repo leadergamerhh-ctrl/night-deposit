@@ -40,7 +40,7 @@ export class Rays {
 	}
 }
 // The city as it is drawn: one grid for every model, asked in the frame of each thing that stands near. Eyes stay out of it; the rules know only plain boxes there.
-const SKIP = /Street_|Intersection|Junction|Alley_|Yards|Pigeon|AlleyCat|Name_|Neon|Laundry|Cables|WaterTower|TrainCar/, L = new THREE.Vector3(), W = new THREE.Vector3(), H = new THREE.Vector3();
+const SKIP = /Street_|Intersection|Junction|Alley_|Yards|Pigeon|AlleyCat|TrainCar/, L = new THREE.Vector3(), W = new THREE.Vector3(), H = new THREE.Vector3();
 export class City {
 	constructor(d) { this.d = d; this.grids = new Map(); this.list = []; this.at = null; this.off = false; const [a, n] = d.meta.cars; this.all = []; for (let i = 0; i < d.n; i++) if ((i < a || i >= a + n) && !SKIP.test(d.names[d.kind[i]])) this.all.push(i); }
 	grid(i) { // turned upright, in metres, stretched like the thing itself; its place and turn stay outside

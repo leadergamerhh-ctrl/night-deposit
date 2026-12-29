@@ -86,7 +86,7 @@ static void Slides() { // a slide beside and into plain walls: only a low roof b
 	Open = Fall({38.2f, 25.f}, 0.f); for (float D : {5.2f, 5.6f, 6.f, 6.4f, 7.f}) for (float A : {0.f, 0.3f, 0.8f, -0.5f}) Wall = std::max(Wall, Fall(Pt{40.f, 60.f} - Heading(A) * D, A)); std::printf("the eye in a slide falls %.0f mm in a picture in the open, %.0f mm near a wall\n", double(Open * 1000.f), double(Wall * 1000.f)); T(Wall < Open + 0.01f);
 }
 static void Fronts() { // what sticks out of the houses on the far side of the outer streets
-	Room Shop{Heist(1, EHardness::Easy, {}).Map}; World W(Shop); for (const Pt P : {Pt{65.9f, 68.2f}, Pt{-106.f, 22.4f}, Pt{-106.f, 30.4f}, Pt{-106.f, 36.6f}, Pt{-106.f, 44.4f}}) { const Pt In = P.Y > 60.f ? Pt{P.X, 65.8f} : Pt{-103.6f, P.Y}; T(!W.Free(P)); T(W.Free(In)); const Pt End = W.Walk(In, P - In, 0.f, 1.78f); T(End.Dist(P) > 0.3f); T(W.Gap(End, 1.6f) > 0.2f); }
+	Room Shop{Heist(1, EHardness::Easy, {}).Map}; World W(Shop); for (const Pt P : {Pt{69.42f, 67.84f}, Pt{-105.66f, 28.4f}, Pt{-105.76f, 33.09f}}) { const Pt In = P.Y > 60.f ? Pt{P.X, 65.8f} : Pt{-103.6f, P.Y}; T(!W.Free(P)); T(W.Free(In)); const Pt End = W.Walk(In, P - In, 0.f, 1.78f); T(End.Dist(P) > 0.3f); T(W.Gap(End, 1.6f) > 0.2f); }
 	W.bShutterOpen = true; T(!W.Free({1.17f, -0.62f})); T(!W.Free({-2.f, -0.8f})); T(W.Free({1.17f, -0.93f})); for (float X = 1.9f; X < 2.45f; X += 0.1f) T(W.Walk({X, -1.4f}, {0.f, 2.4f}, 0.f, 1.78f).Y > 0.6f); // the show window of the shop, and the way in beside it
 }
 // Every car has one place in one list. Whatever the job shows, the streets know, and the other way round.

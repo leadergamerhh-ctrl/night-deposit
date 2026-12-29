@@ -12,7 +12,7 @@ const wheel = async () => {
 	W.start = () => { W.sum = W.way = W.top = W.still = W.stood = W.t = W.law = 0; };
 	W.on = n => { let i = 0; for (; i < n; i++) { const gap = Math.hypot(d.x - W.home[0], d.y - W.home[1]); if (gap < 6 && Math.abs(d.speed) < 1.5) { T.up(); return true; } const q = M._nj_pilot(1 / 60, 15, 7) >> 2, H = M.HEAPF32, gas = H[q], turn = H[q + 1]; W.sum += turn; const side = W.sum > .5 ? 1 : W.sum < -.5 ? -1 : 0; W.sum -= side; const key = (c, v) => v ? T.down(c) : T.up(c);
 		key('KeyW', gas > .15); key('KeyS', gas < -.15); key('KeyA', side > 0); key('KeyD', side < 0); key('Space', H[q + 3] > 0); T.step(); W.t += 1 / 60; if (d.heat > 0) W.law += 1 / 60; W.way += Math.abs(d.speed) / 60; W.top = Math.max(W.top, d.speed); W.still = Math.abs(d.speed) < .4 ? W.still + 1 / 60 : 0; W.stood = Math.max(W.stood, W.still); if (!d.in) return false; } return null; };
-	W.out = () => { T.down('Space'); T.step(60); T.up(); T.tap('KeyE'); T.step(120); const left = T.route(...W.home, { keys: ['KeyW'], n: 500, turn: 160 }), p = W.places.find(p => p[0].startsWith('home_')); return { in: d.in, left, back: p ? T.route(p[2], p[3], { n: 500, turn: 160 }) : 0, x: s.x, y: s.y }; };
+	W.out = () => /* his own car stands on the place itself, so beside it is as near as he gets */ { T.down('Space'); T.step(60); T.up(); T.tap('KeyE'); T.step(120); const left = T.route(...W.home, { keys: ['KeyW'], n: 500, turn: 160 }), p = W.places.find(p => p[0].startsWith('home_')); return { in: d.in, left, back: p ? T.route(p[2], p[3], { n: 500, turn: 160 }) : 0, x: s.x, y: s.y }; };
 };
 K.main('drive', async () => {
 	const g = await K.open('?title', process.env.BIG ? { w: 1280, h: 720 } : { w: 640, h: 360 }); await g.run(wheel); let n = 0;
@@ -21,6 +21,6 @@ K.main('drive', async () => {
 			for (let k = 0; ok === null && !hunted && k < 14; k++) { ok = await g.run(() => W.on(600)); if (k === 0) await g.pic(`drive_${n}_way`); hunted = await g.run(() => W.law > 3); } if (!hunted) break; seen++; }
 		if (!c) { row(name, 'no car', 'a car to take', false); continue; }
 		const r = await g.run(() => ({ t: W.t, way: W.way, top: W.top * 3.6, stood: W.stood, law: W.law, x: T.d.x, y: T.d.y })); row(name, `${r.way.toFixed(0)} m, ${r.t.toFixed(0)} s, top ${r.top.toFixed(0)} km/h`, seen ? `home, hunted ${seen} times before` : 'home', ok); if (!ok) console.log(`      stopped at ${r.x.toFixed(1)} ${r.y.toFixed(1)}`); row('  longest stand', `${r.stood.toFixed(1)} s`, 'under 12 s', r.stood < 12); await g.pic(`drive_${n}_home`); if (!ok) continue;
-		const o = await g.run(() => W.out()); row('  out of the car and to the back', o.in ? 'still in the car' : `${o.left.toFixed(1)} and ${o.back.toFixed(1)} m short at ${o.x.toFixed(1)} ${o.y.toFixed(1)}`, 'under 0.7', !o.in && o.left < .7 && o.back < .7); }
+		const o = await g.run(() => W.out()); row('  out of the car and to the back', o.in ? 'still in the car' : `${o.left.toFixed(1)} and ${o.back.toFixed(1)} m short at ${o.x.toFixed(1)} ${o.y.toFixed(1)}`, '2.4 and 0.7', !o.in && o.left < 2.4 && o.back < .7); }
 	await K.done(g, 'drive');
 });

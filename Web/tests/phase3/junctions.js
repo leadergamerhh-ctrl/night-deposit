@@ -30,8 +30,8 @@ const LOOKS = [
 	['chandler and quay, south: the hideout', [-101, 50], [-98, 54], [-92, 24, 7], 'the hideout', 'hideout', 6],
 	['chandler and union, west: the way home', [-19.5, 53], [-18, 60.2], [-96, 57, 5], 'the way home', 'pointers', 2],
 	['chandler and railway, west: the way home', [60.5, 53.2], [62, 60.2], [-20, 54, 5], 'the way home', 'bells', 1],
-	['cannery and union, north: to canal street', [-34, -86], [UX, -74], [-27, -20, 7], 'the middle of the town', '+SM_Bld_Radio', 4],
-	['cannery and railway, north: under the tracks', [58, -86.6], [54.6, -72], [52.7, -20, 5], 'the tracks', '+SM_Elevated_Bay', 8],
+	['cannery and union, north: to canal street', [-34, -86], [UX, -74], [-23, -58, 4.8], 'the board of the shop', 'turns', 2.5],
+	['cannery and railway, north: under the tracks', [58, -86.6], [54.6, -72], [59, -58, 4.8], 'the board of the shop', 'turns', 2.5],
 	['canal and railway, east: the bank', [45, -18.4], [42, -12], [84, -18, 10], 'Lantern Square', '+SM_Bld_Bank', 8],
 	['canal street, west end', [-60, -1.8], [-50, -8.2], [-106, -10, 14], 'the clock of the Ferry House', '+SM_Bld_Ferry', 8],
 	['canal street, east end', [70, -18.4], [80, -12], [119, -10, 16], 'the power station', '+SM_Bld_Power', 8],
@@ -46,6 +46,9 @@ const LOOKS = [
 	['lantern square: the bank', [66, -19], null, [84, -26, 14], 'the bank', '+SM_Bld_Bank', 15],
 	['street name from 25 metres', [-59.5, -18], null, [-34, -17.5, 4.5], 'Union Avenue, Canal Street', 'plates', 1.2],
 	['blade of the shop from 60 metres', [-56, -14], null, [3.6, -1.5, 9], 'PAWN', 'shop', 6],
+	['end of the cut: the square', [12.5, -29], null, [12.5, -40, 3.6], 'Lantern Square', 'turns', 5],
+	['goods yard, east: a way out', [19.8, 20], null, [30.5, 21.6, 3.6], 'Railway Avenue', 'turns', 5],
+	['goods yard, north: a way out', [15.6, 26], null, [15.2, 36, 3.6], 'Union Avenue', 'turns', 5],
 	['the cut, north: the shop', [12, -30], [12, -33], [5, 0, 9], 'the shop', 'shop', 6],
 ];
 // ---- in the page ----
