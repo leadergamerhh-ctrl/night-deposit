@@ -12,8 +12,8 @@ from nr_assets import EAL, GAME, MEL, ROOT, check, put, step, tally
 HOME = os.path.join(ROOT, "Art", "unreal")
 MAP, MODE = f"{GAME}/Maps/L_TrialStreet", "/Script/NickelRain.NRTrialGameMode"
 LENSES = (("M_PR_NSRed", (1, .022, .015), 3.6), ("M_PR_NSGreen", (.05, 1, .36), 2.2), ("M_PR_EWRed", (1, .022, .015), 3.6), ("M_PR_EWGreen", (.05, 1, .36), 2.2))
-EXPOSURE = 1.9  # stops. The one number to change when the whole street is too dark or too bright
-SKY, MIST = 3.4, (.022, .027, .044)  # what fills the shadows: sky light, and the glow of the mist, which also colours the sky. Between the two lights tried on the PC, because the owner wants night; see Docs/PC_RUN.md
+EXPOSURE = 1.1  # stops. The one number to change when the whole street is too dark or too bright
+SKY, MIST = 3.4, (.026, .032, .053)  # what fills the shadows: sky light, and the glow of the mist, which also colours the sky. Between the two lights tried on the PC, because the owner wants night; see Docs/PC_RUN.md
 # With simple lighting the game shows exactly this. With full lighting it takes back what was added here: FullLight in Source/NickelRain/Trial/NRTrialLight.h. Whoever changes the numbers here looks there too.
 
 

@@ -184,7 +184,7 @@ code = open(os.path.join(ROOT, "Source", "NickelRain", "Trial", "NRTrialStreet.c
 tell([t for t in ("NRSky", "NRMist", "NREye") if tags.count(t) != 1 or f'TEXT("{t}")' not in code], "light_tags", "sky, mist and exposure stand once in the map, under the tags the code looks for")
 A = {a._v["_label"]: a._v for a in E.levels[E.path] if a._v.get("_label") in ("Sky_Light", "Mist", "Exposure")}
 lit = (A["Exposure"]["settings"]._v["auto_exposure_bias"], A["Sky_Light"]["light_component"]._v["intensity"], tuple(A["Mist"]["component"]._v["fog_inscattering_luminance"]._v[k] for k in "rgb"))
-say(lit == (1.9, 3.4, (.022, .027, .044)), "light_as_planned", f"exposure, sky and mist are those planned for the night the owner asked for, {lit}. Change this line together with nr_street.py")
+say(lit == (1.1, 3.4, (.026, .032, .053)), "light_as_planned", f"exposure, sky and mist are those planned for the night the owner asked for, {lit}. Change this line together with nr_street.py")
 say("AndroidFileServer" not in open(os.path.join(ROOT, "Config", "DefaultEngine.ini"), encoding="utf-8", errors="replace").read(), "no_token", "Unreal's own section with a security token is not in Config/DefaultEngine.ini")
 E.run(script); second = picture(E)
 say(first == second and len(E.assets) == len(set(E.assets)), "second_run_changes_nothing", f"{len(second)} actors again")
