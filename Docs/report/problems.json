@@ -1,5 +1,5 @@
 [
-{"id": "overlap", "what": "Your car and another car can sink into each other for a moment, mostly in a chase", "status": "working", "note": "Found by the new car tester, up to 3.3 m deep. The repair is being checked."},
+{"id": "overlap", "what": "Your car and another car can sink into each other for a moment, mostly in a chase", "status": "working", "note": "Repaired, waiting for the new testers. 0 times in 10 hours of random driving; it was 9 before."},
 {"id": "chasejump", "what": "The view behind your car can jump in traffic, or when you swing the mouse past a wall", "status": "working", "note": "Much better: one large jump, 2.65 m, in 32,992 test pictures."},
 {"id": "dot", "what": "Dot's mask looks crumpled on her face", "status": "open", "note": "Passed on to the agent that joins the parts."},
 {"id": "alleys", "what": "One city check fails: a few alleys do not connect to the next street for drivers", "status": "open", "note": "Gets fixed in phase 3."},
