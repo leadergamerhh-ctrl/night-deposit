@@ -1,5 +1,10 @@
 [
-{"id": "street", "title": "The pawnshop street in the rain", "note": "Running in the browser. The pawnshop is on the left.", "hero": 1, "url": "/_blob/3fa74789fe4c77fc29cb902b66700359"},
+{"id": "p2_drive", "title": "Phase 2: driving past the pawnshop", "note": "From the version that passed. Moreau’s Loans is on the left.", "hero": 1, "url": "/_blob/476b926ec5cf5ef69f1e80ceccd0aa75"},
+{"id": "p2_street", "title": "Phase 2: the revolver in front of the shop", "note": "Augie, Dot and Sal are with you.", "hero": 0, "url": "/_blob/21df59cad7104280c55867770281391d"},
+{"id": "p2_pump", "title": "Phase 2: the pump gun", "note": "Sal is ready next to you.", "hero": 0, "url": "/_blob/14f48458cdf216302702faaa4a9ee651"},
+{"id": "p2_seat", "title": "Phase 2: the driver’s seat", "note": "Press Q while you drive.", "hero": 0, "url": "/_blob/8e2935a400807e453bea83a5bcdd63f3"},
+{"id": "p2_getaway", "title": "Phase 2: the getaway", "note": "From a full test job. They see you, and there is a roadblock ahead.", "hero": 0, "url": "/_blob/70ac3604bca016b1492df36e458d0dce"},
+{"id": "street", "title": "The pawnshop street in the rain", "note": "Running in the browser. The pawnshop is on the left.", "hero": 0, "url": "/_blob/3fa74789fe4c77fc29cb902b66700359"},
 {"id": "getaway_start", "title": "The getaway starts", "note": "Police are already next to you in front of the pawnshop. From a full test run.", "hero": 0, "url": "/_blob/b829ce2417dc3136be71b77f8ebf326d"},
 {"id": "chase_velvet", "title": "The chase past the neon", "note": "From a full test run. Bell and Son is on the right.", "hero": 0, "url": "/_blob/efdc35eb86136b47f5f508184d81a85b"},
 {"id": "hideout_door", "title": "Turning in at Bell and Son", "note": "The end of the chase, at your hideout.", "hero": 0, "url": "/_blob/4fb3a0e071f71f42199e7bd3d33471f4"},
