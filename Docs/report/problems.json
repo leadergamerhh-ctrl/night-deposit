@@ -1,6 +1,6 @@
 [
-{"id": "uedark", "what": "The street in Unreal is too dark", "status": "working", "note": "You noticed it in the first run. More light and a brightness setting in the pause menu are being made."},
-{"id": "uepeople", "what": "People come into Unreal at the wrong size", "status": "working", "note": "The street does not need them yet. The export from Blender is being repaired."},
+{"id": "uedark", "what": "The street in Unreal is too dark", "status": "fixed", "note": "Made brighter on your PC, and you kept the new light. A brightness setting in the pause menu is added too; that part has not run in Unreal yet."},
+{"id": "uepeople", "what": "People come into Unreal at the wrong size", "status": "working", "note": "A new file in centimetres is made and measures right here. The next run on your PC shows whether Unreal agrees."},
 {"id": "shopdoor", "what": "A check said a door between two rooms of the shop shuts itself", "status": "working", "note": "Cause found: someone in the shop had already opened it, so the test’s key press shut it again. The door works. The test gets corrected when the parts are joined."},
 {"id": "dot", "what": "Dot's mask looks crumpled on her face", "status": "open", "note": "Passed on to the agent that joins the parts."},
 {"id": "alleys", "what": "One city check fails: a few alleys do not connect to the next street for drivers", "status": "working", "note": "Being fixed now, in phase 3."},

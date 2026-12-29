@@ -1,11 +1,11 @@
 [
-{"id": "move", "part": "The plan of the move", "status": "working", "now": "One agent lists everything the game does and shows, and writes the part that all others build on."},
+{"id": "move", "part": "The plan of the move", "status": "working", "now": "The shared part is being written: the run of the job, the controls, the camera and the settings. It gets tested against the browser game before the five builders start."},
 {"id": "m_town", "part": "The city in Unreal", "status": "next", "now": "Every street, the pawnshop inside and out, and the hideout for when phase 3 lands."},
 {"id": "m_people", "part": "People in Unreal", "status": "next", "now": "Crew, guards, customers and police, with their movements."},
 {"id": "m_hands", "part": "Guns, hands and effects", "status": "next", "now": "All guns, reloading, bags, drill, smoke, glass and rain."},
 {"id": "m_screen", "part": "Menus and screens", "status": "next", "now": "Title, job board, settings, everything on the screen while playing, saving."},
 {"id": "m_sound", "part": "Sound and music", "status": "next", "now": "Every sound, voice and music layer as files for Unreal."},
 {"id": "m_check", "part": "Joining and checking", "status": "next", "now": "One joins the parts, one checks them without having built any, one repairs. Then a run on your PC."},
-{"id": "unreal", "part": "Repairs after your first run", "status": "working", "now": "More light, a brightness setting, and people at the right size."},
+{"id": "unreal", "part": "Repairs after your first run", "status": "done", "now": "Your brighter light is in, with a brightness setting in the pause menu and a new way to bring in people. The last two wait for the next run on your PC."},
 {"id": "phase3", "part": "Phase 3: map and world", "status": "next", "now": "Paused. The five builders’ work is saved and gets joined after the move."}
 ]
