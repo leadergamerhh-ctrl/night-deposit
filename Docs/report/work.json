@@ -7,5 +7,5 @@
 {"id": "hold", "part": "Hands and guns", "status": "done", "now": "All four guns are held properly, and you see the mask from the inside when you put it on."},
 {"id": "room", "part": "Gray test room", "status": "done", "now": "The gray room and seven automatic tests are ready. The whole job has been played to the hideout once."},
 {"id": "join", "part": "Joining the parts", "status": "done", "now": "One game, saved to GitHub. All 234 browser checks and all rule checks pass."},
-{"id": "test", "part": "Testing phase 2", "status": "working", "now": "Round 2: the half on foot did not pass (4 new faults). The car half is still being tested. Repairs follow."}
+{"id": "test", "part": "Testing phase 2", "status": "working", "now": "Round 2 is over. The second repair is running: moving cars, pillars, alley paving and lost taps."}
 ]
