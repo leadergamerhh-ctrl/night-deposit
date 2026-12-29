@@ -1,7 +1,7 @@
 [
 {"id": "play", "label": "Full test jobs that loaded every bag", "value": 12, "unit": "of 12", "note": "On easy, with keys and a simulated controller. In 9 of them the car also got home; the police caught the other 3"},
 {"id": "stuck", "label": "Times the player got stuck", "value": 0, "unit": "in 28 minutes", "note": "Random walking, 3.7 km, by the independent tester"},
-{"id": "browser", "label": "Checks passed in the browser game", "value": 300, "unit": "of 300", "note": "Movement, camera, solid world, controls, driving and two full jobs"},
+{"id": "browser", "label": "Checks passed in the browser game", "value": 338, "unit": "of 338", "note": "Movement, camera, solid world, gun changes, controls, driving and two full jobs"},
 {"id": "chase", "label": "Chases won on easy", "value": 89, "unit": "of 100", "note": "Simulated, all driver types together. It was 31 before the change"},
 {"id": "drive", "label": "Driving checks passed", "value": 600, "unit": "of 600", "note": "Run again on the joined game"},
 {"id": "cam", "label": "Places checked by the camera test", "value": 6968, "unit": "", "note": "No view through a wall in 334,464 views"},

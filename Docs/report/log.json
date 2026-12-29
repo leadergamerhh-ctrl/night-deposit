@@ -1,4 +1,6 @@
 [
+{"id": "l35", "at": "2026-12-29T05:19:00Z", "text": "The third repair is saved and on the playtest link: 338 of 338 browser checks passed. Test round 4 started."},
+{"id": "l36", "at": "2026-12-29T05:19:00Z", "text": "A small Unreal test is planned: the street, walking and one car. It gets prepared while phase 3 is built."},
 {"id": "l34", "at": "2026-12-29T04:48:00Z", "text": "The third repair passes every check, the new ones for the round 3 faults too. It is about to be saved."},
 {"id": "l33", "at": "2026-12-29T04:17:00Z", "text": "Test round 3, on foot: did not pass. It found the see-through getaway car and four smaller faults. The third repair started."},
 {"id": "l32", "at": "2026-12-29T03:46:00Z", "text": "Test round 3, car and controls: did not pass. The full job works with keys and controller, but two new faults turned up."},
