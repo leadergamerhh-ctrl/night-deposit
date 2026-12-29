@@ -1,0 +1,17 @@
+// The rules of Core/ for the small Unreal test. Everything in Trial/ and its tests takes them from here, never by itself:
+// the two big headers bring a helper of the same name, and Unreal's default of fast, careless float arithmetic is switched off for them,
+// so that a walk and a chase go the same way as in the browser.
+#pragma once
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable : 4244 4267 4305 4456 4457 4458 4459 4701 4703 4996) // shortened numbers and reused names: the rules are checked by their own tests, not by Unreal's stricter list
+#pragma float_control(precise, on, push)
+#endif
+#include "Core/NRJob.h"
+#define YawOf YawOfDrive
+#include "Core/NRDrive.h"
+#undef YawOf
+#if defined(_MSC_VER)
+#pragma float_control(pop)
+#pragma warning(pop)
+#endif

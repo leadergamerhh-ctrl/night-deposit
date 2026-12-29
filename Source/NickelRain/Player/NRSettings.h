@@ -26,6 +26,8 @@ public:
 	UPROPERTY(Config) float Voices = 1.f;
 	UPROPERTY(Config) bool bMute = false;
 	UPROPERTY(Config) float LookSpeed = 1.f;
+	/** Turning speed with the sticks of a controller. */
+	UPROPERTY(Config) float StickSpeed = 1.f;
 	UPROPERTY(Config) bool bInvertY = false;
 	UPROPERTY(Config) float FieldOfView = 95.f;
 	UPROPERTY(Config) float TextSize = 1.f;
@@ -40,6 +42,9 @@ public:
 	UPROPERTY(Config) bool bHoldToUse = true;
 	UPROPERTY(Config) bool bHeadMotion = true;
 	UPROPERTY(Config) bool bFlashes = true;
+	/** The list of keys and the line with pictures per second, in the street of the Unreal test. */
+	UPROPERTY(Config) bool bShowKeys = true;
+	UPROPERTY(Config) bool bShowSpeed = true;
 	/** 0 easy, 1 normal, 2 hard. */
 	UPROPERTY(Config) int32 Hardness = 0;
 	/** What was packed last time, numbered as in nr::EGadget. */

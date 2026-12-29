@@ -10,7 +10,6 @@ class UStaticMesh;
 class UStaticMeshComponent;
 struct FInputActionInstance;
 struct FInputActionValue;
-class ANRHeistDirector;
 
 /**
  * Wren Calloway: first-person movement with forgiving jumps and a camera that never snaps.
@@ -55,7 +54,7 @@ public:
 	/** Keeps the look within Range degrees of Yaw. A Range of 180 or more leaves it free. */
 	void LimitLook(float Yaw, float Range, float LowPitch, float HighPitch);
 	/** Leans to the safe dial and back. */
-	void LeanTo(const FVector& Eye, const FRotator& Look) { LeanEye = Eye; LeanLook = Look; bLean = true; }
+	void LeanTo(const FVector& Eye, const FRotator& Way) { LeanEye = Eye; LeanLook = Way; bLean = true; }
 	void LeanBack() { bLean = false; }
 	bool IsLeaning() const { return bLean; }
 	void Hold(UStaticMesh* Item, UStaticMesh* RightHand, UStaticMesh* LeftHand, bool bGun);
@@ -87,7 +86,6 @@ private:
 	void ActEnded(const FInputActionInstance& Instance);
 	void PlaceCamera(float Speed, float EyeZ, float Dt);
 	void PlaceHands(float Speed, float Dt);
-	ANRHeistDirector* Heist() const;
 
 	UPROPERTY(VisibleAnywhere, Category = "Body") TObjectPtr<UCameraComponent> Camera;
 	UPROPERTY(VisibleAnywhere, Category = "Body") TObjectPtr<UStaticMeshComponent> Right;

@@ -8,7 +8,6 @@
 #include "Engine/StaticMesh.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
-#include "Heist/NRHeistDirector.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
 #include "InputMappingContext.h"
@@ -47,7 +46,7 @@ ANRThief::ANRThief()
 
 	UCharacterMovementComponent* M = GetCharacterMovement();
 	M->bRunPhysicsWithNoController = true; // lets automated tests drive the body
-	M->NavAgentProps.bCanCrouch = true;
+	M->GetNavAgentPropertiesRef().bCanCrouch = true;
 	M->SetCrouchedHalfHeight(56.f);
 	M->MaxWalkSpeed = WalkSpeed;
 	M->MaxWalkSpeedCrouched = SneakSpeed;
@@ -149,33 +148,18 @@ void ANRThief::SetupPlayerInputComponent(UInputComponent* Input)
 	}
 }
 
-ANRHeistDirector* ANRThief::Heist() const { return ANRHeistDirector::Get(GetWorld()); }
-
-void ANRThief::Act(const FInputActionInstance& Instance)
+void ANRThief::Act(const FInputActionInstance& Instance) // the keys of the job wait for it, see Heist/unfinished
 {
 	const FName* Name = Actions.FindKey(const_cast<UInputAction*>(Instance.GetSourceAction()));
 	if (!Name) return;
 	const UNRSettings& S = UNRSettings::Get();
-	ANRHeistDirector* H = Heist();
-	if (H && !H->IsPlaying()) return;
 	if (*Name == TEXT("Run")) SetSprinting(S.bHoldToRun || !bSprinting);
-	else if (*Name == TEXT("Jump")) { if (!H) PressJump(); } // nothing in the shop is worth climbing
+	else if (*Name == TEXT("Jump")) PressJump();
 	else if (*Name == TEXT("Sneak"))
 	{
-		if (H) H->Sneak(S.bHoldToSneak || !H->IsSneaking());
-		else if (!S.bHoldToSneak && GetCharacterMovement()->IsCrouching()) UnCrouch();
+		if (!S.bHoldToSneak && GetCharacterMovement()->IsCrouching()) UnCrouch();
 		else Crouch();
 	}
-	else if (!H) return;
-	else if (*Name == TEXT("Use")) H->UsePressed();
-	else if (*Name == TEXT("Gadget")) H->ThrowGadget();
-	else if (*Name == TEXT("Next")) H->NextGadget(1);
-	else if (*Name == TEXT("Prev")) H->NextGadget(-1);
-	else if (*Name == TEXT("Hit")) H->Hit();
-	else if (*Name == TEXT("Block")) H->SetBlock(true);
-	else if (*Name == TEXT("Shove")) H->Shove();
-	else if (*Name == TEXT("Gun")) H->DrawGun();
-	else for (int32 K = 1; K <= 4; ++K) if (*Name == FName(*FString::Printf(TEXT("Slot%d"), K))) H->PickSlot(K - 1);
 }
 
 void ANRThief::ActEnded(const FInputActionInstance& Instance)
@@ -183,20 +167,15 @@ void ANRThief::ActEnded(const FInputActionInstance& Instance)
 	const FName* Name = Actions.FindKey(const_cast<UInputAction*>(Instance.GetSourceAction()));
 	if (!Name) return;
 	const UNRSettings& S = UNRSettings::Get();
-	ANRHeistDirector* H = Heist();
 	if (*Name == TEXT("Run")) { if (S.bHoldToRun) SetSprinting(false); }
 	else if (*Name == TEXT("Jump")) StopJumping();
-	else if (*Name == TEXT("Sneak")) { if (S.bHoldToSneak) { if (H) H->Sneak(false); else UnCrouch(); } }
-	else if (!H) return;
-	else if (*Name == TEXT("Use")) H->UseReleased();
-	else if (*Name == TEXT("Block")) H->SetBlock(false);
+	else if (*Name == TEXT("Sneak")) { if (S.bHoldToSneak) UnCrouch(); }
 }
 
 void ANRThief::ReleaseAll()
 {
 	SetSprinting(false);
 	Wish = FVector2D::ZeroVector;
-	if (ANRHeistDirector* H = Heist()) { H->UseReleased(); H->SetBlock(false); }
 }
 
 void ANRThief::Move(const FInputActionValue& Value)
@@ -218,8 +197,7 @@ FVector2D ANRThief::TakeWish()
 
 void ANRThief::ApplyLook(FVector2D Amount)
 {
-	const ANRHeistDirector* H = Heist();
-	if (bLean || (H && !H->IsPlaying())) return;
+	if (bLean) return;
 	const UNRSettings& S = UNRSettings::Get();
 	AddControllerYawInput(Amount.X * S.LookSpeed);
 	AddControllerPitchInput(Amount.Y * S.LookSpeed * (S.bInvertY ? 1.f : -1.f));
@@ -270,7 +248,7 @@ void ANRThief::PressJump()
 
 bool ANRThief::CanJumpInternal_Implementation() const
 {
-	return Super::CanJumpInternal_Implementation() || (CoyoteLeft > 0.f && !bJumpedSinceGround && !IsCrouched());
+	return Super::CanJumpInternal_Implementation() || (CoyoteLeft > 0.f && !bJumpedSinceGround && !GetCharacterMovement()->IsCrouching());
 }
 
 void ANRThief::Falling()
@@ -291,7 +269,7 @@ void ANRThief::Landed(const FHitResult& Hit)
 	Super::Landed(Hit);
 	bJumpedSinceGround = false;
 	CoyoteLeft = 0.f;
-	LandDip = FMath::Clamp(-GetVelocity().Z * 0.014f, 0.f, 14.f);
+	LandDip = FMath::Clamp(float(-GetVelocity().Z) * 0.014f, 0.f, 14.f);
 }
 
 void ANRThief::OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust)

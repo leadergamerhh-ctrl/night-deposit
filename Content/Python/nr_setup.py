@@ -138,6 +138,8 @@ def gray_room(sound):
 
 try:
     os.makedirs(SAVED, exist_ok=True)
+    # The options above are those of the classic FBX importer. Config/DefaultEngine.ini says the same.
+    unreal.SystemLibrary.execute_console_command(unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world(), "Interchange.FeatureFlags.Import.FBX 0")
     _, sound = proof()
     gray_room(sound)
 except Exception:
