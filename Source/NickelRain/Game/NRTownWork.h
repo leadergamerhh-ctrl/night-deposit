@@ -5,6 +5,7 @@
 #include "Game/NRTownPlan.h"
 #include "Trial/NRTrialLight.h"
 #include "Trial/NRTrialMath.h"
+#include "Trial/NRTrialStreet.h"
 
 DECLARE_LOG_CATEGORY_EXTERN(LogNRTown, Log, All);
 
@@ -48,6 +49,7 @@ struct FNRTownWork
 	TMap<int32, float> SmokeWait;
 	TArray<int32> CarModel;
 	bool bHandsWheel = false;
+	TWeakObjectPtr<ANRTrialCar> Inside; // the car he sits in, with rain on its panes
 	// the test room
 	bool bRoomMade = false, bRoomShown = false;
 	std::vector<nrw::Cone> Cones;

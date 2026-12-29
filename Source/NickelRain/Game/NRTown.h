@@ -61,6 +61,7 @@ private:
 	UPROPERTY() TArray<TObjectPtr<ANRTrialCar>> Cars;
 	UPROPERTY() TMap<FName, TObjectPtr<UStaticMesh>> Meshes;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInterface>> CarLamps;
+	UPROPERTY() TObjectPtr<UMaterialInterface> PaneRain;
 	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> Heads;
 	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> Tails;
 	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> Beacons;
@@ -107,6 +108,7 @@ private:
 	void ShowSmoke(const nrg::Moment& M);
 	void ShowHorses(const nrg::Moment& M);
 	void Dress(ANRTrialCar& A, int32 Model);
+	void ShowPanes(ANRTrialCar* Inside);
 
 	// NRTownSky.cpp
 	void BeginSky();

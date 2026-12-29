@@ -60,6 +60,9 @@ private:
 	mutable TMap<FName, FKey> Names;
 	int32 World = -1;
 	int32 Limit = -1;
+	float LimitBefore = 0.f;
+	FDelegateHandle Plug;
+	bool bEased = false;
 	float Rate = 60.f, Sum = 0.f;
 	int32 Count = 0;
 	double Told = 0.0;

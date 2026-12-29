@@ -60,7 +60,7 @@ class Engine(st.Engine):
         return m
 
 
-st.INPUTS.update({"VertexInterpolator": ("",), "PerInstanceCustomData": (), "Time": (), "PixelDepth": (), "PixelNormalWS": (), "Add": ("A", "B"), "AppendVector": ("A", "B"), "TextureSample": ("UVs", "Tex")})
+st.INPUTS.update({"VertexInterpolator": ("",), "PerInstanceCustomData": (), "Time": (), "PixelDepth": (), "PixelNormalWS": (), "TransformPosition": ("",), "Add": ("A", "B"), "AppendVector": ("A", "B"), "TextureSample": ("UVs", "Tex")})
 
 
 def project(tree):

@@ -65,6 +65,22 @@ return float3(1.0, 0.7, 0.4) * (0.3 + 0.7 * pow(0.5 + 0.5 * sin(T * 0.5 + Glint 
     "float": ((("Glint", 1), ("T", 1)), 3, """
 float s = Glint * 100.0;
 return float3(sin(T * 0.13 + s) * 25.0, cos(T * 0.11 + s * 2.0) * 25.0, sin(T * 0.09 + s * 3.0) * 12.0);"""),
+    # A pane of the car he sits in: drops that sit and dry, and thin runs on their way down. At is the place in the frame of the car, in centimetres
+    "pane": ((("At", 3), ("T", 1), ("Rain", 1)), 3, """
+float2 g = float2(At.y + At.x * 0.9, At.z) * 0.01, q = g * 58.0, i = floor(q);
+float h[4];
+float2 seed[4] = {i, i + 7.0, i + 3.0, float2(floor(g.x * 26.0), 4.0)};
+for (int k = 0; k < 4; k++) {
+	float2 p = frac(seed[k] * float2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	h[k] = frac(p.x * p.y);
+}
+float life = frac(T * (0.05 + 0.1 * h[0]) + h[0] * 9.0);
+float2 d = frac(q) - 0.3 - 0.4 * float2(h[1], h[2]);
+float a = step(0.62, h[0]) * (1.0 - smoothstep(0.05, 0.24, length(d))) * (1.0 - life) * (0.35 + 0.65 * smoothstep(0.0, 0.2, d.y + 0.1));
+float n = h[3], y = frac(g.y * 1.3 + T * (0.10 + 0.22 * n) + n * 5.0), off = abs(frac(g.x * 26.0) - 0.5 + 0.12 * sin(g.y * 40.0 + n * 20.0));
+a += step(0.55, n) * (1.0 - smoothstep(0.02, 0.16, off)) * smoothstep(0.0, 0.03, y) * (1.0 - smoothstep(0.03, 0.22, y)) * 0.5;
+return float3(0.062, 0.051, 0.044) * a * saturate(Rain) + float3(0.0012, 0.0015, 0.0020);"""),
     # A floodlight on the roof, always from the side, so that round things look round
     "uplit": ((("N", 3), ("V", 3)), 1, """
 float3 u = float3(0.0, 0.0, 1.0), F = normalize(normalize(cross(V, u) + 0.0001) * 0.75 + V * 0.35 - u * 0.62);
@@ -191,6 +207,13 @@ def make(man, tex, stock):
         glowing(m)
         feed(code(m, "beam", **seen(m), Up=mask(m, corner(m), "g"), Place=node(m, "WorldPosition"), T=node(m, "Time"), On=own(m, 0)), "EMISSIVE_COLOR")
 
+    def pane(m, t):
+        """Takes the place of the glass while he sits inside. The game writes how much it rains as the fourth number of the car."""
+        glowing(m)
+        space = unreal.MaterialPositionTransformSource
+        at = wire(node(m, "WorldPosition"), node(m, "TransformPosition", transform_source_type=space.TRANSFORMPOSSOURCE_WORLD, transform_type=space.TRANSFORMPOSSOURCE_LOCAL))
+        feed(code(m, "pane", At=at, T=node(m, "Time"), Rain=own(m, 3, 0.0)), "EMISSIVE_COLOR")
+
     def dust(m, t):
         glowing(m)
         glint = mask(m, corner(m), "r")
@@ -252,7 +275,7 @@ def make(man, tex, stock):
         return a
 
     out, bad = {}, []
-    graphs = {"M_TwnRain": drops, "M_TwnSplash": soft("T_Splash", (.30, .36, .46)), "M_TwnPuff": soft("T_Puff", (.10, .10, .115)), "M_TwnSmoke": smoke, "M_TwnBeam": beam, "M_TwnDust": dust, "M_TwnSky": sky, "M_TwnMeasure": measure, "M_TwnEarth": earth,
+    graphs = {"M_TwnRain": drops, "M_TwnSplash": soft("T_Splash", (.30, .36, .46)), "M_TwnPuff": soft("T_Puff", (.10, .10, .115)), "M_TwnSmoke": smoke, "M_TwnPaneRain": pane, "M_TwnBeam": beam, "M_TwnDust": dust, "M_TwnSky": sky, "M_TwnMeasure": measure, "M_TwnEarth": earth,
               "M_TwnWaySign": painted, "M_TwnWayChalk": chalk, "M_TwnWindow": window, "M_TwnBrick": brick, "M_TwnNeon": neon, **{f"M_TwnCarLamp{i}": carlamp(i) for i in sorted(set(CAR.values()))},
               **{"M_TwnWay" + k: paint(k) for k in ("Paint", "Run", "Uplit", "Blink", "Wind", "Neon")}}
     for name, graph in graphs.items():

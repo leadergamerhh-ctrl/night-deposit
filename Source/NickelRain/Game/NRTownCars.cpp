@@ -11,6 +11,9 @@
 
 namespace
 {
+	const TCHAR* const PaneSlot = TEXT("M_VhGlass");
+	/** The car of the crew that waits for him, while he sits in it. */
+	bool Waits(const nrg::Moment& M, const nrg::CarPic& C) { return M.View.Mode == nrg::EEye::Seat && C.bJob && C.Model == nr::EAuto::Getaway && std::hypot(C.X - M.S.CarX, C.Y - M.S.CarY) < 1.f; }
 	constexpr int32 HeadLamps = 5, TailLamps = 3, BeaconLamps = 2;
 	const TCHAR* const LampSlots[] = {TEXT("M_VhBeam"), TEXT("M_VhLens"), TEXT("M_VhPark"), TEXT("M_VhTail"), TEXT("M_VhBeacon")};
 	const TCHAR* const LampLooks[] = {TEXT("MI_Twn_VhBeam"), TEXT("MI_Twn_VhLens"), TEXT("MI_Twn_VhPark"), TEXT("MI_Twn_VhTail"), TEXT("MI_Twn_VhBeacon")};
@@ -30,6 +33,8 @@ void ANRTown::BeginCars()
 		if (!M) UE_LOG(LogNRTown, Warning, TEXT("NR_GAME material missing: Town/%s"), Name);
 		CarLamps.Add(M);
 	}
+	PaneRain = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/NickelRain/Town/M_TwnPaneRain.M_TwnPaneRain"));
+	if (!PaneRain) UE_LOG(LogNRTown, Warning, TEXT("NR_GAME material missing: Town/M_TwnPaneRain"));
 	for (const nrt::CarParts& P : nrt::Models)
 		for (const char* Name : {P.Body, P.Whole, P.FrontWheel, P.BackWheel})
 			if (Name && *Name && (Name != P.Whole || !*P.Body)) Mesh(UTF8_TO_TCHAR(Name), TEXT("Models")); // the whole one is only needed where there is no body without wheels
@@ -73,6 +78,7 @@ void ANRTown::Dress(ANRTrialCar& A, int32 Model)
 	if (bWhole) Body = Mesh(UTF8_TO_TCHAR(P.Whole), TEXT("Models"));
 	UStaticMesh* Box = Body ? nullptr : LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 	A.Shell->EmptyOverrideMaterials();
+	if (W->Inside.Get() == &A) W->Inside.Reset();
 	A.Dress(P, Body, bWhole ? nullptr : Mesh(UTF8_TO_TCHAR(P.FrontWheel), TEXT("Models")), bWhole ? nullptr : Mesh(UTF8_TO_TCHAR(P.BackWheel), TEXT("Models")), Box);
 	A.Model = Model;
 	for (int32 K = 0; Body && K < CarLamps.Num(); ++K)
@@ -82,12 +88,30 @@ void ANRTown::Dress(ANRTrialCar& A, int32 Model)
 	}
 }
 
+/** From the seat the panes themselves are not seen, only the rain that runs down them. */
+void ANRTown::ShowPanes(ANRTrialCar* Inside)
+{
+	ANRTrialCar* const Was = W->Inside.Get();
+	if (Inside != Was)
+	{
+		const auto Set = [](ANRTrialCar* A, UMaterialInterface* M)
+		{
+			const int32 Slot = A ? A->Shell->GetMaterialIndex(FName(PaneSlot)) : int32(INDEX_NONE);
+			if (Slot != INDEX_NONE) A->Shell->SetMaterial(Slot, M); // none: the material of the model again
+		};
+		Set(Was, nullptr);
+		if (PaneRain) Set(Inside, ToRawPtr(PaneRain));
+		W->Inside = Inside;
+	}
+	if (Inside) Inside->Shell->SetCustomPrimitiveDataFloat(3, FMath::Max(W->RainMuch, 0.f));
+}
+
 void ANRTown::ShowCars(const nrg::Moment& M)
 {
 	const nrt::Sight& E = M.View.Eye;
 	const int32 Quality = FMath::Clamp(M.Opt.Quality, 0, 2);
 	const float Seen = Quality == 0 ? 80.f : Quality == 1 ? 120.f : 160.f;
-	const size_t Most = Quality == 0 ? 14 : Quality == 1 ? 24 : 40;
+	const size_t Most = Quality == 0 || M.Game.bRelief ? 14 : Quality == 1 ? 24 : 40;
 	std::vector<nrw::Close> Near;
 	for (int32 K = 0; K < int32(M.S.Cars.size()); ++K)
 	{
@@ -125,6 +149,7 @@ void ANRTown::ShowCars(const nrg::Moment& M)
 		Wants[K] = Q.I;
 	}
 	const nrg::CarPic* Mine = nullptr;
+	ANRTrialCar* Inside = nullptr;
 	for (int32 K = 0; K < Cars.Num(); ++K)
 	{
 		ANRTrialCar* A = Cars[K];
@@ -139,6 +164,7 @@ void ANRTown::ShowCars(const nrg::Moment& M)
 		A->Shell->SetCustomPrimitiveDataFloat(0, C.Has(nrg::CarLamps) && !bDead ? 1.f : 0.f);
 		A->Shell->SetCustomPrimitiveDataFloat(1, bDead ? 0.f : (C.Has(nrg::CarLamps) ? .35f : 0.f) + FMath::Clamp(C.Braking, 0.f, 1.f));
 		A->Shell->SetCustomPrimitiveDataFloat(2, C.Has(nrg::CarSiren) && !bDead ? nrw::Beacon(W->Time, C.Id, M.Opt.bFlash) : 0.f);
+		if (M.View.bCabin && (C.Has(nrg::CarMine) || Waits(M, C))) Inside = A;
 		if (!C.Has(nrg::CarMine) || C.Model == nr::EAuto::Truck) continue;
 		Mine = &C;
 		USceneComponent* const On_ = ToRawPtr(A->Springs);
@@ -146,6 +172,7 @@ void ANRTown::ShowCars(const nrg::Moment& M)
 		// the rim leans towards the driver and turns seven times as far as the wheels on the road
 		Wheel->SetRelativeLocationAndRotation(FVector(31.5, -36., 102.5 - nrt::LeanAt * 100.), FRotator(-34.8, 0., 0.).Quaternion() * NRTownTo::Turned('X', -C.Steer * 7.f));
 	}
+	ShowPanes(Inside);
 	Wheel->SetVisibility(Mine && (!M.View.bCabin || !W->bHandsWheel));
 }
 
@@ -193,6 +220,8 @@ void ANRTown::ShowCarLamps(const nrg::Moment& M)
 		Beacons[K]->SetIntensity(30.f * nrw::BeaconLight(W->Time, C.Id, M.Opt.bFlash));
 	}
 	const nrg::CarPic* Mine = M.S.Car();
+	for (const nrg::CarPic& C : M.S.Cars)
+		if (Waits(M, C)) Mine = &C; // the front seat of the car that waits
 	Dash->SetVisibility(M.View.bCabin && Mine);
 	if (M.View.bCabin && Mine) Dash->SetWorldLocation(NRTownTo::At(On(*Mine, .12f, -.12f, 1.30f)));
 }

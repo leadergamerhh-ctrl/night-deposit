@@ -24,6 +24,7 @@ public:
 	}
 	void Tell(const std::string& Text, int Kind = 0) { for (const Note& N : Notes) if (N.Text == Text && N.Age < 4.2f) return; Notes.push_back({Text, Kind, 0.f}); while (Notes.size() > 4) Notes.erase(Notes.begin()); } // Kind: 0 plain, 1 good, 2 bad
 	void Banner(const std::string& Head, const std::string& Below = "", float Seconds = 2.6f) { Big = Head; Under = Below; BigFor = Seconds; BigAge = 0.f; }
+	bool Says(const std::string& Words) const { for (const Note& N : Notes) if (N.Text == Words) return true; return BigFor > 0.f && Big == Words; } // for the checks
 	void Clear() { Subs.clear(); Notes.clear(); BigFor = 0.f; }
 
 	void NewJob(const Moment& M) {
@@ -37,6 +38,7 @@ public:
 			if (E.From == nrg::EFrom::Drive) { if (S.Stage < 4.f) Streets(E, S, bRoam); continue; }
 			if (E.Is(EOwn::MyKill)) Hit(3); else if (E.Is(EOwn::LetGo)) Banner("Let go", "They had nothing on you. You are back at the garage", 3.f);
 			else if (E.Is(EOwn::Ordered)) { const int K = std::clamp(int(E.Value), 0, 4); Tell(OrderNotes[K]); Wake(ShowCrew, 5.f); if (nr::EOrder(K) == nr::EOrder::Hold) { Pin = E; Pin.Z = M.World.Ground(E.X, E.Y) + .2f; PinFor = 2.4f; } }
+			else if (E.Is(EOwn::PadReady)) { bPadKnown = true; Tell("Controller ready", 1); }
 			else if (E.Is(EOwn::NoTool)) Tell(E.Value > 0.f ? "No room for that here" : "Tools are for inside the shop"); else if (E.Is(EOwn::Wait)) { if (E.Value == 1.f) Tell("{mask} Hold to put the mask on first"); if (E.Value == 2.f) Tell("{crouch} Step back from the dial first"); }
 			if (E.From == nrg::EFrom::Job) Job(E, S, bRoam);
 		}

@@ -47,6 +47,7 @@ struct FNRScreenInside
 	bool bImages[int32(nrs::EImage::Count)] = {};
 	Scalability::FQualityLevels Before;
 	bool bBefore = false;
+	float LampsBefore = 1.f;
 
 	/** Size in dots of the screen. Slate counts in points, 96 dots for 72 of them. */
 	FSlateFontInfo Font(nrs::EFont F, int32 Size) const { return FSlateFontInfo(Fonts[int32(F)], float(Size) * .75f); }
@@ -205,6 +206,7 @@ void ANRScreen::Begin(const FNRParts& All)
 	In = MakeShared<FNRScreenInside>();
 	In->Before = Scalability::GetQualityLevels();
 	In->bBefore = true;
+	if (const IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.LightMaxDrawDistanceScale"))) In->LampsBefore = V->GetFloat();
 	for (int32 I = 0; I < int32(nrs::EFont::Count); ++I)
 	{
 		if (!FPaths::FileExists(FontFile(I))) UE_LOG(LogNRScreen, Warning, TEXT("NR_GAME letters missing: %s"), *FontFile(I));
@@ -271,7 +273,9 @@ void ANRScreen::End()
 {
 	if (Sheet && GetWorld() && GetWorld()->GetGameViewport()) GetWorld()->GetGameViewport()->RemoveViewportWidgetContent(Sheet.ToSharedRef());
 	Sheet.Reset();
-	if (In && In->bBefore) Scalability::SetQualityLevels(In->Before); // the editor keeps its own
+	if (!In || !In->bBefore) return;
+	Scalability::SetQualityLevels(In->Before); // the editor keeps its own
+	if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.LightMaxDrawDistanceScale"))) V->Set(In->LampsBefore, ECVF_SetByGameSetting);
 }
 
 void ANRScreen::NewJob(const nrg::Moment& M)

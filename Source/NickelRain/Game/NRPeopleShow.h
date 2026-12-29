@@ -57,7 +57,7 @@ private:
 		std::sort(Near.begin(), Near.end(), [](const auto& A, const auto& B) { return A.first < B.first; }); for (size_t I = 0; I < Near.size() && I < 4; ++I) { const nrg::CarPic& C = *Near[I].second; const bool bLaw = C.By == nr::EDriver::Police; Sit(M, C, bLaw ? nr::EKind::Patrolman : (C.Id * 7) % 5 < 2 ? nr::EKind::Woman : nr::EKind::Man, 1000 + C.Id % 9000 * 2, 0, 0, Near[I].first + 6.f); if (bLaw && I < 2) Sit(M, C, nr::EKind::Patrolman, 1001 + C.Id % 9000 * 2, 0, 1, Near[I].first + 6.f); }
 	}
 	void Choose(const nrg::Moment& M) {
-		const int Q_ = std::clamp(M.Opt.Quality, 0, 2); const size_t Most = Q_ == 0 ? 14 : Q_ == 1 ? 20 : size_t(MostBodies); const int Full = Q_ == 0 ? 4 : Q_ == 1 ? 6 : 8; const float One_ = Q_ == 0 ? 5.f : 7.f, Two = Q_ == 0 ? 14.f : 22.f;
+		const int Q_ = std::clamp(M.Opt.Quality, 0, 2); const size_t Most = Q_ == 0 || M.Game.bRelief ? 14 : Q_ == 1 ? 20 : size_t(MostBodies); const int Full = Q_ == 0 || M.Game.bRelief ? 4 : Q_ == 1 ? 6 : 8; const float One_ = Q_ == 0 ? 5.f : 7.f, Two = Q_ == 0 ? 14.f : 22.f;
 		std::stable_sort(Wishes.begin(), Wishes.end(), [&](const Wish& A, const Wish& B) { return A.D * (Find(A.Key()) ? .92f : 1.f) < B.D * (Find(B.Key()) ? .92f : 1.f); }); if (Wishes.size() > Most) Wishes.resize(Most);
 		for (One& O : All) if (O.bUsed) { bool bStays = false; for (const Wish& W : Wishes) bStays |= W.Key() == O.Key; if (!bStays) { O.bUsed = false; O.Key = -1; } }
 		int Rank = 0; for (const Wish& W : Wishes) { One* O = Find(W.Key()); const int Look = (W.P.Flags & (nr::FlagMasked | nr::FlagBroken)) | int(W.P.Kind) << 8 | W.P.Look << 16; const bool bTank = !W.bSeat && TankGone.count(W.Key());

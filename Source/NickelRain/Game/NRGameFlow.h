@@ -45,16 +45,22 @@ public:
 	News Paper;                        // valid on the screen News
 	ENear Near = ENear::None; int WheelAt = -1; float WheelX = 0.f, WheelY = 0.f; bool WheelOpen() const { return WheelFor > 0.28f; } // WheelAt: slice of WheelOrders, -1 none
 	bool Playing() const { return (Screen == EScreen::Job || Screen == EScreen::Roam) && !bPaused; } bool Menu() const { return bPaused || Screen == EScreen::Title || Screen == EScreen::Board || Screen == EScreen::News; }
+	bool bLostPad = false;             // the controller went away in the middle of the game: the pause page says so
+	bool bRelief = false;              // the pictures come too slowly: fewer people, cars and shadows until it is better. See Pace
 	bool Living() const { return !bPaused && Screen != EScreen::Board && Screen != EScreen::News; } // the world behind the picture moves
 	float OverFor() const { return Over; }
 
 	// ---- start and save. The text goes to and comes from the save files; Unreal only carries it ----
 	void Boot(const std::string& OptionsText, const std::string& ProfileText, const std::string& Start, uint32_t Seed) { // Start: "" as usual, or title, board, loud, look, roam, gray
-		Dice = Seed | 1u; Opt = Options(); Opt.Read(OptionsText); bDamaged = false; if (!ProfileText.empty()) { if (!Owned.Read(ProfileText)) bDamaged = true; else if (!Owned.City.empty() && City.Load(Owned.City) < 0) Owned.City.clear(); }
+		Dice = Seed | 1u; Opt = Options(); Opt.Read(OptionsText); bDamaged = bLost = false; if (!ProfileText.empty()) { if (!Owned.Read(ProfileText)) bDamaged = true; else if (!Owned.City.empty() && City.Load(Owned.City) < 0) Owned.City.clear(); }
 		Style = EStart(Opt.Style); Idle(); if (Start == "loud") StartJob(EStart::Loud); else if (Start == "look") StartJob(EStart::Look); else if (Start == "roam") Roam(); else if (Start == "gray" || bOnlyGray) Gray(); else if (Start == "board") ToBoard(); else if (Start == "title" || (Opt.bSeen && Opt.bMotion)) ToTitle(); else { Screen = EScreen::Opening; Time = 0.f; Fade = 0.f; Keys.Drop(); }
 	}
+	void BootSafe(const std::string& OptionsText, const std::string& ProfileText, const std::string& Before, const std::string& Start, uint32_t Seed) { // as Boot, and when the profile is damaged with the copy before it
+		Boot(OptionsText, ProfileText, Start, Seed); if (!bDamaged) return; Owned = Profile(); City.Forget(); Boot(OptionsText, Before, Start, Seed); const bool bGone = bDamaged || Before.empty(); bDamaged = true; bLost = bGone;
+	}
 	bool bOnlyGray = false;            // set before Boot on the map of the test room: there is no town around it, so every way leads back into the room
-	bool bDamaged = false;             // the profile could not be read: the title says so, and the Unreal side tries the older copy first
+	bool bDamaged = false;             // the profile could not be read: the title says so
+	bool bLost = false;                // and the copy before it could not be read either: he begins from nothing
 	bool bSaveOptions = false, bSaveProfile = false; // the Unreal side writes Opt.Write() or Owned.Write() and clears the mark
 	void KeepOptions() { bSaveOptions = true; } void Keep() { Owned.City = City.Save(Owned.Cash); bSaveProfile = true; }
 
@@ -69,18 +75,20 @@ public:
 	}
 	void Roam() { if (bOnlyGray) { Gray(); return; } Leave(); Plan P; P.Seed = Roll() % 1000000u; P.Level = Opt.Level; P.Gun = Owned.Owns(Opt.Gun) ? Opt.Gun : 1; P.Deploy = 2; P.OpenFor = 0.f; World.Begin(P, City); const Road& D = World.Latest().Drive; World.Roam(true, D.HomeX + 3.f, D.HomeY, -1.57f); View.Face(1.57f); Enter(EScreen::Roam); }
 	void Gray() { Leave(); Plan P; P.Seed = 7; P.Level = 1; P.Gun = 0; P.Deploy = 0; P.bGray = true; World.Begin(P, City); bGray = true; View.Face(World.Latest().Yaw); Enter(EScreen::Roam); Fade = 0.f; }
-	void Pause(bool bOn = true) { if ((Screen != EScreen::Job && Screen != EScreen::Roam) || bPaused == bOn) return; bPaused = bOn; Keys.Drop(!bOn ? false : true); WheelFor = 0.f; WheelAt = -1; }
+	void Pause(bool bOn = true) { if ((Screen != EScreen::Job && Screen != EScreen::Roam) || bPaused == bOn) return; bPaused = bOn; bLostPad = false; Keys.Drop(!bOn ? false : true); WheelFor = 0.f; WheelAt = -1; }
+	void PadGone() { if (!Keys.bPad) return; Keys.bPad = false; if (Playing()) { Pause(); bLostPad = true; } } // the controller he plays with was unplugged or its battery is empty
+	void PadBack() { bLostPad = false; if (Playing()) World.Own(EOwn::PadReady); }
 	void Skip() { if (Screen == EScreen::Opening) ToTitle(); }
 	bool BuyGun(int Gun) { if (Gun < 0 || Gun > 3) return false; if (!Owned.Owns(Gun)) { if (Owned.Cash < GunPrice[Gun]) return false; Owned.Cash -= GunPrice[Gun]; Owned.Guns.push_back(Gun); Keep(); } if (Gun > 0) { Opt.Gun = Gun; KeepOptions(); } return true; } // also chooses it. false: too little money
 	bool BuyTrick(int Trick) { if (Trick < 0 || Trick > 7 || Owned.Knows(Trick)) return false; if (Owned.Cash < TrickPrice[Trick]) return false; Owned.Cash -= TrickPrice[Trick]; Owned.Tricks.push_back(Trick); Keep(); return true; }
 	void ToggleGadget(int G) { const auto I = std::find(Opt.Bag.begin(), Opt.Bag.end(), G); if (I != Opt.Bag.end()) Opt.Bag.erase(I); else { Opt.Bag.push_back(G); if (Opt.Bag.size() > 2) Opt.Bag.erase(Opt.Bag.begin()); } KeepOptions(); }
 	void LieLow() { City.Rest(2); Keep(); }
-	void BeginAgain() { Owned = Profile(); City.Forget(); Keep(); } // forgets money, guns and what the city knows; the settings stay
+	void BeginAgain() { const int Most = Owned.Best; Owned = Profile(); Owned.Best = Most; City.Forget(); Keep(); } // forgets money, guns and what the city knows; the settings stay
 	void Found(int What) { if (std::find(Owned.Finds.begin(), Owned.Finds.end(), What) == Owned.Finds.end()) { Owned.Finds.push_back(What); Keep(); } } // a secret of the shop, FINDS in words.js
 
 	// ---- one picture ----
 	void Frame(const Device& D, float Dt, bool bFocus = true) {
-		Dt = std::clamp(Dt, 0.f, 0.1f); Dt_ = WorldDt_ = 0.f; bPhoto_ = false; Extras_.clear(); const State& S = World.Shown(); const bool bCar = Screen == EScreen::Job || Screen == EScreen::Roam ? S.Driving() : false;
+		Pace(Dt, bFocus); Dt = std::clamp(Dt, 0.f, 0.1f); Dt_ = WorldDt_ = 0.f; bPhoto_ = false; Extras_.clear(); const State& S = World.Shown(); const bool bCar = Screen == EScreen::Job || Screen == EScreen::Roam ? S.Driving() : false;
 		Sighting Q; const nrt::Sight& E = View.Last().Eye; Q.X = E.X; Q.Y = E.Y; Q.Z = E.Z; Q.Yaw = View.Yaw; Q.Pitch = View.Pitch; Q.Fov = E.Up; Q.bAiming = S.Aiming > 0.f; Foes.clear(); if (Playing() && S.Masked > 0.f && S.Down <= 0.f) for (const Person& P : S.People) if (P.Police() && P.Health > 0.f && !Lies(P.Pose)) Foes.push_back({P.Key(), P.X, P.Y, P.Z + (P.Pose == nr::EPose::Crouch ? .8f : 1.25f)});
 		Keys.Read(D, Opt, Dt, bCar, S.Slide, Q, &Foes, [this, &S](const Foe& F) { return World.Walls(S.X, S.Y, F.X, F.Y) == 0; });
 		if (Playing() && !bFocus) { Pause(); return; } if (bPaused || Screen == EScreen::Board || Screen == EScreen::News) return; // the screen has the keys now
@@ -88,19 +96,19 @@ public:
 		if (Screen == EScreen::Opening) { if (Keys.Any() || Time >= Rig::InsideEnds) { Skip(); return; } World.Hold(0, 0.f, 0.f); World.Advance(Dt); Rig::OpeningCrew(Time, Extras_); return; }
 		if (Screen == EScreen::Title) { World.Hold(0, 0.f, 0.f); World.Advance(Dt); return; }
 		if (Keys.Hit(EAct::Pause)) { Pause(); return; } if (Screen == EScreen::Roam && !bGray && Keys.Hit(EAct::Use)) { if (Near == ENear::Shop) { StartJob(EStart::Look); return; } if (Near == ENear::Home) { ToBoard(); return; } }
-		const bool bWanted = Control(Dt); const float Slow = Stop > 0.f ? .12f : 1.f; Stop = std::max(0.f, Stop - Dt); WorldDt_ = Dt * Slow; World.Advance(Dt, Slow); Hear(bWanted); View.See(World, Opt, Keys, Dt * (Slow < 1.f ? .5f : 1.f)); if (View.Last().bSwitch && Time > .2f && View.Last().Mode == EEye::Foot) Fade = std::max(Fade, .6f); Look();
+		const bool bWanted = Control(Dt); const float Slow = Stop > 0.f ? .12f : 1.f; Stop = std::max(0.f, Stop - Dt); WorldDt_ = Dt * Slow; const int Steps_ = World.Advance(Dt, Slow); Loading(Steps_); Hear(bWanted); View.See(World, Opt, Keys, Dt * (Slow < 1.f ? .5f : 1.f)); if (View.Last().bSwitch && Time > .2f && View.Last().Mode == EEye::Foot) Fade = std::max(Fade, .6f); Look();
 		const State& L = World.Latest(); if (L.Stage >= 4.f && Screen == EScreen::Job) { Over += Dt; if (Over > (L.Stage == 4.f ? 1.6f : 2.6f)) Finish(); } // a moment to see how it ended
 	}
 	Moment Now() const { return {World.Shown(), World, World.Events(), Seen_(), Opt, *this, Dt_, WorldDt_, !Living(), Extras_, bPhoto_}; }
 	void Seen() { World.Clear(); } // after every part has seen it
 
 private:
-	uint32_t Dice = 1; float WheelFor = 0.f, DialIn = 0.f, Stop = 0.f, Over = 0.f, Dt_ = 0.f, WorldDt_ = 0.f, Best = -1.f; int DialX = 0, Kills = 0; bool bPhoto_ = false; std::vector<Person> Extras_; std::vector<Foe> Foes; mutable Sees Stage_;
+	uint32_t Dice = 1; bool bPushed = false, bLoad = false; float SlowFor = 0.f, FastFor = 0.f, Smooth_ = 1.f / 60.f; int Reliefs = 0; float WheelFor = 0.f, DialIn = 0.f, Stop = 0.f, Over = 0.f, Dt_ = 0.f, WorldDt_ = 0.f, Best = -1.f; int DialX = 0, Kills = 0; bool bPhoto_ = false; std::vector<Person> Extras_; std::vector<Foe> Foes; mutable Sees Stage_;
 	uint32_t Roll() { Dice ^= Dice << 13; Dice ^= Dice >> 17; Dice ^= Dice << 5; return Dice; }
 	static bool Lies(nr::EPose P) { return P == nr::EPose::Downed || P == nr::EPose::Dead || P == nr::EPose::Tied; }
 	const Sees& Seen_() const { if (Screen == EScreen::Opening || Screen == EScreen::Title) { Stage_ = Sees(); Stage_.bHands = false; Stage_.Eye = Screen == EScreen::Title ? Rig::TitleEye(Time, Opt.bMotion) : Rig::OpeningEye(Time); return Stage_; } if (Screen == EScreen::Board) { Stage_ = Sees(); Stage_.bHands = false; Stage_.Eye = Rig::PhotoEye(); return Stage_; } return View.Last(); }
 	void Idle() { Plan P; P.Seed = 7; P.Level = 1; P.Gun = 2; P.Deploy = 0; P.OpenFor = 0.f; World.Begin(P, City); World.Roam(true, 60.f, -2.2f, 0.f); World.Clear(); World.Own(EOwn::Begin); bGray = false; } // the living street behind the title
-	void Leave() { bPaused = bGray = false; Keys.Drop(); WheelFor = DialIn = Stop = Over = 0.f; WheelAt = -1; DialX = Kills = 0; Best = -1.f; Near = ENear::None; Time = 0.f; Fade = 0.f; }
+	void Leave() { bPaused = bGray = bLostPad = bPushed = bLoad = false; Keys.Drop(); WheelFor = DialIn = Stop = Over = 0.f; WheelAt = -1; DialX = Kills = 0; Best = -1.f; Near = ENear::None; Time = 0.f; Fade = 0.f; }
 	void Enter(EScreen To) { Screen = To; Fade = 1.f; View.Reset(); View.See(World, Opt, Keys, 0.f); }
 	void Finish() {
 		nr::Job& J = *World.Rules(); Paper = News(); Paper.R = J.Result; Paper.R.Stage = J.Stage; Paper.bPaid = J.Stage == nr::EJobStage::Paid; Paper.Night = Night; Paper.Seen = City.Finish(J); if (Paper.bPaid) { Owned.Cash += J.Result.Share; Owned.Best = std::max(Owned.Best, J.Result.Share); } ++Owned.Jobs; if (J.Result.bPage) Owned.bPage = true; Keep(); Leave(); Screen = EScreen::News;
@@ -117,8 +125,17 @@ private:
 		const int X = std::fabs(Keys.Right) > .35f ? (Keys.Right > 0.f ? 1 : -1) : 0; DialIn -= Dt; if (X && DialIn <= 0.f) { DialIn = DialX == X ? (Keys.Is(EAct::Sprint) ? .26f : .105f) : .22f; DialX = X; World.Dial(X); } if (!X) { DialX = 0; DialIn = 0.f; } if (Keys.Turned) World.Dial(Keys.Turned > 0 ? 1 : -1); if (Keys.Hit(EAct::Use)) World.Handle(); if (Keys.Forward < -.6f || Keys.Hit(EAct::Crouch) || Keys.Hit(EAct::Melee)) World.LeaveDial();
 	}
 	void Waiting(const State& S) { // a press that cannot be done now is answered, not swallowed
+		const bool bPush = std::hypot(Keys.Right, Keys.Forward) > .4f, bStep = bPush && !bPushed; bPushed = bPush; if (bStep && S.BusyKind > 0.f && S.Masked > 0.f && S.Down <= 0.f && S.Taken <= 0.f && S.Stun <= 0.f && S.Dial <= 0.f && S.Stage <= 3.f) World.Own(EOwn::Wait, 0, 0.f);
+		bLoad |= Keys.Hit(EAct::Reload) && S.Masked > 0.f && S.Down <= 0.f && S.Taken <= 0.f && S.InCar <= 0.f && S.Dial <= 0.f && S.BusyKind <= 0.f && S.Stun <= 0.f && S.Switch <= 0.f && S.Climb <= 0.f && S.Stage <= 3.f; if (Keys.Hit(EAct::Crouch) && S.Climb > 0.f && S.Masked > 0.f && S.Down <= 0.f && S.BusyKind <= 0.f) World.Own(EOwn::Wait, 0, 0.f);
 		using enum EAct; const bool bGun = Keys.Hit(Fire) || Keys.Hit(Aim) || Keys.Hit(Reload), bOther = Keys.Hit(Swap) || Keys.Hit(Melee) || Keys.Hit(Bag) || Keys.Hit(Kit); if ((!bGun && !bOther && !Keys.Hit(Shout)) || S.InCar > 0.f || S.Down > 0.f || S.Taken > 0.f || S.Stage > 3.f) return;
 		if (S.Dial > 0.f) { if (!Keys.Hit(Melee)) World.Own(EOwn::Wait, 0, 2.f); } else if (S.Masked <= 0.f) { if ((bGun || bOther) && S.Mask <= 0.f) World.Own(EOwn::Wait, 0, 1.f); } else if (S.BusyKind > 0.f || S.Stun > 0.f ? bGun || bOther : S.Switch > 0.f || S.Climb > 0.f ? bGun || Keys.Hit(Melee) : S.ReloadLeft > 0.f && (Keys.Hit(Fire) || Keys.Hit(Aim))) World.Own(EOwn::Wait, 0, 0.f);
+	}
+	void Loading(int StepsRun) { // a reload that does not begin, because the gun is full or nothing is left, is answered too. The rules hear the key in their next step
+		if (!bLoad || StepsRun <= 0) return; bLoad = false; for (const Event& E : World.Events()) if (E.Is(nr::EJobCue::Reload)) return; World.Own(EOwn::Wait, 0, 0.f);
+	}
+	void Pace(float Dt, bool bFocus) { // under 27 pictures a second for four seconds of play: some relief. Given back after 20 good seconds, but not a third time
+		if (!Playing() || !bFocus || Dt > .5f || Time < 5.f) { SlowFor = FastFor = 0.f; return; } Smooth_ += (Dt - Smooth_) * Ease(2.f, Dt); SlowFor = Smooth_ > 1.f / 27.f ? SlowFor + Dt : 0.f; FastFor = Smooth_ < 1.f / 50.f ? FastFor + Dt : 0.f;
+		if (!bRelief && SlowFor > 4.f) { bRelief = true; ++Reliefs; FastFor = 0.f; } else if (bRelief && FastFor > 20.f && Reliefs < 2) { bRelief = false; SlowFor = 0.f; }
 	}
 	void Order(int K) { // below 0: what fits the place he looks at
 		const State& S = World.Latest(); if (S.Masked <= 0.f) return; const nrt::Sight& E = View.Last().Eye; const nr::Pt F = nr::Heading(View.Yaw); const float C = std::cos(View.Pitch), Sin = std::sin(View.Pitch); constexpr float Far = 45.f; float To = Far; bool bHit = false, bFloor = false;

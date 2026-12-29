@@ -9,5 +9,6 @@ public class NickelRain : ModuleRules
 		PublicIncludePaths.Add(ModuleDirectory);
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput" });
 		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "UMG" }); // fonts and widgets of the screen
+		PrivateDependencyModuleNames.Add("ApplicationCore"); // tells when a controller is unplugged
 	}
 }

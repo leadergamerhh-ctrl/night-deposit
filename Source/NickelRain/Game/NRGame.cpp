@@ -13,6 +13,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerInput.h"
+#include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
@@ -150,13 +151,15 @@ void ANRPlayController::BeginPlay()
 	const std::string Options = FNRSaveFile::Options(), Profile = FNRSaveFile::Profile();
 	const uint32 Seed = uint32(FPlatformTime::Cycles());
 	Flow->bOnlyGray = W->GetMapName().Contains(TEXT("L_TestRoom"));
-	Flow->Boot(Options, Profile, std::string(TCHAR_TO_UTF8(*Start)), Seed);
-	if (Flow->bDamaged)
+	Flow->BootSafe(Options, Profile, FNRSaveFile::ProfileBefore(), std::string(TCHAR_TO_UTF8(*Start)), Seed);
+	if (Flow->bDamaged) UE_LOG(LogNRGame, Warning, TEXT("NR_GAME the save file is damaged, %s"), Flow->bLost ? TEXT("and there is no good copy") : TEXT("the copy before it is read"));
+	if (GEngine) LimitBefore = GEngine->GetMaxFPS();
+	// The user in this message is not to be trusted when a controller goes, so only the change itself counts
+	Plug = IPlatformInputDeviceMapper::Get().GetOnInputDeviceConnectionChange().AddWeakLambda(this, [this](EInputDeviceConnectionState Now, FPlatformUserId, FInputDeviceId)
 	{
-		UE_LOG(LogNRGame, Warning, TEXT("NR_GAME the save file is damaged, the copy before it is read"));
-		Flow->Boot(Options, FNRSaveFile::ProfileBefore(), std::string(TCHAR_TO_UTF8(*Start)), Seed);
-		Flow->bDamaged = true; // the title says so
-	}
+		if (Now == EInputDeviceConnectionState::Disconnected) Flow->PadGone();
+		else if (Now == EInputDeviceConnectionState::Connected) Flow->PadBack();
+	});
 }
 
 void ANRPlayController::ForEach(TFunctionRef<void(FNRPart&)> Do)
@@ -199,6 +202,11 @@ void ANRPlayController::PlayerTick(float Dt)
 	}
 
 	Flow->Frame(FDevice(*this), Dt, FApp::HasFocus());
+	if (Flow->bRelief != bEased)
+	{
+		bEased = Flow->bRelief;
+		UE_LOG(LogNRGame, Display, TEXT("NR_GAME %s, %.0f pictures per second"), bEased ? TEXT("too slow: fewer people, cars and shadows") : TEXT("fast enough: everything is shown again"), Rate);
+	}
 	if (Flow->Opt.Limit != Limit && GEngine)
 	{
 		Limit = Flow->Opt.Limit;
@@ -263,7 +271,10 @@ void ANRPlayController::EndPlay(const EEndPlayReason::Type Reason)
 	{
 		ForEach([](FNRPart& A) { A.End(); });
 		Save();
+		if (GEngine) GEngine->SetMaxFPS(LimitBefore); // the editor keeps its own
 	}
+	if (Plug.IsValid()) IPlatformInputDeviceMapper::Get().GetOnInputDeviceConnectionChange().Remove(Plug);
+	Plug.Reset();
 	Super::EndPlay(Reason);
 }
 

@@ -114,7 +114,7 @@ TArray<FString> ANRTown::Wanted()
 {
 	TArray<FString> L;
 	for (const TCHAR* N : {TEXT("SM_RainColumn"), TEXT("SM_Splash"), TEXT("SM_Puff"), TEXT("SM_Horse"), TEXT("SM_Horse_Broken"), TEXT("SM_SteeringWheel"), TEXT("SM_TrainCar"), TEXT("SM_Shutter_Slat"), TEXT("SM_Shutter_Foot"), TEXT("SM_Shutter_Frame"), TEXT("SM_TestCone"), TEXT("SM_TestTarget"),
-		TEXT("MI_Twn_VhBeam"), TEXT("MI_Twn_VhLens"), TEXT("MI_Twn_VhPark"), TEXT("MI_Twn_VhTail"), TEXT("MI_Twn_VhBeacon"), TEXT("M_TwnSmoke"), TEXT("M_TwnMeasure")}) L.Add(FString::Printf(TEXT("Town/%s"), N));
+		TEXT("MI_Twn_VhBeam"), TEXT("MI_Twn_VhLens"), TEXT("MI_Twn_VhPark"), TEXT("MI_Twn_VhTail"), TEXT("MI_Twn_VhBeacon"), TEXT("M_TwnSmoke"), TEXT("M_TwnPaneRain"), TEXT("M_TwnMeasure")}) L.Add(FString::Printf(TEXT("Town/%s"), N));
 	for (const nrt::CarParts& P : nrt::Models)
 		for (const char* N : {*P.Body ? P.Body : P.Whole, P.FrontWheel, P.BackWheel}) // the whole car is only for a map without the body
 			if (N && *N) L.AddUnique(FString::Printf(TEXT("Models/%s"), UTF8_TO_TCHAR(N)));
@@ -336,10 +336,11 @@ void ANRTown::ShowSignals(const nrg::Moment& M)
 void ANRTown::ChooseShadows(const nrg::Moment& M)
 {
 	W->ShadowWait -= FMath::Max(M.Dt, .001f);
-	if (W->ShadowWait > 0.f && W->ShadowQuality == M.Opt.Quality) return;
+	const int32 Now = M.Game.bRelief ? 0 : M.Opt.Quality;
+	if (W->ShadowWait > 0.f && W->ShadowQuality == Now) return;
 	W->ShadowWait = .3f;
-	W->ShadowQuality = M.Opt.Quality;
-	const size_t Most = M.Opt.Quality <= 0 ? 1 : M.Opt.Quality == 1 ? 2 : 4;
+	W->ShadowQuality = Now;
+	const size_t Most = Now <= 0 ? 1 : Now == 1 ? 2 : 4;
 	const nrt::Sight& E = M.View.Eye;
 	const auto Give = [&](auto& Rows, TArray<TObjectPtr<ULightComponent>>& L, float Reach)
 	{

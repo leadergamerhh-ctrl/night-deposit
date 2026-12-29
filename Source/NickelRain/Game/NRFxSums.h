@@ -2,6 +2,7 @@
 // The sums are those of Web/src/fx.js, with what job.js and drive.js ask of it. Frame of the rules: metres, x east, y north, z up.
 #pragma once
 #include "Game/NRGameFlow.h"
+#include "Game/NRShopBoxes.h"
 #include <array>
 #include <functional>
 #include <vector>
@@ -10,9 +11,6 @@ namespace nrfx {
 
 struct P3 { float X = 0.f, Y = 0.f, Z = 0.f; P3 operator+(const P3& O) const { return {X + O.X, Y + O.Y, Z + O.Z}; } P3 operator-(const P3& O) const { return {X - O.X, Y - O.Y, Z - O.Z}; } P3 operator*(float K) const { return {X * K, Y * K, Z * K}; } float Dot(const P3& O) const { return X * O.X + Y * O.Y + Z * O.Z; } P3 Cross(const P3& O) const { return {Y * O.Z - Z * O.Y, Z * O.X - X * O.Z, X * O.Y - Y * O.X}; } float Length() const { return std::sqrt(Dot(*this)); } P3 Unit() const { const float L = Length(); return L > 1e-6f ? *this * (1.f / L) : P3{0.f, 0.f, 1.f}; } };
 struct Tint { float R = .5f, G = .5f, B = .5f; };
-enum class EStuff : uint8_t { Plaster, Stone, Wood, Metal, Cloth, Glass };
-struct ShopBox { float X, Y, Yaw, X0, X1, Y0, Y1, Z0, Z1; EStuff Kind; bool bFlat; };
-#include "Game/NRFxShop.inl"
 
 struct Touch { bool bHit = false, bMark = false; float T = 0.f; P3 At, N; EStuff Kind = EStuff::Stone; };
 

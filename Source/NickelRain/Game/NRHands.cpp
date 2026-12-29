@@ -14,6 +14,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Misc/ConfigCacheIni.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogNRHands, Log, All);
 
@@ -200,6 +201,13 @@ void ANRHands::Begin(const FNRParts& All)
 		Camera->SetEnableFirstPersonScale(true);
 	}
 	if (GEngine) GEngine->Exec(GetWorld(), TEXT("r.SetNearClipPlane 1")); // the hands are drawn closer than they are
+}
+
+void ANRHands::End()
+{
+	float Near = 10.f; // Unreal's own, unless the project says otherwise. The view of the editor gets it back
+	if (GConfig) GConfig->GetFloat(TEXT("/Script/Engine.Engine"), TEXT("NearClipPlane"), Near, GEngineIni);
+	if (GEngine) GEngine->Exec(GetWorld(), *FString::Printf(TEXT("r.SetNearClipPlane %g"), Near));
 }
 
 void ANRHands::NewJob(const nrg::Moment& M)

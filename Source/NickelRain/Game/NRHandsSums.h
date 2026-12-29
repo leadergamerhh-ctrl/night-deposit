@@ -56,12 +56,15 @@ public:
 	Worker(const Worker&) = delete; Worker& operator=(const Worker&) = delete;
 	void Clear() { R.Reset(); R.I = -1; R.A.G = -1; R.A.bGun = false; T.All.clear(); MaskT = 9; bEye = false; }
 	void Show(const nrg::Moment& M, const Say& Do) {
-		const nrg::Sees& V = M.View; for (const nrg::Event& E : M.Events) Hear(E, M, Do); const double Dt = M.bStill ? 0 : M.Dt; if (Dt <= 0) return; MaskT += Dt;
+		const nrg::Sees& V = M.View; bool bTold = false; for (const nrg::Event& E : M.Events) { Hear(E, M, Do); bTold |= E.Is(nrg::EOwn::Wait); } if (!bTold && !M.bStill) Asked(M); const double Dt = M.bStill ? 0 : M.Dt; if (Dt <= 0) return; MaskT += Dt;
 		double LX = 0, LY = 0; if (bEye && !V.bSwitch) { LX = nr::Turned(M.Game.View.Yaw - Yaw); LY = M.Game.View.Pitch - Pitch; } Yaw = M.Game.View.Yaw; Pitch = M.Game.View.Pitch; // what the hand turned, without the kick of the gun
 		 bEye = true;
 		R.Update(Dt, BodyOf(M, MaskT < 1.1 ? MaskT / 1.1 : 0, LX, LY)); T.Step(M.WorldDt, Do); }
 private:
 	uint32_t Seed = 4711; float Yaw = 0.f, Pitch = 0.f; bool bEye = false; double Roll() { Seed = Seed * 1664525u + 1013904223u; return (Seed >> 8) / 16777216.0; }
+	void Asked(const nrg::Moment& M) { // the hands are at something of their own, a throw or a tool, which the rules do not wait for: a press is answered all the same
+		const nrg::State& S = M.S; const nrg::Input& K = M.Game.Keys; using enum nrg::EAct; if (!M.Game.Playing() || S.Masked <= 0.f || S.InCar > 0.f || S.Down > 0.f || S.Taken > 0.f || S.Dial > 0.f || S.Stage > 3.f || !R.bVisible || !std::strcmp(R.Mode, "gun")) return; for (const nrg::EAct A : {Fire, Aim, Reload, Swap, Melee, Bag, Kit}) if (K.Hit(A)) { R.Heard(M.Opt.bMotion); return; }
+	}
 	void Hear(const nrg::Event& E, const nrg::Moment& M, const Say& Do) {
 		const nrg::State& S = M.S; const bool bLess = M.Opt.bMotion; if (E.Is(nrg::EOwn::Wait)) R.Heard(bLess); if (E.From != nrg::EFrom::Job) return; const int V = int(E.Value); const double G = M.World.Ground(E.X, E.Y) + .02;
 		switch (nr::EJobCue(E.What)) {

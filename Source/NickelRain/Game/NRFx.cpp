@@ -145,11 +145,11 @@ void ANRFx::NewJob(const nrg::Moment& M)
 	W->Now.Clear(M.World.Town());
 }
 
-void ANRFx::Burst(FName Kind, const FVector& At, const FVector& Way, float Much)
+void ANRFx::Burst(FName Kind, const FVector& Where, const FVector& Dir, float Much)
 {
 	if (!W) return;
 	const FString Name = Kind.ToString();
-	if (!W->Now.Burst(TCHAR_TO_UTF8(*Name), Back(At), {float(Way.X), float(-Way.Y), float(Way.Z)}, Much)) UE_LOG(LogNRFx, Warning, TEXT("NR_GAME no such effect: %s"), *Name);
+	if (!W->Now.Burst(TCHAR_TO_UTF8(*Name), Back(Where), {float(Dir.X), float(-Dir.Y), float(Dir.Z)}, Much)) UE_LOG(LogNRFx, Warning, TEXT("NR_GAME no such effect: %s"), *Name);
 }
 
 void ANRFx::Show(const nrg::Moment& M)

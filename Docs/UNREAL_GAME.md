@@ -9,14 +9,14 @@ Everything the browser game does and shows is written for Unreal, driven by the 
 
 1. Fetch: `git pull` and then `git lfs pull` (about 110 MB of new models and sounds).
 2. Close the browser and other large programs, then run `powershell -ExecutionPolicy Bypass -File Tools\setup.ps1` as before. It is unchanged. It now also builds the whole game after the street, so step 4 of 6 takes longer; how long is not known. A problem of the game shows as a yellow note `whole_game`, the street still counts for itself.
-3. At the end it still opens the small street. Close it, and start the game with
+3. At the end it still opens the small street. **Close it first**, two copies of Unreal may not fit into the memory (or run step 2 with `-NoOpen`, then it stays shut). Start the game with
    `powershell -ExecutionPolicy Bypass -File Tools\play.ps1`
-   (it only starts Unreal with the map `L_PortSorrow` in a window; `-Start loud`, `look`, `roam` or `board` skips the menus, `-Room` opens the test room).
-   The first minutes stutter and look gray in places, because shaders are made. Judge it after that.
+   (it only starts Unreal with the map `L_PortSorrow` in a window; `-Start loud`, `look`, `roam` or `board` skips the menus, `-Room` opens the test room, `-Measure` shows how long each picture takes).
+   The first minutes stutter and look gray in places, because shaders are made. Judge it after that. For the speed: play a loud job with `-Start loud -Measure` for five minutes, once with picture quality low and once with medium, and send a picture of the numbers and the log.
 4. Look, in this order: the opening and the title; one loud job; one quiet job; driving home; the pause menu with settings. Then tell us: too dark or too bright, pictures per second (Settings, Picture), what is missing, what sounds wrong.
 5. If something is wrong, send `Saved\game.json`, `Saved\Logs\NickelRain.log` (lines with `NR_GAME`) and `Saved\TestReport\index.json`.
 
-What to look at first, because nobody could see it here: colours of the cards and signs (if far too bright or dark while letters are right, type `nr.ScreenLinear 1` in the console), brightness of people, hands and shop, size of people (a line `came in at ... of its size` in the log), lamps that pop in, rain at low, medium and high quality, loudness of music against guns.
+What to look at first, because nobody could see it here: colours of the cards and signs (if far too bright or dark while letters are right, type `nr.ScreenLinear 1` in the console), brightness of people, hands and shop, whether the windows and bricks of neighbouring houses differ (section 7, doubtful), rain on the panes when sitting in the car, size of people (a line `came in at ... of its size` in the log), lamps that pop in, rain at low, medium and high quality, loudness of music against guns.
 
 ## 1. How it fits together
 
@@ -28,6 +28,7 @@ What to look at first, because nobody could see it here: colours of the cards an
 | `NRGameRun.h` | `Run` steps the rules exactly as `Web/bridge_job.cpp`, blends pictures; `Memory` is what the city knows | no |
 | `NRGameOptions.h` `NRGameControls.h` | all settings, save texts; the 29 acts, their keys, changing them, sticks, aim help | no |
 | `NRGameView.h` `NRGameFlow.h` | the eye in all situations, rumble; screens, start and end of a night, orders, dial, buying; `Moment` | no |
+| `NRShopBoxes.h` | the 252 boxes of the shop's models: what a shot meets, how near the eye may come | no |
 | `NRGamePart.h` | `FNRPart` (Begin, NewJob, Show, End), `FNRParts`, `NRPlace` (places and turns into Unreal, models by name) | yes |
 | `NRGame.h/.cpp` | `ANRPlayMode`, `ANRPlayController`, `ANRPlayPawn` | yes |
 | `NRTown NRPeople NRHands NRFx NRScreen NRSaveFile NRSound` | one part each, for the builders below | yes |
@@ -54,14 +55,14 @@ Browser source in brackets (`Web/src`). **Every line below is written and was ch
 
 **LEAD**
 - L1 every rule step, cue and number (bridge_job.cpp, rules.js) · L2 blending of pictures · L3 all acts with two keys and a button, foot and car, later key wins, hold or press for aim/crouch/run, clash search, key names for three controller families (core.js, input.js) · L4 dead zones, curves, zoom, faster turn at the edge, aim help, inverted axes, swapped sticks, order wheel by mouse and stick
-- L5 the eye on foot: steps, lean, slide, climb, fall, breath, recoil that the hand pulls against, hits, shake, train, wall guard, sights and scope; at the dial; waiting in the car; chase view and driver's seat; in and out through the door (camera.js, drive.js) · L6 rumble (thump)
-- L7 opening shots with the four walking, title view, shop photo view, skip, fade (main.js, title.js) · L8 start of a job loud or quiet, walk, test room, pause on lost window, end after 1.6 s or 2.6 s, newspaper facts, share, best, jobs, pocket money from small robberies, buying guns and tricks, gadgets, lie low, begin again · L9 orders by tap or wheel and what a tap means, dial repeats, changing guns, horn, answers to presses that cannot be done (`Wait`), hit stop · L10 options and profile as text with a check sum and a copy before it
+- L5 the eye on foot: steps, lean, slide, climb, fall, breath, recoil that the hand pulls against, hits, shake, train, wall guard (simpler), a calmer head in narrow places, sights and scope; at the dial; waiting in the car; chase view and driver's seat; in and out through the door (camera.js, drive.js) · L6 rumble (thump)
+- L7 opening shots with the four walking, title view, shop photo view, skip, fade (main.js, title.js) · L8 start of a job loud or quiet, walk, test room, pause on lost window and when the controller he plays with is unplugged (`PadGone`), end after 1.6 s or 2.6 s, newspaper facts, share, best, jobs, pocket money from small robberies, buying guns and tricks, gadgets, lie low, begin again · L9 orders by tap or wheel and what a tap means, dial repeats, changing guns, horn, answers to presses that cannot be done (`Wait`), hit stop · L10 options and profile as text with a check sum and a copy before it; the title says whether the copy could be read
 
 **TOWN** — files: `Content/Python/nr_plan.py nr_town*.py`, `Game/NRTown*`, `Art/unreal/town`
 - T1 houses, streets, yards, alleys, props, signs, names, posters from `Art/kit_data/district.json` (street.js); never fixed numbers, both towns; no parked cars in the map: ALL cars come from `S.Cars` · T2 lamps, window light, neon, garage bulbs, moon, mist, wet road, puddles · T3 night sky, city glow, clouds
 - T4 (simpler) rain 0/2600/5200/8000 drops by quality, dry under roofs (`dry`), splashes, drips; in a job and a walk only while `S.Rain`, in opening, title and board always · T5 lightning and thunder every 16 to 46 s (`Bolt()`; off with `Opt.bFlash`), neon that flickers, elevated train when `S.Train`, steam, traffic lights from `World.Lamp(J, bNorthSouth)`
 - T6 the shop from room.json, gear.json (shop.js): rooms, shelves, goods, cage, desk, safe with money, seven lamps with light cones and dust; power levels `S.Power S.PowerBack`; movers: `S.Leaf[0..7]` = door_office door_stock door_connecting back_door street_door_l street_door_r fusebox_door safe_door; skylight_sash (`Skylight`), grate_cover (`Grate`), safe_bolts and safe_handle (`SafeOpen`), safe_dial (`DialAt` x pi/50), fusebox_lever, safe_cash_0 safe_cash_1 safe_rings cage_cash (`Took[0..3]` hides them), glass cases (`Shelf`: 0 whole, 1 smashed, 2 empty), steel shutter when bit 11 of the counters is set (phase 3)
-- T7 (simpler) panes that break where they are hit and stay broken until the next night (the line of every `Shot` that crosses one, `GlassSmash`, `FrontSmashed`; only a picture, the rules do not know the holes; fx.js Panes) · T8 (simpler) cars: six models, wheels, steering, springs, roll-over, brake lamps, headlights, siren lights, dents of light smoke below 35 %, wreck, bags in the trunk, own car from inside (steering wheel, dash) (drive.js); use `ANRTrialCar` with `nrg::ShowOf(Car)` · T9 roadblock horses, broken ones too · T10 pigeons and alley cat · T11 brightness: the plan of `NRTrialLight.h`, given back by `Stops()`
+- T7 (simpler) panes that break where they are hit and stay broken until the next night (the line of every `Shot` that crosses one, `GlassSmash`, `FrontSmashed`; only a picture, the rules do not know the holes; fx.js Panes) · T8 (simpler) cars: six models, wheels, steering, springs, roll-over, brake lamps, headlights, siren lights, dents of light smoke below 35 %, wreck, bags in the trunk, own car from inside (steering wheel, dash, rain running down the panes: `M_TwnPaneRain` takes the place of the glass, also in the waiting car) (camera.js Cabin, drive.js); use `ANRTrialCar` with `nrg::ShowOf(Car)` · T9 roadblock horses, broken ones too · T10 pigeons and alley cat · T11 brightness: the plan of `NRTrialLight.h`, given back by `Stops()`
 - T12 test room: boxes, seven lamps at 7 m, measures on the floor, cones the car knocks over, targets (`EThing::Target`), hits shown (room.js) · T13 for phase 3: hideout with its places, landmarks (bank, ferry, power, radio, pier), street name signs, from the paused branch; built as models now, placed only when the town data names them
 
 **PEOPLE** — `Content/Python/nr_people.py`, `Game/NRPeople*`, `Art/unreal/people`
@@ -81,8 +82,8 @@ Browser source in brackets (`Web/src`). **Every line below is written and was ch
 
 ## 4. What to ask for
 
-`M.S` picture state, `M.World.Latest()` last step, `M.Events` with `E.Is(nr::EJobCue::Shot)`, `E.Is(nr::EDriveCue::Horn)`, `E.Is(nrg::EOwn::Step)`; `M.View` eye, `Ads`, `bScoped`, `Ahead`, `bHands`, `bCabin`, `bSwitch`, `Into`; `M.Opt`, `M.Game.Screen`, `Near`, `WheelOpen()`, `WheelAt`, `DrillTime`, `Armour`, `Paper`; `M.Dt` (0 in pause), `M.WorldDt` (slower after a kill), `M.bStill`, `M.bPhoto`. Ids: 0 player, 1-99 watchmen, 100 Dot, 101 Sal, 102 Augie, 200+ police, 400+ people of the job, `Key()` = 10000 + id for walkers, cars of the job 10000 + id. `Who` of `StepOther` is a `Key()`; `Who` of a cue is the plain id.
-`EOwn`: Begin Step StepOther Stage MyKill LetGo Ordered NoTool Wait Horn. The first cue of a step is the oldest. A shotgun is eight `Shot` cues of one `Who`: bang and flash only for `bFirst`.
+`M.S` picture state, `M.World.Latest()` last step, `M.Events` with `E.Is(nr::EJobCue::Shot)`, `E.Is(nr::EDriveCue::Horn)`, `E.Is(nrg::EOwn::Step)`; `M.View` eye, `Ads`, `bScoped`, `Ahead`, `bHands`, `bCabin`, `bSwitch`, `Into`; `M.Opt`, `M.Game.Screen`, `Near`, `WheelOpen()`, `WheelAt`, `DrillTime`, `Armour`, `Paper`; `M.Dt` (0 in pause), `M.WorldDt` (slower after a kill), `M.bStill`, `M.bPhoto`; `M.Game.bRelief` (draw less for now, section 5). Ids: 0 player, 1-99 watchmen, 100 Dot, 101 Sal, 102 Augie, 200+ police, 400+ people of the job, `Key()` = 10000 + id for walkers, cars of the job 10000 + id. `Who` of `StepOther` is a `Key()`; `Who` of a cue is the plain id.
+`EOwn`: Begin Step StepOther Stage MyKill LetGo Ordered NoTool Wait Horn PadReady. The first cue of a step is the oldest. A shotgun is eight `Shot` cues of one `Who`: bang and flash only for `bFirst`.
 
 ## 5. Budgets for this PC (Radeon 780M, 11.8 GB shared by everything)
 
@@ -100,6 +101,8 @@ The street alone ran at 25 to 40 pictures a second with simple lighting (Lumen o
 | particles | 300, 600 or 900 clouds and lights by quality | instanced meshes moved by `Show`; no Niagara |
 | voices of sound | 32 | |
 | time of the rules | 1 ms a picture | measured in the cloud, keys and eye included: 0.12 ms a picture, worst 2.1 ms, with 44 people and 100 cars in the lists |
+
+**When it is too slow by itself** (`Flow::Pace`): under 27 pictures a second for four seconds of play the game draws at most 14 people, 14 cars and one shadowed lamp of each kind, whatever the quality, and gives it back after 20 seconds above 50. The second time it stays. The log says so (`NR_GAME too slow`). The numbers are guesses until the PC has been measured.
 
 Quality 0 and 1 have the simple light the owner approved (light, reflections, shadows, effects at level 0 or 1), but at 1 surfaces and distances stay sharp as they were on the PC. `r.LightMaxDrawDistanceScale` is set by the game (.6, .8, 1), because Unreal's plainer shadows would also let lamps vanish early. Quality 0 and 2 may halve and double effects, rain, shadowed lights and distances. Simple is allowed: far houses as blocks, far people without face and fingers, mist instead of a far city, a mirrored sky instead of real reflections, window rooms as pictures. Not allowed to be simple: the shop, hands, guns, masks, the safe, faces within 5 m.
 
@@ -121,7 +124,15 @@ Quality 0 and 1 have the simple light the owner approved (light, reflections, sh
   1. line 14: `$map = "/Game/NickelRain/Maps/L_TrialStreet"` becomes `$map = "/Game/NickelRain/Maps/L_PortSorrow"`, so that it opens the game;
   2. in `$words` one line more: `whole_game = "Parts of the whole game are missing"`;
   3. in the list of folders searched for placeholders of Git LFS, `$_.Extension -in '.fbx', '.png', '.wav'` becomes `... '.wav', '.jpg', '.bin'`, because the game also needs those.
+  4. line 231, in the condition of the last `exit 1`, after `$passed -eq 0`: `-or @($wrong | Where-Object { $_.Name -eq 'whole_game' })`. Today a game that was not built ends with READY and the number 0, and only the yellow note tells.
   Together with 1: `EditorStartupMap` and `GameDefaultMap` in `Config/DefaultEngine.ini` to `L_PortSorrow`.
+- **Doubtful until the PC has shown it**
+  - Speed and memory: nothing of the whole game is measured. The street alone had 25 to 40 pictures a second; that a loud job at quality 1 holds 30 is not likely.
+  - Numbers of single copies (glow of windows, tone of bricks, `each` in `nr_town_looks.py`) go through a `VertexInterpolator` on Nanite models. If all houses look the same: build those models without Nanite.
+  - `M_TwnPaneRain`: node `TransformPosition` was checked against the names of 5.6, the picture was only calculated here. If the drops swim instead of sticking to the car, this node is the reason.
+  - `IPlatformInputDeviceMapper` (module `ApplicationCore`) for the unplugged controller is written from Unreal's documented signature and never compiled against Unreal.
+  - Python names were checked against 5.5 and 5.6, not 5.8. Hands with the seeds 7, 8 and 10, see above; of the recordings only one is left here.
+  - Which events have an answer was counted with a fixed crowd beside the player: about 134 of 157 of the job, 46 of 60 of driving, 10 of 11 of our own give a picture, a sound or words (sounds are partly chance, with the town of phase 3 it was 139, 47 and 10). The rest were held against `Web/src`: the browser gives nothing there either, or the answer stands where this count does not look (`NearMiss` shakes the eye, `BellStops` ends a sound, `WaveEnd` and `HeatDown` are proven in `NRScreenCheck`). The count says that something happens, not that it is the right thing.
 - After phase 3 is merged: run the export and `nr_game.py` again. The town, hideout and its places come from the data; `HomeOnFoot` is found by itself.
 
 ## 8. Lists
@@ -149,6 +160,11 @@ Quality 0 and 1 have the simple light the owner approved (light, reflections, sh
 - A4: the full engine only for the own car and the nearest one or two. A6: Unreal's own reverb instead of the recorded echoes, so rooms sound different. No limiter at the end, but room is left for peaks.
 - A8: 48 of 306 lines are recorded, the others are read as captions. More voices cost credits: the owner decides.
 - Rules run at fixed 60 steps a second instead of the time of the picture. The point of an order at a wall is set back along the view, not along the wall.
+
+- L5: the guard of the eye asks the boxes of the rules (walls, furniture, doors where they stand, cars) and the boxes of the shop's models, not every drawn thing as in the browser: outside, thin or round things can come closer. From the view behind the car to the feet the eye goes straight, without a guard; through the door of a car it takes the browser's curve.
+- L3: which family of controller it is (Xbox, PlayStation, Nintendo) is not recognised, because Windows hands every controller on as an Xbox one; the setting `padFamily` chooses the words. The controller itself is not affected.
+- A second controller that is unplugged also pauses the game, if he plays with a controller.
+- T8: rain on the panes also when he drives from the seat. The browser has it only in the waiting car.
 
 **Not ready: a packaged game (for the launcher, later).** The game runs from the editor's program, as in section 0. A packaged one also needs, as plain files, `Content/Slate/Fonts` and `AudioSource/unreal/band` (both are in `Config/DefaultGame.ini` now, unverified) and `Web/data/district.json` (only for rain on tin, glass and cloth; not staged yet, because its folder is large).
 

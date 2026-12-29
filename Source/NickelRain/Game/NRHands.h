@@ -23,6 +23,7 @@ public:
 	virtual void Begin(const FNRParts& All) override;
 	virtual void NewJob(const nrg::Moment& M) override;
 	virtual void Show(const nrg::Moment& M) override;
+	virtual void End() override;
 	/** Where the shot leaves the player's gun as it is seen, in Unreal's frame. False: no gun is up. */
 	bool Muzzle(FVector& Out) const;
 	/** Where the empty case comes out, and which way. */

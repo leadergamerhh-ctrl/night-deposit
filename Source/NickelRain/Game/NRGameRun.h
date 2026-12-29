@@ -240,6 +240,7 @@ private:
 		}
 		for (size_t I = 0; I < B.Things.size(); ++I) { const Thing& Q = B.Things[I]; const Thing* P = Pair(A.Things, Q, I, [](const Thing& X, const Thing& Y) { return X.Id == Y.Id && X.Kind == Y.Kind; }); if (!P || std::hypot(P->X - Q.X, P->Y - Q.Y) > 1.5f) continue; Thing& S = Out.Things[I]; S.X = L(P->X, Q.X); S.Y = L(P->Y, Q.Y); S.Z = L(P->Z, Q.Z); }
 		for (size_t I = 0; I < std::min(A.Horses.size(), B.Horses.size()); ++I) { Horse& S = Out.Horses[I]; S.X = L(A.Horses[I].X, B.Horses[I].X); S.Y = L(A.Horses[I].Y, B.Horses[I].Y); S.Yaw = Round(A.Horses[I].Yaw, B.Horses[I].Yaw); }
+		if (B.StageOf() == nr::EJobStage::Getaway && !bChase) for (const CarPic& C : A.Cars) if (C.bJob && C.Model == nr::EAuto::Getaway) Out.Cars.push_back(C); // the waiting car goes one step before the street has it: without this he would sit on nothing for a picture
 	}
 };
 
