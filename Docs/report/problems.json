@@ -1,4 +1,5 @@
 [
+{"id": "shopdoor", "what": "In the phase 3 test version, a door between two rooms of the shop shuts itself about a second after you open it", "status": "working", "note": "It came with the new rules, not with the hideout. It must be fixed before phase 3 can pass."},
 {"id": "dot", "what": "Dot's mask looks crumpled on her face", "status": "open", "note": "Passed on to the agent that joins the parts."},
 {"id": "alleys", "what": "One city check fails: a few alleys do not connect to the next street for drivers", "status": "working", "note": "Being fixed now, in phase 3."},
 {"id": "cars", "what": "Parked cars may float slightly above the road", "status": "open", "note": "Seen in the shop picture. To be checked in phase 5."},

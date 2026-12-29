@@ -1,10 +1,10 @@
 [
-{"id": "layout", "part": "The district", "status": "working", "now": "The new map is in the builders’ files, with new landmarks and an open passage to the back door of the shop."},
-{"id": "hideout", "part": "Your hideout", "status": "working", "now": "The garage and its places passed a test with real keys, 10 of 10. The last look at shelves and doors is going on."},
-{"id": "ways", "part": "Finding your way", "status": "working", "now": "Street names, pointing signs and a glowing bell for the hideout. Being checked at every main junction."},
-{"id": "ground", "part": "Ground and solid things", "status": "working", "now": "No holes, nothing floating, and paving that reaches the walls."},
-{"id": "runs", "part": "Playing the space", "status": "working", "now": "257 of 258 test drives now get home. Two places where cars or people get caught are being repaired."},
+{"id": "layout", "part": "The district", "status": "working", "now": "The newest map is in the builders’ files. Last browser checks are running."},
+{"id": "hideout", "part": "Your hideout", "status": "done", "now": "Built: 17 places, two ways in by car and doors on foot. It goes into the shared game when the parts are joined."},
+{"id": "ways", "part": "Finding your way", "status": "working", "now": "Pictures of every main junction are being checked once more on the newest map."},
+{"id": "ground", "part": "Ground and solid things", "status": "working", "now": "Last round of checks on the newest map."},
+{"id": "runs", "part": "Playing the space", "status": "working", "now": "Driving in the browser passed 19 of 19. A door in the shop that shuts itself is being tracked down."},
 {"id": "join", "part": "Joining the parts", "status": "next", "now": "One agent joins the five parts into one city."},
 {"id": "test", "part": "Testing phase 3", "status": "next", "now": "Two new testers who built nothing."},
-{"id": "unreal", "part": "Small Unreal test", "status": "working", "now": "Street and code are written. One agent joins them now, then a review. It must also fit Unreal 5.8, the version on your PC."}
+{"id": "unreal", "part": "Small Unreal test", "status": "working", "now": "Joined, reviewed and on main. The faults from the review are being repaired. Nothing has run in Unreal yet."}
 ]
