@@ -13,7 +13,7 @@ Nickel Rain is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A
 | 5 Graphics | Not started | Seven asset families finished in Blender | |
 | 6 Animation and game feel, 7 Audio and music, 8 Interface, saving, accessibility, 9 Wow layer, 10 Performance, testing, release | Not started | | |
 
-The move to Unreal began on 2026-12-29. Each later phase is made in Unreal and is complete only after its run on the owner's PC. Phase 2 is checked again there with the move.
+The move to Unreal began on 2026-12-29. Each later phase is made in Unreal and is complete only after its run on the owner's PC. Phase 2 is checked again there with the move. **Seen by the lead in the join's pictures of phase 3, to repair or disprove before the gate passes, in the browser and in Unreal:** (1) rain falls inside the hideout behind a car parked at the lift and just inside the gate (pictures 09c, 10c, 11), so check it from the car and on foot and add a test; (2) the marks "Bell and Son" and "Moreau's Loans" float in the middle of the room while the player is already home; (3) at the crossing of Canal Street and Quay Road the two street signs cover each other, and lamp posts stand in front of the letters on some lit boards.
 
 ## Departures from the guide
 1. Parts for phases 2 to 8 were built side by side for about 40 minutes. The owner stopped that on 2026-12-28. Their unfinished files are kept, stay as they are, and are finished and judged only when their own phase comes.
