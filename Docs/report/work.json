@@ -5,7 +5,7 @@
 {"id": "m_hands", "part": "Guns, hands and effects", "status": "done", "now": "Checked against 40,000 recorded pictures of the browser game; the joints differ by 2.3 mm at most."},
 {"id": "m_screen", "part": "Menus and screens", "status": "done", "now": "From the opening to the newspaper, with mouse, keyboard or controller. 11,690 checks passed here."},
 {"id": "m_sound", "part": "Sound and music", "status": "done", "now": "160 sounds, 48 spoken lines and the band. Nobody has listened to them in Unreal yet."},
-{"id": "m_check", "part": "Joining and checking", "status": "working", "now": "One agent joins the five parts and tries them together. Then one reviews and one repairs."},
+{"id": "m_check", "part": "Joining and checking", "status": "working", "now": "Joining was cut off by the usage limit at 12:54 pm EST and goes on now. Nothing was lost. Before that, the joined game already played whole test nights here without a fault."},
 {"id": "unreal", "part": "Repairs after your first run", "status": "done", "now": "Your brighter light is in, with a brightness setting in the pause menu and a new way to bring in people. The last two wait for the next run on your PC."},
 {"id": "phase3", "part": "Phase 3: map and world", "status": "next", "now": "Paused. The five builders’ work is saved and gets joined after the move."}
 ]
