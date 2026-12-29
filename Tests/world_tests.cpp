@@ -12,6 +12,7 @@ static int Pass = 0, Fail = 0;
 #define T(x) do { if (x) ++Pass; else { ++Fail; std::printf("FAIL line %d: %s\n", __LINE__, #x); } } while (0)
 static double Ms() { timespec T; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &T); return double(T.tv_sec) * 1e3 + double(T.tv_nsec) * 1e-6; } // time of this program alone, so a busy machine does not matter
 static Pt Any(const World& W, Dice& D) { for (;;) { const Pt P{D.In(district::MinX + 1.f, district::MaxX - 1.f), D.In(district::MinY + 1.f, district::MaxY - 1.f)}; if (W.Free(P)) return P; } }
+static Pt Joined_(const World& W, Dice& D) { for (;;) if (const Pt P = Any(W, D); W.Inside(P) || W.Linked(P)) return P; } // where one can walk to. The few pockets that need a climb, as among the armchairs of the hotel, are for Holes()
 static const Pt Office{-2.2f, 8.5f}, Shopfront{2.2f, -1.4f};
 
 static void Reachable(World& W) { // every named place, arrival point, cover spot and call box can be stood on and walked to, there and back
@@ -119,7 +120,7 @@ static void Marks(const World& W) { // something to steer by from every crossing
 static void Wandering(World& W, int Walks) { // drunk walks through everything, then home
 	Dice D(7); int Stuck = 0, In = 0; W.bShutterOpen = W.bBackOpen = true; for (Door& Q : W.Shop.Doors) Q.bOpen = true;
 	for (int K = 0; K < Walks; ++K) {
-		Pt P = K % 5 ? Any(W, D) : W.Nearest({D.In(-4.f, 4.f), D.In(0.3f, 10.7f)}); float A = D.In(0.f, 6.28f); const float S = D.In(0.03f, 0.12f);
+		Pt P = K % 5 ? Joined_(W, D) : W.Nearest({D.In(-4.f, 4.f), D.In(0.3f, 10.7f)}); float A = D.In(0.f, 6.28f); const float S = D.In(0.03f, 0.12f);
 		for (int J = 0; J < 300; ++J) { const Pt Q = W.Slide(P, Pt{std::cos(A), std::sin(A)} * S); if (Q.Dist(P) < S * 0.3f || J % 60 == 59) A += D.In(-2.f, 2.f); P = Q; } In += W.Inside(P);
 		const Pt Goal = K % 3 ? W.Places()[size_t(K) % W.Places().size()].At : Shopfront; const auto Way = W.Path(P, Goal); bool bThere = !Way.empty(); int Steps = 0; const Pt Start = P;
 		for (Pt To : Way) while (P.Dist(To) > 0.12f && ++Steps < 9000) P = W.Slide(P, Norm(To - P) * std::min(0.09f, P.Dist(To)));
@@ -129,7 +130,7 @@ static void Wandering(World& W, int Walks) { // drunk walks through everything, 
 	W.bShutterOpen = W.bBackOpen = false; for (Door& Q : W.Shop.Doors) Q.bOpen = false;
 }
 static void Speed(const World& W, int N) {
-	Dice D(11); double Sum = 0., Worst = 0.; int None = 0, Bad = 0; std::vector<std::pair<Pt, Pt>> Q; for (int K = 0; K < N; ++K) Q.push_back({Any(W, D), K % 4 ? Any(W, D) : Office});
+	Dice D(11); double Sum = 0., Worst = 0.; int None = 0, Bad = 0; std::vector<std::pair<Pt, Pt>> Q; for (int K = 0; K < N; ++K) Q.push_back({Joined_(W, D), K % 4 ? Joined_(W, D) : Office});
 	for (auto& [A, B] : Q) { const double S = Ms(); const auto P = W.Path(A, B); const double E = Ms() - S; Sum += E; Worst = std::max(Worst, E); None += P.empty(); Pt Was = A; for (Pt R : P) { if (!W.Inside(Was) && !W.Inside(R) && Was.Dist(A) > 0.01f && !W.Clear(Was, R, 0.2f) && Was.Dist({2.2f, -0.72f}) > 0.1f && Was.Dist({2.75f, 11.62f}) > 0.1f) ++Bad; Was = R; } }
 	T(None == 0); T(Bad == 0);
 #ifndef __SANITIZE_ADDRESS__

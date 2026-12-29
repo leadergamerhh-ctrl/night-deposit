@@ -89,6 +89,13 @@ static void Fronts() { // what sticks out of the houses on the far side of the o
 	Room Shop{Heist(1, EHardness::Easy, {}).Map}; World W(Shop); for (const Pt P : {Pt{69.42f, 67.84f}, Pt{-105.66f, 28.4f}, Pt{-105.76f, 33.09f}}) { const Pt In = P.Y > 60.f ? Pt{P.X, 65.8f} : Pt{-103.6f, P.Y}; T(!W.Free(P)); T(W.Free(In)); const Pt End = W.Walk(In, P - In, 0.f, 1.78f); T(End.Dist(P) > 0.3f); T(W.Gap(End, 1.6f) > 0.2f); }
 	W.bShutterOpen = true; T(!W.Free({1.17f, -0.62f})); T(!W.Free({-2.f, -0.8f})); T(W.Free({1.17f, -0.93f})); for (float X = 1.9f; X < 2.45f; X += 0.1f) T(W.Walk({X, -1.4f}, {0.f, 2.4f}, 0.f, 1.78f).Y > 0.6f); // the show window of the shop, and the way in beside it
 }
+static void Pockets() { // places one can only climb into, as among the armchairs of the hotel: with run held against something low he comes out again, by the player's own rules
+	JobSetup S; S.OpenFor = 0.f; Job J(S); J.bFree = true; J.Civs.clear(); World& W = J.W; int N = 0, Shut = 0, Most = 0; Pt Was{1e3f, 1e3f}; uint32_t R = 7;
+	for (float Y = district::MinY + 0.1f; Y < district::MaxY; Y += 0.2f) for (float X = district::MinX + 0.1f; X < district::MaxX; X += 0.2f) { const Pt P{X, Y}; if (!W.Free(P) || W.Inside(P) || W.Linked(P) || P.Dist(Was) < 0.7f) continue; Was = P; ++N;
+		Hero& M = J.Me; M.At = M.Last = P; M.Z = W.Floor(P, 0.f); M.V = {}; int Tries = 0; bool bOut = false; for (; Tries < 80 && !bOut; ++Tries) { R = R * 1664525u + 1013904223u; JobInput I; I.Yaw = float(R >> 16) / 65536.f * 6.2832f; for (int K = 0; K < 60 && !bOut; ++K) { I.MoveY = 1.f; I.Buttons = BtnSprint; J.Input(I); J.OnFoot(Dt); J.Cues.clear(); bOut = M.Climb <= 0.f && W.Linked(M.At); } }
+		Most = std::max(Most, Tries); if (!bOut) { ++Shut; std::printf("  no way out at %.1f %.1f\n", double(X), double(Y)); } }
+	std::printf("%d places in pockets, %d without a way out, at most %d tries\n", N, Shut, Most); T(N > 0); T(Shut == 0);
+}
 // Every car has one place in one list. Whatever the job shows, the streets know, and the other way round.
 static float Apart(const Auto& C, Pt At, float Yaw) { float G = 9.f; for (float K = -2.2f; K < 2.3f; K += 1.1f) G = std::min(G, Drive::Gap(C, At + Ahead(Yaw) * K)); return G; }
 static void OneTown() {
@@ -138,6 +145,6 @@ static void DrillShown() { // the dial opens the safe without a drill; a drill i
 		J.H.bSafeOpened = true; Go(180, 0); T(J.Bit.State == EDrill::Done); T(Drills(J, At) == b); if (b) T(Room::Beside(7, J.H.Map.Ajar[7], At) < 0.05f); T(J.H.Map.Ajar[7] > Hinges[7].Far - 0.02f); }
 }
 int main() {
-	OneTown(); Standers(); BackAgain(); LetGo(); Traffic(); Crossing(); Arrivals(); BackDoor(); People(); Friends(); Taps(); Shells(); Slides(); Fronts(); Openings(); DrillShown();
+	OneTown(); Standers(); BackAgain(); LetGo(); Traffic(); Crossing(); Arrivals(); BackDoor(); People(); Friends(); Taps(); Shells(); Slides(); Fronts(); Pockets(); Openings(); DrillShown();
 	std::printf("foot_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }
