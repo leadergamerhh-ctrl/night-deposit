@@ -902,6 +902,16 @@ def wall_front():
     m.b(dr[0] + .03, dr[1] - .03, .045, .052, 2.22, dr[3] - .03, "PawnFrost", 0)
     for i in range(1, 4): x = dr[0] + (dr[1] - dr[0]) * i / 4; m.b(x - .009, x + .009, .034, .062, 2.22, dr[3] - .03, "PawnMahogany", .003)
     m.b(dr[0], dr[1], -.02, .1, -.005, .012, "PawnBrass", .004)
+    # panelled lining between this frame and the stone front: jambs, head and a sill of brass
+    y0, y1 = .098, .352
+    for x, s in ((dr[0], 1), (dr[1], -1)):
+        m.b(min(x - s * .112, x), max(x - s * .112, x), y0, y1, 0, 3.37, "PawnMahogany", .003)
+        q = lambda a, b, lo, hi: m.b(min(x, x + s * .014), max(x, x + s * .014), a, b, lo, hi, "PawnMahogany", .004)
+        for a_, b_ in ((y0, y0 + .055), (y1 - .055, y1)): q(a_, b_, 0, dr[3])
+        for lo_, hi_ in ((0, .24), (1.0, 1.1), (2.13, 2.23), (dr[3] - .07, dr[3])): q(y0 + .055, y1 - .055, lo_, hi_)
+        for lo_, hi_ in ((.24, 1.0), (1.1, 2.13), (2.23, dr[3] - .07)): m.b(min(x - s * .002, x + s * .009), max(x - s * .002, x + s * .009), y0 + .069, y1 - .069, lo_ + .014, hi_ - .014, "PawnMahogany", .005)  # raised fields: their corners lie free, so they take light
+    m.b(dr[0] - .112, dr[1] + .112, y0, y1, dr[3], 3.37, "PawnMahogany", .003)
+    m.b(dr[0], dr[1], .1, y1, -.005, .008, "PawnBrass", .003)
     # lumiline tube over the window display
     m.b(a + .3, b - .3, .16, .2, hi - .05, hi, "PawnBrass", .004); m.cyl((a + .34, .18, hi - .061), (b - .34, .18, hi - .061), .013, "PawnLumi", 8)
     return m.finish()

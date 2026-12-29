@@ -80,7 +80,7 @@ struct Kit { int Id = 0; EDeploy Kind = EDeploy::DoctorsBag; Pt At; int Left = 3
 struct ParkedBox { int Id = 0; Pt At; float Yaw = 0.f, HalfLong = 2.5f, HalfWide = 0.95f; EThing Kind = EThing::SquadCar; float Coming = 0.f; Pt From; int Slot = -1; bool bOut = false; float Held = 0.f; Pt At_(float C) const { const float K = std::clamp(C / 5.f, 0.f, 1.f), X = (From.X - At.X) * K * K, U = std::min(1.f, std::fabs(X) / 16.f); return {At.X + X, At.Y + (From.Y - At.Y) * U * U * (3.f - 2.f * U)}; } Pt Now() const { return At_(Coming); } // it keeps to its own lane and swings across the road at the end
 	float Turn() const { if (Coming <= 0.f) return Yaw; const Pt D = At_(Coming - 0.05f) - At_(Coming + 0.05f); return Len(D) > 0.02f ? YawOf(D) : Yaw; } }; // Coming: seconds until it stands; then it is one of World::Cars()
 
-struct Drill { EDrill State = EDrill::None; float Done = 0.f, Seconds = 150.f, Fixed = 0.f; float JamAt[3] = {2.f, 2.f, 2.f}; int NextJam = 0; };
+struct Drill { EDrill State = EDrill::None; float Done = 0.f, Seconds = 150.f, Fixed = 0.f; float JamAt[3] = {2.f, 2.f, 2.f}; int NextJam = 0; bool bPlaced = false; }; // bPlaced: somebody set it up. The dial opens the safe without one
 
 struct Hero {
 	Pt At, Last;

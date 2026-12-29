@@ -58,6 +58,7 @@ public:
 
 	Room& Shop;                                     // doors, power, smoke inside, as today
 	bool bShutterOpen = false, bBackOpen = false;   // the shop's street and back doors
+	bool bSafeOpen = false, bGrateOpen = false, bDrill = false; // what else opens in the shop, and whether the drill hangs on the safe. The job sets them
 	bool bRain = false;                             // set by whoever runs the weather; Wet() asks it
 	const bool bGray;                               // the plain test room instead of the city
 	static constexpr float Body = 0.27f, StepUp = 0.30f, LeafGap = 0.22f, SwingGap = 0.20f; // LeafGap: how close he comes to a leaf that stands. SwingGap: how close one that moves comes to him
@@ -139,29 +140,40 @@ public:
 		}
 		return From;
 	}
-	int OpenDoors() const { int B = 0; for (int K = 3; K < 6; ++K) if (Wants(K)) B |= 1 << (Shop.Ajar[size_t(K)] < 0.f ? K + 6 : K); return B; } // bits of OpenLeaf that Room does not know by itself
-	bool Wants(int K) const { return K < 3 ? Shop.Doors[size_t(K)].bOpen : K == 3 ? bBackOpen : bShutterOpen; }
+	int OpenDoors() const { int B = 0; for (int K = 3; K < 6; ++K) if (Wants(K)) B |= 1 << (Shop.Ajar[size_t(K)] < 0.f ? K + 6 : K); for (int K = 6; K < Hangs; ++K) if (Wants(K)) B |= 1 << (K + 6); return B | (bGrateOpen ? 1 << 14 : 0); } // bits of OpenLeaf that Room does not know by itself
+	bool Wants(int K) const { return K < 3 ? Shop.Doors[size_t(K)].bOpen : K == 3 ? bBackOpen : K < 6 ? bShutterOpen : K == 6 ? !Shop.Power[1] || !Shop.Power[2] : bSafeOpen; }
 	// Turns every leaf toward open or shut. It swings away from the player, waits when he stands in its way and gives way when he walks into it, so it never passes through him. P: where he is; nullptr when nobody is there.
 	void Swing(float Dt, const Pt* P) {
 		if (bGray) return;
-		for (size_t K = 0; K < 6; ++K) {
+		for (size_t K = 0; K < size_t(Hangs); ++K) {
 			const Hinge& H = Hinges[K]; const auto& L = OpenLeaf[K]; float& A = Shop.Ajar[K]; int8_t& Way = Shop.Swings[K]; const bool bOpen = Wants(int(K)); if (!bOpen && A == 0.f) { Way = 0; continue; }
-			const Pt D = P ? *P - L.At : Pt{9.f, 9.f}; const float R = Len(D), At = std::atan2((H.Shut.X * D.Y - H.Shut.Y * D.X) * H.Sense, H.Shut.X * D.X + H.Shut.Y * D.Y), Thick = SwingGap + 0.025f; // where he is, seen from the hinge
-			if (bOpen && Way == 0) Way = R < 2.6f && At > 0.f ? -1 : 1;
-			const float Goal = !bOpen ? 0.f : Way > 0 ? H.Far : -H.Back, Was = A, Go = (1.4f + 5.5f * std::fabs(Goal - A)) * Dt; A = A < Goal ? std::min(Goal, A + Go) : std::max(Goal, A - Go);
+			const Pt D = P ? *P - L.At : Pt{9.f, 9.f}; const float R = Len(D), At = std::atan2((H.Shut.X * D.Y - H.Shut.Y * D.X) * H.Sense, H.Shut.X * D.X + H.Shut.Y * D.Y), Thick = SwingGap + ((At > A) == (H.Sense > 0.f) ? H.Y1 : -H.Y0); // where he is, seen from the hinge
+			if (bOpen && Way == 0) Way = H.Back > 0.f && R < 2.6f && At > 0.f ? -1 : 1;
+			const float Goal = !bOpen ? 0.f : Way > 0 ? H.Far : -H.Back, Was = A, Go = (K == 7 ? 0.45f : 1.f) * (1.4f + 5.5f * std::fabs(Goal - A)) * Dt; A = A < Goal ? std::min(Goal, A + Go) : std::max(Goal, A - Go);
 			if (R <= Thick || R >= L.Long + SwingGap) continue;
 			float Wide_ = std::asin(Thick / R); if (R * std::cos(Wide_) > L.Long) Wide_ = std::acos(std::clamp((L.Long * L.Long + R * R - SwingGap * SwingGap) / (2.f * L.Long * R), -1.f, 1.f));
 			if (Was >= At ? A < At + Wide_ : A > At - Wide_) A = std::clamp(Was >= At ? At + Wide_ : At - Wide_, -H.Back, H.Far);
-			if (bOpen && Was != 0.f && (Way > 0 ? A <= 0.f : A >= 0.f)) Way = int8_t(-Way); // he pushed it right through
+			if (bOpen && H.Back > 0.f && Was != 0.f && (Way > 0 ? A <= 0.f : A >= 0.f)) Way = int8_t(-Way); // he pushed it right through
 		}
 	}
-	void Settle() { for (size_t K = 0; K < 6; ++K) { const bool B = !bGray && Wants(int(K)); Shop.Swings[K] = B ? 1 : 0; Shop.Ajar[K] = B ? Hinges[K].Far : 0.f; } } // every leaf at rest at once
+	// Standing where the fuse box or the safe swings he steps back out of its way: what to add to his place in this time. With a wall behind him the leaf waits, as every door does.
+	Pt Aside(Pt P, float Dt) const {
+		if (!bGray) for (int K = 6; K < Hangs; ++K) {
+			const Hinge& H = Hinges[K]; const Pt D = P - OpenLeaf[K].At; const float A = Shop.Ajar[size_t(K)], Goal = Wants(K) ? H.Far : 0.f, R = Len(D), Need = OpenLeaf[K].Long + SwingGap + 0.01f - R; if (std::fabs(Goal - A) < 0.01f || Need <= 0.f || R < 0.1f) continue;
+			if (const float At = std::atan2((H.Shut.X * D.Y - H.Shut.Y * D.X) * H.Sense, H.Shut.X * D.X + H.Shut.Y * D.Y); (Goal > A ? At > A && At < Goal + 0.6f : At < A && At > -0.6f)) return D * (std::min(Need, 1.4f * Dt) / R);
+		}
+		return {};
+	}
+	void Settle() { for (size_t K = 0; K < size_t(Hangs); ++K) { const bool B = !bGray && Wants(int(K)); Shop.Swings[K] = B ? 1 : 0; Shop.Ajar[K] = B ? Hinges[K].Far : 0.f; } } // every leaf at rest at once
+	// Where the drill touches the door of the safe: over the dial, on the face of the door, wherever the door stands.
+	Pt DrillAt() const { const Pt D = Room::LeafDir(7, Shop.Ajar[7]); return OpenLeaf[7].At + D * 0.42f + Pt{D.Y, -D.X} * 0.027f; }
+	float DrillYaw() const { return Shop.Ajar[7] * Hinges[7].Sense; }
 	// A leaf that has come to its stop is solid for the player: he slides along it and round its edge. One that swung into him lets him out.
 	Pt Leaves(Pt From, Pt To) const {
 		if (std::fabs(To.X) > 5.f || To.Y < -1.5f || To.Y > 12.2f) return To;
-		for (int K = 0; K < 6; ++K) {
-			const float Now_ = Shop.Ajar[size_t(K)]; if (Now_ < Hinges[K].Far - 0.02f && Now_ > -Hinges[K].Back + 0.02f) continue;
-			const Slab Q = Hung(K); const Pt Dir = Q.Dir; const float A = Off(Q, From), B = Off(Q, To); if (B >= LeafGap || B >= A || A <= 0.f) continue;
+		for (int K = 0; K < Hangs + 2; ++K) {
+			if (K < Hangs) { const float Now_ = Shop.Ajar[size_t(K)]; if (Now_ < Hinges[K].Far - 0.02f && (Now_ > -Hinges[K].Back + 0.02f || Hinges[K].Back <= 0.f)) continue; } else if (K == Hangs ? !bDrill : !bGrateOpen) continue;
+			const Slab Q = K > Hangs ? Slab{Room::GrateAt, {1.f, 0.f}, Room::GrateX, Room::GrateY, 0.f, 0.76f, 0.6f, 3, -1, true, true} : Hung(K); const Pt Dir = Q.Dir; const float A = Off(Q, From), B = Off(Q, To); if (B >= LeafGap || B >= A || A <= 0.f) continue;
 			Pt Best = To; float Deep = 0.f; Push(Q, To, std::min(LeafGap, A), Deep, Best); Pt P = Deep > 0.f ? To + Best : To; const Pt In = Local(Q, P); if (const float Rest = Q.HX - In.X; Rest > 0.f && Rest < 0.35f && P.Dist(From) < 0.4f * To.Dist(From)) P = P + Dir * (0.6f * To.Dist(From)); // round the free edge
 			To = Free(P) || (!Free(From) && Free(P, 0.16f)) ? P : From;
 		}
@@ -198,7 +210,7 @@ public:
 		Around(P, Most, [&](int I) { if (const Slab& Q = Map->Slabs[size_t(I)]; Q.Kind != 3) Try(Q, false); return true; }); for (const auto* L : {&CarSlabs, &Rolling[0], &Rolling[1]}) for (const Slab& Q : *L) if (P.Dist(Q.At) < Q.R + Most) Try(Q, true);
 		if (bGray || std::fabs(P.X) > 5.5f || P.Y < -1.5f || P.Y > 12.5f) return D;
 		if (!bShutterOpen) Try(Leaf(0), true); if (!bBackOpen) Try(Leaf(1), true);
-		for (int K = 0; K < 6; ++K) if (Shop.Ajar[size_t(K)] != 0.f) Try(Hung(K), true);
+		for (int K = 0; K < Hangs; ++K) if (Shop.Ajar[size_t(K)] != 0.f) Try(Hung(K), true); if (bDrill) Try(Hung(Hangs), true); if (bGrateOpen) Try(Slab{{-3.985f, Room::GrateAt.Y}, {0.f, 1.f}, 0.37f, 0.04f, 0.f, 0.76f, 0.5f, 3, -1, true, true}, true);
 		for (const Door& Dr : Shop.Doors) if (!Dr.bOpen) Try(Slab{Dr.At, Dr.bAlongY ? Pt{0.f, 1.f} : Pt{1.f, 0.f}, Room::DoorHalf, 0.03f, 0.f, 2.1f, 0.5f, 3, -1, true, true}, true);
 		const int R = int(Most / Room::Cell) + 1, X0 = int(std::floor((P.X + 4.2f) / Room::Cell)), Y0 = int(std::floor(P.Y / Room::Cell));
 		for (int Y = std::max(0, Y0 - R); Y <= std::min(Room::NY - 1, Y0 + R); ++Y) for (int X = std::max(0, X0 - R); X <= std::min(Room::NX - 1, X0 + R); ++X) if (const float H = Tenths(pawnshop::Solid[Y][X]); H > 0.f) {
@@ -226,6 +238,11 @@ public:
 			for (float K = T0; K < std::min(T, T1); K += D) { const Pt P = Mix(A, B, K); const float Z = ZA + (ZB - ZA) * K; if ((K * L > 0.25f && !Open(P, Z)) || (K > T0 && Behind(Was, P))) return K; Was = P; }
 		}
 		return std::max(0.f, std::min(1.f, T));
+	}
+	// The same for what stands open: 0..1, 2 when a shot meets none of it. The street doors are glass, and whoever stands in a leaf shoots out of it.
+	float Ajar(Pt A, float ZA, Pt B, float ZB) const {
+		float T = 2.f; if (!bGray && std::min(A.Y, B.Y) < 12.5f && std::max(A.Y, B.Y) > 5.f) for (int K = 0; K <= Hangs; ++K) if (K != 4 && K != 5 && (K == Hangs ? bDrill : Shop.Ajar[size_t(K)] != 0.f)) if (const float U = Hit(Hung(K), A, ZA, B, ZB); U > 0.f) T = std::min(T, U);
+		return T;
 	}
 	// Walls between two points, for sound.
 	int Walls(Pt A, Pt B) const {
@@ -339,7 +356,10 @@ private:
 	}
 	static float Off(const Slab& Q, Pt P) { const Pt L = Local(Q, P); return std::hypot(std::max(0.f, std::fabs(L.X) - Q.HX), std::max(0.f, std::fabs(L.Y) - Q.HY)); }
 	static Slab Leaf(int K) { return K ? Slab{{2.75f, 11.1f}, {1.f, 0.f}, 0.46f, 0.09f, 0.f, 2.1f, 0.5f, 3, -1, true, true} : Slab{{2.2f, -0.19f}, {1.f, 0.f}, 0.61f, 0.16f, 0.f, 2.66f, 0.7f, 3, -1, true, true}; }
-	Slab Hung(int K) const { const auto& L = OpenLeaf[K]; const Pt D = Room::LeafDir(K, Shop.Ajar[size_t(K)]); return Slab{L.At + D * (L.Long * 0.5f), D, L.Long * 0.5f, 0.025f, 0.f, 2.1f, 0.5f, 3, -1, true, true}; }
+	Slab Hung(int K) const { // a leaf where it stands now; Hangs is the drill, which rides on the door of the safe
+		if (K == Hangs) { const Pt D = Room::LeafDir(7, Shop.Ajar[7]); return Slab{DrillAt() + Pt{D.Y, -D.X} * 0.15f, D, 0.15f, 0.15f, 0.86f, 1.23f, 0.5f, 3, -1, true, true}; }
+		const auto& L = OpenLeaf[K]; const Hinge& H = Hinges[K]; const Pt D = Room::LeafDir(K, Shop.Ajar[size_t(K)]); return Slab{L.At + D * (L.Long * 0.5f) + Pt{-D.Y, D.X} * (0.5f * (H.Y0 + H.Y1)), D, L.Long * 0.5f, 0.5f * (H.Y1 - H.Y0), H.Z0, H.Z1, 0.5f, 3, -1, true, true};
+	}
 	bool Joined(Pt P) const { const size_t C = Cell10(P); return Map->Indoor[0][C] < 1e5f || Map->Indoor[1][C] < 1e5f || !Shop.Free(P); }
 	bool Doorway(Pt P) const { return (bShutterOpen && P.Y < 0.45f && P.Y > -0.6f && std::fabs(P.X - 2.2f) < 0.335f) || (bBackOpen && P.Y > 10.55f && P.Y < 11.5f && std::fabs(P.X - 2.75f) < 0.185f); }
 	template <class F> void Around(Pt P, float R, F Do) const {

@@ -2,11 +2,16 @@
 // Ends with 1 when a car stood in a wall, or when more than a quarter of 20 or more chases found no end. --speed: what one step costs.
 // Usage: drive_sim [runs] [level 0-2, -1 all] [skill 0-2, -1 all] [side 0 street, 1 alley, -1 both] [first seed]
 //        drive_sim --trace seed level skill side     one run, a line every half second, then the track as numbers
+//        drive_sim --stuck [hours] [first seed]      somebody presses anything; from every place he reaches, held gas and held reverse are tried in a copy of the program (Linux and Mac). Ends with 1 when neither frees the car in ten seconds
 #include "NRDrive.h"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#if __has_include(<sys/wait.h>)
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 using namespace nr;
 
 // A driver who looks, decides a few times each second and is not perfect. Skill 0 is new to it, 1 is decent, 2 knows the streets.
@@ -56,7 +61,27 @@ static int Speed() { // the same chases three times over, the fastest time of ea
 	std::vector<double> All; for (uint32_t Seed = 1; Seed < 7; ++Seed) { std::vector<double> Low; for (int K = 0; K < 3; ++K) { Tally T; Play(Seed, int(Seed) % 3, 1, int(Seed) & 1, T); if (Low.empty()) Low = T.Each; for (size_t I = 0; I < std::min(Low.size(), T.Each.size()); ++I) Low[I] = std::min(Low[I], T.Each[I]); } All.insert(All.end(), Low.begin(), Low.end()); }
 	double Sum = 0.; for (double A : All) Sum += A; std::sort(All.begin(), All.end()); const auto At = [&](double Q) { return All[size_t(double(All.size() - 1) * Q)]; }; printf("one step of a chase, ms: mean %.3f, middle %.3f, 99 of 100 under %.3f, 999 of 1000 under %.3f, worst %.3f (%zu steps)\n", Sum / double(All.size()), At(.5), At(.99), At(.999), All.back(), All.size()); return At(.999) < 2. ? 0 : 1;
 }
+#if __has_include(<sys/wait.h>)
+static int Stuck(float Hours, uint32_t First) {
+	int Places = 0, Stood = 0, Bad[2] = {}, Held = 0, Took = 0; float Slowest = 0.f; const int Runs = std::max(1, int(std::ceil(Hours * 10.f)));
+	for (uint32_t Seed = First; Seed < First + uint32_t(Runs); ++Seed) {
+		Heist Hs(Seed, EHardness::Normal, {}); World W(Hs.Map); auto D = std::make_unique<Drive>(W, Seed, EHardness(Seed % 3)); Dice R(Seed * 31 + 1); static const EAuto Kinds[] = {EAuto::Sedan, EAuto::Getaway, EAuto::Taxi, EAuto::Truck}; const EAuto M = Kinds[Seed % 4]; Pt A; float Still = 0.f, Left = 0.f, Next = 3.f; Controls In;
+		for (float S = 0.f; S < 360.f; S += Drive::H) {
+			for (int K = 0; D->Mine < 0 && K < 4000; ++K) { Auto Try; Try.Model = M; Try.At = {R.In(-104.f, 117.f), R.In(-87.f, 66.f)}; const float Y = R.In(-3.14f, 3.14f); bool bFree = D->Fits(Try, Try.At, Y, -0.1f); for (const auto& O : D->Cars) bFree = bFree && (O.bGhost || O.At.Dist(Try.At) > 6.f); if (!bFree || W.Path({2.f, -2.f}, Try.At).empty()) continue; D->SeatIn(D->AddCar(M, Try.At, Y, EDriver::None)); A = Try.At; Still = 0.f; }
+			if (D->Mine < 0) break;
+			if ((Left -= Drive::H) <= 0.f) { Left = R.In(0.3f, 3.f); In = {R.Unit() < 0.68f ? 1.f : -1.f, R.Unit() < 0.4f ? 0.f : R.Unit() < 0.5f ? 1.f : -1.f, R.Unit() < 0.08f, false}; } D->Wheel = In; D->Step(); D->Cues.clear(); D->Meets.clear(); if (D->Mine < 0) continue;
+			const Pt P = D->Cars[size_t(D->Mine)].At; if (P.Dist(A) > 1.5f) { A = P; Still = 0.f; } else Still += Drive::H; if (S < Next && !(Still > 2.f && S > Next - 3.f)) continue; Next = S + 5.f; ++Places; Stood += Still > 1.2f;
+			fflush(stdout); pid_t Id[2]; for (int Q = 0; Q < 2; ++Q) if (!(Id[Q] = fork())) { int Out = 255; for (int U = 1; U <= 600; ++U) { D->Wheel = {Q ? -1.f : 1.f, 0.f, false, false}; D->Step(); D->Cues.clear(); D->Meets.clear(); if (D->Mine < 0) { Out = 254; break; } if (D->Cars[size_t(D->Mine)].At.Dist(P) > 3.f) { Out = U / 3; break; } } _exit(Out); } // twentieths of a second, 254 taken, 255 still there
+			float Best = 99.f; bool bTook = false; for (int Q = 0; Q < 2; ++Q) { int E = 0; waitpid(Id[Q], &E, 0); const int Out = WIFEXITED(E) ? WEXITSTATUS(E) : 255; bTook = bTook || Out == 254; Bad[Q] += Out == 255; if (Out < 254) Best = std::min(Best, float(Out) * 0.05f); }
+			Took += bTook; if (Best < 10.f) Slowest = std::max(Slowest, Best); else if (!bTook) { ++Held; printf("held at %.2f %.2f, seed %u after %.1f s\n", P.X, P.Y, Seed, S); }
+		} }
+	printf("%.1f hours of blind driving, %d places tried (%d of them standing still): %d not 3 m away after 10 s of gas, %d of reverse, %d of either; slowest %.1f s; the police took the car in %d\n", float(Runs) * 0.1f, Places, Stood, Bad[0], Bad[1], Held, Slowest, Took); return Held ? 1 : 0;
+}
+#else
+static int Stuck(float, uint32_t) { printf("--stuck needs fork, which this system does not have\n"); return 2; }
+#endif
 int main(int Argc, char** Argv) {
+	if (Argc > 1 && !strcmp(Argv[1], "--stuck")) return Stuck(Argc > 2 ? float(atof(Argv[2])) : 5.f, Argc > 3 ? uint32_t(atoi(Argv[3])) : 1u);
 	if (Argc > 1 && !strcmp(Argv[1], "--speed")) return Speed();
 	if (Argc > 5 && !strcmp(Argv[1], "--trace")) { Tally T; Play(uint32_t(atoi(Argv[2])), atoi(Argv[3]), atoi(Argv[4]), atoi(Argv[5]), T, true); return 0; }
 	const int N = Argc > 1 ? atoi(Argv[1]) : 40, L = Argc > 2 ? atoi(Argv[2]) : -1, S = Argc > 3 ? atoi(Argv[3]) : -1, V = Argc > 4 ? atoi(Argv[4]) : -1, First = Argc > 5 ? atoi(Argv[5]) : 1; static const char* Ln[] = {"easy", "normal", "hard"}; static const char* Sn[] = {"new", "decent", "expert"}; static const char* Vn[] = {"street", "alley"}; int Bad = 0;

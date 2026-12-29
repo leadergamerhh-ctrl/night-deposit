@@ -89,10 +89,10 @@ struct Auto {
 	int Surface = 0;                             // 0 road, 1 pavement, 2 alley or yard
 	// thinking
 	int Leg = -1, NextLeg = -1, Granted = -1; float S = 0.f, Off = 0.f, OffTo = 0.f, Pace = 1.f, Blocked = 0.f, Halt = 0.f, MoodLeft = 0.f, NextHorn = 0.f, Waited = 0.f, Still = 0.f, Back = 0.f, BackSteer = 0.f, OnRole = 0.f, NextFire = 3.f, Tell = 0.f, Dodge = 0.f, SkidFor = 0.f, Jam = 0.f, Sees = 0.f, Age = 0.f, StopIn = 30.f, Crash = 0.f;
-	int BlockedBy = -1, FreeLeg = 0, Crew = 0, Stand = -1;    // Crew: officers still inside. Stand: number of its place in World::Cars() while it stands
+	int BlockedBy = -1, Crew = 0, Stand = -1;    // Crew: officers still inside. Stand: number of its place in World::Cars() while it stands
 	Pt StoodAt; float StoodYaw = 0.f; bool bStamped = false;
 	float RollV = 0.f, PitchV = 0.f, HeaveV = 0.f, Along = 0.f, HF = 0.f, HR = 0.f, GripF = 1.f, GripR = 1.f, Graze = 0.f, Turnabout = 0.f; // HF, HR: ground the wheels climb to. Graze: the nose scrapes along something
-	Pt Anchor, FreeTo, FreeFrom, FreeThen; float FreeThenYaw = 0.f; float AnchorYaw = 0.f, Stuck = 0.f, Freeing = 0.f, FreeYaw = 0.f, FreeWas = 0.f, FreeBad = 1e9f; int Ring = -1; // getting unstuck
+	Pt Anchor, FreeTo, FreeFrom; float AnchorYaw = 0.f, Stuck = 0.f, Freeing = 0.f, FreeFor = 0.6f, FreeYaw = 0.f, FreeWas = 0.f; // getting unstuck: seconds left of this move, how long it takes, from where to where
 	struct Pose { float Roll = 0.f, Pitch = 0.f, Heave = 0.f, ZF = 0.f, ZR = 0.f, Tip = 0.f, Steer = 0.f; } Bent; // how it stood one step ago, for the view
 	float Speed() const { return Dot(V, Ahead(Yaw)); }
 };
@@ -275,7 +275,7 @@ public:
 	void SetFoot(Pt At, Pt Face, float Speed, bool bMasked, bool bGun, bool bUse = false) { if (Mine < 0) { Me.At = At; Me.Face = Face; Me.Speed = Speed; } Me.bMasked = bMasked; Me.bGun = bGun; Me.bUse = bUse; }
 	int CarNear(Pt P) const;                     // the car whose door is within reach, or -1
 	float Enter(float Dt);                       // hold: 0..1; at 1 the player sits in the car
-	bool CanLeave() const { return Mine >= 0 && Len(Cars[size_t(Mine)].V) < 8.f && Leaving <= 0.f; }
+	bool CanLeave() const { return Mine >= 0 && Len(Cars[size_t(Mine)].V) < 8.f && Cars[size_t(Mine)].Freeing <= 0.f && Leaving <= 0.f; } // not at speed and not while the car is still sliding out of a wall
 	bool Leave();                                // Me.At glides to the pavement side within LeaveTime
 	int StartGetaway(Pt At, float Yaw, int Bags, int FirstHeat); // makes the crew's car, seats the player, returns its index
 	void SeatIn(int Car);
@@ -315,8 +315,10 @@ private:
 	Dice Rng; float Acc = 0.f, NextDispatch = 0.f, NextRole = 0.f, NextHunt = 0.f, NextBlock = 20.f, NextFill = 0.f, NextCrew = 2.f, NextCall = 0.f, HeatAge = 99.f; int NextId = 1, Calls = 0; float SeenHold = 0.f, TooEarly = 0.f; float RanOverAgo = 9.f, BoxMissed = 0.f, EnterHeld = 0.f, NoticeIn = 0.f; bool bHornWas = false; int LampWas[2] = {-1, -1}; size_t NextWalker = 0; int FirstCars = 0; float NextTip = 0.f;
 	float HornAt[8] = {}; int Horns = 0; float KnockIn = 0.f; int Order[4] = {0, 1, 2, 3}, ChimesLeft = 0; float NextChime = 0.f; int ChimeStep = 0; float AtClock = 0.f; int TruckCar = -1, LastStation = -1;
 
-	void Roll(Auto& C, float Dt); void Topple(Auto& C, float Dt); void Feel(Auto& C); void Unstick(Auto& C); float GroundAt(Pt P) const { return W.bGray ? W.Floor(P, 0.f) : KindOf(P) == 0 ? -0.13f : 0.f; } float OnRails(const Auto& C, Pt Axle) const; bool bPathed = false; void Walls(Auto& C); void Pairs(); void Look(Auto& C); void Hurt(Auto& C, float Dv, Pt From);
+	void Roll(Auto& C, float Dt); void Topple(Auto& C, float Dt); void Feel(Auto& C); void Unstick(Auto& C); bool Search(Auto& C, float Dir); void NextMove(Auto& C); float GroundAt(Pt P) const { return W.bGray ? W.Floor(P, 0.f) : KindOf(P) == 0 ? -0.13f : 0.f; } float OnRails(const Auto& C, Pt Axle) const; bool bPathed = false; void Walls(Auto& C); void Pairs(); void Look(Auto& C); void Hurt(Auto& C, float Dv, Pt From);
 	static bool Overlap(const Auto& A, const Auto& B, Pt& N, float& Deep, Pt& At);
+	struct Pose3 { Pt At; float Yaw; };
+	struct Wayout { static constexpr int N = 57, Mid = 28; int A = 24; float Cell = 0.32f; int Phase = 0, Top = -1, Tries = 0; Pt Since; float Best = 1e9f, Slack = 0.07f, Tightest = 0.07f, Free = 1.3f, Dir = 1.f, Way = 1.f; Pose3 O; std::vector<float> G; std::vector<int> From; std::vector<std::pair<float, int>> Open; std::vector<Pose3> Moves; } Nook; // the search for a way out of a tight place: every pose within 9 m of the player's car. Phase 1: round everything, 2: standing cars may be pushed aside, 3: in smaller steps and closer to the stone, 4: over a post, only for one that already stands in a wall
 	void Push(Auto& C, Pt At, Pt J) const { const AutoDef& D = Def(C); C.V = C.V + J * (1.f / D.Mass); C.Spin += Cross(At - C.At, J) / Turning(D); C.bSleep = false; }
 	static float Turning(const AutoDef& D) { return D.Mass * (D.Long * D.Long + D.Wide * D.Wide) * 0.36f; }
 	Pt On(int L, float S) const; Pt Along(int L, float S) const; Pt Rail(const Auto& C, float More) const;
@@ -417,28 +419,42 @@ inline void Drive::Feel(Auto& C) {
 	};
 	Axle(C.At + F, C.HF, C.GripF); Axle(C.At - F, C.HR, C.GripR);
 }
-// Wedged in: after some honest tries the car is walked to the nearest place it can drive away from.
+// Wedged in: after some honest tries the car is walked to the nearest place it can drive away from, the way the driver would shunt it: back and forth and turning.
 inline void Drive::Unstick(Auto& C) {
-	if (C.Freeing > 0.f) { C.Freeing = std::max(0.f, C.Freeing - H); const float Q = 1.f - C.Freeing / 0.6f, S = Q * Q * (3.f - 2.f * Q); C.At = Blend(C.FreeFrom, C.FreeTo, S); C.Yaw = Turned(C.FreeWas + Turned(C.FreeYaw - C.FreeWas) * S); C.V = {}; C.Spin = 0.f; if (C.Freeing <= 0.f) { if (C.FreeLeg > 0) { C.FreeLeg = 0; C.Freeing = 0.6f; C.FreeFrom = C.At; C.FreeWas = C.Yaw; C.FreeTo = C.FreeThen; C.FreeYaw = C.FreeThenYaw; return; } C.Stuck = 0.f; C.Anchor = C.At; C.AnchorYaw = C.Yaw; } return; }
-	if (C.At.Dist(C.Anchor) > 1.1f || std::fabs(Turned(C.Yaw - C.AnchorYaw)) > 0.45f || C.Tip != 0.f) { C.Anchor = C.At; C.AnchorYaw = C.Yaw; C.Stuck = 0.f; C.Ring = -1; C.FreeLeg = 0; return; }
-	const float Dir = C.In.Throttle < 0.f ? -1.f : 1.f; if (std::fabs(C.In.Throttle) > 0.3f && !C.In.bHand) C.Stuck += H; if (C.Ring < 0 && C.Stuck < 1.4f) return;
-	const Auto* By[24]; int N_ = 0; for (const Auto& O : Cars) if (&O != &C && !O.bGhost && O.At.Dist(C.At) < 14.f && N_ < 24) By[N_++] = &O;
-	const auto Room = [&](Pt At, float Yaw, float Way) { const Pt F = Ahead(Yaw) * Way; float Go = Flat.Reach(At + F * 1.6f, F, 1.f, 6.f); for (int K = 0; K < N_; ++K) for (float S = 1.8f; S < Go + 2.6f; S += 0.6f) if (Gap(*By[K], At + F * S) < 0.96f) { Go = std::min(Go, S - 2.6f); break; } return Go; };
-	const auto Back = [&](int L) { return C.At - Ahead(C.Yaw) * (Dir * 2.2f * float(L)); }; const Pt Base = Back(C.FreeLeg); // where the search starts: here, or up to 6.6 m straight back
-	const auto Glides = [&](Pt A, Pt P, float Q) { bool bFree = Fits(C, A, C.Yaw, 0.08f); for (float S = 0.05f; S < 0.98f; S += 0.05f) if (Fits(C, Blend(A, P, S), C.Yaw + Turned(Q - C.Yaw) * S, 0.08f)) bFree = true; else if (bFree || S > 0.6f) return false; return true; }; // a car already pressed into a wall may slide out of it, never into one
-	if (C.Ring < 0) { C.Stuck = 0.7f; if (Room(C.At, C.Yaw, Dir) > 2.5f && C.Impact < 0.1f && Len(C.V) > 0.4f) return; C.Ring = 0; C.FreeBad = 1e9f; } // tried and tried: look around, one ring in each step
-	const float Out = 0.45f * float(C.Ring);
-	for (int A = 0; A < (C.Ring ? 12 : 1); ++A) { const Pt P = Base + Ahead(float(A) * 0.5236f) * Out; if (C.Ring && !Flat.Clear(Base, P, 0.15f)) continue; for (int Y = C.FreeLeg > 0 ? -9 : C.Ring > 5 ? -6 : -4, Z = -Y; Y <= Z; ++Y) {
-		const float Q = C.Yaw + float(Y) * 0.24f, Bad = Out + std::fabs(float(Y)) * 0.32f; if (Bad >= C.FreeBad || !Fits(C, P, Q, -0.12f)) continue;
-		Auto Try = C; Try.At = P; Try.Yaw = Q; bool bHit = false; Pt N, X; float Deep; for (int K = 0; K < N_ && !bHit; ++K) bHit = By[K]->At.Dist(P) < 6.f && Overlap(Try, *By[K], N, Deep, X); bHit = bHit || !Glides(Base, P, Q);
-		if (!bHit && Room(P, Q, Dir) >= 3.2f) { C.FreeBad = Bad; C.FreeTo = P; C.FreeYaw = Q; }
-	} }
-	if (++C.Ring <= 11 && 0.45f * float(C.Ring) < C.FreeBad) return; C.Ring = -1; if (C.FreeBad > 1e8f || (C.FreeBad < 0.01f && C.FreeLeg == 0) || !Glides(Base, C.FreeTo, C.FreeYaw)) { // it may have moved since the first ring
-		const auto Hits = [&](Pt P) { Auto Try = C; Try.At = P; Pt N, X; float Deep; for (int K = 0; K < N_; ++K) if (By[K]->At.Dist(P) < 6.f && Overlap(Try, *By[K], N, Deep, X)) return true; return false; };
-		if (C.By == EDriver::Player && C.FreeLeg < 3 && Fits(C, Back(C.FreeLeg + 1), C.Yaw, 0.08f) && Glides(Base, Back(C.FreeLeg + 1), C.Yaw) && !Hits(Back(C.FreeLeg + 1)) && !Hits(Blend(Base, Back(C.FreeLeg + 1), 0.5f))) { ++C.FreeLeg; C.Ring = 0; C.FreeBad = 1e9f; } else C.FreeLeg = 0; return; }
-	if (C.FreeLeg > 0) { C.FreeThen = C.FreeTo; C.FreeThenYaw = C.FreeYaw; C.FreeTo = Base; C.FreeYaw = C.Yaw; }
-	C.Freeing = 0.6f; C.FreeFrom = C.At; C.FreeWas = C.Yaw; C.V = {}; C.Spin = 0.f; C.HeaveV += 0.4f; Say(EDriveCue::Kerb, C.Id, C.At, 3.f);
+	const float Dir = C.In.Throttle < 0.f ? -1.f : 1.f; const bool bPush = std::fabs(C.In.Throttle) > 0.3f && !C.In.bHand;
+	if (C.Freeing > 0.f) {
+		C.Freeing = std::max(0.f, C.Freeing - H); const float Q = 1.f - C.Freeing / C.FreeFor, S = Q * Q * (3.f - 2.f * Q); const Pt Was = C.At; C.At = Blend(C.FreeFrom, C.FreeTo, S); C.Yaw = Turned(C.FreeWas + Turned(C.FreeYaw - C.FreeWas) * S); C.WheelTurn += Dot(C.At - Was, Ahead(C.Yaw)) / 0.35f; C.V = {}; C.Spin = 0.f;
+		if (C.Freeing <= 0.f) { C.Stuck = 0.f; C.Anchor = C.At; C.AnchorYaw = C.Yaw; if (bPush && Dir != Nook.Dir) Nook.Moves.clear(); else NextMove(C); } return; }
+	if (C.At.Dist(C.Anchor) > 1.1f || std::fabs(Turned(C.Yaw - C.AnchorYaw)) > 0.45f || C.Tip != 0.f) { C.Anchor = C.At; C.AnchorYaw = C.Yaw; C.Stuck = 0.f; Nook.Phase = 0; return; }
+	if (bPush) C.Stuck += H; if (!bPush) return; if (Nook.Phase && (Dir != Nook.Dir || C.At.Dist(Nook.O.At) > 0.25f || std::fabs(Turned(C.Yaw - Nook.O.Yaw)) > 0.12f)) Nook.Phase = 0; if (!Nook.Phase) { bool bLaw = false; for (const auto& O : Cars) bLaw |= !O.bGhost && O.By == EDriver::Police && O.Health > 0.f && O.At.Dist(C.At) < 14.f; if (C.Stuck < (bLaw ? 3.6f : 1.4f)) return; } // with the police on him he has no calm to shunt, else every chase would get easier
+	if (Search(C, Dir)) NextMove(C);
 }
+inline bool Drive::Search(Auto& C, float Dir) { // a share of the work in each step; true when Nook.Moves holds a way out
+	constexpr int N = Wayout::N; Wayout& L = Nook; int A_ = L.A; float Cell = L.Cell, Bin = 6.2831853f / float(A_);
+	const Auto* By[24]; int N_ = 0; bool bLaw = false; for (const auto& O : Cars) if (&O != &C && !O.bGhost && O.At.Dist(C.At) < 17.f && N_ < 24) { By[N_++] = &O; bLaw |= O.By == EDriver::Police && O.Health > 0.f && O.At.Dist(C.At) < 9.f; }
+	const auto Deep = [&](Pt P, float Q) { Auto Try; Try.Model = C.Model; Try.At = P; Try.Yaw = Q; float D = 0.f, Z; Pt X, Y; for (int K = 0; K < N_; ++K) if (By[K]->At.Dist(P) < 6.2f && Overlap(Try, *By[K], X, Z, Y)) D = std::max(D, Z > 0.06f && (L.Phase < 2 || bLaw || By[K]->bGuest || By[K]->By == EDriver::Police) ? Z + 9.f : Z); return D; }; // how far it would stand in another car; over 9: in one that will not move
+	const auto Room = [&](Pt P, float Q) { const Pt F = Ahead(Q) * (Dir * 0.4f); float Go = 0.f; for (Pt R = P + F; Go < 5.f && Fits(C, R, Q, L.Phase > 2 ? 0.05f : 0.02f) && Deep(R, Q) <= 0.f; R = R + F) Go += 0.4f; return Go; }; // how far it could drive straight on from there
+	const auto At = [&](int K) { const int X = K / (N * A_) - L.Mid, Y = K / A_ % N - L.Mid; const Pt F = Ahead(L.O.Yaw); return Pose3{L.O.At + F * (float(X) * Cell) + LeftOf(F) * (float(Y) * Cell), Turned(L.O.Yaw + float(K % A_) * Bin)}; };
+	const auto Start = [&](int Phase) { L.Phase = Phase; L.A = A_ = Phase == 3 ? 48 : 24; L.Cell = Cell = Phase == 3 ? 0.16f : 0.32f; Bin = 6.2831853f / float(A_); L.Best = 1e9f; L.Top = -1; L.O = {C.At, C.Yaw}; L.Dir = Dir; L.G.assign(size_t(N * N * A_), 1e9f); L.From.assign(size_t(N * N * A_), -1); L.Open.clear(); const int K = (L.Mid * N + L.Mid) * A_; L.G[size_t(K)] = 0.f; L.Open.push_back({0.f, K}); L.Slack = L.Tightest = Phase > 3 ? 1.25f : Phase > 2 ? 0.105f : 0.07f; while (L.Slack < 3.f && !Fits(C, C.At, C.Yaw, L.Slack)) L.Slack += 0.03f; L.Free = std::max(1.3f, 1.f + 2.f * L.Slack); L.Way = Deep(C.At, C.Yaw); };
+	const auto Later = [](const std::pair<float, int>& P, const std::pair<float, int>& Q) { return P.first > Q.first; };
+	const auto Cost = [&](const Pose3& P, float Went) { if (!Fits(C, P.At, P.Yaw, Went < L.Free ? L.Slack : L.Tightest)) return 1e9f; const float D = Deep(P.At, P.Yaw); return D > 9.f ? (Went < L.Free && D <= L.Way + 0.01f ? 0.f : 1e9f) : D > 0.06f ? 0.4f + D * 5.f : 0.f; }; // a car already pressed into something may slide out of it, never into it
+	if (!L.Phase) { if (Room(C.At, C.Yaw) > 2.5f && C.Impact < 0.1f && Len(C.V) > 0.4f) { C.Stuck = 0.7f; return false; } if (C.At.Dist(L.Since) > 4.f) { L.Since = C.At; L.Tries = 0; } else ++L.Tries; Start(1); } // the same corner again: this time further away from it
+	for (int Left = 140; Left > 0 && !L.Open.empty() && L.Open.front().first < L.Best; --Left) {
+		std::pop_heap(L.Open.begin(), L.Open.end(), Later); const float G = L.Open.back().first; const int K = L.Open.back().second; L.Open.pop_back(); if (G > L.G[size_t(K)]) continue; const Pose3 P = At(K); const int X = K / (N * A_), Y = K / A_ % N, A = K % A_;
+		if (G > 0.6f + 0.9f * float(std::min(L.Tries, 4)) && G + 0.1f < L.Best && Fits(C, P.At, P.Yaw, L.Phase > 2 ? 0.03f : -0.12f) && Deep(P.At, P.Yaw) <= 0.f) if (const float R = Room(P.At, P.Yaw), S = G + (5.2f - R) * 0.4f + ((P.At + Ahead(P.Yaw) * (Dir * R)).Dist(L.Since) < 4.5f ? 30.f : 0.f); R >= 3.2f && S < L.Best) { L.Best = S; L.Top = K; } // not straight back into the same corner
+		const auto Go = [&](int U, int V, int B, float Pay) { if (U < 0 || V < 0 || U >= N || V >= N) return; B = (B + A_) % A_; const int O = (U * N + V) * A_ + B; if (G + Pay >= L.G[size_t(O)]) return; const Pose3 Q = At(O); const float M = Cost(Q, G + Pay); if (M > 1e8f || G + Pay + M >= L.G[size_t(O)] || Cost({Blend(P.At, Q.At, 0.5f), P.Yaw + Turned(Q.Yaw - P.Yaw) * 0.5f}, G + Pay) > 1e8f || (B != A && (Cost({Blend(P.At, Q.At, 0.25f), P.Yaw + Turned(Q.Yaw - P.Yaw) * 0.25f}, G + Pay) > 1e8f || Cost({Blend(P.At, Q.At, 0.75f), P.Yaw + Turned(Q.Yaw - P.Yaw) * 0.75f}, G + Pay) > 1e8f))) return; L.G[size_t(O)] = G + Pay + M; L.From[size_t(O)] = K; L.Open.push_back({G + Pay + M, O}); std::push_heap(L.Open.begin(), L.Open.end(), Later); };
+		for (int M = 0; M < 8; ++M) { static constexpr int DX[8] = {1, 1, 0, -1, -1, -1, 0, 1}, DY[8] = {0, 1, 1, 1, 0, -1, -1, -1}; const float S = std::sin(float(M) * 0.7853982f - float(A) * Bin), Pay = (M & 1 ? 1.4142f : 1.f) * Cell * (1.f + 1.6f * S * S); for (int T_ = S * S < 0.2f ? -1 : 0; T_ <= (S * S < 0.2f ? 1 : 0); ++T_) Go(X + DX[M], Y + DY[M], A + T_, Pay + (T_ ? 0.46f * Bin : 0.f)); } // along its own length it rolls easily, sideways it has to be shoved
+		Go(X, Y, A + 1, 1.5f * Bin); Go(X, Y, A - 1, 1.5f * Bin);
+	}
+	if (!L.Open.empty() && L.Open.front().first < L.Best) return false;
+	if (L.Best > 25.f && L.Phase < (Fits(C, C.At, C.Yaw, 0.2f) ? 3 : 4)) { const int Next = L.Phase == 1 && (bLaw || !N_) ? 3 : L.Phase + 1; if (Next == 2 || L.Top < 0) { Start(Next); return false; } }
+	if (L.Top < 0) { L.Phase = 0; C.Stuck = 0.f; return false; } // boxed in by the police is their good right
+	std::vector<Pose3> Path; for (int K = L.Top; K >= 0; K = L.From[size_t(K)]) Path.push_back(At(K)); L.Moves.clear(); // from the end to the start, in as few moves as fit
+	const auto Straight = [&](const Pose3& P, const Pose3& Q, float Went) { const int M = 1 + int(std::max(P.At.Dist(Q.At) / 0.08f, std::fabs(Turned(Q.Yaw - P.Yaw)) / 0.05f)); const Pt F = Ahead(P.Yaw), D = Q.At - P.At; if (std::fabs(Cross(F, D)) > 0.5f + 0.45f * std::fabs(Dot(F, D))) return false; float Most = 0.f; for (int K = 1; K < M; ++K) { const float S = float(K) / float(M), Bad = Cost({Blend(P.At, Q.At, S), P.Yaw + Turned(Q.Yaw - P.Yaw) * S}, Went + S * D.Dist({})); if (Bad > 1e8f) return false; Most = std::max(Most, Bad); } return Most < 0.01f || L.Phase >= 2; };
+	float Went = 0.f; for (size_t K = Path.size() - 1; K > 0;) { size_t J = 0; while (J + 1 < K && !Straight(Path[K], Path[J], Went)) ++J; Went += Path[K].At.Dist(Path[J].At) + 0.1f; L.Moves.push_back(Path[J]); K = J; } std::reverse(L.Moves.begin(), L.Moves.end()); if (C.At.Dist(L.O.At) > 0.01f || std::fabs(Turned(C.Yaw - L.O.Yaw)) > 0.005f) L.Moves.push_back(L.O); // it may have rocked a little meanwhile
+	L.Phase = 0; C.HeaveV += 0.4f; Say(EDriveCue::Kerb, C.Id, C.At, 3.f); return true;
+}
+inline void Drive::NextMove(Auto& C) { if (Nook.Moves.empty()) return; const Pose3 P = Nook.Moves.back(); Nook.Moves.pop_back(); C.FreeFor = C.Freeing = std::max(0.25f, std::max(C.At.Dist(P.At) / 4.f, std::fabs(Turned(P.Yaw - C.Yaw)) / 2.6f)); C.FreeFrom = C.At; C.FreeTo = P.At; C.FreeWas = C.Yaw; C.FreeYaw = P.Yaw; C.V = {}; C.Spin = 0.f; }
 inline void Drive::Hurt(Auto& C, float Dv, Pt From) {
 	if (Dv < 1.2f) return;
 	const float Share = C.By == EDriver::Player ? T.CarHurt : 1.f, Was = C.Health;
@@ -950,18 +966,18 @@ inline float Drive::Enter(float Dt) {
 	SeatIn(C); if (!bOwn) { A.bWarrant = true; Say(EDriveCue::CarTaken, A.Id, A.At); Crime(bLaw ? ECrime::RamPolice : ECrime::CarTheft, A.At); } return 1.f;
 }
 inline void Drive::SeatIn(int C) {
-	Auto& A = Cars[size_t(C)]; if (A.Stand >= 0) { W.Leave(A.Stand); A.Stand = -1; } A.By = EDriver::Player; A.bSleep = false; A.bSiren = false; A.bLamps = true; A.In = {}; A.Leg = -1; A.Halt = 0.f; Mine = C; Me.At = A.At; Me.Speed = 0.f; Entering = 0.f; Leaving = 0.f; EnterCar = -1; Boxed = 0.f; Wheel = {}; Cam.bSet = false;
+	Auto& A = Cars[size_t(C)]; if (A.Stand >= 0) { W.Leave(A.Stand); A.Stand = -1; } Nook.Phase = 0; Nook.Moves.clear(); A.Freeing = A.Stuck = 0.f; A.Anchor = A.At; A.AnchorYaw = A.Yaw; A.By = EDriver::Player; A.bSleep = false; A.bSiren = false; A.bLamps = true; A.In = {}; A.Leg = -1; A.Halt = 0.f; Mine = C; Me.At = A.At; Me.Speed = 0.f; Entering = 0.f; Leaving = 0.f; EnterCar = -1; Boxed = 0.f; Wheel = {}; Cam.bSet = false;
 	Say(EDriveCue::EngineStart, A.Id, A.At); if (Unseen > 3.f && Heat > 0) Fresh(); if (Getaway == EGetaway::OnFoot) { Getaway = EGetaway::Running; A.Bags += Carried; Carried = 0; }
 }
 inline bool Drive::Leave() {
 	if (!CanLeave()) return false; Auto& C = Cars[size_t(Mine)]; const Pt F = Ahead(C.Yaw), L = LeftOf(F); const float Wide = Def(C).Wide + 0.45f, Long = Def(C).Long + 0.5f, Fast = Len(C.V); const Pt Out[6] = {C.At + L * Wide, C.At - L * Wide, C.At + L * Wide - F * 1.6f, C.At - L * Wide - F * 1.6f, C.At - F * Long, C.At + F * Long}; Pt To = W.Nearest(Out[0]); bool bOk = false;
 	for (const Pt P : Out) { bool bFree = Flat.At(P) > 0.32f && Flat.Clear(C.At, P, 0.1f); for (const Auto& O : Cars) if (&O != &C && !O.bGhost && Gap(O, P) < 0.3f) bFree = false; if (bFree) { To = P; bOk = true; break; } }
 	if (!bOk && To.Dist(C.At) > 5.f) To = C.At + L * Wide;
-	C.By = EDriver::None; C.In = {}; Mine = -1; Me.At = To; Me.Face = F; Me.Speed = 0.f; LeaveFrom = C.At; Leaving = LeaveTime; C.bLamps = false; Say(EDriveCue::EngineStop, C.Id, C.At); Say(EDriveCue::CarDoor, C.Id, C.At); if (Fast > 3.5f) Say(EDriveCue::RunOver, C.Id, To, Fast * 0.6f);
+	C.By = EDriver::None; C.In = {}; Nook.Moves.clear(); Mine = -1; Me.At = To; Me.Face = F; Me.Speed = 0.f; LeaveFrom = C.At; Leaving = LeaveTime; C.bLamps = false; Say(EDriveCue::EngineStop, C.Id, C.At); Say(EDriveCue::CarDoor, C.Id, C.At); if (Fast > 3.5f) Say(EDriveCue::RunOver, C.Id, To, Fast * 0.6f);
 	if (Getaway == EGetaway::Running) { Getaway = EGetaway::OnFoot; Carried = std::min(4, C.Bags); C.Bags -= Carried; } return true;
 }
 inline void Drive::OutOfCar(bool bForced) {
-	if (Mine < 0) return; Auto& C = Cars[size_t(Mine)]; C.V = C.V * 0.2f; const int Had = C.Bags; Leaving = 0.f; Boxed = 0.f; if (!Leave()) return; if (C.Bags > 0) { LostBags += C.Bags; C.Bags = 0; } if (bForced) { C.Health = std::min(C.Health, 0.3f); } Say(EDriveCue::ForcedOut, C.Id, C.At, float(Had - Carried)); TooEarly = 0.f;
+	if (Mine < 0) return; Auto& C = Cars[size_t(Mine)]; C.V = C.V * 0.2f; C.Freeing = 0.f; const int Had = C.Bags; Leaving = 0.f; Boxed = 0.f; if (!Leave()) return; if (C.Bags > 0) { LostBags += C.Bags; C.Bags = 0; } if (bForced) { C.Health = std::min(C.Health, 0.3f); } Say(EDriveCue::ForcedOut, C.Id, C.At, float(Had - Carried)); TooEarly = 0.f;
 }
 inline int Drive::StartGetaway(Pt At, float Yaw, int Bags, int FirstHeat) {
 	Know();

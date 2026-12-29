@@ -16,11 +16,12 @@ inline float Len(Pt A) { return std::hypot(A.X, A.Y); }
 inline Pt Norm(Pt A) { const float L = Len(A); return L > 1e-5f ? A * (1.f / L) : Pt{}; }
 inline Pt ToPt(pawnshop::XY A) { return Pt{A.X, A.Y}; }
 
-struct Leaf { Pt At, Dir; float Long; };       // a door that stands open: hinge, direction to its free edge, width. 0 office, 1 stock, 2 connecting, 3 back door, 4 and 5 the two halves of the street door
-inline constexpr Leaf OpenLeaf[6] = {{{-3.598f, 6.716f}, {-0.1736f, -0.9848f}, 0.9f}, {{2.702f, 6.716f}, {-0.1736f, -0.9848f}, 0.9f}, {{0.024f, 7.402f}, {0.9848f, -0.1736f}, 0.9f}, {{2.275f, 11.f}, {-0.2588f, -0.9659f}, 0.9f}, {{1.542f, -0.05f}, {-0.0872f, 0.9962f}, 0.65f}, {{2.858f, -0.05f}, {0.0872f, 0.9962f}, 0.65f}};
-// How a leaf hangs: which way it points when shut, the sense in which it turns to where OpenLeaf has it, and how far it goes that way and the other way, radians. Every door swings both ways: always away from the player.
-struct Hinge { Pt Shut; float Sense, Far, Back; };
-inline constexpr Hinge Hinges[6] = {{{1.f, 0.f}, -1.f, 1.745f, 1.745f}, {{1.f, 0.f}, -1.f, 1.745f, 1.745f}, {{0.f, 1.f}, -1.f, 1.745f, 1.745f}, {{1.f, 0.f}, -1.f, 1.833f, 1.466f}, {{1.f, 0.f}, 1.f, 1.658f, 1.361f}, {{-1.f, 0.f}, -1.f, 1.658f, 1.361f}};
+struct Leaf { Pt At, Dir; float Long; };       // a door that stands open: hinge, direction to its free edge, width. 0 office, 1 stock, 2 connecting, 3 back door, 4 and 5 the two halves of the street door, 6 the fuse box, 7 the safe
+inline constexpr int Hangs = 8;
+inline constexpr Leaf OpenLeaf[Hangs] = {{{-3.598f, 6.716f}, {-0.1736f, -0.9848f}, 0.9f}, {{2.702f, 6.716f}, {-0.1736f, -0.9848f}, 0.9f}, {{0.024f, 7.402f}, {0.9848f, -0.1736f}, 0.9f}, {{2.275f, 11.f}, {-0.2588f, -0.9659f}, 0.9f}, {{1.542f, -0.05f}, {-0.0872f, 0.9962f}, 0.65f}, {{2.858f, -0.05f}, {0.0872f, 0.9962f}, 0.65f}, {{4.061f, 9.65f}, {-0.866f, 0.5f}, 0.4f}, {{-3.57f, 9.982f}, {-0.4226f, -0.9063f}, 0.8f}};
+// How a leaf hangs: which way it points when shut, the sense in which it turns to where OpenLeaf has it, and how far it goes that way and the other way, radians. A door swings both ways, always away from the player; the fuse box and the safe only one way. Y0 to Y1: its thickness, to the left of where it points. Z0 to Z1: how high it hangs.
+struct Hinge { Pt Shut; float Sense, Far, Back, Y0 = -0.025f, Y1 = 0.025f, Z0 = 0.f, Z1 = 2.1f; };
+inline constexpr Hinge Hinges[Hangs] = {{{1.f, 0.f}, -1.f, 1.745f, 1.745f}, {{1.f, 0.f}, -1.f, 1.745f, 1.745f}, {{0.f, 1.f}, -1.f, 1.745f, 1.745f}, {{1.f, 0.f}, -1.f, 1.833f, 1.466f}, {{1.f, 0.f}, 1.f, 1.658f, 1.361f}, {{-1.f, 0.f}, -1.f, 1.658f, 1.361f}, {{0.f, -1.f}, -1.f, 2.0944f, 0.f, -0.034f, 0.006f, 1.15f, 1.712f}, {{1.f, 0.f}, -1.f, 2.0071f, 0.f, -0.076f, 0.281f, 0.21f, 1.42f}};
 struct Door { Pt At; bool bAlongY = false; bool bOpen = false; bool bLeftByThief = false; };
 struct Cloud { Pt At; float Radius = 0.f, Left = 0.f; };
 
@@ -30,7 +31,7 @@ public:
 	static constexpr float Cell = pawnshop::Cell, DoorHalf = 0.46f;
 	std::vector<Door> Doors;
 	std::vector<Cloud> Smoke;
-	std::array<float, 6> Ajar{}; std::array<int8_t, 6> Swings{}; // for every leaf: its angle now, 0 shut, positive toward OpenLeaf; and which way it is opening
+	std::array<float, size_t(Hangs)> Ajar{}; std::array<int8_t, size_t(Hangs)> Swings{}; // for every leaf: its angle now, 0 shut, positive toward OpenLeaf; and which way it is opening
 	std::array<bool, 3> Power{{true, true, true}}; // index 1 shop, 2 back rooms
 
 	Room() {
@@ -42,9 +43,12 @@ public:
 			}
 		Inflate(BodyRadius, Wide); Inflate(0.16f, Slim);
 		for (int Y = 0; Y < NY; ++Y) for (int X = 0; X < NX; ++X) for (int K = 0; K < 12; ++K) if (const Leaf& L = OpenLeaf[K % 6]; SegmentDistance(Mid(X, Y), L.At, L.At + (K < 6 ? L.Dir : LeafDir(K % 6, -Hinges[K % 6].Back)) * L.Long) < 0.22f) Leaves[I(X, Y)] = uint16_t(Leaves[I(X, Y)] | 1 << K);
+		for (int Y = 0; Y < NY; ++Y) for (int X = 0; X < NX; ++X) for (int K = 12; K < 15; ++K) if ((K < 14 ? Beside(K - 6, Hinges[K - 6].Far, Mid(X, Y)) : std::hypot(std::max(0.f, std::fabs(Mid(X, Y).X - GrateAt.X) - GrateX), std::max(0.f, std::fabs(Mid(X, Y).Y - GrateAt.Y) - GrateY))) < 0.22f) Leaves[I(X, Y)] = uint16_t(Leaves[I(X, Y)] | 1 << K);
 	}
 
 	static Pt LeafDir(int K, float A) { const Hinge& H = Hinges[K]; const float C = std::cos(A), S = std::sin(A) * H.Sense; return Pt{H.Shut.X * C - H.Shut.Y * S, H.Shut.X * S + H.Shut.Y * C}; } // where a leaf points at an angle of Ajar
+	static float Beside(int K, float A, Pt P) { const Hinge& H = Hinges[K]; const Pt D = LeafDir(K, A), Q = P - OpenLeaf[K].At; const float X = Q.X * D.X + Q.Y * D.Y, Y = Q.Y * D.X - Q.X * D.Y; return std::hypot(std::max({0.f, -X, X - OpenLeaf[K].Long}), std::max({0.f, H.Y0 - Y, Y - H.Y1})); } // metres from a leaf at that angle
+	static constexpr Pt GrateAt{-3.615f, 0.525f}; static constexpr float GrateX = 0.405f, GrateY = 0.365f; // the open hole in the floor and the lid that leans on the wall behind it
 	static constexpr float BodyRadius = 0.27f;
 	bool Free(Pt P, bool bSlim = false) const {
 		const int X = CX(P.X), Y = CY(P.Y);
@@ -140,7 +144,7 @@ public:
 	}
 
 	// Shortest walk between two points, straightened. Empty when there is none.
-	// People go round doors that stand open. More: bits 3 to 5 when the back door and the street door are open.
+	// People go round doors that stand open. More: bits 3 to 5 when the back door and the street door are open, 12 the fuse box, 13 the safe, 14 the cellar grate.
 	std::vector<Pt> Path(Pt A, Pt B, int More = 0) const {
 		for (size_t K = 0; K < Doors.size() && K < 3; ++K) if (Doors[K].bOpen) More |= 1 << (Ajar[K] < 0.f ? K + 6 : K);
 		A = Nearest(A); B = Nearest(B);

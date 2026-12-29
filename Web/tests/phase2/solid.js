@@ -1,6 +1,28 @@
 // What is drawn is there, and what moves stops him: traffic, the fronts of houses, the ground under every foot. And presses that fall into the picture in which the controls change.
 const K = require('./kit.js'), truth = require('./truth.js'), { row, within } = K;
 K.main('solid', async () => {
+	// the shop, in a page of its own beside the streets: everything in the shop that opens, shut and open: what is drawn is solid, for the eye and for the body, whichever way he comes
+	const q = await K.open('?title', { w: 320, h: 180 }); await q.run(truth);
+	const shop = q.run(async () => {
+		const cam = await import('/src/camera.js'), s = T.s, R = nr.R, V = nr.THREE.Vector3, B3 = nr.THREE.Box3, e = new V(), M = nr.shop.movers, OUT = { pics: 0, rows: {}, bad: [], doors: [], drill: {} }, D = 180 / Math.PI, free = (x, y) => R.m._nj_free(x, y, R.m._nj_floor(x, y, 0), 1.77), keep = Math.random;
+		const start = (style = 'quiet') => { Math.random = () => 7.5e-6; nr.opt.level = 0; nr.startJob(style); Math.random = keep; T.step(20); T.down('KeyG'); T.step(130, () => !s.masked); T.up(); T.step(5); }, put = (x, y) => { R.place(x, y, 0); R.read(); nr.job.rig.reset(); T.step(2); };
+		const use = (x, y, tx, ty, h, done, n = 420) => { put(x, y); T.look(tx, ty, h, 30); T.down('KeyE'); T.step(n, () => !done()); T.up(); T.step(70); return done(); };
+		const turned = m => { const v = m.m.move, a = v.type === 'slide' ? m.hinge.position.length() * 100 : m.hinge.rotation[{ X: 'x', Y: 'z', Z: 'y' }[v.axis]] * D; return Math.round(Math.abs(a)); };
+		const go = (id, how, box, mesh) => { // from six sides, on his feet and crouched, straight at it and on past it
+			const k = `${id} ${how}`, o = OUT.rows[k] = { walks: 0, body: 9, eye: 9, bad: 0 }, c = box.getCenter(new V()), r = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2; S.reset(); nr.job.rig.reset(); nr.view.cam.position.set(c.x, 1.5, c.z); S.around(4);
+			for (let i = 0; i < 6; i++) { const a = i * 1.047 + .2, low = i % 3 === 2; let x, y, ok = false; for (let far = r + .9; far > r * .5 + .3 && !ok; far -= .15) { x = c.x + Math.cos(a) * far; y = -c.z + Math.sin(a) * far; ok = free(x, y) && R.walls(x, y, c.x, -c.z) < 2; } if (!ok) continue; put(x, y); if (low) { T.tap('KeyC'); T.step(12); } T.look(c.x + Math.sin(i * 2.4) * r * .8, -c.z + Math.cos(i * 2.4) * r * .8, 1.2, 12); o.walks++; S.prev = null;
+				T.watch = () => { S.check(); OUT.pics++; const L = mesh ? [mesh] : [S.dyn.get('m' + id)?.r].filter(z => z?.sets.length); for (const z of L) { const E = cam.gap(nr.view.cam.position, .5, z); o.eye = Math.min(o.eye, E); for (const h of [.5, .8, 1.1, 1.4]) { if (h > s.eyeH) continue; e.set(s.x, s.floor + h, -s.y); const G = cam.gap(e, .5, z); if (G < o.body) { o.body = G; o.at = [s.x.toFixed(2), s.y.toFixed(2), h].join(' '); } } } };
+				T.down('KeyW'); T.step(24); T.down(i % 2 ? 'KeyA' : 'KeyD'); T.step(14); T.up(); T.watch = null; if (low) { T.tap('KeyC'); T.step(6); } }
+			o.bad = S.N.clip + S.N.behind + S.N.through; for (const b of S.N.bad.slice(0, 2)) OUT.bad.push(`${k}: ${b.k} at ${b.at}, ${b.st}`); };
+		const box = id => { M[id].o.updateWorldMatrix(true, true); return new B3().setFromObject(M[id].inner); }, all = Object.keys(M).filter(id => M[id].m.move && !M[id].m.on && !['safe_bolts', 'safe_dial', 'safe_handle', 'fusebox_lever', 'skylight_sash'].includes(id)), OPEN = ['fusebox_door', 'safe_door', 'grate_cover', 'skylight_sash', 'door_office', 'door_stock', 'door_connecting', 'back_door', 'street_door_l', 'street_door_r'];
+		start('loud'); OUT.sky = box('skylight_sash').min.y; OUT.never = all.filter(id => !OPEN.includes(id)); for (const id of all) { if (!turned(M[id])) go(id, 'shut', box(id)); }
+		// the drill: only where somebody put it, and then solid too
+		const drill = () => [...nr.job.things.values()].filter(t => t.k === 1 && t.o.visible).map(t => t.o); OUT.drill.before = drill().length; use(-3.05, 9.4, -3.15, 10, 1.05, () => s.drillState > 0, 500); { const L = drill(); OUT.drill.placed = L.length; if (L.length) { const P = [], v = new V(); L[0].updateWorldMatrix(true, true); L[0].traverse(m => { if (!m.isMesh || !m.geometry.index || /TubeGeometry/.test(m.geometry.type)) return; const p = m.geometry.attributes.position, I = m.geometry.index.array; for (let i = 0; i < I.length; i++) { v.fromBufferAttribute(p, I[i]).applyMatrix4(m.matrixWorld); P.push(v.x, v.y, v.z); } }); OUT.drill.tris = P.length / 9; const b = new B3(new V(-3.35, .85, -9.96), new V(-2.95, 1.25, -9.62)); go('drill', 'placed', b, S.make([['drill', P]], .1)); } }
+		// now every one of them open, opened by his own hand, in five jobs
+		const safe = () => { put(-3.05, 9.3); T.look(-2.9, 10.05, 1, 30); T.tap('KeyC'); T.step(25); T.tap('KeyE'); T.step(40); const C = [0, 1, 2].map(k => R.combo(k)); for (let n = 0; n < 700 && !s.safeOpen && s.dial; n++) { const st = s.dialDone, on = Math.abs(s.dialAt - C[st]) < .5; if (on && st === 2) { T.tap('KeyE', 2); T.step(4); if (s.safeOpen) break; } T.tap((st % 2 ? 1 : 0) ^ (on ? 1 : 0) ? 'KeyA' : 'KeyD', 2); T.step(3); } T.step(90); OUT.drill.dialled = drill().length; if (s.crouched) T.tap('KeyC'); T.step(5); return s.safeOpen > 0; };
+		for (const [ids, f, style] of [[['fusebox_door'], () => use(3.55, 9.45, 4.06, 9.5, 1.4, () => s.power < 1)], [['safe_door'], safe], [['grate_cover'], () => use(-3.3, -1, -3.3, 0, .3, () => s.grate > 0)], [['skylight_sash'], () => use(5.6, 7, 4.5, 7, 1.5, () => s.skylight > 0)], [['back_door'], () => use(2.75, 12, 2.75, 11, 1.1, () => s.back > 0), ''], [['street_door_l', 'street_door_r'], () => use(2.2, -.75, 2.2, .1, 1.1, () => s.shutter > 0), 'loud'], [['door_office', 'door_stock', 'door_connecting'], () => [use(-3.15, 7.4, -3.15, 6.7, 1.1, () => s.door0 > 0), use(3.15, 7.4, 3.15, 6.7, 1.1, () => s.door1 > 0), use(-.7, 7.85, 0, 7.85, 1.1, () => s.door2 > 0)].every(Boolean), '']]) {
+			if (style !== '') start(style); const did = f(); for (const id of ids) { OUT.doors.push([id, did, turned(M[id]), Math.abs(M[id].m.move.open)]); if (id !== 'skylight_sash') go(id, 'open', box(id)); } } return OUT;
+	}); shop.catch(() => {});
 	const g = await K.open('?roam', { w: 320, h: 180 }); await g.run(truth);
 	// 1. real keys, straight at cars of the traffic
 	const a = await g.run(() => {
@@ -34,5 +56,10 @@ K.main('solid', async () => {
 		const go = (before, now, ask) => { set = 'foot'; free(); before(); T.step(3); set = 'car'; now(); T.step(1); const a = ask(); T.step(2); R.push(a && ask() ? 1 : 0); free(); }; T.plug(false); go(() => {}, () => T.down('Space'), () => is('jump')); go(() => T.down('KeyE'), () => {}, () => is('leave')); T.plug(true); go(() => {}, () => T.button(7, true), () => io.gas > 0); go(() => T.button(7, true), () => {}, () => io.gas > 0); T.plug(false); io.where = real; T.step(3); return R.join(' ');
 	});
 	row('sitting down: key new, held, button new, held', b, '1 0 1 0', b === '1 0 1 0');
-	await K.done(g, 'solid');
+	await K.done(g, 'solid, the streets');
+	const w = await shop;
+	for (const [id, did, now, full] of w.doors) row(`${id} opens`, `${did ? '' : 'not '}opened, ${now} of ${full} degrees`, 'to its stop', did && now > full * .78);
+	for (const [k, o] of Object.entries(w.rows)) row(k, `${o.walks} walks, body ${o.body.toFixed(2)}, eye ${o.eye.toFixed(2)}, ${o.bad} bad`, 'body and eye 0.1 or more, 0', o.walks > 0 && o.body > .1 && o.eye > .1 && !o.bad); for (const b of w.bad.slice(0, 6)) console.log('      ' + b);
+	row('skylight above every head', w.sky, 'over 2.5 m', w.sky > 2.5, 'm'); row('drills: nobody placed one, placed, after the dial', `${w.drill.before}, ${w.drill.placed}, ${w.drill.dialled}`, '0, 1, 0', w.drill.before === 0 && w.drill.placed === 1 && w.drill.dialled === 0); row('triangles of the drill', w.drill.tris || 0, 'over 2000', w.drill.tris > 2000); console.log(`      never opened by the game, so only tried shut: ${w.never.join(', ')}. ${w.pics} pictures`);
+	await K.done(q, 'solid');
 });

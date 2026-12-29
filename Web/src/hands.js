@@ -20,7 +20,7 @@ export class Hands {
 		this.v = view; this.fx = fx; this.root = new THREE.Group(); this.root.visible = false; view.hands.add(this.root); this.still = []; this.q = new V3(); this.m = new V3(); this.e = new THREE.Euler(0, 0, 0, 'YXZ'); this.w = new THREE.Matrix4(); this.w2 = new THREE.Matrix4(); this.i = -1; this.next = -1; this.up = 0; this.ads = 0; this.kick = 0; this.sinceShot = 9;
 		const S = (k, d) => new Spring(k, d); this.s = { lx: S(110, 17), ly: S(110, 17), kz: S(260, 20), kp: S(210, 17), kr: S(160, 14), kx: S(160, 14), drop: S(130, 15) }; this.reset();
 	}
-	reset() { Object.assign(this, { mode: '', gate: 0, run: 0, near: 0, low: 0, brace: 0, waited: false, crouch: 0, bag: 0, t: 0, amp: 0, step: 0, vx: 0, vf: 0, ve: 0, wx: 0, wf: 0, eye: null, rel: false, relWas: 0, shot: false, maskP: 0, helm: 0, out: 0, job: null, rest: 0, lift: 0 }); for (const k in this.s) this.s[k].x = this.s[k].v = 0; }
+	reset() { Object.assign(this, { mode: '', gate: 0, run: 0, near: 0, low: 0, brace: 0, waited: false, ping: 0, crouch: 0, bag: 0, t: 0, amp: 0, step: 0, vx: 0, vf: 0, ve: 0, wx: 0, wf: 0, eye: null, rel: false, relWas: 0, shot: false, maskP: 0, helm: 0, out: 0, job: null, rest: 0, lift: 0 }); for (const k in this.s) this.s[k].x = this.s[k].v = 0; }
 	async load(get, gearSurfaces) {
 		const [meta, bin] = await Promise.all([fetch('data/arsenal.json').then(r => r.json()), get('data/arsenal.glb')]), g = await new GLTFLoader().parseAsync(bin, ''), sf = this.sf = gearSurfaces(meta), own = []; g.clips = Object.fromEntries(g.animations.map(a => [a.name, a]));
 		g.scene.traverse(o => { if (o.isMesh && (o.material.name === 'mask' || o.material.name === 'glow')) own.push([o, o.material.name]); }); sf.dress(g.scene);
@@ -38,6 +38,7 @@ export class Hands {
 		const k = G[i].kick, s = this.s, a = this.ads > .5 ? .55 : 1; if (this.fp) { this.set_(i); this.next = -1; this.gate = this.up = 1; this.rest = 0; const c = this.fp.cur; this.fp.play('fire', { fade: !c || c.k === 'fire' || c.k === 'idle' ? 0 : .05, at: .012 }); this.fp.cur.a.time = .012; this.rel = false; } this.shot = true; this.low = this.run = 0;
 		s.kz.hit(k[0] * 26 * a * power); s.kp.hit(k[1] * 16 * a * power); s.kr.hit(rand(-1, 1) * k[2] * 16 * a); s.kx.hit(rand(-1, 1) * k[1] * 5 * a);
 	}
+	heard() { this.ping = .13; const M = opt.motion ? .35 : 1; this.s.kp.hit(.5 * M); this.s.kz.hit(.35 * M); } // a press that has to wait for the hands: a short jolt says that it arrived
 	dry() { if (this.mode === 'gun' && !this.rel) this.fp.play('dry', { fade: .02 }); }
 	hit() { if (this.mode === 'gun') { this.rel = false; this.fp.play('melee', { fade: .05 }); } } land(v) { this.s.drop.hit(-v * 1.1); } reload() {}
 	toss(far) { this.job = far ? ['toss', -1, 0] : ['use', -1, .035]; this.mode = this.job[0]; this.gate = .6; this.next = -1; this.at = far ? .09 : .1; this.rest = far ? .5 : .55; this.rel = false; this.low = 0; } // throws a tool, or sets it down: the hands move in the very next picture
@@ -88,7 +89,7 @@ export class Hands {
 	}
 	settle(dt, s, o) { // slow states of the body
 		const S = this.s, M = opt.motion ? .35 : 1, L = (k, to, r) => this[k] = lerp(this[k], to, ease(r, dt)), cap = .06, Q = this.v.cam.quaternion, room = G[max(0, this.i)].low;
-		L('near', clamp((room - (o.ahead ?? 9)) / .45, 0, 1), (o.ahead ?? 9) < room ? 16 : 9); L('low', s.stun > 0 || s.busyKind > 2 && this.mode === 'gun' ? 1 : 0, 12); L('crouch', s.crouched ? 1 : 0, 11); L('bag', s.bagKind > 0 ? 1 : 0, 7); L('brace', s.wait ? 1 : 0, s.wait ? 26 : 8); if (s.wait && !this.waited) { S.kp.hit(.5 * M); S.kz.hit(.35 * M); } this.waited = !!s.wait; L('amp', s.climb > 0 || s.slide > 0 || s.air ? 0 : clamp(s.speed / 3.3, 0, 1.5), 9); this.step = B_(s, this, dt);
+		L('near', clamp((room - (o.ahead ?? 9)) / .45, 0, 1), (o.ahead ?? 9) < room ? 16 : 9); L('low', s.stun > 0 || s.busyKind > 2 && this.mode === 'gun' ? 1 : 0, 12); L('crouch', s.crouched ? 1 : 0, 11); L('bag', s.bagKind > 0 ? 1 : 0, 7); this.ping = max(0, this.ping - dt); L('brace', s.wait || this.ping ? 1 : 0, s.wait || this.ping ? 26 : 8); if (s.wait && !this.waited) { S.kp.hit(.5 * M); S.kz.hit(.35 * M); } this.waited = !!s.wait; L('amp', s.climb > 0 || s.slide > 0 || s.air ? 0 : clamp(s.speed / 3.3, 0, 1.5), 9); this.step = B_(s, this, dt);
 		S.lx.hit(clamp((o.lookX || 0) * 1.5, -cap, cap) * 9 * M); S.ly.hit(clamp((o.lookY || 0) * 1.5, -cap, cap) * 9 * M); for (const k in S) S[k].step(dt); this.kick = S.kp.x;
 		this.q.set(1, 0, 0).applyQuaternion(Q); const rx = this.q.x, rz = this.q.z, n = Math.hypot(rx, rz) || 1, vx = ((s.velX || 0) * rx - (s.velY || 0) * rz) / n, vf = ((s.velX || 0) * rz + (s.velY || 0) * rx) / n; this.vx = clamp(vx, -7, 7); this.vf = clamp(vf, -7, 7); L('wx', this.vx, 10); L('wf', this.vf, 10);
 		const e = 'eyeH' in s ? s.eyeH + s.floor : null; if (e !== null) { const u = this.eye === null || dt <= 0 ? 0 : clamp((e - this.eye) / dt, -4, 4); this.eye = e; L('ve', abs(u) > 3.9 && !s.air && !(s.climb > 0) ? 0 : u, 16); }

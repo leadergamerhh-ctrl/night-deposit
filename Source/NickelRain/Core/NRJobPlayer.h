@@ -148,7 +148,7 @@ inline void Job::Tick(float Dt) {
 		if (const int Lost = 50 - H.Wren.Health; Lost > 0 && !Over()) { HurtMe(float(Lost) * (100.f / float(H.T.ThiefHealth)) + T.Armour * 0.25f, 1, Me.At + Heading(Me.Yaw)); }
 		if (H.bPoliceCalled && Quietly()) GoLoud(H.bBell ? 0 : 1);
 		if (H.bSafeOpened && Bit.State != EDrill::Done) OpenSafe();
-		W.Swing(D, Me.bInCar || Me.bTaken ? nullptr : &Me.At); StepPeople(D); StepClock(D); StepDrill(D); StepCar(D); StepBags(D);
+		Hinged(D); StepPeople(D); StepClock(D); StepDrill(D); StepCar(D); StepBags(D);
 		for (int I = 0; I < 3; ++I) StepMate(I, D);
 		StepPolice(D); StepGas(D); Apart(D);
 		if (Stage != EJobStage::Paid && Stage != EJobStage::Lost && !Standing()) Lose();
@@ -314,7 +314,7 @@ inline void Job::Finish(JobOffer O) {
 	case EDo::CutBattery: bBattery = true; Say(EJobCue::BatteryCut, 0, Battery); break;
 	case EDo::PunchClock: --PunchesLeft; ClockDue = T.ClockEvery; MissLeft = -1.f; Say(EJobCue::ClockPunched, 0, ClockStand, 1.4f, float(PunchesLeft)); break;
 	case EDo::Takedown: break;
-	case EDo::PlaceDrill: Bit.State = H.Map.Power[2] ? EDrill::Running : EDrill::NoPower; Say(EJobCue::DrillPlaced, 0, ToPt(pawnshop::SafeStand)); Facts.insert(EFact::UsedDrill); break;
+	case EDo::PlaceDrill: Bit.bPlaced = true; Bit.State = H.Map.Power[2] ? EDrill::Running : EDrill::NoPower; Say(EJobCue::DrillPlaced, 0, ToPt(pawnshop::SafeStand)); Facts.insert(EFact::UsedDrill); break;
 	case EDo::FixDrill: if (Bit.State == EDrill::Jammed) { Bit.State = EDrill::Running; Say(EJobCue::DrillFixed, 0, ToPt(pawnshop::SafeStand)); } break;
 	case EDo::Dial: bDialling = true; M.bAiming = false; break;
 	case EDo::TakeSafe: { static const EBag Order_[] = {EBag::Cash, EBag::Cash, EBag::Silver}; if (SafeTaken >= 3) break; if (!bPage) { bPage = true; Say(EJobCue::PageFound, 0, O.At); }
@@ -376,7 +376,7 @@ inline void Job::StepGuns(float Dt, bool bCan) {
 	Motion& Go = M.Go; const float Quick = Setup.Tricks & QuickHands ? 1.33f : 1.f; Go.Aim = std::clamp(Go.Aim + (M.bAiming ? Dt : -Dt * 1.2f) / G.AimIn * Quick, 0.f, 1.f); Go.Ready = M.bSprinting || Go.Climbing() ? G.Ready : std::max(0.f, Go.Ready - Dt * Quick);
 	const float Low = Go.Posture(T.Move.Eye, T.Move.EyeLow), Rest = (G.Spread + (G.SpreadAim - G.Spread) * Go.Aim) * (1.f - 0.2f * Low) + G.SpreadMove * std::min(1.5f, M.Speed / T.Move.Walk) * (1.f - 0.5f * Go.Aim) + G.SpreadMove * (M.bAir ? 1.f : 0.5f * Go.Land);
 	M.Spread = M.Spread > Rest ? std::max(Rest, Rest + (M.Spread - Rest) * std::exp(-7.f * Dt) - T.SpreadFall * Dt) : std::min(Rest, M.Spread + T.SpreadFall * 1.5f * Dt);
-	const bool bFire = (In.Buttons & BtnFire) != 0, bPress = bFire && !bNear; bNear = bFire; const bool bWait = bCan && M.Switch > 0.f; const auto Keep = [&](float& Soon, bool bNew, bool bHold) { Soon = bNew ? T.Move.Buffer : bHold ? Soon : std::max(0.f, Soon - Dt); }; Keep(Go.FireSoon, bPress, bWait || Go.Ready > 0.f); Keep(Go.ReloadSoon, (In.Buttons & BtnReload) != 0, bWait); // a tap that comes a little too early is kept, also while the other gun comes up
+	const bool bFire = (In.Buttons & BtnFire) != 0, bPress = bFire && !bNear; bNear = bFire; const bool bWait = (bCan && M.Switch > 0.f) || (M.bMasked && Go.Climbing()); const auto Keep = [&](float& Soon, bool bNew, bool bHold) { Soon = bNew ? T.Move.Buffer : bHold ? Soon : std::max(0.f, Soon - Dt); }; Keep(Go.FireSoon, bPress, bWait || Go.Ready > 0.f); Keep(Go.ReloadSoon, (In.Buttons & BtnReload) != 0, bWait); // a tap that comes a little too early is kept, also while the other gun comes up or his hands are on a ledge
 	if (!bCan || M.Switch > 0.f) { if (!bCan) M.ReloadLeft = 0.f; return; }
 	if (M.ReloadLeft > 0.f) {
 		if (G.bShells && bPress && Mag > 0) M.ReloadLeft = 0.f;
@@ -409,7 +409,7 @@ inline float Job::FireRay(const Ray& R, int Who, float Damage, float HeadDamage,
 		for (int I = 0; I < CrewSize; ++I) if (ThiefUp(I)) { const RayHit K = HitPerson(R, ThiefAt(I), I == 0 ? Me.Z : 0.f, ThiefTall(I)); if (K.Part != EPart::None && K.Along < Best.Along && K.Along < Max) { Best = K; Thief = I; } }
 	}
 	float Go = Best.Part != EPart::None ? Best.Along : Max; if (R.Rise < -1e-3f) Go = std::min(Go, R.Z / -R.Rise);
-	const float K = W.Reach(R.From, R.Z, R.From + R.Dir * Go, R.Z + R.Rise * Go), Far = Go * K; const Pt End = R.From + R.Dir * Far; const float ZE = R.Z + R.Rise * Far; const bool bLands = Best.Part != EPart::None && Go == Best.Along && (K > 0.995f || (Thief == 0 && Me.bInCar && End.Dist(Me.At) < 2.9f));
+	const Pt To = R.From + R.Dir * Go; const float ZT = R.Z + R.Rise * Go, K = std::min(W.Reach(R.From, R.Z, To, ZT), W.Ajar(R.From, R.Z, To, ZT)), Far = Go * K; const Pt End = R.From + R.Dir * Far; const float ZE = R.Z + R.Rise * Far; const bool bLands = Best.Part != EPart::None && Go == Best.Along && (K > 0.995f || (Thief == 0 && Me.bInCar && End.Dist(Me.At) < 2.9f));
 	Say(EJobCue::Shot, Who, R.From, R.Z, float(int(&G - Guns)), End, ZE);
 	if (!bLands) { if (Go * K < Max * 0.99f) Say(EJobCue::HitWall, Who, End, ZE);
 		if (!bThief && ThiefUp(0)) if (const float D = SegmentDistance(Me.At, R.From, End); D < 0.9f) Say(EJobCue::NearMiss, Who, End, ZE, D);
