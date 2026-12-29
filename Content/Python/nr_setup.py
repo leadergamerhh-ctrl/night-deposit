@@ -23,13 +23,27 @@ def bring_in(file, folder, skeletal=None):
     if skeletal is not None:
         o = unreal.FbxImportUI()
         o.import_mesh, o.import_as_skeletal, o.import_animations = True, skeletal, skeletal
-        o.import_materials = o.import_textures = False
+        o.import_materials = o.import_textures = o.automated_import_should_detect_type = False
         o.mesh_type_to_import = unreal.FBXImportType.FBXIT_SKELETAL_MESH if skeletal else unreal.FBXImportType.FBXIT_STATIC_MESH
         t.options = o
-    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
-    # The task may name only the main asset; the folder also shows what came with it, such as animations.
-    paths = [str(p) for p in t.imported_object_paths] + [str(p) for p in EAL.list_assets(folder, True)]
-    return [EAL.load_asset(p) for p in dict.fromkeys(paths)]
+    def run():
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t])
+        # The task may name only the main asset; the folder also shows what came with it, such as animations.
+        paths = [str(p) for p in t.imported_object_paths] + [str(p) for p in EAL.list_assets(folder, True)]
+        return [EAL.load_asset(p) for p in dict.fromkeys(paths)]
+
+    got = run()
+    if skeletal:
+        mesh = next((a for a in got if isinstance(a, unreal.SkeletalMesh)), None)
+        if mesh and not any(isinstance(a, unreal.AnimSequence) for a in got):
+            # Over a rig that is already there Unreal refreshes the mesh and leaves the animation out, so it comes in by itself.
+            o.import_mesh, o.mesh_type_to_import = False, unreal.FBXImportType.FBXIT_ANIMATION
+            o.skeleton = mesh.skeleton
+            t.destination_name = mesh.get_name() + "_Anim"
+            got = [mesh] + run()
+        for a in got:
+            EAL.save_loaded_asset(a, True)  # the task saves the mesh, not its skeleton and animation
+    return got
 
 
 def proof():

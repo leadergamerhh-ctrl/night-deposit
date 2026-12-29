@@ -12,7 +12,8 @@ from nr_assets import EAL, GAME, MEL, ROOT, check, put, step, tally
 HOME = os.path.join(ROOT, "Art", "unreal")
 MAP, MODE = f"{GAME}/Maps/L_TrialStreet", "/Script/NickelRain.NRTrialGameMode"
 LENSES = (("M_PR_NSRed", (1, .022, .015), 3.6), ("M_PR_NSGreen", (.05, 1, .36), 2.2), ("M_PR_EWRed", (1, .022, .015), 3.6), ("M_PR_EWGreen", (.05, 1, .36), 2.2))
-EXPOSURE = 1.0  # stops. The one number to change when the whole street is too dark or too bright
+EXPOSURE = 2.2  # stops. The one number to change when the whole street is too dark or too bright
+SKY, MIST = 4.0, (.080, .076, .096)  # what fills the shadows: sky light, and the glow of the mist. Chosen on the PC with simple lighting, see Docs/PC_RUN.md
 
 
 def distances(mesh):
@@ -134,7 +135,7 @@ class Street:
         dome.static_mesh_component.set_material(0, self.mats["sky"])
         c = self.spawn(unreal.SkyLight, x, y, 30, label="Sky_Light", folder="Street/Air").light_component
         c.set_mobility(unreal.ComponentMobility.MOVABLE)
-        put(c, real_time_capture=True, intensity=1.6)
+        put(c, real_time_capture=True, intensity=SKY)
         moon = self.actors.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 5000), unreal.Rotator(roll=0, pitch=-52, yaw=35))
         moon.tags = ["NRStreet"]
         moon.set_actor_label("Moon")
@@ -143,14 +144,14 @@ class Street:
         put(moon.light_component, intensity=.12, cast_shadows=False, atmosphere_sun_light=False)
         moon.light_component.set_light_color(unreal.LinearColor(.42, .6, 1, 1), True)
         fog = self.spawn(unreal.ExponentialHeightFog, x, y, 0, label="Mist", folder="Street/Air").get_editor_property("component")
-        put(fog, fog_density=.035, fog_height_falloff=.12, fog_max_opacity=.94, fog_inscattering_luminance=unreal.LinearColor(.020, .019, .024, 1),
+        put(fog, fog_density=.035, fog_height_falloff=.12, fog_max_opacity=.94, fog_inscattering_luminance=unreal.LinearColor(*MIST, 1),
             enable_volumetric_fog=True, volumetric_fog_distance=6000.0, volumetric_fog_extinction_scale=1.2, volumetric_fog_scattering_distribution=.45)
         eye = self.spawn(unreal.PostProcessVolume, x, y, 0, label="Exposure", folder="Street/Air")
         look = eye.get_editor_property("settings")
         for k, v in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL, auto_exposure_apply_physical_camera_exposure=False, auto_exposure_bias=EXPOSURE, motion_blur_amount=0.0).items():
             put(look, **{"override_" + k: True, k: v})
         put(eye, unbound=True, settings=look)
-        check("street_air", True, f"exposure {EXPOSURE} stops")
+        check("street_air", True, f"exposure {EXPOSURE} stops, sky {SKY}, mist {MIST}")
 
     def rain(self):
         mesh = self.meshes.get("SM_Rain")
