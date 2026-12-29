@@ -1,9 +1,9 @@
 [
-{"id": "layout", "part": "The district", "status": "working", "now": "The newest map is in the builders’ files. Last browser checks are running."},
+{"id": "layout", "part": "The district", "status": "working", "now": "The map is finished. The last checks of the whole job on it are running."},
 {"id": "hideout", "part": "Your hideout", "status": "done", "now": "Built: 17 places, two ways in by car and doors on foot. It goes into the shared game when the parts are joined."},
-{"id": "ways", "part": "Finding your way", "status": "working", "now": "Pictures of every main junction are being checked once more on the newest map."},
-{"id": "ground", "part": "Ground and solid things", "status": "working", "now": "Last round of checks on the newest map."},
-{"id": "runs", "part": "Playing the space", "status": "working", "now": "Driving in the browser passed 19 of 19. A door in the shop that shuts itself is being tracked down."},
+{"id": "ways", "part": "Finding your way", "status": "done", "now": "The way to the shop, to the alley and home passed 81 of 81 view checks at 41 places."},
+{"id": "ground", "part": "Ground and solid things", "status": "working", "now": "Last checks. The driving and door checks passed again."},
+{"id": "runs", "part": "Playing the space", "status": "working", "now": "Walking in the browser passed 39 of 39. The last long run of whole jobs is going."},
 {"id": "join", "part": "Joining the parts", "status": "next", "now": "One agent joins the five parts into one city."},
 {"id": "test", "part": "Testing phase 3", "status": "next", "now": "Two new testers who built nothing."},
 {"id": "unreal", "part": "Small Unreal test", "status": "done", "now": "Ready to try on your PC: street, walking and one car are on main, reviewed and repaired. Nothing has run in Unreal yet; the first run on your PC is the real test."}
