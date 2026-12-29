@@ -1,5 +1,11 @@
 [
 {"id": "p2_drive", "title": "Phase 2: driving past the pawnshop", "note": "From the version that passed. Moreau’s Loans is on the left.", "hero": 1, "url": "/_blob/476b926ec5cf5ef69f1e80ceccd0aa75"},
+{"id": "p3_home_car", "title": "Phase 3: parked in your hideout", "note": "Simple shapes for now. From a test version, not on the playtest link yet.", "hero": 0, "url": "/_blob/e8e8c120b87a26b16b597261fcda60ac"},
+{"id": "p3_home_table", "title": "Phase 3: the planning table", "note": "A model of the city, with the mask wall and kit shelves behind it. From a test version, not on the playtest link yet.", "hero": 0, "url": "/_blob/335564dd75ba1f8c806d259c7b77bfe4"},
+{"id": "p3_home_masks", "title": "Phase 3: the mask wall", "note": "Heron, Moon, Furnace and Clock. From a test version, not on the playtest link yet.", "hero": 0, "url": "/_blob/c8fee52a8cabbb1201674b6195e2afff"},
+{"id": "p3_home_gate", "title": "Phase 3: Bell and Son from the street", "note": "You drive in through the open gate. From a test version, not on the playtest link yet.", "hero": 0, "url": "/_blob/ae56e50892a958634c8080464c233799"},
+{"id": "p3_wayhome", "title": "Phase 3: the way home", "note": "Street names and a glowing bell lead you to the hideout. From a test version, not on the playtest link yet.", "hero": 0, "url": "/_blob/225712f73afe8727868f05858adf3e52"},
+{"id": "p3_bank", "title": "Phase 3: the bank tower", "note": "One of the new landmarks. From a test version, not on the playtest link yet.", "hero": 0, "url": "/_blob/a9fd2352c5bed0bf7a7ab46c31f09c21"},
 {"id": "p2_street", "title": "Phase 2: the revolver in front of the shop", "note": "Augie, Dot and Sal are with you.", "hero": 0, "url": "/_blob/21df59cad7104280c55867770281391d"},
 {"id": "p2_pump", "title": "Phase 2: the pump gun", "note": "Sal is ready next to you.", "hero": 0, "url": "/_blob/14f48458cdf216302702faaa4a9ee651"},
 {"id": "p2_seat", "title": "Phase 2: the driver’s seat", "note": "Press Q while you drive.", "hero": 0, "url": "/_blob/8e2935a400807e453bea83a5bcdd63f3"},

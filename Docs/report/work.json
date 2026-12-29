@@ -1,10 +1,10 @@
 [
-{"id": "layout", "part": "The district", "status": "working", "now": "Two ways through every important place, no dead ends without a reason, and alleys that connect."},
-{"id": "hideout", "part": "Your hideout", "status": "working", "now": "Bell and Son as a real garage: workbench, shooting lane, car lift, mask wall and more, in simple shapes."},
-{"id": "ways", "part": "Finding your way", "status": "working", "now": "A landmark for each area, and light that leads you without a map."},
+{"id": "layout", "part": "The district", "status": "working", "now": "The new map is in the builders’ files, with new landmarks and an open passage to the back door of the shop."},
+{"id": "hideout", "part": "Your hideout", "status": "working", "now": "The garage stands in simple shapes: car lift, workbench, shooting lane, mask wall, kit shelves and planning table. Being checked place by place."},
+{"id": "ways", "part": "Finding your way", "status": "working", "now": "Street names, pointing signs and a glowing bell for the hideout. Being checked at every main junction."},
 {"id": "ground", "part": "Ground and solid things", "status": "working", "now": "No holes, nothing floating, and paving that reaches the walls."},
-{"id": "runs", "part": "Playing the space", "status": "working", "now": "Full job runs by every way in and out, to prove nobody gets stuck."},
+{"id": "runs", "part": "Playing the space", "status": "working", "now": "The full test runs are being repeated on the new map."},
 {"id": "join", "part": "Joining the parts", "status": "next", "now": "One agent joins the five parts into one city."},
 {"id": "test", "part": "Testing phase 3", "status": "next", "now": "Two new testers who built nothing."},
-{"id": "unreal", "part": "Small Unreal test", "status": "working", "now": "The street, walking and one car, for your PC. Two agents work on it next to phase 3."}
+{"id": "unreal", "part": "Small Unreal test", "status": "working", "now": "The street is built as far as it can be without Unreal. The code for walking and the car is getting its last check."}
 ]
