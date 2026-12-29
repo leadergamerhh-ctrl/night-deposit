@@ -7,7 +7,7 @@ Nickel Rain is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A
 | Phase | Gate for version 2 | Evidence | Missing |
 |---|---|---|---|
 | 1 Vision | **Passed** 2026-12-28 | `GAME_CARD.md` version 2 written from the owner's answers. `DESIGN.md`: hook, loop at three scales, three pillars, world, palette, sound, 16.7 ms budget; every scope item names its pillar | Nothing |
-| 2 Movement, camera, controls | In progress | 2026-12-29, browser: player rules 171 of 171, world rules 3954 of 3954, car rules 602 of 602, rules on foot among cars and people 96 of 96, browser checks 300 of 300 (`Web/tests/phase2/run.sh`): metrics below, camera never in or behind anything that is drawn, doors in motion and shop fronts included, hands in the picture for every job, every input answered in the next picture, whole loud job to the hideout with keys and with a make-believe controller. The inside of the shop is clearly visible | A person has to play it: feel is judged from pictures and numbers only. A real controller and a real graphics card were not available. See "Still weak" below. Unreal **unverified** |
+| 2 Movement, camera, controls | In progress | 2026-12-29, browser: player rules 171 of 171, world rules 3954 of 3954, car rules 604 of 604, rules on foot among cars and people 199 of 199, browser checks 338 of 338 (`Web/tests/phase2/run.sh`): metrics below, camera never in or behind anything that is drawn, doors in motion, shop fronts and standing cars included, every car that is drawn is solid and every solid one is drawn, hands in the picture for every job, every input answered in the next picture, whole loud job to the hideout with keys and with a make-believe controller. The inside of the shop is clearly visible | A person has to play it: feel is judged from pictures and numbers only. A real controller and a real graphics card were not available. See "Still weak" below. Unreal **unverified** |
 | 3 Map and world | Not started | | |
 | 4 Gameplay and AI | Not started | Quiet half from version 1: 224 rule checks passed, 720 simulated heists without a dead end | |
 | 5 Graphics | Not started | Seven asset families finished in Blender | |
@@ -141,7 +141,15 @@ Measured on 2026-12-29 by `Tests/foot_tests.cpp` (rules) and `Web/tests/phase2/s
 | Car pressed into the outer corner of the town, 64 ways: stays there | 0 |
 | Driver of the rules with his nose in a narrow yard, 31 ways: stays there | 0 (9 before) |
 | Two minutes of shots in the shop, eight times: patrol cars and patrolmen of the streets that join in | 0 (before, a car and two men could stand across the back door for good) |
-| One of the crew standing in a doorway: time until he is past | 1.2 s |
+| One of the crew standing in a doorway: time until he is past | 1.5 s |
+| Walking at everybody who stands about in a walk without a job, middle to middle | 0.50 m (he went through them before) |
+| The job's cars in the traffic, five times two minutes loud: one car in another | 0 pictures (11 to 29 % of all pictures in six towns before) |
+| The alley car when it gets loud | pulls out, brakes for him, gone by 88 m; before, a picture of it stayed that he could walk through |
+| Cars he has driven and left, four tries: still drawn | 4 (0 before) |
+| Pictures of a real browser run inside a drawn car: quiet, loud, walk | 0 of 6,800 (1,495 in the loud part before) |
+| Q again at any moment of a gun change, 80 moments: not heard | 0 (in the browser 32 of 36 before) |
+| Only gas, 200 starts close to walls: car stays stuck | 5 (27 before) |
+| Arrested on a walk without a job | let go at the hideout after 2.4 s, traffic drives on; before, the town stood still for good |
 
 ### Camera
 Checked by `Web/tests/phase2/camera.js` in about 13,000 pictures: on foot, climbing, sliding, leaning, in the car, in the shop, street and alley. `drawn.js` asks the same against the triangles that are really drawn, not the boxes of the rules, in about 33,000 more: shop, street, alley, corners, 24 passes through the swinging inner doors, and a sedan and a truck backed against the fronts.
@@ -155,6 +163,8 @@ Checked by `Web/tests/phase2/camera.js` in about 13,000 pictures: on foot, climb
 | Nearest solid to the eye, climbing, sliding, leaning | 26.9 cm |
 | Nearest solid to the camera behind the car | 27.9 cm |
 | Longest step of the eye beside a swinging door | 7.2 cm |
+| In and out of sedans, taxi and truck, seen from the seat: car in the eye | 0 pictures (the truck's door frame before) |
+| Camera behind the car at 59 places with standing cars: inside one | 0 of 2,006 pictures (80 before) |
 | Camera behind the car when backed against a front, middle distance | 5.5 m |
 | Longest step of that camera beyond the car's own | 0.73 m |
 | Slide from a sprint at 30, 60, 144 and mixed pictures, largest difference | 0.04 mm |
@@ -190,6 +200,8 @@ Checked by `Web/tests/phase2/camera.js` in about 13,000 pictures: on foot, climb
 Getting into a car takes 1.2 s and works from 1.35 m.
 
 ### Getting home in the chase
+The table is from before the third repair. The decent driver, 480 chases before and 480 after it: 67 and 65 % home, all levels and both starts together.
+
 Make-believe drivers in `Tests/drive_sim.cpp`, 40 chases for each number, half the result from a street start and half from an alley start, with seeds that were not used for tuning.
 
 | Level | New driver | Decent driver | Driver who knows the streets |
@@ -208,6 +220,9 @@ First number: start in the street. Second: start in the alley. The row for norma
 - On hard the best make-believe driver gets home no more often than the decent one, and less often than planned (55 %). Boxing in is what stops him.
 - A long chase on easy can take ten minutes when the driver circles near the hideout without losing the police.
 - Policemen can stand at arm's length in the alley and fill the picture.
+- Reloading the revolver, the sleeve hides it for a moment; long guns float in a climb; the drum of the submachine gun fills the lower picture when aiming (phase 6).
+- With only the gas a car stayed stuck in 13 of 1000 starts close to walls; backing up got it out in all 13.
+- Beside the open shop door a black strip, the back of a wall face, can be seen from very close.
 - Text on the screen is small at 1920x1080 unless the text size is raised in the settings (phase 8).
 - "Take the car" can show while the car is behind the player.
 - While the revolver is loaded, the loading arm still hides the gun for about a fifth of the time. That is in the animation clip (phase 6).

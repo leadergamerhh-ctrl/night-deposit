@@ -77,7 +77,8 @@ struct Puff { int Id = 0; Pt At; float Radius = 0.f, Left = 0.f; };
 struct Thrown { int Id = 0; Pt From, To; float Left = 0.f, Total = 1.f; };
 struct Drop { int Id = 0; Pt At; float Left = 40.f; };
 struct Kit { int Id = 0; EDeploy Kind = EDeploy::DoctorsBag; Pt At; int Left = 3; };
-struct ParkedBox { int Id = 0; Pt At; float Yaw = 0.f, HalfLong = 2.5f, HalfWide = 0.95f; EThing Kind = EThing::SquadCar; float Coming = 0.f; Pt From; int Slot = -1; bool bOut = false; float Held = 0.f; Pt Now() const { const float K = std::clamp(Coming / 5.f, 0.f, 1.f); return At + (From - At) * (K * K); } }; // Coming: seconds until it stands; then it is one of World::Cars()
+struct ParkedBox { int Id = 0; Pt At; float Yaw = 0.f, HalfLong = 2.5f, HalfWide = 0.95f; EThing Kind = EThing::SquadCar; float Coming = 0.f; Pt From; int Slot = -1; bool bOut = false; float Held = 0.f; Pt At_(float C) const { const float K = std::clamp(C / 5.f, 0.f, 1.f), X = (From.X - At.X) * K * K, U = std::min(1.f, std::fabs(X) / 16.f); return {At.X + X, At.Y + (From.Y - At.Y) * U * U * (3.f - 2.f * U)}; } Pt Now() const { return At_(Coming); } // it keeps to its own lane and swings across the road at the end
+	float Turn() const { if (Coming <= 0.f) return Yaw; const Pt D = At_(Coming - 0.05f) - At_(Coming + 0.05f); return Len(D) > 0.02f ? YawOf(D) : Yaw; } }; // Coming: seconds until it stands; then it is one of World::Cars()
 
 struct Drill { EDrill State = EDrill::None; float Done = 0.f, Seconds = 150.f, Fixed = 0.f; float JamAt[3] = {2.f, 2.f, 2.f}; int NextJam = 0; };
 

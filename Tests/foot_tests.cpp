@@ -4,6 +4,7 @@
 #include "NRDrive.h"
 #undef YawOf
 #include <cstdio>
+#include <map>
 #include <memory>
 using namespace nr;
 static int Pass = 0, Fail = 0;
@@ -41,7 +42,7 @@ static void Arrivals() { // police cars and the getaway car come to a place wher
 		JobSetup S; S.Seed = 5; S.OpenFor = 0.f; auto J = std::make_unique<Job>(S); J->GoLoud(1); J->Me.bMasked = true; Pt Old; float Least = 9.f, Jump = 0.f; int Cars = 0; bool bSeen = false;
 		for (int K = 0; K < 60 * 75; ++K) { J->Me.Health = 100.f; J->Me.bDown = false; if (K == 0) { J->Me.At = J->Me.Last = J->W.Nearest(P); Old = J->Me.At; if (P.Y > 0.f || P.X == 0.4f) { J->bCarInAlley = P.Y > 0.f; J->Car = ECarState::Coming; J->CarIn = 20.f; J->CarAt = P.Y > 0.f ? jobmap::CarAlley : jobmap::CarStreet; J->CarYaw = 1.5708f; } } J->Input({}); J->Tick(Dt); J->Cues.clear();
 			const Pt A = J->Me.At; Jump = std::max(Jump, Old.Dist(A)); Old = A; const auto See = [&](Pt C, float Yaw) { const Pt D = A - C, F = Heading(Yaw); const float X = std::fabs(D.X * F.X + D.Y * F.Y) - 2.66f, Y = std::fabs(D.Y * F.X - D.X * F.Y) - 0.96f, G = std::hypot(std::max(0.f, X), std::max(0.f, Y)); if (K > 60) Least = std::min(Least, G); bSeen |= G < 3.f; };
-			for (const ParkedBox& B : J->Boxes) See(B.Now(), B.Yaw); if (J->Car == ECarState::Here || (J->Car == ECarState::Coming && J->CarIn < 3.f)) See(J->CarAt, J->CarYaw); }
+			for (const ParkedBox& B : J->Boxes) See(B.Now(), B.Turn()); J->EachThing([&](int, EThing What, Pt C, float, float Yaw, float) { if (What == EThing::GetawayCar) See(C, Yaw); }); }
 		for (const ParkedBox& B : J->Boxes) Cars += B.Slot >= 0; std::printf("a car comes to %.1f %.1f: nearest %.2f m, longest step %.2f m, %d police cars stand\n", double(P.X), double(P.Y), double(Least), double(Jump), Cars); T(bSeen); T(Least > 0.12f); T(Jump < 0.27f); T(Cars == 2);
 	}
 }
@@ -75,7 +76,33 @@ static void Fronts() { // what sticks out of the houses on the far side of the o
 	Room Shop{Heist(1, EHardness::Easy, {}).Map}; World W(Shop); for (const Pt P : {Pt{65.9f, 68.2f}, Pt{-106.f, 22.4f}, Pt{-106.f, 30.4f}, Pt{-106.f, 36.6f}, Pt{-106.f, 44.4f}}) { const Pt In = P.Y > 60.f ? Pt{P.X, 65.8f} : Pt{-103.6f, P.Y}; T(!W.Free(P)); T(W.Free(In)); const Pt End = W.Walk(In, P - In, 0.f, 1.78f); T(End.Dist(P) > 0.3f); T(W.Gap(End, 1.6f) > 0.2f); }
 	W.bShutterOpen = true; T(!W.Free({1.17f, -0.62f})); T(!W.Free({-2.f, -0.8f})); T(W.Free({1.17f, -0.93f})); for (float X = 1.9f; X < 2.45f; X += 0.1f) T(W.Walk({X, -1.4f}, {0.f, 2.4f}, 0.f, 1.78f).Y > 0.6f); // the show window of the shop, and the way in beside it
 }
+// Every car has one place in one list. Whatever the job shows, the streets know, and the other way round.
+static float Apart(const Auto& C, Pt At, float Yaw) { float G = 9.f; for (float K = -2.2f; K < 2.3f; K += 1.1f) G = std::min(G, Drive::Gap(C, At + Ahead(Yaw) * K)); return G; }
+static void OneTown() {
+	int In = 0, Lost = 0, Ghosts = 0, Touch = 0, Moving = 0; float Least = 9.f, Out = 0.f, Jump = 0.f; for (uint32_t Seed = 1; Seed <= 5; ++Seed) {
+		JobSetup S; S.Seed = Seed; S.OpenFor = 0.f; Job J(S); Drive D(J.W, Seed + 7, EHardness::Normal); D.bDispatch = false; JobInput I; Hero& M = J.Me; M.bMasked = true; M.At = M.Last = J.W.Nearest({4.9f, 12.7f}); for (int K = 0; K < 60; ++K) { J.Tick(Dt); D.Tick(Dt); } J.GoLoud(1); std::map<int, Pt> Was;
+		for (int K = 0; K < 60 * 120; ++K) { M.Health = 100.f; M.bDown = false; std::vector<std::pair<Pt, float>> Shown; const float Late = float(K) / 60.f;
+			J.EachThing([&](int Id, EThing What, Pt C, float, float Yaw, float) { if (What != EThing::GetawayCar && What != EThing::SquadCar) return; Shown.push_back({C, Yaw}); if (Was.count(Id)) Jump = std::max(Jump, Was[Id].Dist(C)); Was[Id] = C; if (Id == 598) { Out = std::max(Out, C.Dist(jobmap::CarAlley)); I.Yaw = YawOf(C - M.At); } }); if (Late < 8.f && Shown.empty()) I.Yaw = YawOf(jobmap::CarAlley - M.At); I.MoveY = Late < 8.f ? 1.f : 0.f;
+			if (K == 60 * 9) M.At = M.Last = J.W.Nearest({-3.3f, 9.2f}); J.Input(I); J.Tick(Dt); D.SetFoot(M.At, Heading(M.Yaw), M.Speed, true, true); D.Tick(Dt); J.Cues.clear(); D.Cues.clear();
+			for (const auto& [C, Yaw] : Shown) { const Pt R = M.At - C, F = Heading(Yaw); const float G = std::hypot(std::max(0.f, std::fabs(R.X * F.X + R.Y * F.Y) - 2.66f), std::max(0.f, std::fabs(R.Y * F.X - R.X * F.Y) - 0.96f)); Least = std::min(Least, G); Touch += G < 0.5f; Moving += Len(D.Cars[0].V) > 0.f; for (const Auto& O : D.Cars) if (!O.bGhost && !O.bGuest && O.At.Dist(C) < 7.f && Apart(O, C, Yaw) < -0.05f) ++In; }
+			if (K % 20 == 0) for (const auto& Q : J.W.Cars()) if (Q.bHere && Q.Who == 0) { int N = 0; for (const auto& [C, Yaw] : Shown) N += C.Dist(Q.At) < 0.2f; Ghosts += N != 1; N = 0; for (const Auto& O : D.Cars) N += !O.bGhost && O.bGuest && O.At.Dist(Q.At) < 0.2f; Lost += N != 1; } }
+	} std::printf("the job's cars in the traffic: %d pictures of one car in another, %d not seen, %d unknown to the streets; the car leaves by %.0f m, nearest to his middle %.2f m, %d pictures close, longest step %.2f m\n", In, Ghosts, Lost, double(Out), double(Least), Touch, double(Jump)); T(In == 0); T(Ghosts == 0); T(Lost == 0); T(Out > 20.f); T(Least > 0.12f); T(Touch > 100); T(Jump < 0.5f);
+	Town W(4); int Things = 0; W.J->EachThing([&](int, EThing What, Pt, float, float, float) { Things += What == EThing::GetawayCar; }); T(Things == 1); W.J->HandOver(); W.Step(0.f); Things = 0; W.J->EachThing([&](int, EThing What, Pt, float, float, float) { Things += What == EThing::GetawayCar; }); T(Things == 0); // a walk without a job: now it is a car like any other
+	W.Put({4.9f, 13.2f}, 0.f); W.Step(0.f); const int C = W.D->CarNear(W.J->Me.At); T(C >= 0); if (C < 0) return; T(!W.D->Cars[size_t(C)].bGuest); float Buf[Drive::CarFields * Drive::MostCars]; const int N = W.D->PutCars(Buf, Drive::MostCars); bool bPut = false; for (int K = 0; K < N; ++K) bPut |= std::hypot(Buf[K * Drive::CarFields + 3] - 4.9f, Buf[K * Drive::CarFields + 4] - 14.8f) < 0.2f; T(bPut);
+}
+static void Standers() { // a walk without a job: the people who only stand there are solid too
+	float Least = 9.f; int Met = 0; Town W(3); W.J->HandOver(); std::vector<Pt> L; for (const Mate& M : W.J->Crew) L.push_back(M.At); for (const Guard& G : W.J->H.Guards) L.push_back(G.At);
+	for (const Pt P : L) for (float A : {0.f, 1.57f, 3.14f, 4.71f}) { const Pt From = P + Heading(A) * 1.6f; bool bTaken = !W.J->W.Free(From); W.J->EachBody([&](const Body& B) { bTaken |= B.At.Dist(From) < 0.7f; }); if (bTaken) continue; W.Put(From, 0.f); W.In.Yaw = YawOf(P - From); for (int K = 0; K < 90; ++K) { W.Step(1.f); float D = 9.f; W.J->EachBody([&](const Body& B) { D = std::min(D, B.At.Dist(W.J->Me.At)); }); Least = std::min(Least, D); Met += D < 0.7f; } } std::printf("walking at people who stand: %d pictures close, nearest %.2f m\n", Met, double(Least)); T(Met > 200); T(Least > 0.33f);
+}
+static void BackAgain() { // Q in the middle of a change turns the change round
+	int Dead = 0; float Most = 0.f; for (int Tricks : {0, int(QuickHands)}) for (int K = 0; K < 40; ++K) { JobSetup S; S.bGray = true; S.Tricks = uint32_t(Tricks); Job J(S); J.OpenRoom(); const auto Go = [&](int N) { for (int I = 0; I < N; ++I) { J.Input({}); J.OnFoot(Dt); } }; Go(5); T(J.SwitchGun(-1)); Go(K); J.Cues.clear(); const bool b = J.SwitchGun(-1); bool bSaid = false; for (const JobCue& C : J.Cues) bSaid |= C.What == EJobCue::GunSwitch; Dead += !b || !bSaid || J.Me.Slot != 0; int N = 0; while (J.Me.Switch > 0.f && N < 90) Go(1), ++N; Most = std::max(Most, float(N) / 60.f); }
+	std::printf("Q again during a change: %d of 80 not heard, the first gun is ready after at most %.2f s\n", Dead, double(Most)); T(Dead == 0); T(Most < 0.58f);
+}
+static void LetGo() { // arrested while he only walks about: the town goes on, and he can go on
+	Town W(2); W.J->HandOver(); W.Put({10.f, -2.2f}, 0.f); for (int K = 0; K < 60; ++K) W.Step(0.f); Drive& D = *W.D; D.Heat = 2; D.Getaway = EGetaway::Arrested; const auto Way = [&](float Sec) { std::vector<Pt> Old; for (const Auto& C : D.Cars) Old.push_back(C.At); for (float T_ = 0.f; T_ < Sec; T_ += Dt) W.Step(0.f); int N = 0; for (size_t K = 0; K < Old.size(); ++K) N += !D.Cars[K].bGhost && D.Cars[K].Stand < 0 && Old[K].Dist(D.Cars[K].At) > 0.5f; return N; };
+	const int During = Way(3.f); T(During > 2); T(D.Enter(9.f) == 0.f); W.Put(D.Hideout + Pt{0.f, -3.f}, 0.f); D.SetFoot(W.J->Me.At, {1.f, 0.f}, 0.f, false, false); D.Release(); T(D.Getaway == EGetaway::None); T(D.Heat == 0); const int After = Way(3.f); T(After > 2); W.Put({4.9f, 13.2f}, 0.f); W.Step(0.f); for (int K = 0; K < 200 && D.Mine < 0; ++K) { W.Step(0.f, BtnUse); D.Enter(Dt); } T(D.Mine >= 0); if (D.Mine < 0) return; D.Wheel.Throttle = 1.f; for (int K = 0; K < 90; ++K) D.Tick(Dt); T(D.Cars[size_t(D.Mine)].Speed() > 2.f); std::printf("arrested in a walk: %d cars drive on meanwhile, %d afterwards, his own car %.1f m/s\n", During, After, double(D.Cars[size_t(D.Mine)].Speed()));
+}
 int main() {
-	Traffic(); Crossing(); Arrivals(); BackDoor(); People(); Friends(); Taps(); Slides(); Fronts();
+	OneTown(); Standers(); BackAgain(); LetGo(); Traffic(); Crossing(); Arrivals(); BackDoor(); People(); Friends(); Taps(); Slides(); Fronts();
 	std::printf("foot_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }

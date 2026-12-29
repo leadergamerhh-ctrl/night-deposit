@@ -25,7 +25,7 @@ inline void Job::GoLoud(int Why) {
 	}
 	H.Guards.clear(); H.Tools.Foes.clear(); ToolsRead = H.Tools.Log.size();
 	for (Cop& C : Cops) if (C.Kind == EKind::Sergeant) { C.Task = ECop::Advance; C.Knows[0] = Trace{Me.At, 0.f, false}; }
-	if (Car == ECarState::Here) { Car = ECarState::None; W.Leave(CarSlot); CarSlot = -1; Say(EJobCue::CarLeaves, 0, CarAt); } // the driver pulls out of the alley before it is sealed
+	if (Car == ECarState::Here && !Me.bInCar) { Car = ECarState::None; W.Leave(CarSlot); CarSlot = -1; Pull = {CarAt, 0.f, 0.f}; Say(EJobCue::CarLeaves, 0, CarAt); } // the driver pulls out of the alley before it is sealed
 	bCarInAlley = Setup.Seed % 3 != 0; SquadSide = Setup.Seed / 3 % 2 ? 1 : 0; if (H.bSafeOpened) CallCar();
 	for (int I = 0; I < 3; ++I) { Mate& M = Crew[I]; if (!M.Up()) continue; M.Task = EMate::Follow; M.Order = EOrder::Follow; M.Flags |= FlagMasked; M.Path.clear(); M.NextThink = 0.2f * float(I); }
 	Line(1, ELine::GoingLoud, 0.f);
@@ -102,7 +102,9 @@ inline void Job::StepWaves(float Dt) {
 	case EWave::First: {
 		PhaseLeft = T.FirstWave + FirstMore - L;
 		if (LateSpawns == 0 && L > T.Patrolmen) { ++LateSpawns; Queue.assign(2, EKind::Patrolman); SpawnIn = 0.f; Say(EJobCue::PoliceHere, 0, jobmap::FrontOut); }
-		if (LateSpawns == 1 && L > T.SquadCars - 5.f) { ++LateSpawns; const Pt At[] = {{-12.5f, -8.2f}, {15.5f, -11.8f}}; for (int K = 0; K < 2; ++K) { ParkedBox B; B.Id = NewId(); B.At = At[K]; B.From = At[K] + Pt{K ? 60.f : -60.f, 0.f}; B.Yaw = YawOf(K ? Pt{-1.f, 0.f} : Pt{1.f, 0.f}); B.Coming = 5.f; Boxes.push_back(B); Say(EJobCue::SquadCar, B.Id, B.From); } }
+		if (LateSpawns == 1 && L > T.SquadCars - 5.f) { // two squad cars, each from its own side and in its own lane, from where no other car is
+			const Pt At[] = {{-12.5f, -8.2f}, {15.5f, -11.8f}}; Pt From[2]; bool bRoom = true; for (int K = 0; K < 2; ++K) { float Far = 60.f; const auto Taken = [&] { From[K] = {At[K].X + (K ? Far : -Far), K ? -8.2f : -12.f}; for (const auto& C : W.Rolls(1)) if (C.At.Dist(From[K]) < 9.f) return true; return false; }; while (Taken() && Far > 30.f) Far -= 3.f; bRoom &= !Taken(); }
+			if (bRoom || L > T.SquadCars) { ++LateSpawns; for (int K = 0; K < 2; ++K) { ParkedBox B; B.Id = NewId(); B.At = At[K]; B.From = From[K]; B.Yaw = YawOf(K ? Pt{-1.f, 0.f} : Pt{1.f, 0.f}); B.Coming = 5.f; Boxes.push_back(B); Say(EJobCue::SquadCar, B.Id, B.From); } } }
 		if (!bFirstCall && L > T.PhoneFirst) { bFirstCall = true; TradesLeft = 1; PhoneIn = 0.f; }
 		if (PhaseLeft <= 0.f) Warn(); break; }
 	case EWave::Warning: if (PhaseLeft <= 0.f) { Phase = EWave::Assault; PhaseLeft = T.Assault; WaveFor = 0.f; Say(EJobCue::WaveStart, Wave, jobmap::FrontOut); Wake(); } break;
@@ -124,9 +126,9 @@ inline void Job::StepWaves(float Dt) {
 
 inline void Job::StepPolice(float Dt) {
 	for (ParkedBox& B : Boxes) if (B.Coming > 0.f) {
-		const Pt F = Heading(B.Yaw), P = B.Now(), D = Me.At - P; const float Far = D.X * F.X + D.Y * F.Y - 2.66f, Off = std::fabs(D.Y * F.X - D.X * F.Y), Fast = P.Dist(B.At) * 2.f / std::max(B.Coming, 0.1f); // the driver brakes for somebody in front of him
-		const float Go = Far > -0.5f && Off < 1.6f ? std::clamp((Far - 1.f) / (0.5f + Fast * 0.7f), 0.f, 1.f) : 1.f; B.Coming -= Dt * Go; if (Go < 0.05f && (B.Held += Dt) > 2.f) B.At = P, B.Coming = 0.f; if (B.Coming > 0.f) continue; B.Coming = 0.f; // stopped for good: the men get out where it stands
-		B.Slot = W.Park(B.At, F, 3); const Pt N{0.f, -1.f}; Say(EJobCue::CarStops, B.Id, B.At);
+		const Pt F = Heading(B.Turn()), P = B.Now(); bool bMe = false; const float Go = Brake(P, F, P.Dist(B.At) * 2.f / std::max(B.Coming, 0.1f), &bMe);
+		B.Coming -= Dt * Go; Sweep(P, F); if (Go < 0.05f && (B.Held += Dt * (bMe ? 1.f : 0.3f)) > 2.f) B.Yaw = B.Turn(), B.At = P, B.Coming = 0.f; if (B.Coming > 0.f) continue; B.Coming = 0.f; // stopped for good: the men get out where it stands
+		B.Slot = W.Park(B.At, F, 3, 0); const Pt N{0.f, -1.f}; Say(EJobCue::CarStops, B.Id, B.At);
 		if (Loud()) for (int K = 0; K < 2; ++K) { Cop& C = AddCop(EKind::Patrolman, W.Nearest(B.At + N * 1.6f + F * (K ? 0.9f : -0.9f)), &B == &Boxes[0] ? 0 : 1); C.Task = ECop::Advance; C.Pair = K ? C.Id - 1 : C.Id + 1; } }
 	if (!Loud()) { // only the sergeant is out, walking up and down
 		for (Cop& C : Cops) { C.PoseTime += Dt; if (C.Kind != EKind::Sergeant) continue; if (C.Wait > 0.f) { C.Wait -= Dt; C.Speed = 0.f; SetPose(C, EPose::Stand); TurnTo(C, Heading(std::sin(Clock * 0.5f) * 1.4f + 3.14f), Dt * 2.f); continue; }

@@ -2,7 +2,7 @@
 // The middle of the picture is always the line the rules shoot along: bob, sway, shake and hits move the eye by centimetres and tilt it, they never turn it.
 import { THREE, U, at, lights } from './gfx.js';
 import { opt, clamp, lerp, ease, smooth, wrap, rand, Spring } from './core.js';
-const V3 = THREE.Vector3, UP = new V3(0, 1, 0), NEAR = .05, SKIN = .01, SEAT = [-.08, .36, 1.28], WINDOW = [-.02, .84, 1.37]; // seat and window in the car: forward, left, up from the road
+const V3 = THREE.Vector3, UP = new V3(0, 1, 0), NEAR = .05, SKIN = .01, SEAT = [-.08, .36, 1.28], WINDOW = [-.02, .84, 1.37], HATCH = [.27, .86, 1.715]; // seat and window in the car: forward, left, up from the road. HATCH: the window of the truck, which sits higher and further forward
 const bell = (t, a, b) => smooth(t / a) * (1 - smooth((t - b) / (1 - b))), CARH = [1.73, 1.73, 1.87, 2.02, 2.52, 1.73];
 
 // ---- the guard: a ball around the eye that touches nothing ----
@@ -92,12 +92,12 @@ export class Rig {
 	}
 	sideOf(x, y) { const q = this.seat, f = V(q.yaw); return (y - q.y) * f.x - (x - q.x) * f.y >= 0 ? 1 : -1; }
 	cabinTill() { if (this.cabin.now && (this.mode !== 'foot' || this.k > .97)) this.cabin.hide(); }
-	drive(dt, set, seat) { // set(): the car's own camera puts itself into view.cam. seat: { x, y, yaw } of the car
+	drive(dt, set, seat) { // set(): the car's own camera puts itself into view.cam. seat: { x, y, yaw, model } of the car
 		this.dark = 0; const was = this.mode, first = this.go('drive', was === 'foot' ? opt.seat ? .75 : .6 : was === 'seat' && opt.seat ? .3 : 0); this.seat = seat; if (first) { this.inside = opt.seat; this.door = was === 'foot' && opt.seat; if (this.door) this.sideIn = this.sideOf(this.from.p.x, -this.from.p.z); else if (was === 'seat' && !opt.seat) this.dark = 1; } else this.inside = opt.seat; this.cabinTill(); this.shakes(dt, opt.motion ? 0 : 1); set(); const c = this.c; this.a.copy(c.position); this.tq.copy(c.quaternion); this.floor = null; this.soft = 0; this.x = null; this.ahead = 9; this.amp = 0; this.put(dt, this.a, this.tq, c.fov, 1); this.mode = 'drive';
 	}
 	put(dt, p, q, f, free) { // the last step for everybody: mix with where we came from, then set the camera
 		const c = this.c, F = this.from; if (this.k < 1) { this.k = Math.min(1, this.k + dt / this.T); const k = smooth(this.k);
-			if (this.door && this.seat) { const Q = this.seat, u = V(Q.yaw), [a, b, z] = WINDOW, l = b * this.sideIn, W = this.w.set(Q.x + u.x * a - u.y * l, (Q.h ?? -.13) + z, -(Q.y + u.y * a + u.x * l)); W.multiplyScalar(2).addScaledVector(F.p, -.5).addScaledVector(p, -.5); this.p.copy(F.p).multiplyScalar((1 - k) * (1 - k)).addScaledVector(W, 2 * k * (1 - k)).addScaledVector(p, k * k); free = .1; } // in and out through the open window
+			if (this.door && this.seat) { const Q = this.seat, u = V(Q.yaw), [a, b, z] = Q.model === 4 ? HATCH : WINDOW, l = b * this.sideIn, W = this.w.set(Q.x + u.x * a - u.y * l, (Q.h ?? -.13) + z, -(Q.y + u.y * a + u.x * l)); W.multiplyScalar(2).addScaledVector(F.p, -.5).addScaledVector(p, -.5); this.p.copy(F.p).multiplyScalar((1 - k) * (1 - k)).addScaledVector(W, 2 * k * (1 - k)).addScaledVector(p, k * k); free = .1; } // in and out through the open window
 			else { this.w.copy(F.p).lerp(p, k); if (this.mode === 'dial') this.p.copy(this.w); else free = walk(this.p, this.w, .12, this.rays, this.boxes); if (this.k >= 1) this.p.copy(p); }
 			this.q.copy(F.q).slerp(q, k); this.f = lerp(F.f, f, k);
 		} else { this.p.copy(p); this.q.copy(q); this.f = f; }

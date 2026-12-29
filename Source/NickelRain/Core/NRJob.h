@@ -52,6 +52,13 @@ public:
 	Pt Pile() const { return bCarInAlley ? jobmap::PileBack : jobmap::PileFront; } // bags wait here for the car
 	ECarState Car = ECarState::None;
 	Pt CarAt; float CarYaw = 0.f, CarIn = 0.f; bool bCarInAlley = true; // CarIn: seconds until it is here, or until it leaves
+	static constexpr float CarRoll = 6.f, CarFar = 50.f; // for so many seconds, from so many metres away, it can be seen coming
+	static Pt CarLane(Pt Stand, float D) { const float K = std::min(1.f, std::fabs(D) / 9.f); return {Stand.X + D, Stand.Y - (Stand.Y > 0.f ? 0.8f * K * K * (3.f - 2.f * K) : 0.f)}; } // the way in and out: D metres before its place, below 0 behind it. In the alley it keeps to the middle until the last metres
+	static float LaneYaw(Pt Stand, float D) { return YawOf(CarLane(Stand, D - 0.8f) - CarLane(Stand, D + 0.8f)); }
+	float CarLeft() const { const float K = std::clamp(CarIn / CarRoll, 0.f, 1.f); return Car == ECarState::Coming ? CarFar * K * K : 0.f; } // metres still to go
+	struct { Pt At; float Out = -1.f, V = 0.f; } Pull; // the car that pulls out when it gets loud: how far it is, below 0 when there is none
+	void Sweep(Pt At, Pt Face, float Fast = 0.f); // whoever of the job stands before a moving car steps aside. Fast: its speed, m/s
+	void HandOver();              // the streets take over every car of the job: at the getaway, and for a walk without a job
 	bool bPage = false, bRoadblock = false; // bRoadblock: NRDrive.h must put one on the shortest way home
 	bool bOpen = true;            // the shop is still open to customers
 	bool bCrewIn = false;         // the crew has been called in while it is quiet
@@ -194,6 +201,8 @@ private:
 	void StepClock(float Dt);
 	void StepDrill(float Dt);
 	void StepCar(float Dt);
+	float Brake(Pt At, Pt Face, float Fast, bool* bMe = nullptr) const;
+	float CarHeld = 0.f;
 	void StepBags(float Dt);
 	void HurtCiv(Civ& C, int By);
 	void OpenSafe();
@@ -202,10 +211,10 @@ private:
 };
 
 inline void Job::OnFoot(float Dt) {
-	bFree = true; W.Rolls(0, {}); W.Stands(0, {});
+	bFree = true; if (W.bGray) { W.Rolls(0, {}); W.Stands(0, {}); } // people and cars of the job who only stand there are still solid
 	for (Dt = std::clamp(Dt, 0.f, 0.5f); Dt > 1e-6f; Dt -= 0.05f) {
-		const float D = std::min(Dt, 0.05f); if (Stage != EJobStage::Getaway) Clock += D; ++Turn; StepMe(D); W.Swing(D, Me.bInCar ? nullptr : &Me.At); StepBags(D);
-		if (!W.bGray) continue;
+		const float D = std::min(Dt, 0.05f); if (Stage != EJobStage::Getaway) Clock += D; ++Turn; if (!W.bGray) Around(D); StepMe(D); W.Swing(D, Me.bInCar ? nullptr : &Me.At); StepBags(D);
+		if (!W.bGray) { Apart(D); continue; }
 		for (int K = 0; K < 2; ++K) Me.Reserve[K] = Def(Me.Gun[K]).Reserve;
 		for (size_t K = 0; K < Cops.size(); ++K) { Cop& C = Cops[K]; C.PoseTime += D; C.HitAgo += D; if (C.bUp) { Fallen_[K] = 2.f; continue; } if ((Fallen_[K] -= D) <= 0.f) { C.bUp = true; C.Health = 75.f; C.Pose = EPose::Stand; C.PoseTime = 0.f; } }
 		Drops.clear();
@@ -213,7 +222,7 @@ inline void Job::OnFoot(float Dt) {
 }
 inline void Job::OpenRoom() { // targets are police who never move: the guns, the hits and the marks are those of the game
 	Civs.clear(); Cops.clear(); H.Guards.clear(); H.bRaining = H.bTrain = false; Counters.clear(); Boxes.clear(); for (Mate& M : Crew) M.Task = EMate::Arrested; bFree = true; bOpen = false; Me.bMasked = true; Stage = EJobStage::Quiet;
-	for (const auto& Q : graymap::Targets) { Cop& C = AddCop(EKind::Patrolman, Pt{Q.X, Q.Y}, 0); C.Id = 900 + int(Cops.size()) - 1; C.Face = Pt{0.f, -1.f}; C.Pose = EPose::Stand; C.Gun = -1; } Fallen_.assign(Cops.size(), 0.f);
+	for (const auto& Q : graymap::Targets) { Cop& C = AddCop(EKind::Patrolman, Pt{Q.X, Q.Y}, 0); C.Id = 900 + int(Cops.size()) - 1; C.Face = Pt{0.f, -1.f}; C.Pose = EPose::Stand; C.Gun = -1; } Fallen_.assign(Cops.size(), 0.f); HandOver();
 	for (const auto& B : graymap::Bags) NewBag(EBag(B.Kind), Pt{B.At.X, B.At.Y});
 	const auto& S = graymap::Stations[0]; Me.At = Me.Last = Pt{S.X, S.Y}; Me.Z = 0.f; Me.Yaw = S.Yaw;
 }

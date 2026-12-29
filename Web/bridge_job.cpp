@@ -14,7 +14,7 @@ static std::unique_ptr<Job> J; static std::unique_ptr<Drive> D;
 static GossipNet City; static int Night = 0; static constexpr int Shop = 0, OwnerId = 90, Line = 1;
 static float State[192], Folk[4 + 12 * 96], Goods[4 + 7 * 192], Heard[4 + 9 * 420], Road[96], Autos[4 + Drive::CarFields * Drive::MostCars], Strollers[4 + 12 * Drive::MostWalkers], DriveHeard[4 + 5 * 320], Way[2 + 2 * 96];
 static JobInput In; static uint32_t Was = 0; static Controls Wheel; static std::string Text;
-static bool bRoam = false, bChase = false; static float BangIn = 0.f; static uint32_t SeedNow = 1;
+static bool bRoam = false, bChase = false; static float BangIn = 0.f, HeldFor = 0.f; static uint32_t SeedNow = 1;
 
 static void Settle() { if (!City.Find(OwnerId)) City.Add(OwnerId, Shop, Line); for (int K = 91; K < 95; ++K) if (!City.Find(K)) City.Add(K, K == 91 ? Shop : -1, K < 93 ? Line : -1); }
 static bool OnFoot() { return (bRoam || (J && J->Stage == EJobStage::Getaway)) && D && D->Mine < 0; }
@@ -33,12 +33,12 @@ API void nj_begin(int Seed, int Level, int Gun, int Deploy, int Bag, int Tricks,
 	if (OpenFor >= 0.f) S.OpenFor = OpenFor;
 	D.reset(); J = std::make_unique<Job>(S); D = std::make_unique<Drive>(J->W, SeedNow + 7, S.Level); D->bDispatch = false; D->bRoadblockExpected = S.Counters.count(ECounter::Roadblock) > 0;
 	if (const World::Place* P = J->W.Find("hideout")) { D->Hideout = P->At; D->HideoutFace = P->Face; }
-	bRoam = S.bGray; bChase = false; In = {}; Was = 0; Wheel = {};
+	bRoam = S.bGray; bChase = false; HeldFor = 0.f; In = {}; Was = 0; Wheel = {};
 	if (S.bGray) { J->OpenRoom(); In.Yaw = J->Me.Yaw; D->T.Traffic = D->T.People = 0; D->bRain = false; D->SetFoot(J->Me.At, Heading(J->Me.Yaw), 0.f, false, false); }
 }
 API void nj_start(int Seed, int Level, int Gun, int Deploy, int Bag, int Tricks) { nj_begin(Seed, Level, Gun, Deploy, Bag, Tricks, -1.f); }
 static void Put(Pt P, float Yaw) { Hero& M = J->Me; const float High = J->W.bGray ? J->W.Floor(P, 9.f) : 0.f; M.At = M.Last = J->W.bGray && J->W.Fits(P, High, 1.15f) ? P : J->W.Nearest(P); M.Z = J->W.Floor(M.At, High); M.V = {}; M.Up = 0.f; M.Yaw = In.Yaw = Yaw; }
-API void nj_roam(int On, float X, float Y, float Yaw) { bRoam = J->bFree = On != 0; D->bDispatch = bRoam && !J->W.bGray; if (bRoam) { Put(Pt{X, Y}, Yaw); D->SetFoot(J->Me.At, Heading(Yaw), 0.f, false, false); } } // walking about in the district, no job
+API void nj_roam(int On, float X, float Y, float Yaw) { bRoam = J->bFree = On != 0; D->bDispatch = bRoam && !J->W.bGray; HeldFor = 0.f; if (bRoam) { J->HandOver(); Put(Pt{X, Y}, Yaw); D->SetFoot(J->Me.At, Heading(Yaw), 0.f, false, false); } } // walking about in the district, no job
 API void nj_place(float X, float Y, float Yaw) { Put(Pt{X, Y}, Yaw); } // where the player starts: the front door when the job begins loud. In the test room on top of whatever is there
 API void nj_input(float MoveX, float MoveY, float Yaw, float Pitch, int Buttons) { In = JobInput{MoveX, MoveY, Yaw, Pitch, uint32_t(Buttons)}; }
 API void nj_wheel(float Throttle, float Steer, int Hand, int Horn) { Wheel = Controls{Throttle, Steer, Hand != 0, Horn != 0}; }
@@ -63,12 +63,17 @@ static void Walk(float Dt) { // on foot without a job: the player's own body fro
 	const bool bUse = (In.Buttons & BtnUse) != 0; D->SetFoot(M.At, Heading(M.Yaw), M.Speed, M.bMasked, M.bMasked, bUse);
 	if (bUse && M.Busy.Do == EDo::None && J->Nearby().Do == EDo::None && D->CarNear(M.At) >= 0) D->Enter(Dt); else D->Entering = 0.f;
 }
+static void Held(float Dt) { // under arrest in the free walk: the town goes on, and after a moment he is let go in front of the hideout
+	Hero& M = J->Me; if (HeldFor == 0.f) { M.bMasked = false; M.Mask = 0.f; D->MaskChanged(false); } In.MoveX = In.MoveY = 0.f; In.Buttons = 0;
+	if ((HeldFor += Dt) < 2.4f) return; HeldFor = 0.f; const Pt R{D->HideoutFace.Y, -D->HideoutFace.X}; Put(D->Hideout + R * 3.f, nr::YawOf(D->HideoutFace)); M.Health = J->T.Health; D->SetFoot(M.At, Heading(M.Yaw), 0.f, false, false); D->Release();
+}
 API void nj_tick(float Dt) {
 	if (!J || !D) return; BangIn -= Dt; const bool bWay = J->Stage == EJobStage::Getaway; D->bRain = J->H.bRaining; D->bTrain = J->H.bTrain; J->W.bRain = J->H.bRaining;
 	if (bWay && !bChase) { bChase = true; D->bDispatch = true; D->bCrewAboard = true; D->StartGetaway(J->CarAt, J->CarYaw, J->BagsLoaded(), J->Result.bLoud ? 3 : 0); }
 	if (bRoam || bWay) {
+		if (bRoam && !bWay && D->Getaway == EGetaway::Arrested) Held(Dt);
 		D->Wheel = Wheel; if (D->Mine < 0) Walk(Dt); else { D->Me.bUse = (In.Buttons & BtnUse) != 0; if ((In.Buttons & ~Was & BtnUse) && D->CanLeave()) D->Leave(); } D->Tick(Dt);
-		if (D->Mine >= 0) { const Auto& C = D->Cars[size_t(D->Mine)]; Hero& M = J->Me; M.bInCar = true; M.At = M.Last = C.At; M.Z = J->W.Ground(C.At); M.V = C.V; M.Yaw = C.Yaw; M.Speed = C.Speed(); } else if (D->Leaving > 0.f || J->Me.bInCar) { J->Me.At = J->Me.Last = D->Me.At; J->Me.bInCar = false; }
+		if (D->Mine >= 0) { const Auto& C = D->Cars[size_t(D->Mine)]; Hero& M = J->Me; M.bInCar = true; M.At = M.Last = C.At; M.Z = J->W.Ground(C.At); M.V = C.V; M.Yaw = C.Yaw; M.Speed = C.Speed(); if (std::fabs(M.Speed) > 0.5f && !J->W.bGray) J->Sweep(C.At, Ahead(C.Yaw) * (M.Speed < 0.f ? -1.f : 1.f), std::fabs(M.Speed)); } else if (D->Leaving > 0.f || J->Me.bInCar) { J->Me.At = J->Me.Last = D->Me.At; J->Me.bInCar = false; }
 		if (bWay) { J->SetGetaway(D->Mine >= 0 ? D->Cars[size_t(D->Mine)].At : J->CarAt, D->Mine >= 0 ? D->Cars[size_t(D->Mine)].Yaw : J->CarYaw); J->Tick(Dt); const int All = std::max(1, J->BagsLoaded());
 			if (D->Getaway == EGetaway::Delivered) J->ReachHideout(1.f - float(std::min(D->LostBags, All)) / float(All)); else if (D->Getaway == EGetaway::Arrested) J->GetawayLost(); }
 		Was = In.Buttons; return;
@@ -93,7 +98,7 @@ API float* nj_state() {
 	for (int K = 0; K < 3; ++K) { const Mate& C = J->Crew[K]; Put(std::max(0.f, C.Health / J->T.MateHealth)); Put(C.Armour / J->T.MateArmour); Put(float(int(C.Task))); Put(C.DownLeft); Put(C.Bag != 0); Put(float(int(C.Order))); } // 119, 6 numbers each
 	Put(J->EyeOfMe() - M.Z); Put(M.Z); Put(M.V.X); Put(M.V.Y); Put(M.Slide); Put(M.Climb); Put(M.ClimbH); Put(M.Lean); Put(M.bAir); Put(M.Up); // 137
 	Put(J->W.Wet(M.At)); Put(J->W.bGray); Put(float(J->W.Corner(M.At, Heading(M.Yaw), M.Z))); Put(M.Go.Aim); Put(M.Go.Stride); Put(M.Go.Land); Put(M.Go.bWinded); Put(M.Pitch); // 147..154
-	for (float A : H.Map.Ajar) Put(A); // 155..160
+	for (float A : H.Map.Ajar) Put(A); Put(M.Go.FireSoon > 0.f && M.Go.Ready > 0.f); // 155..161. The last: he wants to fire and the gun is still on its way up from a run
 	return State;
 }
 API float* nj_people() {

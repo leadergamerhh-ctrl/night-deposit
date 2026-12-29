@@ -99,6 +99,13 @@ static void City() { // in the real streets, emptied
 	{ // in through the door, out to the pavement, back in
 		Auto& C = B.Sit(EAuto::Sedan, true, {-10.f, -10.1f}, -1.5708f); T(D.CanLeave()); T(D.Leave()); T(D.Mine < 0); const Pt Out = D.Me.At; T(D.Flat.At(Out) > 0.3f); T(Out.Dist(C.At) < 4.f); for (int K = 0; K < 60; ++K) D.Step(); float S = 0.f; for (int K = 0; K < 300 && D.Mine < 0; ++K) { D.SetFoot(Out, {0.f, 1.f}, 0.f, false, false, true); S = D.Enter(H); D.Step(); } T(S >= 1.f && D.Mine >= 0); C.V = Ahead(C.Yaw) * 12.f; T(!D.CanLeave()); T(!D.Leave()); }
 }
+static void Wedged() { // somebody who only knows the gas: wherever he ends up, the car comes free
+	Room Shop{Heist(1, EHardness::Easy, {}).Map}; World W(Shop); Dice R(3); auto D = std::make_unique<Drive>(W, 1, EHardness::Easy); D->bDispatch = false; D->T.Traffic = D->T.People = 0; for (auto& C : D->Cars) if (C.By == EDriver::Traffic) C.bGhost = true; const int I = D->AddCar(EAuto::Sedan, {0.f, -10.f}, 0.f, EDriver::Player); D->Mine = I; int Runs = 0, Bad = 0;
+	for (int K = 0; Runs < 200 && K < 200000; ++K) { Auto& C = D->Cars[size_t(I)]; const bool bNear = Runs % 2; const Pt P = bNear ? Pt{R.In(-108.f, -97.f), R.In(43.f, 57.f)} : Pt{R.In(-106.f, 108.f), R.In(-90.f, 64.f)}; const float Y = R.In(-3.14f, 3.14f); if (!D->Fits(C, P, Y, 0.f) || (!bNear && D->Flat.At(P) > 2.6f)) continue; bool bBeside = false; for (const auto& O : D->Cars) bBeside |= &O != &C && !O.bGhost && O.At.Dist(P) < 6.f; if (bBeside) continue;
+		++Runs; C.At = C.Was = C.Anchor = P; C.Yaw = C.YawWas = C.AnchorYaw = Y; C.V = {}; C.Spin = C.Stuck = C.Freeing = C.Tip = C.TipV = 0.f; C.Health = 1.f; C.bSleep = false; C.Ring = -1; C.FreeLeg = 0; const float Turn = R.In(-1.f, 1.f), Gas = R.Unit() < 0.7f ? 1.f : -1.f; float Last = 0.f, T_ = 0.f; Pt A = P;
+		for (; T_ < 40.f && T_ - Last < 12.f; T_ += 1.f / 60.f) { D->Wheel.Throttle = T_ < 3.f ? Gas : 1.f; D->Wheel.Steer = T_ < 3.f ? Turn : 0.f; D->Tick(1.f / 60.f); D->Cues.clear(); if (C.At.Dist(A) > 1.5f) { A = C.At; Last = T_; } } Bad += T_ < 40.f; }
+	std::printf("only gas for 40 s from %d places close to a wall: %d stay stuck\n", Runs, Bad); T(Runs == 200); T(Bad <= 6);
+}
 static void Lanes() { // traffic starts on the road and never on top of somebody
 	int Off = 0, Moving = 0, Touch = 0; for (uint32_t Seed = 1; Seed <= 24; ++Seed) {
 		Heist Hs(Seed, EHardness::Normal, {}); World W(Hs.Map); auto D = std::make_unique<Drive>(W, Seed, EHardness::Normal); D->SetFoot({2.f, -2.2f}, {0.f, 1.f}, 0.f, false, false); const auto Check = [&] { for (const Auto& C : D->Cars) if (!C.bGhost && C.By == EDriver::Traffic) { ++Moving; Off += D->KindOf(C.At) != 0; Touch += Len(C.V) > 0.5f && Drive::Gap(C, D->Me.At) < 0.1f; } }; Check(); for (int K = 0; K < 60; ++K) D->Step(); Check();
@@ -124,6 +131,6 @@ static void Corner() { // pressed into the outer corner of the town, where the c
 }
 int main(int Argc, char** Argv) {
 	Bench Field(true); Table(Field); if (Argc > 1 && !std::strcmp(Argv[1], "--table")) return 0; std::printf("\n");
-	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Standing(); Gray(); Corner(); Nook();
+	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Wedged(); Standing(); Gray(); Corner(); Nook();
 	std::printf("drive_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }

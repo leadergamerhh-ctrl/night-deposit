@@ -122,7 +122,7 @@ inline Job::Job(const JobSetup& S) : Setup(S), T(JobTune::For(S.Level)), H(S.See
 	for (const auto& G : jobmap::Shelf) Counters.push_back(Counter{G.At, G.Stand, G.Kind, G.Kind == EBag::Furs ? 1 : 0});
 	for (int K = 0; K < 2; ++K) for (const Spot& P : W.Spawns()) { float L = 0.f; Pt Q = W.Nearest(P.At); for (const Pt& N : W.Path(Q, W.Nearest(K ? jobmap::BackOut : jobmap::FrontOut))) { L += Q.Dist(N); Q = N; } WayIn[K].push_back(L > 0.f ? L : 200.f); }
 	bRoadblock = S.Counters.count(ECounter::Roadblock) > 0; bOpen = S.OpenFor > 0.f; W.bShutterOpen = bOpen; W.Settle(); ClockDue = T.ClockEvery + (bOpen ? S.OpenFor : 0.f); PunchesLeft = T.CrewPunches;
-	bCarInAlley = true; CarAt = jobmap::CarAlley; CarYaw = 1.5708f; Car = ECarState::Here; CarSlot = W.Park(CarAt, Pt{-1.f, 0.f}, 0);
+	bCarInAlley = true; CarAt = jobmap::CarAlley; CarYaw = 1.5708f; Car = ECarState::Here; CarSlot = W.Park(CarAt, Pt{-1.f, 0.f}, 0, 0);
 	const EKind K[] = {EKind::Dot, EKind::Sal, EKind::Augie}; const int G[] = {3, 1, 2}; const Pt P[] = {{7.6f, 13.2f}, {1.6f, 13.4f}, {3.4f, 13.2f}};
 	for (int I = 0; I < 3; ++I) { Mate& M = Crew[I]; M.Id = 100 + I; M.Kind = K[I]; M.Gun = G[I]; M.At = M.Last = M.Goal = M.Slot = W.Nearest(P[I]); M.Face = Pt{0.f, -1.f}; M.Health = T.MateHealth; M.Armour = T.MateArmour; M.Mag = Guns[G[I]].Magazine; M.NextThink = 0.1f * float(I); }
 	const Pt Places_[] = {jobmap::ClerkAt, {2.9f, 2.1f}, {0.2f, 2.6f}, {0.9f, 1.2f}, {2.6f, 5.7f}}; // clerk and customers
@@ -158,15 +158,15 @@ inline void Job::Tick(float Dt) {
 // Who and what the player cannot walk through although it is not part of the map.
 inline void Job::Around(float D) {
 	std::vector<World::Car> Cars; std::vector<Pt> Up; const auto Near = [&](Pt P, float R) { return std::fabs(P.X - Me.At.X) < R && std::fabs(P.Y - Me.At.Y) < R; };
-	for (const ParkedBox& B : Boxes) if (B.Coming > 0.f && Near(B.Now(), 30.f)) Cars.push_back({B.Now(), Heading(B.Yaw), 3, true});
-	if (Car == ECarState::Coming && CarIn < 4.f) Cars.push_back({CarAt, Heading(CarYaw), 0, true});
+	for (const ParkedBox& B : Boxes) if (B.Coming > 0.f) Cars.push_back({B.Now(), Heading(B.Turn()), 3, true});
+	if (Car == ECarState::Coming && CarIn < CarRoll) Cars.push_back({CarLane(CarAt, CarLeft()), Heading(LaneYaw(CarAt, CarLeft())), 0, true}); if (Pull.Out >= 0.f) Cars.push_back({CarLane(Pull.At, -Pull.Out), Heading(LaneYaw(Pull.At, -Pull.Out)), 0, true});
 	const auto Put = [&](Pt P) { if (Near(P, 3.f)) Up.push_back(P); };
 	for (const Guard& G : H.Guards) if (G.Up()) Put(G.At);
 	for (const Cop& C : Cops) if (C.bUp && C.Z < 1.f && C.Task != ECop::Surrender) Put(C.At);
 	const size_t Foes = Up.size(); for (const Mate& M : Crew) if (M.Up() && M.Task != EMate::InCar) Put(M.At);
 	for (const Civ& C : Civs) if (C.Task != ECiv::Gone && C.Task != ECiv::Floor && C.Task != ECiv::Tied) Put(C.At);
 	bool bBy = false; for (size_t K = Foes; K < Up.size(); ++K) bBy |= Up[K].Dist(Me.At) < 0.62f; const bool bPush = std::hypot(In.MoveX, In.MoveY) > 0.3f && Me.Speed < 0.6f;
-	Press = !bBy ? 0.f : Press > 0.35f ? Press : bPush ? Press + D : std::max(0.f, Press - D); if (Press > 0.35f) Up.resize(Foes); // nobody friendly can shut him in: after a moment they squeeze past each other
+	Press = !bBy ? 0.f : Press > 0.7f ? Press : bPush ? Press + D : std::max(0.f, Press - D); if (Press > 0.7f) Up.resize(Foes); // nobody friendly can shut him in: after a moment they squeeze past each other
 	W.Rolls(0, Cars); W.Stands(0, std::move(Up));
 }
 inline bool Job::GetPath(Pt A, Pt B, std::vector<Pt>& Out) { if (PathsLeft <= 0) return false; --PathsLeft; Out = W.Path(A, B); return true; }
@@ -183,7 +183,8 @@ inline void Job::Apart(float Dt) {
 	const auto Push = [&](Body& B, Pt By) { const Pt Q = W.Slide(B.At, By); if (W.Free(Q)) B.At = Q; };
 	for (int A = 0; A < N; ++A) {
 		if (!Me.bInCar) if (const Pt D = All[A]->At - Me.At; std::fabs(D.X) < 0.6f && std::fabs(D.Y) < 0.6f && Len(D) < 0.6f) { // pushed by the player: step aside
-			const Pt N1 = Len(D) > 0.02f ? Norm(D) : Pt{1.f, 0.f}; Push(*All[A], N1 * std::min(0.6f - Len(D), Dt * 3.2f));
+			const Pt N1 = Len(D) > 0.02f ? Norm(D) : Pt{1.f, 0.f}; const Pt Old = All[A]->At; const float Step = std::min(0.6f - Len(D), Dt * 3.2f); Push(*All[A], N1 * Step);
+			if (All[A]->At.Dist(Old) < 0.3f * Step) { const Pt F = Heading(Me.Yaw), S = Pt{F.Y, -F.X} * (F.Y * D.X - F.X * D.Y >= 0.f ? 1.f : -1.f); Push(*All[A], S * (Dt * 2.4f)); if (All[A]->At.Dist(Old) < 0.3f * Step) Push(*All[A], S * (Dt * -2.4f)); } // his back is to a wall: he moves along it
 			if (All[A]->Id >= 100 && All[A]->Id < 103 && Me.Speed > 0.5f) { Mate& M = Crew[All[A]->Id - 100]; const Pt F = Heading(Me.Yaw), S{F.Y, -F.X}; M.Aside = 0.9f; M.AsideTo = M.At + S * (S.X * D.X + S.Y * D.Y >= 0.f ? 1.1f : -1.1f); }
 		}
 		for (int B = A + 1; B < N; ++B) { const Pt D = All[B]->At - All[A]->At; if (std::fabs(D.X) > 0.55f || std::fabs(D.Y) > 0.55f) continue; const float L = Len(D); if (L > 0.55f) continue;
@@ -204,8 +205,9 @@ inline bool Job::WalkOn(Body& B, std::vector<Pt>& Path, float Speed, float Dt) {
 }
 
 inline bool Job::SwitchGun(int Slot) {
-	Slot = Slot < 0 ? 1 - Me.Slot : Slot & 1; if (Slot == Me.Slot || Me.Switch > 0.f || (Me.bDown && Slot == 0)) return false;
-	Me.Slot = Slot; Me.Switch = 0.55f * (Setup.Tricks & QuickHands ? 0.75f : 1.f); Me.ReloadLeft = Me.Go.FireSoon = Me.Go.ReloadSoon = 0.f; Say(EJobCue::GunSwitch, 0, Me.At, 1.2f, float(int(Me.Gun[Slot]))); return true;
+	Slot = Slot < 0 ? 1 - Me.Slot : Slot & 1; if (Slot == Me.Slot || (Me.bDown && Slot == 0)) return false;
+	const float All = 0.55f * (Setup.Tricks & QuickHands ? 0.75f : 1.f); Me.Switch = Me.Switch > 0.69f * All ? 0.69f * All : All; Me.Slot = Slot; // in the middle of a change he turns round at once; the gun that has not left his hand yet is back sooner
+	Me.ReloadLeft = Me.Go.FireSoon = Me.Go.ReloadSoon = 0.f; Say(EJobCue::GunSwitch, 0, Me.At, 1.2f, float(int(Me.Gun[Slot]))); return true;
 }
 inline SafeLock::EEvent Job::Dial(int Dir) { return bDialling && Me.Stun <= 0.f ? H.Turn(Dir) : SafeLock::EEvent::None; }
 inline bool Job::Handle() { return bDialling && H.PullHandle(); }

@@ -53,7 +53,7 @@ struct Spot { Pt At; Pt Face; float Z = 0.f; int Kind = 0; }; // cover: 1 low, 2
 class World {
 public:
 	struct Lane { Pt A, B; int Next[3]; float Speed; bool bWalk; int Junction; bool bNorthSouth; int Kind; }; // Next: straight, left, right or -1. Kind: 0 street, 1 crossing or turn, 2 alley
-	struct Car { Pt At, Face; int Model; bool bHere; };                                                        // Model as in district::CarDef
+	struct Car { Pt At, Face; int Model; bool bHere; int Who = 1; };                                                        // Model as in district::CarDef
 	struct Place { const char* Id; const char* Name; Pt At, Face; int Kind; };                                 // 0 job, 1 hideout, 2 small score, 3 call box, 4 secret, 5 other
 
 	Room& Shop;                                     // doors, power, smoke inside, as today
@@ -273,12 +273,14 @@ public:
 	// Standing cars are walls, cover and obstacles. A car that drives off leaves its place; one that stops takes one.
 	const std::vector<Car>& Cars() const { return CarList; }
 	void Leave(int Id) { if (Id >= 0 && size_t(Id) < CarList.size() && CarList[size_t(Id)].bHere) { Car& C = CarList[size_t(Id)]; C.bHere = false; Stamp(C, -1); Hide(); } }
-	int Park(Pt At, Pt Face, int Model) {
+	int Park(Pt At, Pt Face, int Model, int Who = 1) { // Who: 0 the job, which shows and moves it, 1 the streets. NRDrive.h knows every car that stands, whoever parked it
 		size_t K = Planned; while (K < CarList.size() && CarList[K].bHere) ++K;
-		if (K >= CarList.size()) CarList.resize(K + 1); CarList[K] = Car{At, Norm(Face), Model, true}; Stamp(CarList[K], 1); Hide(); return int(K);
+		if (K >= CarList.size()) CarList.resize(K + 1); CarList[K] = Car{At, Norm(Face), Model, true, Who}; Stamp(CarList[K], 1); Hide(); return int(K);
 	}
+	void Own(int Id, int Who) { if (Id >= 0 && size_t(Id) < CarList.size()) CarList[size_t(Id)].Who = Who; }
 	// What moves and still stops the player: cars that drive (0 from the job, 1 from the streets) and people on their feet. Only his own body and eye ask for them; everybody else has his own way round.
-	void Rolls(int Who, const std::vector<Car>& L) { auto& R = Rolling[size_t(Who)]; R.clear(); for (const Car& C : L) for (bool bCab : {false, true}) R.push_back(CarSlab(C, -2, bCab)); }
+	void Rolls(int Who, const std::vector<Car>& L) { auto& R = Rolling[size_t(Who)]; R.clear(); for (const Car& C : L) for (bool bCab : {false, true}) R.push_back(CarSlab(C, -2, bCab)); Told[size_t(Who)] = L; }
+	const std::vector<Car>& Rolls(int Who) const { return Told[size_t(Who)]; } // so that the cars of the job and those of the streets brake for each other
 	void Stands(int Who, std::vector<Pt> L) { Folk[size_t(Who)] = std::move(L); }
 	bool Rolled(Pt P, float Z, float Tall, float R = Body) const { for (const auto& L : Rolling) for (size_t K = 0; K < L.size(); K += 2) if (P.Dist(L[K].At) < L[K].R + R && Bars(L[K], P, Z, Tall) && Off(L[K], P) < R) return true; return false; }
 	// Where he ends up between them. What he walks into stops him; what comes to him pushes him along, no faster than Shove metres a second.
@@ -317,7 +319,7 @@ private:
 		std::array<std::vector<float>, 2> Indoor; std::vector<uint8_t> Old; // Old: sectors whose Far is not true any more
 		std::vector<Spot> Spawns, Posts, Cover; std::vector<Lane> Lanes; std::vector<Place> Places;
 	};
-	std::shared_ptr<const Data> Map; size_t Planned = 0; std::vector<Car> CarList; std::vector<Slab> CarSlabs; std::vector<Spot> CoverList; std::array<std::vector<Slab>, 2> Rolling; std::array<std::vector<Pt>, 2> Folk;
+	std::shared_ptr<const Data> Map; size_t Planned = 0; std::vector<Car> CarList; std::vector<Slab> CarSlabs; std::vector<Spot> CoverList; std::array<std::vector<Slab>, 2> Rolling; std::array<std::vector<Pt>, 2> Folk; std::array<std::vector<Car>, 2> Told;
 	mutable std::vector<float> G; mutable std::vector<int> Came; mutable std::vector<uint32_t> Mark; mutable uint32_t Now = 0; mutable float T0_ = 0.f, T1_ = 0.f;
 
 	static Pt Mix(Pt A, Pt B, float T) { return Pt{A.X + (B.X - A.X) * T, A.Y + (B.Y - A.Y) * T}; }

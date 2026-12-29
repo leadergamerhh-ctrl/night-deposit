@@ -63,16 +63,35 @@ inline void Job::StepBags(float Dt) {
 		if (B.Fly > 0.f) { B.Fly -= Dt; const float K = std::clamp(1.f - B.Fly / B.FlyTotal, 0.f, 1.f); B.Z = 1.2f * (1.f - K) + 1.6f * K * (1.f - K); if (B.Fly <= 0.f) { B.At = W.Nearest(B.To); B.Z = 0.f; Say(EJobCue::BagLands, B.Id, B.At, 0.1f, float(int(B.Kind))); H.AddNoise(B.At, 3.5f); if (Car == ECarState::Here && B.At.Dist(CarAt) < T.LoadReach) { B.bLoaded = true; B.At = CarAt; Say(EJobCue::BagLoaded, 0, CarAt, 0.8f, float(BagsLoaded())); } } } }
 	if (const int N = BagsLoaded(); N >= T.BagsNeeded && !bHalf) { bHalf = true; Say(EJobCue::EnoughBags, 0, CarAt); } else if (N == 8 && !(Result.Bags == 8)) { Result.Bags = 8; Say(EJobCue::AllBags, 0, CarAt); }
 }
+// The driver of an arriving car brakes for whoever is in front of him: 1 drive on, 0 stand.
+inline float Job::Brake(Pt At, Pt F, float Fast, bool* bMe) const {
+	float Go = 1.f; const auto See = [&](Pt P, float Half, float Side) { const Pt D = P - At; const float Far = D.X * F.X + D.Y * F.Y - 2.66f - Half, Off = std::fabs(D.Y * F.X - D.X * F.Y); if (Far <= -0.5f || Off >= Side) return false; const float K = std::clamp((Far - 1.f) / (0.5f + Fast * 0.7f), 0.f, 1.f); if (K >= Go) return false; Go = K; return true; };
+	for (const auto& C : W.Rolls(1)) { const float A = std::fabs(C.Face.X * F.X + C.Face.Y * F.Y), B = std::sqrt(std::max(0.f, 1.f - A * A)); const Pt H_ = World::CarSize(C.Model); See(C.At, H_.X * A + H_.Y * B, 1.15f + H_.Y * A + H_.X * B); }
+	const bool b = !Me.bInCar && See(Me.At, 0.f, 1.6f); if (bMe) *bMe = b; return Go;
+}
+inline void Job::Sweep(Pt At, Pt F, float Fast) { // nobody else is run through: they step out of the way
+	const auto Try = [&](Body& B) { const Pt D = B.At - At; const float X = D.X * F.X + D.Y * F.Y, Y = D.Y * F.X - D.X * F.Y; if (X < -3.f || X > 3.6f + 0.5f * Fast || std::fabs(Y) > 1.3f) return; const Pt L{-F.Y, F.X}, Q = W.Slide(B.At, L * ((Y >= 0.f ? 1.f : -1.f) * std::min(0.12f, 1.32f - std::fabs(Y)))); if (W.Free(Q)) B.At = Q; };
+	for (Mate& M : Crew) if (M.Task != EMate::InCar && M.Task != EMate::Arrested) Try(M); for (Cop& C : Cops) if (C.bUp && C.Z < 1.f) Try(C); for (Civ& C : Civs) if (C.Task != ECiv::Gone) Try(C);
+}
+inline void Job::HandOver() {
+	for (const ParkedBox& B : Boxes) W.Own(B.Slot >= 0 ? B.Slot : W.Park(B.Now(), Heading(B.Turn()), 3), 1); Boxes.clear(); Pull.Out = -1.f;
+	if (CarSlot >= 0) { W.Own(CarSlot, 1); CarSlot = -1; Car = ECarState::None; }
+}
 inline void Job::StepCar(float Dt) {
-	if (Car == ECarState::Coming) { const float Was_ = CarIn; CarIn -= Dt; if (Was_ > 12.f && CarIn <= 12.f) Line(2, ELine::CarSoon, 0.f);
-		if (CarIn <= 0.f) { CarAt = bCarInAlley ? jobmap::CarAlley : jobmap::CarStreet; CarYaw = 1.5708f; CarIn = 0.f; Car = ECarState::Here; CarSlot = W.Park(CarAt, Pt{-1.f, 0.f}, 0);
+	if (Pull.Out >= 0.f) { // it pulls out, brakes for people, and is gone when nobody can see it any more
+		const Pt P = CarLane(Pull.At, -Pull.Out), F = Heading(LaneYaw(Pull.At, -Pull.Out)); const float Want = 14.f * Brake(P, F, Pull.V); Pull.V += std::clamp(Want - Pull.V, -14.f * Dt, 3.6f * Dt); Pull.Out += Pull.V * Dt; Sweep(P, F);
+		if (Pull.Out > 88.f || (Pull.Out > 26.f && !W.Sees(Me.At, Me.Z + 1.6f, P, 1.4f)) || (Car == ECarState::Coming && CarIn < CarRoll + 1.f)) Pull.Out = -1.f;
+	}
+	if (Car == ECarState::Coming) { const float Was_ = CarIn; if (CarIn >= CarRoll) { CarIn -= Dt; CarHeld = 0.f; if (Was_ > 12.f && CarIn <= 12.f) Line(2, ELine::CarSoon, 0.f); CarAt = bCarInAlley ? jobmap::CarAlley : jobmap::CarStreet; }
+		else { const Pt P = CarLane(CarAt, CarLeft()), F = Heading(LaneYaw(CarAt, CarLeft())); bool bMe = false; const float Go = Brake(P, F, 2.f * CarFar * CarIn / (CarRoll * CarRoll), &bMe); CarIn -= Dt * Go; Sweep(P, F); if (Go < 0.05f && (CarHeld += Dt * (bMe ? 1.f : 0.3f)) > 3.f) { CarAt = P; CarIn = 0.f; } } // somebody will not let it through: it stops there
+		if (CarIn <= 0.f) { CarYaw = 1.5708f; CarIn = 0.f; Car = ECarState::Here; CarSlot = W.Park(CarAt, Pt{-1.f, 0.f}, 0, 0);
 			for (Mate& M : Crew) if (!W.Free(M.At)) M.At = W.Nearest(M.At); for (Cop& C : Cops) if (C.Z < 1.f && !W.Free(C.At)) C.At = W.Nearest(C.At); if (!W.Free(Me.At)) Me.At = W.Nearest(Me.At); for (LootBag& B : Bags) if (B.By == -2 && !B.bLoaded && !W.Free(B.At)) B.At = W.Nearest(B.At);
 			Say(EJobCue::CarHere, 0, CarAt, 1.f, bCarInAlley ? 1.f : 0.f); Line(2, ELine::CarHere, 0.f); } return; }
 	if (!Me.bInCar || Car != ECarState::Here) return;
 	CarIn -= Dt; bool bAll = true; for (const Mate& M : Crew) if (M.Up() && M.Task != EMate::InCar) bAll = false; if (!bAll && CarIn > 0.f) return;
 	for (const Cop& C : Cops) if (Fights(C) && C.At.Dist(CarAt) < 45.f && W.Sees(C.At, C.Z + 1.6f, CarAt, 1.4f)) Facts.insert(EFact::SawCar);
 	for (Mate& M : Crew) if (M.Task != EMate::InCar) { ++Result.Left; Result.bAllHome = false; M.Task = EMate::Arrested; }
-	Stage = EJobStage::Getaway; Car = ECarState::Driving; W.Leave(CarSlot); CarSlot = -1; Say(EJobCue::CarLeaves, 0, CarAt);
+	Stage = EJobStage::Getaway; Car = ECarState::Driving; W.Leave(CarSlot); CarSlot = -1; HandOver(); Say(EJobCue::CarLeaves, 0, CarAt);
 }
 inline int Job::BagsLeft() const { int N = 8; for (const LootBag& B : Bags) N -= B.bLoaded; return N; }
 inline void Job::Lose() { if (Over()) return; Stage = EJobStage::Lost; Pay(0.f); Result.Stage = Stage; Say(EJobCue::JobLost, 0, Me.At); }
@@ -117,8 +136,8 @@ inline void Job::EachThing(const std::function<void(int, EThing, Pt, float, floa
 	for (const Puff& P : Gas) F(P.Id, EThing::Gas, P.At, 0.f, P.Radius, P.Left); for (size_t K = 0; K < H.Map.Smoke.size(); ++K) F(570 + int(K), EThing::Smoke, H.Map.Smoke[K].At, 0.f, H.Map.Smoke[K].Radius, H.Map.Smoke[K].Left);
 	for (const Drop& D : Drops) F(D.Id, EThing::Ammo, D.At, 0.f, float(D.Id), D.Left); for (const Kit& K : Kits) F(K.Id, K.Kind == EDeploy::DoctorsBag ? EThing::DoctorsBag : EThing::AmmoCrate, K.At, 0.f, 0.f, float(K.Left));
 	for (const auto& G : H.Tools.Gadgets) if (!G.second.bSpent) F(500 + G.first % 60, EThing::Gadget, G.second.At, 0.f, 0.f, float(int(G.second.Type))); for (size_t K = 0; K < Counters.size(); ++K) if (Counters[K].State) F(580 + int(K), EThing::Counter, Counters[K].At, 0.f, 0.f, float(Counters[K].State));
-	for (const ParkedBox& B : Boxes) F(B.Id, B.Kind, B.Now(), 0.f, B.Yaw, B.Coming);
-	if (Car == ECarState::Here || (Car == ECarState::Coming && CarIn < 4.f)) F(599, EThing::GetawayCar, CarAt, 0.f, CarYaw, Car == ECarState::Here ? 1.f : 0.f);
+	for (const ParkedBox& B : Boxes) F(B.Id, B.Kind, B.Now(), 0.f, B.Turn(), B.Coming);
+	if (Car == ECarState::Here || (Car == ECarState::Coming && CarIn < CarRoll)) F(599, EThing::GetawayCar, CarLane(CarAt, CarLeft()), 0.f, LaneYaw(CarAt, CarLeft()), Car == ECarState::Here ? 1.f : 0.f); if (Pull.Out >= 0.f) F(598, EThing::GetawayCar, CarLane(Pull.At, -Pull.Out), 0.f, LaneYaw(Pull.At, -Pull.Out), 0.f);
 	for (const Thrown& G : Grenades) { const float K = 1.f - G.Left / G.Total; F(G.Id, EThing::Grenade, G.From + (G.To - G.From) * K, 1.7f * (1.f - K) + 5.f * K * (1.f - K), 0.f, G.Left); }
 }
 inline std::string Job::ResultJson() const {
