@@ -711,7 +711,7 @@ def alley(name="SM_Alley_6m", L=6.0, mouth=False, seed=3):
     def z(x, y):
         a = abs(y)
         e = 0 if mouth else min(1, (h - abs(x)) / .7)
-        fall = -.080 * (2 - max(a, CH)) / 1.75 - (.030 * (1 - (a / CH) ** 2) if a < CH else 0)
+        fall = -.028 * (2 - max(a, CH)) / 1.75 - (.014 * (1 - (a / CH) ** 2) if a < CH else 0)   # shallow: the rules walk on a level floor
         return fall * level(x) + .013 * max(0, e) * wave(x * 1.3, y * 1.6, seed) * ss(0, .5, 2 - a) * ss(CH, .6, a)
     U = lambda x, y: (y / 2, x / 2)
     gate = None if mouth else (-.225, .225)

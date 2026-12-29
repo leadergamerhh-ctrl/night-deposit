@@ -24,6 +24,7 @@ THIN = {"SM_StreetLamp": ((2600, 700, 160), (.02, .1, .3)), "SM_Elevated_Bay": (
         "SM_Sign_Hotel": ((4200, 1400, 420), (.02, .1, .2)), "SM_NeonCocktail": ((2600, 1000, 300), (.02, .08, .2)), "SM_NeonArrow": ((2600, 900, 300), (.02, .08, .2)), "SM_Dumpster_Period": ((3000, 700, 90), (.03, .12, .5)),
         "SM_Street_12m": ((WHOLE, 1900, 110), (0, 0, 0)), "SM_Intersection": ((WHOLE, 3300, 2800), (0, 0, 0)), "SM_Alley_6m": ((WHOLE, 60, 60), (0, 0, 0)), "SM_Alley_Mouth_1m": ((WHOLE, 420, 300), (0, 0, 0)),
         "SM_Junction_T": ((WHOLE, 3300, 2800), (0, 0, 0)), "SM_Junction_L": ((WHOLE, 3300, 2800), (0, 0, 0)), "SM_Yards": ((9000, 9000, 9000), (0, 0, 0)), "SM_Barricade": ((900, 300, 60), (.0, .05, .3)), "SM_Bld_Garage": ((6000, 2200, 500), (.03, .25, .9)), "SM_Bld_Hideout": ((9000, 3000, 700), (.02, .25, .9)),
+        "SM_Bld_Bank": ((15000, 7000, 3600), (.05, .3, .9)), "SM_Bld_Ferry": ((6000, 4500, 3000), (.05, .2, .4)), "SM_Bld_Power": ((6500, 5000, 3000), (.05, .2, .4)), "SM_Bld_Radio": ((7000, 5000, 3200), (.02, .05, .08)), "SM_Bld_Pier": ((4500, 3200, 2200), (.02, .05, .1)), "SM_RugRack": ((900, 300, 80), (.0, .05, .2)), "SM_Hideout_Room": ((15000, 4500, 700), (.0, .07, .5)), "SM_Hideout_Lane": ((6000, 2000, 400), (.0, .06, .4)),
         "SM_AlleyPipes": ((2600, 600, 120), (.02, .1, .4)), "SM_Laundry": ((3000, 700, 200), (.03, .1, .3)), "SM_CablesSpan": ((900, 300, 90), (.02, .1, .3)), "SM_PosterSet": ((3200, 900, 200), (.02, .06, .3)), "SM_Bench": ((1600, 400, 60), (.02, .1, .3)),
         "SM_Mailbox": ((1500, 350, 60), (.02, .08, .3)), "SM_Hydrant": ((1500, 350, 60), (.02, .06, .2)), "SM_TrashCan": ((1200, 260, 50), (.02, .08, .3)), "SM_Crate": ((1200, 220, 24), (.02, .1, .3)), "SM_FireAlarmBox": ((1600, 350, 60), (.02, .06, .3)),
         "SM_RooftopVent": ((1800, 420, 70), (.03, .1, .3)), "SM_SteamVent": ((900, 240, 60), (.02, .08, .3)), "SM_AlleyCat": ((2200, 500, 80), (.0, .02, .1)), "SM_Pigeon": ((1200, 260, 60), (.0, .02, .05)), "SM_CrateStack": ((2200, 420, 60), (.02, .1, .3)), "SM_TrunkStack": ((1600, 400, 60), (.02, .1, .3)),
@@ -145,15 +146,7 @@ def thin(o, name, want, least, lod):
     return q, n0
 
 
-def shade(q, samples=48, reach=2.2):
-    """Soft contact shadow per corner."""
-    sc = bpy.context.scene; me = q.data; c = me.color_attributes.new("AO", "FLOAT_COLOR", "CORNER"); me.color_attributes.active_color = c; sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = samples; sc.render.threads_mode = "FIXED"; sc.render.threads = 2
-    if not sc.world: sc.world = bpy.data.worlds.new("w")
-    sc.world.light_settings.distance = reach; sc.render.bake.target = "VERTEX_COLORS"; bpy.ops.object.select_all(action="DESELECT"); q.select_set(True); bpy.context.view_layer.objects.active = q; bpy.ops.object.bake(type="AO")
-    a = np.empty(len(me.loops) * 4, np.float32); me.color_attributes["AO"].data.foreach_get("color", a); return a.reshape(-1, 4)[:, 0]
-
-
-def grab(q, name, ao):
+def grab(q, name):
     """Plain arrays per corner: place, facing, texture, material, shade."""
     me = q.data; me.calc_loop_triangles(); nt = len(me.loop_triangles); L = np.empty(nt * 3, np.int64); me.loop_triangles.foreach_get("loops", L); mi = np.empty(nt, np.int64); me.loop_triangles.foreach_get("material_index", mi)
     vi = np.empty(len(me.loops), np.int64); me.loops.foreach_get("vertex_index", vi); P = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", P); P = P.reshape(-1, 3)[vi[L]]
@@ -163,7 +156,7 @@ def grab(q, name, ao):
         t = np.array([TILE.get(MATS[m][0], 1.0) for m in mats], np.float32)[np.repeat(mi, 3)][:, None]; T = P.reshape(-1, 3, 3); g = np.abs(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])).argmax(1).repeat(3)
         UV = np.where(g[:, None] == 0, P[:, [1, 2]], np.where(g[:, None] == 1, P[:, [0, 2]], P[:, [0, 1]])) / t
     T = UV.reshape(-1, 3, 2); UV = (T - np.floor(T.mean(1, keepdims=True))).reshape(-1, 2) if not name.startswith("SM_Bld") else UV
-    A = ao[L] if ao is not None else np.ones(len(L), np.float32)
+    A = np.ones(len(L), np.float32)   # soften() fills it in when everything is packed
     return dict(P=P, N=N, UV=UV, M=np.repeat(mi, 3).astype(np.int16), A=A, mats=np.array(mats))
 
 
@@ -173,8 +166,8 @@ def models(only):
         if only and not any(k in name for k in only) or name in ("SM_PuddleDecal", "SM_Street_Crossing"): continue
         want, least = THIN.get(name) or (BLD if name.startswith("SM_Bld") else ((2500, 1100, 420), (.0, .0, .0))); note = []
         for lod in range(3):
-            q, n0 = (plain(name), 0) if lod == 2 and name == "SM_Street_12m" or lod and name == "SM_Alley_6m" else thin(o, name, want, least, lod); ao = shade(q, (64, 32, 16)[lod], 1.0 if name.startswith(("SM_Sedan", "SM_Taxi", "SM_Police")) else 2.2) if not name.startswith("SM_Name") else None
-            d = grab(q, name, ao); np.savez_compressed(f"{CACHE}/{name}.{lod}.npz", **d); note.append((n0, len(d["P"]) // 3)); bpy.data.objects.remove(q)
+            q, n0 = (plain(name), 0) if lod == 2 and name == "SM_Street_12m" or lod and name == "SM_Alley_6m" else thin(o, name, want, least, lod)
+            d = grab(q, name); np.savez_compressed(f"{CACHE}/{name}.{lod}.npz", **d); note.append((n0, len(d["P"]) // 3)); bpy.data.objects.remove(q)
         say(name, note)
 
 
@@ -219,10 +212,11 @@ int main(int, char** v) {
 	for (int pass = 0; pass < 3; ++pass) { std::vector<uint8_t> was(solid); std::vector<float> A(E); for (int k = 0; k < H; ++k) for (int j = 0; j < D; ++j) for (int i = 0; i < W; ++i) { const size_t n = at(i, j, k); if (!was[n]) continue; float s[8] = {}; int m = 0; for (int y = -1; y <= 1; ++y) for (int x = -1; x <= 1; ++x) if (i + x >= 0 && j + y >= 0 && i + x < W && j + y < D && !was[at(i + x, j + y, k)]) { ++m; for (int c = 0; c < 8; ++c) s[c] += A[at(i + x, j + y, k) * 8 + c]; } if (m) { for (int c = 0; c < 8; ++c) E[n * 8 + c] = s[c] / m; solid[n] = 0; } } }
 	std::vector<uint8_t> out(N * 8); for (size_t n = 0; n < N; ++n) { const float* g = &E[n * 8]; for (int c = 0; c < 4; ++c) out[n * 4 + c] = uint8_t(std::min(255.f, std::sqrt(g[c] / 1.2f) * 255.f + .5f)); const float m = g[0] + g[1] + g[2] + g[3] + 1e-5f; for (int c = 0; c < 3; ++c) out[N * 4 + n * 4 + c] = uint8_t(std::clamp(g[4 + c] / m * 127.f + 128.f, 0.f, 255.f)); out[N * 4 + n * 4 + 3] = uint8_t(g[7] * 255.f); }
 	f = fopen(v[2], "wb"); fwrite(out.data(), 1, out.size(), f); fclose(f);
-	std::vector<Box> wall; for (const Box& q : B) if (q.kind == 0 && q.z1 > 3 && q.z0 < 1 && q.hx > 1 && q.hy > 1) wall.push_back(q);   // what is behind the houses
+	std::vector<Box> wall; for (const Box& q : B) if (q.kind == 0 && q.z1 > 3 && q.z0 < 1 && q.hx > 1 && q.hy > 1 && q.hx < 40 && q.hy < 40) { Box w = q; w.hx -= .2f; w.hy -= .2f; wall.push_back(w); }   // a hand narrower than drawn, so a look along the edge counts
+	// what is behind the houses
 	const int NT = nt, stride = (NT + 7) / 8; std::vector<uint8_t> vis(size_t(CW) * CD * stride, 0); const auto in = [&](float x, float y, float g) { if (std::fabs(x) < 4.4f && y > -.2f && y < 11.4f) return false; for (const Box& q : wall) { const float a = x - q.x, b = y - q.y; if (std::fabs(a * q.c + b * q.s) < q.hx + g && std::fabs(b * q.c - a * q.s) < q.hy + g) return true; } return false; };
-	for (int cy = 0; cy < CD; ++cy) for (int cx = 0; cx < CW; ++cx) { float e[14][3]; int ne = 0; for (int t = 0; t < 90 && ne < 14; ++t) { const float x = B0 + (cx + rnd()) * cell, y = B1 + (cy + rnd()) * cell; if (x > B2 + 1 || y > B3 + 1 || in(x, y, .05f)) continue; e[ne][0] = x; e[ne][1] = y; e[ne][2] = ne % 3 == 2 ? 3.6f : 1.3f + rnd(); ++ne; }
-		for (int t = 0; t < NT && ne; ++t) { const Thing& q = T[t]; bool see = std::max(q.x1 - q.x0, q.y1 - q.y0) > 40 || (q.x0 < B0 + (cx + 1) * cell && q.x1 > B0 + cx * cell && q.y0 < B1 + (cy + 1) * cell && q.y1 > B1 + cy * cell); /* the ground under the whole town, and what stands in this cell */ for (int k = 0; k < ne && !see; ++k) for (int s = 0; s < 11 && !see; ++s) { const float u = s < 8 ? float(s & 1) * .96f + .02f : rnd(), w = s < 8 ? float(s >> 1 & 1) * .96f + .02f : rnd(), h = s < 8 ? (s & 4 ? .98f : .3f) : rnd(), p[3] = {q.x0 + (q.x1 - q.x0) * u, q.y0 + (q.y1 - q.y0) * w, q.z0 + (q.z1 - q.z0) * h}; bool b = false; for (const Box& c : wall) { if (hit(c, e[k], p)) { // a house does not hide itself
+	for (int cy = 0; cy < CD; ++cy) for (int cx = 0; cx < CW; ++cx) { float e[40][3]; int ne = 0; for (int t = 0; t < 400 && ne < 40; ++t) { const float x = B0 + (cx + (t < 16 ? (t % 4) / 3.f : rnd())) * cell, y = B1 + (cy + (t < 16 ? (t / 4) / 3.f : rnd())) * cell; if (x > B2 + 1 || y > B3 + 1 || in(x, y, .05f)) continue; e[ne][0] = x; e[ne][1] = y; e[ne][2] = ne % 3 == 2 ? 3.4f + 2.2f * rnd() : 1.3f + rnd(); ++ne; }
+		for (int t = 0; t < NT && ne; ++t) { const Thing& q = T[t]; bool see = std::max(q.x1 - q.x0, q.y1 - q.y0) > 40 || (q.x0 < B0 + (cx + 1) * cell && q.x1 > B0 + cx * cell && q.y0 < B1 + (cy + 1) * cell && q.y1 > B1 + cy * cell); /* the ground under the whole town, and what stands in this cell */ for (int k = 0; k < ne && !see; ++k) for (int s = 0; s < 26 && !see; ++s) { const float u = s < 8 ? float(s & 1) * .96f + .02f : rnd(), w = s < 8 ? float(s >> 1 & 1) * .96f + .02f : rnd(), h = s < 8 ? (s & 4 ? .98f : .3f) : rnd(), p[3] = {q.x0 + (q.x1 - q.x0) * u, q.y0 + (q.y1 - q.y0) * w, q.z0 + (q.z1 - q.z0) * h}; bool b = false; for (const Box& c : wall) { if (hit(c, e[k], p)) { // a house does not hide itself
 				if (std::fabs((q.x0 + q.x1) * .5f - c.x) < 1.2f && std::fabs((q.y0 + q.y1) * .5f - c.y) < 1.2f) continue; b = true; break; } } see = !b; }
 			if (see) vis[(size_t(cy) * CW + cx) * stride + t / 8] |= uint8_t(1 << (t % 8)); } }
 	f = fopen(v[3], "wb"); fwrite(vis.data(), 1, vis.size(), f); fclose(f); return 0; }
@@ -263,6 +257,88 @@ def rooms(P, M, mats):
     u = np.unique(lab, return_inverse=True)[1] % 250 + 1; full = np.zeros(len(hot), np.uint8); full[hot] = u; return np.repeat(full, 3)
 
 
+SOFT = r"""
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <unordered_map>
+#include <vector>
+using namespace std; struct V { float x, y, z; }; static V operator+(V a, V b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; } static V operator-(V a, V b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; } static V operator*(V a, float k) { return {a.x * k, a.y * k, a.z * k}; } static float dot(V a, V b) { return a.x * b.x + a.y * b.y + a.z * b.z; } static V cross(V a, V b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; } static float len(V a) { return sqrt(dot(a, a)); }
+struct Tri { V a, u, v; }; struct Node { float lo[3], hi[3]; int l, r, n; }; static vector<Tri> T; static vector<int> O; static vector<Node> B; static vector<V> C;
+static int build(int a, int b) { const int k = int(B.size()); B.push_back({}); Node N; for (int i = 0; i < 3; ++i) N.lo[i] = 1e9f, N.hi[i] = -1e9f; float lo[3] = {1e9f, 1e9f, 1e9f}, hi[3] = {-1e9f, -1e9f, -1e9f}; for (int i = a; i < b; ++i) { const Tri& t = T[O[i]]; const V p[3] = {t.a, t.a + t.u, t.a + t.v}; for (const V& q : p) { const float* f = &q.x; for (int j = 0; j < 3; ++j) N.lo[j] = min(N.lo[j], f[j] - 1e-4f), N.hi[j] = max(N.hi[j], f[j] + 1e-4f); } const float* f = &C[O[i]].x; for (int j = 0; j < 3; ++j) lo[j] = min(lo[j], f[j]), hi[j] = max(hi[j], f[j]); }
+	if (b - a <= 4) { N.l = a; N.r = 0; N.n = b - a; } else { int x = 0; for (int j = 1; j < 3; ++j) if (hi[j] - lo[j] > hi[x] - lo[x]) x = j; const int m = (a + b) / 2; nth_element(O.begin() + a, O.begin() + m, O.begin() + b, [&](int p, int q) { return (&C[p].x)[x] < (&C[q].x)[x]; }); N.n = 0; N.l = build(a, m); N.r = build(m, b); } B[k] = N; return k; }
+static bool hit(V o, V d, float far) { const float I[3] = {1 / (fabs(d.x) < 1e-7f ? 1e-7f : d.x), 1 / (fabs(d.y) < 1e-7f ? 1e-7f : d.y), 1 / (fabs(d.z) < 1e-7f ? 1e-7f : d.z)}, P[3] = {o.x, o.y, o.z}; int S[64], n = 0; S[n++] = 0; while (n) { const Node& N = B[S[--n]]; float t0 = 0, t1 = far; for (int j = 0; j < 3; ++j) { float a = (N.lo[j] - P[j]) * I[j], b = (N.hi[j] - P[j]) * I[j]; if (a > b) swap(a, b); t0 = max(t0, a); t1 = min(t1, b); } if (t0 > t1) continue; if (!N.n) { S[n++] = N.l; S[n++] = N.r; continue; }
+	for (int i = N.l; i < N.l + N.n; ++i) { const Tri& t = T[O[i]]; const V p = cross(d, t.v); const float e = dot(t.u, p); if (fabs(e) < 1e-12f) continue; const V s = o - t.a; const float u = dot(s, p) / e; if (u < 0 || u > 1) continue; const V q = cross(s, t.u); const float v = dot(d, q) / e; if (v < 0 || u + v > 1) continue; const float w = dot(t.v, q) / e; if (w > 1e-4f && w < far) return true; } } return false; }
+static float open_(V p, V n, float far, uint32_t s) { const V a = fabs(n.z) < .9f ? V{0, 0, 1} : V{1, 0, 0}; V u = cross(a, n); u = u * (1 / len(u)); const V v = cross(n, u); int k = 0; const int R = 40; const float turn = float(s % 628) * .01f; for (int i = 0; i < R; ++i) { const float z = (i + .5f) / R, r = sqrt(z), h = sqrt(1 - z), w = i * 2.399963f + turn; k += !hit(p, u * (r * cos(w)) + v * (r * sin(w)) + n * h, far); } return float(k) / R; }
+int main(int, char** A) { FILE* f = fopen(A[1], "rb"); int nm, nv, ni; if (fread(&nm, 4, 1, f) != 1 || fread(&nv, 4, 1, f) != 1 || fread(&ni, 4, 1, f) != 1) return 1; struct L { float s, far; int v0, nv, i0, ni; }; vector<L> M(nm); vector<uint8_t> D(size_t(nv) * 16); vector<uint16_t> I(ni); if (fread(M.data(), sizeof(L), nm, f) != size_t(nm) || fread(D.data(), 1, D.size(), f) != D.size() || fread(I.data(), 2, ni, f) != size_t(ni)) return 1; fclose(f);
+	for (const L& m : M) { T.clear(); O.clear(); B.clear(); C.clear(); const auto at = [&](int i) { const int16_t* p = reinterpret_cast<const int16_t*>(&D[size_t(m.v0 + i) * 16]); return V{p[0] * m.s / 32767, p[1] * m.s / 32767, p[2] * m.s / 32767}; }; const auto facing = [&](int i) { const int8_t* n = reinterpret_cast<const int8_t*>(&D[size_t(m.v0 + i) * 16 + 8]); V v{float(n[0]), float(n[1]), float(n[2])}; const float l = len(v); return l > 1 ? v * (1 / l) : V{0, 0, 1}; };
+		for (int t = 0; t < m.ni; t += 3) { const V a = at(I[m.i0 + t]), b = at(I[m.i0 + t + 1]), c = at(I[m.i0 + t + 2]); T.push_back({a, b - a, c - a}); C.push_back((a + b + c) * (1 / 3.f)); O.push_back(t / 3); } if (T.empty()) continue; build(0, int(T.size()));
+		struct Sum { float a = 0, w = 0; }; unordered_map<uint64_t, Sum> S; const auto key = [&](int i) { const V n = facing(i); const uint16_t* p = reinterpret_cast<const uint16_t*>(&D[size_t(m.v0 + i) * 16]); uint64_t k = uint64_t(p[0]) << 32 | uint64_t(p[1]) << 16 | p[2]; return k ^ uint64_t(int(round(n.x * 3)) + 4) << 48 ^ uint64_t(int(round(n.y * 3)) + 4) << 53 ^ uint64_t(int(round(n.z * 3)) + 4) << 58; };
+		for (int t = 0; t < m.ni; t += 3) for (int k = 0; k < 3; ++k) { const int i = I[m.i0 + t + k]; const V p = at(i), n = facing(i), g = C[t / 3] - p; const float d = len(g); V face = cross(T[t / 3].u, T[t / 3].v); const float l = len(face); if (l < 1e-9f) continue; face = face * (1 / l); if (dot(face, n) < 0) face = face * -1.f; float a = 0; for (const float in : {.03f, .10f, .30f, .8f}) { const float q = min(in, d * (in < .05f ? .3f : .55f)); a = open_(p + g * (q / max(d, 1e-6f)) + face * .003f, n, m.far, uint32_t(i * 7 + k)); if (a > .06f || q < in) break; } Sum& s = S[key(i)]; const float w = a > .06f ? 1.f : .02f; s.a += a * w; s.w += w; }
+		for (int i = 0; i < m.nv; ++i) { const auto s = S.find(key(i)); if (s != S.end() && s->second.w > 0) D[size_t(m.v0 + i) * 16 + 7] = uint8_t(min(255.f, 255 * s->second.a / s->second.w + .5f)); } }
+	f = fopen(A[2], "wb"); fwrite(D.data(), 1, D.size(), f); fclose(f); return 0; }
+"""
+
+
+def soften(raw, verts, models):
+    """Soft contact shadow for the packed shapes, asked a little inside every corner: at the corners themselves lie joints and trims."""
+    import struct, subprocess, tempfile
+    L = [(m["s"], 1.0 if n.startswith(("SM_Sedan", "SM_Taxi", "SM_Police", "SM_Delivery")) else 2.2, *l) for n, m in models.items() if not n.startswith("SM_Name") for l in sorted({tuple(l) for l in m["l"]})]; t = tempfile.mkdtemp() + "/"
+    open(t + "s.cpp", "w").write(SOFT); subprocess.run(["g++", "-std=c++17", "-O3", "-march=native", "-o", t + "s", t + "s.cpp"], check=True)
+    open(t + "in", "wb").write(struct.pack("3i", len(L), verts, (len(raw) - verts * 16) // 2) + b"".join(struct.pack("2f4i", *l) for l in L) + bytes(raw)); subprocess.run(["nice", "-n", "10", t + "s", t + "in", t + "out"], check=True); return open(t + "out", "rb").read() + bytes(raw[verts * 16:])
+
+
+def apart(raw, verts, models, want=(.004, .010, .025), but=("SM_Street_", "SM_Inter", "SM_Junction", "SM_Alley_", "SM_Yards", "SM_Sedan", "SM_Taxi", "SM_Police", "SM_Delivery")):
+    b = np.frombuffer(bytes(raw), np.uint8).copy(); V = b[:verts * 16].reshape(-1, 16); pos = V[:, :6].copy().view("<i2").reshape(-1, 3).astype(np.int32); I = b[verts * 16:].view("<u2"); moved = 0
+    side = lambda a, c, p: (c[0] - a[0]) * (p[1] - a[1]) - (c[1] - a[1]) * (p[0] - a[0])
+    def over(A, B):   # area two triangles share
+        P = [tuple(p) for p in A]; s = np.sign(side(B[0], B[1], B[2]))
+        for i in range(3):
+            Q = []
+            for p, q in zip(P, P[1:] + P[:1]):
+                u, v = s * side(B[i], B[(i + 1) % 3], p), s * side(B[i], B[(i + 1) % 3], q)
+                if u >= 0: Q.append(p)
+                if u * v < 0: Q.append((p[0] + (q[0] - p[0]) * u / (u - v), p[1] + (q[1] - p[1]) * u / (u - v)))
+            P = Q
+            if len(P) < 3: return 0
+        return abs(sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(P, P[1:] + P[:1]))) / 2
+    done = set()
+    for name, m in models.items():
+        if name.startswith(but): continue
+        S = m["s"]
+        for lod, (v0, nv, i0, ni) in enumerate(m["l"]):
+            if v0 in done: continue
+            done.add(v0); T = I[i0:i0 + ni].astype(np.int64).reshape(-1, 3); mat = V[v0 + T[:, 0], 6]; gap = want[lod]
+            for turn in range(4):
+                p = pos[v0:v0 + nv] / 32767 * S; q = p[T]; n = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]); a = np.linalg.norm(n, axis=1) + 1e-12; n = n / a[:, None]; lift = {}
+                for ax in range(3):
+                    o = [k for k in range(3) if k != ax]
+                    for sg in (-1, 1):
+                        f = np.where((n[:, ax] * sg > .999) & (a > 1e-4))[0]
+                        if not len(f): continue
+                        up = {}   # sheets: triangles of one paint that hang together
+                        def root(k):
+                            while up.setdefault(k, k) != k: k = up[k] = up[up[k]]
+                            return k
+                        for t in f:
+                            r = root(T[t, 0]); up[root(T[t, 1])] = r; up[root(T[t, 2])] = r
+                        sheet = np.array([root(T[t, 0]) for t in f]); size = np.bincount(sheet, a[f]); d = q[f][:, :, ax].mean(1) * sg; s = np.argsort(d); f, d, sheet = f[s], d[s], sheet[s]; lo, hi = q[f][:, :, o].min(1), q[f][:, :, o].max(1); end = np.searchsorted(d, d + gap - S / 32767 * .6)
+                        for x in range(len(f)):
+                            y = np.arange(x + 1, end[x])
+                            if len(y): y = y[(mat[f[y]] != mat[f[x]]) & np.all(lo[y] < hi[x] - .002, 1) & np.all(hi[y] > lo[x] + .002, 1)]
+                            for z in y:
+                                A, B, g = sheet[x], sheet[z], d[z] - d[x]
+                                if A == B or over(q[f[x]][:, o], q[f[z]][:, o]) < 1e-4: continue
+                                if g < S / 32767 * .6 and size[B] > size[A]: B, g = A, -g   # level: the smaller sheet goes in front
+                                k = (B, ax, sg); lift[k] = max(lift.get(k, 0), gap - g)
+                        for (B, x2, g2), h in list(lift.items()):
+                            if (x2, g2) != (ax, sg): continue
+                            c = np.unique(T[f[sheet == B]]); own = np.ones(nv, bool); rest = np.ones(len(T), bool); rest[f[sheet == B]] = False; own[np.unique(T[rest])] = False; c = c[own[c]]; pos[v0 + c, ax] += int(round(sg * h / S * 32767)); moved += len(c)
+                if not lift: break
+    V[:, :6] = np.clip(pos, -32767, 32767).astype("<i2").view(np.uint8).reshape(-1, 6); return b.tobytes(), moved
+
+
 def pack():
     import gzip
     import subprocess
@@ -273,6 +349,7 @@ def pack():
     for b in Q["buildings"]:
         n = "SM_Bld_" + ("Hideout" if b.get("id") == "hideout" else b["kind"]); sd = (b["x"] * .137 + b["y"] * .311 + b["v"] * .27) % 1; sy = .958 if b["kind"] == "Pawnshop" else 1; put(n, b["x"], b["y"], 0, b["yaw"], 1, sy, sd)
         if b["kind"] in ("Cafe", "Hotel", "VelvetHour"): put(f"SM_Name_{b['kind']}_{b['v'] % 3}", b["x"], b["y"], 0, b["yaw"], 1, 1, sd)
+    hide = next(b for b in Q["buildings"] if b.get("id") == "hideout"); [put(n, hide["x"], hide["y"], 0, hide["yaw"]) for n in plan.home.build()["models"]]
     put("SM_Yards", 0, 0)
     for t in Q["tiles"]: put(t["n"], t["x"], t["y"], 0 if "Alley" in t["n"] else -.165, t["yaw"], t["sx"])
     first = len(inst)
@@ -296,7 +373,7 @@ def pack():
     # light and visibility
     B0, B1, B2, B3 = Q["bounds"]; x0, y0 = B0 - PAD, B1 - PAD; W, D = int((B2 - B0 + 2 * PAD) / STEP) + 1, int((B3 - B1 + 2 * PAD) / STEP) + 1; k = 2.85; z = [2 * (2 ** (i / k) - 1) for i in range(HIGH)]; CW, CD = math.ceil((B2 - B0) / CELL), math.ceil((B3 - B1) / CELL)
     boxes = [[b[0], b[1], math.radians(b[2]), b[3], b[4], b[5], b[6], b[7]] for b in Q["boxes"] if b[5] < 25 and not (b[8] and b[7] != 0)]; r = Q["rail"]; boxes += [[r["x"], y, 0, 4.9, 6, 6.3, 7.3, 1] for y in np.arange(B1 - 20, B3 + 20, 12)]
-    boxes += [[b["x"] - plan.rot(0, -6, b["yaw"])[0], b["y"] - plan.rot(0, -6, b["yaw"])[1], math.radians(b["yaw"]), plan.WIDTH[b["kind"]] / 2, 6, 0, plan.TOPS[b["kind"]], 0] for b in Q["buildings"] if b.get("outer")]
+    boxes += [[b["x"] - plan.rot(0, -6, b["yaw"])[0], b["y"] - plan.rot(0, -6, b["yaw"])[1], math.radians(b["yaw"]), plan.WIDTH[b["kind"]] / 2, 6, 0, plan.TOPS[b["kind"]], 0] for b in Q["buildings"] if b.get("outer")]; boxes += [[*plan.at(b, *plan.TOWER[b["id"]][:2]), math.radians(b["yaw"]), 3.4, 3.4, 0, plan.TOWER[b["id"]][2] - 8, 0] for b in Q["buildings"] if b.get("id") in ("bank", "ferry")]
     boxes += [[0, 5.45, 0, 4.4, 5.75, 0, 15.7, 0]]; boxes += [[c["x"], c["y"], math.radians(c["yaw"]), 2.4, .85, .25, 1.35, 1] for c in Q["cars"]]
     chan = {"lamp": 0, "neon": 1, "sign": 3, "door": 3, "room": 3}; L = Q["lights"]; lines = [f"{len(boxes)} {len(L)} {len(inst)} {x0} {y0} {STEP} {W} {D} {HIGH} {CELL} {CW} {CD} {B0} {B1} {B2} {B3}", " ".join(map(str, z))] + [" ".join(map(str, b)) for b in boxes]
     lines += [f"{l['at'][0]} {l['at'][1]} {l['at'][2]} {l['c'][0]} {l['c'][1]} {l['c'][2]} {l['p']} {l['r']} {chan[l['k']]}" for l in L]
@@ -304,13 +381,13 @@ def pack():
         m = models_[q["n"]]; b = m["box"]; p = [plan.rot(x * q["sx"], y * q["sy"], q["yaw"]) for x in (b[0], b[3]) for y in (b[1], b[4])]; lines.append(f"{q['x'] + min(a[0] for a in p)} {q['y'] + min(a[1] for a in p)} {q['x'] + max(a[0] for a in p)} {q['y'] + max(a[1] for a in p)} {q['z'] + b[2]} {q['z'] + b[5]}")
     t = CACHE + "/"; open(t + "in.txt", "w").write("\n".join(lines)); open(t + "h.cpp", "w").write(HELPER); subprocess.run(["g++", "-O3", "-march=native", "-o", t + "h", t + "h.cpp"], check=True); subprocess.run(["nice", "-n", "10", t + "h", t + "in.txt", t + "light.bin", t + "vis.bin"], check=True); say("light and sight", W, D, HIGH)
     n = list(models_); bld = {b["id"]: b for b in Q["buildings"] if "id" in b}; area = lambda b, X0, Y0, X1, Y1: (lambda p, q: [round(v, 2) for v in (min(p[0], q[0]), min(p[1], q[1]), max(p[0], q[0]), max(p[1], q[1]))])(plan.at(b, X0, Y0), plan.at(b, X1, Y1))
-    dry = [[r["x"] - 4.9, B1 - 30, r["x"] + 4.9, B3 + 30], area(bld["hideout"], -6.8, .3, 6.8, 11.8), area(bld["cafe"], -4.8, -1.1, 4.8, 4), area(bld["hotel"], -5.8, -1.3, 5.8, 4.7), [9, -1.9, 17.5, 0], [9.3, -18.6, 13, -16.2]]
+    dry = [[r["x"] - 4.9, B1 - 30, r["x"] + 4.9, B3 + 30], area(bld["hideout"], -6.9, .1, 6.9, 11.95), area(bld["cafe"], -4.8, -1.1, 4.8, 4), area(bld["hotel"], -5.8, -1.3, 5.8, 4.7), [9, -1.9, 17.5, 0], [19.7, -18.6, 23.5, -16.2]]
     glow = [[l["at"], l["c"], l["p"], {"lamp": 0, "neon": 1}.get(l["k"], 2)] for l in L]
     flat = lambda q: [n.index(q["n"]), round(q["x"], 3), round(q["y"], 3), round(q["z"], 3), q["yaw"], q["sx"], q["sy"], round(q["seed"], 3), q["state"]]
-    files = {"district_shapes.bin": b"".join(V) + b"".join(I), "district_light.bin": open(t + "light.bin", "rb").read() + open(t + "vis.bin", "rb").read()}; size = {}
+    files = {"district_shapes.bin": soften(apart(b"".join(V) + b"".join(I), nv, models_)[0], nv, models_), "district_light.bin": open(t + "light.bin", "rb").read() + open(t + "vis.bin", "rb").read()}; size = {}
     for f, b in files.items(): g = gzip.compress(b, 9, mtime=0); open(f"{OUT}/{f}", "wb").write(g); size[f] = len(g)
     J = {"v": 2, "verts": nv, "size": size, "models": models_, "pal": [[*(round(float(v), 4) for v in MATS[m][1]), MATS[m][2], MATS[m][3], round(min(MATS[m][4], 14), 3), LAYERS.index(MATS[m][0]) if MATS[m][0] else -1, group(m, MATS[m][4]) + (100 if m.startswith("Gnd") and m not in ("GndConcreteDark",) or m == "SM_Yards" else 0)] for m in pal],
-         "inst": [flat(q) for q in inst], "cars": [first, len(Q["cars"])], "grid": {"x": x0, "y": y0, "step": STEP, "w": W, "d": D, "h": HIGH, "k": k}, "seen": {"x": B0, "y": B1, "cell": CELL, "w": CW, "d": CD}, "layers": LAYERS, "glow": glow, "dry": dry, "rail": r, "places": Q["places"]}
+         "inst": [flat(q) for q in inst], "cars": [first, len(Q["cars"])], "grid": {"x": x0, "y": y0, "step": STEP, "w": W, "d": D, "h": HIGH, "k": k}, "seen": {"x": B0, "y": B1, "cell": CELL, "w": CW, "d": CD}, "layers": LAYERS, "glow": glow, "dry": dry, "rail": r, "places": Q["places"], "landmarks": Q["landmarks"], "streets": Q["streets"], "junctions": Q["junctions"], "teach": Q["teach"]}
     json.dump(J, open(OUT + "/district.json", "w"), separators=(",", ":")); say("packed", len(inst), "things,", len(n), "models,", nv, "corners,", ni // 3, "triangles,", len(pal), "paints", {**size, "json": os.path.getsize(OUT + "/district.json")})
 
 

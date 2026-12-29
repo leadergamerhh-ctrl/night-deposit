@@ -24,6 +24,68 @@ Port Sorrow, autumn 1952. Wren Calloway, a safecracker framed for a killing, put
 | Sal Pruitt | The Furnace, smiling oil heater of Hearthmate | Tough, carries heavy bags without slowing down |
 | Augie Bell | The Clock, kitchen clock of Sorrow Electric | Fixes the drill, drives |
 
+## The district as a graph
+The rules frame is metres, x east, y north, the shop's front wall at y 0. `Art/district.py` lays it out, `Tests/world_tests.cpp` walks and drives every line below. The names are the ids in `Places()`.
+
+**Streets.** East and west: Cannery Street (y -78), Canal Street (y -10), Chandler Street (y 58). North and south: Quay Road (x -96), Union Avenue (-28), Railway Avenue (53, under the elevated railway), Foundry Road (109). Every long view ends at something to steer by: Ferry House with its lit clock (west end of Canal Street, the way home), three chimneys of Sorrow Electric (east end), the mast of Radio Sorrow (north end of Union Avenue), the crane of Pier 9 (south end). The Meridian Bank stands higher than all houses on Lantern Square. A red neon tower means: the shop is next door.
+
+| Area | What it is for | Joined to |
+|---|---|---|
+| Canal Street, `pawnshop` | Look, front door, street fight, getaway car on the street | The walkway, the Cut opposite, Bell's Court, both avenues |
+| Walkway, east of the shop | The quiet way from the street to the back; first crate to climb | Canal Street, the alley, the ladder to the roof |
+| Alley, `alley` | Back door, second getaway car, the waves' second side | Walkway, `yard`, Union Avenue, Railway Avenue |
+| Loading yard, `yard`, `truck` | Room to give way from the alley, a small score | The alley and the alley to the north |
+| The Cut, `cut` | Shortcut south through the houses, by car and on foot; a rug rack to slide under | Canal Street, the lane south of it |
+| Bell's Court, `court` | Shortcut for the drive home, off Canal Street | Canal Street, the alley; on foot also the yard behind the garage |
+| Yard behind the garage, `back_gate`, `home_range` | Second way into the hideout; shooting lane | By car the alley to the north, on foot Bell's Court too |
+| Hideout, `hideout`, `home_...` | Home: plan, kit, masks, safe, bed, radio, car lift | Quay Road (`garage_door`, front door), the yard (gate, back door), the alley (side door) |
+| Lantern Square, `square` | A quiet place to look at the bank; the bank job later | Canal Street, Railway Avenue, the lane south |
+| Six blocks of alleys and yards | Ways round, places to lose the police | Two streets each, and one another through every yard |
+
+```
+ Quay Road          Union Avenue                                Railway Avenue        Foundry Road
+    |                    |                                            |                    |
+ HIDEOUT == yard         |            north alley ---- yard           |                    |
+    |         |          |                              |             |                    |
+    |--- alley+----------+------- ALLEY ---+------------+-------------+------ alley -------|
+    |         |          |          |      |                          |                    |
+    |    Bell's Court    |        SHOP  walkway     hotel   cafe      |                    |
+    |         |          |          |      |                          |                    |
+ Ferry House ------------+------- CANAL STREET ---------+-------------+--------------------- Sorrow Electric
+                         |                              |             |  Lantern Square, BANK
+                         |                           the Cut          |        |
+                         +------------ lane ------------+-------------+--------+-----------
+```
+
+**Four ways into the shop.** Each has a lock and a price.
+
+| Way | Lock | Good | Price |
+|---|---|---|---|
+| Street door | Shutter and lock, or the open hours | Nearest to the counter and the car on the street | Everybody sees it |
+| Back door | Lock, in the alley | Nearest to the safe, the second car | The night watch passes, waves come from both ends |
+| Skylight | The ladder in the walkway | From above, unseen from the street | Slow with a bag, one can be seen on the ladder |
+| Cellar grate | The grate in the pavement in front | Under the room | It is on the street, in the light |
+
+**Locks of the district.** The shop's shutter and doors belong to the job. Both gates and all three small doors of the garage stand open. The bank's front, night safe and delivery door (`bank_front`, `bank_side`, `bank_back`), the till of the Caper (`cafe_till`) and the desk of Hotel Lantern (`hotel_desk`) are places for later jobs: one can stand there, nothing opens yet. The bank has three sides with three ways in, the hotel and the cafe lie wall to wall, so a door between them can be a later lock.
+
+**Goals.** 0 the shop, 1 the hideout, 2 four small scores, 3 two police call boxes, 4 five secrets, 5 marks on the way, 6 the bank, 7 where one of the crew waits, 8 things in the garage. No street and no alley is a dead end. Two places are, on purpose: the shooting lane, and the rooms of the hotel and the cafe with one door each.
+
+**Ways home by car.** From the street: Canal Street and Quay Road, wide, fast and seen by everybody, 138 m; or Bell's Court and the alley, narrow, 130 m; or up Union Avenue and through the northern alley and the yard, 118 m. From the alley: straight on through the next alley to Quay Road, or the northern alley, the yard and the back gate, 101 m with hardly any street; or Union Avenue and Canal Street, 157 m. With one way blocked there is always another. A dumpster and crates let feet but no car from Bell's Court into the yard, so nobody drives home in one straight line. The garage counts only for a car that nobody is following, so the short ways are for whoever has already lost them.
+
+**How hard it presses, from 1 to 10.**
+
+| Part | Where | Press | What the place does |
+|---|---|---|---|
+| Look | Canal Street, walkway | 2 | Open views, lamps lead to the shop and round it |
+| In | Shop | 4 | Small rooms, one thing at a time |
+| Loud, first wave | Shop and street | 7 | Cover every few metres, police need 40 m or more to get there |
+| Between waves | Shop, alley | 4 | The walkway and the yard to breathe, reload, carry |
+| Last wave with the bags | Alley or street | 9 | Police from both ends, marksmen in the windows opposite |
+| Chase | Streets, alleys | 8, then 5 | Wide roads for speed, narrow turns to get out of sight |
+| Home | Hideout | 1 | A closed yard, warm light, no enemies |
+
+**Measures.** Main ways on foot leave at least 1.1 m. On the street, in the alley, the yard and the Cut cover is never more than 7 m away and 2.5 m on average. A back lane has room for the truck, no turn is tighter than 5.9 m in radius, the measured cars turn on 11.6 m across. No pocket holds a person who cannot walk or climb out, and `World::Rescue()` finds the way back for anybody who ends up outside the town.
+
 ## Police
 | Type | First seen | What it asks of the player |
 |---|---|---|

@@ -126,6 +126,8 @@ public:
 	int SecondsLoud() const { return LoudAt < 0.f ? 0 : int(Clock - LoudAt); }
 	float CampFor = 0.f;          // how long the player has stayed in one place while it is loud
 	float DamageMine = 0.f, DamageCrew = 0.f, StreetHeat = 0.f;
+	bool Reachable(Pt P) const { return W.Free(P, 0.15f) && (W.bGray || !W.Path(P, jobmap::FrontOut).empty()); } // somebody can stand there and walk from there to the shop
+	bool HomeOnFoot(Pt Hideout, bool bQuiet, float Dt) { AtHome = Stage == EJobStage::Getaway && !Me.bDown && bQuiet && Me.At.Dist(Hideout) < 6.f ? AtHome + Dt : 0.f; return AtHome >= 1.f; } // who lost the car can still walk in with what he carries, once nobody is after him
 
 private:
 	JobInput In; uint32_t Was = 0;
@@ -148,6 +150,7 @@ private:
 	bool GetPath(Pt A, Pt B, std::vector<Pt>& Out);
 	bool WalkOn(Body& B, std::vector<Pt>& Path, float Speed, float Dt);
 	void Apart(float Dt);
+	void Rescue(float D); Pt Way(Pt P) const; Pt LastGood; float LostFor = 0.f, AtHome = 0.f, LookIn = 0.f; size_t Asked = 0; bool WasOpen[3] = {}; float OpenedAt[3] = {-9.f, -9.f, -9.f}; // LastGood: where the player last stood well. OpenedAt: when somebody else opened an inner door
 	void Around(float D); float Press = 0.f; // how long he has leaned on a friend or a customer who stands in his way
 	static void TurnTo(Body& B, Pt Dir, float Step);
 	bool Quietly() const { return Stage == EJobStage::Quiet || Stage == EJobStage::Look; }
@@ -219,7 +222,7 @@ inline void Job::OnFoot(float Dt) {
 	bFree = true; if (W.bGray) { W.Rolls(0, {}); W.Stands(0, {}); } // people and cars of the job who only stand there are still solid
 	for (Dt = std::clamp(Dt, 0.f, 0.5f); Dt > 1e-6f; Dt -= 0.05f) {
 		const float D = std::min(Dt, 0.05f); if (Stage != EJobStage::Getaway) Clock += D; ++Turn; if (!W.bGray) Around(D); StepMe(D); Hinged(D); StepBags(D);
-		if (!W.bGray) { Apart(D); continue; }
+		if (!W.bGray) { Apart(D); Rescue(D); continue; }
 		for (int K = 0; K < 2; ++K) Me.Reserve[K] = Def(Me.Gun[K]).Reserve;
 		for (size_t K = 0; K < Cops.size(); ++K) { Cop& C = Cops[K]; C.PoseTime += D; C.HitAgo += D; if (C.bUp) { Fallen_[K] = 2.f; continue; } if ((Fallen_[K] -= D) <= 0.f) { C.bUp = true; C.Health = 75.f; C.Pose = EPose::Stand; C.PoseTime = 0.f; } }
 		Drops.clear();
