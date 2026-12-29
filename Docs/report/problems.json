@@ -5,7 +5,7 @@
 {"id": "alleys", "what": "One city check fails: a few alleys do not connect to the next street for drivers", "status": "open", "note": "Gets fixed in phase 3."},
 {"id": "cars", "what": "Parked cars may float slightly above the road", "status": "open", "note": "Seen in the shop picture. To be checked in phase 5."},
 {"id": "pc", "what": "Not tested on your PC: speed on your graphics card, how it sounds, and all of Unreal", "status": "open", "note": "Needs your computer. A small Unreal test is planned for it."},
-{"id": "wedge", "what": "A car can get wedged for minutes between a parked car and a building", "status": "working", "note": "Almost gone. One rare case was left, between posts. Its repair is being checked."},
+{"id": "wedge", "what": "A car can get wedged for minutes between a parked car and a building", "status": "working", "note": "The last rare case is repaired. New testers are checking it."},
 {"id": "revload", "what": "Your arm hides the revolver for a moment while you reload it", "status": "planned", "note": "Partly repaired. The rest comes with the animations in phase 6."},
 {"id": "skip", "what": "A crew could leave rich without opening the safe", "status": "planned", "note": "Found by the Payday 3 research. The new rule is written and gets built in phase 4."},
 {"id": "high", "what": "After you drive close to something, the view behind your car stays too high", "status": "fixed", "note": "Repaired. A new tester confirmed it."},
