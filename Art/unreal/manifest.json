@@ -614,7 +614,7 @@
    "bytes": 195084
   },
   "SM_DeliveryTruck_Body": {
-   "tris": 23379,
+   "tris": 23451,
    "lo": [
     -3.19,
     -1.082,
@@ -644,10 +644,11 @@
     "M_VhSeat",
     "M_VhWheel",
     "M_VhDial",
-    "M_VhSteel",
-    "M_VhCream"
+    "M_VhHelm",
+    "M_VhCream",
+    "M_VhSteel"
    ],
-   "bytes": 792172
+   "bytes": 786140
   },
   "SM_Dumpster_Period": {
    "tris": 12039,
@@ -1151,7 +1152,7 @@
    "bytes": 154620
   },
   "SM_PoliceCar_Body": {
-   "tris": 33678,
+   "tris": 33750,
    "lo": [
     -2.6948,
     -0.9678,
@@ -1180,12 +1181,13 @@
     "M_VhRail",
     "M_VhWheel",
     "M_VhDial",
+    "M_VhHelm",
     "M_VhNavy",
     "M_VhGilt",
     "M_VhBrass",
     "M_VhBeacon"
    ],
-   "bytes": 1180620
+   "bytes": 1173116
   },
   "SM_PosterSet": {
    "tris": 6400,
@@ -1255,7 +1257,7 @@
    "bytes": 32236
   },
   "SM_Sedan_Body": {
-   "tris": 31212,
+   "tris": 31284,
    "lo": [
     -2.6948,
     -0.9678,
@@ -1283,12 +1285,13 @@
     "M_VhCream",
     "M_VhRail",
     "M_VhWheel",
-    "M_VhDial"
+    "M_VhDial",
+    "M_VhHelm"
    ],
-   "bytes": 1097164
+   "bytes": 1089500
   },
   "SM_Sedan_Maroon": {
-   "tris": 39740,
+   "tris": 39812,
    "lo": [
     -2.6948,
     -0.9678,
@@ -1317,10 +1320,11 @@
     "M_VhBlack",
     "M_VhRail",
     "M_VhDial",
+    "M_VhHelm",
     "M_VhWall",
     "M_VhWheel"
    ],
-   "bytes": 1316988
+   "bytes": 1308940
   },
   "SM_Shut_Cafe": {
    "tris": 238,
@@ -1486,7 +1490,7 @@
    "bytes": 303420
   },
   "SM_Taxi_Body": {
-   "tris": 33742,
+   "tris": 33814,
    "lo": [
     -2.6948,
     -0.9678,
@@ -1516,10 +1520,11 @@
     "M_VhRail",
     "M_VhWheel",
     "M_VhDial",
+    "M_VhHelm",
     "M_VhSign",
     "M_VhBeacon"
    ],
-   "bytes": 1192716
+   "bytes": 1185116
   },
   "SM_TrafficSignal": {
    "tris": 10026,
@@ -3391,6 +3396,17 @@
    ],
    "roughness": 0.3,
    "metallic": 0.0,
+   "glow": 0
+  },
+  "M_VhHelm": {
+   "texture": null,
+   "color": [
+    0.035,
+    0.035,
+    0.038
+   ],
+   "roughness": 0.25,
+   "metallic": 0.4,
    "glow": 0
   },
   "M_VhIronwork": {

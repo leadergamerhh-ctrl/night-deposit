@@ -3045,14 +3045,14 @@
    "hi": [
     119.26,
     62.92,
-    8.5543
+    10.1711
    ],
    "materials": [
     "M_TwnWayPaint",
     "M_TwnWaySign",
     "M_TwnWayNeon"
    ],
-   "bytes": 52924
+   "bytes": 52892
   },
   "SM_Way_Walkway": {
    "set": "ways",

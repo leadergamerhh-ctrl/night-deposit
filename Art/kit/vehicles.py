@@ -15,6 +15,7 @@ from nr_textures import TILE
 MATS.update({
     "VhBlack": (None, (0.006, 0.007, 0.010), 0.16, 0.0, 0), "VhMaroon": (None, (0.070, 0.006, 0.009), 0.17, 0.0, 0),
     "VhCream": (None, (0.42, 0.37, 0.27), 0.28, 0.0, 0), "VhAmber": (None, (0.46, 0.19, 0.018), 0.24, 0.0, 0),
+    "VhHelm": (None, (0.035, 0.035, 0.038), 0.25, 0.4, 0),   # the still steering wheel: Unreal does not draw it for an eye right before it, there the hands hold a wheel that turns
     "VhGreen": (None, (0.012, 0.034, 0.030), 0.30, 0.0, 0), "VhWheel": (None, (0.014, 0.014, 0.017), 0.3, 0.0, 0),
     "VhChrome": (None, (0.58, 0.60, 0.62), 0.13, 1.0, 0), "VhSteel": (None, (0.16, 0.165, 0.17), 0.42, 0.9, 0),
     "VhGap": (None, (0.0025, 0.0025, 0.003), 0.95, 0.0, 0), "VhRubber": (None, (0.011, 0.011, 0.012), 0.72, 0.0, 0),
@@ -800,7 +801,7 @@ def plate(m, at, s):
     m.rbox(f - .001, f + .001, y - .147, y + .147, z - .064, z + .064, "VhCream", .001)
     text(m, "SM 4471", (f + s * .0016, y, z - .028), .078, "VhBlack", (s, 0, 0), .245)
     if s < 0:
-        m.rbox(x - .02, x + .045, -.05, .05, z + .075, z + .098, "VhChrome", .008); m.rbox(x - .03, x + .10, -.03, .03, z - .02, z + .02, "VhChassis", .004)
+        m.rbox(x - .02, x + .045, -.05, .05, z + .075, z + .098, "VhChrome", .008); m.rbox(x + .001, x + .10, -.03, .03, z - .02, z + .02, "VhChassis", .004)   # the holder ends behind the plate
 
 
 _TXT = {}
@@ -880,16 +881,16 @@ def fittings(m, rear=True):
     for k in range(5): m.rbox(.569, .574, -.10, .08, .912 + k * .021, .922 + k * .021, "VhGap", .001)
     m.rbox(.572, .582, -.50, -.22, .90, 1.02, "dash", .004); m.rev([(.012, 0), (.010, .014), (0, .016)], "VhChrome", (.572, -.36, 1.0), (-1, 0, 0), 10)
     c, ax = np.array((.315, .36, 1.025)), np.array((-.82, 0, .57))
-    torus(m, c, ax, .208, .0115, "VhBlack", 32, 8); torus(m, c - ax * .012, ax, .120, .0045, "VhChrome", 24, 6)
-    m.rev([(.030, -.05), (.040, -.02), (.034, .006), (0, .012)], "VhChrome", c - ax * .03, ax, 16)
+    torus(m, c, ax, .208, .0115, "VhHelm", 32, 8); torus(m, c - ax * .012, ax, .120, .0045, "VhHelm", 24, 6)
+    m.rev([(.030, -.05), (.040, -.02), (.034, .006), (0, .012)], "VhHelm", c - ax * .03, ax, 16)
     u, w = np.cross(ax, (0, 1, 0)), np.array((0, 1., 0)); u /= np.linalg.norm(u)
     for a in (math.radians(90), math.radians(210), math.radians(330)):
         d = u * math.sin(a) * -1 + w * math.cos(a)
         for o in (-.008, .008):
-            t = np.cross(ax, d) / np.linalg.norm(ax); m.rod([c - ax * .03 + d * .03 + t * o, c + d * .203 + t * o], .0032, "VhChrome", 5)
-    m.rod([c - ax * .05, c - ax * .55], .022, "VhBlack", 10); m.rod([c - ax * .11, c - ax * .10 + (0, -.09, .04), c - ax * .09 + (0, -.17, .07)], .005, "VhChrome", 6)
+            t = np.cross(ax, d) / np.linalg.norm(ax); m.rod([c - ax * .03 + d * .03 + t * o, c + d * .203 + t * o], .0032, "VhHelm", 5)
+    m.rod([c - ax * .05, c - ax * .55], .022, "VhBlack", 10); m.rod([c - ax * .11, c - ax * .10 + (0, -.09, .04), c - ax * .09 + (0, -.17, .07)], .005, "VhChrome", 6); m.rev([(0, -.014), (.010, -.009), (.0135, 0), (.010, .009), (0, .014)], "VhCream", c - ax * .09 + (0, -.17, .07), n=12)   # gear lever with its knob
     m.rod([(.44, .03, .40), (.36, .03, .74)], .008, "VhChrome", 6); m.rev([(0, -.02), (.018, -.012), (.022, 0), (.018, .012), (0, .02)], "VhBlack", (.355, .03, .755), n=12)
-    m.rod([(.44, 0, 1.52), (.46, 0, 1.47)], .006, "VhChrome", 6); m.rbox(.445, .468, -.10, .10, 1.42, 1.475, "VhBlack", .010)
+    m.rod([(.432, 0, 1.54), (.46, 0, 1.47)], .006, "VhChrome", 6); m.rbox(.445, .468, -.10, .10, 1.42, 1.475, "VhBlack", .010)
 
 
 def decal(m, S, pts, F, mat, side=1, off=.0014, box=None):

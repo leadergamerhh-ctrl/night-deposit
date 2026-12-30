@@ -102,6 +102,9 @@ def textures(files=None):
     return family("textures", files, f"{GAME}/Textures", finish=finish, kind=unreal.Texture2D)
 
 
+HELM = 80.0  # cm: the eye of the driver is at most 72 from any part of the wheel, somebody at the window at least 90
+
+
 def node(m, kind, **values):
     return put(MEL.create_material_expression(m, getattr(unreal, "MaterialExpression" + kind), 0, 0), **values)
 
@@ -193,6 +196,18 @@ def glass(m, tex):
     feed(wire(node(m, "Fresnel", exponent=5.0, base_reflect_fraction=.0), mix, "Alpha"), "OPACITY")
 
 
+def helm(m, tex):
+    """The still steering wheel in every car. Close before the eye it is not there: the driver holds one that turns, and two at once look like loose rods."""
+    put(m, blend_mode=unreal.BlendMode.BLEND_MASKED)
+    feed(node(m, "VectorParameter", parameter_name="Color", default_value=unreal.LinearColor(.035, .035, .038, 1)), "BASE_COLOR")
+    feed(scalar(m, "Roughness", .25), "ROUGHNESS")
+    feed(scalar(m, "Metallic", .4), "METALLIC")
+    away = wire(node(m, "WorldPosition"), node(m, "Distance"), "A")
+    wire(node(m, "CameraPositionWS"), away, "B")
+    feed(wire(away, node(m, "Subtract", const_b=HELM)), "OPACITY_MASK")
+    MEL.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
+
+
 def rain(m, tex):
     """Falling streaks for upright sheets of 8 x 8 m."""
     put(m, blend_mode=unreal.BlendMode.BLEND_ADDITIVE, shading_model=unreal.MaterialShadingModel.MSM_UNLIT, two_sided=True)
@@ -229,12 +244,13 @@ def materials(spec, tex, twins=True, ground=()):
     """Slot name -> instance. Glowing ones get a twin, <name>_Lamp, that goes out with its circuit. Names that begin with one of `ground` are rained on."""
     soaked = parent("M_NR_Wet", wet, tex) if ground else None
     solid, clear = parent("M_NR_Surface", surface, tex), parent("M_NR_Glass", glass, tex)
+    still = parent("M_NR_Helm", helm, tex) if "M_VhHelm" in spec else None
     out, wrong = {"rain": parent("M_NR_Rain", rain, tex), "sky": parent("M_NR_Sky", sky, tex)}, []
     todo = [(n, v, False) for n, v in spec.items()] + [(n + "_Lamp", v, True) for n, v in spec.items() if twins and v["glow"] and "alpha" not in v]
     for name, v, lamp in todo:
         try:
             i = asset(name, f"{GAME}/Materials", unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-            base = clear if "alpha" in v else soaked if soaked and name.startswith(tuple(ground)) else solid
+            base = still if name == "M_VhHelm" else clear if "alpha" in v else soaked if soaked and name.startswith(tuple(ground)) else solid
             mark = RECIPE + str(base.get_name()) + json.dumps(v)
             if not signed(i, mark):
                 MEL.set_material_instance_parent(i, base)
