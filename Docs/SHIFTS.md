@@ -6,11 +6,11 @@ The owner's order of 2026-12-29: five hours of work, then five hours of pause, a
 |---|---|
 | 2026-12-29, 17:38 to 22:38 | works |
 | 2026-12-29, 22:41 to 24:00 | works, added by the owner ("I'm going to let you stop at 12 a.m.") |
-| 2026-12-30, 0:00 to 3:38 | pauses |
-| 2026-12-30, 3:38 to 8:38 | works |
-| 2026-12-30, 8:38 to 13:38 | pauses |
-| 2026-12-30, 13:38 to 18:38 | works |
-| 2026-12-30, 18:38 to 23:38 | pauses |
+| 2026-12-30, 0:00 to 5:00 | pauses |
+| 2026-12-30, 5:00 to 10:00 | works (start set by the owner) |
+| 2026-12-30, 10:00 to 15:00 | pauses |
+| 2026-12-30, 15:00 to 20:00 | works |
+| 2026-12-30, 20:00 to 2026-12-31, 1:00 | pauses |
 
 It goes on like this, five hours each. Timers are set to the exact minute of the plan (`at`, never "300 minutes from now"), so that delays do not add up.
 
