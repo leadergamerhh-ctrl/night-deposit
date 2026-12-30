@@ -3,6 +3,7 @@ shop   the pawnshop, every piece once; panes, doors and drawers by themselves
 city   houses whose windows can be dark one by one, the hollow pawnshop, the hideout, and what the bigger town of phase 3 adds
 extra  what the browser makes in code: sawhorses, steering wheel, shutter, rain, splashes, steam, dust, light cones, things of the test room
 ways   landmarks and signs that lead the way, from Web/src/ways.js. First:  node Art/unreal/dump_ways.mjs DIR OUT, then --ways OUT
+boards more of the same boards where Unreal needs them, cut out of the finished models of "ways": after ways, always run boards too
 --tree names a checkout with another version of the town; its sources are only read. Without one everything comes from here.
 A set replaces only its own models. Art/unreal/town/manifest.json carries the facts that are checked after the import."""
 import json
@@ -303,9 +304,40 @@ def ways():
     print("WAYS", len(table), "tones, most glow", most)
 
 
+# ---------------------------------------------------------------- boards that only stand in Unreal
+def boards():
+    """Quay Road gets the board that Union Avenue has, 68.44 m further west and 3 m higher, clear of the street plate before it, and the mouth of the alley the one of the walkway: larger, high enough for a truck and for the bell behind it, with the name of the street on its back."""
+    def faces(name, wanted):
+        """Every wanted face of a finished model: corners, material, corners in the texture."""
+        old = set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=f"{OUT}/{name}.fbx"); new = [o for o in bpy.data.objects if o not in old]; out = []
+        for o in new:
+            if o.type != "MESH": continue
+            me = o.data; uv = me.uv_layers[0].data; at = [o.matrix_world @ v.co for v in me.vertices]
+            for f in me.polygons:
+                P = [tuple(at[i]) for i in f.vertices]
+                if wanted(P): out.append((P, me.materials[f.material_index].name.split(".")[0], [tuple(uv[i].uv) for i in f.loop_indices]))
+        for o in new: bpy.data.objects.remove(o)
+        return out
+    inside = lambda x0, x1, y0, y1, z0, z1: lambda P: all(x0 < a < x1 and y0 < b < y1 and z0 < c < z1 for a, b, c in P)
+    s = Shape("SM_Way_Boards"); quay = faces("SM_Way_Turns", inside(-23.2, -17.3, -62.3, -60.4, 3.2, 7.6)); assert quay
+    for P, m, uv in quay: s.face([(a - 68.44, b, c + 3) for a, b, c in P], m, uv)
+    X, Y, Z, K = -11.0, 14.15, 6.3, 1.7; goods = faces("SM_Way_Walkway", inside(4.3, 6.9, -.3, .2, 2.95, 5.05)); assert goods      # its front looks west, to Union Avenue
+    for P, m, uv in goods:
+        if m == "M_TwnWaySign" and min(p[1] for p in P) > -.05: continue          # the back is for those who come out
+        s.face([(X + (b + .05) * K, Y - (a - 5.6) * K, Z + (c - 3.02) * K) for a, b, c in P], m, uv)
+    iron = next((m, uv) for P, m, uv in quay if m == "M_TwnWayPaint" and max(p[2] for p in P) - min(p[2] for p in P) < .2 and max(p[0] for p in P) - min(p[0] for p in P) > 4)
+    tone = lambda P: s.face(P, iron[0], [iron[1][0]] * len(P))
+    for z in (Z + .1, Z + 1.2):      # two bars from wall to wall carry it
+        for q in (((0, 0), (1, 0)), ((1, 0), (1, 1)), ((1, 1), (0, 1)), ((0, 1), (0, 0))): (a, b), (c, d) = q; r = .05; f = lambda u, v, y: (X - r + 2 * r * u, y, z - r + 2 * r * v); tone([f(a, b, 11.95), f(c, d, 11.95), f(c, d, 17.7), f(a, b, 17.7)])
+    plate = [q for q in faces("SM_Way_Plates", inside(-20.6, -20.2, -5, 1, 4.4, 5.4)) if q[1] == "M_TwnWaySign" and np.cross(np.subtract(q[0][1], q[0][0]), np.subtract(q[0][2], q[0][0]))[0] > 0]; assert plate
+    lo, hi = (k([p for P, _, _ in plate for p in P], 0) for k in (np.min, np.max)); mid, k = (lo + hi) / 2, 3.4 / (hi - lo)[1]
+    for P, m, uv in plate: s.face([(X + .12 * K, Y + (b - mid[1]) * k, Z + .67 + (c - mid[2]) * k) for a, b, c in P], m, uv)
+    export(s.done(30), "SM_Way_Boards", "boards")
+
+
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways}[s]()
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards}[s]()
 made = {v["set"] for v in info.values()}; meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

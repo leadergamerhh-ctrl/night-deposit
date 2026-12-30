@@ -25,6 +25,7 @@ job_sim       |-O2|$N 0
 job_sim       |-O2|$N 1
 job_sim       |-O2|$N 2
 drive_sim     |-O2|$((N * 2))
+drive_sim     |-O2|1 0 0 0 24
 route_tests   |-O2|space
 route_tests   |-O2|jobs $N
 route_tests   |-O2|drives $((N * 20))"
