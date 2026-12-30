@@ -38,4 +38,17 @@ Start with the bar of the current phase (ten blocks and a percentage) and what c
 
 ## Where it stopped
 
-Nothing has been paused yet. Running: phase 3 (join, Unreal version, three testers, repairs).
+**2026-12-29, 22:38 Eastern (03:38 UTC).** Phase 3 stands at 80 %.
+
+- Run `wf_3e7510b6-a2c`, script `nickel-rain-phase3-resume.js` in the session's workflow folder (copy: `wip/` on the branch `shift-wip`). Finished in it: join, Unreal version, round 1 of the three testers (all three failed it). Stopped in the middle: "phase 3 repair 1", begun 02:16 UTC.
+- Its unfinished changes lie uncommitted in `/home/user/NickelRain` and on the branch `shift-wip` (51c92f2, one commit on top of `main` 381acba). Its notes and test programs: `p3fix/` in the scratchpad, copy in `wip/p3fix` on that branch. Nothing of `wip/` belongs on `main`.
+- On resuming, that agent starts anew: first add to its prompt that it must look at `git diff` and `p3fix/` and go on from there, not start over.
+
+What it had written, not yet tested as a whole:
+1. Police in the hideout gate: out of their sight after 8 s inside (`ShutAfter`, `NRDrive.h`), test `Besieged` in `Tests/foot_tests.cpp`.
+2. Closed cafes and hotels get shut doors (`SM_Shut_Cafe`, `SM_Shut_Hotel`, `Tools/check_doors.py`, `Tools/check_closed.py`).
+3. Unreal chase camera: shapes of awnings and bay windows (`Art/view_shapes.py`, `Trial/NRViewShapes.h`).
+4. City file split: `room.bin` 7.3 MB, `district_shapes.bin` 9.2 MB (limit 12), test `Web/tests/phase3/size.js`.
+5. Boards to the shop moved; getting out of a car into something (`Drive::Leave`), just being tested.
+
+Open when it stopped: `check_street.py` failed `inside_the_map` (four `SM_Street_12m`); `game_check` failed its lines 154 and 155 (view after a non-finite position); a new run of the look for things the draw list leaves out listed at least 10 places; newsstand panels, water tower ladder and the sign at Chandler and Foundry: state unknown, check. After that: the whole test lists, commit to `main`, round 2 of the testers.
