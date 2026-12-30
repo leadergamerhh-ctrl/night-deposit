@@ -10,9 +10,9 @@ A script pressed the keys and turned the view. Nobody was playing.
 
 | | Result |
 |---|---|
-| Compiled | Without an error, last at `6087607` |
+| Compiled | Without an error, last with the repaired traffic and bags (`1d448d2`) |
 | Content made again, the game's own checks | 55 of 55; `Failed to compile Material` not once |
-| 14 tests in Unreal, on the final state | 14 passed, 0 failed (one with the known warning about `EndPlay`) |
+| 14 tests in Unreal, on the final state | 14 passed, 0 failed (one with the known warning about `EndPlay`, one because a comparison file is older than the rules) |
 
 On the way the content check found 49 of 52 materials: the board on Union Avenue had lost the names of its paints in the new export. Repaired in `Art/unreal/make_town.py`, then 55 of 55.
 
@@ -37,7 +37,7 @@ Exported again: `SM_Sedan_Body`, `SM_Sedan_Maroon`, `SM_Taxi_Body`, `SM_PoliceCa
 | 3 | Lamps coming up at home | **Right after the repair.** They rise in 0.52 s, 9 % at most from one picture to the next |
 | 4 | Pushing one of the crew | **Right.** Augie gives way and goes back to his mat |
 | 5 | Sound | **Not looked at**, needs the owner's ears |
-| 9 | Close along the awnings | **Right along the Daisy**: 140 pictures while the view swings, never nearer than 36 cm, through nothing. Beside the hotels further on: not looked at |
+| 9 | Close along the awnings | **Right along the Daisy**: 140 pictures while the view swings, never nearer than 36 cm, through nothing. **Hotels as well**, by the recorded path of the eye against every triangle of the models: at the wheel past two hotels on Canal Street (544 pictures, never nearer than 61 cm), from behind the car on Quay Road (449 pictures, 1.21 m) and on foot under the canopies (329 pictures, 77 cm), each with the view swinging. Through nothing |
 | 10 | Home with the police behind | **Partly.** After a car theft that was seen: "Out of sight", then "You lost them", and nobody follows. The eight seconds at home and the end of the night belong to a real job: not looked at |
 | 13 | The boards | **Right**, both from all four corners |
 | 14 | Railway post, steam vent, gate, café window | **Right.** Nearest: 35 cm at the post, 1.41 m at the vent, 1.04 m at the gate; nothing is cut open. The café was judged by its picture |
@@ -89,7 +89,19 @@ With every lamp out the shop makes 35 pictures per second, so the lamps are the 
 - `NRScreen.cpp`: while a picture takes longer than 32 ms, Unreal draws fewer dots (at medium between 85 and 60 percent, at low 67 to 50, at high 100 to 70). Words and signs of the screen stay sharp. **This brought nearly all of the gain.** Side by side the shop at 67 percent looks a little softer, mostly in small letters. How many percent it settles on was not read out; a fixed 67 percent gave 30.5 in the shop.
 - `nr_plan.py`: the ceiling lamps of the shop reach 6.5 m instead of 9. About 1.5 ms less, no difference seen in the pictures.
 
-Not measured again after the change: Railway Avenue, the square, the fight on the street, low and high.
+Every place at all three qualities, one run each, 7 seconds a place, with the new models and gloves (pictures per second; in brackets the slowest of a hundred):
+
+| Place | Low | Medium | High |
+|---|---|---|---|
+| Railway Avenue, by the tracks | 56.6 (32 ms) | 32.3 (47 ms) | 15.0 (125 ms) |
+| The square | 59.9 (32 ms) | 32.6 (47 ms) | 16.5 (109 ms) |
+| Loud job, in the shop | 43.0 (32 ms) | 31.1 (47 ms) | 14.9 (78 ms) |
+| Loud job, at the door | 45.2 (32 ms) | 30.9 (47 ms) | 14.1 (79 ms) |
+| Loud job, at the door after a shot | 44.6 (32 ms) | 30.6 (47 ms) | 14.1 (93 ms) |
+| Loud job, on the street | 49.0 (32 ms) | 32.5 (47 ms) | 14.0 (79 ms) |
+| Loud job, further along the street | 50.0 (32 ms) | 31.9 (47 ms) | 14.1 (109 ms) |
+
+**Medium holds 30 everywhere, low is made for weaker PCs, high is too much for this graphics chip.** The menu already says that high needs a strong card, and the game had taken people, cars and shadows away and still made 15. Medium stays the right choice here. The police were not yet shooting at the measured moments; a siege with a full wave was not measured.
 
 ## 5. The new traffic
 
@@ -110,12 +122,26 @@ Also repaired: in one of the runs the green words "Nobody is looking" stood on t
 
 Weakest things left: faces do not move, the edge where a shirt meets the coat is a little ragged, small parts of the hair still look like one piece. Seen only in Blender, not in the game: the police officer, the man with glasses and the inside of the truck.
 
+## 7. Boards and hands (points 7 to 9 of the second list)
+
+- **Foundry Road:** four new boards in the manner of the others. At Cannery and at Chandler Street "Moreau's, at the next corner", at Canal Street the big one with the hand, on both sides, each with a lamp of its own. `check_ways.py` passes, now without the exception for this road. Walked to in the game: nine of the twelve corners photographed, the board is readable from each. The other three only by the checker.
+- **Cannery Street and Railway Avenue:** the board hangs 3.5 m nearer to the crossing. Free from both western corners and from the lanes. From one spot on the south-east pavement the street plate still crosses the name; one step to the side frees it. Higher or lower was worse from the other corners.
+- **Hands at the wheel:** the fingers close round the rim, joint by joint until each lies on it, and the thumb lies along it. They go with the wheel when it turns. New: `on_wheel` in `Art/kit/glove.py`, built into the two moves at the wheel by `make_hands.py`. All other moves are untouched.
+- **The gloves:** 8,800 triangles each (before about 4,700), knuckles, a strap with a stud at the wrist, a slit on the back, and pictures of their own with seams, stitches, creases and wear (colour and slope 2048, roughness 1024). Sleeve and shirt cuff stayed. Looked at in the game: at the wheel straight and turned, putting the mask on, pump gun at the hip, loading and aiming.
+- Content 55 of 55, no broken material, 14 tests with 0 failed (13 clean, 1 with the known warning). Loud job on the street with the new gloves: 32.3 pictures per second.
+
+## 8. The bags in the newspaper
+
+`NRScreenMenu.h` draws "Lost on the way: 2 bags. Nobody pays for them." from `R.Lost`, only after a paid job and only when it is more than none; with one bag "1 bag. Nobody pays for it." `NRScreenCheck.cpp` now has lost bags in its newspapers; it cannot be compiled here (no g++ with FreeType), so **the overflow check of the page is not run: please run it once**. To look at the page in Unreal without playing: `-nrstart=board -nrnews=2` (new, only in our test builds, saves nothing). Seen in the game: `r6_paper_lost_bags.jpg`.
+
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_` and, for part 6, `r5_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
 
 ## For the Creative engineer
 
+- The 14 tests pass with your new version (12 clean, 2 with a warning, 0 failed). New warning: `NickelRain.Trial.SameKeys` says the rules have changed since `trial_path.txt` was written, so that path was **not compared**; it wants `trial_check --write` once.
+- `Tools/check_ways.py` (on neither side of the list): it laid equal boards on one line together into one in the middle, and its filter for street names never worked. Both repaired; it now also judges Foundry Road.
 - `Source/NickelRain/Game/NRTown.cpp` stands on neither side of the list of files. I changed `ChooseShadows` in it.
 - The guns do not fire while he strolls through the city, so police could only be called by a car theft that somebody sees. If that is meant so, nothing is to do.
 - Another shot at speed, if wanted: fewer lamps that shine into the shop from the street. Without the street lamps it saves about 4 ms, without the light of signs and doors about 3.
@@ -123,6 +149,5 @@ In `Docs/pc_pictures/phase3/`, names with `r4_` and, for part 6, `r5_`, 1920 x 1
 ## Still open
 
 - By the owner: one whole loud job, with the way home, and the sound (points 5, 10, 15).
-- By me: the traffic when it comes, the awnings of the hotels, the places not measured again.
 - By me: what part 6 names as weakest.
 - Unreal keeps writing its section `AndroidFileServerRuntimeSettings` into `Config/DefaultEngine.ini`; it is not committed.

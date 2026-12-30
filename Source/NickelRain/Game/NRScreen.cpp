@@ -18,6 +18,8 @@
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerInput.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Layout/Clipping.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -366,6 +368,16 @@ void ANRScreen::Show(const nrg::Moment& M)
 	ANRPlayController* const PC = Parts->Player;
 	nrs::Whole& W = In->All;
 	if (G.Opt.Quality != Quality) Choose(G.Opt.Quality);
+#if !UE_BUILD_SHIPPING
+	int32 Lost = -1; // -nrnews=2 with -nrstart=board: the paper after a loud night with so many bags lost, only to look at. Nothing of it is saved
+	if (static bool bAsked = false; !bAsked && FParse::Value(FCommandLine::Get(), TEXT("nrnews="), Lost))
+	{
+		nrg::News& P = G.Paper; P = nrg::News(); P.Night = 7; P.bPaid = true; P.Seen = 0x21;
+		P.R.Stage = nr::EJobStage::Paid; P.R.bLoud = true; P.R.Bags = 6 - Lost; P.R.Lost = Lost; P.R.Gross = 9200; P.R.Share = 1840; P.R.Seconds = 612.f; P.R.Shots = 143; P.R.Hits = 81; P.R.Heads = 17; P.R.CopsDown = 24; P.R.Waves = 3; P.R.Downs = 1;
+		G.Screen = nrg::EScreen::News;
+		bAsked = true;
+	}
+#endif
 	int32 X = 0, Y = 0;
 	PC->GetViewportSize(X, Y);
 	if (X < 8 || Y < 8) return; // the window is folded away
