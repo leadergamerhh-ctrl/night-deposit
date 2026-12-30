@@ -1,7 +1,7 @@
 [
-{"id": "gatecops", "what": "If police follow you right to the hideout, the night can go on forever and you never get paid", "status": "working", "note": "Found by the Unreal tester in 1 of 23 nights. They stand in the gate and keep seeing you. It is being repaired now."},
-{"id": "seethrough", "what": "20 cafés and 25 hotels have an open doorway that stops you, and you can walk through newsstand panels", "status": "working", "note": "Found by the tester on foot. It is being repaired now."},
-{"id": "uecam", "what": "In the Unreal version, the camera behind your car can slip into awnings and bay windows when you swing the view", "status": "working", "note": "Found by the car tester. It is being repaired now."},
+{"id": "gatecops", "what": "If police follow you right to the hideout, the night can go on forever and you never get paid", "status": "working", "note": "Repaired. The police lose sight of you after 8 seconds inside. The next testers check it."},
+{"id": "seethrough", "what": "20 cafés and 25 hotels have an open doorway that stops you, and you can walk through newsstand panels", "status": "working", "note": "Repaired. Closed cafés and hotels have shut doors now, and the newsstands are solid. The next testers check it."},
+{"id": "uecam", "what": "In the Unreal version, the camera behind your car can slip into awnings and bay windows when you swing the view", "status": "working", "note": "Repaired. The view hid the car in 6 of about 69,000 pictures; it was 257. The next testers check it."},
 {"id": "ue1080", "what": "In full 1080p the Unreal version runs at only 20 to 26 pictures per second", "status": "planned", "note": "In the normal window it is above 30. Your graphics chip is the limit. Phase 10 works on it."},
 {"id": "uerods", "what": "Two loose rods stick out of the steering wheel in the driver's view", "status": "open", "note": "Seen in the first real Unreal pictures."},
 {"id": "uedrops", "what": "Rain drops show on your view inside the dry hideout", "status": "open", "note": "Seen in the first real Unreal pictures."},
