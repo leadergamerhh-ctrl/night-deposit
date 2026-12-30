@@ -351,7 +351,8 @@ void ANRTown::ShowHome(const nrg::Moment& M)
 	}
 }
 
-/** Shadows cost the most of all lamps, so only the nearest have them: two in the street and two in the shop at the middle quality, or two at home. */
+/** Shadows cost the most of all lamps, so only the nearest have them: two in the street and two in the shop at the middle quality, or two at home.
+ * In the street and the shop those are the ones nearest to the eye. At home they are always the same ones, nearest to the middle of the garage: there one sees the floor under all lamps at once, and a change would show. */
 void ANRTown::ChooseShadows(const nrg::Moment& M)
 {
 	W->ShadowWait -= FMath::Max(M.Dt, .001f);
@@ -361,12 +362,12 @@ void ANRTown::ChooseShadows(const nrg::Moment& M)
 	W->ShadowQuality = Now;
 	const size_t Most = Now <= 0 ? 1 : Now == 1 ? 2 : 4;
 	const nrt::Sight& E = M.View.Eye;
-	const auto Give = [&](auto& Rows, TArray<TObjectPtr<ULightComponent>>& L, float Reach)
+	const auto Give = [&](auto& Rows, TArray<TObjectPtr<ULightComponent>>& L, float Reach, float X, float Y)
 	{
 		std::vector<nrw::Close> Near;
 		for (int32 K = 0; K < Rows.Num(); ++K)
 		{
-			const float D = float(std::hypot(Rows[K].At.X - E.X, Rows[K].At.Y - E.Y)) - (Rows[K].bShadow ? 1.f : 0.f); // the one that has them keeps them for a metre longer
+			const float D = float(std::hypot(Rows[K].At.X - X, Rows[K].At.Y - Y)) - (Rows[K].bShadow ? 1.f : 0.f); // the one that has them keeps them for a metre longer
 			if (D < Reach) Near.push_back({D, K});
 		}
 		nrw::Nearest(Near, Most);
@@ -378,7 +379,9 @@ void ANRTown::ChooseShadows(const nrg::Moment& M)
 			L[K]->SetCastShadows(bOn);
 		}
 	};
-	Give(W->Street, StreetLights, 30.f);
-	Give(W->Shop, ShopLights, 16.f);
-	Give(W->Home, HomeLights, 12.f);
+	Give(W->Street, StreetLights, 30.f, E.X, E.Y);
+	Give(W->Shop, ShopLights, 16.f, E.X, E.Y);
+	const auto& H = nr::district::Home[0];
+	const float MidX = (H[0] + H[2]) * .5f, MidY = (H[1] + H[3]) * .5f;
+	Give(W->Home, HomeLights, std::hypot(MidX - E.X, MidY - E.Y) < 22.f ? 12.f : 0.f, MidX, MidY);
 }
