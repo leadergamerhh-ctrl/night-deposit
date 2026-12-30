@@ -15,8 +15,8 @@
   "id": "people",
   "part": "Better people",
   "status": "done",
-  "now": "The faces look like people now, not like skulls. The skin and hair no longer shine like plastic, and the ties are real ties. The hands are still plain.",
-  "url": "/_blob/762d9c6844cc2a7570d21aa5b8f2b62c"
+  "now": "The faces look like people now, not like skulls. The hands have knuckles, the hair has waves, the ties are real ties, and nothing shines like plastic any more.",
+  "url": "/_blob/722a99788e6ef659deb49eaddcf7d558"
  },
  {
   "id": "garage",
@@ -36,7 +36,7 @@
   "id": "speed",
   "part": "Speed in full HD",
   "status": "done",
-  "now": "The shop went from 22 to 32 pictures per second, the garage from 26 to 32, the street from 29 to 32, with the new models. When your PC is too slow the picture gets a little softer.",
+  "now": "The shop went from 22 to 31 pictures per second, the garage from 26 to 32, the street from 29 to 32, with the new models. When your PC is too slow the picture gets a little softer.",
   "url": "/_blob/25601aa04b51e440e88f432789af9338"
  },
  {

@@ -32,7 +32,7 @@ MATS.update({
     "Ch_Felt": (None, (0.062, 0.050, 0.038), 0.95, 0, 0), "Ch_FeltGrey": (None, (0.045, 0.046, 0.05), 0.95, 0, 0),
     "Ch_FeltDark": (None, (0.012, 0.013, 0.016), 0.95, 0, 0), "Ch_Ribbon": (None, (0.012, 0.010, 0.010), 0.45, 0, 0),
     "Ch_RibbonRed": (None, (0.17, 0.010, 0.013), 0.45, 0, 0), "Ch_Leather": (None, (0.012, 0.009, 0.008), 0.36, 0, 0),
-    "Ch_LeatherBrown": (None, (0.045, 0.019, 0.009), 0.38, 0, 0), "Ch_Glove": (None, (0.013, 0.011, 0.012), 0.42, 0, 0),
+    "Ch_LeatherBrown": (None, (0.045, 0.019, 0.009), 0.38, 0, 0), "Ch_Glove": (None, (0.013, 0.011, 0.012), 0.60, 0, 0),
     "Ch_Sole": (None, (0.010, 0.008, 0.007), 0.7, 0, 0), "Ch_Stocking": (None, (0.17, 0.088, 0.055), 0.4, 0, 0),
     "Ch_Brass": (None, (0.50, 0.31, 0.10), 0.32, 1, 0), "Ch_Steel": (None, (0.32, 0.33, 0.35), 0.3, 1, 0),
     "Ch_Horn": (None, (0.022, 0.013, 0.008), 0.35, 0, 0), "Ch_Lens": (None, (0.10, 0.11, 0.12), 0.05, 0.4, 0),
@@ -442,8 +442,8 @@ def hair_waved(P, mat, tris=3000):
         b = ell(ax, q, h, (.0700, -.020, .108), (.0230, .047, .058))
         b = smin(b, ell(ax, q, h, (.030, -.074, .085), (.055, .036, .070)), .020)
         r = chain(ax, q, h, [(.0800, .018, .056), (.0860, -.022, .042), (.0660, -.072, .034), (.0300, -.098, .032), (0, -.102, .032)], [.0165, .0215, .0245, .0250, .0250], .008)
-        b = smin(b, r, .018) - .0016 * wave * sstep(.045, .07, h)
-        strand = .0012 * np.sin(a * 26 + 1.3 * np.sin(h * 70))
+        b = smin(b, r, .018) - .0018 * wave * sstep(.045, .07, h)
+        strand = .0012 * np.sin(a * 26 + 1.3 * np.sin(h * 70)) + .0020 + .0004 * np.sin(a * 61 + 2.0 * np.sin(h * 55))
         roll = ell(x, q, h, (.026, .070, .1940), (.046, .024, .0140), roll=.12)       # swept roll over the forehead
         d = smin(smin(d, b, .012), roll, .010)
         return d - strand
@@ -590,7 +590,7 @@ def peaked_cap(cloth, trim, z=.172, n=36, tilt=.03):
 GUARD = {**FACE, "jaw": 1.10, "chin": 1.1, "brow": 1.12, "nosew": 1.16, "nose": .92, "lip": .72, "neck": 1.10, "lid": .75, "eye": .92, "fat": .55, "age": .7, "ear": 1.05}
 DETECTIVE = {**FACE, "jaw": .97, "chin": 1.12, "nose": 1.12, "nosew": .95, "hook": 1.0, "lip": .74, "hollow": .35, "lid": .45, "eye": 1.12, "age": .7, "cheek": .96}
 CITIZEN = {**FACE, "jaw": .98, "chin": .92, "brow": .92, "nose": 1.0, "nosew": 1.06, "lip": .80, "fat": .9, "lid": .45, "age": .5, "neck": 1.0}
-WOMAN = {**FACE, "jaw": .70, "chin": .62, "brow": .56, "nose": .74, "nosew": .74, "lip": 1.0, "eye": 1.42, "lid": .10, "neck": .78, "cheek": .82, "browarch": 1.5, "ear": .9, "short": .012, "age": -1.2, "fat": .75}
+WOMAN = {**FACE, "jaw": .70, "chin": .62, "brow": .56, "nose": .74, "nosew": .74, "lip": 1.0, "eye": 1.42, "lid": .10, "neck": .78, "cheek": .82, "browarch": 1.5, "ear": .74, "short": .012, "age": -1.2, "fat": .75}
 
 # ---------------------------------------------------------------------------------------------------- skeleton
 ELB, WRI = (.366, .034, 1.238), (.530, .006, 1.044)
@@ -798,7 +798,15 @@ def hand(mat, nail=None, tris=1900, slim=1.0):
             d = smin(d, e, .0050)
         r = .0118 * w
         e = chain(a, b, c, THUMB, [r * 1.3, r * 1.04, r * .98, r * .78], .003)
-        return smin(d, e, .0090)
+        d = smin(d, e, .0090)
+        # what lies under the skin of the back: tendons that run to the knuckles, and two creases over each middle joint
+        back = sstep(-.002, .006, c)
+        for k, y0 in (("index", .008), ("middle", .003), ("ring", -.004), ("pinky", -.010)):
+            p = F[k]; u = np.clip((a - .004) / (p[0].x - .004), 0, 1)
+            d = d - .0013 * np.exp(-((b - (y0 + (p[0].y - y0) * u)) / .0026) ** 2) * back * sstep(.0, .3, u) * sstep(1.12, .9, a / p[0].x)
+            t = (p[2] - p[1]).normalized(); g = (a - p[1].x) * t.x + (b - p[1].y) * t.y + (c - p[1].z) * t.z; near = np.exp(-(((a - p[1].x) ** 2 + (b - p[1].y) ** 2 + (c - p[1].z) ** 2) / .0135 ** 2) ** 2)
+            d = d + .0006 * (np.exp(-((g - .0022) / .0011) ** 2) + np.exp(-((g + .0022) / .0011) ** 2)) * near * back
+        return d
 
     def nails(x, y, z):
         a, b, c = loc(x, y, z)
@@ -1064,7 +1072,7 @@ class Skirt:
         r = r + self.fl * fo * h ** .8 * (.35 + .65 * np.abs(s) ** .5 + .3 * (c > 0)) + .0030 * np.sin(17 * ph) * np.exp(-((t - .06) / .10) ** 2) + off
         return np.stack([r * s, self.yc + r * c, z], -1)
 
-    def mesh(self, mat, lining, n=46, m=11, rule=rule_skirt):
+    def mesh(self, mat, lining, n=62, m=11, rule=rule_skirt):
         ov = self.ov; ph = np.linspace(ov, -ov - 2 * math.pi, n); s = np.linspace(0, 1, n)
         z = self.z0 + (self.z1 - self.z0) * np.linspace(0, 1, m) ** .9
         lay = .0085 * sstep(.70, .97, s) - .0045 * sstep(.25, .05, s)
@@ -1255,7 +1263,7 @@ def person(P, skin, lip, hairmat, iris, hair, hat, coat, hands, legs, shoes, cuf
 def detective(crowd=False):
     P = DETECTIVE; hs = dict(side=.0095, top=.017) if crowd else {}
     return person(P, "Ch_Skin", "Ch_Lip", "Ch_HairDark", "Ch_IrisBrown", [hair_short(P, "Ch_HairDark", 1100, **hs)], fedora("Ch_Felt", "Ch_Ribbon", tilt=.05, roll=.05, brim=.067, snap_front=.028),
-                  trench_coat("Ch_Trench", "Ch_TrenchTrim", "Ch_Lining")[0], hand("Ch_Skin", "Ch_Nail", 1200), trousers("Ch_Trouser"), oxford("Ch_LeatherBrown", 16), "Ch_Shirt")
+                  trench_coat("Ch_Trench", "Ch_TrenchTrim", "Ch_Lining")[0], hand("Ch_Skin", "Ch_Nail", 2000), trousers("Ch_Trouser"), oxford("Ch_LeatherBrown", 16), "Ch_Shirt")
 
 
 def uniform_coat(cloth, trim, lining, metal="Ch_Brass"):
@@ -1327,7 +1335,7 @@ def box_between(a, b, mat, rule):
 def guard():
     P = GUARD
     return person(P, "Ch_SkinRuddy", "Ch_Lip", "Ch_HairBrown", "Ch_IrisBlue", [hair_short(P, "Ch_HairBrown", 1000, top=.010)], peaked_cap("Ch_Uniform", "Ch_UniformTrim"),
-                  uniform_coat("Ch_Uniform", "Ch_UniformTrim", "Ch_Lining")[0], hand("Ch_SkinRuddy", "Ch_Nail", 1200, 1.05), trousers("Ch_UniformTrim", 1.03), oxford("Ch_Leather", 16), None)
+                  uniform_coat("Ch_Uniform", "Ch_UniformTrim", "Ch_Lining")[0], hand("Ch_SkinRuddy", "Ch_Nail", 2000, 1.05), trousers("Ch_UniformTrim", 1.03), oxford("Ch_Leather", 16), None)
 
 
 SUIT_LAPEL = [(-.004, 1.190, .006, 1.180), (.010, 1.250, .050, 1.262), (.022, 1.320, .086, 1.345), (.032, 1.385, .112, 1.408), (.0375, 1.415, .120, 1.436), (.0455, 1.455, .084, 1.448)]
@@ -1354,7 +1362,7 @@ def citizen_man():
     P = CITIZEN
     coat, B = suit_jacket("Ch_Suit", "Ch_SuitTrim", "Ch_Lining")
     hat = fedora("Ch_FeltGrey", "Ch_Ribbon", crown=.104, brim=.056, snap_front=.006, up_back=.016, up_side=.018, pinch=.75, tilt=-.02, roll=-.03, band=.034)
-    return person(P, "Ch_SkinPale", "Ch_Lip", "Ch_HairBrown", "Ch_IrisBlue", [hair_short(P, "Ch_HairBrown", 1200)], hat, coat + spectacles(P), hand("Ch_SkinPale", "Ch_Nail", 1200), trousers("Ch_Suit"), oxford("Ch_Leather", 16), "Ch_Shirt", tache=True)
+    return person(P, "Ch_SkinPale", "Ch_Lip", "Ch_HairBrown", "Ch_IrisBlue", [hair_short(P, "Ch_HairBrown", 1200)], hat, coat + spectacles(P), hand("Ch_SkinPale", "Ch_Nail", 2000), trousers("Ch_Suit"), oxford("Ch_Leather", 16), "Ch_Shirt", tache=True)
 
 
 def spectacles(P):
@@ -1395,7 +1403,7 @@ def citizen_woman():
     P = WOMAN
     coat, B = lady_coat("Ch_WomanCoat", "Ch_WomanTrim", "Ch_Lining")
     hat = fedora("Ch_FeltDark", "Ch_RibbonRed", crown=.074, brim=.058, snap_front=.030, up_back=.026, up_side=.006, pinch=.55, tilt=.07, roll=-.17, asym=.030, band=.022, z=.202, size=1.02, y=.008)
-    return person(P, "Ch_SkinPale", "Ch_Lipstick", "Ch_HairAuburn", "Ch_IrisBrown", [hair_waved(P, "Ch_HairAuburn", 3000)], hat, coat, hand("Ch_Glove", None, 1250, .88), stockings("Ch_Stocking"), pump("Ch_Leather", 16), None, browthick=.55)
+    return person(P, "Ch_SkinPale", "Ch_Lipstick", "Ch_HairAuburn", "Ch_IrisBrown", [hair_waved(P, "Ch_HairAuburn", 4600)], hat, coat, hand("Ch_Glove", None, 2000, .88), stockings("Ch_Stocking"), pump("Ch_Leather", 16), None, browthick=.55)
 
 
 def shirt_cuff(mat):
