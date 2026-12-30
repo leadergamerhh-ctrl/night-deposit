@@ -1,9 +1,55 @@
 [
-{"id": "shift", "part": "Shift of December 30, 3 pm to 8 pm", "status": "working", "now": "First the small flaws from the last run get repaired, then walking, driving and the camera are tested in the real game, then the speed."},
-{"id": "flaws", "part": "Seven small flaws", "status": "working", "now": "The steering wheel, the number plate, four signs that shine too much, two marks that overlap, a message that stays too long and a board behind a street name."},
-{"id": "phase2", "part": "Phase 2 in Unreal", "status": "next", "now": "Walking, driving and the camera were judged in the browser. They get tested in the real game today."},
-{"id": "speed", "part": "Speed", "status": "open", "now": "36 to 50 pictures per second in the small window. In full HD mostly 22 to 28, and the goal is 30.", "url": "/_blob/9ff227f49c02c48531a5ca0161a24788"},
-{"id": "job", "part": "A loud job in Unreal", "status": "open", "now": "Shop, street and door were seen in pieces. Nobody has played a whole loud job there yet, from the start until you are home.", "url": "/_blob/dbf36a11117a222d29503a415536e3af"},
-{"id": "city", "part": "The new city runs on your PC", "status": "done", "now": "Built without errors on December 30. All 14 Unreal tests passed and the game never crashed.", "url": "/_blob/a7a1a094652d18d258e44153b2ae234d"},
-{"id": "garage", "part": "The hideout and your crew", "status": "done", "now": "Dot, Sal and Augie stand in the garage and the rain stops at the gate. The mirror light washes out some letters on four signs. That is being fixed.", "url": "/_blob/594860f9fd9bfd353d76e1293a0e78b6"}
+ {
+  "id": "shift",
+  "part": "Shift of December 30, 3 pm to 8 pm",
+  "status": "working",
+  "now": "The repairs, the walking and driving checks and the speed are done. Now the people, the garage and the inside of the car get better models."
+ },
+ {
+  "id": "job",
+  "part": "Please play one loud job",
+  "status": "open",
+  "now": "A script cannot hear or fight. Play one loud job from the start until you are home, and say how it sounds and feels. This is the last big check of phase 3 on your PC."
+ },
+ {
+  "id": "speed",
+  "part": "Speed in full HD",
+  "status": "done",
+  "now": "The shop went from 22 to 31 pictures per second, the garage from 26 to 33, the street from 29 to 33. When your PC is too slow the picture gets a little softer. Single pictures still take longer.",
+  "url": "/_blob/25601aa04b51e440e88f432789af9338"
+ },
+ {
+  "id": "phase2",
+  "part": "Phase 2 in Unreal",
+  "status": "done",
+  "now": "Walking, running, crouching, climbing, driving and braking were measured in the real game. In about 6,000 pictures the camera never went into a wall.",
+  "url": "/_blob/1f50f94b6226844c1573d757af0ebb0f"
+ },
+ {
+  "id": "flaws",
+  "part": "The small flaws are repaired",
+  "status": "fixed",
+  "now": "Clean steering wheel and number plate, signs you can read, names with a gap, the right police message, and a board you can see from every corner. Shadows in the garage no longer jump.",
+  "url": "/_blob/1b25666e07f9c3520f35d6f500e003f9"
+ },
+ {
+  "id": "garage",
+  "part": "The hideout",
+  "status": "done",
+  "now": "All signs can be read now. The lamps come up softly, and Augie steps aside when you push him.",
+  "url": "/_blob/a33ff996e6b55f532224f36c36d2a55a"
+ },
+ {
+  "id": "police",
+  "part": "Losing the police",
+  "status": "open",
+  "now": "After a stolen car the police lost sight of you and gave up. The end of the night at home still has to be seen in a real job.",
+  "url": "/_blob/9aba061b80a7c00d60139f0413b5b3fd"
+ },
+ {
+  "id": "traffic",
+  "part": "Repaired traffic",
+  "status": "next",
+  "now": "The other chat is repairing cars that get stuck. When it arrives I watch the crossing for ten minutes."
+ }
 ]

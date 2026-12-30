@@ -1,0 +1,113 @@
+# Closing phase 3 on the owner's PC: repairs, phase 2 with numbers, speed
+
+2026-12-30, from 3 pm Eastern, Unreal 5.8.2, branch `pc-run-3`, commits `fa5464c`, `8ab9e1f`, `6087607`. The same PC as in `Docs/PC_RUN_3.md`: Radeon 780M (built in), 11.8 GB usable memory. The list was `Docs/PC_NEXT.md`.
+
+**Result: the seven flaws of run 3 are repaired and were seen repaired in the game. Phase 2 was gone through in the real game with numbers. In full HD the four measured places now average 31 to 33 pictures per second instead of 21 to 29; single pictures still take up to 47 ms, and the price is a softer picture where the PC is too slow.** Open: the new traffic (not on `pc-run-3` yet), the sound, and one whole loud job, which need the owner.
+
+A script pressed the keys and turned the view. Nobody was playing.
+
+## Builds and tests
+
+| | Result |
+|---|---|
+| Compiled | Without an error, last at `6087607` |
+| Content made again, the game's own checks | 55 of 55; `Failed to compile Material` not once |
+| 14 tests in Unreal, on the final state | 14 passed, 0 failed (one with the known warning about `EndPlay`) |
+
+On the way the content check found 49 of 52 materials: the board on Union Avenue had lost the names of its paints in the new export. Repaired in `Art/unreal/make_town.py`, then 55 of 55.
+
+## 1. The seven flaws of run 3
+
+| Flaw | Repair | Seen in the game |
+|---|---|---|
+| Loose rods in the steering wheel | `Art/kit/vehicles.py`; the gear lever also got a knob and the mirror its stem | Yes, from the seat |
+| Dark thing before the number plate | Holder of the plate, `Art/kit/vehicles.py` | Yes, "SM 4471" is free |
+| Mirror light on MASKS, KIT, RADIO, WORKBENCH | Matte signs, `nr_town.py`; the floor mats too | Yes, all can be read |
+| Two marks that run into each other | Gap between them, `NRScreenHud.h` | Yes |
+| "Patrolmen on the way" stays too long | `NRScreenHud.h` | Yes, it changes to "Patrolmen in the street" |
+| Board on Union Avenue behind the street name | 3 m higher, `Art/unreal/make_town.py` | Yes, from all four corners |
+| Shadows in the garage jumped from lamp to lamp (found today) | `NRTown.cpp`, `ChooseShadows`: always the two lamps nearest the middle | Yes: 4 changes on one walk before, none after, but for one when the game lowers its own quality |
+
+Exported again: `SM_Sedan_Body`, `SM_Sedan_Maroon`, `SM_Taxi_Body`, `SM_PoliceCar_Body`, `SM_DeliveryTruck_Body`, `town/SM_Way_Turns`, `town/SM_Way_Boards`, and both manifests. `make_pieces.py` now leaves out the picture nodes, because they wrote a personal folder path into the file.
+
+## 2. What run 3 did not look at
+
+| | Point | Result |
+|---|---|---|
+| 3 | Lamps coming up at home | **Right after the repair.** They rise in 0.52 s, 9 % at most from one picture to the next |
+| 4 | Pushing one of the crew | **Right.** Augie gives way and goes back to his mat |
+| 5 | Sound | **Not looked at**, needs the owner's ears |
+| 9 | Close along the awnings | **Right along the Daisy**: 140 pictures while the view swings, never nearer than 36 cm, through nothing. Beside the hotels further on: not looked at |
+| 10 | Home with the police behind | **Partly.** After a car theft that was seen: "Out of sight", then "You lost them", and nobody follows. The eight seconds at home and the end of the night belong to a real job: not looked at |
+| 13 | The boards | **Right**, both from all four corners |
+| 14 | Railway post, steam vent, gate, café window | **Right.** Nearest: 35 cm at the post, 1.41 m at the vent, 1.04 m at the gate; nothing is cut open. The café was judged by its picture |
+| 15 | The whole loud job | **Not looked at**, needs the owner's hands |
+
+## 3. Phase 2 in Unreal
+
+In the test room (`L_TestRoom`), more than 50 pictures per second.
+
+| | Result |
+|---|---|
+| Walk, run | **Right**: 3.48 and 5.88 m/s |
+| Crouch | **Right**: eye from 1.62 to 0.98 m and back |
+| Slide | **Right**: eye at 0.90 m, about 3.1 m in 0.7 s |
+| Climb | **Right**: running onto a block of 0.9 m |
+| Jump | There is no key for it; he climbs instead, as the game is built |
+| Lean | **Right**: 0.35 m to the side while aiming |
+| Get in | **Right**: about 1.9 s until everything is at rest |
+| Drive | **Right**: 10, 20, 30 miles an hour after 0.79, 1.85, 2.92 s; circle of about 25 to 30 m at 20 to 27 miles an hour |
+| Brake | **Right**: from 32 miles an hour in 9.8 m and 1.43 s |
+| Camera near walls | **Right**: about 6,000 pictures at the doorway, corridor, crawl gap, thin walls and in the car; none in or through a wall, never nearer than 25.9 cm |
+| Keys | **Right**: walk, run, crouch, slide, gas and wheel show in the same picture in which the game sees the key, lean one later. The time from the finger to the screen was not measured |
+
+How it feels is for the owner to say.
+
+## 4. Speed
+
+1920 x 1080, quality medium, 6 to 7 seconds at one place.
+
+| Place | Before | After | Slowest of a hundred, after |
+|---|---|---|---|
+| Garage | 26.4 | 32.6 | 47 ms |
+| Street at the garage | 29.4 | 32.7 | 47 ms |
+| Loud job, in the shop | 21.6 | 31.3 | 47 ms |
+| Loud job, at the door | not measured today | 31.8 | 47 ms |
+
+What costs most, by Unreal's own table (`ProfileGPU`), in thousandths of a second per picture:
+
+| | Garage | Shop |
+|---|---|---|
+| 1. Light of all lamps with looking up their shadows | 16.5 | 16.9 |
+| 2. Making the shadows | 4.1 | 8.7 |
+| 3. Putting the big picture together from fewer dots | 3.4 | 3.2 |
+
+With every lamp out the shop makes 35 pictures per second, so the lamps are the main cost. Fewer shadow rays, coarser shadows and simpler mirrors brought 2.5 ms at best, so they stay as they are.
+
+**What was changed:**
+
+- `NRScreen.cpp`: while a picture takes longer than 32 ms, Unreal draws fewer dots (at medium between 85 and 60 percent, at low 67 to 50, at high 100 to 70). Words and signs of the screen stay sharp. **This brought nearly all of the gain.** Side by side the shop at 67 percent looks a little softer, mostly in small letters. How many percent it settles on was not read out; a fixed 67 percent gave 30.5 in the shop.
+- `nr_plan.py`: the ceiling lamps of the shop reach 6.5 m instead of 9. About 1.5 ms less, no difference seen in the pictures.
+
+Not measured again after the change: Railway Avenue, the square, the fight on the street, low and high.
+
+## 5. The new traffic
+
+Not looked at: up to 4 pm it was not on `pc-run-3`.
+
+## Real pictures
+
+In `Docs/pc_pictures/phase3/`, names with `r4_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
+
+## For the Creative engineer
+
+- `Source/NickelRain/Game/NRTown.cpp` stands on neither side of the list of files. I changed `ChooseShadows` in it.
+- The guns do not fire while he strolls through the city, so police could only be called by a car theft that somebody sees. If that is meant so, nothing is to do.
+- Another shot at speed, if wanted: fewer lamps that shine into the shop from the street. Without the street lamps it saves about 4 ms, without the light of signs and doors about 3.
+
+## Still open
+
+- By the owner: one whole loud job, with the way home, and the sound (points 5, 10, 15).
+- By me: the traffic when it comes, the awnings of the hotels, the places not measured again.
+- Seen, not repaired: people with stiff faces and hands and jagged edges on their coats, plain tools and boxes in the garage, a bare roof and dashboard in the car. The owner has said yes to better models for these; that is next.
+- Unreal keeps writing its section `AndroidFileServerRuntimeSettings` into `Config/DefaultEngine.ini`; it is not committed.
