@@ -51,6 +51,7 @@ private:
 	UPROPERTY() TArray<TObjectPtr<ULightComponent>> NeonLights;
 	UPROPERTY() TArray<TObjectPtr<ULightComponent>> ShopLights;
 	UPROPERTY() TArray<TObjectPtr<ULightComponent>> StreetLights;
+	UPROPERTY() TArray<TObjectPtr<ULightComponent>> HomeLights;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> SignMeshes;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Night;
 	UPROPERTY() TObjectPtr<ULightComponent> Moon;
@@ -112,6 +113,7 @@ private:
 
 	// NRTownSky.cpp
 	void BeginSky();
+	void ShowHome(const nrg::Moment& M);
 	void ShowRain(const nrg::Moment& M);
 	void ShowStorm(const nrg::Moment& M);
 	void ShowTrain(const nrg::Moment& M);

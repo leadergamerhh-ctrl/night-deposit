@@ -73,6 +73,13 @@ inline void Job::Sweep(Pt At, Pt F, float Fast) { // nobody else is run through:
 	const auto Try = [&](Body& B) { const Pt D = B.At - At; const float X = D.X * F.X + D.Y * F.Y, Y = D.Y * F.X - D.X * F.Y; if (X < -3.f || X > 3.6f + 0.5f * Fast || std::fabs(Y) > 1.3f) return; const Pt L{-F.Y, F.X}, Q = W.Slide(B.At, L * ((Y >= 0.f ? 1.f : -1.f) * std::min(0.12f, 1.32f - std::fabs(Y)))); if (W.Free(Q)) B.At = Q; };
 	for (Mate& M : Crew) if (M.Task != EMate::InCar && M.Task != EMate::Arrested) Try(M); for (Cop& C : Cops) if (C.bUp && C.Z < 1.f) Try(C); for (Civ& C : Civs) if (C.Task != ECiv::Gone) Try(C);
 }
+inline void Job::CrewHome() {
+	static constexpr const char* Who[] = {"home_dot", "home_sal", "home_augie"};
+	for (size_t I = 0; I < 3 && !W.bGray; ++I) if (const World::Place* P = W.Find(Who[I])) { Mate& M = Crew[I]; M.At = M.Last = M.Goal = M.Slot = P->At; M.Face = P->Face; M.Path.clear(); M.Speed = 0.f; bCrewHome = true; }
+}
+inline void Job::HomeAgain(float D) { // somebody he has pushed aside goes back as soon as the place is free
+	for (Mate& M : Crew) { const Pt Way = M.Slot - M.At; const float L = Len(Way), Step = std::min(L, 0.8f * D); M.Speed = 0.f; if (L > 0.02f && M.Slot.Dist(Me.At) > 0.8f) { M.At = M.At + Way * (Step / L); M.Speed = Step / D; } M.PoseTime += D; }
+}
 inline void Job::HandOver() {
 	for (const ParkedBox& B : Boxes) W.Own(B.Slot >= 0 ? B.Slot : W.Park(B.Now(), Heading(B.Turn()), 3), 1); Boxes.clear(); Pull.Out = -1.f;
 	if (CarSlot >= 0) { W.Own(CarSlot, 1); CarSlot = -1; Car = ECarState::None; }

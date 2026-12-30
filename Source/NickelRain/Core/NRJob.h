@@ -58,6 +58,8 @@ public:
 	float CarLeft() const { const float K = std::clamp(CarIn / CarRoll, 0.f, 1.f); return Car == ECarState::Coming ? CarFar * K * K : 0.f; } // metres still to go
 	struct { Pt At; float Out = -1.f, V = 0.f; } Pull; // the car that pulls out when it gets loud: how far it is, below 0 when there is none
 	void Sweep(Pt At, Pt Face, float Fast = 0.f); // whoever of the job stands before a moving car steps aside. Fast: its speed, m/s
+	bool bCrewHome = false; void HomeAgain(float D);
+	void CrewHome();              // no job on: Dot, Sal and Augie are at their places in the garage
 	void HandOver();              // the streets take over every car of the job: at the getaway, and for a walk without a job
 	bool bPage = false, bRoadblock = false; // bRoadblock: NRDrive.h must put one on the shortest way home
 	bool bOpen = true;            // the shop is still open to customers
@@ -222,7 +224,7 @@ inline void Job::OnFoot(float Dt) {
 	bFree = true; if (W.bGray) { W.Rolls(0, {}); W.Stands(0, {}); } // people and cars of the job who only stand there are still solid
 	for (Dt = std::clamp(Dt, 0.f, 0.5f); Dt > 1e-6f; Dt -= 0.05f) {
 		const float D = std::min(Dt, 0.05f); if (Stage != EJobStage::Getaway) Clock += D; ++Turn; if (!W.bGray) Around(D); StepMe(D); Hinged(D); StepBags(D);
-		if (!W.bGray) { Apart(D); Rescue(D); continue; }
+		if (!W.bGray) { Apart(D); Rescue(D); if (bCrewHome) HomeAgain(D); continue; }
 		for (int K = 0; K < 2; ++K) Me.Reserve[K] = Def(Me.Gun[K]).Reserve;
 		for (size_t K = 0; K < Cops.size(); ++K) { Cop& C = Cops[K]; C.PoseTime += D; C.HitAgo += D; if (C.bUp) { Fallen_[K] = 2.f; continue; } if ((Fallen_[K] -= D) <= 0.f) { C.bUp = true; C.Health = 75.f; C.Pose = EPose::Stand; C.PoseTime = 0.f; } }
 		Drops.clear();

@@ -60,8 +60,16 @@ void ANRTown::ShowRain(const nrg::Moment& M)
 	{
 		C->SetCustomPrimitiveDataFloat(0, W->Fallen);
 		C->SetCustomPrimitiveDataFloat(1, W->RainMuch);
+		C->SetCustomPrimitiveDataVector4(18, Car.bOn ? FVector4(Car.X * 100., Car.Y * -100., FMath::Sin(Car.Yaw), FMath::Cos(Car.Yaw)) : FVector4(0., 0., 0., 0.)); // no direction: no car
 	}
-	if (W->Rain.Around(EX, EY, M.Opt.Quality, W->Dry, W->Lamps, Car))
+	if (W->Rain.Around(EX, EY, M.Opt.Quality, W->Dry, W->Lamps))
+	{
+		for (int32 K = 0; K < FMath::Min(int32(W->Dry.size()), int32(nrw::Rain::Roofs)); ++K)
+			for (UInstancedStaticMeshComponent* C : {ToRawPtr(RainNear), ToRawPtr(RainFar)})
+			{
+				const nrw::Rect& R = W->Dry[size_t(K)];
+				C->SetCustomPrimitiveDataVector4(2 + K * 4, FVector4(R.X0 * 100., R.Y1 * -100., R.X1 * 100., R.Y0 * -100.)); // y runs the other way there
+			}
 		for (const bool bFar : {false, true})
 		{
 			UInstancedStaticMeshComponent* C = bFar ? RainFar : RainNear;
@@ -77,6 +85,7 @@ void ANRTown::ShowRain(const nrg::Moment& M)
 				C->SetCustomDataValue(K, 1, Cells[size_t(K)].Warm, K + 1 == int32(Cells.size()));
 			}
 		}
+	}
 	// drops that hit the ground around him
 	const int32 Count = M.Opt.Quality <= 0 ? 120 : M.Opt.Quality == 1 ? 260 : 520;
 	W->Drops.resize(size_t(Count));

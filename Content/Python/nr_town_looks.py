@@ -52,8 +52,15 @@ return k < 0.3 ? float3(1.0, 1.0, 1.0) : k < 0.55 ? float3(0.80, 0.86, 0.95) : k
 if (Seed < 0.87) return Fl;
 float n = frac(sin(floor(T * 13.0) * 12.9898 + Seed * 78.233) * 43758.5453);
 return Fl * (1.0 - 0.85 * step(0.72, n) * step(0.5, sin(T * 0.7 + Seed * 40.0)));"""),
-    # Drops: seen from the side they vanish, and right before the eye as well. Near is 0 at the eye
-    "drop": ((("N", 3), ("V", 3), ("Deep", 1), ("Much", 1), ("Warm", 1), ("Strong", 1)), 3, """
+    # Drops: seen from the side they vanish, and right before the eye as well. Near is 0 at the eye.
+    # R0 to R3 are the nearest roofs and Car the car he sits in (place, then sine and cosine of its turn), all in centimetres: no drop falls through them
+    "drop": ((("N", 3), ("V", 3), ("Deep", 1), ("Much", 1), ("Warm", 1), ("Strong", 1), ("Place", 3), ("R0", 4), ("R1", 4), ("R2", 4), ("R3", 4), ("Car", 4)), 3, """
+float2 p = Place.xy, d = p - Car.xy;
+#define DRY(R) (all(p > R.xy) && all(p < R.zw))
+if (DRY(R0) || DRY(R1) || DRY(R2) || DRY(R3)) return 0;
+#undef DRY
+float f = -d.x * Car.z - d.y * Car.w, r = d.x * Car.w - d.y * Car.z;
+if (dot(Car.zw, Car.zw) > 0.5 && Place.z < 160.0 && f > -175.0 && f < 95.0 && abs(r) < 80.0) return 0;
 float side = smoothstep(0.08, 0.45, abs(dot(N, V))) * smoothstep(40.0, 180.0, Deep);
 return lerp(float3(0.052, 0.066, 0.090), float3(0.34, 0.21, 0.11), saturate(Warm)) * Much * Strong * side;"""),
     # Lamplight in dusty air: soft towards the rim of the cone and towards its end. Up is 1 at the lamp
@@ -130,6 +137,15 @@ def make(man, tex, stock):
         return x
 
     own = lambda m, i, v=1.0, name="Data": scalar(m, f"{name}{i}", v, use_custom_primitive_data=True, primitive_data_index=i)  # a number the game writes on the thing
+
+    def four(m, i):
+        """Four numbers the game writes on the thing, from place i on."""
+        x = own(m, i, 0.0)
+        for k in (1, 2, 3):
+            both = wire(x, node(m, "AppendVector"), "A")
+            x = wire(own(m, i + k, 0.0), both, "B")
+        return x
+
     each = lambda m, i, v: wire(node(m, "PerInstanceCustomData", data_index=i, const_default_value=v), node(m, "VertexInterpolator"))  # a number every copy has for itself. The corners know it, so they hand it to the picture points, as in nr_hands.py
     mask = lambda m, a, c: wire(a, node(m, "ComponentMask", r="r" in c, g="g" in c, b="b" in c, a=False))
     colour = lambda m, *c: node(m, "Constant3Vector", constant=LC(*c, 1))
@@ -184,7 +200,7 @@ def make(man, tex, stock):
         wire(wire(own(m, 0, 0.0), node(m, "Multiply", const_b=-1 / 3)), fall, "B")
         uv = wire(corner(m), node(m, "Add"))
         wire(fall, uv, "B")
-        look = code(m, "drop", **seen(m), Deep=node(m, "PixelDepth"), Much=each(m, 0, 1.0), Warm=each(m, 1, 0.0), Strong=own(m, 1))
+        look = code(m, "drop", **seen(m), Deep=node(m, "PixelDepth"), Much=each(m, 0, 1.0), Warm=each(m, 1, 0.0), Strong=own(m, 1), Place=node(m, "WorldPosition"), Car=four(m, 18), **{f"R{i}": four(m, 2 + i * 4) for i in range(4)})
         feed(times(m, look, shown(m, "T_Drops", "COLOR", uv), "", "R"), "EMISSIVE_COLOR")
         copies(m)
 

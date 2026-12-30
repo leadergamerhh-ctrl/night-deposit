@@ -45,7 +45,7 @@ public:
 		Setup = Set; JobSetup S; S.Seed = Set.Seed; S.Level = EHardness(std::clamp(Set.Level, 0, 2)); S.Gun = EGun::Harbor; S.Deploy = EDeploy::None; S.OpenFor = 0.f;
 		D.reset(); J = std::make_unique<Job>(S); D = std::make_unique<Drive>(J->W, Set.Seed + 7u, S.Level);
 		D->bRoadblockExpected = false; if (const World::Place* P = J->W.Find("hideout")) { D->Hideout = P->At; D->HideoutFace = P->Face; }
-		J->bFree = true; J->HandOver(); D->bDispatch = Set.bPolice;
+		J->bFree = true; J->HandOver(); J->CrewHome(); D->bDispatch = Set.bPolice;
 		Empty(*J, *D, Set); In = JobInput{}; Was = Taps = 0; Drives = Controls{}; HeldFor = Rest = 0.f; BangIn = 0.f;
 		if (Set.bPlace) Put(Set.At, Set.Yaw); else Put(D->Hideout + Pt{3.f, 0.f}, -1.57f);
 		D->SetFoot(J->Me.At, Heading(J->Me.Yaw), 0.f, false, false); Keep(Now); Before = Now; Mix();

@@ -71,6 +71,7 @@ public:
 
 	bool Inside(Pt P) const { return !bGray && std::fabs(P.X) < 4.2f && P.Y > 0.f && P.Y < 11.f; }
 	bool Home(Pt P) const { if (bGray) return false; for (const auto& H : district::Home) if (P.X > H[0] && P.X < H[2] && P.Y > H[1] && P.Y < H[3]) return true; return false; } // in the crew's garage or its shooting lane
+	static bool Roofed(Pt P) { const auto In = [P](const float* R) { return P.X > R[0] && P.X < R[2] && P.Y > R[1] && P.Y < R[3]; }; static constexpr float Cafe[4] = {33.f, 0.05f, 42.4f, 4.f}; return In(district::Home[0]) || In(district::Floors[0]) || In(Cafe); } // in one of the other rooms of the city one can walk into: garage, hotel, café. Dry whatever the weather
 	bool OnRoad(Pt P) const { if (bGray) return false; for (const auto& R : district::Roads) if (P.X > R[0].X && P.X < R[1].X && P.Y > R[0].Y && P.Y < R[1].Y) return true; return false; }
 	bool Corner(Pt P) const { if (bGray) return false; for (const auto& A : district::Roads) if (A[1].X - A[0].X > A[1].Y - A[0].Y && P.X > A[0].X && P.X < A[1].X) for (const auto& B : district::Roads) if (B[1].X - B[0].X < B[1].Y - B[0].Y && P.Y > B[0].Y && P.Y < B[1].Y) { const float U = 2.4f - std::max(B[0].X - P.X, P.X - B[1].X), V = 2.4f - std::max(A[0].Y - P.Y, P.Y - A[1].Y); if (U > 0.f && U < 2.4f && V > 0.f && V < 2.4f && U * U + V * V > 5.76f) return true; } return false; } // the kerb goes round the corner
 	float Dropped(Pt P) const { // how much lower the pavement is where the kerb goes down for prams, two at every corner
@@ -232,7 +233,7 @@ public:
 			const float Ax = -4.2f + (float(X) + 0.5f) * Room::Cell, Ay = (float(Y) + 0.5f) * Room::Cell; D = std::min(D, std::hypot(std::max(0.f, std::fabs(P.X - Ax) - 0.05f), std::max(0.f, std::fabs(P.Y - Ay) - 0.05f), std::max(0.f, Z - (H > 1.9f ? 3.5f : H)))); }
 		return D;
 	}
-	bool Wet(Pt P) const { if (bGray) { const auto& B = graymap::WetPatch; return P.X > B[0] && P.X < B[2] && P.Y > B[1] && P.Y < B[3]; } const auto& F = district::Floors[0]; return bRain && !Inside(P) && !(P.X > F[0] && P.X < F[2] && P.Y > F[1] && P.Y < F[3]); }
+	bool Wet(Pt P) const { if (bGray) { const auto& B = graymap::WetPatch; return P.X > B[0] && P.X < B[2] && P.Y > B[1] && P.Y < B[3]; } return bRain && !Inside(P) && !Roofed(P); }
 
 	// Can someone with eyes at height ZA see a point at height ZB?
 	bool Sees(Pt A, float ZA, Pt B, float ZB) const {

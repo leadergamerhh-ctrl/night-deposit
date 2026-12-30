@@ -18,12 +18,14 @@ struct FNRTownWork
 	struct FSign { FName Move; FTransform Rest; };
 	struct FShopLight { float Full = 0.f; int32 Circuit = 0; nrw::V3 At; bool bShadow = false; };
 	struct FStreetLight { nrw::V3 At; bool bShadow = false; };
+	struct FHomeLight { float Full = 0.f, On = 1.f; nrw::V3 At; bool bShadow = false; };
 	TArray<FMover> Movers;
 	TArray<FPane> Panes;
 	TArray<FSignal> Signals;
 	TArray<FSign> Signs;
 	TArray<FShopLight> Shop;
 	TArray<FStreetLight> Street;
+	TArray<FHomeLight> Home;
 	TArray<float> NeonFull;
 	TArray<int32> PowerCircuit, DustCircuit;
 	std::vector<nrw::Rect> Dry;

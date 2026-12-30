@@ -18,7 +18,7 @@
 static std::string Root = "."; static std::vector<char> File_(const std::string& P) { std::ifstream F(P, std::ios::binary); return std::vector<char>((std::istreambuf_iterator<char>(F)), {}); }
 struct Wave_ { std::vector<float> L, R; int Rate = 0; bool bStereo = false; };
 static bool Open_(const std::string& P, Wave_& W) { const std::vector<char> Raw = File_(P); if (Raw.size() < 60 || std::memcmp(Raw.data(), "RIFF", 4) || std::memcmp(Raw.data() + 36, "data", 4)) return false; int16_t C = 0, Bits_ = 0; int32_t N = 0; std::memcpy(&C, &Raw[22], 2); std::memcpy(&W.Rate, &Raw[24], 4); std::memcpy(&Bits_, &Raw[34], 2); std::memcpy(&N, &Raw[40], 4); if (Bits_ != 16 || size_t(N) + 44 != Raw.size() || C < 1 || C > 2) return false; W.bStereo = C == 2; const int16_t* Q = reinterpret_cast<const int16_t*>(Raw.data() + 44); for (int K = 0; K < N / 2; K += C) { W.L.push_back(float(Q[K]) / 32767.f); W.R.push_back(float(Q[K + C - 1]) / 32767.f); } return true; }
-static std::vector<std::vector<Wave_>> Takes; static std::vector<Wave_> Voices_; static std::vector<char> BandFile;
+static std::vector<std::vector<Wave_>> Takes; static std::vector<Wave_> Voices_; static std::vector<char> BandFile; static bool Wet = false, Dry = false;
 
 // ---- the files are all there, as long as the table says, and nothing clips ----
 static void Files() {
@@ -103,7 +103,14 @@ static void Nights(const std::string& Out, int First, int Last) {
 	std::printf("sounds met: %d of %d. Never met:%s\n", U, int(nra::ESound::Count), Never.c_str()); std::printf("time in each state of the band:"); for (const int N : Tunes) std::printf(" %.0f s", N / 60.0); std::printf(" (none, title, calm, tense, warning, assault, pause, chase, paid, lost)\n"); std::printf("time for the desk: %.3f ms a picture\n", Ms / double(Pictures_)); T(E.Unknown == 0 && Broken == 0 && Twice == 0 && E.Mix.MostTalk <= 2 && Most <= nra::Desk::Slots_ && Lines_ > 10 && U > 60 && LoudTop < 4.f); if (Kept_) std::printf("%d recordings in %s\n", Kept_, Out.c_str());
 }
 
+static void Home() { // under the tin roof of the garage: dry steps, rain overhead, the town far away. The gate to the street and the yard behind stay as they were
+	nrg::Flow G; Hand_ K; G.Boot("", "", "roam", 5); nra::Ears E; { const std::vector<char> J_ = File_(Root + "/Web/data/district.json"); E.Roofs = nra::RoofsOf(J_.data(), J_.size()); } constexpr float Dt = 1.f / 60.f; const auto At = [&](float X, float Y, bool bWalk) { G.World.Roam(true, X, Y, 1.57f); for (int N = 0; N < 80; ++N) { K.Hold("W", bWalk); G.Frame(K, Dt); E.Hear(G.Now(), 0.f); for (const nra::Slot& S : E.Mix.Slots) if (S.bOn && S.bNew && !S.bPlaced) { Wet |= S.Sound == int(nra::ESound::StepWet); Dry |= S.Sound == int(nra::ESound::StepStone); } G.Seen(); K.After(); } K.Hold("W", false); };
+	const auto Of = [&](int Key) { const nra::Slot* S = E.Mix.Find(Key); return S ? S->Level : 0.f; }; G.World.Rules()->W.bRain = true;
+	Wet = Dry = false; At(-91.f, 24.f, true); const float Town_ = Of(15), Way_ = Of(10), Tin = Of(11); T(E.Mix.Space == nra::ESpace::Street && Wet && !Dry && Tin == 0.f); Wet = Dry = false; At(-77.f, 27.1f, true); T(G.World.Latest().Garage() && E.Mix.Space == nra::ESpace::Back && Dry && !Wet); T(Of(11) > Tin + .1f && Of(15) < Town_ * .5f && Of(10) < Way_ * .5f); T(G.World.Latest().Rain > 0.f);
+	Wet = Dry = false; At(-60.f, 18.6f, true); T(!G.World.Latest().Garage() && G.World.Latest().AtHome() && Wet && !Dry && Of(11) == 0.f); std::printf("at home: city %.2f outside and %.2f in the garage, rain on the road %.2f, on the roof %.2f\n", double(Town_), double(Of(15)), double(Way_), double(Tin));
+}
+
 int main(int Argc, char** Argv) {
-	std::setvbuf(stdout, nullptr, _IOLBF, 0); if (Argc > 1) Root = Argv[1]; const std::string Notes_ = Argc > 2 ? Argv[2] : "-", Out = Argc > 3 ? Argv[3] : "-"; const int First = Argc > 4 ? std::atoi(Argv[4]) : 0, Last = Argc > 5 ? std::atoi(Argv[5]) : 6; Files(); if (Notes_ != "-") Same_(Notes_); if (First == 0) { Levels(); DeskAlone(); } if (Last > First) Nights(Out == "-" ? "" : Out, First, Last); std::printf("%d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
+	std::setvbuf(stdout, nullptr, _IOLBF, 0); if (Argc > 1) Root = Argv[1]; const std::string Notes_ = Argc > 2 ? Argv[2] : "-", Out = Argc > 3 ? Argv[3] : "-"; const int First = Argc > 4 ? std::atoi(Argv[4]) : 0, Last = Argc > 5 ? std::atoi(Argv[5]) : 6; Files(); if (Notes_ != "-") Same_(Notes_); if (First == 0) { Levels(); DeskAlone(); Home(); } if (Last > First) Nights(Out == "-" ? "" : Out, First, Last); std::printf("%d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }
 #endif

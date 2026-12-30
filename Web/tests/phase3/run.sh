@@ -3,7 +3,7 @@
 #   Web/tests/phase3/run.sh               everything
 #   Web/tests/phase3/run.sh space walk    only these
 # space: every place from every other, blind walks, recovery, arrival points, pacing. jobs: whole jobs by 13 ways in and out. drives: home by car from everywhere.
-# walk, drive, street, foot: real keys in the browser. street: the whole loud job of ../phase2/play.js on a night when the car comes to the street (seed 6, 12 ...); there it waits in the alley. junctions: what each street corner shows.
+# walk, drive, street, foot: real keys in the browser. street: the whole loud job of ../phase2/play.js on a night when the car comes to the street (seed 6, 12 ...); there it waits in the alley. junctions: what each street corner shows. home: the garage in the rain, on foot and from the car.
 # ground_eye: the eye on foot and behind the car against every drawn triangle. ground_sight: earth or sky seen through the town. sweep: a list, not a verdict, of all differences between picture and rules.
 # RUNS=20 jobs for each way in "jobs" (3 when left out). BUILD=1 compiles the browser's rules first, into a folder of its own; Web/build is never written. SHOTS and EXTRA as in ../phase2/kit.js.
 cd "$(dirname "$0")" || exit 1; H="$(pwd)"; W="$(cd ../.. && pwd)"; T="$W/../Tests"; export SHOTS="${SHOTS:-${TMPDIR:-/tmp}/nickelrain-phase3}" NODE_PATH="${NODE_PATH:-/usr/local/lib/node_modules_global}"; mkdir -p "$SHOTS"
@@ -16,7 +16,7 @@ rules() { # the tests without a browser, built here so that two people can test 
 	if [ -z "$made" ]; then g++ -std=c++20 -O2 -Wall -Wextra -Wshadow -Werror -Wno-misleading-indentation -I"$W/../Source/NickelRain/Core" "$T/route_tests.cpp" -o "$SHOTS/route_tests" || return 1; made=1; fi
 	case $1 in jobs) timeout "${LIMIT:-3000}" "$SHOTS/route_tests" jobs "${RUNS:-3}";; *) timeout "${LIMIT:-300}" "$SHOTS/route_tests" "$1";; esac
 }
-for t in ${@:-space jobs drives walk drive street foot junctions ground_eye ground_sight sweep}; do
+for t in ${@:-space jobs drives walk drive street foot home junctions ground_eye ground_sight sweep}; do
 	s=$SECONDS; O="$SHOTS/$t.txt"
 	case $t in
 		space|jobs|drives) rules "$t" > "$O" 2>&1; code=$?; read -r n no <<< "$(sed -n 's/^routes: \([0-9]*\) passed, \([0-9]*\) failed.*/\1 \2/p' "$O")"; [ -n "$n" ] || { n=0; no=1; echo "NO  $t broke off" >> "$O"; } ;;

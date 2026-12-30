@@ -38,7 +38,7 @@ API void nj_begin(int Seed, int Level, int Gun, int Deploy, int Bag, int Tricks,
 }
 API void nj_start(int Seed, int Level, int Gun, int Deploy, int Bag, int Tricks) { nj_begin(Seed, Level, Gun, Deploy, Bag, Tricks, -1.f); }
 static void Put(Pt P, float Yaw) { Hero& M = J->Me; const float High = J->W.bGray ? J->W.Floor(P, 9.f) : 0.f; M.At = M.Last = J->W.bGray && J->W.Fits(P, High, 1.15f) ? P : J->W.Nearest(P); M.Z = J->W.Floor(M.At, High); M.V = {}; M.Up = 0.f; M.Yaw = In.Yaw = Yaw; }
-API void nj_roam(int On, float X, float Y, float Yaw) { bRoam = J->bFree = On != 0; D->bDispatch = bRoam && !J->W.bGray; HeldFor = 0.f; if (bRoam) { J->HandOver(); Put(Pt{X, Y}, Yaw); D->SetFoot(J->Me.At, Heading(Yaw), 0.f, false, false); } } // walking about in the district, no job
+API void nj_roam(int On, float X, float Y, float Yaw) { bRoam = J->bFree = On != 0; D->bDispatch = bRoam && !J->W.bGray; HeldFor = 0.f; if (bRoam) { J->HandOver(); J->CrewHome(); Put(Pt{X, Y}, Yaw); D->SetFoot(J->Me.At, Heading(Yaw), 0.f, false, false); } } // walking about in the district, no job
 API void nj_place(float X, float Y, float Yaw) { Put(Pt{X, Y}, Yaw); } // where the player starts: the front door when the job begins loud. In the test room on top of whatever is there
 API void nj_input(float MoveX, float MoveY, float Yaw, float Pitch, int Buttons) { In = JobInput{MoveX, MoveY, Yaw, Pitch, uint32_t(Buttons)}; }
 API void nj_wheel(float Throttle, float Steer, int Hand, int Horn) { Wheel = Controls{Throttle, Steer, Hand != 0, Horn != 0}; }

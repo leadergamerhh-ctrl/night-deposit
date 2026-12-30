@@ -198,53 +198,6 @@
    ],
    "bytes": 183868
   },
-  "SM_Bld_Hideout": {
-   "set": "city",
-   "tris": 8332,
-   "lo": [
-    -7.06,
-    -0.9041,
-    0.0
-   ],
-   "hi": [
-    7.06,
-    12.3462,
-    6.49
-   ],
-   "materials": [
-    "M_Brick",
-    "M_BldSash",
-    "M_GlassDark",
-    "M_BldLimeDark",
-    "M_BldOak",
-    "M_Iron",
-    "M_BldCast",
-    "M_BldBulb",
-    "M_BldTar",
-    "M_BldBrickSoot",
-    "M_BldRust",
-    "M_BldGalv",
-    "M_BldTin",
-    "M_PaintGreen",
-    "M_Brass",
-    "M_BldBlindLit",
-    "M_BldBlock",
-    "M_BldPrism",
-    "M_BldVitro",
-    "M_BldGold",
-    "M_BldChina",
-    "M_BldRender",
-    "M_GndConcreteDark",
-    "M_BldWalnut",
-    "M_Chrome",
-    "M_BldRedSeat",
-    "M_BldBake",
-    "M_BldDial",
-    "M_BldLinen",
-    "M_BldClay"
-   ],
-   "bytes": 267212
-  },
   "SM_Bld_Hideout_New": {
    "set": "city_New",
    "tris": 4198,

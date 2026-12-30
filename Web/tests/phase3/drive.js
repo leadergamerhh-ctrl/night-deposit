@@ -17,7 +17,7 @@ const wheel = async () => {
 K.main('drive', async () => {
 	const g = await K.open('?title', process.env.BIG ? { w: 1280, h: 720 } : { w: 640, h: 360 }); await g.run(wheel); let n = 0;
 	for (const [name, at] of Object.entries(START)) { n++; if (ONLY && +ONLY !== n) continue; let c = null, ok = null, seen = 0; for (let go = 0; go < 4 && !ok; go++) { // when the police see him take the car they hunt him, and that is another test (chase, foot): once more from the start
-			c = await g.run(([a, again]) => { if (again) { T.up(); nr.roam(); T.step(30); } return W.take(...a); }, [at, go]); if (!c) break; if (!go) await g.pic(`drive_${n}_in`); await g.run(() => W.start()); ok = null; let hunted = false;
+			c = await g.run(([a, again]) => { if (again || T.d.in) { T.up(); nr.roam(); T.step(30); } return W.take(...a); }, [at, go]); if (!c) break; if (!go) await g.pic(`drive_${n}_in`); await g.run(() => W.start()); ok = null; let hunted = false;
 			for (let k = 0; ok === null && !hunted && k < 14; k++) { ok = await g.run(() => W.on(600)); if (k === 0) await g.pic(`drive_${n}_way`); hunted = await g.run(() => W.law > 3); } if (!hunted) break; seen++; }
 		if (!c) { row(name, 'no car', 'a car to take', false); continue; }
 		const r = await g.run(() => ({ t: W.t, way: W.way, top: W.top * 3.6, stood: W.stood, law: W.law, x: T.d.x, y: T.d.y })); row(name, `${r.way.toFixed(0)} m, ${r.t.toFixed(0)} s, top ${r.top.toFixed(0)} km/h`, seen ? `home, hunted ${seen} times before` : 'home', ok); if (!ok) console.log(`      stopped at ${r.x.toFixed(1)} ${r.y.toFixed(1)}`); row('  longest stand', `${r.stood.toFixed(1)} s`, 'under 12 s', r.stood < 12); await g.pic(`drive_${n}_home`); if (!ok) continue;

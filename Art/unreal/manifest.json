@@ -132,6 +132,43 @@
    ],
    "bytes": 121228
   },
+  "SM_Bld_Bank": {
+   "tris": 17151,
+   "lo": [
+    -9.92,
+    -1.1941,
+    0.0
+   ],
+   "hi": [
+    10.3341,
+    12.8541,
+    46.0
+   ],
+   "materials": [
+    "M_BldLimeDark",
+    "M_GlassDark",
+    "M_BldDoorBrass",
+    "M_BldBlindLit",
+    "M_BldSash",
+    "M_BldLime",
+    "M_BldVitro",
+    "M_BldBronze",
+    "M_BldGold",
+    "M_BldShadeGlow",
+    "M_Iron",
+    "M_BldCast",
+    "M_BldBulb",
+    "M_BldWallLit",
+    "M_Chrome",
+    "M_BrickTan",
+    "M_BldGalv",
+    "M_BldChina",
+    "M_BldTar",
+    "M_NeonAmber",
+    "M_BldGlobe"
+   ],
+   "bytes": 409708
+  },
   "SM_Bld_Cafe": {
    "tris": 39064,
    "lo": [
@@ -184,6 +221,38 @@
     "M_BldAwning"
    ],
    "bytes": 994860
+  },
+  "SM_Bld_Ferry": {
+   "tris": 6582,
+   "lo": [
+    -9.45,
+    -0.45,
+    0.0
+   ],
+   "hi": [
+    9.45,
+    12.53,
+    40.0
+   ],
+   "materials": [
+    "M_BrickTan",
+    "M_BldLimeDark",
+    "M_BldPrism",
+    "M_Iron",
+    "M_BldLime",
+    "M_NeonAmber",
+    "M_BldBlindLit",
+    "M_BldSash",
+    "M_BldWallLit",
+    "M_GlassDark",
+    "M_BldTar",
+    "M_BldBronze",
+    "M_BldDial",
+    "M_BldVitro",
+    "M_BldLeaf",
+    "M_BldShadeGlow"
+   ],
+   "bytes": 184348
   },
   "SM_Bld_Garage": {
    "tris": 3600,
@@ -323,6 +392,69 @@
     "M_BldBrickSoot"
    ],
    "bytes": 1249708
+  },
+  "SM_Bld_Power": {
+   "tris": 4620,
+   "lo": [
+    -13.15,
+    -0.6767,
+    0.0
+   ],
+   "hi": [
+    13.15,
+    18.5,
+    50.0
+   ],
+   "materials": [
+    "M_BldLimeDark",
+    "M_BldBlindLit",
+    "M_Iron",
+    "M_GlassDark",
+    "M_BldWallLit",
+    "M_BrickDark",
+    "M_BldBrickSoot",
+    "M_BldTin",
+    "M_BldVitro",
+    "M_NeonTeal",
+    "M_BldTar",
+    "M_BrickTan",
+    "M_BldLinen",
+    "M_TailGlow"
+   ],
+   "bytes": 144172
+  },
+  "SM_Bld_Radio": {
+   "tris": 11116,
+   "lo": [
+    -7.16,
+    -1.0,
+    0.0
+   ],
+   "hi": [
+    7.16,
+    12.16,
+    54.0
+   ],
+   "materials": [
+    "M_BldLimeDark",
+    "M_GlassDark",
+    "M_BldSash",
+    "M_BldBlindLit",
+    "M_BldWallLit",
+    "M_BrickTan",
+    "M_BldLime",
+    "M_BldBronze",
+    "M_BldTar",
+    "M_BldDoorBrass",
+    "M_BldPrism",
+    "M_NeonRed",
+    "M_Iron",
+    "M_BldLinen",
+    "M_BldGalv",
+    "M_BldRedSeat",
+    "M_TailGlow"
+   ],
+   "bytes": 280764
   },
   "SM_Bld_Tenement": {
    "tris": 38078,
@@ -568,7 +700,7 @@
     "M_Wood",
     "M_Chrome"
    ],
-   "bytes": 67196
+   "bytes": 67980
   },
   "SM_FireAlarmBox": {
    "tris": 5714,
@@ -708,33 +840,6 @@
     "M_GndMud"
    ],
    "bytes": 420412
-  },
-  "SM_Laundry": {
-   "tris": 8062,
-   "lo": [
-    -2.65,
-    -0.0565,
-    -1.3024
-   ],
-   "hi": [
-    2.65,
-    0.1179,
-    0.05
-   ],
-   "materials": [
-    "M_PR_Twine",
-    "M_PR_Linen",
-    "M_PR_Pine",
-    "M_PR_LinenBlue",
-    "M_PR_Porcelain",
-    "M_PR_Wool",
-    "M_PR_LinenPink",
-    "M_PR_CanvasRed",
-    "M_PR_Rust",
-    "M_PR_Steel",
-    "M_PR_Cast"
-   ],
-   "bytes": 289852
   },
   "SM_Mailbox": {
    "tris": 3482,
@@ -900,23 +1005,6 @@
     "M_NeonTeal"
    ],
    "bytes": 32524
-  },
-  "SM_Name_VelvetHour_2": {
-   "tris": 628,
-   "lo": [
-    -1.8907,
-    -0.8333,
-    5.1975
-   ],
-   "hi": [
-    1.889,
-    -0.7467,
-    7.7025
-   ],
-   "materials": [
-    "M_NeonAmber"
-   ],
-   "bytes": 30988
   },
   "SM_NeonArrow": {
    "tris": 3610,
@@ -1142,6 +1230,29 @@
     "M_Rain"
    ],
    "bytes": 17996
+  },
+  "SM_RugRack": {
+   "tris": 478,
+   "lo": [
+    -1.62,
+    -0.2,
+    0.0
+   ],
+   "hi": [
+    1.62,
+    0.2,
+    2.37
+   ],
+   "materials": [
+    "M_Iron",
+    "M_Brass",
+    "M_BldVelvet",
+    "M_BldGold",
+    "M_PaintGreen",
+    "M_BldLinen",
+    "M_BldClay"
+   ],
+   "bytes": 32236
   },
   "SM_Sedan_Body": {
    "tris": 31212,
@@ -1537,9 +1648,11 @@
    ],
    "materials": [
     "M_GndTar",
-    "M_GndConcreteDark"
+    "M_GndConcreteDark",
+    "M_GndPaving",
+    "M_GndRoad"
    ],
-   "bytes": 33980
+   "bytes": 40572
   }
  },
  "materials": {
@@ -2676,39 +2789,6 @@
    "metallic": 0,
    "glow": 0
   },
-  "M_PR_Linen": {
-   "texture": null,
-   "color": [
-    0.36,
-    0.36,
-    0.345
-   ],
-   "roughness": 0.95,
-   "metallic": 0,
-   "glow": 0
-  },
-  "M_PR_LinenBlue": {
-   "texture": null,
-   "color": [
-    0.085,
-    0.115,
-    0.16
-   ],
-   "roughness": 0.95,
-   "metallic": 0,
-   "glow": 0
-  },
-  "M_PR_LinenPink": {
-   "texture": null,
-   "color": [
-    0.27,
-    0.13,
-    0.105
-   ],
-   "roughness": 0.95,
-   "metallic": 0,
-   "glow": 0
-  },
   "M_PR_NSGreen": {
    "texture": null,
    "color": [
@@ -2984,15 +3064,15 @@
    "metallic": 0,
    "glow": 0
   },
-  "M_PR_Wool": {
+  "M_PaintGreen": {
    "texture": null,
    "color": [
-    0.045,
-    0.04,
-    0.038
+    0.012,
+    0.05,
+    0.04
    ],
-   "roughness": 0.98,
-   "metallic": 0,
+   "roughness": 0.3,
+   "metallic": 0.1,
    "glow": 0
   },
   "M_PaintMaroon": {

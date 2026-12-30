@@ -68,7 +68,7 @@ public:
 		if (S.bGray) { J->OpenRoom(); In.Yaw = J->Me.Yaw; D->T.Traffic = D->T.People = 0; D->bRain = false; D->SetFoot(J->Me.At, Heading(J->Me.Yaw), 0.f, false, false); }
 		Rest = 0.f; Steps = 0; Heard.clear(); Feet.clear(); Turned_.clear(); FootWas = -1; ++Worlds; Fresh(); Own(EOwn::Begin); StageWas = J->Stage;
 	}
-	void Roam(bool bOn, float X, float Y, float Yaw) { bRoam = J->bFree = bOn; D->bDispatch = bRoam && !J->W.bGray; HeldFor = 0.f; if (bRoam) { J->HandOver(); Put({X, Y}, Yaw); D->SetFoot(J->Me.At, nr::Heading(Yaw), 0.f, false, false); } Fresh(); } // walking about without a job
+	void Roam(bool bOn, float X, float Y, float Yaw) { bRoam = J->bFree = bOn; D->bDispatch = bRoam && !J->W.bGray; HeldFor = 0.f; if (bRoam) { J->HandOver(); J->CrewHome(); Put({X, Y}, Yaw); D->SetFoot(J->Me.At, nr::Heading(Yaw), 0.f, false, false); } Fresh(); } // walking about without a job
 	void Place(float X, float Y, float Yaw) { Put({X, Y}, Yaw); Fresh(); }  // the front door when the job begins loud
 	bool Ready() const { return J && D; }
 	int World() const { return Worlds; }   // counts the worlds: another number means that everything shown is of the past

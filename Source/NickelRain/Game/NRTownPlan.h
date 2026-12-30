@@ -68,21 +68,23 @@ struct Cabin { bool bOn = false; float X = 0.f, Y = 0.f, Yaw = 0.f; bool In(floa
 // Columns of drops on a grid that stays where it is; only the cells around the eye are filled. A column has 80 drops near and 40 far, about 5400 at the middle quality
 struct Rain {
 	static constexpr float NearCell = 1.5f, FarCell = 2.75f; static constexpr int NearSide = 6, FarSide = 8;
-	std::vector<Cell> Near, Far; int CX = 1 << 30, CY = 0, FX = 0, FY = 0, Q = -1; bool bCar = false;
+	std::vector<Cell> Near, Far; int CX = 1 << 30, CY = 0, FX = 0, FY = 0, Q = -1; static constexpr size_t Roofs = 4; // so many of the nearest roofs, and the car he sits in, the material M_TwnRain knows by their edges
 	static float Warmth(const std::vector<Lamp>& L, float X, float Y) { float W = 0.f; for (const Lamp& A : L) { const float DX = A.X - X, DY = A.Y - Y, D = DX * DX + DY * DY; if (D < A.Reach * A.Reach) W += 3.2f / (1.6f + D) * (1.f - std::sqrt(D) / A.Reach); } return std::min(1.f, W); }
-	static void Fill(std::vector<Cell>& Out, int X, int Y, int Side, float Wide, int Quality, const std::vector<Rect>& Dry, const std::vector<Lamp>& Lamps, const Cabin& Car) {
-		Out.clear();
+	static void Fill(std::vector<Cell>& Out, int X, int Y, int Side, float Wide, int Quality, const std::vector<Rect>& Dry, const std::vector<Lamp>& Lamps, size_t Clean = 0) { // under the first Clean roofs the picture itself is cut off at the edge, so only what lies wholly beneath them is left out
+		Out.clear(); const float Lean = .7f + Wide * .5f;
 		for (int I = X - Side / 2; I < X + Side - Side / 2; ++I) for (int J = Y - Side / 2; J < Y + Side - Side / 2; ++J) {
 			const bool bOdd = ((I + J) & 1) != 0; const int N = Quality <= 0 ? (bOdd ? 0 : 1) : Quality == 1 ? 1 : bOdd ? 1 : 2; const float MX = (float(I) + .5f) * Wide, MY = (float(J) + .5f) * Wide;
-			if (Under(Dry, MX, MY, Wide * .42f) || Car.In(MX, MY, Wide * .35f)) continue;
+			bool bDry = false; for (size_t K = 0; K < Dry.size() && !bDry; ++K) { const Rect& R = Dry[K]; const float M = K < Clean ? -Lean : Wide * .42f; bDry = MX + M > R.X0 && MX - M < R.X1 && MY + M > R.Y0 && MY - M < R.Y1; } if (bDry) continue;
 			for (int K = 0; K < N; ++K) Out.push_back({MX, MY, Dice(I, J, K) * Turn, .75f + .5f * Dice(J, I, K + 7), Warmth(Lamps, MX, MY)});
 		}
 	}
-	bool Around(float EX, float EY, int Quality, const std::vector<Rect>& Dry, const std::vector<Lamp>& Lamps, const Cabin& Car) { // true when the columns have changed
+	bool Around(float EX, float EY, int Quality, std::vector<Rect>& Dry, const std::vector<Lamp>& Lamps) { // true when the columns have changed
 		const int A = int(std::floor(EX / NearCell + .5f)), B = int(std::floor(EY / NearCell + .5f)), C = int(std::floor(EX / FarCell + .5f)), D = int(std::floor(EY / FarCell + .5f));
-		if (A == CX && B == CY && C == FX && D == FY && Q == Quality && !Car.bOn && !bCar) return false;
-		CX = A; CY = B; FX = C; FY = D; Q = Quality; bCar = Car.bOn; Fill(Near, A, B, NearSide, NearCell, Quality, Dry, Lamps, Car); Fill(Far, C, D, FarSide, FarCell, Quality, Dry, Lamps, Cabin{}); return true;
+		if (A == CX && B == CY && C == FX && D == FY && Q == Quality) return false;
+		CX = A; CY = B; FX = C; FY = D; Q = Quality; const auto Off_ = [&](const Rect& R) { return std::hypot(std::max({R.X0 - EX, EX - R.X1, 0.f}), std::max({R.Y0 - EY, EY - R.Y1, 0.f})); };
+		std::sort(Dry.begin(), Dry.end(), [&](const Rect& L, const Rect& R) { return Off_(L) < Off_(R); }); Fill(Near, A, B, NearSide, NearCell, Quality, Dry, Lamps, Roofs); Fill(Far, C, D, FarSide, FarCell, Quality, Dry, Lamps, Roofs); return true;
 	}
+	static bool Falls(const std::vector<Rect>& Dry, const Cabin& Car, float X, float Y, float Z) { for (size_t K = 0; K < std::min(Dry.size(), Roofs); ++K) if (X > Dry[K].X0 && X < Dry[K].X1 && Y > Dry[K].Y0 && Y < Dry[K].Y1) return false; return Z > 1.6f || !Car.In(X, Y, 0.f); } // what the shader does in every picture point
 	int Drops() const { return int(Near.size()) * 80 + int(Far.size()) * 40; }
 };
 struct Splash { int Round = -1; float X = 0.f, Y = 0.f, Size = 0.f, Age = 0.f; bool bOn = false, bNew = false; };
@@ -105,6 +107,8 @@ struct Storm {
 	}
 };
 inline float Current(float T, bool bFlash) { return bFlash ? 1.f - (std::sin(T * 47.f) > .93f ? .10f : 0.f) - (std::sin(T * .83f) + std::sin(T * 2.17f) > 1.72f && std::sin(T * 61.f) > 0.f ? .5f : 0.f) : 1.f; } // what the neon of the whole town gets
+// A lamp of the garage: the one above the place he stands at comes up a little, so he sees what he can use. By: how far it hangs from what the place faces
+inline float HomeLamp(float On, float By, float Dt) { const float To = By < 2.2f ? 1.45f : 1.f, V = On + (To - On) * std::min(1.f, Dt * 5.f); return std::fabs(To - V) < .002f ? To : V; }
 struct Rail { float X = 0.f, Y0 = 0.f, Y1 = 0.f, Z = 0.f, Gap = 0.f; };
 struct Train { // the train the rules hear is the train one sees
 	bool bCalled = false; double At = 0.0; int Rides = 0;

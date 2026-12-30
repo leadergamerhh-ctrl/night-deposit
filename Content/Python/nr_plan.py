@@ -45,7 +45,11 @@ def things(d):
 
 
 def models():
-    return {t["n"] for t in things(load())}
+    """What Art/unreal/make_pieces.py has to write: everything on the street of the test, and what the whole town takes from the same folder."""
+    d, own = load(), os.path.join(ROOT, "Art", "unreal", "town", "manifest.json")
+    with open(own, encoding="utf-8") as f:
+        there = json.load(f)["meshes"]
+    return {t["n"] for t in things(d)} | {t["n"] for t in town(d, there)} - set(there)
 
 
 def known(all_things, meshes):

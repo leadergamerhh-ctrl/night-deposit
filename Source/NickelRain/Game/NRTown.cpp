@@ -132,7 +132,7 @@ void ANRTown::Begin(const FNRParts& All)
 	BeginCars();
 	BeginSky();
 	Light();
-	UE_LOG(LogNRTown, Display, TEXT("NR_GAME town: %d movers, %d panes, %d traffic lights, %d lamps, %d of the shop, %d neon signs, %d roofs, %d signs"), MoverMeshes.Num(), PaneMeshes.Num(), Signals.Num(), StreetLights.Num(), ShopLights.Num(), NeonMeshes.Num(), int32(W->Dry.size()), SignMeshes.Num());
+	UE_LOG(LogNRTown, Display, TEXT("NR_GAME town: %d movers, %d panes, %d traffic lights, %d lamps, %d of the shop, %d at home, %d neon signs, %d roofs, %d signs"), MoverMeshes.Num(), PaneMeshes.Num(), Signals.Num(), StreetLights.Num(), ShopLights.Num(), HomeLights.Num(), NeonMeshes.Num(), int32(W->Dry.size()), SignMeshes.Num());
 }
 
 void ANRTown::NewJob(const nrg::Moment& M)
@@ -168,6 +168,7 @@ void ANRTown::Show(const nrg::Moment& M)
 	ShowHorses(M);
 	ShowStorm(M);
 	ShowCurrent(M);
+	ShowHome(M);
 	ShowRain(M);
 	ShowSignals(M);
 	ShowTrain(M);
@@ -212,6 +213,7 @@ void ANRTown::FindThings()
 			const bool bStreet = A.ActorHasTag(TEXT("lamp"));
 			if (bStreet || A.ActorHasTag(TEXT("neon")) || A.ActorHasTag(TEXT("sign"))) W->Lamps.push_back({P.X, P.Y, P.Z, bStreet ? 9.f : 5.f});
 			if (bStreet) { StreetLights.Add(Lamp); W->Street.Add({P, false}); }
+			if (A.ActorHasTag(TEXT("room")) && nrg::State::InBox(nr::district::Home[0], P.X, P.Y)) { HomeLights.Add(Lamp); W->Home.Add({Lamp->Intensity, 1.f, P, false}); }
 			if (A.ActorHasTag(TEXT("NRNeon"))) { NeonLights.Add(Lamp); W->NeonFull.Add(Lamp->Intensity); }
 		}
 		if (A.ActorHasTag(TEXT("NRPower")))
@@ -332,7 +334,23 @@ void ANRTown::ShowSignals(const nrg::Moment& M)
 	}
 }
 
-/** Shadows cost the most of all lamps, so only the nearest have them: two in the street and two in the shop at the middle quality. */
+/** In the garage of Bell and Son the lamp at the place he stands at comes up, as in Web/src/hideout.js. */
+void ANRTown::ShowHome(const nrg::Moment& M)
+{
+	const nr::World* T = M.World.Town();
+	const bool bFoot = !M.Game.bGray && !M.S.Driving() && (M.Game.Screen == nrg::EScreen::Roam || M.Game.Screen == nrg::EScreen::Job);
+	const nr::World::Place* P = T && bFoot ? nrg::HomeNear(*T, M.S.X, M.S.Y, M.S.Yaw) : nullptr;
+	for (int32 K = 0; K < HomeLights.Num(); ++K)
+	{
+		FNRTownWork::FHomeLight& L = W->Home[K];
+		const float V = nrw::HomeLamp(L.On, P ? std::hypot(L.At.X - P->At.X - P->Face.X, L.At.Y - P->At.Y - P->Face.Y) : 99.f, M.WorldDt);
+		if (V == L.On) continue;
+		L.On = V;
+		HomeLights[K]->SetIntensity(L.Full * V);
+	}
+}
+
+/** Shadows cost the most of all lamps, so only the nearest have them: two in the street and two in the shop at the middle quality, or two at home. */
 void ANRTown::ChooseShadows(const nrg::Moment& M)
 {
 	W->ShadowWait -= FMath::Max(M.Dt, .001f);
@@ -361,4 +379,5 @@ void ANRTown::ChooseShadows(const nrg::Moment& M)
 	};
 	Give(W->Street, StreetLights, 30.f);
 	Give(W->Shop, ShopLights, 16.f);
+	Give(W->Home, HomeLights, 12.f);
 }

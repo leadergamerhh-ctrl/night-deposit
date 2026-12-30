@@ -48,8 +48,7 @@ private:
 		const auto Far = [&](float X, float Y) { const float D = std::hypot(X - E.X, Y - E.Y); return D < 3.f ? D : D / Zoom * ((X - E.X) * Look.X + (Y - E.Y) * Look.Y < -.2f * D ? 1.6f : 1.f); };
 		const auto Add = [&](const nrg::Person& P) { if (P.Pose == nr::EPose::Drive) return; const float D = Far(P.X, P.Y); if (D < FarOff) { Wish W; W.P = P; W.D = D; Wishes.push_back(W); } };
 		if (!M.Extras.empty()) { for (const nrg::Person& P : M.Extras) Add(P); return; }
-		bool bCrew = false; for (const nrg::Person& P : M.S.People) { Add(P); bCrew |= P.Crew(); }
-		if (M.Game.Screen == nrg::EScreen::Roam && !bCrew) if (const nr::World* T = M.World.Town()) { const char* Names[] = {"home_dot", "home_sal", "home_augie"}; for (int I = 0; I < 3; ++I) if (const auto* H = T->Find(Names[I])) { nrg::Person P; P.Id = 100 + I; P.Kind = nr::EKind(int(nr::EKind::Dot) + I); P.X = H->At.X; P.Y = H->At.Y; P.Z = T->Ground(H->At); P.Yaw = nr::YawOf(H->Face); Add(P); } } // at home between two jobs, where the town has a home for them
+		for (const nrg::Person& P : M.S.People) Add(P); // between two jobs the rules have the crew at home, Job::CrewHome()
 		// in the cars: the crew with the player or before they leave, and a driver in the cars close by
 		const nr::Job* J = M.World.Rules(); if (const nrg::CarPic* C = M.S.Car()) LastMine = C->Id; const nrg::CarPic* Ours = nullptr; for (const nrg::CarPic& C : M.S.Cars) if (C.Id == 10599 || C.Id == 10598 || (LastMine && C.Id == LastMine)) { Ours = &C; if (C.Id == LastMine) break; }
 		if (J && Ours && Ours->Tip == 0.f) for (int I = 0; I < 3; ++I) if (J->Crew[size_t(I)].Task == nr::EMate::InCar) { const float D = Far(Ours->X, Ours->Y); if (D < 40.f) Sit(M, *Ours, nr::EKind(int(nr::EKind::Dot) + I), 100 + I, M.S.Masked > 0.f ? nr::FlagMasked : 0, 1 + I, std::max(D, .8f)); }

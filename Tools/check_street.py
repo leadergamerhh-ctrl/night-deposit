@@ -98,7 +98,7 @@ tell([f"box at {b[0]}, {b[1]}" for b in bare if b not in early], "walls_are_draw
 wrong, houses, outer = [], 0, {(b["x"], b["y"]) for b in d["buildings"] if b.get("outer")}  # nobody gets to those
 for t in things:
     if not t["n"].startswith("SM_Bld") or (t["x"], t["y"]) in outer: continue
-    houses += 1; W = {"Tenement": 13, "Hotel": 12, "VelvetHour": 14, "Cafe": 10, "Pawnshop": 9, "Garage": 14, "Hideout": 14}[t["n"][7:]]
+    houses += 1; W = {"Tenement": 13, "Hotel": 12, "VelvetHour": 14, "Cafe": 10, "Pawnshop": 9, "Garage": 14, "Bank": 19}[t["n"][7:]]
     for u in (-.47, -.25, 0, .25, .47):  # a row of points 5 m behind the front, and the front's own line
         a = math.radians(t["yaw"]); x, y = t["x"] + u * W * math.cos(a) - 5 * math.sin(a), t["y"] + u * W * math.sin(a) + 5 * math.cos(a)
         if not any(in_box(b, x, y, .02) for b in real): wrong.append(f"{t['n']} at {t['x']}, {t['y']} is open at {u}")

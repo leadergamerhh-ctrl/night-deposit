@@ -71,7 +71,10 @@ struct State : Numbers { // S.Speed is his own, S.Drive.Speed that of the car he
 	bool Over() const { return Stage >= 4.f; }                   // paid or lost
 	bool Driving() const { return Drive.In > 0.f; }              // at the wheel. InCar is also true while he sits in the car that waits
 	bool Inside() const { return std::fabs(X) < 4.25f && Y > -0.05f && Y < 11.05f && Gray <= 0.f; } // in Moreau's shop
-	EUnder Under() const { return Inside() ? (Y > 6.7f ? EUnder::Tile : EUnder::Wood) : Rain > 0.f ? EUnder::Wet : EUnder::Stone; }
+	EUnder Under() const { return Under(X, Y); }
+	EUnder Under(float PX, float PY) const { if (std::fabs(PX) < 4.3f && PY > -0.05f && PY < 11.05f && Gray <= 0.f) return PY > 6.7f ? EUnder::Tile : EUnder::Wood; const bool bRoom = Gray <= 0.f && nr::World::Roofed({PX, PY}); return bRoom ? PX > 0.f ? EUnder::Tile : EUnder::Stone : Rain > 0.f ? EUnder::Wet : EUnder::Stone; } // hotel and café are tiled, the garage has a bare floor
+	bool Garage() const { return Gray <= 0.f && InBox(nr::district::Home[0], Driving() ? Drive.X : X, Driving() ? Drive.Y : Y); } bool AtHome() const { return Garage() || (Gray <= 0.f && InBox(nr::district::Home[1], X, Y)); } // under the roof of Bell and Son; the second also in its yard with the shooting lane
+	static bool InBox(const float* R, float PX, float PY) { return PX > R[0] && PX < R[2] && PY > R[1] && PY < R[3]; }
 	const CarPic* Car() const { return Mine >= 0 && size_t(Mine) < Cars.size() ? &Cars[size_t(Mine)] : nullptr; }
 	const Person* Find(int Who) const { for (const Person& P : People) if (P.Key() == Who) return &P; return nullptr; }
 };

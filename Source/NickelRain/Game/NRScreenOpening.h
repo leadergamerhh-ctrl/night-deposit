@@ -35,7 +35,7 @@ struct Moods {
 	void Feel(const Moment& M) {
 		const nrg::State& S = M.S; const float Dt = M.Dt; const auto To = [Dt](float& V, float Aim, float Rate) { V += (Aim - V) * (1.f - std::exp(-Rate * Dt)); }; const EScreen Q = M.Game.Screen; Noir = M.Opt.bNoir && Q != EScreen::Board && Q != EScreen::News ? 1.f : 0.f; if (Q != EScreen::Job && Q != EScreen::Roam) { Hurt = Focus = Mask = Wet = Rush = 0.f; HurtK = 0.f; MaskT = 9.f; return; }
 		for (const nrg::Event& E : M.Events) { if (E.Is(EJobCue::HitMe)) HurtK = std::min(1.f, HurtK + E.Value / 45.f); if (E.Is(EJobCue::MaskOn)) MaskT = 0.f; } if (M.bStill) return; const float Move = M.Opt.bMotion ? 0.f : 1.f; HurtK = std::max(0.f, HurtK - Dt * 1.8f); To(Hurt, S.Stage > 3.f ? 0.f : std::clamp(std::clamp((45.f - S.Health) / 45.f, 0.f, 1.f) * .75f + HurtK * .8f + (S.Down > 0.f ? .6f : 0.f), 0.f, 1.f), 9.f);
-		To(Focus, S.Dial > 0.f ? 1.f : S.Tear > .1f ? S.Tear * 1.5f : S.Masked > 0.f && !M.View.bScoped ? M.View.Ads * .55f : 0.f, 8.f); MaskT += Dt; Mask = MaskT < 1.1f ? MaskT / 1.1f : 0.f; To(Wet, S.Driving() || S.InCar > 0.f || S.Inside() || S.Rain <= 0.f || S.Gray > 0.f ? 0.f : .5f * Move, 1.5f); To(Rush, S.Driving() ? std::clamp((std::fabs(S.Drive.Speed) - 11.f) / 22.f, 0.f, .8f) * Move : 0.f, 4.f);
+		To(Focus, S.Dial > 0.f ? 1.f : S.Tear > .1f ? S.Tear * 1.5f : S.Masked > 0.f && !M.View.bScoped ? M.View.Ads * .55f : 0.f, 8.f); MaskT += Dt; Mask = MaskT < 1.1f ? MaskT / 1.1f : 0.f; To(Wet, S.Driving() || S.InCar > 0.f || S.Inside() || S.Garage() || S.Rain <= 0.f || S.Gray > 0.f ? 0.f : .5f * Move, 1.5f); To(Rush, S.Driving() ? std::clamp((std::fabs(S.Drive.Speed) - 11.f) / 22.f, 0.f, .8f) * Move : 0.f, 4.f);
 	}
 private:
 	float HurtK = 0.f, MaskT = 9.f;
