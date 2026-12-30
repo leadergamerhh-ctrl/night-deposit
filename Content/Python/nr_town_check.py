@@ -53,14 +53,14 @@ class Engine(st.Engine):
     def do_PrimitiveComponent_set_cull_distance(self, me, new_cull_distance): me._v["_far"] = new_cull_distance
     def do_MaterialEditingLibrary_connect_material_expressions(self, _, from_expression, from_output_name, to_expression, to_input_name):
         if type(to_expression).__name__ != "MaterialExpressionCustom": return super().do_MaterialEditingLibrary_connect_material_expressions(_, from_expression, from_output_name, to_expression, to_input_name)
-        ok = to_input_name in [i._v["input_name"] for i in to_expression._v["inputs"]]; to_expression._v.setdefault("_in", {})[to_input_name] = from_expression; self.wires += 1; return ok
+        ok = to_input_name in [i._v["input_name"] for i in to_expression._v["inputs"]]; to_expression._v.setdefault("_in", {})[to_input_name] = from_expression; self.wires += 1; return ok and type(from_expression).__name__ != "MaterialExpressionWorldPosition"  # shader code cannot read it bare, see place() in nr_town_looks.py
     def module(self):
         m = super().module(); plain = m.load_class
         m.load_class = lambda outer, name, type=None: None if name in self.missing_classes else self.cls(name.rsplit(".", 1)[1]) if name.rsplit(".", 1)[1] in self.api["classes"] else plain(outer, name, type)
         return m
 
 
-st.INPUTS.update({"VertexInterpolator": ("",), "PerInstanceCustomData": (), "Time": (), "PixelDepth": (), "PixelNormalWS": (), "TransformPosition": ("",), "Add": ("A", "B"), "AppendVector": ("A", "B"), "TextureSample": ("UVs", "Tex")})
+st.INPUTS.update({"VertexInterpolator": ("",), "PerInstanceCustomData": (), "Time": (), "PixelDepth": (), "PixelNormalWS": (), "TransformPosition": ("",), "Add": ("A", "B"), "AppendVector": ("A", "B"), "TruncateLWC": ("",), "TextureSample": ("UVs", "Tex")})
 
 
 def project(tree):
