@@ -41,7 +41,8 @@ public:
 	const nrt::Meter& Speed() const { return *Clock; }
 	bool IsHalted() const { return bHalted; }
 	int32 MenuRow() const { return Row; }
-	static constexpr int32 MenuRows = 12, BrightRow = 1;
+	static constexpr int32 MenuRows = 12;
+	static constexpr int32 BrightRow = 1; // a line of its own: the Windows compiler refuses two in one inside an exported class
 	void MenuLine(int32 K, FString& Label, FString& Value) const;
 
 private:
