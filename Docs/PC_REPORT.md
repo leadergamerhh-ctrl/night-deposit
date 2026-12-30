@@ -4,7 +4,7 @@ Owner's order (2026-12-30): the Game designer (the chat on the owner's PC) also 
 
 ## WORLDFORGE
 
-`Docs/WORLDFORGE.md` decides what a phase must prove. Before you start on a phase, read its part and its gate. Go through the gate line by line in the real game and write for each line: right, wrong or not looked at, with the number or picture that shows it. "Passed" only with evidence. Results go into your run report (`Docs/PC_RUN_4.md` and so on); you also write them into `PROGRESS.md`; the Creative engineer looks at the proof and marks the phase on the report. Phases go strictly in order.
+`Docs/WORLDFORGE.md` decides what a phase must prove. Before you start on a phase, read its part and its gate. Go through the gate line by line in the real game and write for each line: right, wrong or not looked at, with the number or picture that shows it. "Passed" only with evidence. Results go into your run report (`Docs/PC_RUN_4.md` and so on); the Creative engineer looks at the proof, carries it into `PROGRESS.md` and closes the phase. Phases go strictly in order.
 
 ## The report
 
