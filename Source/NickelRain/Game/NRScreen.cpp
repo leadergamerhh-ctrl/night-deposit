@@ -207,6 +207,8 @@ void ANRScreen::Begin(const FNRParts& All)
 	In->Before = Scalability::GetQualityLevels();
 	In->bBefore = true;
 	if (const IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.LightMaxDrawDistanceScale"))) In->LampsBefore = V->GetFloat();
+	// Unreal writes a yellow line across the picture when many shadows are drawn at once, mostly while driving. It only speaks of speed and stays in the log
+	if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Shadow.Virtual.AllowScreenOverflowMessages"))) V->Set(0, ECVF_SetByGameSetting);
 	for (int32 I = 0; I < int32(nrs::EFont::Count); ++I)
 	{
 		if (!FPaths::FileExists(FontFile(I))) UE_LOG(LogNRScreen, Warning, TEXT("NR_GAME letters missing: %s"), *FontFile(I));
