@@ -1,0 +1,5 @@
+// What the browser has to fetch: no file over 12 MB, all together under 75 MB (Docs/JOB_SPEC.md, section 8). node size.js
+const fs = require('fs'), path = require('path'), W = path.join(__dirname, '../..'), K = require('../phase2/kit.js'), MB = 1048576, L = [];
+const walk = d => { for (const e of fs.readdirSync(path.join(W, d), { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) { if (!/^(tests|__pycache__|build\/)/.test(f)) walk(f); } else if (!/\.(py|sh|cpp|npz)$/.test(f)) L.push([fs.statSync(path.join(W, f)).size / MB, f]); } };
+walk('.'); L.sort((a, b) => b[0] - a[0]); for (const [n, f] of L.slice(0, 5)) console.log(`      ${n.toFixed(2)} MB ${f}`);
+K.row('largest file', L[0][0], 'under 12 MB', L[0][0] < 12, 'MB'); K.row('whole download', L.reduce((s, l) => s + l[0], 0), 'under 75 MB', L.reduce((s, l) => s + l[0], 0) < 75, 'MB'); K.row('the page and its rules are there', L.filter(l => /^(index\.html|build\/job\.js)$/.test(l[1])).length, '2', L.filter(l => /^(index\.html|build\/job\.js)$/.test(l[1])).length === 2);

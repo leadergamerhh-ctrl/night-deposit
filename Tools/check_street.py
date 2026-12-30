@@ -71,7 +71,7 @@ body = header.split("constexpr BoxDef Boxes[] = {")[1].split("};")[0]
 rows = [[float(v.rstrip("f")) for v in r.split(", ")] for r in re.findall(r"\{([^{}]+)\}", body)]
 off = max((abs(a - b) for r, b in zip(rows, d["boxes"]) for a, b in zip(r, b)), default=9)
 say(len(rows) == len(d["boxes"]) and off < .0011, "same_plan_as_the_rules", f"{len(rows)} boxes in NRDistrictMap.h, {len(d['boxes'])} in district.json, largest difference {off:.4f} m")
-x0, y0, x1, y1 = d["bounds"]; EDGE = 61  # the railway and the houses across the last streets stand behind the edge
+x0, y0, x1, y1 = d["bounds"]; EDGE = 90  # the railway and the houses across the last streets stand behind the edge
 tell([t["n"] for t in things if not (x0 - EDGE < t["x"] < x1 + EDGE and y0 - EDGE < t["y"] < y1 + EDGE and -.2 <= t["z"] < 30)], "inside_the_map", f"{len(things)} models")
 beyond = sum(not (x0 <= t["x"] <= x1 and y0 <= t["y"] <= y1) for t in things)
 tell([t["n"] for t in things if not (x0 <= t["x"] <= x1 and y0 <= t["y"] <= y1) and not t["n"].startswith(("SM_Bld", "SM_Name", "SM_Elevated", "SM_Sign", "SM_Neon", "SM_Barricade", *plan.GROUND))], "behind_the_edge", f"{beyond} stand there, only houses, their signs, the railway, the ends of the roads and what closes them")

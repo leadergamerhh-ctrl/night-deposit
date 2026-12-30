@@ -70,7 +70,7 @@ inline void StepLegs(Hero& M, const World& W, const MoveTune& T, const WalkWish&
 	const Pt Got = Q - G.Pos, Lost = By - Got; G.Pos = Q; G.Real = std::min(Len(Got) / H, std::max(Speed, B / H)); if (G.Nudge == 0.f) if (const float L = Len(Lost); L > 0.02f * B && L > 1e-6f) M.V = Along(M.V, Lost * (1.f / L), L / H);
 	G.Held = bGo && G.Real < 0.35f * T.Walk * Stick ? G.Held + H : 0.f; if (G.Sliding() && G.Real < 1.5f) { G.SlideLeft = 0.f; G.SlideWait = T.SlideWait; }
 	const bool bTires = G.bRun && G.Real > T.Walk; M.Stamina = std::clamp(M.Stamina + H * (bTires ? -T.Tire : T.Rest), 0.f, 1.f); if (M.Stamina <= 0.f) G.bWinded = true; else if (M.Stamina > T.Winded) G.bWinded = false;
-	if (!M.bAir && !G.Sliding()) G.Stride = std::fmod(G.Stride + G.Real * H / (0.9f + 0.4f * G.Real), 1.f);
+	if (!M.bAir && !G.Sliding()) G.Stride = std::fmod(G.Stride + G.Real * H / (0.9f + 0.4f * G.Real), 1.f); if (!std::isfinite(G.Stride)) G.Stride = 0.f;
 
 	if (bSense) {
 		constexpr float S = H * 4.f; G.Nudge = 0.f;

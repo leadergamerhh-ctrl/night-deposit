@@ -57,7 +57,7 @@ ROOMS = {
     "cafe": [(-5, 5, 4, 12, 0, 19.1, 0, 0), (-5, 5, 0, 4, 3.3, 19.1, 0, 0), (-5, -4.7, 0, 4, 0, 3.3, 0, 0), (4.7, 5, 0, 4, 0, 3.3, 0, 0), (-4.7, -3.12, -.06, .16, 0, .67, 1, 0), (-1.68, 4.7, -.06, .16, 0, .67, 1, 0), (-4.7, -3.12, 0, .12, .67, 3.3, 1, 1), (-1.68, 4.7, 0, .12, .67, 3.3, 1, 1),
              (-3.2, -3.1, .16, .85, 0, .67, 1, 0), (-1.7, -1.6, .16, .85, 0, .67, 1, 0), (-.8, 4.7, 1.95, 2.62, 0, 1.05, 1, 0), (-4.7, -3.52, .75, 2.9, 0, 1.12, 1, 0), (-.6, 4.7, 3.5, 4, 0, .95, 1, 0)] + [(-.42 + .82 * k, -.08 + .82 * k, 1.35, 1.69, 0, .74, 1, 0) for k in range(6)] + [(-1.33, -1.23, 2.81, 2.91, 0, 1.97, 2, 1)],
     "hotel": [(-6, 6, 4.6, 12, 0, 24.8, 0, 0), (-6, 6, 0, 4.6, 3.2, 24.8, 0, 0), (-6, -5.75, 0, 4.6, 0, 3.2, 0, 0), (5.75, 6, 0, 4.6, 0, 3.2, 0, 0), (-5.75, -1.0, -.05, .36, 0, .7, 1, 0), (1.0, 5.75, -.05, .36, 0, .7, 1, 0), (-5.75, -5.35, 0, .3, .7, 3.2, 1, 0), (-3.85, -3.35, 0, .3, .7, 3.2, 1, 0), (-1.85, -1.0, 0, .8, .7, 3.2, 1, 0), (1.0, 1.85, 0, .8, .7, 3.2, 1, 0), (3.35, 3.85, 0, .3, .7, 3.2, 1, 0), (5.35, 5.75, 0, .3, .7, 3.2, 1, 0),
-              (-1.64, -1.02, -.94, .0, 0, 1.04, 1, 0), (1.02, 1.64, -.94, .0, 0, 1.04, 1, 0), (1.62, 5.18, 2.62, 3.3, 0, 1.1, 1, 0), (-5.2, -4.2, 1.8, 2.8, 0, .8, 1, 0), (-3.1, -2.1, 2.0, 3.0, 0, .8, 1, 0), (-3.95, -3.3, 1.95, 2.6, 0, .55, 1, 0), (-4.1, -3.1, 3.5, 4.4, 0, .8, 1, 0), (-5.5, -5.1, .9, 1.3, 0, 1.6, 1, 0), (5.1, 5.5, .8, 1.2, 0, 1.6, 1, 0), (-1.65, -1.25, 3.7, 4.1, 0, 1.6, 1, 0)],
+              (-1.64, -1.02, -.94, .0, 0, 1.04, 1, 0), (1.02, 1.64, -.94, .0, 0, 1.04, 1, 0), (1.62, 5.18, 2.62, 3.3, 0, 1.1, 1, 0), (-5.45, -4.15, 1.75, 2.8, 0, .8, 1, 0), (-3.05, -1.95, 1.7, 2.68, 0, .8, 1, 0), (-3.95, -3.3, 1.95, 2.6, 0, .55, 1, 0), (-4.1, -3.1, 3.5, 4.4, 0, .8, 1, 0), (-5.75, -4.95, .5, 1.5, 0, 1.6, 1, 0), (4.95, 5.75, .5, 1.45, 0, 1.6, 1, 0), (-1.8, -1.0, 3.5, 4.35, 0, 1.6, 1, 0)],
     "hideout": home.build()["boxes"],
 }
 
@@ -69,10 +69,15 @@ SOLID = {"SM_StreetLamp": (.2, .2, 3.4, 0, 2, 0), "SM_PhoneBooth": (.5, .5, 2.6,
 OFFSET = {"SM_SteamVent": (.26, .03), "SM_AlleyPipes": (.03, -.14), "SM_Newsstand": (0, -.22), "SM_Dumpster_Period": (.15, -.09)}
 
 
+# What sticks out of a thing beyond its one box: middle, turn, half sizes, bottom, top. The open leaves of the newsstand, the ladder of the water tower.
+MORE = {"SM_Newsstand": [(-1.63, -.70, 28.6, .33, .07, 0, 1.95), (1.63, -.70, -28.6, .33, .07, 0, 1.95)], "SM_WaterTower": [(0, 0, 0, 1.5, 1.5, 0, 3.4, 1), (0, -1.95, 0, .3, .06, 0, 3.4)]}
+
+
 def prop(name, x, y, yaw=0, z=0.0, **k):
     e = {"n": name, "x": round(x, 3), "y": round(y, 3), "z": round(z, 3), "yaw": yaw, **k}; P["props"].append(e); s = SOLID.get(name)
     if s and z < 1:
         hx, hy, h, z0, kind, see = s; cx, cy = at(e, *OFFSET.get(name, (0, 0))); box(cx, cy, yaw, hx, hy, h, z0, kind, bool(see))
+    for x_, y_, a, hx, hy, z0, h, *see in MORE.get(name, ()) if z < 1 else (): cx, cy = at(e, x_, y_); box(cx, cy, yaw + a, hx, hy, h, z0, 1, bool(see))
     return e
 
 
@@ -329,7 +334,7 @@ def furnish():
             elif we or ns: tile("SM_Junction_T", x, y, {(0, 1): 0, (-1, 0): 90, (0, -1): 180, (1, 0): -90}[(we, ns)])
             else: tile("SM_Intersection", x, y, 90 * ((i + k) % 4))
     for s in (-1, 1):
-        for q in range(4): tile("SM_Street_12m", VX[2], (HY[2] if s > 0 else HY[0]) + s * (16.22 + 12 * q), 90)
+        for q in range(7): tile("SM_Street_12m", VX[2], (HY[2] if s > 0 else HY[0]) + s * (16.22 + 12 * q), 90)
     for a in P["alleys"]:
         L = a["b"] - a["a"]; n = round(L / 6)
         for q in range(n): tile("SM_Alley_6m", a["a"] + 1 + (L - 2) * (q + .5) / n, a["c"], 180 * (q % 2), (L - 2) / n / 6)
@@ -350,13 +355,14 @@ def furnish():
         return r
     K = ["Tenement:1", "Hotel:1", "Tenement:2", "Cafe:2", "Hotel:2", "Tenement:0", "Tenement:2", "Cafe:1", "Hotel:0", "Tenement:0"]
     N_, S_, W_, E_ = HY[2] + EDGE, HY[0] - EDGE, VX[0] - EDGE, VX[3] + EDGE
-    ends = [("Ferry", "ferry", "Ferry House", W_, HY[1], 90), ("Power", "power", "Sorrow Electric", E_, HY[1], -90), ("Radio", "radio", "Radio Sorrow", VX[1], N_, 0), ("Pier", "pier", "Pier 9", VX[1], S_, 180)]   # what closes the long views
+    ends = [("Ferry", "ferry", "Ferry House", W_, HY[1], 90), ("Power", "power", "Sorrow Electric", E_, HY[1], -90), ("Radio", "radio", "Radio Sorrow", VX[1], N_, 0), ("Pier", "pier", "Pier 9", VX[1], S_, 180)]   # what closes the long views; Tools/check_closed.py asks from everywhere
     for kind, i, _, x, y, yaw in ends: building(kind, x, y, yaw, solid=False, outer=1, id=i)
     for y, yaw, w in ((N_, 0, 7), (S_, 180, 10)): out_(K, (VX[1] - w, VX[0] - 22), y, yaw); out_(K[2:] + K[:2], (VX[1] + w, VX[2] - 10.2), y, yaw); out_(K[3:] + K[:3], (VX[2] + 10.2, VX[3] + 22), y, yaw)
-    for x, yaw, w in ((W_, 90, 9), (E_, -90, 13)): out_(K[2:] + K[:2], (HY[1] - w, HY[0] - 10), x, yaw); out_(K[5:] + K[:5], (HY[1] + w, HY[2] + 10), x, yaw)
+    for x, yaw, w in ((W_, 90, 9), (E_, -90, 13)): out_(K[2:] + K[:2], (HY[1] - w, HY[0] - 16), x, yaw); out_(K[5:] + K[:5], (HY[1] + w, HY[2] + 10), x, yaw)
     for s, y in ((1, HY[2] + EDGE), (-1, HY[0] - EDGE)):
-        for q, (l, r) in enumerate((("Tenement:2", "Tenement:0"), ("Hotel:1", "Tenement:1"))):
+        for q, (l, r) in enumerate((("Tenement:2", "Tenement:0"), ("Hotel:1", "Tenement:1"), ("Tenement:0", "Hotel:2"), ("Cafe:2", "Tenement:2"), ("Tenement:1", "Hotel:0"))):
             for k, sx in ((l, -1), (r, 1)): kind, v = k.split(":"); building(kind, VX[2] + sx * EDGE, y + s * (12 + 6.5 + 13 * q), 90 if sx < 0 else -90, int(v), solid=False, outer=1)
+        for kind, v, x in (("Hotel", 1, -4.1), ("Cafe", 1, 6.9)): building(kind, VX[2] + x, y + s * 77, 0 if s > 0 else 180, v, solid=False, outer=1)   # the street under the tracks ends here, or one would look out of the town
         for x in (-4.3, -1.4, 1.5, 4.4): prop("SM_Barricade", VX[2] + x, y + s * 1.4, 180 if s > 0 else 0, -.13)
     # street lamps, parked cars and street furniture
     furn = [("SM_Hydrant", .12), ("SM_Mailbox", .1), ("SM_TrashCan", .3), ("SM_Bench", .12), ("SM_PhoneBooth", .06), (None, .3)]
@@ -413,7 +419,7 @@ def furnish():
         for q in range(int((a["b"] - a["a"]) / 16)):
             x = a["a"] + 9 + 16 * q + rnd.uniform(-2, 2); between(x, a["c"]) and prop("SM_Laundry" if q % 2 == 0 else "SM_CablesSpan", x, a["c"], 90, 6.9 + (q % 3) * 3.4 if q % 2 == 0 else 8.6, sx=.8 if q % 2 == 0 else .52)
     for x, y, w in ((5.6, 1.4, .3), (5.6, 5.4, .3), (5.6, 9.6, .34), *((x, 12.7, .34) for x in (-15.5, -8.5, 8.2, 16, 24, 32, 40, -40, -48, -64, -72, -80))): light(x, y, 3.5, WARM, w, .15, "door")   # one line of lamps from the shop to the hideout
-    for x, y, z, w in ((-19.9, -60, 7.4, .2), (60.5, -60, 7.4, .2), (12.5, -38.6, 4.8, .3), (29.1, 21.6, 7.4, .3), (15.2, 34.8, 4.8, .3)): light(x, y, z, WARM, w, .2, "sign")   # under the boards of ways.js turns()
+    for x, y, z, w in ((-20.3, -63, 7.2, .2), (59.8, -63, 7.2, .2), (12.5, -38.6, 4.8, .3), (29.1, 21.6, 7.4, .3), (15.2, 34.8, 4.8, .3)): light(x, y, z, WARM, w, .2, "sign")   # under the boards of ways.js turns()
     light(0, -2.6, 9, AMBER, .8, .8, "sign"); light(-88.5, 24, 9, AMBER, .9, .8, "sign")
     for x, y, a, z in ((-8.8, 12.02, 180, 0), (16.6, 12.02, 180, 0), (33.6, 12.02, 180, 0)): prop("SM_AlleyPipes", x, y, a, z)
     for b in P["buildings"]:
@@ -426,7 +432,7 @@ def furnish():
     car("SM_DeliveryTruck", ax + 26.2, 23.1, 180); lamp(ax + 19.6, 22.3, 0); lamp(ax + 35.3, 30.0, 90)
     cx = BLOCK["C"][0]
     for q in range(3): car(["SM_Sedan_Maroon", "SM_Sedan", "SM_Taxi"][q], cx + 20.6 + 3.5 * q, 25.6, 90)
-    prop("SM_WaterTower", cx + 31.5, 27.5, 0); box(cx + 31.5, 27.5, 0, 1.5, 1.5, 3.4, 0, 1, 1); lamp(cx + 13.6, 23, 90); lamp(cx + 27.4, 18.6, 90)
+    prop("SM_WaterTower", cx + 31.5, 27.5, 0); lamp(cx + 13.6, 23, 90); lamp(cx + 27.4, 18.6, 90)
     for n, x, yy, r in (("SM_Crate", 13.4, 28, 0), ("SM_CrateStack", 13.5, 29.6, 90), ("SM_Bench", 33.6, 20.2, -90), ("SM_Dumpster_Period", 22, 30.9, 180)): prop(n, cx + x, yy, r)
     for b, x0, y0 in (("AS", BLOCK["A"][0], ROWS["S"][0]), ("BS", BLOCK["B"][0], ROWS["S"][0]), ("CS", BLOCK["C"][0], ROWS["S"][0])):
         w = 12.6 if b != "CS" else 12.6
@@ -453,6 +459,7 @@ def furnish():
     # light from shop fronts and signs
     for b in P["buildings"]:
         k = b["kind"]
+        if not P["bounds"][1] - 34 < b["y"] < P["bounds"][3] + 34: continue   # too far out to light anything
         for x, y, z, c, p, r in {"Cafe": [(1.6, -1.2, 2.6, WARM, .55, .6), (.2, -1.0, 3.6, TEAL if b["v"] == 0 else AMBER, .3, .6)], "Hotel": [(0, -1.6, 2.6, WARM, .6, .5), (-5.3, -1.5, 10, AMBER, .3, .8)], "Pawnshop": [(-1.4, -1.0, 3.2, WARM, .45, .6), (2.2, .5, 2.6, WARM, .15, .2)], "Tenement": [(0, -.6, 2.8, WARM, .25, .2)],
                                  "VelvetHour": [(0, -2.4, 3.2, RED if b["v"] != 1 else TEAL, .9, .8), (0, -2.0, 7.0, RED if b["v"] != 1 else TEAL, 1.1, 1), (0, -1.8, 13.5, RED if b["v"] != 1 else TEAL, .7, 1), (-5.8, -1.4, 6.2, TEAL if b["v"] != 1 else WARM, .3, .5)], "Garage": [(-3, -1.1, 3.9, WARM, .5, .2), (2.6, -1.1, 3.4, WARM, .25, .2)]}.get(k, ()):
             lx, ly = at(b, x, y); light(lx, ly, z, c, p, r, "neon" if c in (RED, TEAL) else "sign")
@@ -559,7 +566,7 @@ def models():
     m.lathe([(.07, 0), (.08, .03), (.08, .06), (.06, .08)], "Iron", (0, -.02, 1.11), 10); m.lathe([(.055, 0), (.062, .06), (.055, .12)], "TailGlow", (0, -.02, 1.19), 10); m.lathe([(.07, 0), (.03, .05)], "Iron", (0, -.02, 1.31), 10); out.append(m.finish())
     m = Plain("SM_Yards")       # the ground behind the houses, cut round the alleys
     z = -.004
-    b = P["bounds"]; m.face([(b[0] - 40, b[1] - 60, -.27), (b[2] + 40, b[1] - 60, -.27), (b[2] + 40, b[3] + 60, -.27), (b[0] - 40, b[3] + 60, -.27)], "GndTar")   # nothing shows through a joint
+    b = P["bounds"]; m.face([(b[0] - 40, b[1] - 95, -.27), (b[2] + 40, b[1] - 95, -.27), (b[2] + 40, b[3] + 95, -.27), (b[0] - 40, b[3] + 95, -.27)], "GndTar")   # nothing shows through a joint
     for q in P["yards"]:
         x0, x1 = q["x0"], q["x1"]; b = BLOCK[q["block"][0]], ROWS[q["block"][1]]; y0, y1 = b[1]
         for lo, hi in ((y0 + .0, y0 + 12.16), (y0 + 16.14, y1 - 16.14), (y1 - 12.16, y1)):   # each strip reaches over the alley's bed and turns down there

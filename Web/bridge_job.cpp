@@ -115,7 +115,7 @@ API float* nj_drive() {
 	Put(D->Unseen); Put(float(int(D->Getaway))); Put(D->Hideout.X); Put(D->Hideout.Y); Put(D->Boxed); Put(D->Entering); Put(D->Leaving); Put(V.Eye.X); Put(V.Eye.Y); Put(V.EyeZ); // 10
 	Put(V.Look.X); Put(V.Look.Y); Put(V.LookZ); Put(V.Fov); Put(V.Roll); Put(V.Shake); Put(float(D->CarNear(J->Me.At))); Put(float(C.Bags)); Put(float(C.Surface)); Put(C.Impact); // 20
 	Put(D->AtHome); Put(float(D->Pursuers())); Put(D->Block.bUp); Put(D->Block.At.X); Put(D->Block.At.Y); Put(D->T.LoseAfter); Put(float(D->LostBags)); Put(D->CanLeave()); Put(C.Throttle); Put(float(C.Id)); // 30
-	Put(D->Spot().X); Put(D->Spot().Y); Put(D->ChaseFor); Put(D->LastSeen.X); Put(D->LastSeen.Y); Put(D->T.ForceOut); Put(C.Steer); Put(D->BoothRings); // 40..47
+	Put(D->Spot().X); Put(D->Spot().Y); Put(D->ChaseFor); Put(D->LastSeen.X); Put(D->LastSeen.Y); Put(D->T.ForceOut); Put(C.Steer); Put(D->BoothRings); Put(D->Indoors); // 40..48
 	for (const Score& S : D->Scores) { Put(float(int(S.State))); Put(S.T); Put(S.Got); Put(S.Need); Put(S.bEyes); Put(S.At.X); Put(S.At.Y); Put(float(S.Paid)); } // 48, 8 numbers each
 	return Road;
 }

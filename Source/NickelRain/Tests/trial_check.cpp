@@ -109,6 +109,16 @@ static void Eye() {
 	std::printf("eye: %d pictures, %d not usable; behind the car %d pictures, %d with the eye inside something solid (%.2f %%), nearest %.2f m\n", N, Bad, Behind, InStone, 100.0 * InStone / std::max(1, Behind), double(Near)); T(Bad == 0); T(InStone < Behind / 200);
 }
 
+// A car stands along every front and the view goes round it: the eye may never be in an awning, a canopy or a bay window, nor behind one.
+struct Stand { nrt::Picture P; const nrt::TrialRun& R; const nrt::Picture& Shown() const { return P; } float Free(nr::Pt A, float ZA, nr::Pt B, float ZB) const { return R.Free(A, ZA, B, ZB); } };
+static void Fronts_() {
+	nrt::TrialRun R; R.Begin(nrt::TrialSetup{}); int N = 0, Inside = 0, Hid = 0; for (const nrt::Front& H : nrt::Fronts) for (const float Off : {1.35f, 2.3f}) for (int M : {0, 4}) for (int K = 0; K < 60; ++K) {
+		const float A = H.Yaw * 0.01745329f, U = float(K % 5) * 2.2f - 4.4f; nrt::CarShow C; C.Model = M; C.X = H.X + U * std::cos(A) + Off * std::sin(A); C.Y = H.Y + U * std::sin(A) - Off * std::cos(A); C.Yaw = A + 1.5707963f; if (R.Rules()->W.Gap(nr::Pt{C.X, C.Y}, 1.f, 2.f) < 0.9f) continue;
+		Stand S{{}, R}; S.P.Cars.push_back(C); S.P.Mine = 0; nrt::Viewer V; V.See(S, 1.f / 60.f, {}, false); V.Turn(float(K) * 0.10472f, float(K % 3) * 0.25f - 0.2f, true); nrt::Sight E; for (int I = 0; I < 8; ++I) E = V.See(S, 1.f / 60.f, {}, false);
+		++N; Hid += nrt::Hanging(nr::Pt{C.X, C.Y}, 1.45f + (M == 4 ? 0.75f : 0.f), nr::Pt{E.X, E.Y}, E.Z) < 0.98f; bool b = false; for (const nrt::Front& G : nrt::Fronts) { const float c = std::cos(G.Yaw * 0.01745329f), s = std::sin(G.Yaw * 0.01745329f), X = (E.X - G.X) * c + (E.Y - G.Y) * s, Y = (E.Y - G.Y) * c - (E.X - G.X) * s; if (std::fabs(X) < 14.f && Y > -4.f && Y < 0.f) for (int I = nrt::HangFrom[G.Kind]; I < nrt::HangFrom[G.Kind + 1]; ++I) { const nrt::Hang& Q = nrt::Hangs[I]; b |= X > Q.X0 && X < Q.X1 && Y > -Q.Out && E.Z > Q.Z0 && E.Z < Q.Z1; } } Inside += b; }
+	std::printf("eye before the fronts: %d places, %d inside something that hangs there, %d with it before the car\n", N, Inside, Hid); T(N > 5000); T(Inside <= N / 1000); T(Hid <= N / 200);
+}
+
 // ---- how bright the night is ----
 static void Light_() {
 	using namespace nrt; const LightPlan Map{1.3f, 3.4f, 1.f}, None{NotAsked, NotAsked, NotAsked};
@@ -121,7 +131,7 @@ static void Light_() {
 }
 
 int main(int Argc, char** Argv) {
-	Light_(); Conversion(); Keys_(); Pictures(); Eye();
+	Light_(); Conversion(); Keys_(); Pictures(); Eye(); Fronts_();
 	Count_ C, L; for (uint32_t K = 1; K <= 12; ++K) Same(K, false, C); for (uint32_t K = 21; K <= 26; ++K) Same(K, true, L);
 	std::printf("same as Web/bridge_job.cpp: %d steps (%d on foot, %d in cars), %.1f km, in %d times, out %d times, %d slides, %d climbs\n", C.Steps, C.Walks, C.Drives_, double(C.Far) / 1000.0, C.Ins, C.Outs, C.Slides, C.Climbs);
 	std::printf("the same with people and police: %d steps (%d on foot, %d in cars), in %d times, out %d times, %d steps under arrest\n", L.Steps, L.Walks, L.Drives_, L.Ins, L.Outs, L.Caught); T(C.Ins > 5 && C.Outs > 3 && C.Slides > 5 && C.Climbs > 0 && C.Drives_ > 10000 && C.Walks > 10000);

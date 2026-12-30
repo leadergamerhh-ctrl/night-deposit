@@ -17,6 +17,8 @@ T0 = time.time(); say = lambda *a: print(*a, round(time.time() - T0), "s", flush
 
 # model: triangles of each distance version, smallest loose part kept (metres) in each
 FAR = {"BldSash", "BldSashWorn", "BldSashCream", "BldCurtain", "BldVelvet", "BldLinen", "BldGalv", "BldTin", "BldLeaf", "BldChina", "BldClay", "BldDenim", "BldGhost"}  # in windows, not seen from afar
+PANE = {"GlassDark", "BldRoom", "BldWallLit", "BldWallCool", "BldDrapeLit", "BldShadeGlow", "BldBlindLit", "BldShadow", "BldDoorWorn"}  # what closes a window: when thinning ate it, one looked through the house
+THIN_IRON = {"Iron", "BldSash", "BldSashWorn", "BldSashCream"}
 BLD = ((16000, 7500, 4200), (.05, .30, .9)); SLIM = (0, .055, .20)   # and bars thinner than this go with the distance
 CARS = ((9000, 2600, 620), (.03, .12, .4)); WHOLE = 1 << 20   # ground near the feet keeps every face: with fixed tile edges, a small budget tears holes along the kerbs
 THIN = {"SM_StreetLamp": ((2600, 700, 160), (.02, .1, .3)), "SM_Elevated_Bay": ((1900, 900, 320), (.05, .2, .5)), "SM_Newsstand": ((6500, 1500, 260), (.02, .12, .5)), "SM_PhoneBooth": ((3600, 900, 160), (.02, .12, .4)),
@@ -24,7 +26,7 @@ THIN = {"SM_StreetLamp": ((2600, 700, 160), (.02, .1, .3)), "SM_Elevated_Bay": (
         "SM_Sign_Hotel": ((4200, 1400, 420), (.02, .1, .2)), "SM_NeonCocktail": ((2600, 1000, 300), (.02, .08, .2)), "SM_NeonArrow": ((2600, 900, 300), (.02, .08, .2)), "SM_Dumpster_Period": ((3000, 700, 90), (.03, .12, .5)),
         "SM_Street_12m": ((WHOLE, 1900, 110), (0, 0, 0)), "SM_Intersection": ((WHOLE, 3300, 2800), (0, 0, 0)), "SM_Alley_6m": ((WHOLE, 60, 60), (0, 0, 0)), "SM_Alley_Mouth_1m": ((WHOLE, 420, 300), (0, 0, 0)),
         "SM_Junction_T": ((WHOLE, 3300, 2800), (0, 0, 0)), "SM_Junction_L": ((WHOLE, 3300, 2800), (0, 0, 0)), "SM_Yards": ((9000, 9000, 9000), (0, 0, 0)), "SM_Barricade": ((900, 300, 60), (.0, .05, .3)), "SM_Bld_Garage": ((6000, 2200, 500), (.03, .25, .9)), "SM_Bld_Hideout": ((9000, 3000, 700), (.02, .25, .9)),
-        "SM_Bld_Bank": ((15000, 7000, 3600), (.05, .3, .9)), "SM_Bld_Ferry": ((6000, 4500, 3000), (.05, .2, .4)), "SM_Bld_Power": ((6500, 5000, 3000), (.05, .2, .4)), "SM_Bld_Radio": ((7000, 5000, 3200), (.02, .05, .08)), "SM_Bld_Pier": ((4500, 3200, 2200), (.02, .05, .1)), "SM_RugRack": ((900, 300, 80), (.0, .05, .2)), "SM_Hideout_Room": ((15000, 4500, 700), (.0, .07, .5)), "SM_Hideout_Lane": ((6000, 2000, 400), (.0, .06, .4)),
+        "SM_Bld_Bank": ((15000, 7000, 3600), (.05, .3, .9)), "SM_Bld_Ferry": ((6000, 4500, 3000), (.05, .2, .4)), "SM_Bld_Power": ((6500, 5000, 3000), (.05, .2, .4)), "SM_Bld_Radio": ((7000, 5000, 3200), (.02, .05, .08)), "SM_Bld_Pier": ((4500, 3200, 2200), (.02, .05, .1)), "SM_Shut_Cafe": ((500, 260, 90), (.0, .03, .3)), "SM_Shut_Hotel": ((700, 320, 120), (.0, .03, .3)), "SM_RugRack": ((900, 300, 80), (.0, .05, .2)), "SM_Hideout_Room": ((15000, 4500, 700), (.0, .07, .5)), "SM_Hideout_Lane": ((6000, 2000, 400), (.0, .06, .4)),
         "SM_AlleyPipes": ((2600, 600, 120), (.02, .1, .4)), "SM_Laundry": ((3000, 700, 200), (.03, .1, .3)), "SM_CablesSpan": ((900, 300, 90), (.02, .1, .3)), "SM_PosterSet": ((3200, 900, 200), (.02, .06, .3)), "SM_Bench": ((1600, 400, 60), (.02, .1, .3)),
         "SM_Mailbox": ((1500, 350, 60), (.02, .08, .3)), "SM_Hydrant": ((1500, 350, 60), (.02, .06, .2)), "SM_TrashCan": ((1200, 260, 50), (.02, .08, .3)), "SM_Crate": ((1200, 220, 24), (.02, .1, .3)), "SM_FireAlarmBox": ((1600, 350, 60), (.02, .06, .3)),
         "SM_RooftopVent": ((1800, 420, 70), (.03, .1, .3)), "SM_SteamVent": ((900, 240, 60), (.02, .08, .3)), "SM_AlleyCat": ((2200, 500, 80), (.0, .02, .1)), "SM_Pigeon": ((1200, 260, 60), (.0, .02, .05)), "SM_CrateStack": ((2200, 420, 60), (.02, .1, .3)), "SM_TrunkStack": ((1600, 400, 60), (.02, .1, .3)),
@@ -59,11 +61,26 @@ def sources():
     for mod in (ground, props, vehicles, pawnshop):
         for o in mod.assets():
             if o.name.split(".")[0] in keep and o.type == "MESH": out[o.name.split(".")[0]] = o
-    junctions(out)
+    out.update(shut(out)); junctions(out)
     import nr_kit; o = nr_kit.elevated(); out[o.name] = o
     for o in plan.models(): out[o.name] = o
     import registry
     for n in registry.TURN & set(out): registry.outward(out[n].data)
+    return out
+
+
+DOORS = {"SM_Bld_Cafe": (-3.0, -1.8, .72, .90, .06, 2.41), "SM_Bld_Hotel": (-.935, .935, .40, .60, .55, 2.59)}   # where their doors hang. One can walk into one house of each kind; all the others are shut
+
+
+def shut(src):
+    """The doors that thin() takes out of these houses, as models of their own, with a card behind the glass: SM_Shut_Cafe and SM_Shut_Hotel stand wherever nobody can go in."""
+    from kit import buildings as B
+    out = {}
+    for name, (x0, x1, y0, y1, z0, z1) in DOORS.items():
+        dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(src[name].evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); bm = bmesh.new(); bm.from_mesh(me)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if not all(x0 < v.co.x < x1 and y0 < v.co.y < y1 and z0 - .02 < v.co.z < z1 + .02 for v in f.verts)], context="FACES"); bm.to_mesh(me); bm.free(); q = bpy.data.objects.new("doors", me); bpy.context.scene.collection.objects.link(q)
+        cafe = "Cafe" in name; x, y, z = (-2.4, .795, 1.52) if cafe else (.47, .505, 1.62); m = B.Mesh("card"); m.box(x - .21, x + .21, y, y + .008, z - .08, z + .08, "BldLinen"); B.letters(m, "CLOSED", x, y - .002, z - .035, .07, "PaintRed", w=.045, t=.011); m.tube([(x - .15, y + .004, z + .08), (x, y + .004, z + .2), (x + .15, y + .004, z + .08)], .003, "BldSash", 4); c = m.finish()
+        bpy.ops.object.select_all(action="DESELECT"); [b.select_set(True) for b in (q, c)]; bpy.context.view_layer.objects.active = q; bpy.ops.object.join(); q.name = "SM_Shut_" + name[7:]; out[q.name] = q
     return out
 
 
@@ -114,17 +131,17 @@ def thin(o, name, want, least, lod):
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
     mats = [m.name.split(".")[0][2:] for m in me.materials]; bm = bmesh.new(); bm.from_mesh(me); house = name.startswith("SM_Bld") and "atch" not in name and "Leaf" not in name; flat = name.startswith(("SM_Street_12m", "SM_Intersection", "SM_Alley_", "SM_Junction", "SM_Yards"))
     gone = [f for f in bm.faces if mats[f.material_index] in HIDDEN]; bmesh.ops.delete(bm, geom=gone, context="FACES")
-    for h, (x0, x1, y0, y1, z0, z1) in {"SM_Bld_Cafe": (-3.0, -1.8, .72, .90, .06, 2.41), "SM_Bld_Hotel": (-.935, .935, .40, .60, .55, 2.59)}.items():  # their doors stand open
+    for h, (x0, x1, y0, y1, z0, z1) in DOORS.items():  # shut() has them
         if name == h: gone = [f for f in bm.faces if all(x0 < v.co.x < x1 and y0 < v.co.y < y1 and z0 - .02 < v.co.z < z1 + .02 for v in f.verts)]; bmesh.ops.delete(bm, geom=gone, context="FACES")
     if name == "SM_Bld_Pawnshop": # the real shop stands inside: keep the front, the walls and everything above
         gone = [f for f in bm.faces if (c := f.calc_center_median()).z < 4.12 and .115 < c.y < 11.8 and abs(c.x) < 4.47]; bmesh.ops.delete(bm, geom=gone, context="FACES")
         gone = [f for f in bm.faces if (c := f.calc_center_median()).z < 2.3 and c.y > 11.5 and 2.05 < c.x < 3.4]; bmesh.ops.delete(bm, geom=gone, context="FACES")
     if flat: gone = [f for f in bm.faces if f.calc_center_median().z < (-.4 if "Alley" not in name else -.3)]; bmesh.ops.delete(bm, geom=gone, context="FACES")
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0004 if not flat else .001)
-    lab, size, lo, hi = parts(bm); hot = [MATS[m][4] > .3 for m in mats]; drop = []
+    row = name[7:] in ("Tenement", "Hotel", "Cafe", "VelvetHour", "Pawnshop"); lab, size, lo, hi = parts(bm); hot = [MATS[m][4] > .3 for m in mats]; drop = []
     keep = bm.verts.layers.int.new("wall")
     for f, r in zip(bm.faces, lab):
-        if house and size[r] > 7:
+        if house and size[r] > (2.2 if row and mats[f.material_index] not in THIN_IRON else 7):
             for v in f.verts: v[keep] = 1
         if house and lod == 2 and mats[f.material_index] in FAR and size[r] < 7: drop.append(f); continue
         s = size[r]; k = least[lod] * (.45 if hot[f.material_index] else 1)
@@ -133,7 +150,15 @@ def thin(o, name, want, least, lod):
         if s < k or house and SLIM[lod] and sorted(hi[r][q] - lo[r][q] for q in range(3))[1] < SLIM[lod] * (.2 if hot[f.material_index] else 1): drop.append(f)
     bmesh.ops.delete(bm, geom=drop, context="FACES")
     if not flat: bmesh.ops.dissolve_limit(bm, angle_limit=(.01, .05, .12)[lod], use_dissolve_boundaries=False, verts=bm.verts, edges=bm.edges, delimit={"MATERIAL"} if house else {"MATERIAL", "UV"})
-    bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); n0 = len(me.polygons)
+    bmesh.ops.triangulate(bm, faces=bm.faces); n0 = len(bm.faces); panes = bpy.data.meshes.new("panes") if row and lod else None
+    if panes:  # these are not thinned at all, and reach a hand behind the wall all round, because the curtains and frames that hid their edges are gone
+        b2 = bm.copy(); bmesh.ops.delete(b2, geom=[f for f in b2.faces if mats[f.material_index] not in PANE], context="FACES"); lab2, _, lo2, hi2 = parts(b2); out = {}
+        for f, r in zip(b2.faces, lab2):
+            flat2 = [q for q in range(3) if hi2[r][q] - lo2[r][q] < .02]
+            if len(flat2) == 1 and flat2[0] < 2 and lo2[r][2] > 4: k = 1 - flat2[0]; out.update({v: (k, -.2 if v.co[k] < (lo2[r][k] + hi2[r][k]) / 2 else .2, -.2 if v.co.z < (lo2[r][2] + hi2[r][2]) / 2 else .2) for v in f.verts})
+        for v, (k, a, c) in out.items(): v.co[k] += a; v.co.z += c
+        [panes.materials.append(m) for m in me.materials]; want = [w - len(b2.faces) for w in want]; b2.to_mesh(panes); b2.free(); bmesh.ops.delete(bm, geom=[f for f in bm.faces if mats[f.material_index] in PANE], context="FACES")
+    bm.to_mesh(me); bm.free()
     q = bpy.data.objects.new("thin", me); bpy.context.scene.collection.objects.link(q)
     if n0 > want[lod]:
         if house and lod:  # walls stay whole, the small things give way
@@ -143,6 +168,7 @@ def thin(o, name, want, least, lod):
         d = q.modifiers.new("d", "DECIMATE"); d.ratio = want[lod] / n0
         if flat or house and lod: d.vertex_group = "g"; d.vertex_group_factor = 4 if flat else 20
         bpy.context.view_layer.update(); m2 = bpy.data.meshes.new_from_object(q.evaluated_get(bpy.context.evaluated_depsgraph_get())); q.modifiers.clear(); q.data = m2; me = m2
+    if panes: b2 = bmesh.new(); b2.from_mesh(me); b2.from_mesh(panes); b2.to_mesh(me); b2.free()
     return q, n0
 
 
@@ -213,12 +239,21 @@ int main(int, char** v) {
 	std::vector<uint8_t> out(N * 8); for (size_t n = 0; n < N; ++n) { const float* g = &E[n * 8]; for (int c = 0; c < 4; ++c) out[n * 4 + c] = uint8_t(std::min(255.f, std::sqrt(g[c] / 1.2f) * 255.f + .5f)); const float m = g[0] + g[1] + g[2] + g[3] + 1e-5f; for (int c = 0; c < 3; ++c) out[N * 4 + n * 4 + c] = uint8_t(std::clamp(g[4 + c] / m * 127.f + 128.f, 0.f, 255.f)); out[N * 4 + n * 4 + 3] = uint8_t(g[7] * 255.f); }
 	f = fopen(v[2], "wb"); fwrite(out.data(), 1, out.size(), f); fclose(f);
 	std::vector<Box> wall; for (const Box& q : B) if (q.kind == 0 && q.z1 > 3 && q.z0 < 1 && q.hx > 1 && q.hy > 1 && q.hx < 40 && q.hy < 40) { Box w = q; w.hx -= .2f; w.hy -= .2f; wall.push_back(w); }   // a hand narrower than drawn, so a look along the edge counts
-	// what is behind the houses
-	const int NT = nt, stride = (NT + 7) / 8; std::vector<uint8_t> vis(size_t(CW) * CD * stride, 0); const auto in = [&](float x, float y, float g) { if (std::fabs(x) < 4.4f && y > -.2f && y < 11.4f) return false; for (const Box& q : wall) { const float a = x - q.x, b = y - q.y; if (std::fabs(a * q.c + b * q.s) < q.hx + g && std::fabs(b * q.c - a * q.s) < q.hy + g) return true; } return false; };
-	for (int cy = 0; cy < CD; ++cy) for (int cx = 0; cx < CW; ++cx) { float e[40][3]; int ne = 0; for (int t = 0; t < 400 && ne < 40; ++t) { const float x = B0 + (cx + (t < 16 ? (t % 4) / 3.f : rnd())) * cell, y = B1 + (cy + (t < 16 ? (t / 4) / 3.f : rnd())) * cell; if (x > B2 + 1 || y > B3 + 1 || in(x, y, .05f)) continue; e[ne][0] = x; e[ne][1] = y; e[ne][2] = ne % 3 == 2 ? 3.4f + 2.2f * rnd() : 1.3f + rnd(); ++ne; }
-		for (int t = 0; t < NT && ne; ++t) { const Thing& q = T[t]; bool see = std::max(q.x1 - q.x0, q.y1 - q.y0) > 40 || (q.x0 < B0 + (cx + 1) * cell && q.x1 > B0 + cx * cell && q.y0 < B1 + (cy + 1) * cell && q.y1 > B1 + cy * cell); /* the ground under the whole town, and what stands in this cell */ for (int k = 0; k < ne && !see; ++k) for (int s = 0; s < 26 && !see; ++s) { const float u = s < 8 ? float(s & 1) * .96f + .02f : rnd(), w = s < 8 ? float(s >> 1 & 1) * .96f + .02f : rnd(), h = s < 8 ? (s & 4 ? .98f : .3f) : rnd(), p[3] = {q.x0 + (q.x1 - q.x0) * u, q.y0 + (q.y1 - q.y0) * w, q.z0 + (q.z1 - q.z0) * h}; bool b = false; for (const Box& c : wall) { if (hit(c, e[k], p)) { // a house does not hide itself
-				if (std::fabs((q.x0 + q.x1) * .5f - c.x) < 1.2f && std::fabs((q.y0 + q.y1) * .5f - c.y) < 1.2f) continue; b = true; break; } } see = !b; }
-			if (see) vis[(size_t(cy) * CW + cx) * stride + t / 8] |= uint8_t(1 << (t % 8)); } }
+	// What is behind the houses. Round every eye goes a ring of directions; each knows how high the houses stand up to any distance, and a thing is seen where its top rises over what stands before it.
+	const int NT = nt, stride = (NT + 7) / 8, DIR = 2880; const float PI = 3.14159265f, U = DIR / (2 * PI); std::vector<uint8_t> vis(size_t(CW) * CD * stride, 0); const auto in = [&](float x, float y, float g) { if (std::fabs(x) < 4.4f && y > -.2f && y < 11.4f) return false; for (const Box& q : wall) { const float a = x - q.x, b = y - q.y; if (std::fabs(a * q.c + b * q.s) < q.hx + g && std::fabs(b * q.c - a * q.s) < q.hy + g) return true; } return false; };
+	std::vector<Box> as(NT); for (int t = 0; t < NT; ++t) { const Thing& q = T[t]; as[t] = {(q.x0 + q.x1) * .5f, (q.y0 + q.y1) * .5f, 1, 0, (q.x1 - q.x0) * .5f, (q.y1 - q.y0) * .5f, q.z0, q.z1, 0, std::hypot(q.x1 - q.x0, q.y1 - q.y0) * .5f}; }
+	std::vector<int> of(NT, -1); for (int t = 0; t < NT; ++t) for (int w = 0; w < int(wall.size()); ++w) { const Box& q = wall[w]; const float a = as[t].x - q.x, b = as[t].y - q.y; if (std::fabs(a * q.c + b * q.s) < q.hx && std::fabs(b * q.c - a * q.s) < q.hy) of[t] = w; } // a house hides neither itself nor its door, for the walls of the plan have no openings
+	std::vector<float> dx(DIR), dy(DIR); for (int k = 0; k < DIR; ++k) { dx[k] = std::cos(k / U); dy[k] = std::sin(k / U); }
+	struct Rise { float t, a, b; int w; }; std::vector<std::vector<Rise>> ring(DIR);
+	const auto fan = [&](const Box& q, float x, float y, auto f) { // every direction that meets a box, with the distance to it
+		const float X = q.x - x, Y = q.y - y, d = std::hypot(X, Y), half = d <= q.R ? PI : std::asin(q.R / d), m = std::atan2(Y, X), ox = -(X * q.c + Y * q.s), oy = -(Y * q.c - X * q.s); int k0 = int(std::floor((m - half) * U)), k1 = int(std::ceil((m + half) * U)); if (k1 - k0 >= DIR) { k0 = 0; k1 = DIR - 1; }
+		for (int k = k0; k <= k1; ++k) { const int i = ((k % DIR) + DIR) % DIR; const float ex = dx[i] * q.c + dy[i] * q.s, ey = dy[i] * q.c - dx[i] * q.s, ix = 1 / (std::fabs(ex) < 1e-7f ? 1e-7f : ex), iy = 1 / (std::fabs(ey) < 1e-7f ? 1e-7f : ey); float a = (-q.hx - ox) * ix, b = (q.hx - ox) * ix, c = (-q.hy - oy) * iy, e = (q.hy - oy) * iy; if (a > b) std::swap(a, b); if (c > e) std::swap(c, e); a = std::max(a, c); b = std::min(b, e); if (b > std::max(a, 0.f) && f(i, std::max(a, .05f))) return true; } return false; };
+	const float LO = 1.f, HI = 5.6f; // heights of an eye; what holds at both holds between them
+	for (int cy = 0; cy < CD; ++cy) for (int cx = 0; cx < CW; ++cx) { uint8_t* bits = &vis[(size_t(cy) * CW + cx) * stride]; const float X = B0 + cx * cell, Y = B1 + cy * cell; const auto put = [&](int t) { bits[t / 8] |= uint8_t(1 << (t % 8)); }; bool any = false;
+		for (int j = 0; j < 13; ++j) for (int i = 0; i < 13; ++i) { const float x = X + (i / 12.f) * (cell + .6f) - .3f, y = Y + (j / 12.f) * (cell + .6f) - .3f; if (x > B2 + 1 || y > B3 + 1 || in(x, y, .02f)) continue; any = true; for (auto& r : ring) r.clear();
+			for (int w = 0; w < int(wall.size()); ++w) fan(wall[w], x, y, [&](int k, float t) { if (t > .05f) ring[k].push_back({t, (wall[w].z1 - LO) / t, (wall[w].z1 - HI) / t, w}); return false; });   // from inside the shop its walls hide nothing: it has windows
+			for (int t = 0; t < NT; ++t) if (!(bits[t / 8] >> (t % 8) & 1)) { const Box& q = as[t]; if (fan(q, x, y, [&](int k, float d) { float a = -1e9f, b = -1e9f; for (const Rise& r : ring[k]) if (r.t < d - .3f && r.w != of[t]) { a = std::max(a, r.a); b = std::max(b, r.b); } return (q.z1 - LO) / d > a || (q.z1 - HI) / d > b; })) put(t); } }
+		for (int t = 0; t < NT && any; ++t) { const Thing& q = T[t]; if (std::max(q.x1 - q.x0, q.y1 - q.y0) > 40 || (q.x0 < X + cell && q.x1 > X && q.y0 < Y + cell && q.y1 > Y)) put(t); } } // the ground under the whole town, and what stands in this cell
 	f = fopen(v[3], "wb"); fwrite(vis.data(), 1, vis.size(), f); fclose(f); return 0; }
 """
 
@@ -349,6 +384,7 @@ def pack():
     for b in Q["buildings"]:
         n = "SM_Bld_" + ("Hideout" if b.get("id") == "hideout" else b["kind"]); sd = (b["x"] * .137 + b["y"] * .311 + b["v"] * .27) % 1; sy = .958 if b["kind"] == "Pawnshop" else 1; put(n, b["x"], b["y"], 0, b["yaw"], 1, sy, sd)
         if b["kind"] in ("Cafe", "Hotel", "VelvetHour"): put(f"SM_Name_{b['kind']}_{b['v'] % 3}", b["x"], b["y"], 0, b["yaw"], 1, 1, sd)
+        if b["kind"] in ("Cafe", "Hotel") and not b.get("room"): put("SM_Shut_" + b["kind"], b["x"], b["y"], 0, b["yaw"], 1, 1, sd)
     hide = next(b for b in Q["buildings"] if b.get("id") == "hideout"); [put(n, hide["x"], hide["y"], 0, hide["yaw"]) for n in plan.home.build()["models"]]
     put("SM_Yards", 0, 0)
     for t in Q["tiles"]: put(t["n"], t["x"], t["y"], 0 if "Alley" in t["n"] else -.165, t["yaw"], t["sx"])
@@ -375,6 +411,7 @@ def pack():
     boxes = [[b[0], b[1], math.radians(b[2]), b[3], b[4], b[5], b[6], b[7]] for b in Q["boxes"] if b[5] < 25 and not (b[8] and b[7] != 0)]; r = Q["rail"]; boxes += [[r["x"], y, 0, 4.9, 6, 6.3, 7.3, 1] for y in np.arange(B1 - 20, B3 + 20, 12)]
     boxes += [[b["x"] - plan.rot(0, -6, b["yaw"])[0], b["y"] - plan.rot(0, -6, b["yaw"])[1], math.radians(b["yaw"]), plan.WIDTH[b["kind"]] / 2, 6, 0, plan.TOPS[b["kind"]], 0] for b in Q["buildings"] if b.get("outer")]; boxes += [[*plan.at(b, *plan.TOWER[b["id"]][:2]), math.radians(b["yaw"]), 3.4, 3.4, 0, plan.TOWER[b["id"]][2] - 8, 0] for b in Q["buildings"] if b.get("id") in ("bank", "ferry")]
     boxes += [[0, 5.45, 0, 4.4, 5.75, 0, 15.7, 0]]; boxes += [[c["x"], c["y"], math.radians(c["yaw"]), 2.4, .85, .25, 1.35, 1] for c in Q["cars"]]
+    low = {plan.TOPS["Hotel"]: 19.1, plan.TOPS["Garage"]: 5.5}; boxes = [b[:6] + [low.get(b[6], b[6]), b[7]] for b in boxes]   # what stands on these two roofs is narrow, one sees past it
     chan = {"lamp": 0, "neon": 1, "sign": 3, "door": 3, "room": 3}; L = Q["lights"]; lines = [f"{len(boxes)} {len(L)} {len(inst)} {x0} {y0} {STEP} {W} {D} {HIGH} {CELL} {CW} {CD} {B0} {B1} {B2} {B3}", " ".join(map(str, z))] + [" ".join(map(str, b)) for b in boxes]
     lines += [f"{l['at'][0]} {l['at'][1]} {l['at'][2]} {l['c'][0]} {l['c'][1]} {l['c'][2]} {l['p']} {l['r']} {chan[l['k']]}" for l in L]
     for q in inst:

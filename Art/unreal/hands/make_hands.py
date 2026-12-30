@@ -5,6 +5,7 @@ And Source/NickelRain/Game/NRHandsData.inl and NRHandsClips.inl: nodes, rest pos
 
 Frames. The browser looks along -z with y up. A part of the first-person view goes to Unreal as (-z, x, y): x ahead, y right, z up. A thing of the world faces +z there and +x here: (z, -x, y).
 Blender's export mirrors y on the way, so the corners below carry the other sign."""
+import gzip
 import json
 import os
 import shutil
@@ -61,7 +62,7 @@ def pixels(path):
     im = bpy.data.images.load(path); a = np.array(im.pixels[:], np.float32).reshape(im.size[1], im.size[0], im.channels)[::-1]; bpy.data.images.remove(im); return a
 
 
-gear = json.load(open(DATA + "/gear.json")); gearbin = open(DATA + "/gear.bin", "rb").read()
+gear = json.load(open(DATA + "/gear.json")); gearbin = gzip.open(DATA + "/gear.bin").read()
 rows = [list(r) for r in meta["palette"]]; CELL = {r[0]: i for i, r in enumerate(rows)}
 def cell(name, colour, rough, metal):
     if name not in CELL: CELL[name] = len(rows); rows.append([name, *[int(round(255 * v)) for v in srgb(colour)], int(round(rough * 255)), int(round(metal * 255))])
