@@ -1,4 +1,4 @@
-# Nickel Rain
+# Night Deposit
 
 A first-person 1940s noir heist game for Windows, made with Unreal Engine 5 and Blender. Rob a rainy city whose guards remember you and warn each other.
 

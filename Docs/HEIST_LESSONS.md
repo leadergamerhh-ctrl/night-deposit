@@ -1,6 +1,6 @@
 # HEIST LESSONS: what Payday 3 teaches us, and what to change
 
-Research of 2026-12-28. Mechanics and lessons only: no names, characters, masks, maps, dialogue, music, interface or text from that game may enter Nickel Rain.
+Research of 2026-12-28. Mechanics and lessons only: no names, characters, masks, maps, dialogue, music, interface or text from that game may enter Night Deposit.
 
 **How far to trust this.** The sites could not be opened from the machine used, so every fact rests on what a web search returned from the linked page, not on a full reading. No video was watched and nobody played the game for this. Marks: **[A]** reported from the studio's own notes, **[B]** two or more independent sources, **[C]** one guide, review or forum, **[old]** launch era or a guide about three years old, so patches may have changed it. Our own numbers in parts C and D are design proposals worked out from our spec and code. None has been tested yet.
 
@@ -63,7 +63,7 @@ Research of 2026-12-28. Mechanics and lessons only: no names, characters, masks,
 | No escape sections, you cannot jump in the van and wait | [thread](https://steamcommunity.com/app/1272080/discussions/1/3879344463505961983/) | Our drive home is a real advantage. Changes 7 and 8 |
 | Only eight jobs at launch | [VideoGamer](https://www.videogamer.com/reviews/payday-3-review/) | We have one job, so it must differ each time: change 14 and the city's memory |
 
-## C. Changes for Nickel Rain
+## C. Changes for Night Deposit
 "Fact" points to part A, "B" to part B. Names in `code` exist today unless marked new. "Has it" means our spec already says it.
 
 | # | Change | Why | Exact rule | Part | Effort | Has it |

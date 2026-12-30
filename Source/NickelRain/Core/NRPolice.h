@@ -1,4 +1,4 @@
-// Nickel Rain core: the six kinds of police, the sergeant, and what each of them knows.
+// Night Deposit core: the six kinds of police, the sergeant, and what each of them knows.
 #pragma once
 #include "NRGuns.h"
 

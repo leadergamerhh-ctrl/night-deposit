@@ -1,4 +1,4 @@
-// Nickel Rain core: names, cues, offers, set-up and every tuning number of the whole job.
+// Night Deposit core: names, cues, offers, set-up and every tuning number of the whole job.
 #pragma once
 #include "NRCrew.h"
 #include "NRHeist.h"

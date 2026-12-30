@@ -103,7 +103,7 @@ def grain_uv(P, N, kinds, long=1):
 class Glb:
     def __init__(self, mats, pal):
         self.mats, self.pal, self.blob, self.off, self.seen, self.tri = mats, pal, [], 0, {}, {}
-        self.j = {"asset": {"version": "2.0", "generator": "Nickel Rain"}, "extensionsUsed": ["KHR_mesh_quantization"], "extensionsRequired": ["KHR_mesh_quantization"], "scene": 0, "scenes": [{"nodes": []}], "nodes": [], "meshes": [], "materials": [], "accessors": [], "bufferViews": [], "buffers": [{}], "animations": [], "skins": []}
+        self.j = {"asset": {"version": "2.0", "generator": "Night Deposit"}, "extensionsUsed": ["KHR_mesh_quantization"], "extensionsRequired": ["KHR_mesh_quantization"], "scene": 0, "scenes": [{"nodes": []}], "nodes": [], "meshes": [], "materials": [], "accessors": [], "bufferViews": [], "buffers": [{}], "animations": [], "skins": []}
         self.id = {}
 
     def acc(self, a, typ, comp, norm=False, target=None, mm=False):

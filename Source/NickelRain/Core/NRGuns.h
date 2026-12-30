@@ -1,4 +1,4 @@
-// Nickel Rain core: guns, where a bullet goes and what it does, and the weight of the man who carries them. Metres, seconds, radians.
+// Night Deposit core: guns, where a bullet goes and what it does, and the weight of the man who carries them. Metres, seconds, radians.
 #pragma once
 #include "NRRoom.h"
 #include <cstdint>

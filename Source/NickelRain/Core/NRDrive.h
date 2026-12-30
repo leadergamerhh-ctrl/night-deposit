@@ -1,4 +1,4 @@
-// Nickel Rain core: cars with weight, the living street, heat, pursuit, small scores and secrets.
+// Night Deposit core: cars with weight, the living street, heat, pursuit, small scores and secrets.
 //
 //   Drive D(World, Seed, Level);         keep it on the heap or static, it cannot be copied
 //   each frame: D.SetFoot(...) or D.Wheel = {...};  D.Tick(Dt);  read the public members or PutCars, PutPeople;  read and clear D.Cues

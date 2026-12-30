@@ -1,4 +1,4 @@
-// Nickel Rain core: what the police do once it is loud. Part of NRJob.h.
+// Night Deposit core: what the police do once it is loud. Part of NRJob.h.
 // They act on Knows, which is filled only by their own eyes and ears and by what others shout.
 #pragma once
 

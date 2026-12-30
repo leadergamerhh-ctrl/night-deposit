@@ -1,4 +1,4 @@
-// Nickel Rain core: everything the player does in a job. Part of NRJob.h.
+// Night Deposit core: everything the player does in a job. Part of NRJob.h.
 #pragma once
 
 namespace nr {

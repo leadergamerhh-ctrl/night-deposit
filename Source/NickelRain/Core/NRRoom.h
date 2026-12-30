@@ -1,4 +1,4 @@
-// Nickel Rain core: walls, sight lines, light and walking inside the pawnshop.
+// Night Deposit core: walls, sight lines, light and walking inside the pawnshop.
 #pragma once
 #include "NRGadgets.h"
 #include "NRPawnshopMap.h"

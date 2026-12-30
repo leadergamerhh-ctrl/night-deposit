@@ -66,16 +66,16 @@ def coin():
 def sign():
     font = base64.b64encode(open(os.path.join(ROOT, "Content", "Slate", "Fonts", "Limelight-Regular.ttf"), "rb").read()).decode()
     page = """<style>@font-face{font-family:Limelight;src:url(data:font/ttf;base64,%s)}body{margin:0;background:#000}canvas{display:block}</style><canvas width=2048 height=512></canvas><script>
-document.fonts.load('236px Limelight').catch(e=>document.title=''+e).then(()=>{const c=document.querySelector('canvas'),x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,2048,512);x.textAlign='center';x.textBaseline='middle';x.font='236px Limelight';const N='NICKEL RAIN',line=(s,w,b)=>{x.lineWidth=w;x.shadowBlur=b;x.shadowColor=x.strokeStyle=s;x.strokeText(N,1024,262)};
+document.fonts.load('236px Limelight').catch(e=>document.title=''+e).then(()=>{const c=document.querySelector('canvas'),x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,2048,512);x.textAlign='center';x.textBaseline='middle';x.font='236px Limelight';const N='NIGHT DEPOSIT',line=(s,w,b)=>{x.lineWidth=w;x.shadowBlur=b;x.shadowColor=x.strokeStyle=s;x.strokeText(N,1024,262)};
 x.globalCompositeOperation='lighter';line('#003000',26,90);line('#004800',14,44);line('#006000',8,18);x.shadowBlur=0;x.lineWidth=7;x.strokeStyle='#ff0000';x.strokeText(N,1024,262);x.lineWidth=2;x.strokeStyle='#0000ff';x.strokeText(N,1024,262);
-const left=1024-x.measureText(N).width/2,px=t=>(left+x.measureText(t).width)/2048;document.title=[px('NIC'),px('NICK'),(px('NICKEL')+px('NICKEL '))/2].map(v=>v.toFixed(4)).join(' ')})</script>""" % font
+const left=1024-x.measureText(N).width/2,px=t=>(left+x.measureText(t).width)/2048;document.title=[px('NIGHT DEPO'),px('NIGHT DEPOS'),(px('NIGHT')+px('NIGHT '))/2].map(v=>v.toFixed(4)).join(' ')})</script>""" % font
     with tempfile.TemporaryDirectory() as t:
         open(os.path.join(t, "s.html"), "w").write(page)
         base = ["google-chrome", "--headless=new", "--no-sandbox", "--hide-scrollbars", "--force-device-scale-factor=1", "--virtual-time-budget=9000", "--disable-background-networking", "--disable-component-update", "--user-data-dir=" + os.path.join(t, "u")]
         subprocess.run(base + ["--window-size=2048,512", "--screenshot=" + os.path.join(t, "s.png"), "file://" + os.path.join(t, "s.html")], check=True, capture_output=True, timeout=90)
         dom = subprocess.run(base + ["--dump-dom", "file://" + os.path.join(t, "s.html")], check=True, capture_output=True, timeout=90, text=True).stdout
         Image.open(os.path.join(t, "s.png")).convert("RGB").crop((0, 0, 2048, 512)).save(os.path.join(HERE, "T_Sign.png"), optimize=True)
-        print("where the loose K sits, and where RAIN begins:", dom.split("<title>")[1].split("</title>")[0] if "<title>" in dom else "not told")
+        print("where the loose S sits, and where DEPOSIT begins:", dom.split("<title>")[1].split("</title>")[0] if "<title>" in dom else "not told")
 
 
 if __name__ == "__main__":

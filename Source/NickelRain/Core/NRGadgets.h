@@ -1,4 +1,4 @@
-// Nickel Rain core: gadgets, what they do to the world, and how they set each other off.
+// Night Deposit core: gadgets, what they do to the world, and how they set each other off.
 #pragma once
 #include <algorithm>
 #include <cmath>

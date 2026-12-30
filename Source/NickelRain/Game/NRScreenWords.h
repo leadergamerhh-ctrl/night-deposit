@@ -81,7 +81,7 @@ inline Front Write(const nrg::News& P) { // the headline comes from what really 
 	if (R.Stage == nr::EJobStage::Lost) { F.Head = R.Bags ? "Four masks, no escape" : "Pawnshop gang caught"; F.Below = "Police say the Canal Street job ended where it began. A police wagon with a broken lock tells another story."; }
 	else if (R.bLoud && R.CopsDown >= 25) { F.Head = "War on Canal Street"; F.Below = Cash + " gone from Moreau's Loans. " + std::to_string(R.CopsDown) + " officers carried out of the rain, all of them breathing."; }
 	else if (R.bLoud) { F.Head = R.Downs ? "Masked four shoot their way out" : "Out the front door"; F.Below = Cash + " taken from Moreau's Loans while half the precinct watched."; }
-	else if (!P.Seen) { F.Head = "Nickel Ghosts strike"; F.Below = Cash + " gone from Moreau's Loans, and nobody saw a thing."; }
+	else if (!P.Seen) { F.Head = "Night Crew strikes"; F.Below = Cash + " gone from Moreau's Loans, and nobody saw a thing."; }
 	else { F.Head = P.Night > 1 ? "Pawnshop robbed again" : "Pawnshop robbed"; F.Below = Cash + " lifted from Moreau's Loans on Canal Street."; }
 	const int M = int(std::lround(R.Seconds / 60.f)); const std::string Minutes = std::to_string(M) + " minutes";
 	if (R.bLoud) Tell("The siege lasted " + (M < 2 ? "barely two minutes" : Minutes) + (R.Waves ? " and " + Many(R.Waves, "one police charge", "# police charges") : "") + ". Neighbours counted " + (R.Shots ? std::to_string(R.Shots) : "no") + " shots, then stopped counting."); else Tell("They were inside for about " + (M < 2 ? "a minute" : Minutes) + ". The rain washed off whatever they left on the step.");

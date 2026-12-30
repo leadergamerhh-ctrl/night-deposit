@@ -1,4 +1,4 @@
-// Words for the job, the city and the morning paper. Port Sorrow, 1952: four people, one pawnshop, nickels in the rain.
+// Words for the job, the city and the morning paper. Port Sorrow, 1952: four people, one pawnshop, money in the rain.
 import { money } from './core.js';
 export { GADGETS } from './story.js';
 export const CREW = { dot: 'Dot', sal: 'Sal', augie: 'Augie', wren: 'You', sully: 'Watchman', dobbs: 'Watchman', cop: 'Officer', sergeant: 'Sergeant', man: 'Man', woman: 'Woman' };
@@ -22,7 +22,7 @@ export function paper(r, night) { // r: the result of the rules. The headline co
 	if (r.stage === 'lost') { h = r.bags ? 'Four masks, no escape' : 'Pawnshop gang caught'; s = 'Police say the Canal Street job ended where it began. A police wagon with a broken lock tells another story.'; }
 	else if (loud && r.copsDown >= 25) { h = 'War on Canal Street'; s = `${cash} gone from Moreau's Loans. ${r.copsDown} officers carried out of the rain, all of them breathing.`; }
 	else if (loud) { h = r.downs ? 'Masked four shoot their way out' : 'Out the front door'; s = `${cash} taken from Moreau's Loans while half the precinct watched.`; }
-	else if (!r.seen?.length) { h = 'Nickel Ghosts strike'; s = `${cash} gone from Moreau's Loans, and nobody saw a thing.`; }
+	else if (!r.seen?.length) { h = 'Night Crew strikes'; s = `${cash} gone from Moreau's Loans, and nobody saw a thing.`; }
 	else { h = night > 1 ? 'Pawnshop robbed again' : 'Pawnshop robbed'; s = `${cash} lifted from Moreau's Loans on Canal Street.`; }
 	const m = Math.round((r.seconds || 0) / 60); P.push(loud ? `The siege lasted ${m < 2 ? 'barely two minutes' : m + ' minutes'}${r.waves ? ` and ${pl(r.waves, 'one police charge', '# police charges')}` : ''}. Neighbours counted ${r.shots || 'no'} shots, then stopped counting.` : `They were inside for about ${m < 2 ? 'a minute' : m + ' minutes'}. The rain washed off whatever they left on the step.`);
 	if (r.page) P.push('Mr. Moreau says one page of an old ledger is also missing. Asked what was on it, he closed the door.'); if (r.hostages) P.push(`${pl(r.hostages, 'One customer was', '# customers were')} found tied with good rope and in good health.`); if (r.civHurt) P.push('Not everybody who was hurt last night wore a badge. This city will remember that.');

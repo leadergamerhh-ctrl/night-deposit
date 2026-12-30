@@ -23,7 +23,7 @@ export class Menu {
 	close() { this.stop?.(); this.live = null; this.name = ''; S.classList.remove('on'); S.innerHTML = ''; document.activeElement?.blur?.(); }
 	btn(text, fn, c = 'btn') { const b = el('button', c); b.innerHTML = text; b.onclick = () => { this.a.sound?.start?.(); this.a.sound?.fx('click'); fn(b); }; return b; }
 	title() {
-		const n = el('div', 'title'); n.append(el('h1', '', 'Nickel Rain'));
+		const n = el('div', 'title'); n.append(el('h1', '', 'Night Deposit'));
 		n.append(this.btn(save.jobs ? 'Back to the garage' : 'Start', () => this.a.toBoard(), 'line main')); n.append(this.btn('Walk the district', () => this.a.roam(), 'line')); n.append(this.btn('Settings', () => this.options('Sound', () => this.title()), 'line')); n.append(this.btn('Controls', () => this.controls(() => this.title()), 'line')); if (save.jobs || save.cash) n.append(this.btn('Begin again', () => this.sure('Begin again?', 'This forgets the money, the guns and everything the city knows about you.', () => { this.a.wipe(); this.title(); }, () => this.title()), 'line'));
 		n.append(el('small', '', saveNote ? esc(saveNote) : save.jobs ? `${money(save.cash)} in the coffee tin, ${save.jobs} ${save.jobs === 1 ? 'job' : 'jobs'} done.` : 'Port Sorrow, 1952. Four masks, one pawnshop. Quiet or loud.')); this.put('title', n);
 	}

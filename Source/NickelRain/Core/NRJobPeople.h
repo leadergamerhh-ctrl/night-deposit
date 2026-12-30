@@ -1,4 +1,4 @@
-// Nickel Rain core: passers-by and hostages, the watchman's clock, drill, bags, car, pay, and what the view asks for. Part of NRJob.h.
+// Night Deposit core: passers-by and hostages, the watchman's clock, drill, bags, car, pay, and what the view asks for. Part of NRJob.h.
 #pragma once
 
 namespace nr {

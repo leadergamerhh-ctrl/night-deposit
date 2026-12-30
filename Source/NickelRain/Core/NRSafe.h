@@ -1,4 +1,4 @@
-// Nickel Rain core: a mechanical combination lock you crack by ear.
+// Night Deposit core: a mechanical combination lock you crack by ear.
 #pragma once
 #include <algorithm>
 #include <cmath>

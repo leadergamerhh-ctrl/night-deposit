@@ -5,4 +5,4 @@ T = dict(summary=("Where the build stands", "The current phase in one line."), p
 os.makedirs("store", exist_ok=True); now = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 for a in sys.argv[1:]:
     n, i = a.split("="); json.dump(dict(title=T[n][0], description=T[n][1], fixed=True, schedule="Uploaded again by Claude at each milestone", updated=dict(at=now, by="Claude"), source=dict(kind="file", url="/_blob/" + i, name=n + ".json", format="json")), open(f"store/{n}.json", "w"))
-json.dump(dict(text=open("page.html").read()), open("store/index.json", "w")); json.dump(dict(title="Nickel Rain build report", lang="en"), open("store/meta.json", "w"))
+json.dump(dict(text=open("page.html").read()), open("store/index.json", "w")); json.dump(dict(title="Night Deposit build report", lang="en"), open("store/meta.json", "w"))

@@ -1,4 +1,4 @@
-// Nickel Rain core: the open district and the shop as one place to walk, look, hide and drive in.
+// Night Deposit core: the open district and the shop as one place to walk, look, hide and drive in.
 #pragma once
 #include "NRDistrictMap.h"
 #include "NRRoom.h"

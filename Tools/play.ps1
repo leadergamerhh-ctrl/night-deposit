@@ -1,4 +1,4 @@
-# Starts Nickel Rain as a game in its own window. Tools\setup.ps1 has to have run before. It changes nothing and installs nothing.
+# Starts Night Deposit as a game in its own window. Tools\setup.ps1 has to have run before. It changes nothing and installs nothing.
 #   powershell -ExecutionPolicy Bypass -File Tools\play.ps1
 #     -Start board     begin at once at the board; or loud, look (the quiet way), roam (walk through the city)
 #     -Room            the plain test room            -Width 1920 -Height 1080   another window

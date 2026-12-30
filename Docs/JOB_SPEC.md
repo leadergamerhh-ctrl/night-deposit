@@ -1,4 +1,4 @@
-# NICKEL RAIN: build spec for version 2
+# NIGHT DEPOSIT: build spec for version 2
 
 One source of truth for everyone who builds. `GAME_CARD.md` and `DESIGN.md` say what the game is; this file says how the parts fit. If the code has to differ, change this file in the same step.
 
@@ -218,7 +218,7 @@ Augie's family garage in the north-west of the district, where the getaway ends,
 ## 15. The climb: a feeling of progress
 The owner asked on 2026-12-28 for a progression feel: from four nobodies with one revolver each to the crew the whole city whispers about. Built in phase 4, shown properly in phase 8, dressed up in phase 9. Three kinds of progress run together, so every session moves at least one.
 
-- **Your name:** reputation from jobs, clean work, style, secrets and small scores. Ten ranks, from "Nobody" to "The Nickel Crew". Each rank opens something real (a gun, a part, a trick, a part of the hideout, a new way to start the job), never only a number. A lost job still earns a little name, never less than nothing.
+- **Your name:** reputation from jobs, clean work, style, secrets and small scores. Ten ranks, from "Nobody" to "The Night Crew". Each rank opens something real (a gun, a part, a trick, a part of the hideout, a new way to start the job), never only a number. A lost job still earns a little name, never less than nothing.
 - **Your things:** cash and upgrades (section 13), the hideout that grows in five visible steps (section 14), guns that open their last parts by being used well.
 - **You and the crew:** three goals of the player's choice at a time (for example: no shots fired, all bags, under six minutes), and a bond with each crew member that opens one skill and new lines.
 - **The city answers:** more name brings better loot and smarter police, new counters from what they learned, other people talking on the street, headlines, wanted posters with the masks. Difficulty rises with what the player has, so strength is felt: old problems get easier, new ones appear.

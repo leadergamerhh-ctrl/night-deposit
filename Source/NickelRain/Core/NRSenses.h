@@ -1,4 +1,4 @@
-// Nickel Rain core: how visible and audible the thief is, and how a guard's suspicion moves.
+// Night Deposit core: how visible and audible the thief is, and how a guard's suspicion moves.
 #pragma once
 #include <algorithm>
 #include <cstdint>

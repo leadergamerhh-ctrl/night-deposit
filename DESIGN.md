@@ -1,4 +1,4 @@
-# NICKEL RAIN: design page, version 2
+# NIGHT DEPOSIT: design page, version 2
 
 **Hook:** four masked thieves rob a rainy city that remembers how they work. Go loud through the front door twice, and the third shop has a steel shutter and a sergeant waiting.
 

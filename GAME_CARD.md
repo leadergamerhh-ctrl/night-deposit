@@ -4,7 +4,7 @@ Changed by the owner on 2026-12-28: "similar to Payday in the gameplay, but more
 Version 1 (one quiet thief, 1947) is in the git history. Items marked *(my choice)* were not decided by the owner.
 
 ```
-TITLE:                    Nickel Rain
+TITLE:                    Night Deposit
 THE IDEA AND THE HOOK:    Four masked thieves rob a rainy city that remembers how they work.
                           Every job starts quiet and can go loud. What witnesses saw spreads by mouth and
                           telephone, and the next job is prepared for your habits.

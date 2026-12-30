@@ -1,6 +1,6 @@
 # PROGRESS
 
-Nickel Rain is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A phase starts only when the gate before it is passed. Status rests on evidence, not intent. Phases 1 and 2 were judged on the browser version. From phase 3 on every phase is made and judged in Unreal, by the owner's order of 2026-12-29: here in the rules, the browser bench and the Unreal code, and at last on the owner's PC. Everything in Unreal stays **unverified** until it has run there. Record of version 1: `Docs/PROGRESS_V1.md`.
+Night Deposit is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A phase starts only when the gate before it is passed. Status rests on evidence, not intent. Phases 1 and 2 were judged on the browser version. From phase 3 on every phase is made and judged in Unreal, by the owner's order of 2026-12-29: here in the rules, the browser bench and the Unreal code, and at last on the owner's PC. Everything in Unreal stays **unverified** until it has run there. Record of version 1: `Docs/PROGRESS_V1.md`.
 
 **Current step (2026-12-29):** the whole game is written for Unreal, reviewed and repaired (`Docs/UNREAL_GAME.md`), and waits for its first run on the owner's PC. Phase 3 goes on: its five parts are joined, brought into Unreal and tested. The small Unreal test ran on the owner's PC (`Docs/PC_RUN.md`).
 

@@ -12,7 +12,7 @@ class NICKELRAIN_API ANRTownGroup : public AActor
 	GENERATED_BODY()
 public:
 	ANRTownGroup();
-	UPROPERTY(VisibleAnywhere, Category = "Nickel Rain") TObjectPtr<UHierarchicalInstancedStaticMeshComponent> Copies;
+	UPROPERTY(VisibleAnywhere, Category = "Night Deposit") TObjectPtr<UHierarchicalInstancedStaticMeshComponent> Copies;
 };
 
 /** Numbers of the city that no thing in the map shows. Written by nr_town.py from Art/kit_data/district.json, in metres of the rules. */
@@ -23,11 +23,11 @@ class NICKELRAIN_API ANRTownFacts : public AActor
 public:
 	ANRTownFacts();
 	/** Where no rain falls: x0, y0, x1, y1. */
-	UPROPERTY(EditAnywhere, Category = "Nickel Rain") TArray<FVector4> Dry;
+	UPROPERTY(EditAnywhere, Category = "Night Deposit") TArray<FVector4> Dry;
 	/** The elevated railway: x, y0, y1, height of the rails. */
-	UPROPERTY(EditAnywhere, Category = "Nickel Rain") FVector4 Rail = FVector4(0, 0, 0, 0);
+	UPROPERTY(EditAnywhere, Category = "Night Deposit") FVector4 Rail = FVector4(0, 0, 0, 0);
 	/** From the middle to each track. */
-	UPROPERTY(EditAnywhere, Category = "Nickel Rain") float RailGap = 0.f;
+	UPROPERTY(EditAnywhere, Category = "Night Deposit") float RailGap = 0.f;
 	/** Covers in the street that steam comes out of. */
-	UPROPERTY(EditAnywhere, Category = "Nickel Rain") TArray<FVector> Steam;
+	UPROPERTY(EditAnywhere, Category = "Night Deposit") TArray<FVector> Steam;
 };

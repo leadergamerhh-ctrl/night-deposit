@@ -1,4 +1,4 @@
-// Nickel Rain core: the whole pawnshop job, from looking through the window to getting paid.
+// Night Deposit core: the whole pawnshop job, from looking through the window to getting paid.
 // The quiet half is Heist; Job owns one and adds masks, guns, police, crew, bags and the car.
 //
 //   Job J(Setup);            keep it on the heap or static, it cannot be copied

@@ -1,6 +1,6 @@
 # Credits and licences
 
-Everything below was made for Nickel Rain unless a source is named. Status: free, personal project.
+Everything below was made for Night Deposit unless a source is named. Status: free, personal project.
 
 | What | Where from | Terms |
 |---|---|---|

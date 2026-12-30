@@ -1,12 +1,12 @@
-// The opening: a nickel falls through the rain into a puddle, and the sign wakes up in its ripples. The same shot is the living title screen.
+// The opening: a coin falls through the rain into a puddle, and the sign wakes up in its ripples. The same shot is the living title screen.
 import { THREE, U, surface, at } from './gfx.js';
 import { clamp, lerp, smooth, opt } from './core.js';
 export const LAND = 3.3;
 export class Title {
 	constructor(world) {
-		this.w = world; this.t = 0; const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 2048, 512); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '236px Limelight, "Broadway", serif'; const line = (s, w, b) => { x.lineWidth = w; x.shadowBlur = b; x.shadowColor = x.strokeStyle = s; x.strokeText('NICKEL RAIN', 1024, 262); };
-		x.globalCompositeOperation = 'lighter'; line('#003000', 26, 90); line('#004800', 14, 44); line('#006000', 8, 18); x.shadowBlur = 0; x.lineWidth = 7; x.strokeStyle = '#ff0000'; x.strokeText('NICKEL RAIN', 1024, 262); x.lineWidth = 2; x.strokeStyle = '#0000ff'; x.strokeText('NICKEL RAIN', 1024, 262);
-		const full = x.measureText('NICKEL RAIN').width, left = 1024 - full / 2, px = t => (left + x.measureText(t).width) / 2048; const cut = new THREE.Vector3((px('NIC') + px('NIC')) / 2, px('NICK'), (px('NICKEL') + px('NICKEL ')) / 2);
+		this.w = world; this.t = 0; const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 2048, 512); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '236px Limelight, "Broadway", serif'; const line = (s, w, b) => { x.lineWidth = w; x.shadowBlur = b; x.shadowColor = x.strokeStyle = s; x.strokeText('NIGHT DEPOSIT', 1024, 262); };
+		x.globalCompositeOperation = 'lighter'; line('#003000', 26, 90); line('#004800', 14, 44); line('#006000', 8, 18); x.shadowBlur = 0; x.lineWidth = 7; x.strokeStyle = '#ff0000'; x.strokeText('NIGHT DEPOSIT', 1024, 262); x.lineWidth = 2; x.strokeStyle = '#0000ff'; x.strokeText('NIGHT DEPOSIT', 1024, 262);
+		const full = x.measureText('NIGHT DEPOSIT').width, left = 1024 - full / 2, px = t => (left + x.measureText(t).width) / 2048; const cut = new THREE.Vector3(px('NIGHT DEPO'), px('NIGHT DEPOS'), (px('NIGHT') + px('NIGHT ')) / 2);
 		const sign = new THREE.CanvasTexture(c); sign.anisotropy = 8;
 		this.u = { uTime: U.uTime, s: { value: sign }, on: { value: 0 }, hit: { value: -1 }, asp: { value: 1 }, calm: { value: 0 }, zoom: { value: 1 }, cut: { value: cut } };
 		this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: this.u, vertexShader: 'varying vec2 uv0; void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `

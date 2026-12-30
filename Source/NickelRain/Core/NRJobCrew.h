@@ -1,4 +1,4 @@
-// Nickel Rain core: how Dot, Sal and Augie think, move, shoot, carry and talk. Part of NRJob.h.
+// Night Deposit core: how Dot, Sal and Augie think, move, shoot, carry and talk. Part of NRJob.h.
 #pragma once
 
 namespace nr {

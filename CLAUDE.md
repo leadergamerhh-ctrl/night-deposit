@@ -1,4 +1,6 @@
-# NICKEL RAIN: rules for every session
+# NIGHT DEPOSIT: rules for every session
+
+The owner named the game **Night Deposit** on 2026-12-30 (before: Nickel Rain). Use it everywhere people can read it. The code name `NickelRain` stays in the repository, folders, classes and save files.
 
 This game is built with **WORLDFORGE**, the owner's guide: `Docs/WORLDFORGE.md` (original: https://claude.ai/artifact/MZbzDqwLCbcXv4Mbd4uQwY). Follow it for all game work.
 

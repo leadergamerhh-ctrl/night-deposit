@@ -1,4 +1,4 @@
-// Nickel Rain core: who knows what about the thief, and how it spreads.
+// Night Deposit core: who knows what about the thief, and how it spreads.
 // Engine-free on purpose so it can be tested without Unreal.
 #pragma once
 #include <algorithm>

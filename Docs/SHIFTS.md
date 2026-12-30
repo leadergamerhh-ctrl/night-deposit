@@ -4,7 +4,7 @@ The owner's order of 2026-12-29: five hours of work, then five hours of pause, a
 
 **The hold is over.** The owner had stopped all work at 22:58 on 2026-12-29 "until the Unreal Engine transfer is completed". It is completed since 23:31: the game was built and ran on the owner's PC (`Docs/PC_RUN_2.md`, joined into `main` as 3ea400c).
 
-| When | Nickel Rain |
+| When | Night Deposit |
 |---|---|
 | 2026-12-29, 17:38 to 22:38 | works |
 | 2026-12-29, 22:41 to 22:58 | worked, then put on hold by the owner |
@@ -23,7 +23,7 @@ It goes on like this, five hours each. Timers are set to the exact minute of the
 One timer ends the shift, and it sets the timer that starts the next one, and so on. The 30-minute updates only run during a shift.
 
 **End of a shift**
-1. Set the timer "Nickel Rain: next 5-hour shift starts" to the exact time of the plan.
+1. Set the timer "Night Deposit: next 5-hour shift starts" to the exact time of the plan.
 2. Stop the running workflow. Stop only what this project's own session started.
 3. Save all unfinished work, also the agents' working copies outside the repository, as a commit on `shift-wip` and push it. Never on `main`, no force.
 4. Fill in "Where it stopped" below, commit to `main`, push.
@@ -31,7 +31,7 @@ One timer ends the shift, and it sets the timer that starts the next one, and so
 6. Tell the owner what the shift finished, the bar, and when work goes on. Start nothing until then. Questions of the owner are answered during a pause.
 
 **Start of a shift**
-1. Set the timer "Nickel Rain: shift ends, 5-hour pause" to the exact time of the plan, with the steps above.
+1. Set the timer "Night Deposit: shift ends, 5-hour pause" to the exact time of the plan, with the steps above.
 2. Start the 30-minute updates again (text below).
 3. Read "Where it stopped", check the saved files, resume the workflow so that finished agents are kept and the last one goes on from the saved work.
 4. Look for results from the owner's PC (branch `pc-run-2`).
@@ -48,4 +48,4 @@ Start with the bar of the current phase (ten blocks and a percentage) and what c
 - Run `wf_3e7510b6-a2c`, script `nickel-rain-phase3-resume.js` in the session's workflow folder (copy: `wip/` on `shift-wip`). Finished in it: join, Unreal version, test round 1 (failed), repair 1. Stopped after two minutes: the three testers of round 2, nothing found yet, they simply start again. Resuming the run with the unchanged script does that by itself.
 - For the lead to judge: `ground_sight` passes partly because repair 1 loosened its limits (15 points of earth and 24 of a missing thing out of 36,864; before, one point of earth or four of a missing thing failed it). Look at the worst pictures (earth in 42 of 2,488, at most 12 points; something missing in 11, at most 19) before phase 3 is called passed.
 - Not repaired, in `PROGRESS.md`: he stops 1.2 m before the Velvet Hour doors and the barricades; two small spots in the hotel furniture; a truck can stand 12 to 13 s in a rare spot; how often he gets home on normal has to be measured again; the small faults seen on the PC (`Docs/PC_RUN_2.md`).
-- Open question to the owner: a new name for the game. They want one or two words that match the play, the look and the feel, and nothing that sounds generated. Offered last: real crook slang of the time and places of the game (Pinched, Hock, Boxman, Bell & Son, Moreau's, Harbor Week, Calloway, Canal Street, Second Story, Lamster, Yegg, Box Job, Big House, Long Green, Scratch). Nothing is renamed before they choose.
+- **The game is called Night Deposit** (owner's choice, 2026-12-30, 1:40 am Eastern; before: Nickel Rain). Every visible place is changed. On purpose unchanged: the repository, the project file and folders `NickelRain`, `/Game/NickelRain`, the mark in the save files and the keys of the browser store, so that saves and the build on the PC keep working; and two lines in `Tools/setup.ps1`, which needs the owner's yes (proposed with the four other small changes). Messages, timers and prompts use the new name from now on.

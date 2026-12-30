@@ -1,4 +1,4 @@
-// Nickel Rain core: one whole job at Moreau's Loans, from the rain outside to the getaway.
+// Night Deposit core: one whole job at Moreau's Loans, from the rain outside to the getaway.
 // Unreal, the browser playtest and the test bot all run this same file.
 #pragma once
 #include "NRGossip.h"

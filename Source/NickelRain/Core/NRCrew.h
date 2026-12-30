@@ -1,4 +1,4 @@
-// Nickel Rain core: Dot, Sal and Augie, and the people who only wanted to get home.
+// Night Deposit core: Dot, Sal and Augie, and the people who only wanted to get home.
 #pragma once
 #include "NRPolice.h"
 

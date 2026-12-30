@@ -1,4 +1,4 @@
-// Nickel Rain core: versioned, checksummed save text. A damaged save is refused, never half-loaded.
+// Night Deposit core: versioned, checksummed save text. A damaged save is refused, never half-loaded.
 #pragma once
 #include <array>
 #include <cstdint>
