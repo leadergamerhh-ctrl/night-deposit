@@ -5,7 +5,8 @@ The owner's order of 2026-12-29: five hours of work, then five hours of pause, a
 | When | Nickel Rain |
 |---|---|
 | 2026-12-29, 17:38 to 22:38 | works |
-| 2026-12-29, 22:38 to 2026-12-30, 3:38 | pauses |
+| 2026-12-29, 22:41 to 24:00 | works, added by the owner ("I'm going to let you stop at 12 a.m.") |
+| 2026-12-30, 0:00 to 3:38 | pauses |
 | 2026-12-30, 3:38 to 8:38 | works |
 | 2026-12-30, 8:38 to 13:38 | pauses |
 | 2026-12-30, 13:38 to 18:38 | works |
