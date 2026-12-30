@@ -2,7 +2,7 @@
 
 2026-12-29, Unreal 5.8.2, starting from commit `6cc9867` plus the repairs below (branch `pc-run-2`). Compiler 14.44.35207, Windows SDK 10.0.22621.0, Radeon 780M (built in, 4 GB), 11.8 GB usable memory. The new city of phase 3 is not in this version.
 
-**Result so far: it compiles, all of the content is made, the 14 tests in Unreal pass, and the game starts and runs without a crash.** Title, opening, street, shop, loud job, crew, police, driving, board, hideout and pause menu were seen in real pictures. In the normal window (1280 x 720) a loud job makes more than 30 pictures per second.
+**Result: it compiles, all of the content is made, the 14 tests in Unreal pass, and the game starts and runs without a crash.** Title, opening, street, shop, loud job, crew, police, driving, board, hideout and pause menu were seen in real pictures. In the normal window (1280 x 720) a loud job makes more than 30 pictures per second.
 
 ## The setup, step by step
 
@@ -12,7 +12,7 @@
 | `setup.ps1 -Jobs 2 -NoOpen`, first run | STOPPED while compiling, two errors (1 and 2 below) |
 | Later runs | Compiled. The import of the whole game stopped twice (3 and 4), then one check failed (5) |
 | Last full run | Compiled, import proof right, street built, 14 tests passed, READY. Only note: 5.8 is newer than 5.5 and 5.6 |
-| The game's own checks (`Saved/game.json`) | 55 of 55, again after the splashes were changed: 286 town materials, 909 things in 49 groups, 413 lamps, 12 of 12 people dressed, 78 of 78 hand and gun models, 491 of 491 sounds |
+| The game's own checks (`Saved/game.json`) | 55 of 55, again after repair 7; numbers from before it: 286 town materials, 909 things in 49 groups, 413 lamps, 12 of 12 people dressed, 78 of 78 hand and gun models, 491 of 491 sounds |
 
 `Tools/setup.ps1` was not changed.
 
@@ -60,7 +60,7 @@ Good at full size: people have the right size, hands hold the gun, signs can be 
 
 ## Light
 
-Exposure 1.3, sky 3.4, mist .026 .032 .053, as the owner chose. `Docs/pc_pictures/street.jpg` is taken near the place of `Docs/pc_run_street.jpg`, but that older picture was made before the owner chose 55 %, with exposure 2.2 and sky 4.0. No lamp of the small test is missing in the game. The clouds of the game are darker than the sky of the test, so by calculation about 30 % less light falls into the shadows; 1.4 times the sky light was tried and hardly shows. The owner's answer: TO FILL.
+Exposure 1.3, sky 3.4, mist .026 .032 .053, as the owner chose. `Docs/pc_pictures/street.jpg` is taken near the place of `Docs/pc_run_street.jpg`, but that older picture was made before the owner chose 55 %, with exposure 2.2 and sky 4.0. No lamp of the small test is missing in the game. The clouds of the game are darker than the sky of the test, so by calculation about 30 % less light falls into the shadows; 1.4 times the sky light was tried and hardly shows. The owner's answer, chosen from the offered ones: "Keep it".
 
 ## Pictures per second
 
@@ -76,7 +76,7 @@ The graphics card is the limit; draw only waits for it. At 1920 x 1080 the game'
 
 ## The owner's answers
 
-How it feels, shooting, crew, driving, sound, too dark or too bright: TO FILL.
+Light: "Keep it". How it feels to play (shooting, crew, driving, sound): "I'll play later", so **not tried by the owner yet**. The quality `-Full` was not offered.
 
 ## Not tried
 
