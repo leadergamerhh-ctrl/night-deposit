@@ -3,7 +3,7 @@
   "id": "shift",
   "part": "Shift of December 30, 3 pm to 8 pm",
   "status": "working",
-  "now": "The repairs, the walking and driving checks and the speed are done. Now the people, the garage and the inside of the car get better models."
+  "now": "The repairs, the checks, the speed and the better models are done. Now I wait for the repaired traffic from the other chat and look for it every 30 minutes."
  },
  {
   "id": "job",
@@ -12,10 +12,31 @@
   "now": "A script cannot hear or fight. Play one loud job from the start until you are home, and say how it sounds and feels. This is the last big check of phase 3 on your PC."
  },
  {
+  "id": "people",
+  "part": "Better people",
+  "status": "done",
+  "now": "The faces look like people now, not like skulls. The skin and hair no longer shine like plastic, and the ties are real ties. The hands are still plain.",
+  "url": "/_blob/762d9c6844cc2a7570d21aa5b8f2b62c"
+ },
+ {
+  "id": "garage",
+  "part": "The hideout",
+  "status": "done",
+  "now": "Real tools on a wooden wall, a vice, a toolbox, and trunks with locks and labels. The signs can be read and the shadows no longer jump.",
+  "url": "/_blob/c74d3e550c6887397cf96eecb9030f18"
+ },
+ {
+  "id": "car",
+  "part": "Inside the car",
+  "status": "done",
+  "now": "Real dials, sun visors, frames round the windows, knobs and a rounded mirror. The game is as fast as before the new models.",
+  "url": "/_blob/2faa71f6f825d39e8ae16c5fcedbf05d"
+ },
+ {
   "id": "speed",
   "part": "Speed in full HD",
   "status": "done",
-  "now": "The shop went from 22 to 31 pictures per second, the garage from 26 to 33, the street from 29 to 33. When your PC is too slow the picture gets a little softer. Single pictures still take longer.",
+  "now": "The shop went from 22 to 32 pictures per second, the garage from 26 to 32, the street from 29 to 32, with the new models. When your PC is too slow the picture gets a little softer.",
   "url": "/_blob/25601aa04b51e440e88f432789af9338"
  },
  {
@@ -24,27 +45,6 @@
   "status": "done",
   "now": "Walking, running, crouching, climbing, driving and braking were measured in the real game. In about 6,000 pictures the camera never went into a wall.",
   "url": "/_blob/1f50f94b6226844c1573d757af0ebb0f"
- },
- {
-  "id": "flaws",
-  "part": "The small flaws are repaired",
-  "status": "fixed",
-  "now": "Clean steering wheel and number plate, signs you can read, names with a gap, the right police message, and a board you can see from every corner. Shadows in the garage no longer jump.",
-  "url": "/_blob/1b25666e07f9c3520f35d6f500e003f9"
- },
- {
-  "id": "garage",
-  "part": "The hideout",
-  "status": "done",
-  "now": "All signs can be read now. The lamps come up softly, and Augie steps aside when you push him.",
-  "url": "/_blob/a33ff996e6b55f532224f36c36d2a55a"
- },
- {
-  "id": "police",
-  "part": "Losing the police",
-  "status": "open",
-  "now": "After a stolen car the police lost sight of you and gave up. The end of the night at home still has to be seen in a real job.",
-  "url": "/_blob/9aba061b80a7c00d60139f0413b5b3fd"
  },
  {
   "id": "traffic",

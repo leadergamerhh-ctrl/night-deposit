@@ -106,6 +106,8 @@ The owner said yes to it. Nothing new is in the game, only what was there looks 
 
 Checked in the real game: content 55 of 55, no broken material, 14 tests with 0 failed (13 clean, 1 with the known warning). Pictures per second with the new models: garage 31.9, street 31.9, shop 32.0, shop door 32.6 (before 32.6, 32.7, 31.3, 31.8), slowest of a hundred 47 ms.
 
+Also repaired: in one of the runs the green words "Nobody is looking" stood on the screen while an officer saw the player in the stolen car. They belong to the small jobs on the street. `NRScreenHud.h` now shows them, and "Eyes on you", only to somebody on foot whom nobody hunts. The 14 tests ran again afterwards with the same result. The moment with the officer did not come up again, so the repair itself was not seen in a chase.
+
 Weakest things left: hands are still plain, small folds of the coats still have a hard edge, the back of the woman's hair is one smooth piece. Seen only in Blender, not in the game: the police officer, the man with glasses and the inside of the truck.
 
 ## Real pictures
