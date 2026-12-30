@@ -25,9 +25,13 @@ A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "
 
 **Points 1, 3, 4 and 6 are done (`Docs/PC_RUN_4.md`): well done, taken into `main`. While point 5 waits for the traffic, in this order:**
 
-7. **Boards on Foundry Road.** The tester on foot could not read at once where to go: at Foundry Road with Cannery Street and with Chandler Street no board names a destination, there are only street names and far lights (`Tools/check_ways.py` notes the same for all their corners except Chandler south west). Boards in the manner of the others, readable within a second from each corner a driver comes from. `check_ways.py` must pass, then a picture from each corner in the game.
-8. **The Moreau's board at Cannery Street and Railway Avenue** is partly covered by the signal and the street plate. Free it.
-9. **Hands.** They are the weakest thing now, and always in view. On the wheel they lie flat: let the fingers close round it. Then the glove itself: knuckles, seams, a cuff. No slower than now.
+**The repaired traffic and bags are on `pc-run-3` now, so point 5 comes first.** Build, run the 14 tests, watch the crossing at Canal Street and Quay Road for ten minutes, and see how people walk round standing cars. Then:
+
+- **A line for the lost bags in the newspaper.** `JobResult::Lost` (`Core/NRJobTypes.h`) holds how many bags did not come home; the number that came home is already right. Draw the line in `NRScreenMenu.h`, only when it is more than none, with a picture.
+
+7. (done, `93a5c08`) **Boards on Foundry Road.** The tester on foot could not read at once where to go: at Foundry Road with Cannery Street and with Chandler Street no board names a destination, there are only street names and far lights (`Tools/check_ways.py` notes the same for all their corners except Chandler south west). Boards in the manner of the others, readable within a second from each corner a driver comes from. `check_ways.py` must pass, then a picture from each corner in the game.
+8. (done, `93a5c08`) **The Moreau's board at Cannery Street and Railway Avenue** is partly covered by the signal and the street plate. Free it.
+9. (done, `13d0527`) **Hands.** They are the weakest thing now, and always in view. On the wheel they lie flat: let the fingers close round it. Then the glove itself: knuckles, seams, a cuff. No slower than now.
 10. **Measure what is left:** Railway Avenue, the square, a fight on the street, and the quality settings low and high.
 11. **The awnings of the hotels** (point 9 of run 3, the rest of it).
 12. **Trial for phase 4, in a map of its own and not in the game:** can sky, fog, wet ground and lamps go from night through a grey morning to day and back at 30 pictures per second on this PC? The owner wants day and night (`Docs/JOB_SPEC.md` section 16). Write down what it costs and how you would do it, with three pictures. The approved brightness of the night (55 %) stays.
