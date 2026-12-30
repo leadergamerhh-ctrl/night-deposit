@@ -153,7 +153,7 @@ static void Looking(World& W, int N) { // against the plainest possible check: w
 static void Cars(World& W) { // a car that leaves opens the way, one that parks closes it
 	const auto C = W.Cars()[0]; T(!W.Free(C.At)); const size_t Was = W.Cover().size(); const Pt A = C.At + Pt{-C.Face.Y, C.Face.X} * 2.f, B = C.At - Pt{-C.Face.Y, C.Face.X} * 2.f; T(!W.Sees(A, 0.6f, B, 0.6f)); const float Round = Room::Length(A, W.Path(A, B));
 	W.Leave(0); T(W.Free(C.At)); T(W.Sees(A, 0.6f, B, 0.6f)); T(Room::Length(A, W.Path(A, B)) < Round - 0.5f); T(W.Cover().size() < Was); const int Id = W.Park(C.At, C.Face, C.Model); T(!W.Free(C.At)); T(!W.Sees(A, 0.6f, B, 0.6f)); T(std::fabs(Room::Length(A, W.Path(A, B)) - Round) < 0.01f); W.Leave(Id); W.Park(C.At, C.Face, C.Model);
-	const Pt V = W.PushBox({-15.f, -0.9f}, {1.f, 0.f}, {2.66f, 0.96f}); T(V.Y < -0.05f && V.Y > -0.2f);
+	const Pt V = W.PushBox({-50.f, -0.9f}, {1.f, 0.f}, {2.66f, 0.96f}); T(V.Y < -0.05f && V.Y > -0.2f);
 	int G = 0; for (int J = 0; J < 12; ++J) for (float S = 0.f; S < 56.f; S += 0.25f) G += World::Signal(J, true, S) == 2 && World::Signal(J, false, S) != 0; T(G == 0);
 }
 static void Doors(World& W) { // the shop and the street are one place, joined by two doors

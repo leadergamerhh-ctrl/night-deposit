@@ -2,7 +2,7 @@
 // The same as Web/src/hideout.js; reach in metres as in Art/hideout.py.
 //   const nr::World::Place* P = HomeNear(World, X, Y, Yaw);   the place in reach, or null. P->Id is home_bench, home_table ...
 #pragma once
-#include "Core/NRWorld.h"
+#include "Trial/NRTrialRules.h"
 #include <cmath>
 #include <cstring>
 

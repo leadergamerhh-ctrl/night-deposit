@@ -4,6 +4,7 @@
 #include "NRPawnshopMap.h"
 #include <array>
 #include <cmath>
+#include <functional>
 #include <queue>
 #include <vector>
 

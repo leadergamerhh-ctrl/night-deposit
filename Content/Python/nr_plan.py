@@ -198,7 +198,7 @@ def area(b, x0, y0, x1, y1):
 def dry(d):
     """Where no rain falls: under the railway, in the shop, in the hideout, under roofs one can walk below."""
     r, B = d["rail"], d["bounds"]
-    out = [[-4.6, -.4, 4.6, 11.6], [r["x"] - 4.9, B[1] - 30, r["x"] + 4.9, B[3] + 30], [9, -1.9, 17.5, 0]]
+    out = [[-4.6, -.4, 4.6, 11.6], [r["x"] - 4.9, B[1] - 30, r["x"] + 4.9, B[3] + 30], [9, -1.9, 17.5, 1.6]]
     inside = {"hideout": (-6.9, .1, 6.9, 11.95), "cafe": (-4.8, -1.1, 4.8, 4), "hotel": (-5.8, -1.3, 5.8, 4.7)}
     out += [area(b, *inside[b["id"]]) for b in d["buildings"] if b.get("id") in inside]
     return out + [area(p, -1.85, -1.62, 1.85, .78) for p in d["props"] if p["n"] == "SM_Newsstand"]

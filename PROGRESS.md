@@ -36,9 +36,27 @@ Unreal's eye behind the car, its real code against every drawn triangle, the vie
 
 **Small faults seen on the owner's PC, to be repaired after the testers' faults** (`Docs/PC_RUN_2.md`): two pale rods stick out of the steering wheel (`SM_H_item_wheel_body`); people are dark away from the lamps; drops on the lens inside the dry hideout (`Inside()` in `NRGameState.h` only knows the shop); "Preparing Shaders" over the task box in the first minutes; "Patrolmen on the way" stays after policemen have spoken (`NRScreenHud.h`).
 
-**Left from the testers, not repaired:** he is stopped about 1.2 m before the doors of the Velvet Hour and the barricades; in the furniture of the hotel he can still stand up to 22 cm inside a drawn thing at two small spots (the armchairs got wider boxes); a truck stood 12 to 13 s in one of 1,096 blind places (limit 10 s). For phase 4: thrown out of the car at the hotel door (-70, 68) with three squad cars near, nobody arrested him for 880 s; three long stands in loud chases (48, 44 and 38 s). Getting home by car on normal was measured by a tester at 57 % from the street and 53 % from the alley (60 chases each), less than in the table below.
+**Left from the testers, not repaired:** he is stopped about 1.2 m before the doors of the Velvet Hour and the barricades, and in the furniture of the hotel he can still stand up to 22 cm inside a drawn thing at two small spots (both mended in repair 2); a truck stood 12 to 13 s in one of 1,096 blind places (limit 10 s). For phase 4: thrown out of the car at the hotel door (-70, 68) with three squad cars near, nobody arrested him for 880 s; three long stands in loud chases (48, 44 and 38 s). Getting home by car on normal was measured by a tester at 57 % from the street and 53 % from the alley (60 chases each), less than in the table below.
 
-**Run again on the finished state, 2026-12-30:** `Tests/run.sh` all 16 lines (world 26,221, drive 622, foot 355, routes 11, 15 and 7), all 27 parts of the phase 2 suite, and of phase 3 `junctions` 90, `ground_sight` 2, `sweep` 2, `foot` 5, `street`, `home` 18, `walk` 39, `drive` 19, `ground_eye` 3, `size` 3, `doors` 2, `closed` 1. For Unreal, outside the engine: `game_check` 3,441, trial 10,440, town plan, people 9, effects 59,164, sound 1,268, screen 13,315, hands 176,781, `check_street`, `nr_town_check`, `check_game`.
+**Run again on the finished state, 2026-12-30:** `Tests/run.sh` all 16 lines (world 26,221, drive 622, foot 355, routes 11, 15 and 7), all 27 parts of the phase 2 suite, and of phase 3 `junctions` 90, `ground_sight` 2, `sweep` 2, `foot` 5, `street`, `home` 18, `walk` 39, `drive` 19, `ground_eye` 3, `size` 3, `doors` 2, `closed` 1. For Unreal, outside the engine: `game_check` 3,441, trial 10,439, town plan, people 9, effects 59,164, sound 1,268, screen 13,315, hands 176,781, `check_street`, `nr_town_check`, `check_game`.
+
+### Phase 3, repair 2 (2026-12-30)
+Unreal only. Proven outside the engine; **nothing of it has run in Unreal**.
+
+| Fault | Cause | Repair | Test that catches it |
+|---|---|---|---|
+| His eye looked through the piers of the power station and a pipe of the tenements, his body stood in chairs of the hotel | the rules had no box there, or a straight one round a turned chair | boxes of their own, turned where the thing is turned | `Tools/check_solid.py`: every place, every drawn triangle |
+| He was stopped 1.2 m before the doors of the Velvet Hour, the closed cafés and the barricades | one box for a house whose door lies back; the barricades stood behind the end of the town | the doorway is open to the door (`PORCH` in `Art/district.py`); seven barricades from house to house where he is stopped | the same: never more than 0.55 m of nothing before his chest |
+| `SM_Shut_Hotel` and `SM_Shut_Cafe` were 23 and 16 m too large | loose points of the whole house were exported with the door | points without a surface are taken out, both exported again | the same: size of each model against the manifest |
+| One file of the game took the rules past the agreed header, so the order of the headers decided what Unreal compiles | `NRGameHome.h` included `NRWorld.h` itself | it goes through `Trial/NRTrialRules.h`; `NRRoom.h` and `NRWorld.h` include `<functional>` | `check_game.py` `rules_by_one_door` |
+| The eye behind the car went into signs, lamps, posts of the railway and the front of the garage | `NRViewShapes.h` knew only what hangs from houses | it also knows these 280 things, taken from Unreal's own models | `trial_check`: 13,286 places under them |
+| Out of the car and in again stopped the clock of "Boxed in" for ever | getting in set it to nothing | it waits while he is on foot beside the police | `drive_tests` Boxed_: 8.0 s seated, 8.0 s with hopping (never before) |
+
+The eye behind the car, its real code against every drawn triangle of this town, before and after: within 5 cm of something in 56 and 30 of about 206,000 pictures with the sedan, 153 and 14 of about 221,000 with the truck; car wholly hidden in 64 and 3, 210 and 11, at most 0.48 and 0.10 s.
+
+**Not repaired:** eight closed cafés in the outermost rows and the windows of the Ferry House still stop him 0.74 to 0.80 m early, because the edge of the town is one straight line. Two cars left in the garage keep a third in the gateway. A few spots among the armchairs of the hotel need a climb to leave, and the rescue can set him down in one. The eye behind the car once jumped 1.04 m (limit 1 m). In one of 600 chases a squad car that was penned in slid over a post for half a second. `Tests/NRTests.cpp` does not compile against our pretended headers, which lack parts of `UWorld`; the other 34 do.
+
+**Run on the finished state, 2026-12-30:** `Tests/run.sh` all 16 lines (world 26,209, drive 624, foot 355, heist 224, player 171, core 63, routes 11, 15 and 7). For Unreal, outside the engine: `game_check` 3,157 (fewer than before because its nights ended differently), trial 10,443, town plan, people 9, effects 59,170, sound 1,268, screen 13,369, hands 176,781, `check_solid`, `check_doors`, `check_closed`, `check_street`, `nr_town_check`, `check_game`: all passed.
 
 ## Departures from the guide
 1. Parts for phases 2 to 8 were built side by side for about 40 minutes. The owner stopped that on 2026-12-28. Their unfinished files are kept, stay as they are, and are finished and judged only when their own phase comes.
@@ -174,7 +192,7 @@ Checked by `Web/tests/phase2/camera.js` in about 13,000 pictures: on foot, climb
 Getting into a car takes 1.2 s and works from 1.35 m.
 
 ### Getting home in the chase
-The table is from before the third repair. The decent driver after the last repair, same seeds with the rules before in brackets: normal, 300 chases for each start, 71 % home from the street and 65 % from the alley (70 and 66 %); easy, 120 each, 87 and 92 % (87 and 94 %); hard, 120 each, 59 and 47 % (56 % from the street, the alley was not read). The other drivers were not compared again.
+The table is from before the third repair. **The decent driver on 2026-12-30, seeds from 40001 that nobody had used:** normal, 300 chases for each start, 56 % home from the street and 56 % from the alley (58 and 55 % with the rules and the town before repair 2); easy, 120 each, 86 and 86 %; hard, 120 each, 44 and 36 %. The numbers that stood here before (normal 71 and 65 %, hard 59 and 47 %) were too high: three other sets of seeds gave 50 to 60 % on normal. The other drivers were not measured again.
 
 Make-believe drivers in `Tests/drive_sim.cpp`, 40 chases for each number, half the result from a street start and half from an alley start, with seeds that were not used for tuning.
 

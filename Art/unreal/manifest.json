@@ -1325,14 +1325,14 @@
   "SM_Shut_Cafe": {
    "tris": 238,
    "lo": [
-    -5.0,
-    -0.16,
-    0.0
+    -2.98,
+    0.7405,
+    0.05
    ],
    "hi": [
-    5.0,
-    12.05,
-    18.03
+    -1.82,
+    0.88,
+    2.42
    ],
    "materials": [
     "M_BldSash",
@@ -1341,19 +1341,19 @@
     "M_PaintMaroon",
     "M_PaintRed"
    ],
-   "bytes": 27372
+   "bytes": 25740
   },
   "SM_Shut_Hotel": {
    "tris": 408,
    "lo": [
-    -6.0,
-    -1.3,
-    0.0
+    -0.93,
+    0.437,
+    0.54
    ],
    "hi": [
-    6.0,
-    12.05,
-    25.75
+    0.93,
+    0.58,
+    2.58
    ],
    "materials": [
     "M_BldSash",
@@ -1362,7 +1362,7 @@
     "M_BldDoorBrass",
     "M_PaintRed"
    ],
-   "bytes": 32572
+   "bytes": 29052
   },
   "SM_Sign_Hotel": {
    "tris": 7484,
