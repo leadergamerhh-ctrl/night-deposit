@@ -1,0 +1,7 @@
+[
+{"id": "city", "part": "The new city runs on your PC", "status": "done", "now": "Built without errors on December 30. All 14 Unreal tests passed and the game never crashed.", "url": "/_blob/a7a1a094652d18d258e44153b2ae234d"},
+{"id": "garage", "part": "The hideout and your crew", "status": "done", "now": "Dot, Sal and Augie stand in the garage and the rain stops at the gate. The mirror light washes out some letters on four signs. That gets fixed.", "url": "/_blob/594860f9fd9bfd353d76e1293a0e78b6"},
+{"id": "job", "part": "A loud job in Unreal", "status": "open", "now": "Shop, street and door were seen in pieces. Nobody has played a whole loud job there yet, from the start until you are home.", "url": "/_blob/dbf36a11117a222d29503a415536e3af"},
+{"id": "speed", "part": "Speed", "status": "open", "now": "36 to 50 pictures per second in the small window. In full HD mostly 22 to 28, and the goal is 30.", "url": "/_blob/9ff227f49c02c48531a5ca0161a24788"},
+{"id": "phase2", "part": "Phase 2 in Unreal", "status": "next", "now": "Walking, driving and the camera were judged in the browser. They get tested in the real game next."}
+]

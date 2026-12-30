@@ -1,6 +1,6 @@
 """Makes the report's store documents. Usage: pack.py name=assetid ...   (only the data files that were uploaded again)"""
 import datetime, json, sys, os
-T = dict(summary=("Where the build stands", "The current phase in one line."), phases=("WORLDFORGE phases", "The ten phases, what each must prove, and its state."), gameplay=("The gameplay plan", "The owner's wishes and the suggestions for phase 4."), work=("Work going on now", "Each part of the current work and its state."),
+T = dict(summary=("Where the build stands", "The current phase in one line."), phases=("WORLDFORGE phases", "The ten phases, what each must prove, and its state."), gameplay=("The gameplay plan", "The owner's wishes and the suggestions for phase 4."), unreal=("In Unreal on the owner's PC", "Written by the chat that builds and runs the game there."), work=("Work going on now", "Each part of the current work and its state."),
          numbers=("Checked numbers", "Counted from test runs and project files."), problems=("Known problems", "Faults found so far and what happens to them."), pictures=("Latest pictures", "Pictures from the running game and from the art tools."), log=("What changed", "Main steps, newest first."))
 os.makedirs("store", exist_ok=True); now = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 for a in sys.argv[1:]:
