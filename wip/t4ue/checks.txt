@@ -1,0 +1,67 @@
+ways exit 0 3s
+note Chandler Street and Foundry Road, corner north east (118.0, 67.1): no board that names a place can be read, the houses and landmarks must do
+PASS the mouth of the alley on Union Avenue (-22.0, 14.2): SM_Way_Boards at -11, 14, 12 m away, 66 pixels high, 100% of it seen
+PASSED: a named place can be read where a board must lead on
+doors exit 0 0s
+PASS browser: 61 houses that cannot be entered, 61 shut doors
+PASS Unreal: 61 houses that cannot be entered, 61 shut doors
+closed exit 0 14s
+1623 places, 2337120 looks, 0 get out
+PASS the town closes every view
+street exit 0 16s
+PASS lost_lens_costs_only_the_lens 24 traffic lights, these lenses were not found on their model and do not switch: M_PR_NSRed
+PASS and_whole_again the street is as it was at first
+STREET CHECK OK 
+town_py exit 0 5s
+PASS main_home 17 places, the bell swings
+PASS main_without_code 903 things in 57 groups; /Script/NickelRain.NRTownGroup is not in the compiled code, so they stand one by one
+TOWN CHECK OK
+game_py exit 0 10s
+PASS main_every_slot_dressed 
+      {'Audio': 491, 'Town': 179, 'Materials': 292, 'Hands': 105, 'Gray': 3, 'Models': 63, 'Textures': 40, 'People': 46, 'Proof': 8, 'Screen': 5, 'Maps': 4}
+GAME CHECK OK
+== build town
+town exit 0 0s
+PASS nearest 0.0000
+PASS dice 0.0000
+TOWN PLAN OK
+== build trial
+trial exit 0 48s
+the same with people and police: 32400 steps (19457 on foot, 12943 in cars), in 14 times, out 11 times, 145 steps under arrest
+written path: 0.0001 m apart on foot, 0.0001 m in the car
+10443 passed, 0 failed
+== build game
+game exit 0 247s
+same as Web/bridge_job.cpp: 219306 steps in 16 worlds (look 48921, quiet 31673, loud 91483, way home 47221), 3 nights paid and 5 lost, 2 arrests while walking about
+compared: 8436628 people, 17184839 cars, 1709570 things, 12516 cues of 107 kinds out of 157, 6085 drive cues of 46 kinds out of 60; 0 differences
+3159 passed, 0 failed
+== build fx
+fx exit 0 4s
+test room: 32209 shots stopped by the rules, the picture knows the surface of 97.5 % (shop 0.0, outside 97.5), within 30 cm 97.2 %, with a mark 97.5 %. Plaster 0 stone 28500 wood 2907 metal 0 cloth 0 glass 0
+  five minutes of everything: at most 834 puffs at once, 1933 marks made, 220 of them kept
+EFFECTS PASS: 59133 right, 0 wrong
+== build hands
+hands exit 0 1s
+town: four minutes, modes gun 10077 mask_on 138 none 501 steer 2999 toss 364 use 321; effects Fuse 6 Rattle 110 SleepGas 546 SmokeLater 5 Tick 108 ToolGas 6 ToolLands 34 ToolSmoke 6; the right hand moves at most 1.02 m in a picture, 43 jumps
+test room: four minutes, modes gun 10077 mask_on 138 none 501 steer 2999 toss 364 use 321; effects Fuse 6 Rattle 110 SleepGas 546 SmokeLater 5 Tick 108 ToolGas 6 ToolLands 34 ToolSmoke 6; the right hand moves at most 1.02 m in a picture, 43 jumps
+HANDS PASS: 176781 right, 0 wrong
+== build people
+people exit 0 368s
+ok    a hand beside its grip while aiming, m                             0.0025 (at most 0.0300)
+ok    body jumps more than 11 cm in one picture, share                   0.0000 (at most 0.0000)
+9 ok, 0 failed
+== build screen
+screen exit 0 341s
+the whole way with controller only
+102 kinds of news have words on the screen
+13369 checks passed, 0 failed
+== build sound
+sound exit 0 297s
+time in each state of the band: 11 s 19 s 1673 s 15 s 542 s 487 s 312 s 936 s 4 s 18 s (none, title, calm, tense, warning, assault, pause, chase, paid, lost)
+time for the desk: 0.007 ms a picture
+1268 passed, 0 failed
+solid exit 0 99s
+PASS the middle of the body nearer than 9 cm to something drawn, knee to head: 0 spots
+PASS stopped with more than 0.55 m of nothing before his chest: 0 spots
+PASSED: what stops him is where it is drawn
+ALL DONE

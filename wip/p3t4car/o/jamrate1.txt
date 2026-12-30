@@ -1,0 +1,15 @@
+   session 0 minute 8: car 77 model 0 stands 3 min at -64.7 -12.9 yaw 33, blocked by -1 jam 0, he is 39 m away, seen 0
+   session 0 minute 14: car 80 model 0 stands 3 min at -98.0 3.0 yaw -179, blocked by -1 jam 0, he is 107 m away, seen 0
+[3 min: 2, longest anywhere 1484] walk 0: 30 min, sees a car that has stood over 90 s for 72 s, 3 such cars, longest 1310 s at -64.8 -12.9 seen from -48.5 16.9
+[3 min: 0, longest anywhere 78] walk 1: 30 min, sees a car that has stood over 90 s for 0 s, 0 such cars, longest 0 s at 0.0 0.0 seen from 0.0 0.0
+[3 min: 0, longest anywhere 53] walk 2: 30 min, sees a car that has stood over 90 s for 0 s, 0 such cars, longest 0 s at 0.0 0.0 seen from 0.0 0.0
+[3 min: 0, longest anywhere 40] walk 3: 30 min, sees a car that has stood over 90 s for 0 s, 0 such cars, longest 0 s at 0.0 0.0 seen from 0.0 0.0
+[3 min: 0, longest anywhere 89] walk 4: 30 min, sees a car that has stood over 90 s for 0 s, 0 such cars, longest 0 s at 0.0 0.0 seen from 0.0 0.0
+[3 min: 0, longest anywhere 38] walk 5: 30 min, sees a car that has stood over 90 s for 0 s, 0 such cars, longest 0 s at 0.0 0.0 seen from 0.0 0.0
+[3 min: 0, longest anywhere 124] walk 6: 30 min, sees a car that has stood over 90 s for 0 s, 0 such cars, longest 0 s at 0.0 0.0 seen from 0.0 0.0
+[3 min: 0, longest anywhere 42] walk 7: 30 min, sees a car that has stood over 90 s for 0 s, 0 such cars, longest 0 s at 0.0 0.0 seen from 0.0 0.0
+[3 min: 0, longest anywhere 43] walk 8: 30 min, sees a car that has stood over 90 s for 0 s, 0 such cars, longest 0 s at 0.0 0.0 seen from 0.0 0.0
+[3 min: 0, longest anywhere 42] walk 9: 30 min, sees a car that has stood over 90 s for 0 s, 0 such cars, longest 0 s at 0.0 0.0 seen from 0.0 0.0
+[3 min: 0, longest anywhere 63] walk 10: 30 min, sees a car that has stood over 90 s for 0 s, 0 such cars, longest 0 s at 0.0 0.0 seen from 0.0 0.0
+[3 min: 0, longest anywhere 32] walk 11: 30 min, sees a car that has stood over 90 s for 0 s, 0 such cars, longest 0 s at 0.0 0.0 seen from 0.0 0.0
+ALL 6.0 h: 0.3 % of the time, 3 cars

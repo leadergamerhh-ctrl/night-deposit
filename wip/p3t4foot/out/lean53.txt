@@ -1,0 +1,4 @@
+lean seed 53: 500 places, 2359 pictures leaning
+  eye: 74412 pictures, 0 nearer than 3 cm (cut open), 0 nearer than 8 cm, least 0.113 at -86.2 -50.3
+eye against cars: 74412 pictures, nearer than 3 cm 0, than 8 cm 0, least 0.205 at 17.7 53.5
+exit 0

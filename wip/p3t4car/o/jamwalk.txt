@@ -1,0 +1,5 @@
+walk 0: 60 min, sees a car that has stood over 90 s for 283 s, 6 such cars, longest 1930 s at -64.8 -12.9 seen from 9.9 -14.1
+walk 1: 60 min, sees a car that has stood over 90 s for 0 s, 0 such cars, longest 0 s at 0.0 0.0 seen from 0.0 0.0
+walk 2: 60 min, sees a car that has stood over 90 s for 0 s, 0 such cars, longest 0 s at 0.0 0.0 seen from 0.0 0.0
+walk 3: 60 min, sees a car that has stood over 90 s for 0 s, 0 such cars, longest 0 s at 0.0 0.0 seen from 0.0 0.0
+ALL 4.0 h: 2.0 % of the time, 6 cars

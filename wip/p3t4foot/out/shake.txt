@@ -1,0 +1,9 @@
+seed case 5: open before 1; he goes to the front door (reached 1, stands at 4.9 -2.0), open after 20 s there 1, open 60 s after he left 1, stage 0
+seed case 5: open before 1; he goes right among them (reached 1, stands at 5.0 -1.9), open after 20 s there 1, open 60 s after he left 1, stage 0
+seed case 5: open before 1; he goes past them into the shop (reached 1, stands at 4.6 -1.9), open after 20 s there 1, open 60 s after he left 0, stage 0
+seed case 20: open before 1; he goes to the front door (reached 1, stands at 4.9 -2.0), open after 20 s there 1, open 60 s after he left 1, stage 0
+seed case 20: open before 1; he goes right among them (reached 1, stands at 5.0 -2.0), open after 20 s there 1, open 60 s after he left 1, stage 0
+seed case 20: open before 1; he goes past them into the shop (reached 1, stands at 4.7 -1.9), open after 20 s there 1, open 60 s after he left 0, stage 0
+seed case 23: open before 1; he goes to the front door (reached 1, stands at 4.8 -1.8), open after 20 s there 1, open 60 s after he left 1, stage 0
+seed case 23: open before 1; he goes right among them (reached 1, stands at 4.7 -1.9), open after 20 s there 1, open 60 s after he left 1, stage 0
+seed case 23: open before 1; he goes past them into the shop (reached 1, stands at 4.9 -2.0), open after 20 s there 1, open 60 s after he left 1, stage 0

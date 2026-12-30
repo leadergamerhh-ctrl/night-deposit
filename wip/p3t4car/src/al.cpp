@@ -1,0 +1,6 @@
+#define main whole_main
+#include "car_whole.cpp"
+#undef main
+int main(){ for(int how=0;how<3;++how){nrg::Flow G;G.Boot("","","board",7);Player P(G,false);G.Roam();for(int k=0;k<60;++k)P.Go();Drive&D=*G.World.Streets();printf("how %d, cars near alley:\n",how);for(size_t i=0;i<D.Cars.size();++i){auto&C=D.Cars[i];if(C.At.Dist({0,14})<14)printf("  %zu model %d by %d guest %d ghost %d at %.2f %.2f yaw %.2f\n",i,int(C.Model),int(C.By),C.bGuest,C.bGhost,C.At.X,C.At.Y,C.Yaw);}
+ int I=-1; if(how==0){I=D.AddCar(EAuto::Sedan,{1,14.15f},1.5708f,EDriver::None);}else if(how==1){I=D.AddCar(EAuto::Sedan,{-3,14.15f},1.5708f,EDriver::None);}else{I=D.CarNear({4.9f,13.3f});} printf(" taken %d\n",I);if(I<0){for(size_t i=0;i<D.Cars.size();++i)if(D.Cars[i].At.Dist({4.9f,14.8f})<1)I=i;printf(" forced %d\n",I);if(I<0)continue;}D.SeatIn(I);nr::Flow F;F.Start(D.Map,D.Hideout);F.Finish(D.Map);float t=0;for(;t<60;t+=Dt){auto&C=D.Cars[size_t(D.Mine)];D.Heat=0;if(G.World.Town()->Home(C.At))break;P.Wheel(D.Pilot(C,F,11,6,Dt));P.Go();if(int(t*60)%60==0&&t<8)printf("  %.0f s %.2f %.2f yaw %.2f v %.1f fits %d\n",t,C.At.X,C.At.Y,C.Yaw,C.Speed(),D.Fits(C,C.At,C.Yaw,0));}printf(" end %.1f s at %.1f %.1f\n",t,D.Cars[D.Mine].At.X,D.Cars[D.Mine].At.Y);
+ } }

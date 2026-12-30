@@ -1,0 +1,5 @@
+  100 now at -77.33 20.73
+  101 now at -83.05 21.51
+  102 now at -76.62 24.83
+crew at home pushed about 12 times: 0 of 204 walks failed
+exit 0

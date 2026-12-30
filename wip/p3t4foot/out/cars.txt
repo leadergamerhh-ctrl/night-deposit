@@ -1,0 +1,30 @@
+beside standing cars seed 1: 259 places, 16 with a climb, 0 shut in
+  eye: 67400 pictures, 0 nearer than 3 cm (cut open), 0 nearer than 8 cm, least 0.164 at 33.5 -19.9
+    0.009 m at 39.45 55.96 1.49 (body 39.42 55.81 lean 0.00 climb 0.00 slide 0.00 eyeH 1.62 floor -0.13) CAR model 1 at 39.63 56.41 yaw -1.58 speed 0.00 by 1 id 83 frame 5524
+    0.016 m at 39.48 56.11 1.49 (body 39.45 55.96 lean 0.00 climb 0.00 slide 0.00 eyeH 1.62 floor -0.13) CAR model 1 at 39.63 56.41 yaw -1.58 speed 0.00 by 1 id 83 frame 5523
+eye against cars: 67400 pictures, nearer than 3 cm 2, than 8 cm 4, least 0.009 at 39.5 56.0
+beside standing cars seed 2: 237 places, 21 with a climb, 0 shut in
+  eye: 61680 pictures, 0 nearer than 3 cm (cut open), 0 nearer than 8 cm, least 0.137 at -70.5 -0.3
+    0.018 m at 82.62 -76.24 1.04 (body 82.61 -76.07 lean 0.00 climb 0.00 slide 0.00 eyeH 1.26 floor -0.13) CAR model 3 at 80.70 -76.62 yaw 1.58 speed 10.23 by 1 id 113 frame 12023
+eye against cars: 61680 pictures, nearer than 3 cm 1, than 8 cm 2, least 0.018 at 82.6 -76.2
+  shut in beside a car at -49.23 52.42 from -45.76 50.49 car -47.03 53.54 m0
+  shut in beside a car at -68.76 -42.73 from -65.73 -44.28 car -68.14 -45.64 m0
+  shut in beside a car at 2.33 -14.84 from -1.78 -12.07 car -0.60 -14.90 m0
+  shut in beside a car at 2.33 -15.06 from -1.78 -12.68 car -0.60 -14.90 m0
+beside standing cars seed 3: 250 places, 20 with a climb, 4 shut in
+  eye: 65060 pictures, 0 nearer than 3 cm (cut open), 0 nearer than 8 cm, least 0.120 at 17.2 48.5
+    0.000 m at -97.42 29.63 1.13 (body -97.27 29.63 lean 0.00 climb 0.00 slide 0.00 eyeH 1.20 floor -0.13) CAR model 4 at -98.10 29.57 yaw 3.12 speed 0.00 by 1 id 74 frame 48165
+eye against cars: 65060 pictures, nearer than 3 cm 2, than 8 cm 2, least 0.000 at -97.4 29.6
+beside standing cars seed 4: 255 places, 9 with a climb, 0 shut in
+  eye: 66360 pictures, 0 nearer than 3 cm (cut open), 0 nearer than 8 cm, least 0.170 at 119.0 -62.9
+eye against cars: 66360 pictures, nearer than 3 cm 0, than 8 cm 0, least 0.225 at 22.9 -48.3
+  shut in beside a car at -58.41 -18.80 from -58.46 -11.76 car -58.38 -14.90 m0
+beside standing cars seed 5: 246 places, 17 with a climb, 1 shut in
+  eye: 64020 pictures, 0 nearer than 3 cm (cut open), 0 nearer than 8 cm, least 0.147 at -63.2 -19.9
+eye against cars: 64020 pictures, nearer than 3 cm 0, than 8 cm 0, least 0.237 at 86.4 53.2
+  shut in beside a car at 2.33 -14.62 from -0.07 -16.19 car -0.60 -14.90 m0
+  shut in beside a car at 22.36 -16.13 from 29.80 -16.79 car 28.40 -14.90 m0
+  shut in beside a car at 76.55 28.67 from 85.40 26.36 car 83.54 25.60 m1
+beside standing cars seed 6: 259 places, 14 with a climb, 3 shut in
+  eye: 67400 pictures, 0 nearer than 3 cm (cut open), 0 nearer than 8 cm, least 0.122 at 28.0 -19.9
+eye against cars: 67400 pictures, nearer than 3 cm 0, than 8 cm 0, least 0.191 at -58.0 24.5

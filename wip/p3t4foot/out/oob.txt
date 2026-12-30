@@ -1,0 +1,5 @@
+   (CANNOT walk to the shop)   put at 20.1 2.0, after 6 s at 21.2 2.8
+   (walks to the shop)   put at -63.8 -157.4, after 6 s at -63.8 -88.1
+   (CANNOT walk to the shop)   put at 19.6 7.1, after 6 s at 21.3 3.7
+put out of bounds: 150 outside the town, 150 in houses or walls; 2 cannot walk away, longest 6.0 s, farthest moved 259 m
+exit 0

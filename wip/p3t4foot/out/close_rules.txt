@@ -1,0 +1,3 @@
+rules alone, level 0: 0 of 300 still open after 200 s, the rest closed by 51 s
+rules alone, level 1: 26 of 300 still open after 200 s, the rest closed by 51 s
+rules alone, level 2: 95 of 300 still open after 200 s, the rest closed by 51 s

@@ -1,0 +1,18 @@
+  square from home_shelves: HELD at 25.47 -10.73
+    doors:shutter 1 back 1 1 1 1; ajar 1.75 1.75 1.75 1.83 1.66 1.66 0.00 0.00; mate 7.62 13.21 task 0; mate 1.58 13.40 task 0; mate 3.43 13.18 task 0; path 2
+ >43.75 -14.14 >71.34 -22.40
+      car 3 m1 13.60 -5.30 yaw 1.57 v -0.00 by 0 tip 0.00
+      car 4 m0 20.60 -5.30 yaw 1.57 v -0.00 by 0 tip 0.00
+      car 5 m0 35.00 -5.30 yaw 1.57 v -0.00 by 0 tip 0.00
+      car 9 m2 21.60 -14.90 yaw -1.57 v 0.00 by 0 tip 0.00
+      car 10 m0 28.40 -14.90 yaw -1.57 v 0.00 by 0 tip 0.00
+      car 11 m1 35.20 -14.90 yaw -1.57 v 0.00 by 0 tip 0.00
+      car 78 m0 35.40 -8.33 yaw 1.58 v -1.66 by 1 tip 0.00
+      car 79 m0 24.52 -11.98 yaw -1.55 v 0.00 by 1 tip 0.00
+      car 82 m0 27.64 -8.64 yaw 2.10 v -0.00 by 1 tip 0.00
+      car 83 m1 17.55 -12.02 yaw -1.67 v 0.00 by 1 tip 0.00
+  from home_shelves: stepped aside 101 times
+  to home_front: stepped aside 8 times
+  to home_side: stepped aside 7 times
+carry seed 14 from square: 120 walks with a bag through the keys, 11.5 km, 1 failed; 180 throws: 0 not thrown, 0 without a way, 0 not taken again, 20 into the car or taken by the crew; longest step 66.85 at 71.3 -22.4, stepped aside 181, bad views 0
+  eye: 0 pictures, 0 nearer than 3 cm (cut open), 0 nearer than 8 cm, least 9.000 at 0.0 0.0

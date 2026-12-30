@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/936695750120/scratchpad/p3t4foot; EV=2.2 FOV=63 W=800 H=450 SPP=10 nice -n 5 timeout 3400 repo/Art/bl $PWD/p3t4foot_shoot.py $PWD/pic $(cat views.txt) > shoot.txt 2>&1; echo "exit $?" >> shoot.txt

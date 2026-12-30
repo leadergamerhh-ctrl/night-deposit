@@ -1,0 +1,23 @@
+way                                runs paid lost open  seconds of job, way home; notes
+quiet, back door, car                 1    0    1    0  318, 0; eye pictures 18932, nearer than 3 cm 0 (lost run 0 after 318 s job, 0 s home)
+quiet, skylight, car                  1    1    0    0  320, 37; eye pictures 19094, nearer than 3 cm 0
+quiet, cellar grate, car              1    0    1    0  387, 0; eye pictures 23086, nearer than 3 cm 0 (lost run 0 after 387 s job, 0 s home)
+quiet, back door, home on foot        1    0    1    0  424, 0; eye pictures 25297, nearer than 3 cm 0 (lost run 0 after 424 s job, 0 s home)
+loud, front smashed, street           1    0    1    0  322, 0; eye pictures 18397, nearer than 3 cm 0 (lost run 0 after 322 s job, 0 s home)
+loud, front smashed, alley            1    0    1    0  194, 0; eye pictures 11480, nearer than 3 cm 0 (lost run 0 after 194 s job, 0 s home)
+loud, open door, street               1    0    1    0  461, 0; eye pictures 26528, nearer than 3 cm 0 (lost run 0 after 461 s job, 0 s home)
+      held 8 s: shooting at -2.0 6.4 x1
+loud, open door, alley                1    0    1    0  306, 0; eye pictures 18025, nearer than 3 cm 0 (lost run 0 after 306 s job, 0 s home)
+loud, back door, street               1    0    1    0  315, 0; eye pictures 18747, nearer than 3 cm 0 (lost run 0 after 315 s job, 0 s home)
+loud, back door, alley                1    0    1    0  309, 0; eye pictures 18383, nearer than 3 cm 0 (lost run 0 after 309 s job, 0 s home)
+loud, skylight, street                1    0    0    1  1321, 0; eye pictures 79200, nearer than 3 cm 0
+      run 0 never ended: stage 0 at 5.6 6.2, doing to the skylight, heat 0 known 0 seen 0
+loud, skylight, alley                 1    0    1    0  321, 0; eye pictures 19095, nearer than 3 cm 0 (lost run 0 after 321 s job, 0 s home)
+      held 8 s: shooting at 3.3 6.6 x1
+loud, grate, street                   1    0    1    0  321, 0; eye pictures 19084, nearer than 3 cm 0 (lost run 0 after 321 s job, 0 s home)
+loud, grate, alley                    1    0    1    0  244, 0; eye pictures 14468, nearer than 3 cm 0 (lost run 0 after 244 s job, 0 s home)
+loud, front, last part on foot        1    0    1    0  261, 0; eye pictures 15264, nearer than 3 cm 0 (lost run 0 after 261 s job, 0 s home)
+loud, back, whole way on foot         1    0    1    0  173, 0; eye pictures 10220, nearer than 3 cm 0 (lost run 0 after 173 s job, 0 s home)
+jobs: 16 played, 1 paid, 1 never ended
+eye against cars: 355300 pictures, nearer than 3 cm 0, than 8 cm 0, least 0.242 at 5.0 14.5
+exit 0

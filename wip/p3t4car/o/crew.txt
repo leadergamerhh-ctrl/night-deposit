@@ -1,0 +1,4 @@
+crew and car 9200 (sedan): 10800 pictures, middle of a friend inside the car 59 (0.2 %), deepest 0.95 m (Augie at -76.3 28.3), hurt 0, farthest from the place 5.5; out of the car 1
+crew and car 9201 (truck): 10800 pictures, middle of a friend inside the car 39 (0.1 %), deepest 0.39 m (Sal at -84.9 25.4), hurt 0, farthest from the place 4.4; out of the car 1
+crew and car 9202 (sedan): 10800 pictures, middle of a friend inside the car 0 (0.0 %), deepest 0.00 m (Dot at 0.0 0.0), hurt 0, farthest from the place 6.4; out of the car 1
+crew and car 9203 (truck): 10800 pictures, middle of a friend inside the car 32 (0.1 %), deepest 0.13 m (Augie at -75.3 24.2), hurt 0, farthest from the place 2.1; out of the car 1

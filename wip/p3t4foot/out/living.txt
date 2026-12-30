@@ -1,0 +1,5 @@
+   turn 0 bank_back 1 at -77.5 27.1 in 43 s
+   turn 1 home_shelves 1 at -77.5 27.1 in 2 s
+   turn 2 hideout 1 at -77.5 27.1 in 1 s
+   turn 3 home_table 1 at -77.5 27.1 in 2 s
+Terminated

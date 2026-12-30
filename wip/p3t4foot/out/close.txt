@@ -1,0 +1,4 @@
+jobs begun with a look round: 30; still open after 180 s: easy 0 of 10, normal 0 of 10, hard 3 of 10; of these closed by 900 s: 0; the others closed after 51 s at most
+ 5(level 2, seed 861766: 1.9,0.7 2.2,0.1 2.5,0.6)
+ 20(level 2, seed 69430: 2.0,0.7 2.5,0.6 2.1,0.2)
+ 23(level 2, seed 34701: 2.5,0.8 2.0,0.7 1.9,0.1 2.4,0.3)

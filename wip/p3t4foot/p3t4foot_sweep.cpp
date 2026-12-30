@@ -1,0 +1,12 @@
+// solids against models. 1: he can stand where something is drawn. 2: he is held where nothing is drawn. 3: things the walk goes through
+#include <bits/stdc++.h>
+#include "NRHeist.h"
+#include "NRWorld.h"
+#include "p3t4foot_town.h"
+using namespace nr;
+struct Hit{float x,y,d;int w;};
+static void Group(const char*Title,std::vector<Hit>&H,bool Big,const TownTris&T,int Most){ std::sort(H.begin(),H.end(),[&](auto&a,auto&b){return Big?a.d>b.d:a.d<b.d;}); std::vector<std::pair<Hit,int>>G; for(auto&h:H){ bool f=false; for(auto&g:G)if(std::hypot(g.first.x-h.x,g.first.y-h.y)<1.2f){++g.second;f=true;break;} if(!f)G.push_back({h,1}); } std::printf("%s: %zu points in %zu spots\n",Title,H.size(),G.size()); std::map<std::string,int>By; for(auto&g:G){ std::string n=T.Name(g.first.w); ++By[n.substr(0,n.find('|'))]; } for(auto&b:By)std::printf("    %d x %s\n",b.second,b.first.c_str()); for(int i=0;i<std::min<int>(Most,int(G.size()));++i)std::printf("  %.2f %.2f  %.3f  %d points  %s %s\n",G[size_t(i)].first.x,G[size_t(i)].first.y,G[size_t(i)].first.d,G[size_t(i)].second,T.Name(G[size_t(i)].first.w),T.Mat(G[size_t(i)].first.w)); }
+int main(int c,char**v){ const std::string W=v[1]; const float S=c>2?float(atof(v[2])):.1f; TownTris T; T.Load(W); std::printf("%zu triangles\n",T.T.size()); Heist H(1,EHardness::Easy,{}); World N(H.Map); for(size_t k=0;k<N.Cars().size();++k)N.Leave(int(k)); N.bShutterOpen=N.bBackOpen=true; for(auto&D:N.Shop.Doors)D.bOpen=true; N.Settle();
+ std::vector<Hit>In,Eye,Air; long n=0; const float Tau=6.2831853f; for(float y=district::MinY+S/2;y<district::MaxY;y+=S)for(float x=district::MinX+S/2;x<district::MaxX;x+=S){ const Pt P{x,y}; if(!N.Free(P)||!N.Linked(P)||N.Inside(P))continue; ++n; const float F=N.Floor(P,.6f); int w=-1; float d=T.Side(x,y,F+.45f,F+1.7f,.27f,&w); if(d<.13f)In.push_back({x,y,d,w}); w=-1; float e=T.Near({x,y,F+1.62f},.2f,&w); if(e<.1f)Eye.push_back({x,y,e,w});
+  for(int k=0;k<8;++k){ const Pt Q{x+S*std::cos(k*Tau/8),y+S*std::sin(k*Tau/8)}; if(N.Free(Q))continue; int u=-1; float g=T.Side(Q.X,Q.Y,F+.1f,F+1.9f,1.5f,&u); if(g>.27f+.18f){ Air.push_back({Q.X,Q.Y,g,u}); break; } } }
+ std::printf("%ld places he can stand\n",n); Group("1 body middle nearer than 13 cm to something drawn between knee and head",In,false,T,60); Group("1b eye nearer than 10 cm to something drawn",Eye,false,T,30); Group("2 held though nothing is drawn within 45 cm",Air,true,T,70); }

@@ -1,0 +1,48 @@
+Game/NRFx ok 0
+Game/NRFxCheck ok 0
+Game/NRGame ok 0
+Game/NRHands ok 0
+Game/NRHandsCheck ok 0
+Game/NRHandsClips ok 0
+Game/NRHandsTests ok 0
+Game/NRPeople ok 0
+Game/NRPeopleCheck ok 0
+Game/NRPeopleTests ok 0
+Game/NRSaveFile ok 0
+Game/NRScreen ok 0
+Game/NRScreenCheck ok 0
+Game/NRScreenTests ok 0
+Game/NRSound ok 0
+Game/NRSoundCheck ok 0
+Game/NRSoundTest ok 0
+Game/NRTown ok 0
+Game/NRTownCars ok 0
+Game/NRTownCheck ok 0
+Game/NRTownGroup ok 0
+Game/NRTownRoom ok 0
+Game/NRTownShop ok 0
+Game/NRTownSky ok 0
+Game/NRTownTest ok 0
+Player/NRGameMode ok 0
+Player/NRSettings ok 0
+Player/NRThief ok 0
+Tests/NRGameTests ok 0
+Tests/NRTests FAILED 11
+/tmp/claude-0/s/936695750120/scratchpad/t4ue/h/tree/Tests/NRTests.cpp:45:9: error: no member named 'BeginPlay' in 'UWorld'
+/tmp/claude-0/s/936695750120/scratchpad/t4ue/h/tree/Tests/NRTests.cpp:46:9: error: no member named 'GetWorldSettings' in 'UWorld'
+/tmp/claude-0/s/936695750120/scratchpad/t4ue/h/tree/Tests/NRTests.cpp:48:2: error: unknown type name 'AStaticMeshActor'
+/tmp/claude-0/s/936695750120/scratchpad/t4ue/h/tree/Tests/NRTests.cpp:48:46: error: use of undeclared identifier 'AStaticMeshActor'
+/tmp/claude-0/s/936695750120/scratchpad/t4ue/h/tree/Tests/NRTests.cpp:52:27: error: no matching member function for call to 'SpawnActor'
+/tmp/claude-0/s/936695750120/scratchpad/t4ue/h/tree/Tests/NRTests.cpp:60:11: error: no member named 'Tick' in 'UWorld'
+/tmp/claude-0/s/936695750120/scratchpad/t4ue/h/tree/Tests/NRTests.cpp:60:16: error: use of undeclared identifier 'LEVELTICK_All'
+/tmp/claude-0/s/936695750120/scratchpad/t4ue/h/tree/Tests/NRTests.cpp:61:6: error: use of undeclared identifier 'GFrameCounter'
+/tmp/claude-0/s/936695750120/scratchpad/t4ue/h/tree/Tests/NRTests.cpp:80:29: error: no matching function for call to 'Max'
+/tmp/claude-0/s/936695750120/scratchpad/t4ue/h/tree/Tests/NRTests.cpp:89:92: error: too few arguments to function call, expected 3, have 2
+4 warnings and 10 errors generated.
+Tests/NRTrialTests ok 0
+Tests/game_check ok 0
+Tests/solid_check ok 0
+Tests/trial_check ok 0
+Trial/NRTrialGame ok 1
+/tmp/claude-0/s/936695750120/scratchpad/t4ue/h/tree/Trial/NRTrialGame.cpp:214:53: warning: parameter 'Label' shadows member inherited from type 'AActor' [-Wshadow-field]
+Trial/NRTrialStreet ok 0

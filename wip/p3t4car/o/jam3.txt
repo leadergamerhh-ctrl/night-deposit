@@ -1,0 +1,108 @@
+  stands over a minute: car 83 model 2 at -63.4 -11.7 yaw 51, minute 27.3
+     leg 7 turn 0 s 25.4/47.8 next 1008 granted -1 waited 0.0 halt -0.0 still 0.5 jam 0 blocked by -1 (0.0) back 0.0 mood 0 free 0.0 wall 2.59 seen 0
+he at 2 -2: 30 min, 100 km driven by traffic, on average 12.0 cars; longest stand 154 s at -63.4 -11.7, 1 over a minute; deepest in another car 0.01 m (0 looks)
+he at -88 27: 30 min, 103 km driven by traffic, on average 12.0 cars; longest stand 38 s at 65.0 60.2, 0 over a minute; deepest in another car 0.01 m (0 looks)
+  stands over a minute: car 81 model 0 at 44.3 -9.1 yaw 72, minute 4.4
+     leg 1047 turn 1 s 17.8/19.7 next 9 granted 1047 waited 0.0 halt -0.0 still 0.0 jam 60 blocked by 1092 (59.9) back 0.0 mood 0 free 0.0 wall 6.17 seen 1
+     person id 85 kind 1 want 11 car -1 at 48.09 -8.47 v 1.30 age 49 stuck 0.0 way 21
+     person id 92 kind 7 want 0 car -1 at 44.16 -7.77 v 2.15 age 64 stuck 0.0 way 32
+  stands over a minute: car 77 model 0 at 50.8 3.0 yaw 179, minute 4.8
+     leg 29 turn 0 s 45.0/47.8 next 1055 granted -1 waited 59.8 halt -0.0 still 0.0 jam 4 blocked by -1 (0.0) back 0.0 mood 0 free 0.0 wall 5.87 seen 1
+  stands over a minute: car 78 model 0 at 39.4 -11.9 yaw -87, minute 5.8
+     leg 8 turn 0 s 56.8/59.8 next 1010 granted -1 waited 72.6 halt -0.0 still 0.0 jam 60 blocked by 80 (7.1) back 0.0 mood 0 free 0.0 wall 5.23 seen 1
+     blocker car 81 by 1 model 0 at 44.3 -9.1 yaw 72 halt -0.0 blocked by 1092
+     person id 87 kind 7 want 0 car -1 at 43.16 -10.05 v 2.15 age 37 stuck 0.0 way 32
+     person id 92 kind 7 want 0 car -1 at 44.16 -7.77 v 2.15 age 148 stuck 0.0 way 32
+  stands over a minute: car 82 model 1 at 65.8 -8.2 yaw 91, minute 6.3
+     leg 11 turn 0 s 33.0/35.8 next 1018 granted -1 waited 59.9 halt -0.0 still 0.0 jam 1 blocked by -1 (0.0) back -0.0 mood 0 free 0.0 wall 4.14 seen 1
+  stands over a minute: car 83 model 2 at 32.4 -12.0 yaw -90, minute 6.7
+     leg 8 turn 0 s 49.8/59.8 next 1010 granted -1 waited 98.8 halt 0.0 still 0.0 jam 98 blocked by 77 (6.5) back 0.0 mood 0 free 0.0 wall 4.88 seen 1
+     blocker car 78 by 1 model 0 at 39.4 -11.9 yaw -87 halt -0.0 blocked by 80
+  stands over a minute: car 83 model 2 at 32.4 -12.1 yaw -93, minute 8.8
+     leg 8 turn 0 s 49.8/59.8 next 1010 granted -1 waited 218.6 halt 0.0 still 0.0 jam 60 blocked by 77 (7.4) back 0.0 mood 0 free 0.0 wall 4.76 seen 1
+     blocker car 78 by 1 model 0 at 39.4 -11.9 yaw -87 halt -0.0 blocked by 80
+  stands over a minute: car 75 model 2 at 50.9 12.5 yaw 169, minute 9.2
+     leg 29 turn 0 s 35.7/47.8 next 1054 granted -1 waited 5.0 halt -0.0 still 0.0 jam 104 blocked by 76 (5.5) back 0.0 mood 0 free 0.0 wall 2.90 seen 1
+     blocker car 77 by 1 model 0 at 50.8 3.0 yaw 179 halt -0.0 blocked by -1
+  stands over a minute: car 75 model 2 at 50.8 10.0 yaw 176, minute 11.3
+     leg 29 turn 0 s 38.1/47.8 next 1054 granted 1054 waited 3.3 halt -0.0 still 0.0 jam 117 blocked by 76 (8.3) back 0.0 mood 0 free 0.0 wall 2.16 seen 1
+     blocker car 77 by 1 model 0 at 50.8 3.0 yaw 179 halt -0.0 blocked by -1
+     person id 99 kind 8 want 0 car -1 at 44.51 9.44 v 1.61 age 13 stuck 0.0 way 13
+he at 71 -22: 30 min, 25 km driven by traffic, on average 12.0 cars; longest stand 1596 s at 44.3 -9.1, 23 over a minute; deepest in another car 0.01 m (0 looks)
+  stands over a minute: car 80 model 0 at 45.0 -7.4 yaw 114, minute 2.1
+     leg 1055 turn 1 s 10.9/13.5 next 9 granted 1055 waited 0.0 halt 0.0 still 0.0 jam 60 blocked by 1100 (59.8) back 0.0 mood 0 free 0.0 wall 4.39 seen 0
+     person id 85 kind 1 want 0 car -1 at 43.46 -10.69 v 2.15 age 8 stuck 0.0 way 32
+     person id 100 kind 7 want 0 car -1 at 43.31 -6.76 v 2.15 age 63 stuck 0.0 way 32
+  stands over a minute: car 78 model 0 at 54.6 -23.2 yaw 1, minute 2.5
+     leg 26 turn 0 s 45.0/47.8 next 1047 granted -1 waited 59.9 halt -0.0 still 0.0 jam 0 blocked by -1 (0.0) back 0.0 mood 0 free 0.0 wall 2.49 seen 0
+  stands over a minute: car 76 model 1 at 65.8 -8.2 yaw 90, minute 4.0
+     leg 11 turn 0 s 33.0/35.8 next 1017 granted -1 waited 59.8 halt 0.0 still 0.0 jam 1 blocked by -1 (0.0) back 0.0 mood 0 free 0.0 wall 4.15 seen 0
+  stands over a minute: car 77 model 0 at -94.2 -23.2 yaw -1, minute 19.4
+     leg 18 turn 0 s 45.0/47.8 next 1031 granted -1 waited 60.7 halt -0.0 still 0.0 jam 0 blocked by -1 (0.0) back -0.0 mood 0 free 0.0 wall 6.06 seen 0
+  stands over a minute: car 82 model 1 at -68.8 -11.4 yaw -59, minute 21.0
+     leg 6 turn 0 s 17.1/47.8 next 1004 granted -1 waited 0.0 halt -0.0 still 0.2 jam 0 blocked by 72 (0.0) back 0.0 mood 0 free 0.0 wall 2.58 seen 1
+     blocker car 73 by 1 model 4 at -57.0 -8.1 yaw 89 halt 11.1 blocked by 81
+  stands over a minute: car 74 model 3 at -75.3 -12.0 yaw -91, minute 21.0
+     leg 6 turn 0 s 10.5/47.8 next 1004 granted -1 waited 0.0 halt 0.0 still 0.0 jam 59 blocked by 81 (11.1) back 0.0 mood 0 free 0.0 wall 6.16 seen 1
+     blocker car 82 by 1 model 1 at -68.8 -11.4 yaw -59 halt -0.0 blocked by 72
+he at 12 -18: 30 min, 95 km driven by traffic, on average 12.0 cars; longest stand 203 s at 46.7 -6.7, 6 over a minute; deepest in another car 0.01 m (0 looks)
+  stands over a minute: car 75 model 2 at 55.5 -3.3 yaw 34, minute 18.2
+     leg 1019 turn 1 s 10.0/13.5 next 28 granted 1019 waited 0.0 halt -0.0 still 0.0 jam 60 blocked by 1088 (59.9) back -0.0 mood 0 free 0.0 wall 1.35 seen 0
+     person id 88 kind 7 want 0 car -1 at 54.45 -3.89 v 2.15 age 65 stuck 0.0 way 34
+     person id 109 kind 7 want 0 car -1 at 54.94 -0.26 v 2.15 age 9 stuck 0.0 way 34
+  stands over a minute: car 81 model 0 at 39.6 -12.0 yaw -89, minute 20.5
+     leg 8 turn 0 s 57.0/59.8 next 1010 granted -1 waited 59.9 halt -0.0 still 0.0 jam 3 blocked by -1 (0.0) back 0.0 mood 0 free 0.0 wall 5.04 seen 0
+  stands over a minute: car 84 model 0 at 60.4 -7.3 yaw 80, minute 20.7
+     leg 1019 turn 1 s 2.7/13.5 next 28 granted 1019 waited 0.0 halt -0.0 still 0.0 jam 60 blocked by 74 (7.9) back 0.0 mood 0 free 0.0 wall 4.29 seen 1
+     blocker car 75 by 1 model 2 at 55.5 -3.3 yaw 34 halt -0.0 blocked by 1088
+     person id 88 kind 7 want 0 car -1 at 54.45 -3.89 v 2.15 age 218 stuck 0.0 way 34
+     person id 97 kind 7 want 0 car -1 at 62.28 -6.39 v 2.22 age 36 stuck 0.0 way 37
+     person id 98 kind 8 want 0 car -1 at 61.54 -6.25 v 2.07 age 9 stuck 0.0 way 37
+  stands over a minute: car 84 model 0 at 61.5 -7.6 yaw 85, minute 22.0
+     leg 1019 turn 1 s 1.6/13.5 next 28 granted 1019 waited 0.0 halt -0.0 still 0.0 jam 136 blocked by 1098 (63.5) back 0.0 mood 0 free 0.0 wall 4.78 seen 1
+     person id 88 kind 7 want 0 car -1 at 54.49 -3.96 v 2.12 age 296 stuck 0.0 way 34
+     person id 91 kind 8 want 0 car -1 at 62.63 -6.48 v 2.27 age 31 stuck 0.0 way 37
+     person id 97 kind 7 want 0 car -1 at 61.92 -6.41 v 2.14 age 115 stuck 0.0 way 37
+     person id 98 kind 8 want 0 car -1 at 61.21 -6.35 v 2.01 age 87 stuck 0.0 way 37
+  stands over a minute: car 84 model 0 at 60.6 -7.3 yaw 78, minute 23.1
+     leg 1019 turn 1 s 2.5/13.5 next 28 granted 1019 waited 0.0 halt -0.0 still 0.0 jam 196 blocked by 74 (7.7) back 0.0 mood 0 free 0.0 wall 4.32 seen 1
+     blocker car 75 by 1 model 2 at 55.4 -3.0 yaw 31 halt -0.0 blocked by 1100
+     person id 88 kind 7 want 0 car -1 at 54.58 -4.01 v 2.01 age 361 stuck 0.0 way 34
+     person id 91 kind 8 want 0 car -1 at 63.24 -6.60 v 2.38 age 96 stuck 0.0 way 37
+     person id 97 kind 7 want 0 car -1 at 62.04 -6.34 v 2.05 age 180 stuck 0.0 way 37
+     person id 98 kind 8 want 0 car -1 at 61.39 -6.21 v 1.92 age 152 stuck 0.0 way 37
+     person id 121 kind 7 want 0 car -1 at 54.22 -3.40 v 2.03 age 78 stuck 0.0 way 34
+     person id 131 kind 7 want 0 car -1 at 62.63 -6.47 v 2.13 age 40 stuck 0.0 way 37
+  stands over a minute: car 79 model 2 at 32.2 -12.0 yaw -91, minute 24.8
+     leg 8 turn 0 s 49.6/59.8 next 1011 granted -1 waited 4.0 halt 0.0 still 0.0 jam 58 blocked by 80 (9.0) back 0.0 mood 0 free 0.0 wall 4.91 seen 0
+     blocker car 81 by 1 model 0 at 39.6 -12.0 yaw -89 halt -0.0 blocked by -1
+  stands over a minute: car 84 model 0 at 60.1 -7.1 yaw 75, minute 25.3
+     leg 1019 turn 1 s 3.0/13.5 next 28 granted 1019 waited 0.0 halt -0.0 still 0.0 jam 60 blocked by 74 (8.0) back 0.0 mood 0 free 0.0 wall 4.11 seen 1
+     blocker car 75 by 1 model 2 at 55.4 -3.0 yaw 31 halt -0.0 blocked by 1085
+     person id 88 kind 7 want 0 car -1 at 54.75 -4.30 v 1.89 age 492 stuck 0.0 way 34
+     person id 96 kind 8 want 0 car -1 at 53.95 -2.94 v 2.39 age 102 stuck 0.0 way 34
+     person id 97 kind 7 want 0 car -1 at 62.45 -6.45 v 2.19 age 311 stuck 0.0 way 37
+     person id 98 kind 8 want 0 car -1 at 61.84 -6.29 v 2.11 age 283 stuck 0.0 way 37
+     person id 100 kind 8 want 0 car -1 at 54.18 -3.33 v 2.04 age 157 stuck 0.0 way 34
+     person id 110 kind 8 want 0 car -1 at 61.23 -6.13 v 1.86 age 32 stuck 0.0 way 37
+     person id 121 kind 7 want 0 car -1 at 54.43 -3.75 v 1.82 age 209 stuck 0.0 way 34
+     person id 131 kind 7 want 0 car -1 at 63.08 -6.63 v 2.33 age 171 stuck 0.0 way 37
+  stands over a minute: car 83 model 2 at 54.6 -23.2 yaw -0, minute 25.4
+     leg 26 turn 0 s 45.1/47.8 next 1046 granted -1 waited 60.6 halt 0.0 still 0.0 jam 0 blocked by -1 (0.0) back 0.0 mood 0 free 0.0 wall 2.47 seen 0
+he at 45 25: 30 min, 81 km driven by traffic, on average 12.0 cars; longest stand 769 s at 55.4 -3.0, 13 over a minute; deepest in another car 0.01 m (0 looks)
+  stands over a minute: car 79 model 2 at -7.0 -80.4 yaw -72, minute 8.4
+     leg 2 turn 0 s 10.4/59.8 next 998 granted -1 waited 0.0 halt -0.0 still 0.1 jam 73 blocked by 20 (6.8) back 0.0 mood 0 free 0.0 wall 6.44 seen 1
+     blocker car 21 by 0 model 1 at -3.6 -83.3 yaw -90 halt 0.0 blocked by -1
+  stands over a minute: car 82 model 1 at -29.6 -65.5 yaw -179, minute 8.6
+     leg 23 turn 0 s 45.1/47.8 next 1039 granted -1 waited 50.5 halt -0.0 still 0.0 jam 3 blocked by -1 (0.0) back 0.0 mood 0 free 0.0 wall 5.94 seen 0
+  stands over a minute: car 75 model 2 at -40.8 -80.4 yaw -90, minute 11.2
+     leg 0 turn 0 s 45.1/47.8 next 994 granted -1 waited 59.8 halt -0.0 still 0.0 jam 0 blocked by -1 (0.0) back 0.0 mood 0 free 0.0 wall 7.62 seen 0
+  stands over a minute: car 84 model 0 at -40.8 -80.4 yaw -90, minute 16.0
+     leg 0 turn 0 s 45.0/47.8 next 994 granted -1 waited 59.8 halt 0.0 still 0.0 jam 0 blocked by -1 (0.0) back 0.0 mood 0 free 0.0 wall 7.66 seen 0
+  stands over a minute: car 80 model 0 at -29.6 -65.3 yaw -180, minute 18.5
+     leg 23 turn 0 s 44.9/47.8 next 1039 granted -1 waited 63.8 halt -0.0 still 0.0 jam 0 blocked by -1 (0.0) back -0.0 mood 0 free 0.0 wall 5.85 seen 0
+  stands over a minute: car 74 model 3 at -29.6 -65.4 yaw -179, minute 24.4
+     leg 23 turn 0 s 45.0/47.8 next 1039 granted -1 waited 60.0 halt -0.0 still 0.0 jam 0 blocked by -1 (0.0) back 0.0 mood 0 free 0.0 wall 5.89 seen 0
+  stands over a minute: car 75 model 2 at -40.8 -80.4 yaw -90, minute 24.7
+     leg 0 turn 0 s 45.1/47.8 next 994 granted -1 waited 60.0 halt 0.0 still 0.0 jam 0 blocked by -1 (0.0) back 0.0 mood 0 free 0.0 wall 7.62 seen 0
+he at 39 -69: 30 min, 74 km driven by traffic, on average 12.0 cars; longest stand 1358 s at -7.0 -80.4, 7 over a minute; deepest in another car 0.01 m (0 looks)

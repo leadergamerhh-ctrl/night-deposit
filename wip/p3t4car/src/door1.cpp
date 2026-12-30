@@ -1,0 +1,5 @@
+#define main other
+#include "doors.cpp"
+#undef main
+int main(int c,char**v){ nrg::Flow G; Hand K; G.Boot("","","board",9); G.Opt.bSeat=atoi(v[5]); G.Roam(); auto Go=[&]{G.Frame(K,1/60.f);G.Seen();K.After();}; for(int i=0;i<30;++i)Go(); nr::Drive&R=*G.World.Streets(); R.T.Traffic=R.T.People=0; R.bDispatch=false; const int I=R.AddCar(EAuto(atoi(v[1])),{0,-8},1.57f,EDriver::None); R.SeatIn(I); auto&C=R.Cars[size_t(I)]; C.At=C.Was={float(atof(v[2])),float(atof(v[3]))}; C.Yaw=C.YawWas=atof(v[4])/57.2958f; R.Cam.bSet=false; for(int i=0;i<50;++i)Go();
+ for(int t=0;t<2;++t){ K.Hold("E"); for(int i=0;i<100;++i){ Go(); const auto&S=G.World.Latest(); if(S.Driving()==(t==1))K.Hold("E",false); const auto&E=G.View.Last().Eye; printf("%d %3d drv %d into %.2f eye %.3f %.3f %.3f yaw %.0f rules %.3f shop %.3f rail %.3f | me %.2f %.2f\n",t,i,S.Driving(),G.View.Last().Into,E.X,E.Y,E.Z,E.Yaw*57.3f,G.World.Gap(E.X,E.Y,E.Z,.3f),nrfx::ShopGap(E.X,E.Y,E.Z,.3f),nrt::RailGap(E.X,E.Y,E.Z,.3f),S.X,S.Y);} K.Hold("E",false);} }

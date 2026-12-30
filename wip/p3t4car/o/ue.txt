@@ -1,0 +1,18 @@
+trial exit 0 : 10443 passed, 0 failed
+game exit 0 : 3159 passed, 0 failed
+town exit 0 : TOWN PLAN OK
+people exit 0 : 9 ok, 0 failed
+fx exit 0 : 
+sound exit 0 : 1268 passed, 0 failed
+screen exit 0 : 13369 checks passed, 0 failed
+hands exit 0 : 
+doors exit 0 : 
+closed exit 0 : 
+street exit 0 : STREET CHECK OK 
+town_py exit 0 : TOWN CHECK OK
+game_py exit 0 : GAME CHECK OK
+UE DONE
+14:50:15
+solid exit 0 : 
+ways exit 0 : 
+ALLDONE

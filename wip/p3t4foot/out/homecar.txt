@@ -1,0 +1,2 @@
+car standing at home, 100 poses each of getaway car and truck: 3400 place checks, 0 places shut off, in 0 poses; 34 places under the car itself
+exit 0

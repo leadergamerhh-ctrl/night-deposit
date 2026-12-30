@@ -1,0 +1,9 @@
+  square from home_shelves: HELD at 25.47 -10.73
+    doors:shutter 1 back 1 1 1 1; ajar 1.75 1.75 1.75 1.83 1.66 1.66 0.00 0.00; mate 7.62 13.21 task 0; mate 1.58 13.40 task 0; mate 3.43 13.18 task 0; path 2
+  from home_shelves: stepped aside 101 times
+  to home_front: stepped aside 8 times
+  to home_side: stepped aside 7 times
+carry seed 14 from square: 120 walks with a bag through the keys, 11.5 km, 1 failed; 180 throws: 0 not thrown, 0 without a way, 0 not taken again, 20 into the car or taken by the crew; longest step 66.85 at 71.3 -22.4, stepped aside 181, bad views 0
+  eye: 764981 pictures, 0 nearer than 3 cm (cut open), 0 nearer than 8 cm, least 0.160 at 79.5 -32.5
+eye against cars: 764981 pictures, nearer than 3 cm 0, than 8 cm 0, least 0.266 at 53.7 -17.8
+exit 0

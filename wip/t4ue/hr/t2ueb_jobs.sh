@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/936695750120/scratchpad/t4ue/hr/run_a; nice -n 10 timeout 4500 ../t1play /tmp/claude-0/s/936695750120/scratchpad/t4ue/h/map_main.txt jobs 0 40 3 /tmp/claude-0/s/936695750120/scratchpad/t4ue/hr/rec_a > ../jobs_a.txt 2>&1; echo "jobs exit $?" >> ../nights_done

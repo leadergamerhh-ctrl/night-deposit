@@ -1,0 +1,30 @@
+  stands over a minute: car 75 model 2 at 14.7 -12.0 yaw -92, minute 1.3
+  stands over a minute: car 76 model 1 at 24.8 -8.3 yaw 92, minute 1.5
+  stands over a minute: car 74 model 3 at 31.4 -8.2 yaw 91, minute 1.6
+  stands over a minute: car 79 model 2 at 7.5 -11.9 yaw -87, minute 2.5
+he at 2 -2: 15 min, 10 km driven by traffic, on average 12.0 cars; longest stand 884 s at 14.7 -12.0, 13 over a minute; deepest in another car 0.00 m (0 looks)
+  stands over a minute: car 75 model 2 at -29.6 21.8 yaw -180, minute 1.0
+  stands over a minute: car 79 model 2 at -29.7 28.6 yaw 174, minute 1.3
+  stands over a minute: car 74 model 3 at -25.6 8.4 yaw -2, minute 2.4
+  stands over a minute: car 78 model 0 at -25.8 -23.2 yaw 0, minute 2.5
+he at -91 27: 15 min, 7 km driven by traffic, on average 12.0 cars; longest stand 900 s at -29.6 21.8, 14 over a minute; deepest in another car 0.01 m (0 looks)
+  stands over a minute: car 82 model 1 at 15.1 -12.0 yaw -90, minute 1.7
+  stands over a minute: car 75 model 2 at 8.0 -11.9 yaw -86, minute 2.3
+  stands over a minute: car 83 model 2 at 0.9 -12.0 yaw -91, minute 2.3
+  stands over a minute: car 73 model 4 at -6.4 -12.0 yaw -88, minute 2.9
+he at 71 -22: 15 min, 10 km driven by traffic, on average 12.0 cars; longest stand 856 s at 15.1 -12.0, 18 over a minute; deepest in another car 0.01 m (0 looks)
+  stands over a minute: car 79 model 2 at -40.8 -12.0 yaw -89, minute 1.4
+  stands over a minute: car 74 model 3 at -47.4 -12.0 yaw -90, minute 1.8
+  stands over a minute: car 77 model 0 at -14.6 -8.2 yaw 91, minute 2.2
+  stands over a minute: car 76 model 1 at -29.9 20.6 yaw -176, minute 2.4
+he at -27 57: 15 min, 12 km driven by traffic, on average 12.0 cars; longest stand 876 s at -40.8 -12.0, 13 over a minute; deepest in another car 0.01 m (0 looks)
+  stands over a minute: car 75 model 2 at 14.6 -12.0 yaw -92, minute 1.6
+  stands over a minute: car 79 model 2 at 7.5 -12.0 yaw -88, minute 1.7
+  stands over a minute: car 73 model 4 at 32.2 -8.4 yaw 92, minute 3.3
+  stands over a minute: car 81 model 0 at 24.9 -8.7 yaw 83, minute 3.3
+he at 57 -76: 15 min, 11 km driven by traffic, on average 12.0 cars; longest stand 866 s at 14.6 -12.0, 15 over a minute; deepest in another car 0.01 m (0 looks)
+  stands over a minute: car 80 model 0 at -40.8 -12.0 yaw -89, minute 1.8
+  stands over a minute: car 82 model 1 at -29.8 23.8 yaw 176, minute 2.0
+  stands over a minute: car 77 model 0 at -48.2 -12.1 yaw -92, minute 3.8
+  stands over a minute: car 78 model 0 at -29.7 28.2 yaw 177, minute 3.8
+he at -94 -78: 15 min, 15 km driven by traffic, on average 12.0 cars; longest stand 841 s at -29.4 21.3, 13 over a minute; deepest in another car 0.01 m (0 looks)

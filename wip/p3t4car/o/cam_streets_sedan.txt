@@ -1,0 +1,41 @@
+7783270 triangles below 7 m
+control 0.0 -10.0 0.5: 0.58 SM_Street_12m
+control -24.7 -10.0 1.0: 1.09 SM_Intersection
+control -50.0 0.6 2.0: 0.31 SM_House_Hotel
+control -50.0 -0.8 3.0: 0.77 SM_House_Hotel
+control -60.0 -0.7 1.0: 0.57 SM_House_Tenement
+control -60.0 -0.7 1.5: 0.65 SM_House_Tenement
+control -60.0 -0.7 2.0: 0.65 SM_House_Tenement
+control -60.0 -0.7 2.5: 0.66 SM_House_Tenement
+control -60.0 -0.7 3.0: 0.65 SM_House_Tenement
+control -60.0 -0.7 3.5: 0.70 SM_House_Tenement
+control -60.0 -0.7 4.0: 0.51 SM_House_Tenement
+control -60.0 -0.7 4.5: 0.57 SM_House_Tenement
+ray SM_House_Tenement
+  car -85.9 -80.4 -90 v 0.0 cam -91.5 -80.4 2.0
+  car -68.4 -12.0 -90 v 12.1 cam -74.9 -12.0 2.3
+  car -55.3 56.4 90 v 12.1 cam -48.8 56.4 2.3
+  car -98.1 -64.6 0 v 6.6 cam -98.1 -70.6 2.1
+  car 54.6 -50.8 0 v 12.1 cam 54.6 -57.2 2.3
+  car 111.0 16.7 180 v 4.1 cam 111.1 22.6 2.1
+  car -86.8 14.1 -90 v 3.5 cam -92.6 14.1 2.1
+  car -18.4 -34.3 -90 v 3.4 cam -24.2 -34.3 2.1
+  car 69.0 -54.3 -90 v 8.4 cam 62.8 -54.3 2.2
+  car -87.7 27.1 -90 v 1.2 cam -93.4 27.1 2.0
+  car -31.4 -54.3 -90 v 7.2 cam -37.5 -54.3 2.2
+  car -47.3 14.1 90 v 1.1 cam -41.7 14.1 2.0
+  car 55.0 -52.7 61 v 8.1 cam 60.5 -55.2 2.2
+  car 44.5 14.2 -75 v 0.9 cam 39.1 12.7 2.0
+  car 57.1 -53.2 -105 v 3.7 cam 51.5 -51.7 2.1
+  car 44.9 14.1 -90 v 2.3 cam 39.2 14.1 2.0
+  car -52.8 -3.2 -165 v 4.0 cam -54.3 2.4 2.1
+  car -60.2 -35.5 95 v 9.4 cam -53.9 -34.9 2.2
+  car -60.1 15.6 90 v 11.0 cam -53.7 15.6 2.3
+  car 64.4 32.7 -90 v 4.4 cam 58.6 32.7 2.1
+634 drives, 18 did not fit
+back lanes: 43787 pictures; eye within 5 cm of a drawn thing 0 (0.00 %), nearest 0.300 m; car wholly hidden 0, longest 0.00 s
+   longest hidden at car 0.0 0.0 0 eye 0.00 0.00 0.00
+lanes, close to a wall: 12055 pictures; eye within 5 cm of a drawn thing 0 (0.00 %), nearest 0.300 m; car wholly hidden 0, longest 0.00 s
+   longest hidden at car 0.0 0.0 0 eye 0.00 0.00 0.00
+streets: 20597 pictures; eye within 5 cm of a drawn thing 0 (0.00 %), nearest 0.300 m; car wholly hidden 0, longest 0.00 s
+   longest hidden at car 0.0 0.0 0 eye 0.00 0.00 0.00

@@ -1,0 +1,8 @@
+  siege seed 7224 level 2 how 3 pad from the street: lost after 158 s, inside at 26 for 3 s, police inside 0, heat 1, at -91.0 18.0, bags 5 share 0
+how 0 paid, had been inside: 12
+how 1 paid, had been inside: 12
+how 2 lost: 1
+how 2 paid, had been inside: 11
+how 3 lost: 1
+how 3 lost, had been inside: 1
+how 3 paid, had been inside: 10

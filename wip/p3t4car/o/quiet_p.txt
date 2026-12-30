@@ -1,0 +1,7 @@
+controller     quiet seed 7601, car in the alley: PAID after 215 s, chase 30 s, heat 0, out of the car 1 times; bags in car 6, lost 0, counted 6, $1010; longest stand 1 s at -36 41; 2 s near home; jobs +1; eye step 0.23, bad 0, no car 0, in wall 0
+controller     quiet seed 7602, car in the alley: PAID after 174 s, chase 19 s, heat 0, out of the car 1 times; bags in car 8, lost 0, counted 8, $1200; longest stand 2 s at -36 33; 2 s near home; jobs +1; eye step 0.31, bad 0, no car 0, in wall 0
+controller     quiet seed 7603, car in the alley: PAID after 461 s, chase 152 s, heat 3, out of the car 1 times; bags in car 4, lost 0, counted 4, $181; longest stand 4 s at -37 32; 3 s near home; jobs +1; eye step 0.43, bad 0, no car 0, in wall 0
+controller     quiet seed 7604, car in the alley: PAID after 349 s, chase 29 s, heat 0, out of the car 1 times; bags in car 5, lost 0, counted 5, $212; longest stand 3 s at -70 29; 2 s near home; jobs +1; eye step 0.26, bad 0, no car 0, in wall 0
+controller     quiet seed 7605, car in the alley: PAID after 596 s, chase 235 s, heat 3, out of the car 1 times; bags in car 6, lost 0, counted 6, $715; longest stand 30 s at 17 52; 2 s near home; jobs +1; eye step 0.71, bad 0, no car 0, in wall 0
+controller     quiet seed 7606, car in the alley: PAID after 240 s, chase 34 s, heat 0, out of the car 1 times; bags in car 5, lost 0, counted 5, $940; longest stand 6 s at -71 30; 2 s near home; jobs +1; eye step 0.26, bad 0, no car 0, in wall 0
+controller quiet: 6 of 6 paid

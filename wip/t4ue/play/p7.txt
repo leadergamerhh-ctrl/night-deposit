@@ -1,0 +1,32 @@
+LOG NR_GAME light: simple, exposure 3.25, sky 3.40, mist 1.00 of the map
+LOG NR_GAME town: 21 movers, 19 panes, 48 traffic lights, 117 lamps, 7 of the shop, 6 at home, 28 neon signs, 8 roofs, 10 signs
+LOG NR_GAME sound: 443 takes and 306 lines wanted, 0 missing, music ready
+LOG NR_GAME quality 1: level 1, 85 percent of the dots
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 83.9
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 86.1
+SHOT 560 103.1
+PASS NIGHT  7 loud front, street, Union and northern alley seed 1518: lost $0, loaded 4, bags lost 0, loud, car in the street, clock 276 ride 71 s, on foot 7 s, longest stand 46 s at -4.0 -6.0, heat 3, way:; jump 2.66; 44 s of work
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 86.1
+PASS NIGHT  7 loud front, street, Union and northern alley seed 1523: PAID $136, loaded 4, bags lost 0, loud, car in the street, clock 521 ride 308 s, on foot 7 s, longest stand 21 s at 48.9 -74.6, heat 4, way: NorthAlley back_gate hideout garage_door Quay/lane Canal/Quay Canal/Union court; jump 2.65; 61 s of work
+PASS rain drops outside 7790888, garage 0, shop 0, car 0; panes wrong 0, dash wrong 0
+worst picture 123.5 ms, mean 2.09 ms, 48182 pictures
+ALL OK

@@ -1,0 +1,2 @@
+PASS browser: 61 houses that cannot be entered, 61 shut doors
+PASS Unreal: 61 houses that cannot be entered, 61 shut doors

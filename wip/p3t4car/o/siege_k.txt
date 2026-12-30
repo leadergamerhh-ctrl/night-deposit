@@ -1,0 +1,5 @@
+how 0 paid, had been inside: 12
+how 1 paid, had been inside: 12
+how 2 lost: 1
+how 2 paid, had been inside: 11
+how 3 paid, had been inside: 12

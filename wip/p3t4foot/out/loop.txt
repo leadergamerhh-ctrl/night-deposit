@@ -1,0 +1,8 @@
+begins at -77.5 27.1, linked 1 home 1
+  out by garage_door 1, to the shop 1 in 31 s, the shop offers itself 1, E: screen 3 stage 0 at 7.6 -2.2
+  out by back_gate 1, to the shop 1 in 25 s, the shop offers itself 1, E: screen 3 stage 0 at 7.6 -2.2
+  out by home_front 1, to the shop 1 in 30 s, the shop offers itself 1, E: screen 3 stage 0 at 7.6 -2.2
+  out by home_side 1, to the shop 1 in 29 s, the shop offers itself 1, E: screen 3 stage 0 at 7.6 -2.2
+  to the table 1, E: board 1
+  to the table 1, E: board 1
+exit 0

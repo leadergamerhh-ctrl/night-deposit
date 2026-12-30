@@ -1,0 +1,21 @@
+seed 300 minute 17: traffic car 75 stands 3 min at -94.3 -23.3 yaw 0, he at -77.5 27.1 sees it 0
+   drives home by Canal Street past it: yes
+seed 301 minute 17: traffic car 75 stands 3 min at -94.3 -23.3 yaw 0, he at -77.5 27.1 sees it 0
+   drives home by Canal Street past it: yes
+seed 302 minute 15: traffic car 81 stands 3 min at -94.2 -23.2 yaw -1, he at -77.5 27.1 sees it 0
+   drives home by Canal Street past it: yes
+seed 303 minute 15: traffic car 81 stands 3 min at -94.2 -23.2 yaw -1, he at -77.5 27.1 sees it 0
+   drives home by Canal Street past it: yes
+seed 304 minute 17: traffic car 83 stands 3 min at -64.7 -12.9 yaw 33, he at -77.5 27.1 sees it 0
+   drives home by Canal Street past it: yes
+seed 305 minute 17: traffic car 83 stands 3 min at -64.7 -12.9 yaw 33, he at -77.5 27.1 sees it 0
+   drives home by Canal Street past it: yes
+seed 306: none in 20 min
+seed 307: none in 20 min
+seed 308: none in 20 min
+seed 309: none in 20 min
+seed 310: none in 20 min
+seed 311: none in 20 min
+seed 312: none in 20 min
+seed 313: none in 20 min
+6 of 14 walks of 20 min

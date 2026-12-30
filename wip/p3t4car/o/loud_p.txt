@@ -1,0 +1,7 @@
+controller     loud seed 7401, car in the -: lost after 300 s, chase 0 s, heat 0, out of the car 0 times; bags in car 0, lost 0, counted 7, $0; longest stand 0 s at 0 0; 0 s near home; jobs +1; eye step 0.12, bad 0, no car 0, in wall 0
+controller     loud seed 7402, car in the -: lost after 343 s, chase 0 s, heat 0, out of the car 0 times; bags in car 0, lost 0, counted 7, $0; longest stand 0 s at 0 0; 0 s near home; jobs +1; eye step 0.13, bad 0, no car 0, in wall 0
+controller     loud seed 7403, car in the street: PAID after 451 s, chase 170 s, heat 3, out of the car 1 times; bags in car 6, lost 0, counted 6, $747; longest stand 4 s at 29 -76; 2 s near home; jobs +1; eye step 0.35, bad 0, no car 0, in wall 0
+controller     loud seed 7404, car in the alley: PAID after 439 s, chase 156 s, heat 3, out of the car 1 times; bags in car 6, lost 0, counted 6, $500; longest stand 3 s at 55 -63; 2 s near home; jobs +1; eye step 0.35, bad 0, no car 0, in wall 0
+controller     loud seed 7405, car in the street: PAID after 616 s, chase 373 s, heat 3, out of the car 1 times; bags in car 5, lost 0, counted 5, $233; longest stand 8 s at 47 54; 2 s near home; jobs +1; eye step 0.49, bad 0, no car 0, in wall 0
+controller     loud seed 7406, car in the alley: lost after 353 s, chase 52 s, heat 3, out of the car 2 times; bags in car 8, lost 4, counted 8, $0; longest stand 6 s at -74 64; 0 s near home; jobs +1; eye step 0.24, bad 0, no car 0, in wall 0
+controller loud: 3 of 6 paid

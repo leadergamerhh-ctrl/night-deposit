@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/936695750120/scratchpad/p3t4foot; I="-Irepo/Source/NickelRain -Irepo/Source/NickelRain/Core -Irepo/Source/NickelRain/Tests/plain -Irepo/Web -Irepo/Tests -I."; nice -n 10 g++ -std=c++20 -O2 -w -DNR_GAME_CHECK $I p3t4foot_keys.cpp -o b/keys.new 2>&1 | grep -E "error" | head; mv b/keys.new b/keys

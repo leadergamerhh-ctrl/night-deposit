@@ -1,0 +1,51 @@
+79 boards that name a place
+PASS Cannery Street and Quay Road, corner south west (-105.0, -87.3): SM_Way_Boards at -89, -61, 31 m away, 65 pixels high, 100% of it seen
+PASS Cannery Street and Quay Road, corner north west (-105.0, -69.7): SM_Way_Boards at -89, -61, 19 m away, 105 pixels high, 100% of it seen
+PASS Cannery Street and Quay Road, corner south east (-87.4, -87.3): SM_Way_Boards at -89, -61, 27 m away, 76 pixels high, 100% of it seen
+PASS Cannery Street and Quay Road, corner north east (-87.4, -69.7): SM_Way_Boards at -89, -61, 11 m away, 190 pixels high, 100% of it seen
+PASS Cannery Street and Union Avenue, corner south west (-36.5, -87.3): SM_Way_Turns at -20, -61, 31 m away, 66 pixels high, 100% of it seen
+PASS Cannery Street and Union Avenue, corner north west (-36.5, -69.7): SM_Way_Turns at -20, -61, 19 m away, 110 pixels high, 100% of it seen
+PASS Cannery Street and Union Avenue, corner south east (-18.9, -87.3): SM_Way_Turns at -20, -61, 26 m away, 77 pixels high, 72% of it seen
+PASS Cannery Street and Union Avenue, corner north east (-18.9, -69.7): SM_Way_Turns at -20, -61, 9 m away, 221 pixels high, 100% of it seen
+PASS Cannery Street and Railway Avenue, corner south west (43.9, -87.3): SM_Way_Turns at 60, -61, 31 m away, 56 pixels high, 100% of it seen
+PASS Cannery Street and Railway Avenue, corner north west (43.9, -69.7): SM_Way_Turns at 60, -61, 18 m away, 94 pixels high, 100% of it seen
+note Cannery Street and Railway Avenue, corner south east (61.5, -87.3): no board that names a place can be read, the houses and landmarks must do
+PASS Cannery Street and Railway Avenue, corner north east (61.5, -69.7): SM_Way_Turns at 60, -61, 9 m away, 187 pixels high, 100% of it seen
+note Cannery Street and Foundry Road, corner south west (100.4, -87.3): no board that names a place can be read, the houses and landmarks must do
+note Cannery Street and Foundry Road, corner north west (100.4, -69.7): no board that names a place can be read, the houses and landmarks must do
+note Cannery Street and Foundry Road, corner south east (118.0, -87.3): no board that names a place can be read, the houses and landmarks must do
+note Cannery Street and Foundry Road, corner north east (118.0, -69.7): no board that names a place can be read, the houses and landmarks must do
+PASS Canal Street and Quay Road, corner south west (-105.0, -18.9): SM_Way_Adverts at -86, -26, 20 m away, 131 pixels high, 100% of it seen
+PASS Canal Street and Quay Road, corner north west (-105.0, -1.3): SM_Way_Adverts at -86, 5, 20 m away, 132 pixels high, 100% of it seen
+PASS Canal Street and Quay Road, corner south east (-87.4, -18.9): SM_Way_Pointers at -105, -10, 23 m away, 142 pixels high, 100% of it seen
+PASS Canal Street and Quay Road, corner north east (-87.4, -1.3): SM_Way_Pointers at -105, -10, 23 m away, 142 pixels high, 100% of it seen
+PASS Canal Street and Union Avenue, corner south west (-36.5, -18.9): SM_Way_Adverts at -18, -26, 20 m away, 131 pixels high, 100% of it seen
+PASS Canal Street and Union Avenue, corner north west (-36.5, -1.3): SM_Way_Shop at 3, -2, 41 m away, 139 pixels high, 78% of it seen
+PASS Canal Street and Union Avenue, corner south east (-18.9, -18.9): SM_Way_Shop at 3, -2, 30 m away, 191 pixels high, 100% of it seen
+PASS Canal Street and Union Avenue, corner north east (-18.9, -1.3): SM_Way_Shop at 3, -2, 24 m away, 234 pixels high, 83% of it seen
+PASS Canal Street and Railway Avenue, corner south west (43.9, -18.9): SM_Way_Shop at 4, -2, 45 m away, 127 pixels high, 100% of it seen
+PASS Canal Street and Railway Avenue, corner north west (43.9, -1.3): SM_Way_Railway at 47, -10, 11 m away, 72 pixels high, 100% of it seen
+PASS Canal Street and Railway Avenue, corner south east (61.5, -18.9): SM_Way_Adverts at 43, -26, 20 m away, 131 pixels high, 100% of it seen
+PASS Canal Street and Railway Avenue, corner north east (61.5, -1.3): SM_Way_Adverts at 43, 5, 20 m away, 133 pixels high, 83% of it seen
+note Canal Street and Foundry Road, corner south west (100.4, -18.9): no board that names a place can be read, the houses and landmarks must do
+note Canal Street and Foundry Road, corner north west (100.4, -1.3): no board that names a place can be read, the houses and landmarks must do
+note Canal Street and Foundry Road, corner south east (118.0, -18.9): no board that names a place can be read, the houses and landmarks must do
+note Canal Street and Foundry Road, corner north east (118.0, -1.3): no board that names a place can be read, the houses and landmarks must do
+PASS Chandler Street and Quay Road, corner south west (-105.0, 49.5): SM_Way_Adverts at -86, 5, 48 m away, 56 pixels high, 100% of it seen
+note Chandler Street and Quay Road, corner north west (-105.0, 67.1): no board that names a place can be read, the houses and landmarks must do
+PASS Chandler Street and Quay Road, corner south east (-87.4, 49.5): SM_Way_Pointers at -105, 58, 20 m away, 159 pixels high, 100% of it seen
+PASS Chandler Street and Quay Road, corner north east (-87.4, 67.1): SM_Way_Pointers at -105, 58, 20 m away, 159 pixels high, 100% of it seen
+PASS Chandler Street and Union Avenue, corner south west (-36.5, 49.5): SM_Way_Bells at -40, 50, 5 m away, 108 pixels high, 100% of it seen
+note Chandler Street and Union Avenue, corner north west (-36.5, 67.1): no board that names a place can be read, the houses and landmarks must do
+PASS Chandler Street and Union Avenue, corner south east (-18.9, 49.5): SM_Way_Bells at -40, 50, 21 m away, 24 pixels high, 100% of it seen
+note Chandler Street and Union Avenue, corner north east (-18.9, 67.1): no board that names a place can be read, the houses and landmarks must do
+PASS Chandler Street and Railway Avenue, corner south west (43.9, 49.5): SM_Way_Pointers at 41, 67, 18 m away, 174 pixels high, 78% of it seen
+note Chandler Street and Railway Avenue, corner north west (43.9, 67.1): no board that names a place can be read, the houses and landmarks must do
+PASS Chandler Street and Railway Avenue, corner south east (61.5, 49.5): SM_Way_Pointers at 41, 67, 28 m away, 116 pixels high, 72% of it seen
+note Chandler Street and Railway Avenue, corner north east (61.5, 67.1): no board that names a place can be read, the houses and landmarks must do
+PASS Chandler Street and Foundry Road, corner south west (100.4, 49.5): SM_Way_Turns at 118, 58, 20 m away, 111 pixels high, 100% of it seen
+PASS Chandler Street and Foundry Road, corner north west (100.4, 67.1): SM_Way_Turns at 118, 58, 20 m away, 111 pixels high, 100% of it seen
+note Chandler Street and Foundry Road, corner south east (118.0, 49.5): no board that names a place can be read, the houses and landmarks must do
+note Chandler Street and Foundry Road, corner north east (118.0, 67.1): no board that names a place can be read, the houses and landmarks must do
+PASS the mouth of the alley on Union Avenue (-22.0, 14.2): SM_Way_Boards at -11, 14, 12 m away, 66 pixels high, 100% of it seen
+PASSED: a named place can be read where a board must lead on

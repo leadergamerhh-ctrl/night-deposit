@@ -1,0 +1,23 @@
+pipe           from -50.5 -70.2 stands at -50.53 -69.00; body middle to drawn 0.283 M_BldGold; drawn thing ahead at 0.25 m SM_House_Tenement|-|-|-44.44|-68.44
+pipe           from -85.5 -70.2 stands at -85.53 -69.00; body middle to drawn 0.283 M_BldGold; drawn thing ahead at 0.25 m SM_House_Tenement|-|-|-79.44|-68.44
+pipe           from 86.4 -70.2 stands at 86.37 -69.00; body middle to drawn 0.284 M_BldGold; drawn thing ahead at 0.25 m SM_House_Tenement|-|-|92.44|-68.44
+pipe           from 62.7 28.7 stands at 62.67 29.85; body middle to drawn 0.141 M_BldBrownstone; drawn thing ahead at 0.30 m SM_House_Tenement|-|-|62.94|24.12
+pipe           from -72.5 -2.0 stands at -72.53 -0.56; body middle to drawn 0.283 M_BldGold; drawn thing ahead at 0.25 m SM_House_Tenement|-|-|-66.44|0.00
+pipe           from 76.4 -2.0 stands at 76.37 -0.56; body middle to drawn 0.284 M_BldGold; drawn thing ahead at 0.25 m SM_House_Tenement|-|-|82.44|0.00
+rail north     from 52.7 65.0 stands at 52.70 68.14; body middle to drawn 9.000 -; drawn thing ahead at 9.00 m -
+rail north W   from 45.0 65.0 stands at 44.88 68.14; body middle to drawn 9.000 -; drawn thing ahead at 0.65 m SM_Barricade|-|-|45.26|68.77
+rail south     from 52.7 -85.0 stands at 52.70 -88.34; body middle to drawn 9.000 -; drawn thing ahead at 0.70 m SM_Barricade|-|-|51.17|-88.97
+rail south E   from 60.0 -85.0 stands at 60.00 -85.44; body middle to drawn 0.291 M_PR_Cast; drawn thing ahead at 0.25 m SM_TrafficSignal|-|-|60.07|-85.89
+velvet         from 13.7 -2.5 stands at 13.74 1.23; body middle to drawn 0.292 M_BldGold; drawn thing ahead at 0.30 m SM_House_VelvetHour|-|-|13.70|0.00
+velvet 2       from -78.9 46.5 stands at -78.86 64.67; body middle to drawn 0.450 M_GndPavingB; drawn thing ahead at 3.60 m SM_House_Tenement|-|-|-77.22|68.44
+chandler W end from -100.0 58.3 stands at -105.96 58.30; body middle to drawn 0.181 M_BldLimeDark; drawn thing ahead at 0.15 m SM_House_Hotel|-|-|-106.26|62.90
+chandler E end from 112.0 58.3 stands at 118.96 58.30; body middle to drawn 0.151 M_BldBrownstone; drawn thing ahead at 0.15 m SM_House_Tenement|-|-|119.26|55.40
+canal W end    from -100.0 -10.0 stands at -105.96 -10.00; body middle to drawn 9.000 -; drawn thing ahead at 0.70 m SM_Bld_Ferry|-|-|-106.26|-10.10
+cannery W end  from -100.0 -78.5 stands at -105.96 -78.50; body middle to drawn 0.151 M_BldBrownstone; drawn thing ahead at 0.15 m SM_House_Tenement|-|-|-106.26|-75.60
+union N        from -27.7 60.0 stands at -27.70 68.14; body middle to drawn 9.000 -; drawn thing ahead at 0.60 m SM_Bld_Radio|-|-|-27.72|68.44
+union S        from -27.7 -82.0 stands at -27.70 -88.34; body middle to drawn 9.000 -; drawn thing ahead at 0.55 m SM_Bld_Pier|-|-|-27.72|-88.64
+quay N         from -96.0 62.0 stands at -95.95 68.14; body middle to drawn 0.171 M_BldBrownstone; drawn thing ahead at 0.15 m SM_House_Tenement|-|-|-90.22|68.44
+quay S         from -96.0 -82.0 stands at -96.00 -88.34; body middle to drawn 0.171 M_BldBrownstone; drawn thing ahead at 0.15 m SM_House_Tenement|-|-|-90.22|-88.64
+foundry N      from 109.0 62.0 stands at 109.00 66.97; body middle to drawn 0.436 M_BldBrownstone; drawn thing ahead at 0.75 m SM_House_Tenement|-|-|108.42|68.44
+foundry S      from 109.0 -82.0 stands at 109.00 -87.17; body middle to drawn 0.436 M_BldBrownstone; drawn thing ahead at 0.75 m SM_House_Tenement|-|-|108.42|-88.64
+exit 0

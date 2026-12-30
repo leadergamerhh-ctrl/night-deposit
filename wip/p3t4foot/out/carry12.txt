@@ -1,0 +1,5 @@
+  to bank_front: stepped aside 4 times
+carry seed 12 from hideout: 120 walks with a bag through the keys, 8.6 km, 0 failed; 180 throws: 0 not thrown, 0 without a way, 0 not taken again, 29 into the car or taken by the crew; longest step 92.89 at -80.5 27.1, stepped aside 33, bad views 0
+  eye: 569131 pictures, 0 nearer than 3 cm (cut open), 0 nearer than 8 cm, least 0.156 at 36.1 2.7
+eye against cars: 569131 pictures, nearer than 3 cm 0, than 8 cm 0, least 0.217 at 53.7 -18.1
+exit 0

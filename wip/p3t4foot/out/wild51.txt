@@ -1,0 +1,3 @@
+wild seed 51: 120 walks of 40 s by keys, 12 km, 88 climbs: 0 stuck, 0 needed blind tries, 0 bags lost; longest step 0.13 at -6.4 -6.5, bad views 0; eye 412933 pictures, 0 nearer than 3 cm, 0 nearer than 8 cm
+eye against cars: 412933 pictures, nearer than 3 cm 0, than 8 cm 0, least 0.180 at -56.9 21.9
+exit 0

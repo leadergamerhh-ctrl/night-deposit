@@ -1,0 +1,29 @@
+way                                runs paid lost open  seconds of job, way home; notes
+quiet, back door, car                 1    1    0    0  285, 211; eye pictures 17174, nearer than 3 cm 0
+      eye 0.001 m at 4.93 14.08 1.20 (body 4.90 13.39 lean 0.00 climb 0.00 slide 0.00 eyeH 1.62 floor 0.00) CAR model 5 at 4.90 14.77 yaw 1.57 speed -0.00 by 0 id 148 frame 16974
+quiet, skylight, car                  1    1    0    0  300, 266; eye pictures 18178, nearer than 3 cm 0
+quiet, cellar grate, car              1    1    0    0  135, 37; eye pictures 6011, nearer than 3 cm 0
+quiet, back door, home on foot        1    0    1    0  289, 46; eye pictures 17986, nearer than 3 cm 0 (lost run 0 after 289 s job, 46 s home)
+loud, front smashed, street           1    1    0    0  242, 386; eye pictures 14688, nearer than 3 cm 0
+      eye 0.002 m at 0.36 -8.63 1.24 (body 0.40 -9.41 lean 0.00 climb 0.00 slide 0.00 eyeH 1.62 floor -0.13) CAR model 5 at 0.40 -8.00 yaw 1.57 speed -0.00 by 0 id 130 frame 14417
+loud, front smashed, alley            1    1    0    0  222, 680; eye pictures 13813, nearer than 3 cm 0
+      eye 0.001 m at 4.93 14.08 1.20 (body 4.90 13.39 lean 0.00 climb 0.00 slide 0.00 eyeH 1.62 floor 0.00) CAR model 5 at 4.90 14.77 yaw 1.57 speed -0.00 by 0 id 129 frame 13175
+loud, open door, street               1    1    0    0  241, 850; eye pictures 15548, nearer than 3 cm 0
+      eye 0.014 m at 0.44 -8.64 1.19 (body 0.40 -9.41 lean 0.00 climb 0.00 slide 0.00 eyeH 1.62 floor -0.13) CAR model 5 at 0.40 -8.00 yaw 1.57 speed -0.00 by 0 id 134 frame 14250
+loud, open door, alley                1    0    1    0  244, 35; eye pictures 14826, nearer than 3 cm 0 (lost run 0 after 244 s job, 35 s home)
+loud, back door, street               1    0    1    0  300, 130; eye pictures 18359, nearer than 3 cm 0 (lost run 0 after 300 s job, 130 s home)
+      eye 0.002 m at 0.38 -8.63 1.24 (body 0.40 -9.41 lean 0.00 climb 0.00 slide 0.00 eyeH 1.62 floor -0.13) CAR model 5 at 0.40 -8.00 yaw 1.57 speed -0.00 by 0 id 144 frame 17850
+      eye 0.045 m at 0.10 -7.37 1.31 (body 0.40 -9.41 lean 0.00 climb 0.00 slide 0.00 eyeH 1.62 floor -0.13) CAR model 5 at 0.40 -8.00 yaw 1.57 speed -0.00 by 0 id 144 frame 17843
+loud, back door, alley                1    0    0    1  1321, 0; eye pictures 79200, nearer than 3 cm 0
+      run 0 never ended: stage 0 at 2.9 12.0, doing round the back, heat 0 known 0 seen 0
+loud, skylight, street                1    0    1    0  281, 208; eye pictures 17365, nearer than 3 cm 0 (lost run 0 after 281 s job, 208 s home)
+      eye 0.004 m at 0.41 -8.62 1.24 (body 0.40 -9.41 lean 0.00 climb 0.00 slide 0.00 eyeH 1.62 floor -0.13) CAR model 5 at 0.40 -8.00 yaw 1.57 speed -0.00 by 0 id 125 frame 16696
+loud, skylight, alley                 1    1    0    0  282, 726; eye pictures 17407, nearer than 3 cm 0
+      held 8 s: shooting at 3.3 6.5 x1
+loud, grate, street                   1    1    0    0  288, 282; eye pictures 17345, nearer than 3 cm 0
+loud, grate, alley                    1    0    1    0  281, 164; eye pictures 17418, nearer than 3 cm 0 (lost run 0 after 281 s job, 164 s home)
+loud, front, last part on foot        1    0    1    0  235, 24; eye pictures 14575, nearer than 3 cm 0 (lost run 0 after 235 s job, 24 s home)
+loud, back, whole way on foot         1    0    1    0  273, 168; eye pictures 16921, nearer than 3 cm 0 (lost run 0 after 273 s job, 168 s home)
+jobs: 16 played, 8 paid, 1 never ended
+eye against cars: 316814 pictures, nearer than 3 cm 11, than 8 cm 23, least 0.001 at 4.9 14.1
+exit 0

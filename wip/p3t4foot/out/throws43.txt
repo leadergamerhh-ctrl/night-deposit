@@ -1,0 +1,2 @@
+throws seed 43: 400 thrown at bad places: 0 out of reach, 0 no way for the keys, 0 not taken, 0 put back by the rules, 7 taken by crew or car
+exit 0

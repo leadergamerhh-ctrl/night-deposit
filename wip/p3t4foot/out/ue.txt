@@ -1,0 +1,11 @@
+game exit 0 : 3159 passed, 0 failed
+check_solid exit 0 : PASSED: what stops him is where it is drawn
+check_ways exit 0 : PASSED: a named place can be read where a board must lead on
+check_doors exit 0 : PASS Unreal: 61 houses that cannot be entered, 61 shut doors
+check_closed exit 0 : PASS the town closes every view
+check_game exit 0 : GAME CHECK OK
+town_py exit 0 : TOWN CHECK OK
+trial exit 0 : 10443 passed, 0 failed
+town exit 0 : TOWN PLAN OK
+people exit 0 : 
+UE DONE

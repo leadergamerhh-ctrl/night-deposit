@@ -1,0 +1,10 @@
+119 models, 1031 things
+6249840 triangles below 3.4 m
+2476162 places he can stand, 121565 times pressed against something, eye never nearer than 9.000 m
+PASS the eye nearer than 3 cm to something drawn: 0 spots
+5434344 times leaning, 11144 climbs
+PASS the eye nearer than 3 cm to something drawn, leaning: 0 spots
+PASS the eye nearer than 3 cm to something drawn, climbing: 0 spots
+PASS the middle of the body nearer than 9 cm to something drawn, knee to head: 0 spots
+PASS stopped with more than 0.55 m of nothing before his chest: 0 spots
+PASSED: what stops him is where it is drawn

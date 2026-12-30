@@ -1,0 +1,15 @@
+6 nights (5 ended), 5017871 pictures of people, 66.13 us each, 78618 m walked
+poses: 0:1033705 1:2725569 2:379921 3:97664 4:10994 5:6027 6:15544 7:0 8:1624 9:0 10:28323 11:3116 12:9408 13:590238 14:5144 15:11473 16:45010 17:0 18:9216 19:122 20:44773 21:0
+kinds: 0:76757 1:895997 2:98116 3:3151 4:20969 5:42904 6:13570 7:2073782 8:1467088 9:108462 10:108474 11:108601 12:0
+jumps by pose: 11:7 13:3
+slides over 4 mm by pose: 0:42 1:21 2:37 3:28 6:8 15:2
+ok    bodies with a bone nowhere                                         0.0000 (at most 0.0000)
+ok    a forearm changes its length, m                                    0.0000 (at most 0.0020)
+ok    a planted foot slides, m for each m walked                         0.0009 (at most 0.0300)
+ok    slide in one picture, 99 of 100 planted feet, m                    0.0000 (at most 0.0020)
+ok    the worst slide in one picture, m                                  0.0219 (at most 0.0500)
+ok    planted feet more than 3.5 cm in the ground, share                 0.0000 (at most 0.0100)
+ok    aimed guns more than 8 degrees beside the aim, share               0.0000 (at most 0.0300)
+ok    a hand beside its grip while aiming, m                             0.0025 (at most 0.0300)
+ok    body jumps more than 11 cm in one picture, share                   0.0000 (at most 0.0000)
+9 ok, 0 failed

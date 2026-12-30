@@ -1,0 +1,3 @@
+  NOT TAKEN now at 4.90 14.80 by -2 loaded 1 fly -0.01 lost 1, doorway from -4.73 20.96 yaw -2.74 pitch -0.11 run 1 bag -2.69 15.86 stands -0.52 15.69 offer 
+throws seed 41: 400 thrown at bad places: 0 out of reach, 0 no way for the keys, 1 not taken, 0 put back by the rules, 1 taken by crew or car
+exit 0

@@ -1,0 +1,10 @@
+pictures: 40 s at 144 a second, nobody faster than 2.3 m/s, no car faster than 11.9 m/s, the player at most 44.2 mm from picture to picture, 40 own steps, 0 of others
+out of the car and in again at 1500 narrow places: the eye nearer than 4 cm to something 0 times, through a sign or a balcony 0 times, least 0.045 m at 51.73 -31.40, at most 0.42 m from picture to picture, 0 times he stayed where he was
+the garage in the game's own flow: 17 of 17 places reached on foot, 17 recognised, 71 changes told
+through the keys: night 1 lost, $0, 284 s
+through the keys: night 2 paid, $348, 1152 s
+through the keys: night 3 paid, $148, 150 s
+through the keys: 2 of 3 nights paid, 955 s at the wheel, 17 pictures for the paper, the eye moved at most 0.54 m from picture to picture and came as near as 44 mm to a wall or a thing
+same as Web/bridge_job.cpp: 219306 steps in 16 worlds (look 48921, quiet 31673, loud 91483, way home 47221), 3 nights paid and 5 lost, 2 arrests while walking about
+compared: 8436628 people, 17184839 cars, 1709570 things, 12516 cues of 107 kinds out of 157, 6085 drive cues of 46 kinds out of 60; 0 differences
+3159 passed, 0 failed

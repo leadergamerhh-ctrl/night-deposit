@@ -1,0 +1,15 @@
+   loaded into the car 1
+bags 9300: 300 thrown, 0 not thrown, 0 out of reach, farthest 5.9 m
+   loaded into the car 2
+   loaded into the car 3
+   loaded into the car 4
+bags 9301: 300 thrown, 0 not thrown, 0 out of reach, farthest 5.9 m
+   loaded into the car 5
+   loaded into the car 6
+   loaded into the car 7
+   loaded into the car 8
+bags 9302: 300 thrown, 0 not thrown, 0 out of reach, farthest 5.9 m
+   loaded into the car 9
+   loaded into the car 10
+   loaded into the car 11
+bags 9303: 300 thrown, 0 not thrown, 0 out of reach, farthest 5.9 m

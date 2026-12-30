@@ -1,0 +1,38 @@
+keys and mouse, evening 6301
+  ok       1 s  to the gate  (at -84.5 27.1)
+  ok       1 s  out into Quay Road  (at -90.7 27.1)
+  ok       0 s  a standing car taken, 11 m away  (at -101.0 29.5)
+  ok       7 s  driven home, in at the gate  (at -81.8 27.2)
+       whole car inside 1, yaw -88
+  ok       3 s  out of the car with the key  (at -81.7 28.6)
+  ok       2 s  on foot to home_table with the car parked  (at -80.1 22.4)
+  ok       1 s  on foot to home_bench with the car parked  (at -75.8 21.3)
+  ok       2 s  on foot to home_bed with the car parked  (at -83.7 18.8)
+  ok       2 s  on foot to home_safe with the car parked  (at -75.7 23.9)
+  ok       1 s  on foot to home_back with the car parked  (at -75.3 18.7)
+  ok       2 s  on foot to home_yard with the car parked  (at -75.2 26.7)
+  ok       2 s  on foot to home_front with the car parked  (at -84.5 22.5)
+  ok       1 s  on foot to home_side with the car parked  (at -83.3 18.5)
+  ok       2 s  on foot to home_gate with the car parked  (at -84.7 26.8)
+  ok       1 s  in again  (at -81.7 27.2)
+  ok       4 s  out at the back, through the yard  (at -52.2 31.3)
+  ok       3 s  to Union Avenue  (at -31.4 30.9)
+  ok      20 s  turned round into the north alley  (at -44.4 33.9)
+  ok       6 s  in at the back  (at -79.4 27.1)
+  ok       3 s  out of the car  (at -79.5 25.7)
+  ok       2 s  to the bed  (at -83.9 19.0)
+  ok       3 s  in again  (at -79.5 27.1)
+  ok      11 s  out by the gate into Quay Road, south  (at -95.8 7.5)
+  ok      21 s  to the shop by car  (at -7.2 -8.4)
+  ok       3 s  out in front of the shop  (at -7.9 -7.2)
+  ok       3 s  to the door  (at 2.0 -1.7)
+  ok       0 s  use at the door begins the job (offered 1)  (at 7.6 -2.2)
+keys and mouse quiet seed 6301, car in the alley: PAID after 187 s, chase 29 s, heat 0, out of the car 1 times; bags in car 4, lost 0, counted 4, $591; longest stand 7 s at -33 19; 2 s near home; jobs +1; eye step 0.66, bad 0, no car 0, in wall 0
+  ok       0 s  the job, quiet way  (at -79.4 27.0)
+  ok       0 s  newspaper  (at -79.4 27.0)
+keys and mouse loud seed 6302, car in the alley: PAID after 588 s, chase 392 s, heat 3, out of the car 1 times; bags in car 5, lost 0, counted 5, $156; longest stand 13 s at 34 -3; 7 s near home; jobs +1; eye step 81.45, bad 0, no car 0, in wall 0
+   eye jumps 81.45 m: -73.92 25.90 1.98 to 2.20 -3.08 1.62, on foot, car 0.0 0.0 0 v 0.0
+  ok       0 s  a second job, loud  (at -81.6 27.0)
+  ok       0 s  home again in the free walk  (at -77.5 27.1)
+  worst eye step 81.45, in wall 0, bad 0
+keys and mouse: 0 faults in 1 evenings

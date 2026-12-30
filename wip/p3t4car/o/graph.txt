@@ -1,0 +1,47 @@
+canal      walkway         f  straight   8.7 foot    9.2 car   -1.0
+canal      cut             fc straight  25.2 foot   27.0 car   -1.0
+canal west court           fc straight   6.0 foot    6.0 car    6.0
+canal      union           fc straight  29.6 foot   35.9 car   -1.0
+walkway    alley           f  straight   8.9 foot    9.9 car   -1.0
+alley      yard            fc straight  17.7 foot   17.7 car   20.4
+alley      union           fc straight  24.8 foot   24.8 car   25.1
+alley      railway n       fc straight  43.3 foot   43.3 car   44.0
+yard       north alley     fc straight  19.4 foot   20.1 car   21.9
+cut        cut lane        fc straight   8.4 foot    8.4 car    8.1
+cut lane   union lane      fc straight  34.5 foot   34.5 car   34.7
+cut lane   railway lane    fc straight  33.5 foot   33.5 car   34.4
+court      nw alley        fc straight  11.2 foot   11.2 car   12.0
+court      back yard       f  straight  26.5 foot   33.6 car   99.6
+back yard  nw north alley  fc straight  13.0 foot   13.0 car   12.8
+back yard  hideout         fc straight  14.7 foot   14.7 car   17.0
+hideout    quay            fc straight  10.7 foot   10.7 car   11.3
+hideout    nw alley        f  straight  27.7 foot   35.7 car   56.8
+range      hideout         f  straight  10.0 foot   11.8 car   -1.0
+square     canal east      f  straight   5.4 foot    5.4 car    3.4
+square     railway         f  straight  11.9 foot   11.9 car   16.1
+square     square lane     fc straight  12.0 foot   12.0 car   14.9
+court to back yard by car: 99.6 (design: no direct way)
+spawn -30.7 21.0: straight 40, on foot front 45 back 35
+spawn -19.1 30.5: straight 38, on foot front 51 back 35
+spawn -36.1 -53.0: straight 65, on foot front 67 back 86
+spawn -24.7 -39.0: straight 46, on foot front 49 back 67
+spawn 44.3 29.0: straight 52, on foot front 63 back 50
+spawn 61.1 -39.0: straight 70, on foot front 75 back 85
+spawn 44.3 -40.0: straight 57, on foot front 65 back 79
+spawn -9.0 34.1: straight 37, on foot front 44 back 26
+spawn 34.0 34.1: straight 47, on foot front 52 back 40
+spawn -41.7 14.2: straight 47, on foot front 48 back 45
+spawn -1.0 31.2: straight 32, on foot front 39 back 21
+spawn 22.0 31.4: straight 38, on foot front 43 back 31
+spawn -94.3 -36.1: straight 103, on foot front 109 back 118
+spawn 107.3 15.9: straight 106, on foot front 111 back 105
+spawn -25.8 -64.5: straight 69, on foot front 74 back 92
+spawn -29.6 44.3: straight 55, on foot front 68 back 50
+spawn 50.8 44.3: straight 67, on foot front 74 back 61
+spawn 54.6 -64.5: straight 82, on foot front 88 back 102
+police: least way 21, least straight 20 (design: 40 m or more)
+home_gate: out -86.3 27.1 free 1 way 1.6
+home_yard: out -73.5 27.1 free 1 way 1.6
+home_front: out -86.4 22.4 free 1 way 1.6
+home_side: out -83.1 16.5 free 1 way 1.6
+home_back: out -73.3 18.4 free 1 way 1.6

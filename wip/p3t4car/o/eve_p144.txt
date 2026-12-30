@@ -1,0 +1,38 @@
+controller, evening 6401
+  ok       1 s  to the gate  (at -84.3 27.1)
+  ok       1 s  out into Quay Road  (at -90.5 27.1)
+  ok       0 s  a standing car taken, 11 m away  (at -101.0 29.5)
+  ok       6 s  driven home, in at the gate  (at -81.8 27.0)
+       whole car inside 1, yaw -85
+  ok       0 s  out of the car with the key  (at -81.8 28.5)
+  ok       3 s  on foot to home_table with the car parked  (at -79.9 22.7)
+  ok       1 s  on foot to home_bench with the car parked  (at -76.1 21.4)
+  ok       2 s  on foot to home_bed with the car parked  (at -83.5 18.9)
+  ok       2 s  on foot to home_safe with the car parked  (at -76.1 23.8)
+  ok       1 s  on foot to home_back with the car parked  (at -75.2 18.9)
+  ok       2 s  on foot to home_yard with the car parked  (at -75.2 26.6)
+  ok       2 s  on foot to home_front with the car parked  (at -84.4 22.6)
+  ok       1 s  on foot to home_side with the car parked  (at -83.3 18.6)
+  ok       2 s  on foot to home_gate with the car parked  (at -84.6 26.6)
+  ok       1 s  in again  (at -81.6 27.1)
+  ok       4 s  out at the back, through the yard  (at -53.6 32.6)
+  ok       2 s  to Union Avenue  (at -31.7 31.4)
+  ok      16 s  turned round into the north alley  (at -44.0 33.8)
+  ok       5 s  in at the back  (at -79.5 27.2)
+  ok       0 s  out of the car  (at -79.3 25.8)
+  ok       2 s  to the bed  (at -83.7 19.2)
+  ok       3 s  in again  (at -79.6 27.2)
+  ok       6 s  out by the gate into Quay Road, south  (at -97.1 7.9)
+  ok      11 s  to the shop by car  (at -5.0 -8.1)
+  ok       0 s  out in front of the shop  (at -4.9 -6.7)
+  ok       2 s  to the door  (at 1.9 -2.0)
+  ok       0 s  use at the door begins the job (offered 1)  (at 7.6 -2.2)
+controller     quiet seed 6401, car in the alley: PAID after 166 s, chase 24 s, heat 0, out of the car 1 times; bags in car 5, lost 0, counted 5, $148; longest stand 1 s at -36 41; 2 s near home; jobs +1; eye step 0.11, bad 0, no car 0, in wall 0
+  ok       0 s  the job, quiet way  (at -81.2 27.1)
+  ok       0 s  newspaper  (at -81.2 27.1)
+controller     loud seed 6402, car in the street: PAID after 457 s, chase 144 s, heat 3, out of the car 1 times; bags in car 6, lost 0, counted 6, $523; longest stand 7 s at -36 39; 2 s near home; jobs +1; eye step 83.59, bad 0, no car 0, in wall 0
+   eye jumps 83.59 m: -75.67 27.30 1.98 to 2.20 -3.10 1.62, on foot, car 0.0 0.0 0 v 0.0
+  ok       0 s  a second job, loud  (at -79.4 27.2)
+  ok       0 s  home again in the free walk  (at -77.5 27.1)
+  worst eye step 83.59, in wall 0, bad 0
+controller: 0 faults in 1 evenings

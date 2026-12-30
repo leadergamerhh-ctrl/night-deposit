@@ -1,0 +1,8 @@
+blend: 1296 pictures at 144 a second, at most 0.00 mm more than the rules moved the car and 27.5 mm more than its speed, unevenness 0.53 % over 43 m, view turns at most 0.36 degrees from picture to picture
+eye: 43200 pictures, 0 not usable; behind the car 14240 pictures, 0 with the eye inside something solid (0.00 %), nearest 0.99 m
+eye under the signs: 13426 places, 1 inside one, 0 with one before the car
+eye before the fronts: 26856 places, 0 inside something that hangs there, 0 with it before the car
+same as Web/bridge_job.cpp: 64800 steps (36688 on foot, 28112 in cars), 3.4 km, in 38 times, out 35 times, 106 slides, 12 climbs
+the same with people and police: 32400 steps (19457 on foot, 12943 in cars), in 14 times, out 11 times, 145 steps under arrest
+written path: 0.0001 m apart on foot, 0.0001 m in the car
+10443 passed, 0 failed

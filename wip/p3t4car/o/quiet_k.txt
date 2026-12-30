@@ -1,0 +1,7 @@
+keys and mouse quiet seed 7501, car in the street: PAID after 604 s, chase 318 s, heat 4, out of the car 3 times; bags in car 4, lost 0, counted 4, $195; longest stand 21 s at -6 -15; 2 s near home; jobs +1; eye step 0.47, bad 0, no car 0, in wall 0
+keys and mouse quiet seed 7502, car in the alley: PAID after 131 s, chase 21 s, heat 0, out of the car 1 times; bags in car 4, lost 0, counted 4, $165; longest stand 5 s at -32 21; 2 s near home; jobs +1; eye step 0.19, bad 0, no car 0, in wall 0
+keys and mouse quiet seed 7503, car in the -: lost after 261 s, chase 0 s, heat 0, out of the car 0 times; bags in car 0, lost 0, counted 0, $0; longest stand 0 s at 0 0; 0 s near home; jobs +1; eye step 0.12, bad 0, no car 0, in wall 0
+keys and mouse quiet seed 7504, car in the alley: PAID after 346 s, chase 26 s, heat 0, out of the car 1 times; bags in car 5, lost 0, counted 5, $212; longest stand 6 s at -33 21; 2 s near home; jobs +1; eye step 0.19, bad 0, no car 0, in wall 0
+keys and mouse quiet seed 7505, car in the alley: PAID after 343 s, chase 24 s, heat 0, out of the car 1 times; bags in car 5, lost 0, counted 5, $212; longest stand 4 s at -37 34; 2 s near home; jobs +1; eye step 0.19, bad 0, no car 0, in wall 0
+keys and mouse quiet seed 7506, car in the alley: PAID after 341 s, chase 20 s, heat 0, out of the car 1 times; bags in car 5, lost 0, counted 5, $212; longest stand 3 s at -33 18; 2 s near home; jobs +1; eye step 0.18, bad 0, no car 0, in wall 0
+keys and mouse quiet: 5 of 6 paid
