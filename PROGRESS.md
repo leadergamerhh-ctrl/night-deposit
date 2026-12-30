@@ -42,7 +42,7 @@ Unreal's eye behind the car, its real code against every drawn triangle, the vie
 
 ## Departures from the guide
 1. Parts for phases 2 to 8 were built side by side for about 40 minutes. The owner stopped that on 2026-12-28. Their unfinished files are kept, stay as they are, and are finished and judged only when their own phase comes.
-2. The guide has Unreal run the game. Until the end of phase 2 the browser version came first, because Unreal cannot run where this is being built. Since then the browser is only the test bench. Both use the same rules in `Source/NickelRain/Core/`.
+2. The guide has Unreal run the game. Until the end of phase 2 the browser version came first, because Unreal cannot run where this is being built. Then it was only the test bench, and since 2026-12-30 it is frozen (`CLAUDE.md`, rule 16). Both use the same rules in `Source/NickelRain/Core/`.
 3. Folder names differ: `Art/` and `Art/export/` instead of `ArtSource/` and `ArtExport/`.
 
 ## Toolchain

@@ -1,5 +1,7 @@
 # NIGHT DEPOSIT: build spec for version 2
 
+**Since 2026-12-30 the browser game is frozen (`CLAUDE.md`, rule 16).** Where this file asks for something in the browser or in `Web/src` or `Web/tests`, build and prove it for Unreal instead (`Docs/UNREAL_GAME.md`).
+
 One source of truth for everyone who builds. `GAME_CARD.md` and `DESIGN.md` say what the game is; this file says how the parts fit. If the code has to differ, change this file in the same step.
 
 ## 1. Frame of reference

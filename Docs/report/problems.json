@@ -12,7 +12,7 @@
 {"id": "dot", "what": "Dot's mask looks crumpled on her face", "status": "open", "note": "Passed on to the agent that joins the parts."},
 {"id": "alleys", "what": "One city check fails: a few alleys do not connect to the next street for drivers", "status": "working", "note": "Being fixed now, in phase 3."},
 {"id": "cars", "what": "Parked cars may float slightly above the road", "status": "open", "note": "Seen in the shop picture. To be checked in phase 5."},
-{"id": "pc", "what": "Not tested yet: speed of the browser game on your graphics card, and how the sound is", "status": "open", "note": "The small Unreal test did run on your PC, at about 25 to 40 pictures per second with simple lighting."},
+{"id": "pc", "what": "Not tested yet: how the sound is, and a whole job played to the end on your PC", "status": "open", "note": "The whole game ran on your PC in Unreal: 31 to 40 pictures per second at 720p and medium quality, 20 to 26 at 1080p. More speed is planned for phase 10."},
 {"id": "lowstep", "what": "The view behind your car can stay slightly raised for up to 1.7 seconds", "status": "planned", "note": "The limit is 1 second. The picture looks right, so phase 2 passed with it."},
 {"id": "yardview", "what": "In very narrow yards your car's roof or side can fill the picture for a moment", "status": "planned", "note": "Press Q for the driver’s view. Phase 5 looks at it again."},
 {"id": "shards", "what": "Pale jagged shapes on building fronts far away", "status": "planned", "note": "Loose pieces of awnings and fire escapes. Phase 5."},
