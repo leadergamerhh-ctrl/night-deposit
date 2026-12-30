@@ -1,6 +1,6 @@
 # Phase 4: the plan
 
-The lead's order of work for gameplay. What each part is stands in `Docs/JOB_SPEC.md` sections 9, 11 and 13 to 16, with the owner's words; this file only says in which steps it is built. It starts when phase 3 has passed its testers. Unreal only (`CLAUDE.md`, rule 16).
+The lead's order of work for gameplay. What each part is stands in `Docs/JOB_SPEC.md` sections 9, 11 and 13 to 16, with the owner's words; this file only says in which steps it is built. It starts when phase 3 has passed its testers. Unreal only (`CLAUDE.md`, rule 16). Built by the Game designer on the owner's PC (rule 17).
 
 **The aim:** "payday meets gta and cop and Robber", with spying as in Hitman, work by hand like a simulator, a jail in the spirit of Prison Break, and progress all the way. Robbers only.
 

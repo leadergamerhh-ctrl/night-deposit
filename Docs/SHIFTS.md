@@ -43,6 +43,8 @@ Start with the bar of the current phase (ten blocks and a percentage) and what c
 
 ## Where it stopped
 
+**2026-12-30, 13:05 Eastern: the owner moved all building to the chat on the PC** (`CLAUDE.md` rule 17). The run named below is not resumed; its open work stands in `Docs/PC_NEXT.md`.
+
 **2026-12-30, 10:00 Eastern (15:00 UTC).** Phase 3 stands at 80 %. Nothing is unfinished in the repo: repairs 2 (a868f9a) and 3 (9b44f8c) are on `main`, all checks that work without Unreal passed.
 
 - Run `wf_3e7510b6-a2c`, script `night-deposit-phase3-unreal.js` in the session's workflow folder. Finished in it: join, Unreal version, test rounds 1 to 3 (each failed), repairs 1 to 3, and of round 4 the testers "by car" (failed) and "Unreal" (everything that can be checked here passes). The one "on foot" was stopped and starts again. The script now goes on to repair 4 and test round 5; tried with pretended agents, the finished steps are the same.
