@@ -116,7 +116,7 @@ def unreal_place(x, y, z=0.0):
 # ---------------------------------------------------------------- the whole town, for the game itself (nr_town.py)
 OWN_HOUSES = ("Tenement", "Cafe", "Hotel", "VelvetHour", "Pawnshop", "Garage")  # their windows can be dark one by one: Art/unreal/town
 FAR = {"SM_Pigeon": 45, "SM_AlleyCat": 60, "SM_Crate": 90, "SM_CrateStack": 110, "SM_TrunkStack": 90, "SM_TrashCan": 90, "SM_Hydrant": 90, "SM_FireAlarmBox": 90, "SM_Mailbox": 110, "SM_Bench": 110, "SM_PosterSet": 110, "SM_SteamVent": 90, "SM_AlleyPipes": 120, "SM_Dumpster_Period": 130, "SM_RugRack": 90, "SM_Laundry": 160, "SM_CablesSpan": 160}  # metres; beyond, nobody would see them. Everything else is always there
-SHOP_LIGHT = (12, 9, (1, .64, .33))  # candela, metres, colour of the pendants in the pawnshop
+SHOP_LIGHT = (12, 6.5, (1, .64, .33))  # candela, metres, colour of the pendants in the pawnshop. 6.5 m looks like 9 and costs 1.5 ms less a picture
 ALIVE = ("SM_Pigeon", "SM_AlleyCat")
 SEEN = {"lamp": 39, "neon": 26, "sign": 17, "door": 15, "room": 18}  # so far away a light is still counted, in metres
 

@@ -277,6 +277,7 @@ void ANRScreen::End()
 	Sheet.Reset();
 	if (!In || !In->bBefore) return;
 	Scalability::SetQualityLevels(In->Before); // the editor keeps its own
+	if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.DynamicRes.OperationMode"))) V->Set(0, ECVF_SetByGameSetting);
 	if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.LightMaxDrawDistanceScale"))) V->Set(In->LampsBefore, ECVF_SetByGameSetting);
 }
 
@@ -346,6 +347,13 @@ void ANRScreen::Choose(int32 To)
 	Scalability::SetQualityLevels(L);
 	// plainer shadows also halve the distance at which Unreal still shows a lamp, and at the lowest level nearly take it away. The town has planned that distance itself
 	if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.LightMaxDrawDistanceScale"))) V->Set(To == 0 ? .6f : To == 1 ? .8f : 1.f, ECVF_SetByGameSetting);
+	// 30 pictures a second come first: while one takes longer, Unreal draws it with fewer dots and puts it together from the ones before. Words and signs of the screen keep theirs
+	const auto Dots = [](const TCHAR* Name, float V) { if (IConsoleVariable* C = IConsoleManager::Get().FindConsoleVariable(Name)) C->Set(V, ECVF_SetByGameSetting); };
+	constexpr float Fewest[3] = {50.f, 60.f, 70.f};
+	Dots(TEXT("r.DynamicRes.MinScreenPercentage"), Fewest[To]);
+	Dots(TEXT("r.DynamicRes.MaxScreenPercentage"), Percent[To]);
+	Dots(TEXT("r.DynamicRes.FrameTimeBudget"), 32.f);
+	Dots(TEXT("r.DynamicRes.OperationMode"), 2.f);
 	UE_LOG(LogNRScreen, Display, TEXT("NR_GAME quality %d: level %d, %.0f percent of the dots"), To, Level[To], Percent[To]);
 }
 
