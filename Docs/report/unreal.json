@@ -3,7 +3,7 @@
   "id": "shift",
   "part": "Shift of December 30, 3 pm to 8 pm",
   "status": "working",
-  "now": "The repairs, the checks, the speed and the better models are done. Now I wait for the repaired traffic from the other chat and look for it every 30 minutes."
+  "now": "My list for phase 3 is done. Now I build the newest repairs from the other chat and look at them in the game."
  },
  {
   "id": "job",
@@ -12,44 +12,45 @@
   "now": "A script cannot hear or fight. Play one loud job from the start until you are home, and say how it sounds and feels. This is the last big check of phase 3 on your PC."
  },
  {
-  "id": "people",
-  "part": "Better people",
+  "id": "day",
+  "part": "A first look at day and night",
   "status": "done",
-  "now": "The faces look like people now, not like skulls. The hands have knuckles, the hair has waves, the ties are real ties, and nothing shines like plastic any more.",
-  "url": "/_blob/722a99788e6ef659deb49eaddcf7d558"
+  "now": "Only a trial, not in your game yet. Night, dawn, grey morning and day all run at 30 pictures per second or more on your PC, and your night stays exactly as dark as you wanted it.",
+  "url": "/_blob/97beab660f3acfe11ecfada776ffd396"
  },
  {
-  "id": "garage",
-  "part": "The hideout",
-  "status": "done",
-  "now": "Real tools on a wooden wall, a vice, a toolbox, and trunks with locks and labels. The signs can be read and the shadows no longer jump.",
-  "url": "/_blob/c74d3e550c6887397cf96eecb9030f18"
+  "id": "morning",
+  "part": "The grey morning",
+  "status": "next",
+  "now": "This is how Port Sorrow could look at half past seven. The street lamps and signs go out one by one. It is planned for phase 4.",
+  "url": "/_blob/bc2d6b161d2a19a97fac40ffe78322f7"
  },
  {
-  "id": "car",
-  "part": "Inside the car",
+  "id": "traffic",
+  "part": "Traffic without jams",
   "status": "done",
-  "now": "Real dials, sun visors, frames round the windows, knobs and a rounded mirror. The game is as fast as before the new models.",
-  "url": "/_blob/2faa71f6f825d39e8ae16c5fcedbf05d"
+  "now": "I watched the crossing for 14 minutes. No car stood longer than half a minute. And when you lose bags on the way home, the morning paper now says how many.",
+  "url": "/_blob/6cfb1b6757f74d27a11e2da54451ffae"
+ },
+ {
+  "id": "hands",
+  "part": "New gloves",
+  "status": "done",
+  "now": "The fingers now close round the wheel and go with it when you turn. The leather has seams, creases, a strap and a brass stud. The game is as fast as before.",
+  "url": "/_blob/f56591829ef99bab2308261d5adf6b69"
+ },
+ {
+  "id": "boards",
+  "part": "Boards that show the way",
+  "status": "done",
+  "now": "Foundry Road now has boards to Moreau's too. Nine of its twelve corners were looked at in the game, and you can read where to go from each one.",
+  "url": "/_blob/1a8f924fdaad8de225fe0daa9e991251"
  },
  {
   "id": "speed",
   "part": "Speed in full HD",
   "status": "done",
-  "now": "The shop went from 22 to 31 pictures per second, the garage from 26 to 32, the street from 29 to 32, with the new models. When your PC is too slow the picture gets a little softer.",
+  "now": "On medium the game makes more than 30 pictures per second everywhere I measured, also in the loud job. Low makes 43 to 60. High makes only 15, it needs a stronger graphics card, so stay on medium.",
   "url": "/_blob/25601aa04b51e440e88f432789af9338"
- },
- {
-  "id": "phase2",
-  "part": "Phase 2 in Unreal",
-  "status": "done",
-  "now": "Walking, running, crouching, climbing, driving and braking were measured in the real game. In about 6,000 pictures the camera never went into a wall.",
-  "url": "/_blob/1f50f94b6226844c1573d757af0ebb0f"
- },
- {
-  "id": "traffic",
-  "part": "Repaired traffic",
-  "status": "next",
-  "now": "The other chat is repairing cars that get stuck. When it arrives I watch the crossing for ten minutes."
  }
 ]
