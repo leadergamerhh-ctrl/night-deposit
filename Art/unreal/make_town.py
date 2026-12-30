@@ -12,7 +12,7 @@ import os
 import sys
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); OUT = os.path.join(HERE, "town")
-args = sys.argv[1:]
+args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 take = lambda k, d: (args.pop(args.index(k) + 1), args.remove(k))[0] if k in args else d
 TREE, WAYS = take("--tree", ROOT), take("--ways", "")
 SETS = args or ["shop", "city", "extra"]
@@ -20,6 +20,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
+if SETS == ["boards"]: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -306,7 +307,7 @@ def ways():
 
 # ---------------------------------------------------------------- boards that only stand in Unreal
 def boards():
-    """Quay Road gets the board that Union Avenue has, 68.44 m further west and 3 m higher, clear of the street plate before it, and the mouth of the alley the one of the walkway: larger, high enough for a truck and for the bell behind it, with the name of the street on its back."""
+    """Quay Road gets the board that Union Avenue has, 68.44 m further west and 3 m higher, clear of the street plate before it, and that of Union Avenue goes up as far, because from the corner across the street plate and the traffic light hid the name on it. The mouth of the alley gets the board of the walkway: larger, high enough for a truck and for the bell behind it, with the name of the street on its back."""
     def faces(name, wanted):
         """Every wanted face of a finished model: corners, material, corners in the texture."""
         old = set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=f"{OUT}/{name}.fbx"); new = [o for o in bpy.data.objects if o not in old]; out = []
@@ -318,8 +319,16 @@ def boards():
                 if wanted(P): out.append((P, me.materials[f.material_index].name.split(".")[0], [tuple(uv[i].uv) for i in f.loop_indices]))
         for o in new: bpy.data.objects.remove(o)
         return out
+    def lift(name, wanted, up):
+        """Moves the wanted faces of a finished model up and writes it again."""
+        old = set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=f"{OUT}/{name}.fbx"); o = next(o for o in bpy.data.objects if o not in old); o.data.transform(o.matrix_world); o.matrix_world.identity(); me = o.data
+        for i, m in enumerate(me.materials): me.materials[i] = bpy.data.materials.get(m.name.split(".")[0], m)      # a second import calls them .001
+        for i in {i for f in me.polygons if wanted([tuple(me.vertices[i].co) for i in f.vertices]) for i in f.vertices}: me.vertices[i].co.z += up
+        export(o, name, "ways")
     inside = lambda x0, x1, y0, y1, z0, z1: lambda P: all(x0 < a < x1 and y0 < b < y1 and z0 < c < z1 for a, b, c in P)
-    s = Shape("SM_Way_Boards"); quay = faces("SM_Way_Turns", inside(-23.2, -17.3, -62.3, -60.4, 3.2, 7.6)); assert quay
+    s = Shape("SM_Way_Boards"); UP = 3; own = lambda z: inside(-23.2, -17.3, -62.3, -60.4, 3.2 + z, 7.6 + z); quay = faces("SM_Way_Turns", own(0))
+    if quay: lift("SM_Way_Turns", own(0), UP)
+    else: quay = [([(a, b, c - UP) for a, b, c in P], m, uv) for P, m, uv in faces("SM_Way_Turns", own(UP))]; assert quay      # it was lifted before
     for P, m, uv in quay: s.face([(a - 68.44, b, c + 3) for a, b, c in P], m, uv)
     X, Y, Z, K = -11.0, 14.15, 6.3, 1.7; goods = faces("SM_Way_Walkway", inside(4.3, 6.9, -.3, .2, 2.95, 5.05)); assert goods      # its front looks west, to Union Avenue
     for P, m, uv in goods:
@@ -338,7 +347,7 @@ def boards():
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
 for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards}[s]()
-made = {v["set"] for v in info.values()}; meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
+made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])
     if not row:

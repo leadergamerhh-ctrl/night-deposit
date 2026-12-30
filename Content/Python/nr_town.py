@@ -82,10 +82,15 @@ def copies():
     tally("town_copies", len(names), wrong)
 
 
+# The name boards in the garage hang right over or beside their lamps. With the shine of enamel some letters drown in the mirrored lamp.
+MATT = {"M_BldVitro": ("M_HomeBoard", dict(texture=None, color=[.010, .011, .015], roughness=.85, metallic=0, glow=0)), "M_BldGold": ("M_HomeGold", dict(texture=None, color=[.50, .31, .09], roughness=.85, metallic=0, glow=0)),
+        "M_PaintMaroon": ("M_HomeMat", dict(texture=None, color=[.085, .008, .010], roughness=.9, metallic=0, glow=0))}  # the mats of the crew are cloth, not lacquer
+
+
 def bring_in(man):
     """Pictures, materials, models. Returns model by name, and the materials of this town: swap goes over a slot of a model that the street of the test shares."""
     tex = mine(pictures, man)
-    stock = mine(lambda: art.materials({k: v for k, v in man["materials"].items() if not v.get("own")}, tex, twins=True, ground=("M_Gnd",)))
+    stock = mine(lambda: art.materials({**{k: v for k, v in man["materials"].items() if not v.get("own")}, **dict(MATT.values())}, tex, twins=True, ground=("M_Gnd",)))
     for i, (slot, colour, glow) in enumerate(street("LENSES")[0]):
         stock[slot] = art.parent(f"M_NR_Signal_{i}", art.signal(i, colour, glow), tex)
     stock["M_Rain"] = stock["rain"]
@@ -130,6 +135,8 @@ class Town:
         for i, s in enumerate(slots):
             if s in self.swap and s not in looks.CAR and self.man["meshes"][name]["folder"].endswith("unreal"):
                 c.set_material(i, self.swap[s])
+            if s in MATT and name == "SM_Hideout_Room":
+                c.set_material(i, self.stock[MATT[s][0]])
         return any(s in looks.NEON or s == "M_TwnWayNeon" for s in slots)
 
     def groups(self):
