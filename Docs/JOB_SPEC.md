@@ -218,7 +218,14 @@ The owner asked on 2026-12-28 for a progression feel: from four nobodies with on
 - **Test:** bots of three skills play a whole career of twenty-five jobs. List what opened when, check that there is no job without progress, no dead stretch longer than two jobs, no way to repeat one trick for easy gains, and that the save carries everything.
 
 ## 16. The mix: heists and a city to explore (built in phase 4)
-The owner's order of 2026-12-29: "a payday 3 gameplay mix with open world exploration". Nothing of it is built before phase 4. A plan, not yet approved in detail:
+The owner's order of 2026-12-29: "a payday 3 gameplay mix with open world exploration". Nothing of it is built before phase 4. And the same evening: "Think of payday meets gta and cop and Robber." A plan, not yet approved in detail:
+
+| The owner's word | What it means here (mechanics only, all content our own) |
+|---|---|
+| Payday | The heist: crew of four, quiet or loud, waves, drill, bags, last push |
+| GTA | The city between heists: go anywhere, take any car, rob small places on the way, people and police who react, trouble that grows and cools down |
+| Cops and robbers | The hunt: police search, block roads, follow by car and on foot, lose sight and look again; the player shakes them off with alleys, a changed car, a hiding place, or the hideout. Winning the hunt is a game of its own, not only the end of a job |
+
 
 - **The heist side** is section 11: look around without a mask, quiet or loud, stages, drill, waves with specialists, hostages and trades, bags, a last push, escape. Mechanics only, never content.
 - **The city side** makes exploring useful for the heists: what is found in the streets changes how a job can be done. Examples: a back way in, a guard's habit, a fuse box, a hidden gun or tool, a parked car worth taking, a person who sells a tip, a shortcut for the chase.
