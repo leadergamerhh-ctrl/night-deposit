@@ -10,7 +10,7 @@ from nr_assets import GAME, MEL, ROOT, check, feed, node, picture, put, scalar, 
 
 HERE = os.path.join(ROOT, "Art", "unreal", "hands")
 HOME = f"{GAME}/Hands"
-RECIPE = "1"  # change it when a material below changes
+RECIPE = "2"  # change it when a material below changes
 BARE = ("SM_Coin", "SM_Torch")  # as the gadgets, these have no dark corners in the browser either: all white in the file
 FAR = ("gun", "mask", "thing", "gadget")  # what other people carry and what lies in the street gets simpler versions for far away
 # surface: (picture of the grain, strength of its slope). The size of each grain in metres stands in the manifest; the first picture frame of a model counts 4 m from edge to edge
@@ -76,6 +76,16 @@ def solid(slot, tex, grain):
             feed(other, "METALLIC", "B")
         feed(times(m, colour, shade), "BASE_COLOR")
         usage(m, "SKELETAL_MESH", "INSTANCED_STATIC_MESHES")
+    return graph
+
+
+def glove(tex):
+    """The gloves have pictures of their own: colour with the dark corners in it, seams and creases, roughness."""
+    def graph(m):
+        feed(picture(m, "Colour", tex["T_Hands_Glove_C"], "COLOR"), "BASE_COLOR")
+        feed(picture(m, "Grain", tex["T_Hands_Glove_N"], "NORMAL"), "NORMAL")
+        feed(picture(m, "Rough", tex["T_Hands_Glove_R"], "MASKS"), "ROUGHNESS", "R")
+        usage(m, "SKELETAL_MESH")
     return graph
 
 
@@ -161,7 +171,7 @@ def plain(colour, rough, metal):
 
 def materials(tex, grain):
     todo = {slot: lambda slot=slot: solid(slot, tex, grain) for slot in GRAIN}
-    todo.update(Hands_Glow=lambda: lamp(tex), FX_Smoke=lambda: smoke(tex), FX_Light=lambda: light(tex), FX_Mark=lambda: mark(tex), FX_Brass=lambda: plain((.55, .33, .10), .28, 1.0), FX_Hull=lambda: plain((.30, .02, .015), .5, 0.0),
+    todo.update(Hands_Glove=lambda: glove(tex), Hands_Glow=lambda: lamp(tex), FX_Smoke=lambda: smoke(tex), FX_Light=lambda: light(tex), FX_Mark=lambda: mark(tex), FX_Brass=lambda: plain((.55, .33, .10), .28, 1.0), FX_Hull=lambda: plain((.30, .02, .015), .5, 0.0),
                 FX_Cord=lambda: plain((.010, .010, .011), .62, 0.0), FX_Chip=lambda: plain(None, .8, 0.0), FX_Shard=lambda: plain((.40, .52, .50), .08, .4))
     out, wrong = {}, []
     for name, graph in todo.items():

@@ -99,16 +99,16 @@ Not looked at: up to 4 pm it was not on `pc-run-3`.
 
 The owner said yes to it. Nothing new is in the game, only what was there looks better.
 
-- **People** (`Art/kit/characters.py`): softer cheekbones, laugh lines as a groove instead of a cut, more open eyes on the man in the coat, duller skin and hair, a real tie knot, finer coats. The four figures and their two simpler versions were exported again.
+- **People** (`Art/kit/characters.py`): softer cheekbones, laugh lines as a groove instead of a cut, more open eyes on the man in the coat, duller skin and hair, a real tie knot, finer coats with a round hem, hands with knuckles and tendons, matt gloves, waved hair with strands for the woman. The four figures and their two simpler versions were exported again.
 - **Garage** (`Art/hideout.py`, new `Art/workshop.py`): twelve real tools on a wooden wall, vice, toolbox, pistol, trunks and cases with locks and labels.
 - **Inside of the cars** (`Art/kit/vehicles.py`): sun visors, frames round the glass, marks and rings on the dials, knobs and chrome lines, a rounded mirror. All four cars and the truck were exported again.
 - `make_town.py` can now make the garage alone (`-- room`), `make_people.py` runs in plain Blender for the figures (`-- SK_P_Trench`).
 
-Checked in the real game: content 55 of 55, no broken material, 14 tests with 0 failed (13 clean, 1 with the known warning). Pictures per second with the new models: garage 31.9, street 31.9, shop 32.0, shop door 32.6 (before 32.6, 32.7, 31.3, 31.8), slowest of a hundred 47 ms.
+Checked in the real game: content 55 of 55, no broken material, 14 tests with 0 failed (13 clean, 1 with the known warning). Pictures per second with the new models: garage 32.0, street 31.9, shop 30.9, shop door 31.6 (before 32.6, 32.7, 31.3, 31.8), slowest of a hundred 47 ms.
 
-Also repaired: in one of the runs the green words "Nobody is looking" stood on the screen while an officer saw the player in the stolen car. They belong to the small jobs on the street. `NRScreenHud.h` now shows them, and "Eyes on you", only to somebody on foot whom nobody hunts. The 14 tests ran again afterwards with the same result. The moment with the officer did not come up again, so the repair itself was not seen in a chase.
+Also repaired: in one of the runs the green words "Nobody is looking" stood on the screen while an officer saw the player in the stolen car. They belong to the small jobs on the street. They also came up in the middle of the loud job. `NRScreenHud.h` now shows them, and "Eyes on you", only during a stroll, on foot, with nobody hunting. In the loud job they were gone afterwards; the moment with the officer did not come up again. The 14 tests ran again with the same result.
 
-Weakest things left: hands are still plain, small folds of the coats still have a hard edge, the back of the woman's hair is one smooth piece. Seen only in Blender, not in the game: the police officer, the man with glasses and the inside of the truck.
+Weakest things left: faces do not move, the edge where a shirt meets the coat is a little ragged, small parts of the hair still look like one piece. Seen only in Blender, not in the game: the police officer, the man with glasses and the inside of the truck.
 
 ## Real pictures
 
@@ -124,5 +124,5 @@ In `Docs/pc_pictures/phase3/`, names with `r4_` and, for part 6, `r5_`, 1920 x 1
 
 - By the owner: one whole loud job, with the way home, and the sound (points 5, 10, 15).
 - By me: the traffic when it comes, the awnings of the hotels, the places not measured again.
-- By me: hands, folds of the coats and the back of the woman's hair (part 6).
+- By me: what part 6 names as weakest.
 - Unreal keeps writing its section `AndroidFileServerRuntimeSettings` into `Config/DefaultEngine.ini`; it is not committed.

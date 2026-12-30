@@ -2,23 +2,23 @@
  "meshes": {
   "SK_Arms": {
    "kind": "arms",
-   "tris": 13908,
+   "tris": 22640,
    "lo": [
     -0.072,
-    -0.1992,
-    -0.0842
+    -0.1991,
+    -0.0843
    ],
    "hi": [
     0.072,
     0.5605,
-    0.0842
+    0.0843
    ],
    "materials": [
-    "Hands_Leather",
-    "Hands_Cloth",
-    "Hands_Hard"
+    "Hands_Glove",
+    "Hands_Hard",
+    "Hands_Cloth"
    ],
-   "bytes": 757276,
+   "bytes": 1140956,
    "bones": [
     "hand_r",
     "twist_r",

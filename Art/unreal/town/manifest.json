@@ -2790,15 +2790,15 @@
   },
   "SM_Way_Boards": {
    "set": "boards",
-   "tris": 576,
+   "tris": 1600,
    "lo": [
     -91.37,
     -62.23,
     6.3
    ],
    "hi": [
-    -10.796,
-    17.7,
+    119.45,
+    42.23,
     10.1711
    ],
    "materials": [
@@ -2807,7 +2807,7 @@
     "M_TwnWayNeon",
     "M_TwnWayRun"
    ],
-   "bytes": 33068
+   "bytes": 55916
   },
   "SM_Way_Chalk": {
    "set": "ways",
@@ -3039,7 +3039,7 @@
    "tris": 1512,
    "lo": [
     -22.93,
-    -62.23,
+    -65.73,
     2.92
    ],
    "hi": [
@@ -3052,7 +3052,7 @@
     "M_TwnWaySign",
     "M_TwnWayNeon"
    ],
-   "bytes": 52892
+   "bytes": 53116
   },
   "SM_Way_Walkway": {
    "set": "ways",

@@ -9,7 +9,7 @@ import check_solid as solid
 plan, ROOT = solid.plan, solid.ROOT
 PX = 540 / math.tan(math.radians(39)); HIGH, LINE, SEEN, FAR = 45, 22, .7, 60   # pixels for one radian at 78 degrees; least height of a board in pixels, of one with a single line on it, least share of it that is seen, metres
 
-ROOFS = "Foundry Road", ", 67.1)", "(61.5, -87.3)"   # along Foundry Road, on the far side of Chandler Street and at one corner of Railway Avenue the lit names on the houses and the landmarks over the roofs lead on: no boards, judged on pictures
+ROOFS = ", 67.1)", "(61.5, -87.3)"   # on the far side of Chandler Street and at one corner of Railway Avenue the lit names on the houses and the landmarks over the roofs lead on: no boards, judged on pictures
 
 
 def painted(path):
@@ -40,10 +40,15 @@ def main():
     for t in things: lo, hi = np.array(M[t["n"]]["lo"]) * [t["sx"], t["sy"], 1], np.array(M[t["n"]]["hi"]) * [t["sx"], t["sy"], 1]; r = max(np.hypot(*lo[:2]), np.hypot(*hi[:2])); box.append((t["x"] - r, t["y"] - r, t["z"] + lo[2], t["x"] + r, t["y"] + r, t["z"] + hi[2]))
     box = np.array(box); full = {}
     # every painted board, and the part of the picture on it; what the street plates show are names of streets
-    faces = [(n, P, U) for n in sorted(M) if n.startswith("SM_Way_") for P, U, m in painted(f"{ROOT}/{M[n]['folder']}/{n}.fbx") if m == "M_TwnWaySign" and len(P) >= 3]; key = lambda U: tuple(np.round(U.mean(0), 2)); streets = {key(U) for n, _, U in faces if n == "SM_Way_Plates"}; boards = {}
+    faces = [(n, P, U) for n in sorted(M) if n.startswith("SM_Way_") for P, U, m in painted(f"{ROOT}/{M[n]['folder']}/{n}.fbx") if m == "M_TwnWaySign" and len(P) >= 3]; key = lambda U: (*np.round(U.min(0), 2), *np.round(U.max(0), 2)); streets = {key(U) for n, _, U in faces if n == "SM_Way_Plates"}; boards = {}
+    def own(n, N, P, U):
+        """Which board a face belongs to. Two equal boards on one line, a street apart, stay two."""
+        k = (n, *np.round(N[:2], 1), round(float(P[0] @ N), 1), *np.round(U.reshape(-1, 2).min(0), 2)); i = 0
+        while (*k, i) in boards and np.linalg.norm(boards[(*k, i)][0][0].mean(0) - P.mean(0)) > 9: i += 1
+        return k, i
     for n, P, U in faces:
         N = np.cross(P[1] - P[0], P[2] - P[0]); N = N / (np.linalg.norm(N) + 1e-9)
-        if abs(N[2]) < .3 and np.ptp(P[:, 2]) > .3: boards.setdefault((n, *np.round(N[:2], 1), round(float(P[0] @ N), 1), *np.round(U.reshape(-1, 2).min(0), 2)), []).append((P, N, U))
+        if abs(N[2]) < .3 and np.ptp(P[:, 2]) > .3: k, i = own(n, N, P, U); boards.setdefault((*k, i), []).append((P, N, U))
     boards = [(k[0], np.concatenate([p for p, _, _ in v]), v[0][1], key(np.concatenate([u for _, _, u in v]))) for k, v in boards.items()]; boards = [b for b in boards if b[3] not in streets]
     def seen(E, P):
         """Share of a board that nothing hides."""

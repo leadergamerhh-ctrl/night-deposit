@@ -13,8 +13,10 @@ import struct
 import sys
 import bpy
 import numpy as np
+try: import PIL  # noqa: E401, F401
+except ImportError: sys.modules["PIL"] = type(sys)("PIL"); sys.modules["PIL"].Image = None  # nothing here paints with it, so Blender itself is enough:  blender -b -P Art/unreal/hands/make_hands.py -- SK_Arms
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE))); DATA = ROOT + "/Web/data"; CODE = ROOT + "/Source/NickelRain/Game"
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE))); DATA = ROOT + "/Web/data"; sys.path.insert(0, ROOT + "/Art"); CODE = ROOT + "/Source/NickelRain/Game"
 meta = json.load(open(DATA + "/arsenal.json"))
 raw = open(DATA + "/arsenal.glb", "rb").read(); cut = struct.unpack("<I", raw[12:16])[0]; glb = json.loads(raw[20:20 + cut]); body = raw[28 + cut:]
 NODES = glb["nodes"]; AT = {n["name"]: i for i, n in enumerate(NODES)}; OVER = {c: i for i, n in enumerate(NODES) for c in n.get("children", [])}
@@ -82,7 +84,7 @@ WALNUT = cell("X_Walnut", .55 * linear(pixels(DATA + "/arsenal_walnut_C.jpg")[..
 # ---------------------------------------------------------------- shapes into files
 SEE = lambda P: np.stack([-P[:, 2], -P[:, 0], P[:, 1]], 1)      # noqa: E731  first-person view -> Blender
 LIE = lambda P: np.stack([P[:, 2], P[:, 0], P[:, 1]], 1)        # noqa: E731  a thing of the world -> Blender
-SLOT = {"hard": "Hands_Hard", "wood": "Hands_Wood", "leather": "Hands_Leather", "cloth": "Hands_Cloth", "mask": "Hands_Mask", "glow": "Hands_Glow"}
+SLOT = {"hard": "Hands_Hard", "wood": "Hands_Wood", "leather": "Hands_Leather", "cloth": "Hands_Cloth", "mask": "Hands_Mask", "glow": "Hands_Glow", "glove": "Hands_Glove"}
 info = {}
 
 
@@ -177,11 +179,26 @@ def effects():
 
 
 # ---------------------------------------------------------------- arms
+def gloves():
+    """The gloves of Art/kit/glove.py in place of those of the browser: finer, with seams and a picture of their own. -> parts for mesh(), and joints and weights for each."""
+    from kit import glove as g
+    p, W = g.shape(); uv, T = g.flat(p); N = np.array(p.n, float); C, slope, rough = g.paint(p.v, N, T, uv); keep("T_Hands_Glove_C", C[::-1]); keep("T_Hands_Glove_N", slope[::-1]); keep("T_Hands_Glove_R", rough[::-1].reshape(g.SIZE // 2, 2, g.SIZE // 2, 2, 3).mean((1, 3)))
+    q = np.concatenate([T.reshape(-1, 1), np.round(uv.reshape(-1, 2) * 65536)], 1); _, first, back = np.unique(q, axis=0, return_index=True, return_inverse=True); at, U, F = T.ravel()[first], uv.reshape(-1, 2)[first], back.reshape(-1, 3)
+    W = W / W.sum(1, keepdims=True); o = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, o, 1); w /= w.sum(1, keepdims=True); joint = np.array([1, 0, *range(4, 19)]); k = CELL["G_Brass"]; spot = [(k % 16 + .5) / 16, (k // 16 + .5) / 16]; s = g.snap(); sn = np.array(g.c.corner_normals(s) if s.n is None else [s.n[i] for t in s.f for i in t], float); parts, J, Q = [], [], []
+    for side in (0, 1):
+        m = np.array([1, -1 if side else 1, 1.]); parts.append(("glove", p.v[at] * m, N[at] * m, np.ones(len(at)), U, np.full((len(at), 2), .5 / 16), F[:, ::-1] if side else F)); J.append(joint[o[at]] + 19 * side); Q.append(w[at])
+        c = [i for t in s.f for i in t]; tri, n = [], 0
+        for t in s.f: tri += [(n, n + b, n + b + 1) for b in range(1, len(t) - 1)]; n += len(t)
+        tri = np.array(tri); parts.append(("hard", s.v[c] * m, sn * m, np.ones(n), np.zeros((n, 2)), np.tile(spot, (n, 1)), tri[:, ::-1] if side else tri)); J.append(np.tile([1 + 19 * side, 0, 0, 0], (n, 1))); Q.append(np.tile([1., 0, 0, 0], (n, 1)))
+    return parts, J, Q
+
+
 def arms():
     """Flat bones under one root, in centimetres, so that nothing is left to scale (Art/pipeline_proof.py). The code sets every bone itself."""
     n = NODES[AT["arms"]]; skin = glb["skins"][n["skin"]]; names = [NODES[j]["name"] for j in skin["joints"]]; back = numbers(skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1); big = float(np.linalg.det(np.linalg.inv(back[0])[:3, :3]) ** (1 / 3))  # the packer blew the glove up to fill 16 bits
-    parts = [(m, p / big, *more) for m, p, *more in shapes(AT["arms"], np.eye(4))]; o = mesh("SK_Arms", parts, SEE); me = o.data
-    J = np.concatenate([numbers(p["attributes"]["JOINTS_0"]) for p in glb["meshes"][n["mesh"]]["primitives"]]).astype(int); W = np.concatenate([numbers(p["attributes"]["WEIGHTS_0"]) for p in glb["meshes"][n["mesh"]]["primitives"]]); W = W / W.sum(1, keepdims=True)
+    old = [(q, p["attributes"]) for q, p in zip(shapes(AT["arms"], np.eye(4)), glb["meshes"][n["mesh"]]["primitives"]) if q[0] != "leather"]; new, J, W = gloves()  # sleeves, shirt and buttons stay
+    o = mesh("SK_Arms", new + [(m, p / big, *more) for (m, p, *more), _ in old], SEE); me = o.data
+    J = np.concatenate(J + [numbers(p["JOINTS_0"]) for _, p in old]).astype(int); W = np.concatenate(W + [numbers(p["WEIGHTS_0"]) for _, p in old]); W = W / W.sum(1, keepdims=True)
     for k, b in enumerate(names):
         g = o.vertex_groups.new(name=b)
         for c in range(4):
@@ -236,6 +253,24 @@ def pictures():
 
 
 # ---------------------------------------------------------------- numbers for the code
+def helm(a):
+    """The two moves at the wheel with a grip that closes round it (Art/kit/glove.py) -> {(node, "rotation" or "translation"): (times, values)}."""
+    from kit import glove as g
+    m = NODES[NODES[AT["item_wheel_body"]]["children"][0]]; P = numbers(glb["meshes"][m["mesh"]]["primitives"][0]["attributes"]["POSITION"]) * np.array(m["scale"]); r = np.hypot(P[:, 0], P[:, 1]); z = P[r > r.max() - .012, 2]; tube = float(z.max() - z.min()) / 2; H, pose, _ = g.on_wheel(float(r.max()) - tube, tube)
+    way = {c["target"]["path"]: (numbers(a["samplers"][c["sampler"]]["input"])[:, 0], numbers(a["samplers"][c["sampler"]]["output"])) for c in a["channels"] if NODES[c["target"]["node"]]["name"] == "item_wheel"}; rest = NODES[AT["item_wheel"]]; end = max(float(t[-1]) for t, _ in way.values()); T = np.round(np.arange(0, end + 1e-6, 1 / 30), 6)
+    def at(path, t):
+        if path not in way: return np.array(rest.get(path, [0, 0, 0, 1] if path == "rotation" else [0, 0, 0]), float)
+        k, v = way[path]; j = int(np.clip(np.searchsorted(k, t), 1, max(len(k) - 1, 1))) if len(k) > 1 else 0; i = max(j - 1, 0); f = 0 if i == j else float(np.clip((t - k[i]) / (k[j] - k[i]), 0, 1)); q = v[j] if path == "translation" or v[i] @ v[j] > 0 else -v[j]; q = v[i] * (1 - f) + q * f; return q if path == "translation" else q / np.linalg.norm(q)
+    out = {}
+    for s, side in (("_r", np.eye(4)), ("_l", np.diag([-1., 1, 1, 1]))):
+        h = side @ H @ (np.diag([1., -1, 1, 1]) if s == "_l" else np.eye(4)); p, q = [], []
+        for t in T:
+            W = np.eye(4); W[:3, :3] = turn(at("rotation", t)); W[:3, 3] = at("translation", t); W = W @ h; k = g.a.Matrix(W[:3, :3].tolist()).to_quaternion(); k = np.array([k.x, k.y, k.z, k.w]); q.append(k if not q or q[-1] @ k > 0 else -k); p.append(W[:3, 3])
+        out[AT["hand" + s], "translation"] = T, np.array(p); out[AT["hand" + s], "rotation"] = T, np.array(q)
+        for b, k in g.turns(pose, s == "_l").items(): out[AT[b + s], "rotation"] = np.array([0., end]), np.array([k, k])
+    return out
+
+
 def clips(bind):
     """Nodes, rest pose, moves. Turns in 1/32767, places in tenths of a millimetre, times in 1/15000 s, which holds every thirtieth of a second exactly."""
     order = []
@@ -244,9 +279,9 @@ def clips(bind):
         order.append(i); [walk(c) for c in NODES[i].get("children", [])]
     walk(AT["fp"]); num = {i: k for k, i in enumerate(order)}; words, tracks, moves = [], [], []
     for a in sorted(glb["animations"], key=lambda a: list(meta["clips"]).index(a["name"])):
-        first, long = len(tracks), 0.
+        first, long = len(tracks), 0.; mine = helm(a) if a["name"] in ("free_steer", "free_drive") else {}
         for c in a["channels"]:
-            s = a["samplers"][c["sampler"]]; t = numbers(s["input"])[:, 0]; v = numbers(s["output"]); q = c["target"]["path"] == "rotation"; long = max(long, float(t[-1])); assert s.get("interpolation", "LINEAR") == "LINEAR" and np.abs(v).max() < (1.0001 if q else 3.27)
+            s = a["samplers"][c["sampler"]]; t, v = mine.get((c["target"]["node"], c["target"]["path"])) or (numbers(s["input"])[:, 0], numbers(s["output"])); q = c["target"]["path"] == "rotation"; long = max(long, float(t[-1])); assert s.get("interpolation", "LINEAR") == "LINEAR" and np.abs(v).max() < (1.0001 if q else 3.27)
             tracks.append((num[c["target"]["node"]], int(q), len(t), len(words))); words += [int(round(x * 15000)) for x in t]; words += [int(x) & 0xffff for x in np.round(v * (32767 if q else 10000)).astype(int).ravel()]
         moves.append((a["name"], first, len(tracks) - first, long))
     words += [0] * (-len(words) % 4); w = np.array(words, np.uint16).astype(np.uint64).reshape(-1, 4); packed_ = w[:, 0] | w[:, 1] << 16 | w[:, 2] << 32 | w[:, 3] << 48
