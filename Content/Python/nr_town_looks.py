@@ -190,6 +190,10 @@ def make(man, tex, stock):
         ahead = wire(node(m, "CameraVectorWS"), node(m, "Multiply", const_b=-1.0))
         feed(code(m, "sky", V=ahead, T=node(m, "Time"), Bolt=own(m, 0, 0.0), Dir=own(m, 1, .6)), "EMISSIVE_COLOR")
 
+    def place(m):
+        """Where in the world, as plain numbers: Unreal 5 hands the bare node to shader code as a type of its own that has no .xy, and the material would not compile."""
+        return wire(node(m, "WorldPosition"), node(m, "TruncateLWC"))
+
     def seen(m):
         return dict(N=node(m, "VertexNormalWS"), V=node(m, "CameraVectorWS"))
 
@@ -200,7 +204,7 @@ def make(man, tex, stock):
         wire(wire(own(m, 0, 0.0), node(m, "Multiply", const_b=-1 / 3)), fall, "B")
         uv = wire(corner(m), node(m, "Add"))
         wire(fall, uv, "B")
-        look = code(m, "drop", **seen(m), Deep=node(m, "PixelDepth"), Much=each(m, 0, 1.0), Warm=each(m, 1, 0.0), Strong=own(m, 1), Place=node(m, "WorldPosition"), Car=four(m, 18), **{f"R{i}": four(m, 2 + i * 4) for i in range(4)})
+        look = code(m, "drop", **seen(m), Deep=node(m, "PixelDepth"), Much=each(m, 0, 1.0), Warm=each(m, 1, 0.0), Strong=own(m, 1), Place=place(m), Car=four(m, 18), **{f"R{i}": four(m, 2 + i * 4) for i in range(4)})
         feed(times(m, look, shown(m, "T_Drops", "COLOR", uv), "", "R"), "EMISSIVE_COLOR")
         copies(m)
 
@@ -221,7 +225,7 @@ def make(man, tex, stock):
 
     def beam(m, t):
         glowing(m)
-        feed(code(m, "beam", **seen(m), Up=mask(m, corner(m), "g"), Place=node(m, "WorldPosition"), T=node(m, "Time"), On=own(m, 0)), "EMISSIVE_COLOR")
+        feed(code(m, "beam", **seen(m), Up=mask(m, corner(m), "g"), Place=place(m), T=node(m, "Time"), On=own(m, 0)), "EMISSIVE_COLOR")
 
     def pane(m, t):
         """Takes the place of the glass while he sits inside. The game writes how much it rains as the fourth number of the car."""
@@ -252,7 +256,7 @@ def make(man, tex, stock):
             feed(times(m, tone, power, "RGB"), "EMISSIVE_COLOR")
             nanite(m)  # before anything moves: Unreal 5.8 makes shaders at once here, and stops when the material moves its corners but is not compiled anew yet
             if kind == "Wind":
-                feed(code(m, "wind", T=node(m, "Time"), Place=node(m, "WorldPosition"), Much=phase), "WORLD_POSITION_OFFSET")
+                feed(code(m, "wind", T=node(m, "Time"), Place=place(m), Much=phase), "WORLD_POSITION_OFFSET")
         return graph
 
     def painted(m, t):
@@ -269,7 +273,7 @@ def make(man, tex, stock):
         feed(shown(m, "T_WaySigns_C", "COLOR"), "OPACITY_MASK", "G")
 
     def measure(m, t):
-        feed(code(m, "measure", Place=node(m, "WorldPosition"), N=node(m, "VertexNormalWS"), Tone=own(m, 0, .35)), "BASE_COLOR")
+        feed(code(m, "measure", Place=place(m), N=node(m, "VertexNormalWS"), Tone=own(m, 0, .35)), "BASE_COLOR")
         feed(wire(own(m, 1, 0.0), wire(node(m, "Constant", r=.06), wire(node(m, "Constant", r=.85), node(m, "LinearInterpolate"), "A"), "B"), "Alpha"), "ROUGHNESS")  # the second number: wet
         copies(m)
 

@@ -150,7 +150,7 @@ Quality 0 and 1 have the simple light the owner approved (light, reflections, sh
   9. Drive close along the hotels and cafés and swing the view with the mouse: the eye may not go into an awning, a canopy or a bay window. Then walk to three closed cafés or hotels: a shut door, no open doorway.
   10. Come home with the police close behind and stay inside: after about 8 seconds they lose sight of him, and the night ends.
   11. Walk up to the double doors of the Velvet Hour beside the shop, to three closed cafés, along the front of the power station (east end of Canal Street) and to the barricades at both ends of Railway Avenue. He reaches what he sees, stops at it, and never looks through it. No rain falls in the doorway of the Velvet Hour beside the shop.
-  12. In the report of the import (`model_bounds`) neither `SM_Shut_Cafe` nor `SM_Shut_Hotel` may be named as so many cm off. On the branch `pc-run-3` they still are.
+  12. In the report of the import (`model_bounds`) neither `SM_Shut_Cafe` nor `SM_Shut_Hotel` may be named as so many cm off. (Repaired on 2026-12-30.)
   13. The whole way: loud job, home by car, all the way in at the gate, out of the car, to the back of the garage. Then the same on foot.
 
 ## 8. Lists
