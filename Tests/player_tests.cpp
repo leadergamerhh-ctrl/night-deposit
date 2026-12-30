@@ -186,9 +186,17 @@ static void Compare() {
 	std::printf("\nPlace in metres, sprint held for 0.8 s, then nothing:\n\n%s\n|---|---|---|---|---|\n", Trace.c_str()); for (const std::string& L : Lines) std::printf("%s\n", L.c_str());
 }
 
+static void Shut() { // four cars in the road stand round him. He gets out where a man can squeeze through, and through no car
+	constexpr Pt Mid{18.f, -10.1f};
+	for (const float Gap : {0.56f, 0.42f, 0.2f}) for (const float X : {0.f, 1.6f}) {
+		Walker W(false); W.Put(Mid + Pt{X, 0.f}); const float Y = 0.32f + 0.96f, Q = 2.66f + Gap + 0.96f; W.J->W.Rolls(1, {{Mid + Pt{0.f, Y}, {1.f, 0.f}, 0, true}, {Mid - Pt{0.f, Y}, {1.f, 0.f}, 0, true}, {Mid + Pt{Q, 0.f}, {0.f, 1.f}, 0, true}, {Mid - Pt{Q, 0.f}, {0.f, 1.f}, 0, true}});
+		W.Go(4.f, 1, 0); W.Go(5.f, 0.15f, 1); const float Far = std::fabs(W.At().Y - Mid.Y); Check((Far > 2.f) == (Gap > 0.3f), Str("shut in by four cars, gaps of %.2f m: gets %.2f m away", double(Gap), double(Far))); Check(!W.J->W.Rolled(W.At(), 0.f, 1.7f, 0.11f), "he is in no car");
+	}
+	Walker W(false); W.Put(Mid); W.J->W.Rolls(1, {{Mid + Pt{0.f, 2.f}, {1.f, 0.f}, 0, true}}); W.Go(5.f, 0, 1); Check(W.At().Y > Mid.Y + 0.6f && !W.J->W.Rolled(W.At(), 0.f, 1.7f, World::Body - 0.005f), "leaning on one car he keeps his distance");
+}
 int main(int C, char** A) {
 	const bool bTable = C > 1 && !std::strcmp(A[1], "table"); if (C > 1 && !std::strcmp(A[1], "compare")) { Compare(); return 0; }
-	Speeds(); Weight(); Posture(); Slides(); Climbs(); Falls(); Leans(); Bags(); Corners(); Reach(); Hands(); Pictures(); Leaves(); Swinging(); Wild();
+	Speeds(); Weight(); Posture(); Slides(); Climbs(); Falls(); Leans(); Bags(); Corners(); Reach(); Hands(); Pictures(); Leaves(); Swinging(); Shut(); Wild();
 	if (!bTable) std::printf("player_tests: %d passed, %d failed\n\n", Passed, Failed);
 	std::printf("| Player | Measured | Must stay in |\n|---|---|---|\n"); for (const Row& R : Table) std::printf("| %s | %s | %s |\n", R.Name.c_str(), R.Got.c_str(), R.Must.c_str());
 	return Failed != 0;

@@ -38,6 +38,13 @@ A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "
 
 Meanwhile the Creative engineer repairs the traffic that seizes up, the bags that are counted wrong and what the tester on foot found, and runs the last test round.
 
+## From the Creative engineer (2026-12-30, evening)
+
+The rest of repair 4 is on `main` too (rules only, no model or material changed). When you build for point 5, look at two things more:
+
+- In the shop in opening hours, mask off, wait until it closes. Do the customers leave one after the other, and does the shutter come down behind the last one?
+- Stand between two cars that wait at the light, shut in on all sides: after a second he squeezes past them sideways. Does an arm or the eye go into a car?
+
 ## After that: phase 4
 
 The plan is `Docs/PHASE4.md`; it begins with step 1, the heist and the hunt, with cinematic sequences. The Creative engineer writes the contract and puts your part of it here as a new list. If phase 3 is closed and the new list is not here yet, look every 30 minutes and start nothing else.

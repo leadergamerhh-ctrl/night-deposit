@@ -7,11 +7,11 @@ inline void Job::StepPeople(float Dt) {
 	StreetHeat = 0.f; const bool bQuiet = Quietly(), bPosters = Setup.Counters.count(ECounter::WantedPosters) > 0;
 	if (bOpen && bQuiet && Clock > Setup.OpenFor) { // closing time
 		if (!bClosing) { bClosing = true; Say(EJobCue::ShopCloses, 0, jobmap::ShopMiddle); for (Civ& C : Civs) if (C.bInside && (C.Task == ECiv::Browse || C.Task == ECiv::Frozen)) { C.Task = ECiv::Stroll; C.Path.clear(); C.Goal = C.At; } }
-		bool bAny = false; for (const Civ& C : Civs) bAny |= C.bInside && C.Task == ECiv::Stroll; if (!bAny) { bOpen = false; bool bHeld = false; for (const Civ& C : Civs) bHeld |= W.Inside(C.At) && C.Task != ECiv::Gone; if (!bHeld || Stage == EJobStage::Look) W.bShutterOpen = false; Say(EJobCue::DoorShut, 0, jobmap::FrontDoor); }
+		bool bAny = false; for (const Civ& C : Civs) bAny |= C.Task == ECiv::Stroll && (C.bInside || C.At.Dist(jobmap::FrontDoor) < 0.9f); /* nor in the doorway */ if (!bAny) { bOpen = false; bool bHeld = false; for (const Civ& C : Civs) bHeld |= W.Inside(C.At) && C.Task != ECiv::Gone; if (!bHeld || Stage == EJobStage::Look) W.bShutterOpen = false; Say(EJobCue::DoorShut, 0, jobmap::FrontDoor); }
 	}
 	for (Civ& C : Civs) {
 		if (C.Task == ECiv::Gone) continue;
-		C.PoseTime += Dt; C.Last = C.At; C.Speed = 0.f; C.Left -= Dt; C.bInside = W.Inside(C.At); if (C.Health <= 0.f) { SetPose(C, EPose::Dead); continue; }
+		C.PoseTime += Dt; const float Got = C.At.Dist(C.Last); C.Last = C.At; C.Speed = 0.f; C.Left -= Dt; C.bInside = W.Inside(C.At); if (C.Health <= 0.f) { SetPose(C, EPose::Dead); continue; }
 		if (C.Task == ECiv::Tied) { SetPose(C, EPose::Tied); continue; }
 		if (C.Task == ECiv::Floor) { SetPose(C, EPose::Cower); if (C.Left <= 0.f) { C.Task = bQuiet ? ECiv::Frozen : ECiv::Flee; C.Left = 1.5f; C.Seen = Me.At; } if (C.Task == ECiv::Floor) continue; }
 		// does he see a masked man, or a face from the poster?
@@ -28,7 +28,8 @@ inline void Job::StepPeople(float Dt) {
 		const bool bFlee = C.Task == ECiv::Flee || C.Task == ECiv::Told; const float V = bFlee ? 4.2f : 1.35f;
 		if (C.Path.empty()) { if (C.At.Dist(C.Goal) < 0.8f || bFlee || C.Stuck > 1.f) { C.Stuck = 0.f; if (bFlee) { float D = 1e9f; for (const Spot& S : W.Spawns()) if (S.At.Dist(C.At) < D && S.At.Dist(C.At) > 6.f) { D = S.At.Dist(C.At); C.Goal = S.At; } if (D > 1e8f) C.Goal = Pt{-40.f, -2.f}; } else C.Goal = Pt{C.bInside ? 7.f : C.At.X > 0.f ? Rng.In(-28.f, -12.f) : Rng.In(12.f, 34.f), C.At.Y > -10.f ? -2.4f : -17.6f}; } if (!GetPath(C.At, C.Goal, C.Path)) continue; if (C.Path.empty()) { if (bFlee) C.Task = ECiv::Gone; else C.Goal = C.At; continue; } }
 		if (W.Inside(C.At) != W.Inside(C.Path.front())) { if (!W.bShutterOpen && C.At.Dist(jobmap::FrontDoor) < 1.3f) { W.bShutterOpen = true; Say(EJobCue::DoorOpen, C.Id, jobmap::FrontDoor); } if (!W.bBackOpen && C.At.Dist(jobmap::BackDoor) < 1.3f) { W.bBackOpen = true; Say(EJobCue::DoorOpen, C.Id, jobmap::BackDoor); } }
-		WalkOn(C, C.Path, V, Dt); if (C.At.Dist(C.Last) < V * Dt * 0.2f) { if ((C.Stuck += Dt) > 1.5f) { C.Path.clear(); C.At = W.Nearest(C.At + Pt{Rng.In(-0.4f, 0.4f), Rng.In(-0.4f, 0.4f)}); } } SetPose(C, C.Speed > 2.f ? EPose::Run : C.Speed > 0.2f ? EPose::Walk : EPose::Stand);
+		bool bAfter = false; for (const Civ& O : Civs) if (&O != &C && (O.Task == ECiv::Stroll || O.Task == ECiv::Flee || O.Task == ECiv::Told) && !O.Path.empty() && O.At.Dist(C.At) < 0.7f && O.Path.front().Dist(C.Path.front()) < 0.1f) { const float A = O.At.Dist(O.Path.front()), B = C.At.Dist(C.Path.front()); bAfter |= A < B || (A == B && O.Id < C.Id); } // one after the other through a door: who is nearest goes first
+		if (!bAfter) { const bool bHeld = Got < V * Dt * 0.2f; WalkOn(C, C.Path, V, Dt); const float Was_ = C.Stuck; C.Stuck = bHeld ? Was_ + Dt : std::max(0.f, Was_ - Dt); if (C.Stuck > 1.5f && (Was_ <= 1.5f || C.Stuck > 3.f)) { const Pt Side = W.Nearest(C.At + Pt{Rng.In(-0.4f, 0.4f), Rng.In(-0.4f, 0.4f)}); if (C.Stuck > 3.f) { C.Path.clear(); if (!W.Free(C.At)) C.At = Side; } else C.Path = {Side}; } } SetPose(C, C.Speed > 2.f ? EPose::Run : C.Speed > 0.2f ? EPose::Walk : EPose::Stand);
 		if (C.Task == ECiv::Flee && C.bSaw) for (Cop& P : Cops) if (Fights(P) && P.At.Dist(C.At) < 10.f) { C.Task = ECiv::Told; Say(EJobCue::CivTells, C.Id, C.At); for (Cop& Q : Cops) if (Fights(Q) && Q.At.Dist(C.At) < 25.f && Q.Knows[0].Age > 6.f) Q.Knows[0] = Trace{C.Seen, 2.f, false}; break; }
 		if (bFlee && (C.At.Dist(jobmap::ShopMiddle) > 34.f || C.At.Dist(C.Goal) < 1.5f)) C.Task = ECiv::Gone;
 	}
