@@ -16,9 +16,9 @@ float3 Wall(Texture2D Sign, SamplerState SignSampler, float2 p, float Time, floa
 	float2 q = float2(p.x / (min(Shape, 2.1) * 0.86) + 0.5, (p.y - 0.70) / (min(Shape, 2.1) * 0.86 * 0.25) + 0.5);
 	float3 m = float3(0.0, 0.0, 0.0);
 	if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) { m = Texture2DSampleLevel(Sign, SignSampler, float2(q.x, 1.0 - q.y), Lod).rgb; }
-	float K = smoothstep(0.7710, 0.7830, q.x) * smoothstep(0.8499, 0.8379, q.x); // the S has a loose wire
+	float K = smoothstep(0.7710, 0.7830, q.x) * smoothstep(0.8499, 0.8379, q.x); // the S has a loose wire: seen from second 5.4 on, the sign is there until 6.4
 	float W = smoothstep(0.4166, 0.4406, q.x); // DEPOSIT wakes after NIGHT
-	float Bad = (1.0 - Calm) * step(0.72, sin(Time * 0.9) + 0.35 * sin(Time * 2.3)) * step(0.45, Chance(float2(floor(Time * 13.0), 3.0)));
+	float Bad = (1.0 - Calm) * step(0.72, sin((Time + 2.7) * 0.9) + 0.35 * sin((Time + 2.7) * 2.3)) * step(0.45, Chance(float2(floor(Time * 13.0), 3.0)));
 	float Lit = On * (1.0 - K * Bad * 0.93);
 	if (On < 1.0) { Lit *= lerp(step(0.42, Chance(float2(floor(Time * 21.0), 1.0))), step(0.55, On) * step(0.42, Chance(float2(floor(Time * 24.0), 7.0))), W); }
 	c += float3(1.0, 0.045, 0.05) * (m.g * 1.15 + m.r * 2.4) * Lit + float3(1.0, 0.55, 0.45) * m.b * 2.2 * Lit + float3(0.016, 0.017, 0.022) * m.r * (1.0 - Lit * 0.9);
