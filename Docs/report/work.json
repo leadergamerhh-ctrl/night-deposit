@@ -7,5 +7,5 @@
 {"id": "m_sound", "part": "Sound and music", "status": "done", "now": "160 sounds, 48 spoken lines and the band. Nobody has listened to them in Unreal yet."},
 {"id": "m_check", "part": "Joining and checking", "status": "done", "now": "Reviewed and repaired. The rain on the car's windows, the pause for an unplugged controller and a guard against low speed were added."},
 {"id": "unreal", "part": "Repairs after your first run", "status": "done", "now": "Your brighter light is in, with a brightness setting in the pause menu and a new way to bring in people. The last two wait for the next run on your PC."},
-{"id": "phase3", "part": "Phase 3: map and world", "status": "working", "now": "The repairs after the first test round are being finished. Then the testers try again."}
+{"id": "phase3", "part": "Phase 3: map and world", "status": "working", "now": "On hold until the move into Unreal is completed. The unfinished repairs are saved."}
 ]

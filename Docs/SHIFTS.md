@@ -2,12 +2,14 @@
 
 The owner's order of 2026-12-29: five hours of work, then five hours of pause, again and again. While this project pauses, another project of the owner works, so the two must never run at the same time. Times in Eastern time.
 
+**On hold since 2026-12-29, 22:58 Eastern.** The owner: "I want you to pause as of right now until the Unreal Engine transfer is completed." Phase 3 and everything after it wait until the game has been built and has started on the owner's PC (branch `pc-run-2`, `Docs/PC_RUN_2.md`). Only help with that run is allowed meanwhile. After it, work goes on in the hours of the table that belong to this project.
+
 | When | Nickel Rain |
 |---|---|
 | 2026-12-29, 17:38 to 22:38 | works |
-| 2026-12-29, 22:41 to 24:00 | works, added by the owner ("I'm going to let you stop at 12 a.m.") |
-| 2026-12-30, 0:00 to 5:00 | pauses |
-| 2026-12-30, 5:00 to 10:00 | works (start set by the owner) |
+| 2026-12-29, 22:41 to 22:58 | worked, then put on hold by the owner |
+| 2026-12-29, 22:58 to 2026-12-30, 5:00 | pauses |
+| 2026-12-30, 5:00 to 10:00 | works, if the transfer is completed |
 | 2026-12-30, 10:00 to 15:00 | pauses |
 | 2026-12-30, 15:00 to 20:00 | works |
 | 2026-12-30, 20:00 to 2026-12-31, 1:00 | pauses |
@@ -39,17 +41,14 @@ Start with the bar of the current phase (ten blocks and a percentage) and what c
 
 ## Where it stopped
 
-**2026-12-29, 22:38 Eastern (03:38 UTC).** Phase 3 stands at 80 %.
+**2026-12-29, 22:58 Eastern (03:58 UTC).** Phase 3 stands at 80 %.
 
-- Run `wf_3e7510b6-a2c`, script `nickel-rain-phase3-resume.js` in the session's workflow folder (copy: `wip/` on the branch `shift-wip`). Finished in it: join, Unreal version, round 1 of the three testers (all three failed it). Stopped in the middle: "phase 3 repair 1", begun 02:16 UTC.
-- Its unfinished changes are committed on the branch `shift-wip-2026-12-29`, one commit on top of `main`, and `/home/user/NickelRain` stands on that branch (an older copy is on `shift-wip`, 51c92f2). To go on: `git switch main`, then `git cherry-pick -n shift-wip-2026-12-29`, so that they are open changes on `main` again. Commit them to `main` only when the tests pass. Its notes and test programs: `p3fix/` in the scratchpad, copy in `wip/p3fix` on that branch. Nothing of `wip/` belongs on `main`.
-- On resuming, that agent starts anew: first add to its prompt that it must look at `git diff HEAD` and `p3fix/` and go on from there, not start over.
+- Run `wf_3e7510b6-a2c`, script `nickel-rain-phase3-resume.js` in the session's workflow folder (copy: `wip/` on the branch `shift-wip`). Finished in it: join, Unreal version, round 1 of the three testers (all three failed it). Stopped in the middle for the second time: "phase 3 repair 1".
+- All its unfinished changes are on the branch `shift-wip-2026-12-29b`: the first commit is the work, the second only its scripts and results (`wip/p3rep`, never for `main`). `/home/user/NickelRain` stands on that branch. To go on: `git switch main`, then `git cherry-pick -n shift-wip-2026-12-29b~1`. The older branches `shift-wip-2026-12-29` and `shift-wip` hold earlier copies; the notes `p3fix` are on `shift-wip`.
+- On resuming, that agent starts anew. The script already tells it to go on from the open changes; name the folder `p3rep` and this list in it as well.
 
-What it had written, not yet tested as a whole:
-1. Police in the hideout gate: out of their sight after 8 s inside (`ShutAfter`, `NRDrive.h`), test `Besieged` in `Tests/foot_tests.cpp`.
-2. Closed cafes and hotels get shut doors (`SM_Shut_Cafe`, `SM_Shut_Hotel`, `Tools/check_doors.py`, `Tools/check_closed.py`).
-3. Unreal chase camera: shapes of awnings and bay windows (`Art/view_shapes.py`, `Trial/NRViewShapes.h`).
-4. City file split: `room.bin` 7.3 MB, `district_shapes.bin` 9.2 MB (limit 12), test `Web/tests/phase3/size.js`.
-5. Boards to the shop moved; getting out of a car into something (`Drive::Leave`), just being tested.
+Written: police lose him when he is inside the hideout; shut doors for closed cafes and hotels; shapes of awnings and bay windows for the Unreal chase camera; city file split (12 MB limit kept); boards to the shop; getting out of a car. The art and the city were built anew at 03:54 UTC.
 
-Open when it stopped: `check_street.py` failed `inside_the_map` (four `SM_Street_12m`); `game_check` failed its lines 154 and 155 (view after a non-finite position); a new run of the look for things the draw list leaves out listed at least 10 places; newsstand panels, water tower ladder and the sign at Chandler and Foundry: state unknown, check. After that: the whole test lists, commit to `main`, round 2 of the testers.
+Seen passing in this second part: `check_street`, trial 10,440, routes 15, browser `feel`, `input`, `drive`, `drawn-shop`, `drawn-street`, `drawn-alley`.
+
+Open: one failed line in `world_tests` (26,220 passed, 1 failed; line 107, may be repaired since, run again); `Trial/NRTrialView.h` was being changed when it stopped (chase camera), so read that change first; `game_check` and the other Unreal checks, the rest of the browser tests of phases 2 and 3 were cut off. Newsstand panels, water tower ladder and the sign at Chandler and Foundry: not confirmed. After that: commit to `main`, round 2 of the testers.
