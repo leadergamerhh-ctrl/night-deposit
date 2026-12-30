@@ -29,11 +29,12 @@
 .nr-row h3,.nr-card h3{font-size:18px;line-height:1.3;font-weight:600}
 .nr-row p,.nr-card p,.nr figcaption p{color:var(--color-fg-muted)}
 .nr-row .more{grid-column:2/4;color:var(--color-fg)}
-.nr-tag{font-size:14px;font-weight:600;white-space:nowrap;padding:3px 10px;border-radius:99px;border:1px solid var(--color-border-line);color:var(--color-fg-muted)}
+.nr-tag{flex:none;font-size:14px;font-weight:600;white-space:nowrap;padding:3px 10px;border-radius:99px;border:1px solid var(--color-border-line);color:var(--color-fg-muted)}
 .nr-tag.passed,.nr-tag.fixed,.nr-tag.done{color:var(--color-ok);border-color:currentColor}
 .nr-tag.now,.nr-tag.next,.nr-tag.working,.nr-tag.planned{color:var(--amber);border-color:currentColor}
 .nr-tag.failed,.nr-tag.open{color:var(--color-bad);border-color:currentColor}
 .nr-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 32px}
+.nr .nr-intro{color:var(--color-fg-muted);margin:-8px 0 20px}
 .nr-card{border-top:2px solid var(--color-border-line);padding-top:12px}
 .nr-card.working{border-color:var(--amber)}.nr-card.done{border-color:var(--color-ok)}
 .nr-card .hd{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-bottom:4px}
@@ -61,10 +62,11 @@
 </header>
 <section class="nr-band"><div class="nr-in"><h2 id="phases">The ten WORLDFORGE phases</h2><ul class="nr-list" data-draw="phases" data-source="phases"></ul></div></section>
 <section class="nr-band nr-alt"><div class="nr-in"><h2 id="work">Who is building what</h2><div class="nr-cards" data-draw="work" data-source="work"></div></div></section>
-<section class="nr-band"><div class="nr-in"><h2 id="pictures">Latest pictures</h2><div class="nr-pics" data-draw="pics" data-source="pictures"></div></div></section>
-<section class="nr-band nr-alt"><div class="nr-in"><h2 id="numbers">Checked numbers</h2><div class="nr-nums" data-draw="nums"></div></div></section>
-<section class="nr-band"><div class="nr-in"><h2 id="problems">Known problems</h2><ul class="nr-list" data-draw="problems" data-source="problems"></ul></div></section>
-<section class="nr-band nr-alt"><div class="nr-in"><h2 id="log">What changed</h2><ul class="nr-list nr-log" data-draw="log" data-source="log"></ul></div></section>
+<section class="nr-band"><div class="nr-in"><h2 id="gameplay">The gameplay plan</h2><p class="nr-intro">For phase 4, and not built yet. The titles marked “Your wish” come from you, the details under them are my plan and can still change.</p><div class="nr-cards" data-draw="gameplay" data-source="gameplay"></div></div></section>
+<section class="nr-band nr-alt"><div class="nr-in"><h2 id="pictures">Latest pictures</h2><div class="nr-pics" data-draw="pics" data-source="pictures"></div></div></section>
+<section class="nr-band"><div class="nr-in"><h2 id="numbers">Checked numbers</h2><div class="nr-nums" data-draw="nums"></div></div></section>
+<section class="nr-band nr-alt"><div class="nr-in"><h2 id="problems">Known problems</h2><ul class="nr-list" data-draw="problems" data-source="problems"></ul></div></section>
+<section class="nr-band"><div class="nr-in"><h2 id="log">What changed</h2><ul class="nr-list nr-log" data-draw="log" data-source="log"></ul></div></section>
 </div>
 <script>
 const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -80,6 +82,7 @@ list('track','phases',p=>E('li',kind(p.status)));
 dash.draw('hero',el=>{const g=dash.data('pictures'),p=g.status==='ok'&&g.data.find(x=>x.hero);if(!p){el.replaceChildren();return}const i=E('img');i.alt=p.title;i.src=pic(p.url);el.replaceChildren(i)});
 list('phases','phases',p=>{const r=E('li','nr-row '+kind(p.status)),b=E('div');b.append(E('h3','',p.name),E('p','',p.needs));r.append(E('span','n',p.n),b,tag(p.status));if(p.note)r.append(E('p','more',p.note));return r});
 list('work','work',w=>{const c=E('div','nr-card '+kind(w.status)),h=E('div','hd');h.append(E('h3','',w.part),tag(w.status));c.append(h,E('p','',w.now));return c});
+list('gameplay','gameplay',g=>{const w=g.who==='wish',c=E('div','nr-card '+(w?'working':'')),h=E('div','hd');h.append(E('h3','',g.title),E('span','nr-tag '+(w?'planned':''),w?'Your wish':'Suggestion'));c.append(h,E('p','',g.text));return c});
 list('pics','pictures',p=>{if(p.hero||!pic(p.url))return;const f=E('figure'),i=E('img'),c=E('figcaption');i.src=pic(p.url);i.alt=p.title;i.loading='lazy';c.append(E('b','',p.title),E('p','',p.note));f.append(i,c);return f});
 list('nums','numbers',n=>{const d=E('div'),b=E('b','',Number(n.value).toLocaleString('en-US'));b.dataset.source='numbers';b.dataset.field='value';b.dataset.where='id='+encodeURIComponent(n.id);const v=E('p');v.append(b,E('span','u',n.unit?' '+n.unit:''));d.append(v,E('p','l',n.label),E('p','u',n.note));return d});
 list('problems','problems',p=>{const r=E('li','nr-row'),b=E('div');r.style.gridTemplateColumns='minmax(0,1fr) auto';b.append(E('h3','',p.what),E('p','',p.note));r.append(b,tag(p.status));r.lastChild.style.gridColumn='auto';return r});

@@ -1,8 +1,8 @@
 [
 {"n": 1, "name": "Vision", "needs": "A clear idea, and every feature serves it", "status": "passed", "note": "Game Card and design are written from your answers."},
 {"n": 2, "name": "Movement and camera", "needs": "Everything runs as one game; walking, aiming, climbing and driving feel right", "status": "passed", "note": "Two testers who built nothing passed both halves in the browser game. How it feels to play still needs you."},
-{"n": 3, "name": "Map and world", "needs": "The whole job can be played start to finish, nobody gets stuck, and you can walk around the hideout", "status": "working", "note": "Going on again. The five parts are being joined, then built into Unreal, then tested by three testers. Complete once it has run on your PC."},
-{"n": 4, "name": "Gameplay and AI", "needs": "Police waves, crew, bags and getaway work, you earn cash and upgrade your guns, and the hideout works", "status": "waiting", "note": "Added by you: cash, upgrades for guns, car and gear, the hideout, and a feeling of progression with ten ranks."},
+{"n": 3, "name": "Map and world", "needs": "The whole job can be played start to finish, nobody gets stuck, and you can walk around the hideout", "status": "working", "note": "The new city is joined and written for Unreal. The first round of testers found faults, which are being repaired. Complete once it has run on your PC."},
+{"n": 4, "name": "Gameplay and AI", "needs": "Payday meets GTA meets cops and robbers: the heist, the open city and the hunt work together, you earn cash and upgrade your guns, and the hideout works", "status": "waiting", "note": "Your wishes stand under “The gameplay plan” below. Nothing new is added to the game before this phase."},
 {"n": 5, "name": "Graphics", "needs": "Final 1952 look with no placeholders", "status": "waiting", "note": ""},
 {"n": 6, "name": "Animation and feel", "needs": "Every important action gets at least three reactions, such as movement, sound and light", "status": "waiting", "note": ""},
 {"n": 7, "name": "Audio and music", "needs": "Every action and threat has a sound, and the music follows the job", "status": "waiting", "note": ""},
