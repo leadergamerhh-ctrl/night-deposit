@@ -1,0 +1,4 @@
+drawn-shop      2 ok   0 not    64 s
+drawn-street    2 ok   0 not    69 s
+drawn-alley     2 ok   0 not    69 s
+exit 143

@@ -1,0 +1,4 @@
+feel           55 ok   0 not    22 s
+input          26 ok   0 not    37 s
+drive          17 ok   0 not    28 s
+exit 143

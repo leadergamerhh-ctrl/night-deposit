@@ -1,0 +1,21 @@
+ok        0s  core_tests             core: 63 passed, 0 failed
+ok       61s  drive_sim_2            hard    expert  alley       2   50%     0%    50%    0% |   203   203   203   203 |    0.5    1.0   22.3   0.107    1.01
+ok       38s  drive_tests            drive_tests: 621 passed, 0 failed
+FAILED   50s  foot_tests             foot_tests: 354 passed, 1 failed
+          FAIL line 97: Shut == 0
+ok        2s  heist_sim_6_0          144 heists, 0 dead ends
+ok        1s  heist_sim_6_1          144 heists, 0 dead ends
+ok        4s  heist_sim_6_2          144 heists, 0 dead ends
+ok        1s  heist_tests            heist: 224 passed, 0 failed
+ok        6s  job_sim_1_0            95739 steps, 0.036 ms on average, 2.63 ms worst, 4 over 2 ms, 0 dead ends
+ok        6s  job_sim_1_1            106606 steps, 0.036 ms on average, 2.89 ms worst, 5 over 2 ms, 0 dead ends
+ok        6s  job_sim_1_2            87161 steps, 0.034 ms on average, 2.66 ms worst, 6 over 2 ms, 0 dead ends
+ok        5s  player_tests           player_tests: 171 passed, 0 failed
+ok       29s  route_tests_drives_20  routes: 7 passed, 0 failed
+FAILED   39s  route_tests_jobs_1     routes: 13 passed, 2 failed
+          FAIL line 141: U.Home * 2 >= U.Runs
+          FAIL line 142: Stuck == 0
+ok       55s  route_tests_space      routes: 11 passed, 0 failed
+FAILED   15s  world_tests_6000       world: 26220 passed, 1 failed
+          FAIL line 107: Off == 0
+built in 39s, all done in 122s

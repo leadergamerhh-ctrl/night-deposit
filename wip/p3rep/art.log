@@ -1,0 +1,14 @@
+03:51:23
+DISTRICT {'boxes': 784, 'buildings': 144, 'tiles': 214, 'props': 458, 'cars': 72, 'lamps': 117, 'lights': 354, 'lanes': 994, 'cover': 546, 'spawns': 18, 'posts': 7, 'places': 44, 'roads': 7, 'yards': 6, 'doors': 0, 'ways': 588, 'landmarks': 5, 'teach': 3, 'alleys': 12, 'bounds': 4, 'floors': 2, 'home': 2, 'streets': 7, 'junctions': 12} header 157 KB
+art built 71 25 s
+SM_Bld_Hotel [(28800, 16000), (21259, 9899), (5671, 5097)] 26 s
+03:51:51
+SM_Bld_Hotel                 29528 triangles   0.72 MB
+PIECES OK 63 models 18.7 MB 169 materials
+SM_RugRack                         478 triangles   0.03 MB
+TOWN OK 20 new, 124 models 22.8 MB 180 materials
+03:52:53
+light and sight 254 186 12 68 s
+packed 1017 things, 64 models, 919036 corners, 513808 triangles, 176 paints {'district_shapes.bin': 9153602, 'district_light.bin': 1874800, 'json': 73334} 155 s
+03:54:26
+ART DONE

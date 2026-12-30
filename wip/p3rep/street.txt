@@ -1,0 +1,60 @@
+PASS cars_of_the_code SM_DeliveryTruck_Body, SM_PoliceCar_Body, SM_Sedan_Body, SM_Sedan_Maroon, SM_Taxi_Body, SM_Wheel_Sedan, SM_Wheel_Truck, SM_Wheel_TruckDual
+PASS models_named 62 models for the street and the cars, not used any more: SM_Name_VelvetHour_1
+PASS models_there 63 files, none too many
+PASS models_sound size, slots, triangles, axes, normals and one UV set; 18.7 MB
+PASS textures 36 from Art/textures (38.2 MB, in git already), 4 small ones here
+PASS materials 169, each slot has one
+PASS same_plan_as_the_rules 784 boxes in NRDistrictMap.h, 784 in district.json, largest difference 0.0000 m
+PASS inside_the_map 519 models
+PASS behind_the_edge 26 stand there, only houses, their signs, the railway, the ends of the roads and what closes them
+PASS walls_are_drawn 343 of 780 boxes lie inside a detailed model (by 22 cm), the other 437 stand as plain blocks, none of them near the shop; 79 more for houses behind the edge
+PASS houses_are_solid 31 houses
+PASS things_are_solid 142 lamps, posts, booths and boxes
+PASS lamps_have_posts 48 lamps, 48 posts
+PASS lights 129 in all, 6 with shadows, at most 94 within 55 m of any place
+PASS start_is_free at 2.2, -3.0: no box within 30 cm, nearest car's middle 2.5 m away
+PASS roads_are_paved 94 tiles under every road of the rules
+PASS python_compiles Content/Python
+PASS nr_setup_runs_through 8 of 8 checks
+PASS test_rigs the files of the two old test rigs explain what Unreal measured (scale 100 and height 200; scale 1 and height 2); the third has scale 1 and height 200
+PASS rig_in_centimetres unit 1, nothing scaled, bones 20 and 80 long, 1.00 s of animation
+PASS rig_is_chosen use SK_Proof_cm: scale, height and animation are right
+PASS no_rig_fits_100_200 told, none recommended
+PASS no_rig_fits_1_2 told, none recommended
+     ok  textures 40 of 40
+     ok  materials 169 of 169
+     ok  models 57 of 57
+     ok  models_with_glass 6 of 6
+     ok  model_materials 63 of 63
+     ok  model_bounds 63 of 63
+     ok  street_models 519 of 519 stand
+     ok  street_signals 24 traffic lights
+     ok  street_blocks 516 plain blocks beyond the detail
+     ok  street_lights 129 lights, 6 with shadows
+     ok  street_air exposure 1.3 stops, sky 3.4, mist (0.026, 0.032, 0.053)
+     ok  street_rain 
+     ok  street_game /Script/NickelRain.NRTrialGameMode
+     ok  street_saved /Game/NickelRain/Maps/L_TrialStreet
+     ok  street_script_finished 
+     ok  whole_game not looked at here
+PASS nr_street_runs_through 16 of its own checks pass with the stand-in, 106 material wires
+PASS placed_as_planned 519 places in centimetres, y and turns mirrored
+PASS tags NRStreet on all 1171, one NRStart, one NRRain, 24 NRSignal
+PASS light_tags sky, mist and exposure stand once in the map, under the tags the code looks for
+PASS light_as_planned exposure, sky and mist are those planned for the night the owner asked for, (1.3, 3.4, (0.026, 0.032, 0.053)). Change this line together with nr_street.py
+PASS no_token Unreal's own section with a security token is not in Config/DefaultEngine.ini
+PASS second_run_changes_nothing 1171 actors again
+PASS missing_code_is_told /Script/NickelRain.NRTrialGameMode is not in the compiled code
+PASS setup_knows_the_checks 16 checks, all 7 that stop setup.ps1 are among them
+PASS whole_again after the missing code came back
+PASS broken_game_is_told Unreal stopped before it was through. Saved/game.json tells how far it came
+PASS broken_street_models told under the name setup.ps1 knows: it stops
+PASS broken_street_blocks told under the name setup.ps1 knows: it notes it and goes on
+PASS broken_street_lights told under the name setup.ps1 knows: it notes it and goes on
+PASS broken_street_air told under the name setup.ps1 knows: it notes it and goes on
+PASS broken_street_rain told under the name setup.ps1 knows: it notes it and goes on
+PASS broken_street_game told under the name setup.ps1 knows: it stops
+PASS broken_everywhere told under the name setup.ps1 knows: it stops
+PASS lost_lens_costs_only_the_lens 24 traffic lights, these lenses were not found on their model and do not switch: M_PR_NSRed
+PASS and_whole_again the street is as it was at first
+STREET CHECK OK 
