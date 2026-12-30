@@ -317,12 +317,17 @@ public:
 	const std::vector<Car>& Rolls(int Who) const { return Told[size_t(Who)]; } // so that the cars of the job and those of the streets brake for each other
 	void Stands(int Who, std::vector<Pt> L) { Folk[size_t(Who)] = std::move(L); }
 	bool Rolled(Pt P, float Z, float Tall, float R = Body) const { for (const auto& L : Rolling) for (size_t K = 0; K < L.size(); K += 2) if (P.Dist(L[K].At) < L[K].R + R && Bars(L[K], P, Z, Tall) && Off(L[K], P) < R) return true; return false; }
+	bool Penned(Pt P, float Z, float Tall) const { // cars in the road stand so close round him that he gets nowhere
+		constexpr int N = 61; constexpr float S = 0.2f; std::vector<uint8_t> Was(size_t(N * N)); std::vector<int> Open{N * N / 2}; Was[size_t(N * N / 2)] = 1;
+		while (!Open.empty()) { const int X = Open.back() % N, Y = Open.back() / N; Open.pop_back(); if (X == 0 || Y == 0 || X == N - 1 || Y == N - 1) return false; for (int I = 0; I < 4; ++I) { const int A = X + (I == 0) - (I == 1), B = Y + (I == 2) - (I == 3); uint8_t& T = Was[size_t(B * N + A)]; if (T) continue; T = 1; if (Fits(P + Pt{float(A - N / 2), float(B - N / 2)} * S, Z, Tall)) Open.push_back(B * N + A); } }
+		return true;
+	}
 	// Where he ends up between them. What he walks into stops him; what comes to him pushes him along, no faster than Shove metres a second.
-	Pt Past(Pt From, Pt To, float Z, float Tall, float Dt) const {
+	Pt Past(Pt From, Pt To, float Z, float Tall, float Dt, float Slim = Body) const { // Slim: how thin he makes himself between cars
 		constexpr float Shove = 9.f, Nudge = 1.4f, Arm = 0.5f;
-		for (const auto& L : Rolling) for (size_t K = 0; K < L.size(); K += 2) if (const Slab& Q = L[K]; To.Dist(Q.At) < Q.R + Body && Bars(Q, To, Z, Tall)) {
-			Pt O{}; float Deep = 0.f; Push(Q, To, Body + 0.001f, Deep, O); if (Deep <= 0.f) continue; Pt Q0{}; float Was = 0.f; Push(Q, From, Body + 0.001f, Was, Q0);
-			To = Walk(To, O * std::min(1.f, (std::max(0.f, Deep - Was) + Shove * Dt) / Deep), Z, Tall); if (Deep = 0.f, Push(Q, To, Body + 0.001f, Deep, O), Deep > std::max(Was, 0.002f)) To = From; } // no way round: he stays where he is
+		for (const auto& L : Rolling) for (size_t K = 0; K < L.size(); K += 2) if (const Slab& Q = L[K]; To.Dist(Q.At) < Q.R + Slim && Bars(Q, To, Z, Tall)) {
+			Pt O{}; float Deep = 0.f; Push(Q, To, Slim + 0.001f, Deep, O); if (Deep <= 0.f) continue; Pt Q0{}; float Was = 0.f; Push(Q, From, Slim + 0.001f, Was, Q0);
+			To = Walk(To, O * std::min(1.f, (std::max(0.f, Deep - Was) + Shove * Dt) / Deep), Z, Tall); if (Deep = 0.f, Push(Q, To, Slim + 0.001f, Deep, O), Deep > std::max(Was, 0.002f)) To = From; } // no way round: he stays where he is
 		for (const auto& L : Folk) for (const Pt P : L) { const Pt D = To - P; if (std::fabs(D.X) > Arm || std::fabs(D.Y) > Arm) continue; const float Q = Len(D); if (Q >= Arm) continue;
 			To = Walk(To, (Q > 0.01f ? D * (1.f / Q) : Pt{1.f, 0.f}) * std::min(Arm - Q, std::max(0.f, std::min(Arm, From.Dist(P)) - Q) + Nudge * Dt), Z, Tall); if (To.Dist(P) < std::min(Arm, From.Dist(P)) - 1e-3f) To = From; }
 		return To;
