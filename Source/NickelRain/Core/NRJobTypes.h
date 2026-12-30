@@ -103,7 +103,7 @@ struct Hero {
 struct JobResult {
 	EJobStage Stage = EJobStage::Look;
 	bool bLoud = false, bPage = false, bAllHome = true;
-	int Bags = 0, Gross = 0, Penalty = 0, Share = 0, Left = 0; // Share: the player's part in dollars. Left: crew members left behind
+	int Bags = 0, Gross = 0, Penalty = 0, Share = 0, Left = 0; int Lost = 0; // Bags: those that came home, on a lost job those in the car. Lost: loaded, but left in another car or thrown away on the way. Share: the player's part in dollars. Left: crew members left behind
 	int Broken = 0, CopsDown = 0, ByCrew = 0, Downs = 0, CivHurt = 0, Hostages = 0, Waves = 0, Shots = 0, Hits = 0, Heads = 0;
 	float Seconds = 0.f, CrewDamage = 0.f;                     // CrewDamage: their part of all damage done to the police, 0..1
 	std::set<EFact> Seen;                                       // what the survivors will tell

@@ -142,6 +142,17 @@ static void Doors_() { // out of the car and in again beside everything the town
 		for (int Turn_ = 0; Turn_ < 2; ++Turn_) { K.Hold("E"); nrt::Sight Old = G.View.Last().Eye; bool bNear = false, bSign = false; for (int I = 0; I < 90; ++I) { Go(); const nrg::State& S = G.World.Latest(); if (S.Driving() == (Turn_ == 1)) K.Hold("E", false); const nrt::Sight& E = G.View.Last().Eye; const float D_ = std::min(G.World.Gap(E.X, E.Y, E.Z, 0.3f), nrfx::ShopGap(E.X, E.Y, E.Z, 0.3f)); if (D_ < Least) { Least = D_; At = {E.X, E.Y}; } bNear |= D_ < 0.04f; bSign |= nrt::Hanging({Old.X, Old.Y}, Old.Z, {E.X, E.Y}, E.Z) < 1.f; Jump = std::max(Jump, std::hypot(E.X - Old.X, E.Y - Old.Y, E.Z - Old.Z)); Old = E; } K.Hold("E", false); Tight += bNear; Signs += bSign; Stays += G.World.Latest().Driving() != (Turn_ == 1); } }
 	std::printf("out of the car and in again at %d narrow places: the eye nearer than 4 cm to something %d times, through a sign or a balcony %d times, least %.3f m at %.2f %.2f, at most %.2f m from picture to picture, %d times he stayed where he was\n", Places, Tight, Signs, double(Least), double(At.X), double(At.Y), double(Jump), Stays); T(Places > 1000 && Tight == 0 && Signs == 0 && Jump < 0.6f && Stays == 0);
 }
+static void Bags_() { // eight bags in the car. Paid, and printed in the morning, is what came home: 0 straight home, 1 another car on the way, 2 out and in again, 3 the car dies and he walks, 4 out of the car in the garage while it is still hot
+	int Full = 0; for (int How = 0; How < 5; ++How) {
+		nrg::Flow G; Hand_ K; G.Boot("", "", "board", 77); G.Opt.Level = 0; G.StartJob(nrg::EStart::Loud); nr::Job& Jo = *G.World.Rules(); const auto Go = [&](int N) { for (int I = 0; I < N; ++I) { G.Frame(K, 1.f / 60.f); G.Seen(); K.After(); } }; Go(30);
+		Jo.bCarInAlley = false; Jo.CarAt = nr::jobmap::CarStreet; Jo.CarYaw = 1.5708f; for (int B = 0; B < 8; ++B) { nr::LootBag L; L.Id = 900 + B; L.bLoaded = true; Jo.Bags.push_back(L); } Jo.bPage = true; Jo.Stage = nr::EJobStage::Getaway; Jo.Car = nr::ECarState::Driving; Jo.HandOver(); Go(3);
+		nr::Drive& Dr = *G.World.Streets(); Dr.bDispatch = false; const auto Calm = [&](int N) { for (int I = 0; I < N && G.Screen == nrg::EScreen::Job; ++I) { Dr.Heat = 0; Dr.Unseen = 99.f; Go(1); } }; const int Old = Dr.Mine; T(Old >= 0 && Dr.Cars[size_t(Old)].Bags == 8); const auto Home = [&] { nr::Auto& C = Dr.Cars[size_t(Dr.Mine)]; C.At = C.Was = Dr.Hideout; C.Yaw = C.YawWas = nr::YawOf(Dr.HideoutFace); C.V = {}; };
+		if (How == 1 || How == 2) { Dr.Heat = 0; T(Dr.Leave()); Calm(60); const int I = How == 2 ? Old : Dr.AddCar(EAuto::Sedan, {-40.f, -8.f}, 1.57f, EDriver::None); Dr.SeatIn(I); Go(2); }
+		if (How == 3) { Dr.Cars[size_t(Old)].Health = 0.f; Dr.Cars[size_t(Old)].V = {}; Calm(120); T(Dr.Mine < 0); G.World.Place(Dr.Hideout.X, Dr.Hideout.Y, 0.f); } else Home(); if (How == 4) { Dr.Heat = 4; Dr.Unseen = 0.f; Go(2); T(Dr.Leave()); }
+		Calm(60 * 40); const nr::JobResult& R = G.Paper.R; const bool bPaid = G.Screen == nrg::EScreen::News && G.Paper.bPaid; const int Want = How == 1 || How == 3 ? 4 : 8; if (!How) Full = R.Gross;
+		std::printf("bags, way %d: %s, %d came home, %d lost, $%d of $%d\n", How, bPaid ? "paid" : "not paid", R.Bags, R.Lost, R.Gross, Full); T(bPaid && R.Bags == Want && R.Lost == 8 - Want && std::abs(R.Gross - Full * Want / 8) <= 1);
+	}
+}
 static void Mishaps() { // what goes wrong outside the game, and presses that cannot be done
 	constexpr float Dt = 1.f / 60.f; nrg::Profile A, B; A.Cash = 700; A.Best = 555; A.Jobs = 3; B.Cash = 400; B.Best = 300; std::string Hurt = A.Write(); Hurt[20] = '9'; const std::string Good = B.Write(); const auto Open = [](const std::string& P, const std::string& Before) { auto G = std::make_unique<nrg::Flow>(); G->BootSafe("", P, Before, "title", 5); return G; };
 	{ const auto G = Open(A.Write(), Good); T(!G->bDamaged && !G->bLost && G->Owned.Cash == 700); G->BeginAgain(); T(G->Owned.Cash == 0 && G->Owned.Jobs == 0 && G->Owned.Best == 555); } { const auto G = Open(Hurt, Good); T(G->bDamaged && !G->bLost && G->Owned.Cash == 400); } { const auto G = Open(Hurt, Hurt); T(G->bDamaged && G->bLost && G->Owned.Cash == 0); } { const auto G = Open(Hurt, ""); T(G->bDamaged && G->bLost && G->Owned.Cash == 0); } { const auto G = Open("", ""); T(!G->bDamaged && !G->bLost); }
@@ -165,7 +176,7 @@ static void Mishaps() { // what goes wrong outside the game, and presses that ca
 }
 
 int main(int Argc, char** Argv) {
-	const int Many = Argc > 1 ? std::atoi(Argv[1]) : 1; Remember(); Settings(); Keys(); Pictures(); Doors_(); Mishaps(); Screens(); if (Many == 0) { std::printf("%d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0; }
+	const int Many = Argc > 1 ? std::atoi(Argv[1]) : 1; Remember(); Settings(); Keys(); Pictures(); Doors_(); Bags_(); Mishaps(); Screens(); if (Many == 0) { std::printf("%d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0; }
 	nrg::Memory Town; nj_forget(); static const char* Names[] = {"quiet night", "loud night", "mixed night", "camping", "rush", "without the drill"};
 	for (int K = 0; K < 9 * Many; ++K) Evening(uint32_t(11 + K), K % 3, 2 - K / 3 % 3, EStyle(K % 6), Town, Names[K % 6]); // one after another, so that the shop prepares itself for later nights
 	T(Town.Save(7) == std::string(nj_save(7)));

@@ -157,7 +157,18 @@ static void Besieged() { // two officers and a squad car stand in the yard gate 
 		std::printf("besieged at home, hardness %d, heat %d, %s: over after %.0f s, seen for %.0f s\n", int(Hard), Heat, bCar ? "in the car" : "on foot", double(S), double(Seen)); T(bHome); T(!bCaught); T(S > 8.f); T(S < 70.f); T(Seen > 5.f);
 	}
 }
-int main() {
+static void Bags() { // eight bags in the car: paid, and named in the paper, is what comes home with him
+	int Full = 0; for (int How = 0; How < 6; ++How) {
+		JobSetup S; S.Seed = 77; S.Level = EHardness::Easy; Job J(S); Drive D(J.W, 84, EHardness::Easy); D.bDispatch = false; for (int B = 0; B < 8; ++B) { LootBag L; L.Id = 900 + B; L.bLoaded = true; J.Bags.push_back(L); } J.bPage = true; J.Stage = EJobStage::Getaway;
+		const int Old = D.StartGetaway({-20.f, -8.2f}, 0.f, 8, 0); const auto Calm = [&](int N) { for (int K = 0; K < N; ++K) { D.Heat = 0; D.Unseen = 99.f; D.Step(); D.Cues.clear(); } }; const auto Home = [&] { Auto& C = D.Cars[size_t(D.Mine)]; C.At = C.Was = D.Hideout; C.V = {}; };
+		if (How == 1 || How == 2 || How == 5) { T(D.Leave()); T(D.Carried == 4); Calm(60); D.SeatIn(How == 2 ? Old : D.AddCar(EAuto::Sedan, {-50.f, -8.2f}, 0.f, EDriver::None)); } // 1 another car, 2 out and in again
+		if (How == 3 || How == 4) { D.Cars[size_t(Old)].Health = 0.f; Calm(120); T(D.Mine < 0 && D.LostBags == 4); if (How == 4) D.SeatIn(D.AddCar(EAuto::Sedan, {-50.f, -8.2f}, 0.f, EDriver::None)); } // the car dies: 3 he walks, 4 he takes another one
+		if (How == 5) { T(D.Leave()); Calm(60); D.SeatIn(Old); } // 5: another car with four, out of it with them, back to the first: all eight
+		if (D.Mine >= 0) Home(); const int Want = How == 0 || How == 2 ? 8 : 4, Got = D.BagsHome(); J.ReachHideout(float(Got) / 8.f); const JobResult& R = J.Result; if (!How) Full = R.Gross;
+		std::printf("bags home, way %d: %d came home, %d lost, $%d of $%d\n", How, R.Bags, R.Lost, R.Gross, Full); T(Got == (How == 5 ? 8 : Want) && R.Bags == Got && R.Lost == 8 - Got && std::abs(R.Gross - Full * Got / 8) <= 1); }
+	{ JobSetup S; Job J(S); LootBag L; L.Id = 900; L.bLoaded = true; J.Bags.push_back(L); J.Stage = EJobStage::Getaway; J.GetawayLost(); T(J.Result.Bags == 1 && J.Result.Lost == 1 && J.Result.Share == 0); } // caught: the paper names what was in the car
+}
+int main() { Bags();
 	OneTown(); Standers(); BackAgain(); LetGo(); Traffic(); Crossing(); Arrivals(); BackDoor(); People(); Friends(); Taps(); Shells(); Slides(); Fronts(); Pockets(); Openings(); DrillShown(); Besieged();
 	std::printf("foot_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }

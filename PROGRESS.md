@@ -277,6 +277,14 @@ The one town left (walk 2004, minute 19): he stood in the junction before a car 
 
 **Found, not repaired:** when he gets out beside a parked van the eye can still go through it. With other dice than the test's, 2 to 7 of 1,500 places, before this repair as well (`Fly` in `NRGameView.h`).
 
+### Bags (2026-12-30)
+| Fault | Cause | Repair |
+|---|---|---|
+| Four bags stay in the old car and all eight are paid | only bags thrown away counted as lost, not those left behind when he changes cars | paid is what the car holds in which he comes home, what he carries, and what already stands in the garage (`Drive::BagsHome`) |
+| The pay drops but the paper still names eight bags | the paper took the number that was loaded | `JobResult::Bags` is what came home, the new `JobResult::Lost` the rest. After a lost job `Bags` stays what was loaded |
+
+**Tests:** `foot_tests` Bags() (six ways home; the old rules fail three) and `game_check` Bags_() (five ways through the game's own flow to the paper). **Open:** the paper now shows the right number, but not yet a line for the lost ones; it has to be drawn from `R.Lost` in `NRScreenMenu.h`, a file of the Game designer.
+
 ### Still weak
 - Nobody has played it: feel, a real controller and a real graphics card are unchecked.
 - On this build the whole loud job was played once with keys and once with the controller, on easy with the same seed: both got home at the first try, after chases of about four and two minutes. The run over 12 seeds (12 finished, 9 got home) is from before the last repairs.

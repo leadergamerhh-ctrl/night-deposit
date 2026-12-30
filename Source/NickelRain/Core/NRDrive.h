@@ -314,6 +314,7 @@ public:
 	float Into(const Auto& C) const { float D = 0.f, Z; Pt N, P; for (const Auto& O : Cars) if (&O != &C && !O.bGhost && O.At.Dist(C.At) < 6.4f && Overlap(C, O, N, Z, P)) D = std::max(D, Z); return D; } // metres it stands in another car
 	void Say(EDriveCue C, int Who, Pt At, float V = 0.f) { if (Cues.size() < 300) Cues.push_back({C, Who, At, V}); }
 	bool Quiet() const { return Heat == 0 || (Heat <= T.GateHeat && Unseen >= T.OutBefore); } // the garage door only opens when the street is cool
+	int BagsHome() const { int N = Mine >= 0 ? Cars[size_t(Mine)].Bags : Carried; for (size_t K = 0; K < Cars.size(); ++K) if (int(K) != Mine && !Cars[K].bGhost && Cars[K].Bags > 0 && W.Home(Cars[K].At)) N += Cars[K].Bags; return N; } // what has come home with him: in the car he sits in, or carried, and what lies in a car that already stands in the garage
 	int Pursuers() const { int N = 0; for (const Auto& C : Cars) N += C.By == EDriver::Police && C.Health > 0.f; return N; }
 
 private:

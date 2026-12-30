@@ -104,7 +104,7 @@ inline int Job::BagsLeft() const { int N = 8; for (const LootBag& B : Bags) N -=
 inline void Job::Lose() { if (Over()) return; Stage = EJobStage::Lost; Pay(0.f); Result.Stage = Stage; Say(EJobCue::JobLost, 0, Me.At); }
 inline void Job::ReachHideout(float Kept) { if (Stage != EJobStage::Getaway) return; Stage = EJobStage::Paid; Car = ECarState::Safe; Pay(std::clamp(Kept, 0.f, 1.f)); Say(EJobCue::JobPaid, 0, Me.At, 1.f, float(Result.Share)); }
 inline void Job::Pay(float Kept) {
-	JobResult& R = Result; R.Stage = Stage; R.Bags = BagsLoaded(); R.bPage = bPage && Stage == EJobStage::Paid; R.Seconds = Clock; R.Hostages = Hostages(); R.CrewDamage = DamageMine + DamageCrew > 0.f ? DamageCrew / (DamageMine + DamageCrew) : 0.f; R.Waves = Wave;
+	JobResult& R = Result; R.Stage = Stage; { const int All = BagsLoaded(), Home_ = int(std::lround(float(All) * Kept)); R.Bags = Stage == EJobStage::Paid ? Home_ : All; R.Lost = All - Home_; } R.bPage = bPage && Stage == EJobStage::Paid; R.Seconds = Clock; R.Hostages = Hostages(); R.CrewDamage = DamageMine + DamageCrew > 0.f ? DamageCrew / (DamageMine + DamageCrew) : 0.f; R.Waves = Wave;
 	float Sum = 0.f; for (const LootBag& B : Bags) if (B.bLoaded) Sum += float(T.BagPay[int(B.Kind)]); Sum *= T.PayScale * Kept * (bPage ? 1.f : T.NoPage) * (1.f + std::min(T.WavePayMost, T.WavePay * float(R.Broken))); R.Gross = int(Sum); R.Penalty = int(Sum * std::min(0.9f, T.CivPenalty * float(R.CivHurt) + T.LeftPenalty * float(R.Left))); R.Share = Stage == EJobStage::Paid ? (R.Gross - R.Penalty) / 4 : 0;
 	if (bLeverUsed || !H.Map.Power[1]) Facts.insert(EFact::CutPower); R.Seen = Facts; for (const auto& L : H.Learned) R.Seen.insert(L.second.begin(), L.second.end());
 }

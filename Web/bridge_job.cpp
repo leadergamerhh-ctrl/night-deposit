@@ -75,8 +75,8 @@ API void nj_tick(float Dt) {
 		D->Wheel = Wheel; if (D->Mine < 0) Walk(Dt); else { D->Me.bUse = (In.Buttons & BtnUse) != 0; if ((In.Buttons & ~Was & BtnUse) && D->CanLeave()) D->Leave(); } D->Tick(Dt);
 		if (D->Mine >= 0) { const Auto& C = D->Cars[size_t(D->Mine)]; Hero& M = J->Me; M.bInCar = true; M.At = M.Last = C.At; M.Z = J->W.Ground(C.At); M.V = C.V; M.Yaw = C.Yaw; M.Speed = C.Speed(); if (std::fabs(M.Speed) > 0.5f && !J->W.bGray) J->Sweep(C.At, Ahead(C.Yaw) * (M.Speed < 0.f ? -1.f : 1.f), std::fabs(M.Speed)); } else if (D->Leaving > 0.f || J->Me.bInCar) { J->Me.At = J->Me.Last = D->Me.At; J->Me.bInCar = false; }
 		if (bWay) { J->SetGetaway(D->Mine >= 0 ? D->Cars[size_t(D->Mine)].At : J->CarAt, D->Mine >= 0 ? D->Cars[size_t(D->Mine)].Yaw : J->CarYaw); J->Tick(Dt); const int All = std::max(1, J->BagsLoaded());
-			if (D->Getaway == EGetaway::Delivered) J->ReachHideout(1.f - float(std::min(D->LostBags, All)) / float(All)); else if (D->Getaway == EGetaway::Arrested) J->GetawayLost();
-			else if (D->Mine < 0 && J->HomeOnFoot(D->Hideout, D->Quiet(), Dt)) { J->ReachHideout(float(std::min(D->Carried, All)) / float(All)); D->Release(); } } // without a car: what he and the crew carry comes home
+			if (D->Getaway == EGetaway::Delivered) J->ReachHideout(float(std::min(D->BagsHome(), All)) / float(All)); else if (D->Getaway == EGetaway::Arrested) J->GetawayLost();
+			else if (D->Mine < 0 && J->HomeOnFoot(D->Hideout, D->Quiet(), Dt)) { J->ReachHideout(float(std::min(D->BagsHome(), All)) / float(All)); D->Release(); } } // without a car: what he and the crew carry comes home
 		Was = In.Buttons; return;
 	}
 	J->Input(In); J->Tick(Dt); D->SetFoot(J->Me.At, Heading(J->Me.Yaw), J->Me.Speed, J->Me.bMasked, J->Me.bMasked); D->Tick(Dt); Was = In.Buttons;

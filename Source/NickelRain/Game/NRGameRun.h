@@ -132,7 +132,7 @@ private:
 		if ((HeldFor += Dt) < 2.4f) return; HeldFor = 0.f; const Pt R{D->HideoutFace.Y, -D->HideoutFace.X}; Put(D->Hideout + R * 3.f, nr::YawOf(D->HideoutFace)); M.Health = J->T.Health; D->SetFoot(M.At, Heading(M.Yaw), 0.f, false, false); D->Release();
 	}
 	template <class JobT, class DriveT> static bool HomeWithoutCar(JobT& Jo, DriveT& Dr, float Dt, int All) { // rules of phase 3: without a car, what he and the crew carry comes home. Older rules do not know it
-		if constexpr (requires { Jo.HomeOnFoot(Dr.Hideout, Dr.Quiet(), Dt); }) { if (Dr.Mine < 0 && Jo.HomeOnFoot(Dr.Hideout, Dr.Quiet(), Dt)) { Jo.ReachHideout(float(std::min(Dr.Carried, All)) / float(All)); Dr.Release(); return true; } }
+		if constexpr (requires { Jo.HomeOnFoot(Dr.Hideout, Dr.Quiet(), Dt); }) { if (Dr.Mine < 0 && Jo.HomeOnFoot(Dr.Hideout, Dr.Quiet(), Dt)) { Jo.ReachHideout(float(std::min(Dr.BagsHome(), All)) / float(All)); Dr.Release(); return true; } }
 		return false;
 	}
 	void Tick(float Dt) {
@@ -145,7 +145,7 @@ private:
 			else if (D->Leaving > 0.f || J->Me.bInCar) { J->Me.At = J->Me.Last = D->Me.At; J->Me.bInCar = false; }
 			if (bWay) {
 				J->SetGetaway(D->Mine >= 0 ? D->Cars[size_t(D->Mine)].At : J->CarAt, D->Mine >= 0 ? D->Cars[size_t(D->Mine)].Yaw : J->CarYaw); J->Tick(Dt); const int All = std::max(1, J->BagsLoaded());
-				if (D->Getaway == EGetaway::Delivered) J->ReachHideout(1.f - float(std::min(D->LostBags, All)) / float(All)); else if (D->Getaway == EGetaway::Arrested) J->GetawayLost(); else HomeWithoutCar(*J, *D, Dt, All);
+				if (D->Getaway == EGetaway::Delivered) J->ReachHideout(float(std::min(D->BagsHome(), All)) / float(All)); else if (D->Getaway == EGetaway::Arrested) J->GetawayLost(); else HomeWithoutCar(*J, *D, Dt, All);
 			}
 			Was = In.Buttons; return;
 		}
