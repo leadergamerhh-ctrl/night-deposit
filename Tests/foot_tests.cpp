@@ -27,7 +27,7 @@ static void Traffic() { // he runs at the nearest car that drives, again and aga
 		for (int K = 0; K < 60 * 60; ++K) {
 			const Hero& M = W.J->Me; const Auto* Best = nullptr; for (const Auto& C : W.D->Cars) if (!C.bGhost && C.Stand < 0 && (!Best || C.At.Dist(M.At) < Best->At.Dist(M.At))) Best = &C;
 			if (K % 900 == 0 && Best) { W.Put(Best->At + Ahead(Best->Yaw) * 9.f, 0.f); Old = M.At; } if (Best) W.In.Yaw = YawOf(Best->At - M.At); W.Step(1.f, K / 300 % 2 ? uint32_t(BtnSprint) : 0u);
-			const float G = W.Car(); if (K % 900 > 20) Least = std::min(Least, G); Met += G < 0.35f; In += G < 0.12f && K % 900 > 20; if (Best && G < 0.35f) Moving += Len(Best->V) > 0.5f; Jump = std::max(Jump, Old.Dist(M.At)); Old = M.At; }
+			const float G = W.Car(); const bool bOver = M.Climb > 0.f; if (K % 900 > 20 && !bOver) Least = std::min(Least, G); Met += G < 0.35f; In += G < 0.12f && K % 900 > 20 && !bOver; /* bOver: he vaults over a bonnet, a metre above it */ if (Best && G < 0.35f) Moving += Len(Best->V) > 0.5f; Jump = std::max(Jump, Old.Dist(M.At)); Old = M.At; }
 	} std::printf("running at traffic: %d pictures against a car, %d of them moving, nearest %.2f m from his middle, inside %d, longest step %.2f m\n", Met, Moving, double(Least), In, double(Jump));
 	T(Met > 1000); T(Moving > 50); T(In == 0); T(Jump < 0.27f);
 }

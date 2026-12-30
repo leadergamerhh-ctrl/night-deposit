@@ -17,6 +17,7 @@ heist_tests   |$Deep -O1|
 player_tests  |$Deep -O1|
 drive_tests   |-O2|
 foot_tests    |-O2|
+traffic_tests |-O2|
 world_tests   |-O2|6000
 heist_sim     |-O2|$((N * 6)) 0
 heist_sim     |-O2|$((N * 6)) 1

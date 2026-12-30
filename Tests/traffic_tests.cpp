@@ -1,0 +1,56 @@
+// The street without a chase: does the traffic keep moving, do walkers get round a car that stands in their way, does a car that has caught on something get free, and does nothing vanish before his eyes?
+// Usage: traffic_tests [worlds, 5] [minutes in each, 12]
+#include "NRDrive.h"
+#include <cstdio>
+#include <cstdlib>
+#include <map>
+using namespace nr;
+static int Pass = 0, Fail = 0;
+#define T(x) do { if (x) ++Pass; else { ++Fail; std::printf("FAIL line %d: %s\n", __LINE__, #x); } } while (0)
+
+struct Town {
+	Room Rm; World W; std::unique_ptr<Drive> D;
+	Town(uint32_t Seed, bool bEmpty) : W(Rm), D(std::make_unique<Drive>(W, Seed, EHardness::Normal)) {
+		if (bEmpty) { D->T.Traffic = D->T.People = D->T.Beat = 0; for (Auto& C : D->Cars) if (C.By == EDriver::Traffic) C.bGhost = true; for (Walker& P : D->People) P.bUsed = false; }
+		D->SetFoot(D->Hideout, D->HideoutFace, 0.f, false, false);
+	}
+	void Step() { D->Step(); D->Cues.clear(); D->Meets.clear(); }
+};
+
+static void Round() { // a car stands across a crossing, straight and askew: whoever crosses goes round it and does not lean on it
+	int Ways = 0, Over = 0; float Leant = 0.f, Slow = 0.f; Town X(1, true); Drive& D = *X.D; const int I = D.AddCar(EAuto::Maroon, {}, 0.f, EDriver::Traffic); D.People.resize(1);
+	for (size_t K = 0; K < D.Paths.size(); K += 2) for (const float Askew : {0.f, 0.6f, -0.9f}) {
+		const auto& Q = D.Paths[K]; if (!Q.bCross) continue; const Pt A = D.Corners[size_t(Q.A)].At, B = D.Corners[size_t(Q.B)].At, Way = Norm(B - A), M = Blend(A, B, 0.5f); const float Yaw = YawOf(LeftOf(Way)) + Askew; if (!D.Fits(D.Cars[size_t(I)], M, Yaw)) continue;
+		Auto C = D.Cars[size_t(I)]; C.At = C.Was = M; C.Yaw = C.YawWas = Yaw; C.V = {}; C.Leg = -1; C.Halt = 1e6f; D.Cars[size_t(I)] = C; Walker P; P.Id = 9000 + int(K); P.At = P.Was = A; P.Way = int(K); P.From = Q.A; P.To = Q.B; P.Side = Askew; P.NextIdea = 1e6f; P.bUsed = true; D.People[0] = P; D.SetFoot(X.W.Nearest(A + Way * -14.f), Way, 0.f, false, false); // near enough that nobody is taken away as too far off
+		++Ways; float S = 0.f, Lean = 0.f; bool bOver = false; for (; S < 40.f && !bOver; S += Drive::H) { X.Step(); const Walker& O = D.People[0]; Lean += Drive::Gap(D.Cars[size_t(I)], O.At) < 0.285f ? Drive::H : 0.f; bOver = Dot(O.At - A, Way) > A.Dist(B) - 1.2f && std::fabs(Cross(Way, O.At - A)) < 1.6f; }
+		Over += bOver; Leant = std::max(Leant, Lean); Slow = std::max(Slow, S);
+	}
+	std::printf("a car across the crossing: %d of %d walkers got over, the slowest after %.0f s, leaning on it for %.1f s at most\n", Over, Ways, double(Slow), double(Leant)); T(Ways > 20); T(Over == Ways); T(Leant < 1.f); T(Slow < 25.f);
+}
+
+static void Caught() { // poses in which cars of the traffic stood for ever, between parked cars and the posts of the railway
+	struct Pose { Pt At; float Deg; int Leg; float S, Off; }; const Pose Poses[] = {{{-64.47f, -12.78f}, 39.f, 7, 26.5f, 0.f}, {{-64.41f, -12.75f}, 40.f, 7, 26.4f, 0.f}, {{-64.75f, -12.9f}, 32.f, 7, 26.7f, 0.f}, {{27.23f, -8.8f}, 124.f, 9, 15.2f, 3.7f}, {{-66.45f, -8.58f}, 94.f, 7, 28.2f, 0.f}};
+	for (const Pose& Q : Poses) for (uint32_t Seed = 1; Seed < 4; ++Seed) {
+		Town X(Seed, true); Drive& D = *X.D; const int I = D.AddCar(EAuto::Sedan, Q.At, Q.Deg / 57.29578f, EDriver::Traffic); Auto& C = D.Cars[size_t(I)]; C.Leg = Q.Leg; C.S = Q.S; C.Off = C.OffTo = Q.Off; C.Dodge = Q.S + 9.f; C.NextLeg = D.Legs[size_t(Q.Leg)].Turn[0] >= 0 ? D.Legs[size_t(Q.Leg)].Turn[0] : std::max(D.Legs[size_t(Q.Leg)].Turn[1], D.Legs[size_t(Q.Leg)].Turn[2]);
+		float S = 0.f; while (S < 40.f && C.At.Dist(Q.At) < 10.f) { X.Step(); S += Drive::H; } std::printf("caught at %.1f %.1f: ten metres on after %.0f s\n", double(Q.At.X), double(Q.At.Y), double(S)); T(S < 30.f);
+	}
+}
+
+static void Flows(int Worlds, int Minutes) { // whole streets, he sits in his garage or walks about: nobody stands longer than a minute, nothing changes places before his eyes
+	for (int Q = 0; Q < Worlds; ++Q) {
+		static const uint32_t Seeds[] = {1010, 1026, 1024, 1028, 1002}; const uint32_t Seed = Seeds[Q % 5] + uint32_t(Q / 5) * 100u; const bool bWalks = Q % 5 == 4; Town X(Seed, false); Drive& D = *X.D; Dice R(Seed); Pt Me = bWalks ? X.W.Nearest({2.f, -2.f}) : D.Hideout; std::vector<Pt> Way; float Rest = 0.f, Most = 0.f, Speed = 0.f; Pt Where; int N = 0, Jumps = 0;
+		struct Stand { Pt At; float For; }; std::map<int, Stand> Since; std::vector<std::pair<int, Pt>> Was(Drive::MostCars); const auto Seen = [&](Pt P) { return X.W.Sees(D.Me.At, 1.6f, P, 1.2f); };
+		for (int F = 0; F < Minutes * 3600; ++F) {
+			if (bWalks) { if (Way.empty() && (Rest -= Drive::H) < 0.f) { const auto& L = X.W.Places(); Way = X.W.Path(Me, L[size_t(R.Below(int(L.size())))].At); Rest = R.In(3.f, 20.f); } Pt Face{0.f, 1.f}; float Go = 0.f; if (!Way.empty()) { const Pt To = Way[0] - Me; const float L = Len(To); if (L < 0.06f) Way.erase(Way.begin()); else { Face = To * (1.f / L); Me = Me + Face * std::min(L, 3.5f * Drive::H); Go = 3.5f; } } D.SetFoot(Me, Face, Go, false, false); }
+			X.Step();
+			for (size_t K = 0; K < D.Cars.size(); ++K) { const Auto& C = D.Cars[K]; const int Id = C.bGhost ? 0 : C.Id; if (F && (Id != Was[K].first || (Id && C.At.Dist(Was[K].second) > 1.2f)) && ((Was[K].first && Seen(Was[K].second)) || (Id && Seen(C.At)))) ++Jumps; Was[K] = {Id, C.At}; }
+			if (F % 30) continue; for (const Auto& C : D.Cars) { if (C.bGhost || C.By != EDriver::Traffic) { Since.erase(C.Id); continue; } auto& S = Since[C.Id]; Speed += C.Speed(); ++N; if (S.For <= 0.f || S.At.Dist(C.At) > 3.f) S = {C.At, 0.5f}; else S.For += 0.5f; const bool bHim = bWalks && C.BlockedBy == 2000; if (S.For > Most && !bHim) { Most = S.For; Where = C.At; } }
+		}
+		std::printf("town %u, %d minutes, he %s: the longest stand %.0f s at %.1f %.1f, mean speed %.1f m/s, %d taken away, %d changed places in his sight\n", Seed, Minutes, bWalks ? "walks about" : "stays in the garage", double(Most), double(Where.X), double(Where.Y), double(Speed / float(std::max(1, N))), D.Recycled, Jumps);
+		T(Most <= 60.f); T(Speed > 4.f * float(N)); T(Jumps == 0);
+	}
+}
+int main(int C, char** V) {
+	Round(); Caught(); Flows(C > 1 ? std::atoi(V[1]) : 5, C > 2 ? std::atoi(V[2]) : 12);
+	std::printf("traffic_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
+}

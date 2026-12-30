@@ -247,6 +247,36 @@ Car, before and after: 25 hours of blind driving each, about 22,750 places. Gas 
 
 **Not repaired:** where he gets out, he sometimes cannot walk away at first because of his own car (4 of 800 places here); E or a few steps free him. The rest of the testers' small finds is for phase 4.
 
+### Traffic (2026-12-30)
+The jams on Canal Street and Quay Road from the testers' last round. Rules only (`NRDrive.h`), so Unreal gets it with them. Proven outside the engine; **nothing of it has run in Unreal**.
+
+| Fault | Cause | Repair |
+|---|---|---|
+| People lean on a standing car for minutes and hold up the street | they walked straight at their goal, and their speed counted as wished, not as walked | they go round the shorter free side, wait for a car that drives, and turn back after 8 s |
+| A caught car rocks for ever | it repeated the same move; at the post of the railway on Canal Street, in the middle of the road, no move was right | it tries short arcs in its head and takes the one after which the lane goes on furthest; in a ring of cars the one with most room backs out |
+| Cars get caught in the first place | they overtook into oncoming cars, at the post and beside queues at the light, and turned into exits where a car stood across | overtaking is driven in the head first and left out if it does not end well; nobody enters a blocked exit |
+| Somebody beside the door stops a car | he counted as ahead of it | only what stands before the bumper counts |
+| The clean-up never came | its timer began again with every rocking | it counts metres gained along the lane; after 40 s without any the car is taken away, if no part of it can be seen |
+
+The same tool, the same 32 towns of 25 minutes each, with him in the garage and with him walking about:
+
+| | garage before | garage now | walking before | walking now |
+|---|---|---|---|---|
+| Towns with a car that stood over a minute without a reason | 17 | 0 | 12 | 1, see below |
+| Such cars, longest | 202, 1,465 s | 0 | 37, 1,153 s | 2, 98 s |
+| Most cars standing together over 45 s | 12 | 0 | 4 | 6 |
+| People run over | 13 | 2 | 26 | 6 |
+| Cars taken away | 171 | 23 | 189 | 25 |
+| Mean speed, m/s | 3.90 | 4.87 | 4.64 | 4.85 |
+
+The one town left (walk 2004, minute 19): he stood in the junction before a car for 51 s, and the queue behind had just begun to move when the tool counted. Cars that jumped where one of the tool's five points could be seen: 1 now, at 41 m; 37 before (counted with the tool's older, less exact outline).
+
+**Chases** (`drive_sim`, decent driver, same seeds, home before and now, 300 each): easy 83 and 84 % from the street, 82 and 81 % from the alley; normal 55 and 55 %, 52 and 52 %; hard from the alley 45 and 45 %. **Hard from the street has become easier: 44 % (800 chases) before, 52 % (750) now.** Police and his own car kept their rules; fewer chases there end in a jam. It is inside the aim of 35 to 60 %, and phase 4 sets the balance anew. One step costs 37 to 39 millionths of a second on average instead of 36 to 37 (a town without a chase, on a busy machine).
+
+**Test:** `Tests/traffic_tests.cpp` (20 s): 21 ways across past a standing car, 15 caught cars, 5 towns of 12 minutes. The old rules fail 17 of its 34 checks. Two older tests measured wrongly and were corrected: `foot_tests` counted a vault over a bonnet as being inside the car, and `game_check` Doors_ wants no traffic but left the cars that were already on their way.
+
+**Found, not repaired:** when he gets out beside a parked van the eye can still go through it. With other dice than the test's, 2 to 7 of 1,500 places, before this repair as well (`Fly` in `NRGameView.h`).
+
 ### Still weak
 - Nobody has played it: feel, a real controller and a real graphics card are unchecked.
 - On this build the whole loud job was played once with keys and once with the controller, on easy with the same seed: both got home at the first try, after chases of about four and two minutes. The run over 12 seeds (12 finished, 9 got home) is from before the last repairs.
