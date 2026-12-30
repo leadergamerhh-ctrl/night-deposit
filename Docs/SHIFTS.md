@@ -41,8 +41,8 @@ Start with the bar of the current phase (ten blocks and a percentage) and what c
 **2026-12-29, 22:38 Eastern (03:38 UTC).** Phase 3 stands at 80 %.
 
 - Run `wf_3e7510b6-a2c`, script `nickel-rain-phase3-resume.js` in the session's workflow folder (copy: `wip/` on the branch `shift-wip`). Finished in it: join, Unreal version, round 1 of the three testers (all three failed it). Stopped in the middle: "phase 3 repair 1", begun 02:16 UTC.
-- Its unfinished changes lie uncommitted in `/home/user/NickelRain` and on the branch `shift-wip` (51c92f2, one commit on top of `main` 381acba). Its notes and test programs: `p3fix/` in the scratchpad, copy in `wip/p3fix` on that branch. Nothing of `wip/` belongs on `main`.
-- On resuming, that agent starts anew: first add to its prompt that it must look at `git diff` and `p3fix/` and go on from there, not start over.
+- Its unfinished changes are committed on the branch `shift-wip-2026-12-29`, one commit on top of `main`, and `/home/user/NickelRain` stands on that branch (an older copy is on `shift-wip`, 51c92f2). To go on: `git switch main`, then `git cherry-pick -n shift-wip-2026-12-29`, so that they are open changes on `main` again. Commit them to `main` only when the tests pass. Its notes and test programs: `p3fix/` in the scratchpad, copy in `wip/p3fix` on that branch. Nothing of `wip/` belongs on `main`.
+- On resuming, that agent starts anew: first add to its prompt that it must look at `git diff HEAD` and `p3fix/` and go on from there, not start over.
 
 What it had written, not yet tested as a whole:
 1. Police in the hideout gate: out of their sight after 8 s inside (`ShutAfter`, `NRDrive.h`), test `Besieged` in `Tests/foot_tests.cpp`.
