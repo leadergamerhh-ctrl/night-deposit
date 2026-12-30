@@ -234,9 +234,9 @@ def make(man, tex, stock):
             feed(wire(tone, node(m, "Multiply", const_b=.3)) if kind == "Uplit" else tone, "BASE_COLOR", "" if kind == "Uplit" else "RGB")
             feed(node(m, "Constant", r=.55), "ROUGHNESS")
             feed(times(m, tone, power, "RGB"), "EMISSIVE_COLOR")
+            nanite(m)  # before anything moves: Unreal 5.8 makes shaders at once here, and stops when the material moves its corners but is not compiled anew yet
             if kind == "Wind":
                 feed(code(m, "wind", T=node(m, "Time"), Place=node(m, "WorldPosition"), Much=phase), "WORLD_POSITION_OFFSET")
-            nanite(m)
         return graph
 
     def painted(m, t):
