@@ -224,6 +224,12 @@ The owner asked on 2026-12-28 for a progression feel: from four nobodies with on
 - **The city answers:** more name brings better loot and smarter police, new counters from what they learned, other people talking on the street, headlines, wanted posters with the masks. Difficulty rises with what the player has, so strength is felt: old problems get easier, new ones appear.
 - **Always in sight:** after every job one paper shows what was gained and how far the next step is. On the planning table the next goal and the big one are visible from the first minute: the locked place on the city model, Meridian Bank. That job itself comes only after the pawnshop is finished to final quality.
 - **Pace:** a new thing in the first ten minutes, after every one of the first five jobs, and at least after every second job until rank ten, which takes about twenty jobs. No waiting timers, no daily chores, no paid shortcuts, nothing lost for not playing.
+- **Everything new moves it too, the owner's order of 2026-12-29:** "in the gameplay, there has to be progression as well." So phase 4 does not pass without it, and no part of section 16 may be built without its own steps. Proposed steps:
+  - *Targets:* small shops, then the pawnshop, the bank, the hotel, last the big prison and Meridian Bank. All stand in the city from the start; rank and what was found out open them.
+  - *Spying:* first watching and a pair of pliers, then camera, telephone tap and better picks; disguises are earned one by one.
+  - *City:* every quarter explored gives hiding places, shortcuts, buyers and people who owe a favour; first one shop is bought, later more.
+  - *Jail:* time inside is not lost time. New contacts, one new skill, and a breakout gives a big step in name.
+  - *Crew:* each of the three gets better at their own thing by being used.
 - **Test:** bots of three skills play a whole career of twenty-five jobs. List what opened when, check that there is no job without progress, no dead stretch longer than two jobs, no way to repeat one trick for easy gains, and that the save carries everything.
 
 ## 16. The mix: heists and a city to explore (built in phase 4)
