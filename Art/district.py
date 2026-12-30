@@ -41,23 +41,30 @@ def box(x, y, yaw, hx, hy, h, z0=0.0, kind=0, see=False):
 def building(kind, x, y, yaw, variant=0, solid=True, wide=0, **k):
     """x, y: middle of the front wall; yaw 0 looks south, 90 east, 180 north, -90 west."""
     b = {"kind": kind, "x": round(x, 3), "y": round(y, 3), "yaw": yaw, "v": variant, **k}; P["buildings"].append(b)
-    for q in ROOMS[k["room"]] if "room" in k else [(-WIDTH[kind] / 2 - wide, WIDTH[kind] / 2 + wide, 0, DEPTH, 0, TOPS[kind], 0, 0)] if solid else ():
-        cx, cy = at(b, (q[0] + q[1]) / 2, (q[2] + q[3]) / 2); box(cx, cy, yaw, (q[1] - q[0]) / 2, (q[3] - q[2]) / 2, q[5], q[4], q[6], q[7])
-    for x0, x1, y0, h, kd, see in FRONT[kind if k.get("room") != "hotel" else "Lobby"]: cx, cy = at(b, (x0 + x1) / 2, y0 / 2); box(cx, cy, yaw, (x1 - x0) / 2, -y0 / 2, h, 0, kd, see)
+    w, top = WIDTH[kind] / 2 + wide, TOPS[kind]; whole = (-w, w, 0, DEPTH, 0, top, 0, 0); a, c, d, z = PORCH.get(kind, (0, 0, 0, 0)); first = len(P["boxes"])
+    for q in ROOMS[k["room"]] if "room" in k else () if not solid else [whole] if not d else [(-w, a, 0, DEPTH, 0, top, 0, 0), (c, w, 0, DEPTH, 0, top, 0, 0), (a, c, d, DEPTH, 0, top, 0, 0), (a, c, 0, d, z, top, 0, 0)]:
+        cx, cy = at(b, (q[0] + q[1]) / 2, (q[2] + q[3]) / 2); box(cx, cy, yaw + (q[8] if len(q) > 8 else 0), (q[1] - q[0]) / 2, (q[3] - q[2]) / 2, q[5], q[4], q[6], q[7])
+    if d and solid and "room" not in k: WHOLE.update({first + i: [*map(lambda v: round(v, 3), at(b, 0, DEPTH / 2)), yaw, w, DEPTH / 2, 0, top, 0, 0] if not i else None for i in range(4)})
+    for x0, x1, y0, h, kd, see, *y1 in FRONT[kind if k.get("room") != "hotel" else "Lobby"]: y1 = y1[0] if y1 else 0; cx, cy = at(b, (x0 + x1) / 2, (y0 + y1) / 2); box(cx, cy, yaw, (x1 - x0) / 2, (y1 - y0) / 2, h, 0, kd, see)
     return b
 
 
-# What stands on the pavement in front of a house, as it is drawn: x0, x1, how far out, height, kind, see-through. Nobody walks into it and no eye looks out of it.
-FRONT = {"Tenement": [(-1.24, 1.24, -1.2, 1.0, 1, 1), (4.06, 5.32, -1.0, .52, 1, 1)], "Hotel": [(-1.64, 1.64, -.94, .6, 1, 1), (-1.62, -1.3, -.9, 1.04, 1, 1), (1.3, 1.62, -.9, 1.04, 1, 1)], "Lobby": [], "Cafe": [], "Pawnshop": [(-3.78, 1.18, -.32, 2.66, 3, 1)],
-         "VelvetHour": [(-4.42, -3.58, -.46, 3.2, 1, 1), (3.58, 4.42, -.46, 3.2, 1, 1), (-1.36, -1.2, -.42, 1.02, 2, 1), (1.2, 1.36, -.42, 1.02, 2, 1)], "Garage": [(-5.32, -5.04, -.56, .84, 2, 1), (-.96, -.68, -.56, .84, 2, 1)], "Bank": [(-7.2, 7.2, -.9, .6, 1, 1), (-9.9, 9.9, -.4, 17, 0, 0)], "Ferry": [], "Power": [], "Radio": [], "Pier": []}
+# Doors that lie back from the street: from where to where, how deep, how high the opening. One can step in as far as the door.
+PORCH = {"VelvetHour": (-1.56, 1.56, 1.5, 3.0), "Cafe": (-3.12, -1.68, .78, 3.0)}
+WHOLE = {}   # the first piece of a house with such a door stands for all of it when cover is looked for, the others for nothing
+
+
+# What stands on the pavement in front of a house, as it is drawn: x0, x1, how far out, height, kind, see-through, and how far in if not to the wall. Nobody walks into it and no eye looks out of it.
+FRONT = {"Tenement": [(-1.24, 1.24, -1.2, 1.0, 1, 1), (4.06, 5.32, -1.0, .52, 1, 1), (-6.4, -6.0, -.29, .8, 2, 1)], "Hotel": [(-1.64, 1.64, -.94, .6, 1, 1), (-1.62, -1.3, -.9, 1.04, 1, 1), (1.3, 1.62, -.9, 1.04, 1, 1)], "Lobby": [], "Cafe": [], "Pawnshop": [(-3.78, 1.18, -.32, 2.66, 3, 1)],
+         "VelvetHour": [(-4.42, -3.58, -.46, 3.2, 1, 1), (3.58, 4.42, -.46, 3.2, 1, 1), (-1.36, -1.2, -.42, 1.02, 2, 1, 1.05), (1.2, 1.36, -.42, 1.02, 2, 1, 1.05)], "Garage": [(-5.32, -5.04, -.56, .84, 2, 1), (-.96, -.68, -.56, .84, 2, 1)], "Bank": [(-7.2, 7.2, -.9, .6, 1, 1), (-9.9, 9.9, -.4, 17, 0, 0)], "Ferry": [], "Power": [(-13.05 + 3.6 * k, -12.15 + 3.6 * k, -.3, 13.0, 0, 0) for k in range(8)], "Radio": [], "Pier": []}
 
 
 # Houses one can walk into, as boxes in the house's own frame: x0, x1, y0, y1, bottom, top, kind, see-through.
 ROOMS = {
     "cafe": [(-5, 5, 4, 12, 0, 19.1, 0, 0), (-5, 5, 0, 4, 3.3, 19.1, 0, 0), (-5, -4.7, 0, 4, 0, 3.3, 0, 0), (4.7, 5, 0, 4, 0, 3.3, 0, 0), (-4.7, -3.12, -.06, .16, 0, .67, 1, 0), (-1.68, 4.7, -.06, .16, 0, .67, 1, 0), (-4.7, -3.12, 0, .12, .67, 3.3, 1, 1), (-1.68, 4.7, 0, .12, .67, 3.3, 1, 1),
              (-3.2, -3.1, .16, .85, 0, .67, 1, 0), (-1.7, -1.6, .16, .85, 0, .67, 1, 0), (-.8, 4.7, 1.95, 2.62, 0, 1.05, 1, 0), (-4.7, -3.52, .75, 2.9, 0, 1.12, 1, 0), (-.6, 4.7, 3.5, 4, 0, .95, 1, 0)] + [(-.42 + .82 * k, -.08 + .82 * k, 1.35, 1.69, 0, .74, 1, 0) for k in range(6)] + [(-1.33, -1.23, 2.81, 2.91, 0, 1.97, 2, 1)],
-    "hotel": [(-6, 6, 4.6, 12, 0, 24.8, 0, 0), (-6, 6, 0, 4.6, 3.2, 24.8, 0, 0), (-6, -5.75, 0, 4.6, 0, 3.2, 0, 0), (5.75, 6, 0, 4.6, 0, 3.2, 0, 0), (-5.75, -1.0, -.05, .36, 0, .7, 1, 0), (1.0, 5.75, -.05, .36, 0, .7, 1, 0), (-5.75, -5.35, 0, .3, .7, 3.2, 1, 0), (-3.85, -3.35, 0, .3, .7, 3.2, 1, 0), (-1.85, -1.0, 0, .8, .7, 3.2, 1, 0), (1.0, 1.85, 0, .8, .7, 3.2, 1, 0), (3.35, 3.85, 0, .3, .7, 3.2, 1, 0), (5.35, 5.75, 0, .3, .7, 3.2, 1, 0),
-              (-1.64, -1.02, -.94, .0, 0, 1.04, 1, 0), (1.02, 1.64, -.94, .0, 0, 1.04, 1, 0), (1.62, 5.18, 2.62, 3.3, 0, 1.1, 1, 0), (-5.45, -4.15, 1.75, 2.8, 0, .8, 1, 0), (-3.05, -1.95, 1.7, 2.68, 0, .8, 1, 0), (-3.95, -3.3, 1.95, 2.6, 0, .55, 1, 0), (-4.1, -3.1, 3.5, 4.4, 0, .8, 1, 0), (-5.75, -4.95, .5, 1.5, 0, 1.6, 1, 0), (4.95, 5.75, .5, 1.45, 0, 1.6, 1, 0), (-1.8, -1.0, 3.5, 4.35, 0, 1.6, 1, 0)],
+    "hotel": [(-6, 6, 4.6, 12, 0, 24.8, 0, 0), (-6, 6, 0, 4.6, 3.2, 24.8, 0, 0), (-6, -5.75, 0, 4.6, 0, 3.2, 0, 0), (5.75, 6, 0, 4.6, 0, 3.2, 0, 0), (-5.75, -1.0, -.05, .36, 0, .7, 1, 0), (1.0, 5.75, -.05, .36, 0, .7, 1, 0), (-5.75, -5.35, 0, .3, .7, 3.2, 1, 0), (-3.85, -3.35, 0, .3, .7, 3.2, 1, 0), (-1.85, -1.0, 0, .62, .7, 3.2, 1, 0), (1.0, 1.85, 0, .62, .7, 3.2, 1, 0), (3.35, 3.85, 0, .3, .7, 3.2, 1, 0), (5.35, 5.75, 0, .3, .7, 3.2, 1, 0),
+              (-1.64, -1.02, -.94, .0, 0, 1.04, 1, 0), (1.02, 1.64, -.94, .0, 0, 1.04, 1, 0), (1.62, 5.18, 2.62, 3.3, 0, 1.1, 1, 0), (-5.11, -4.27, 1.88, 2.68, 0, .8, 1, 0, 40), (-3.03, -2.19, 1.8, 2.56, 0, .8, 1, 0, -37), (-3.95, -3.3, 1.95, 2.6, 0, .55, 1, 0), (-4.1, -3.1, 3.5, 4.4, 0, .8, 1, 0), *((x - .42, x + .42, y - .42, y + .42, 0, 1.6, 1, 0, a) for x, y in ((-5.3, 1.1), (5.3, 1.0), (-1.45, 3.9)) for a in (0, 45))],
     "hideout": home.build()["boxes"],
 }
 
@@ -306,6 +313,11 @@ def on_steps(x, y, r=.3):
     return any(q[5] < .9 and q[7] < 2 and abs(X) < q[3] + r and abs(Y) < q[4] + r for q in P["boxes"] for X, Y in [rot(x - q[0], y - q[1], -q[2])])
 
 
+def at_door(x, y):
+    """Would it stand before one of the doors that lie back from the street, and shut somebody in there?"""
+    return any(a - .9 < X < c + .9 and -1.6 < Y < 1 for b in P["buildings"] if b["kind"] in PORCH and "room" not in b for a, c, *_ in [PORCH[b["kind"]]] for X, Y in [rot(x - b["x"], y - b["y"], -b["yaw"])])
+
+
 def between(x, y):
     """Are there tall walls on both sides of an alley, to tie a line to?"""
     return all(any(TOPS[b["kind"]] > 14 and abs(q[0]) < WIDTH[b["kind"]] / 2 - 1 and -.5 < q[1] < DEPTH + .5 for b in P["buildings"] for q in [rot(x - b["x"], y + s * 2.6 - b["y"], -b["yaw"])]) for s in (-1, 1))
@@ -363,7 +375,7 @@ def furnish():
         for q, (l, r) in enumerate((("Tenement:2", "Tenement:0"), ("Hotel:1", "Tenement:1"), ("Tenement:0", "Hotel:2"), ("Cafe:2", "Tenement:2"), ("Tenement:1", "Hotel:0"))):
             for k, sx in ((l, -1), (r, 1)): kind, v = k.split(":"); building(kind, VX[2] + sx * EDGE, y + s * (12 + 6.5 + 13 * q), 90 if sx < 0 else -90, int(v), solid=False, outer=1)
         for kind, v, x in (("Hotel", 1, -4.1), ("Cafe", 1, 6.9)): building(kind, VX[2] + x, y + s * 77, 0 if s > 0 else 180, v, solid=False, outer=1)   # the street under the tracks ends here, or one would look out of the town
-        for x in (-4.3, -1.4, 1.5, 4.4): prop("SM_Barricade", VX[2] + x, y + s * 1.4, 180 if s > 0 else 0, -.13)
+        for x, w in ((-10.1, .9), (-7.465, .9), (-4.65, 1), (-1.55, 1), (1.55, 1), (4.65, 1), (8.25, 1)): prop("SM_Barricade", VX[2] + x, y + s * .33, 180 if s > 0 else 0, 0 if abs(x) > 6 else -.13, sx=w)   # right where he is stopped, from house to house
     # street lamps, parked cars and street furniture
     furn = [("SM_Hydrant", .12), ("SM_Mailbox", .1), ("SM_TrashCan", .3), ("SM_Bench", .12), ("SM_PhoneBooth", .06), (None, .3)]
     hand = [("SM_PhoneBooth", 8.9, -2.95, 0), ("SM_Mailbox", -2.3, -3.1, 0), ("SM_Hydrant", 10.6, -3.1, 0), ("SM_Newsstand", 21.6, -17.0, 0), ("SM_Bench", -7.1, -3.0, 180), ("SM_TrashCan", -5.0, -.62, 0), ("SM_TrashCan", -5.65, -.55, 40), ("SM_StreetClock", 12.7, -3.1, 90), ("SM_Bench", 17.6, -3.0, 180), ("SM_Mailbox", 2.2, -17.1, 180),
@@ -399,6 +411,7 @@ def furnish():
                 if r < w: k = name; break
                 r -= w
             d = {"SM_Bench": 7.12, "SM_TrashCan": 9.75}.get(k, 7.0); px, py = on(seg, min(u, n - 3), d)
+            while k == "SM_TrashCan" and at_door(px, py): px, py = px + .5 * abs(dx), py + .5 * abs(dy)
             if k and clear_of(px, py, 2.3, mouth=True) and not (k == "SM_TrashCan" and on_steps(px, py)) and not (k == "SM_Bench" and any(math.hypot(px - c["x"], py - c["y"]) < 4.8 for c in P["cars"])): prop(k, px, py, yaw_at(seg) + (180 if k == "SM_Bench" else 0))
     # signals and corners
     for i, x in enumerate(VX):
@@ -505,7 +518,9 @@ def cover():
     C = P["cover"]
     def add(x, y, fx, fy, kind):
         if far(x, y) < 95 and free(x, y) and all(math.hypot(x - c[0], y - c[1]) > .75 for c in C): C.append([round(x, 2), round(y, 2), round(fx, 3), round(fy, 3), 0, kind])
-    for q in P["boxes"]:
+    for i, q in enumerate(P["boxes"]):
+        q = WHOLE.get(i, q)
+        if not q: continue
         x, y, a, hx, hy, z0, h, k, see = q
         if z0 > .1 or see or k == 3 or abs(x) > 130: continue
         if k in (1, 2) and (h > .7 and max(hx, hy) > .34):

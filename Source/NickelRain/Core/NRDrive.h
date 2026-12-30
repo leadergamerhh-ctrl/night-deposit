@@ -879,7 +879,7 @@ inline void Drive::Law() {
 	NextCrew -= H; if (Mine >= 0 && bCrewAboard && NextCrew <= 0.f && Known >= 1.f) { NextCrew = 0.4f; float D = 26.f; Auto* O = nullptr; for (Auto& C : Cars) if (!C.bGhost && C.By == EDriver::Police && C.Health > 0.f && C.At.Dist(P) < D && W.Sees(P, 1.4f, C.At, 1.2f)) { D = C.At.Dist(P); O = &C; } if (O) { NextCrew = Rng.In(1.2f, 2.1f); const bool bHit = Rng.Unit() < 0.42f - D * 0.006f; Say(EDriveCue::CrewFires, O->Id, O->At, bHit ? 1.f : 0.f); if (bHit) { const float Hp = O->Health; O->Health = std::max(0.f, O->Health - 0.095f); Say(EDriveCue::CarHit, O->Id, O->At, 0.095f); if (Hp > 0.f && O->Health <= 0.f) { Say(EDriveCue::CarDead, O->Id, O->At); O->Spin += Rng.In(-1.4f, 1.4f); NextDispatch = std::max(NextDispatch, T.Dispatch * 2.f); } } } }
 	// stopped with a squad car beside us
 	bool bBy = false; for (const Auto& C : Cars) if (!C.bGhost && C.By == EDriver::Police && C.Health > 0.f && C.At.Dist(P) < T.BoxNear && Len(C.V) < 5.f) bBy = true; for (const Walker& O : People) if (O.bUsed && O.Police() && O.Want == EWant::Hunt && O.At.Dist(P) < 4.f) bBy = true;
-	const float Old = Boxed; if (Mine >= 0 && !W.Home(P) && Known >= 1.f && bBy && Fast < 1.3f) Boxed += H; else Boxed = std::max(0.f, Boxed - H * (Fast > 3.f ? 6.f : 1.5f)); if (Old < 1.5f && Boxed >= 1.5f) Say(EDriveCue::BoxedIn, 0, P, T.ForceOut - Boxed); if (Boxed >= T.ForceOut) OutOfCar(true);
+	const float Old = Boxed; if (Mine >= 0 && !W.Home(P) && Known >= 1.f && bBy && Fast < 1.3f) Boxed += H; else if (Mine >= 0 || !bBy || Known < 1.f) Boxed = std::max(0.f, Boxed - H * (Fast > 3.f ? 6.f : 1.5f)); if (Old < 1.5f && Boxed >= 1.5f) Say(EDriveCue::BoxedIn, 0, P, T.ForceOut - Boxed); if (Mine >= 0 && Boxed >= T.ForceOut) OutOfCar(true); // on foot beside them the clock waits: getting out and in again wins no time
 }
 
 // ---------------------------------------------------------------- people
@@ -986,7 +986,7 @@ inline float Drive::Enter(float Dt) {
 	SeatIn(C); if (!bOwn) { A.bWarrant = true; Say(EDriveCue::CarTaken, A.Id, A.At); Crime(bLaw ? ECrime::RamPolice : ECrime::CarTheft, A.At); } return 1.f;
 }
 inline void Drive::SeatIn(int C) {
-	Auto& A = Cars[size_t(C)]; if (A.Stand >= 0) { W.Leave(A.Stand); A.Stand = -1; } Nook.Phase = 0; Nook.Moves.clear(); A.Freeing = A.Stuck = 0.f; A.Anchor = A.At; A.AnchorYaw = A.Yaw; A.By = EDriver::Player; A.bSleep = false; A.bSiren = false; A.bLamps = true; A.In = {}; A.Leg = -1; A.Halt = 0.f; Mine = C; Me.At = A.At; Me.Speed = 0.f; Entering = 0.f; Leaving = 0.f; EnterCar = -1; Boxed = 0.f; Wheel = {}; Cam.bSet = false;
+	Auto& A = Cars[size_t(C)]; if (A.Stand >= 0) { W.Leave(A.Stand); A.Stand = -1; } Nook.Phase = 0; Nook.Moves.clear(); A.Freeing = A.Stuck = 0.f; A.Anchor = A.At; A.AnchorYaw = A.Yaw; A.By = EDriver::Player; A.bSleep = false; A.bSiren = false; A.bLamps = true; A.In = {}; A.Leg = -1; A.Halt = 0.f; Mine = C; Me.At = A.At; Me.Speed = 0.f; Entering = 0.f; Leaving = 0.f; EnterCar = -1; Wheel = {}; Cam.bSet = false;
 	Say(EDriveCue::EngineStart, A.Id, A.At); if (Unseen > 3.f && Heat > 0) Fresh(); if (Getaway == EGetaway::OnFoot) { Getaway = EGetaway::Running; A.Bags += Carried; Carried = 0; }
 }
 // Whether somebody on foot gets six metres away from here, past walls and standing cars.
@@ -1014,7 +1014,7 @@ inline int Drive::StartGetaway(Pt At, float Yaw, int Bags, int FirstHeat) {
 	Auto Try; Try.Model = EAuto::Getaway; if (!Fits(Try, At, Yaw)) { const Pt Q = Map.Best[size_t(Map.Of(At))]; At = Q; if (!Fits(Try, At, Yaw)) Yaw = Fits(Try, At, 0.f) ? 0.f : 1.5708f; }
 	for (Auto& C : Cars) if (!C.bGhost && C.At.Dist(At) < 5.6f) C.bGhost = true; Stands();
 	int I = AddCar(EAuto::Getaway, At, Yaw, EDriver::None); if (I < 0) { for (size_t K = 0; K < Cars.size() && I < 0; ++K) if (Cars[K].By == EDriver::None) { Cars[K].bGhost = true; Stands(); I = AddCar(EAuto::Getaway, At, Yaw, EDriver::None); } } if (I < 0) return -1;
-	Cars[size_t(I)].Bags = Bags; Getaway = EGetaway::Running; SeatIn(I); LostBags = Carried = 0; ChaseFor = 0.f; Heat = 0; bNewFace = false; if (FirstHeat > 0) { Heat = std::min(4, FirstHeat); Known = 1.f; Unseen = 0.f; Cool = 0.f; LastSeen = At; LastV = Ahead(Yaw) * 6.f; NextDispatch = 0.f; FirstCars = FirstHeat >= 3 ? T.FirstCars : FirstHeat >= 2 ? 1 : 0; HeatAge = 0.f; NextBlock = bRoadblockExpected ? 4.f : 18.f; } return I;
+	Cars[size_t(I)].Bags = Bags; Getaway = EGetaway::Running; SeatIn(I); Boxed = 0.f; LostBags = Carried = 0; ChaseFor = 0.f; Heat = 0; bNewFace = false; if (FirstHeat > 0) { Heat = std::min(4, FirstHeat); Known = 1.f; Unseen = 0.f; Cool = 0.f; LastSeen = At; LastV = Ahead(Yaw) * 6.f; NextDispatch = 0.f; FirstCars = FirstHeat >= 3 ? T.FirstCars : FirstHeat >= 2 ? 1 : 0; HeatAge = 0.f; NextBlock = bRoadblockExpected ? 4.f : 18.f; } return I;
 }
 inline void Drive::Deliver() {
 	if (Getaway == EGetaway::Running) ChaseFor += H; if (Mine < 0) { AtHome = 0.f; return; } const Auto& C = Cars[size_t(Mine)]; if (C.Health <= 0.f && Len(C.V) < 1.2f) { OutOfCar(false); return; }

@@ -3,6 +3,7 @@
 #include "NRDistrictMap.h"
 #include "NRRoom.h"
 #include <cstring>
+#include <functional>
 #include <memory>
 
 namespace nr {

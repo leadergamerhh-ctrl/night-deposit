@@ -174,8 +174,13 @@ static void Doors() { // getting out beside walls, benches and posts: he stands 
 		if (!bOk) continue; for (Auto& C : D.Cars) C.bGhost = true; B.Sit(Try.Model, true, Try.At, Y); if (!D.Leave()) continue; ++Outs; Into += !D.W.Free(D.Me.At, 0.2f); if (!D.Away(D.Me.At)) { ++Penned_; std::printf("  penned in at %.2f %.2f by a car of kind %d at %.2f %.2f turned %.0f\n", double(D.Me.At.X), double(D.Me.At.Y), int(Try.Model), double(Try.At.X), double(Try.At.Y), double(Y * 57.3f)); } }
 	std::printf("getting out: %d times, %d of them into something, %d penned in between the car and a wall\n", Outs, Into, Penned_); T(Outs > 1200); T(Into == 0); T(Penned_ <= Outs / 500);
 }
+static void Boxed_() { // held by a squad car: whoever hops out and in again is pulled out no later than whoever stays seated
+	float Took[2] = {}; for (int Hop = 0; Hop < 2; ++Hop) { Bench B(false); Drive& D = *B.D; B.Sit(EAuto::Getaway, true, {-40.f, -8.f}, 0.f); const int I = D.Mine, Q = D.AddCar(EAuto::Squad, {-40.f, -12.f}, 0.f, EDriver::Police); float In = 0.f; bool bOut = false;
+		for (int K = 0; K < 60 * 60 && !bOut; ++K) { D.Heat = 3; D.Known = 1.f; D.Cars[size_t(Q)].V = {}; D.Cars[size_t(Q)].At = {-40.f, -12.f}; if (D.Mine >= 0) In += H; const bool bSat = D.Mine >= 0; B.Go(0.f); bOut = bSat && D.Mine < 0; if (!bOut && Hop) { if (D.Mine >= 0 && K % 150 == 149) D.Leave(); else if (D.Mine < 0 && K % 150 == 30) D.SeatIn(I); } } Took[Hop] = bOut ? In : 99.f; }
+	std::printf("boxed in: out of the car after %.1f s seated, %.1f s when he hops out and in\n", double(Took[0]), double(Took[1])); T(Took[0] < 10.f); T(Took[1] < Took[0] + 1.f);
+}
 int main(int Argc, char** Argv) {
 	Bench Field(true); Table(Field); if (Argc > 1 && !std::strcmp(Argv[1], "--table")) return 0; std::printf("\n");
-	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Wedged(); Blind(); Touching(); Standing(); Gray(); Corner(); Nook(); Penned(); Halfway(); Doors();
+	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Wedged(); Blind(); Touching(); Standing(); Gray(); Corner(); Nook(); Penned(); Halfway(); Doors(); Boxed_();
 	std::printf("drive_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }

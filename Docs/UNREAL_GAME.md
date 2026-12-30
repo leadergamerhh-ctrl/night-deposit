@@ -3,7 +3,7 @@
 Owner's order, 2026-12-29: "transfer everything into Unreal Engine. Pause phase 3 for right now. Just have everything transferred over. And then resume the phases."
 Everything the browser game does and shows is written for Unreal, driven by the same rules in `Source/NickelRain/Core/`. What is not moved or is simpler stands in section 8 with its reason.
 
-**State, 2026-12-29: written, joined and checked in the cloud. Unreal has not compiled, imported or run any of it yet.** Looks, sound, speed and whether Unreal's compiler takes every line are **unverified until the PC has run it**. Expect a compile error or two in the first run; send `Saved\build.log`.
+**State, 2026-12-30:** the game without the new city compiled and ran on the owner's PC on 2026-12-29 (`Docs/PC_RUN_2.md`). **Everything of phase 3 after that, the new city and both repairs, is only written and checked in the cloud: Unreal has not compiled, imported or run it.** Looks, sound and speed of it are unverified until the PC has run it. If it stops while compiling, send `Saved\build.log`.
 
 ## 0. Steps for the owner
 
@@ -136,6 +136,7 @@ Quality 0 and 1 have the simple light the owner approved (light, reflections, sh
 - **Phase 3 is in (2026-12-29).** The new town, the garage and its 17 places come from `Art/kit_data/district.json`; `HomeOnFoot` is found by itself. New in the code: `Game/NRGameHome.h` (`HomeNear`: the place he stands at, the same as `Web/src/hideout.js`), `Flow::HomeAt` and the event `EOwn::HomePlace` for phase 4, "Plan a job" only at `home_table`, "Get to Bell and Son" when he has no car, "All the way in, and stop" at the gate, the drill card only during the loud job, and no name of a crew member on top of another. `game_check` walks from Quay Road to every place of the garage with the game's own keys. `SM_Way_*` and `T_WaySigns_*` were exported again. **None of it has run in Unreal yet**
 - **Added after the join, for the hideout:** no drop falls below the roof of the garage, the shop, the hotel or the café, nor in the car he sits in; every column of rain knows its four nearest roofs, so it rains right up to the open gate (`NRTownPlan.h` Rain, `M_TwnRain`). Before, whole columns near a roof were left out or fell through it. In the garage: rain on tin overhead, the city and thunder muffled, dry steps, no drops on the eye, no splashes. The marks "Moreau's Loans" and "Bell and Son" are gone while he is at home. The lamp over the place he stands at grows brighter (at most two of the garage's lamps cast shadows). Dot, Sal and Augie really stand at their places on a walk (`Job::CrewHome`); before, they stood in the alley behind the shop, in both versions. The bank, the Ferry House, the power station and the radio tower have models of their own
 - **Added in the first repair of phase 3 (2026-12-30):** shut doors with a card "Closed" for every café and hotel nobody can enter (`SM_Shut_Cafe`, `SM_Shut_Hotel`, placed by `nr_plan.py`, checked by `Tools/check_doors.py`). The eye behind the car also knows what hangs from the fronts: `Trial/NRViewShapes.h`, made by `Art/view_shapes.py` from the house models; make it again when a front changes. Inside the garage the task box says "Stay inside" while the police stand at the gate. A place that is no number no longer stays in what the eye remembers (`NRGameView.h`). The rules send one number more (`Indoors`, 81 instead of 80)
+- **Added in the second repair of phase 3 (2026-12-30):** `Tools/check_solid.py` walks the rules through the town and holds his eye and body against every triangle of the models Unreal gets (about 25 seconds; run it after every change of `Art/district.py` or of a model). It also compares the size of every model with the manifest. `Tools/check_game.py` fails when a file of the game takes a header of the rules past `Trial/NRTrialRules.h` (`rules_by_one_door`): Unreal compiles several files as one, so the order of the headers counts. `Trial/NRViewShapes.h` now also knows signs, lamps, signals, posts and the front and lane of the garage; `Art/view_shapes.py` reads them from the models of Unreal, so run it again when one of them moves
 - To look at on the PC: `nr_setup.py` and `nr_town.py` again, then `-nrstart=roam`: in at the gate from Quay Road, round the garage, out at the back. Read the five new boards: Cannery Street at Union and at Railway Avenue, the end of the Cut, two in the loading yard
 - **Only the PC can show this of phase 3.** Start each with `Tools\play.ps1 -Start roam` unless something else is named:
   1. The log says `NR_GAME town: ... 6 at home` when the map opens. 0 means the lamps of the garage were not found.
@@ -148,13 +149,15 @@ Quality 0 and 1 have the simple light the owner approved (light, reflections, sh
   8. Speed with `-Measure`: in the garage, on Railway Avenue under the track, on the square. Nothing of it is measured.
   9. Drive close along the hotels and cafés and swing the view with the mouse: the eye may not go into an awning, a canopy or a bay window. Then walk to three closed cafés or hotels: a shut door, no open doorway.
   10. Come home with the police close behind and stay inside: after about 8 seconds they lose sight of him, and the night ends.
-  11. The whole way: loud job, home by car, all the way in at the gate, out of the car, to the back of the garage. Then the same on foot.
+  11. Walk up to the double doors of the Velvet Hour beside the shop, to three closed cafés, along the front of the power station (east end of Canal Street) and to the barricades at both ends of Railway Avenue. He reaches what he sees, stops at it, and never looks through it. No rain falls in the doorway of the Velvet Hour beside the shop.
+  12. In the report of the import (`model_bounds`) neither `SM_Shut_Cafe` nor `SM_Shut_Hotel` may be named as so many cm off. On the branch `pc-run-3` they still are.
+  13. The whole way: loud job, home by car, all the way in at the gate, out of the car, to the back of the garage. Then the same on foot.
 
 ## 8. Lists
 
 **For the rules (proposals, nothing waits for them)**
 1. `NRJob.h` and `NRDrive.h` both define `nr::YawOf` with the same meaning: keep one, in `NRWorld.h`. Until then `Trial/NRTrialRules.h` renames the second.
-2. `NRRoom.h` and `NRWorld.h` use `std::greater` without `#include <functional>`: add it.
+2. Done 2026-12-30: `NRRoom.h` and `NRWorld.h` include `<functional>` themselves.
 3. `Profile::Finds` ("Found so far" on the board) is read by the browser but nothing ever fills it. A cue for the four things of `FINDS` in words.js would. `Flow::Found(n)` is ready.
 4. Steps of others are guessed from distance walked (1.5 m, as in the browser). A cue per step would fit the feet better.
 5. `HitBody HitHead HitPlate HitMate`: the place of the one who shot in `ToX ToY`, for the right flinch and fall. Now it is taken to come from the front when somebody else than the player shot.

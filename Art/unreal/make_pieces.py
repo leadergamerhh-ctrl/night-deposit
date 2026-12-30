@@ -46,6 +46,7 @@ def plain(o, name):
     if name in city.DOORS:
         x0, x1, y0, y1, z0, z1 = city.DOORS[name]
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(x0 < v.co.x < x1 and y0 < v.co.y < y1 and z0 - .02 < v.co.z < z1 + .02 for v in f.verts)], context="FACES")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")  # points without a face would count for the size of the model
     bm.to_mesh(me); bm.free()
     used = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get("material_index", used)
     keep = sorted(set(used.tolist())); slots = [me.materials[i] for i in keep]  # empty slots would each ask for a material

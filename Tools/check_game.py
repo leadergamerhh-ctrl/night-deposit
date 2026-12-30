@@ -80,7 +80,24 @@ def look(tree, label):
     print("     ", dict(collections.Counter(k.split("/")[0] for k in have))); shutil.rmtree(p); return game
 
 
+def doors():
+    """Every file Unreal compiles meets the rules through Trial/NRTrialRules.h, which switches exact arithmetic on for them and brings <functional> first. Whoever takes a header of Core/ before that gets them without."""
+    src = f"{ROOT}/Source/NickelRain"; wrong = {}
+    def walk(f, seen, by):
+        if f in seen: return
+        seen.add(f); own = f[len(src) + 1:]
+        if own.startswith("Core/") and not by.startswith("Core/") and by != "Trial/NRTrialRules.h" and own not in ALONE: wrong.setdefault(f"{by} takes {own}", []).append(top)
+        for q in re.findall(r'^\s*#\s*include\s*"([^"]+)"', re.sub(r"(?ms)^#ifdef NR_\w+_CHECK.*?^#e(lse|ndif)", "", open(f, encoding="utf-8").read()), re.M):
+            n = next((p for d in (os.path.dirname(f), src) if os.path.isfile(p := os.path.normpath(f"{d}/{q}"))), None)
+            if n: walk(n, seen, own)
+    files = [f"{d}/{n}" for d, _, L in os.walk(src) if "/unfinished" not in d and "/plain" not in d for n in L if n.endswith(".cpp")]
+    for top in files: walk(top, set(), "")
+    say("rules_by_one_door", not wrong, f"{len(files)} files " + "; ".join(f"{k} in {len(v)} files" for k, v in wrong.items()))
+
+
+ALONE = ("Core/NRSave.h", "Core/NRSafe.h", "Core/NRSenses.h")  # texts, the dial and hearing: tested alone, no paths and no std::greater
+
 if __name__ == "__main__":
-    look(ROOT, "main")
+    doors(); look(ROOT, "main")
     for t in sys.argv[1:]: look(os.path.abspath(t), "other")
     print("GAME CHECK", "FAILED: " + ", ".join(bad) if bad else "OK"); sys.exit(bool(bad))
