@@ -43,7 +43,7 @@ Start with the bar of the current phase (ten blocks and a percentage) and what c
 
 ## Where it stopped
 
-**2026-12-30, 13:05 Eastern: the owner moved all building to the chat on the PC** (`CLAUDE.md` rule 17). The run named below is not resumed; its open work stands in `Docs/PC_NEXT.md`.
+**2026-12-30, afternoon: both chats build** (`CLAUDE.md` rule 17). The run named below is resumed at 3:00 pm; the part of the PC stands in `Docs/PC_NEXT.md`.
 
 **2026-12-30, 10:00 Eastern (15:00 UTC).** Phase 3 stands at 80 %. Nothing is unfinished in the repo: repairs 2 (a868f9a) and 3 (9b44f8c) are on `main`, all checks that work without Unreal passed.
 
