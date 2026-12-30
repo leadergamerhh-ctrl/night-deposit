@@ -63,7 +63,7 @@ struct Motion {
 	Pt Pos, Was, Shown, SlideDir, From, To;                              // Was: one step ago. Shown: what Hero::At was set to
 	float Z = 0.f, ZWas = 0.f, Eye = 1.62f, EyeWas = 1.62f, Side = 0.f, SideWas = 0.f, Rest = 0.f, Real = 0.f, Grade = 0.f; // Real: speed after walls, m/s
 	float SlideLeft = 0.f, SlideAll = 1.f, SlideV = 0.f, SlideWait = 0.f, ClimbFor = 0.f, ClimbAll = 1.f, Z0 = 0.f, Z1 = 0.f, Top = 0.f, In = 0.f, Out = 0.f, Eye0 = 0.f, Nudge = 0.f;
-	float PushFor = 0.f, AirFor = 0.f, Peak = 0.f, Held = 0.f, Slow = 0.f, LeanTo = 0.f, LeanKeep = 0.f, RanAgo = 9.f, NoRun = 0.f;
+	float PushFor = 0.f, AirFor = 0.f, Peak = 0.f, Held = 0.f, Thin = 0.f, Slow = 0.f, LeanTo = 0.f, LeanKeep = 0.f, RanAgo = 9.f, NoRun = 0.f;
 	float CrouchSoon = 0.f, UseSoon = 0.f, FireSoon = 0.f, ReloadSoon = 0.f, Ready = 0.f, Aim = 0.f, Land = 0.f, Fell = 0.f, Stride = 0.f, ShotAgo = 9.f;
 	int Did = 0, Ticks = 0, Shot = 0;                                    // Shot: number in the recoil path
 	bool bSeated = false, bWinded = false, bRun = false, bLow = false, bLowWins = false, bPop = false, bWaits = false; // bWaits: he wants to stand up but there is no room

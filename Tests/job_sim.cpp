@@ -24,7 +24,7 @@ static void Try(JobTune& T, int Level) {
 		if (!b) std::printf("unknown number %s\n", W.c_str()); }
 }
 static void Play(uint32_t Seed, int Level, int Skill, EStyle Style, Tally& T, bool bTrace) {
-	JobSetup S; S.Seed = Seed; S.Level = EHardness(Level); S.OpenFor = Style == EStyle::Loud && Seed % 2 ? 40.f : 0.f; S.Gun = Seed % 5 == 0 ? EGun::Harbor : Seed % 5 == 1 ? EGun::Longshore : EGun::Riveter; S.Deploy = Seed % 3 ? EDeploy::DoctorsBag : EDeploy::AmmoCrate;
+	JobSetup S; S.Seed = Seed; S.Level = EHardness(Level); S.OpenFor = Seed % 2 ? 40.f : 0.f; S.Gun = Seed % 5 == 0 ? EGun::Harbor : Seed % 5 == 1 ? EGun::Longshore : EGun::Riveter; S.Deploy = Seed % 3 ? EDeploy::DoctorsBag : EDeploy::AmmoCrate;
 	if (Seed % 4 == 3) for (int K = 0; K < 11; ++K) if ((Seed >> K) & 1) S.Counters.insert(ECounter(5 + K));
 	auto J = std::make_unique<Job>(S); Try(J->T, Level); if (const char* D = std::getenv("NR_DRILL")) J->Bit.Seconds *= float(std::atof(D)); JobBot B(*J, Style, Skill, Seed); constexpr float Dt = 1.f / 30.f; float Last = 0.f, Gap = 0.f, Next = 0.f, Hurt = 0.f, Idle = 0.f, IdleMost = 0.f; bool bLeftEarly = false; (void)bLeftEarly;
 	while (!J->Over() && J->Stage != EJobStage::Getaway && J->Clock < 1500.f) {

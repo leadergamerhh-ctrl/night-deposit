@@ -285,6 +285,20 @@ The one town left (walk 2004, minute 19): he stood in the junction before a car 
 
 **Tests:** `foot_tests` Bags() (six ways home; the old rules fail three) and `game_check` Bags_() (five ways through the game's own flow to the paper). **Open:** the paper now shows the right number, but not yet a line for the lost ones; it has to be drawn from `R.Lost` in `NRScreenMenu.h`, a file of the Game designer.
 
+### Phase 3, repair 4: on foot and on the way home (2026-12-30)
+Rules only. Proven outside the engine; **nothing of it has run in Unreal**.
+
+| Fault | Cause | Repair | Test that catches it |
+|---|---|---|---|
+| The shop never closes, so a quiet job in opening hours cannot begin | every customer on his way out heads for the same point in the door, and bodies push each other apart: two side by side kept each other from it for ever | they leave one after the other, nearest first; whoever gets nowhere for 1.5 s steps aside; the shutter waits until nobody stands in the doorway | `Tests/close_tests.cpp`: 4 places of the player, 3 levels, 20 seeds each. All of the old rules' 16 checks fail. In 600 openings none stays open; closed after 6.4 s in the middle, 7.2 s at most |
+| Held for good on foot between standing cars | he needs 0.52 m, and the gaps between two cars and a railway post were narrower | shut in on all sides for over a second he turns sideways and gets through 0.24 m, never through a car | `player_tests` Shut(): gaps of 0.56 and 0.42 m let him out, 0.2 m does not |
+| A drive home goes on for over 900 s | stuck and thrown out, he could get in again for ever: 1.2 s to get in, 2.2 s to be arrested | three times he may; thrown out for the fourth time at the same spot, he is arrested in 0.5 s | `foot_tests` Dragged(): the old rules are still going on after 180 s |
+| Nobody noticed the shop that stays open | the bot's quiet jobs always began with the shop shut | half of them now begin with it open | `job_sim`: 9 of 324 jobs came to a dead end before, 0 now |
+
+**Jobs played by keys** (the tester's tool, 96 jobs, 48 of them on normal): none without an end; before, 5 of 16. The last rule makes it a little harder for a driver who keeps getting back into a stuck car: 22 of 48 paid with it, 26 without, where 3 had no end. In `drive_sim` nothing changes.
+
+**Run on the finished state, 2026-12-30:** `Tests/run.sh` all 19 lines (world 26,209, drive 624, foot 380, heist 224, player 184, core 63, traffic 34, close 16, routes 11, 15 and 7). For Unreal, outside the engine: `game_check` 3,136, trial 10,443, people 9, effects 59,133, sound 1,268, screen 13,063, hands 176,781, town plan, `check_doors`, `check_closed`, `check_street`, `nr_town_check`, `check_game`, `check_solid`, `check_ways`.
+
 ### Still weak
 - Nobody has played it: feel, a real controller and a real graphics card are unchecked.
 - On this build the whole loud job was played once with keys and once with the controller, on easy with the same seed: both got home at the first try, after chases of about four and two minutes. The run over 12 seeds (12 finished, 9 got home) is from before the last repairs.

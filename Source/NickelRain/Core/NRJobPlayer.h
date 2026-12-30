@@ -65,10 +65,10 @@ inline void StepLegs(Hero& M, const World& W, const MoveTune& T, const WalkWish&
 	}
 
 	// the step itself
-	const Pt By = M.V * H + Pt{Dir.Y, -Dir.X} * (G.Nudge * H); const float B = Len(By); Pt Q = W.Past(G.Pos, B > 1e-7f ? W.Walk(G.Pos, By, G.Z, Tall) : G.Pos, G.Z, Tall, H);
+	const Pt By = M.V * H + Pt{Dir.Y, -Dir.X} * (G.Nudge * H); const float B = Len(By); Pt Q = W.Past(G.Pos, B > 1e-7f ? W.Walk(G.Pos, By, G.Z, Tall) : G.Pos, G.Z, Tall, H, G.Thin > 0.f ? 0.12f : World::Body);
 	if (G.bLow && !G.Sliding() && !M.bAir && W.Floor(Q, G.Z) < G.Z - T.EdgeSafe) { const Pt X = G.Pos + Pt{By.X, 0.f}, Y = G.Pos + Pt{0.f, By.Y}; const auto Safe = [&](Pt P) { return W.Floor(P, G.Z) >= G.Z - T.EdgeSafe && W.Fits(P, G.Z, Tall); }; Q = Safe(X) ? X : Safe(Y) ? Y : G.Pos; }
 	const Pt Got = Q - G.Pos, Lost = By - Got; G.Pos = Q; G.Real = std::min(Len(Got) / H, std::max(Speed, B / H)); if (G.Nudge == 0.f) if (const float L = Len(Lost); L > 0.02f * B && L > 1e-6f) M.V = Along(M.V, Lost * (1.f / L), L / H);
-	G.Held = bGo && G.Real < 0.35f * T.Walk * Stick ? G.Held + H : 0.f; if (G.Sliding() && G.Real < 1.5f) { G.SlideLeft = 0.f; G.SlideWait = T.SlideWait; }
+	G.Held = bGo && G.Real < 0.35f * T.Walk * Stick ? G.Held + H : 0.f; if (G.Thin > 0.f ? !W.Rolled(G.Pos, G.Z, Tall, World::Body + 0.02f) : G.Held > 1.f && std::fmod(G.Held, 0.5f) < H && W.Rolled(G.Pos, G.Z, Tall, World::Body + 0.08f) && W.Penned(G.Pos, G.Z, Tall)) G.Thin = G.Thin > 0.f ? 0.f : 1.f; // shut in by cars in the road he turns sideways and squeezes out if (G.Sliding() && G.Real < 1.5f) { G.SlideLeft = 0.f; G.SlideWait = T.SlideWait; }
 	const bool bTires = G.bRun && G.Real > T.Walk; M.Stamina = std::clamp(M.Stamina + H * (bTires ? -T.Tire : T.Rest), 0.f, 1.f); if (M.Stamina <= 0.f) G.bWinded = true; else if (M.Stamina > T.Winded) G.bWinded = false;
 	if (!M.bAir && !G.Sliding()) G.Stride = std::fmod(G.Stride + G.Real * H / (0.9f + 0.4f * G.Real), 1.f); if (!std::isfinite(G.Stride)) G.Stride = 0.f;
 
@@ -100,7 +100,7 @@ inline void StepLegs(Hero& M, const World& W, const MoveTune& T, const WalkWish&
 inline void WalkHero(Hero& M, const World& W, const MoveTune& T, const WalkWish& I, float Dt) {
 	Motion& G = M.Go; G.Did = 0;
 	if (!G.bSeated || G.Shown.X != M.At.X || G.Shown.Y != M.At.Y) { // somebody put him here
-		G.bSeated = true; G.Pos = G.Was = G.Shown = M.At; G.Z = G.ZWas = W.Floor(M.At, M.Z); M.V = {}; M.Up = 0.f; M.bAir = false; G.SlideLeft = G.ClimbFor = G.Side = G.SideWas = G.LeanTo = G.Rest = G.Held = G.PushFor = 0.f; }
+		G.bSeated = true; G.Pos = G.Was = G.Shown = M.At; G.Z = G.ZWas = W.Floor(M.At, M.Z); M.V = {}; M.Up = 0.f; M.bAir = false; G.SlideLeft = G.ClimbFor = G.Side = G.SideWas = G.LeanTo = G.Rest = G.Held = G.Thin = G.PushFor = 0.f; }
 	if (I.bLowNew) G.CrouchSoon = T.Buffer; if (I.bRunNew) { G.bLowWins = false; if (G.Real < T.SlideMin) G.CrouchSoon = 0.f; }
 	for (G.Rest += Dt; G.Rest >= Motion::Step; G.Rest -= Motion::Step) StepLegs(M, W, T, I);
 	const float K = G.Rest / Motion::Step; const Pt Old = G.Shown; const auto Mix = [K](float A, float B) { return A + (B - A) * K; };
