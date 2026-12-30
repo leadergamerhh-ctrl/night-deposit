@@ -21,7 +21,7 @@ Phase 4 is too large for one swarm, so it has six steps. Each step is played by 
 
 **Cinematic sequences** (the owner, 2026-12-30: "with the jail, and just cinematic sequences that are needed"): short, played by the game itself, always to be skipped, never in a fight. The list stands in section 16.
 
-**Day and night** (the owner, 2026-12-30): stores are robbed at night only. Rules, lengths and tests stand in section 16. The clock comes in step 1, because opening hours, routines, hot streets and the jail all run on it.
+**Day and night** (the owner, 2026-12-30): stores are open to customers by day and robbed at night only. Rules, lengths and tests stand in section 16. The clock comes in step 1, because opening hours, routines, hot streets and the jail all run on it.
 
 **Taken over from phase 3**
 - Chases that last too long (up to 1,845 s seen), police beside him without an arrest, a car boxed in for 105 s before the shop, the spot (-70, 68).
@@ -31,4 +31,3 @@ Phase 4 is too large for one swarm, so it has six steps. Each step is played by 
 **For the owner to decide, with what is done until then**
 - The ten general ideas (the city remembers you, photographs become the plan, inside man, talk your way out, rival crew, chance events, police radio, hiding places, own style, a grand finale at Meridian Bank): those that already stand in section 16 are built, the others wait for a yes.
 - Which big building comes first: the bank, as proposed.
-- Stores by day: open for customers, so that he can look around (proposed), or shut. Until he answers they are open, and shutting them is one setting.
