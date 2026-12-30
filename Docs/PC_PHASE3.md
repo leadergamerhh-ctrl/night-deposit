@@ -1,0 +1,14 @@
+# Phase 3 in real Unreal, on the owner's PC
+
+For the Claude chat on the owner's PC ("NIGHT DEPOSIT: build the whole game in Unreal, take real pictures"). The owner starts this by pasting a line there; without that nothing is run. The testers in the cloud are still working on phase 3, so this run answers two things: does the new city build and start in Unreal, and how does it look.
+
+Rules: work in the same folder as last time, so that only what changed is compiled. Do not change `Tools/setup.ps1`. Throw nothing away, never force-push, nothing onto `main`. No personal names or paths in files. Stop only programs you started. If the PC runs out of memory or a step fails twice for the same reason, stop, save the report and say so.
+
+1. **Look first.** `git status`. If there are open changes, commit them on `pc-run-2` ("left over from run 2") and push. Is Unreal open? Ask the owner to close it.
+2. **Get the version.** `git fetch origin`, `git switch -c pc-run-3 origin/pc-run-3`, `git lfs pull`. Write down the commit. `main` holds everything of `pc-run-2`, with your repairs.
+3. **Build.** `powershell -ExecutionPolicy Bypass -File Tools\setup.ps1 -Jobs 2 -NoOpen`. It ends with READY; then look into `Saved/game.json` too, because setup only gives a yellow note when the whole game is not through. An error in the code or the scripts: repair the cause in this branch, small commits, run again. Known causes: the table in `Docs/PC_RUN_2.md`.
+4. **Tests.** Setup runs them. All have to pass; give the numbers.
+5. **Look at the new city.** The list is in `Docs/UNREAL_GAME.md`, section 7, "Only the PC can show this of phase 3", points 1 to 11. Start with `Tools\play.ps1 -Start roam`. Also: walk past the ends of the streets and look down along the fronts of the houses for gaps in the ground. Say for each point: right, wrong or not looked at.
+6. **Pictures**, real and not retouched, 1920 x 1080, as .jpg in `Docs/pc_pictures/phase3/`: the title with the new name Night Deposit (all letters lit, and one while the S flickers), the opening, the street of the pawnshop, the crossing at Canal Street and Quay Road, the bank clock, the Ferry House, the power station, the radio tower, a closed café, both ways home from the driver's seat or behind the car, the garage from the gate, the planning table, the workbench, the crew at home, one of the loud job. Look at each at full size before you keep it.
+7. **Speed.** `-Measure` at 1280 x 720 and 1920 x 1080: in the garage, on Railway Avenue under the track, on the square, in a loud job.
+8. **Save.** Report `Docs/PC_RUN_3.md` in the form of `Docs/PC_RUN_2.md` (steps, errors and repairs with commits, tests, what was seen, speed, what is still open), commit, `git push -u origin pc-run-3`. Then tell the owner in plain words how it went and how to start the game: `Tools\play.ps1`.
