@@ -218,6 +218,8 @@ The owner asked on 2026-12-28 for a progression feel: from four nobodies with on
 - **Test:** bots of three skills play a whole career of twenty-five jobs. List what opened when, check that there is no job without progress, no dead stretch longer than two jobs, no way to repeat one trick for easy gains, and that the save carries everything.
 
 ## 16. The mix: heists and a city to explore (built in phase 4)
+**The game in one line, by the owner (2026-12-29):** "use the hitman game for the spy stuff remember what I told you make it like a GTA payday three type of game that also simulator". So: GTA is the world, Payday 3 is the heist, Hitman is the spying, and a simulator is how the work feels in the hands. When two of them pull against each other, the first two win: free city and loud heist stay the heart, spying and handwork are choices that pay. Hitman leads for spying (disguises, routines, places only some people may enter, using what lies around, many ways in); the other spy games in the table below only add details.
+
 The owner's order of 2026-12-29: "a payday 3 gameplay mix with open world exploration". Nothing of it is built before phase 4. And the same evening: "Think of payday meets gta and cop and Robber." A plan, not yet approved in detail:
 
 | The owner's word | What it means here (mechanics only, all content our own) |
