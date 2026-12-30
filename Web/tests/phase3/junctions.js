@@ -30,17 +30,20 @@ const LOOKS = [
 	['chandler and quay, south: the hideout', [-101, 50], [-98, 54], [-92, 24, 7], 'the hideout', 'hideout', 6],
 	['chandler and union, west: the way home', [-19.5, 53], [-18, 60.2], [-96, 57, 5], 'the way home', 'pointers', 2],
 	['chandler and railway, west: the way home', [60.5, 53.2], [62, 60.2], [-20, 54, 5], 'the way home', 'bells', 1],
-	['cannery and union, north: to canal street', [-34, -86], [UX, -74], [-23, -58, 4.8], 'the board of the shop', 'turns', 2.5],
-	['cannery and railway, north: under the tracks', [58, -86.6], [54.6, -72], [59, -58, 4.8], 'the board of the shop', 'turns', 2.5],
+	['cannery and union, north: to canal street', [-34, -86], [UX, -74], [-23, -61, 4.8], 'the board of the shop', 'turns', 5],
+	['cannery and railway, north: under the tracks', [58, -86.6], [54.6, -72], [59, -61, 4.8], 'the board of the shop', 'turns', 5],
+	['chandler and foundry, east: to canal street', [96, 52.5], [94, 56.4], [119, 58.3, 6], 'Canal Street to the right', 'turns', 5],
+	['chandler and foundry, north: the way home', [104, 40], [111.1, 40], [109.2, 68, 7], 'the way home', 'pointers', 5],
+	['cannery and foundry, north: the bank', [116, -86.6], [111.1, -72], [88, -30, 26], 'the tower of the bank', '+SM_Bld_Bank', 8],
 	['canal and railway, east: the bank', [45, -18.4], [42, -12], [84, -18, 10], 'Lantern Square', '+SM_Bld_Bank', 8],
 	['canal street, west end', [-60, -1.8], [-50, -8.2], [-106, -10, 14], 'the clock of the Ferry House', '+SM_Bld_Ferry', 8],
 	['canal street, east end', [70, -18.4], [80, -12], [119, -10, 16], 'the power station', '+SM_Bld_Power', 8],
 	['union avenue, south end', [-34, -50], [-29.6, -52], [-27, -88, 14], 'the crane at the pier', '+SM_Bld_Pier', 8],
 	['quay road, south end', [-99, -9], [-98, -2], [-97, -90, 20], 'the gas holder', 'corners', 5],
-	['quay road, north end', [-101, 30], [QX, 30], [-96, 90, 20], 'the lighthouse', 'corners', 5],
+	['quay road, north end', [-104, 30], [QX, 30], [-96, 90, 20], 'the lighthouse', 'corners', 5],
 	['foundry road, south end', [102, -20], [107.2, -18], [110, -90, 20], 'the water tower', 'corners', 5],
 	['foundry road, north end', [101, 5], [111, -4], [111, 80, 20], 'the bridge', 'corners', 5],
-	['chandler street, east end', [70, 66], [66, 56.4], [130, 58, 20], 'the bridge', 'corners', 5],
+	['chandler street, east end', [68, 50.6], [66, 56.4], [130, 58, 20], 'the bridge', 'corners', 5],
 	['cannery street, west end', [-33, -72], [-40, -76.6], [-120, -78, 18], 'the ship', 'corners', 5],
 	['cannery street, east end', [59, -85], [66, -80.4], [130, -78, 20], 'the foundry', 'corners', 5],
 	['lantern square: the bank', [66, -19], null, [84, -26, 14], 'the bank', '+SM_Bld_Bank', 15],
@@ -69,7 +72,7 @@ main('junctions', async () => {
 	const L = await g.run(`(${low})()`); row('lower than 2.4 m and not flat on a wall'.padEnd(55), `${L.bad.length} ${L.bad.slice(0, 3).join(' | ')}`, '  0', !L.bad.length); row('triangles of all signs, lamps and landmarks here'.padEnd(55), L.tris, '  under 60000', L.tris < 60000);
 	for (const q of list) for (const inCar of q[2] ? [false, true] : [false]) {
 		const r = await g.run(`(${look})(${JSON.stringify(q)}, ${inCar})`), f = path.join(SHOTS, `j_${String(LOOKS.indexOf(q) + 1).padStart(2, '0')}_${inCar ? 'car' : 'foot'}_${slug(q[0])}.png`); await g.p.screenshot({ path: f }); out.push({ name: q[0], car: inCar, want: q[4], ...r, picture: path.basename(f) });
-		const good = !r.miss && r.high >= q[6] && r.contrast >= .10 && r.area >= .02; row(`${q[0]}${inCar ? ', car' : ''}`.slice(0, 54).padEnd(55), r.miss ? 'model missing' : `${r.high.toFixed(1)} deg, ${r.area.toFixed(2)} %, gray ${r.contrast.toFixed(2)}`, `  ${q[4]}: ${q[6]} deg, .02 %, gray .10`, good); if (r.near < .25) row('  the eye stands in something', r.near, 'free', false);
+		const good = !r.miss && r.high >= q[6] && r.contrast >= .10 && r.area >= .05; row(`${q[0]}${inCar ? ', car' : ''}`.slice(0, 54).padEnd(55), r.miss ? 'model missing' : `${r.high.toFixed(1)} deg, ${r.area.toFixed(2)} %, gray ${r.contrast.toFixed(2)}`, `  ${q[4]}: ${q[6]} deg, .05 %, gray .10`, good); if (r.near < .25) row('  the eye stands in something', r.near, 'free', false);
 	}
 	if (out.length) { const c = Math.max(...out.map(q => q.calls)), t = Math.max(...out.map(q => q.tris)); row('draw calls in the worst picture'.padEnd(55), c, '  under 450', c < 450); row('triangles in the worst picture'.padEnd(55), t, '  under 1600000', t < 1.6e6); }
 	fs.writeFileSync(path.join(SHOTS, 'junctions.json'), JSON.stringify(out)); await done(g, 'junctions');

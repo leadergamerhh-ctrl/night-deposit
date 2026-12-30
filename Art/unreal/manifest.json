@@ -703,7 +703,7 @@
    "bytes": 67980
   },
   "SM_FireAlarmBox": {
-   "tris": 5714,
+   "tris": 5924,
    "lo": [
     -0.1944,
     -0.1944,
@@ -717,7 +717,7 @@
    "materials": [
     "M_PR_Cast",
     "M_PR_Rust",
-    "M_PR_Red",
+    "M_PR_PrBlue",
     "M_PR_Cream",
     "M_PR_PrCream",
     "M_PR_PrRed",
@@ -726,7 +726,7 @@
     "M_PR_Porcelain",
     "M_PR_AlarmLamp"
    ],
-   "bytes": 169356
+   "bytes": 174220
   },
   "SM_Hydrant": {
    "tris": 5538,
@@ -1321,6 +1321,48 @@
     "M_VhWheel"
    ],
    "bytes": 1316988
+  },
+  "SM_Shut_Cafe": {
+   "tris": 238,
+   "lo": [
+    -5.0,
+    -0.16,
+    0.0
+   ],
+   "hi": [
+    5.0,
+    12.05,
+    18.03
+   ],
+   "materials": [
+    "M_BldSash",
+    "M_BldLinen",
+    "M_Chrome",
+    "M_PaintMaroon",
+    "M_PaintRed"
+   ],
+   "bytes": 27372
+  },
+  "SM_Shut_Hotel": {
+   "tris": 408,
+   "lo": [
+    -6.0,
+    -1.3,
+    0.0
+   ],
+   "hi": [
+    6.0,
+    12.05,
+    25.75
+   ],
+   "materials": [
+    "M_BldSash",
+    "M_BldLinen",
+    "M_BldGold",
+    "M_BldDoorBrass",
+    "M_PaintRed"
+   ],
+   "bytes": 32572
   },
   "SM_Sign_Hotel": {
    "tris": 7484,

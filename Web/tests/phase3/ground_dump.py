@@ -12,7 +12,7 @@ for n, m in J["models"].items():
     models.append((n, L))
 c0, cn = J["cars"]
 for i, q in enumerate(J["inst"]): inst.append((q[0], q[1], q[2], q[3], np.radians(q[4]), q[5], q[6], 1 if c0 <= i < c0 + cn else 0))
-R = json.load(open(W + "/room.json")); rb = open(W + "/room.bin", "rb").read(); mats = list(R["materials"])
+R = json.load(open(W + "/room.json")); rb = gzip.open(W + "/room.bin").read(); mats = list(R["materials"])
 def soup(groups):
     T, K = [], []
     for g in groups:
