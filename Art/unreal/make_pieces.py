@@ -14,7 +14,6 @@ import nr_plan
 from nr_mesh import MATS
 
 CARS = ("SM_Sedan_Body", "SM_Sedan_Maroon", "SM_Taxi_Body", "SM_PoliceCar_Body", "SM_DeliveryTruck_Body", "SM_Wheel_Sedan", "SM_Wheel_Truck", "SM_Wheel_TruckDual")
-DOORS = {"SM_Bld_Cafe": (-3.0, -1.8, .72, .90, .06, 2.41), "SM_Bld_Hotel": (-.935, .935, .40, .60, .55, 2.59)}  # one can walk in there
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
@@ -44,8 +43,8 @@ def plain(o, name):
     if name.startswith(("SM_Street", "SM_Inter", "SM_Junction", "SM_Alley_")):  # sewers under the grates
         floor = -.3 if "Alley" in name else -.4
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z < floor], context="FACES")
-    if name in DOORS:
-        x0, x1, y0, y1, z0, z1 = DOORS[name]
+    if name in city.DOORS:
+        x0, x1, y0, y1, z0, z1 = city.DOORS[name]
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(x0 < v.co.x < x1 and y0 < v.co.y < y1 and z0 - .02 < v.co.z < z1 + .02 for v in f.verts)], context="FACES")
     bm.to_mesh(me); bm.free()
     used = np.empty(len(me.polygons), np.int32); me.polygons.foreach_get("material_index", used)

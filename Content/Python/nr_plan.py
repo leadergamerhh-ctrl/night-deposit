@@ -9,6 +9,7 @@ CORE = (-40, -36, 72, 72)            # the block of the shop and the streets aro
 STREET = (-110, -20.3, 120, .1)      # and Nickel Street to both ends, since one looks along it
 TOPS = {"SM_Bld_Pawnshop": .958}     # the house is a little shallower on this lot
 NAMED = ("Cafe", "Hotel", "VelvetHour")
+SHUT = ("Cafe", "Hotel")             # these models have no doors, for the one house of each kind that one can walk into; all others get theirs back
 START = (2.2, -3.0, 90)              # on the pavement, looking at the door of the shop: place, and the turn of art that points along +x
 SHADOWS = 6                          # so many lamps nearest to the shop throw shadows; the others only shine
 
@@ -37,6 +38,8 @@ def things(d):
             out.append(put(name, b["x"], b["y"], 0, b["yaw"], 1, TOPS.get(name, 1)))
             if b["kind"] in NAMED:
                 out.append(put(f"SM_Name_{b['kind']}_{b['v'] % 3}", b["x"], b["y"], 0, b["yaw"]))
+            if b["kind"] in SHUT and not b.get("room"):
+                out.append(put("SM_Shut_" + b["kind"], b["x"], b["y"], 0, b["yaw"]))
     for p in d["props"]:
         if near(p["x"], p["y"]) or p["n"] == "SM_Elevated_Bay":  # the railway runs through
             more = {"j": p["j"]} if "j" in p else {}
@@ -157,6 +160,8 @@ def town(d, meshes):
             out += [put(n, b["x"], b["y"], 0, b["yaw"]) for n in ("SM_Hideout_Room", "SM_Hideout_Lane")]
         if b["kind"] in NAMED:
             out.append(put(f"SM_Name_{b['kind']}_{b['v'] % 3}", b["x"], b["y"], 0, b["yaw"], seed=s))
+        if b["kind"] in SHUT and not b.get("room"):
+            out.append(put("SM_Shut_" + b["kind"], b["x"], b["y"], 0, b["yaw"]))
     for p in d["props"]:
         out.append(put(new(p["n"]), p["x"], p["y"], p["z"], p["yaw"], p.get("sx", 1), **({"j": p["j"]} if "j" in p else {})))
     return out

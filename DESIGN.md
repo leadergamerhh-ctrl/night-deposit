@@ -78,7 +78,7 @@ The rules frame is metres, x east, y north, the shop's front wall at y 0. `Art/d
 |---|---|---|---|
 | Look | Canal Street, walkway | 2 | Open views, lamps lead to the shop and round it |
 | In | Shop | 4 | Small rooms, one thing at a time |
-| Loud, first wave | Shop and street | 7 | Cover every few metres, police need 40 m or more to get there |
+| Loud, first wave | Shop and street | 7 | Cover every few metres, police start 21 to 75 m away |
 | Between waves | Shop, alley | 4 | The walkway and the yard to breathe, reload, carry |
 | Last wave with the bags | Alley or street | 9 | Police from both ends, marksmen in the windows opposite |
 | Chase | Streets, alleys | 8, then 5 | Wide roads for speed, narrow turns to get out of sight |

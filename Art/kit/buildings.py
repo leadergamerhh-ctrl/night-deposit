@@ -1264,7 +1264,7 @@ def hotel():
             if rnd.random() < .7: m.box(x + .13, x + .20, yb - .15, yb - .001, z + .06, z + .16, "Brass", "b")
             elif rnd.random() < .6: m.box(x + .08, x + .26, yb - .13, yb - .001, z + .02, z + .13, "BldLinen", "b")
     lampstand(m, 2.1, 2.9, fz + 1.10, 1.1); turn(m, [(.05, 0), (.05, .015), (.045, .03), (.02, .055), (0, .06)], "Brass", (3.4, 2.8, fz + 1.10), 10); s = Mesh("bk"); s.box(-.2, .2, -.14, .14, 0, .03, "BldLinen", "d"); put(m, s, T(3.0, 2.9, fz + 1.1, 0, 12))
-    ch = armchair(); put(m, ch, T(-4.7, 2.3, fz, 40)); put(m, ch, T(-2.6, 2.5, fz, -35)); put(m, ch, T(-3.6, 3.9, fz)); turn(m, [(.2, 0), (.2, .02), (.03, .05), (.03, .48), (.32, .50), (.32, .53)], "BldWalnut", (-3.65, 2.3, fz), 14); lampstand(m, -3.65, 2.3, fz + .53, 1.0)
+    ch = armchair(); put(m, ch, T(-4.7, 2.3, fz, 40)); put(m, ch, T(-2.6, 2.2, fz, -35)); put(m, ch, T(-3.6, 3.9, fz)); turn(m, [(.2, 0), (.2, .02), (.03, .05), (.03, .48), (.32, .50), (.32, .53)], "BldWalnut", (-3.65, 2.3, fz), 14); lampstand(m, -3.65, 2.3, fz + .53, 1.0)
     pl = palm(rnd); put(m, pl, T(-5.3, 1.1, fz)); put(m, pl, T(-1.45, 3.9, fz, 60)); put(m, pl, T(5.3, 1.0, fz, 110))
     for x in (-3.6, 0, 3.6):  # tiered glass ceiling lights
         for k, (r, z) in enumerate(((.42, 3.52), (.30, 3.40), (.18, 3.28))): turn(m, [(r - .02, z), (r, z + .02), (r, z + .10)], "BldGlobe", (x, 2.1, 0), 18); turn(m, [(r + .015, z + .10), (r + .015, z + .12)], BR, (x, 2.1, 0), 18); turn(m, [(.06, 3.62), (.09, 3.71)], BR, (x, 2.1, 0), 10)

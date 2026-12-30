@@ -167,8 +167,15 @@ static void Corner() { // pressed into the outer corner of the town, where the c
 	Bench B(false); int Held = 0, Tries = 0; for (const Pt P : {Pt{117.48f, -85.84f}, Pt{116.66f, -86.91f}}) for (int M = 0; M < 4; ++M) for (float Yaw : {0.f, 0.8f, 1.57f, 2.4f, 3.14f, 3.9f, 4.71f, 5.5f}) { float Best = 0.f; for (float Way : {1.f, -1.f}) { Auto& C = B.Sit(EAuto(M), true, P, Yaw); for (int K = 0; K < 60 * 9; ++K) { B.Go(Way); Best = std::max(Best, C.At.Dist(P)); } } ++Tries; Held += Best < 3.f; }
 	std::printf("pressed into the corner of the town: %d of %d stay there\n", Held, Tries); T(Held == 0);
 }
+struct Trip3 { float X, Y, Turn; };
+static void Doors() { // getting out beside walls, benches and posts: he stands on free ground
+	Bench B(false); Drive& D = *B.D; Dice R(41); int Outs = 0, Into = 0, Penned_ = 0; const Trip3 Known[] = {{-66.97f, 18.40f, -93.f}, {-26.57f, 23.28f, 135.f}, {-70.80f, -81.84f, 0.f}, {79.2f, 65.3f, 50.f}};
+	for (int K = 0; K < 1500; ++K) { Auto Try; Try.Model = EAuto(K % 4); float Y = 0.f; bool bOk = false; if (K < 4) { Try.At = {Known[K].X, Known[K].Y}; Try.Model = EAuto::Sedan; Y = Known[K].Turn * 0.0174533f; bOk = D.Fits(Try, Try.At, Y, 0.f); } for (int Q = 0; K > 3 && Q < 3000 && !bOk; ++Q) { Try.At = {R.In(-105.f, 118.f), R.In(-88.f, 67.f)}; Y = R.In(-3.14f, 3.14f); bOk = D.Flat.At(Try.At) < 1.6f && D.Fits(Try, Try.At, Y, 0.f) && !D.W.Path({2.f, -2.f}, Try.At).empty(); }
+		if (!bOk) continue; for (Auto& C : D.Cars) C.bGhost = true; B.Sit(Try.Model, true, Try.At, Y); if (!D.Leave()) continue; ++Outs; Into += !D.W.Free(D.Me.At, 0.2f); if (!D.Away(D.Me.At)) { ++Penned_; std::printf("  penned in at %.2f %.2f by a car of kind %d at %.2f %.2f turned %.0f\n", double(D.Me.At.X), double(D.Me.At.Y), int(Try.Model), double(Try.At.X), double(Try.At.Y), double(Y * 57.3f)); } }
+	std::printf("getting out: %d times, %d of them into something, %d penned in between the car and a wall\n", Outs, Into, Penned_); T(Outs > 1200); T(Into == 0); T(Penned_ <= Outs / 500);
+}
 int main(int Argc, char** Argv) {
 	Bench Field(true); Table(Field); if (Argc > 1 && !std::strcmp(Argv[1], "--table")) return 0; std::printf("\n");
-	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Wedged(); Blind(); Touching(); Standing(); Gray(); Corner(); Nook(); Penned(); Halfway();
+	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Wedged(); Blind(); Touching(); Standing(); Gray(); Corner(); Nook(); Penned(); Halfway(); Doors();
 	std::printf("drive_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }

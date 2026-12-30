@@ -2,6 +2,7 @@
 #pragma once
 #include "Trial/NRTrialMath.h"
 #include "Trial/NRTrialRun.h"
+#include "Trial/NRViewShapes.h"
 
 namespace nrt {
 
@@ -51,7 +52,7 @@ public:
 	}
 
 private:
-	Sight Last, From; float CarYaw = 0.f, Round = 0.f, Rise = 0.f, Idle = 9.f, Glide = 0.f, Far = 6.f, Lead = 0.f, Clock = 0.f; bool bWasCar = false, bWasSeat = false, bWasBehind = false, bCut = true, bFirst = true;
+	Sight Last, From; float CarYaw = 0.f, Round = 0.f, Rise = 0.f, Idle = 9.f, Glide = 0.f, Far = 6.f, Lead = 0.f, Clock = 0.f; nr::Pt MidWas, OutWas; bool bWasCar = false, bWasSeat = false, bWasBehind = false, bCut = true, bFirst = true;
 
 	Sight Foot(const Picture& P, const ViewWishes& W) const { // the head moves by a centimetre with the steps, it never turns
 		const nr::Pt F = nr::Heading(Yaw), Side{F.Y, -F.X}; const float M = W.bMotion ? std::min(1.f, P.Speed / 5.9f) : 0.f, A = P.Stride * 6.2831853f; // Stride: two steps
@@ -71,10 +72,16 @@ private:
 		const nr::Pt Mid{C.X, C.Y}, F = nr::Ahead(C.Yaw); nr::Pt Eye = P.bCam ? nr::Pt{P.CamX, P.CamY} - Mid : F * -5.6f, To = P.bCam ? nr::Pt{P.LookX, P.LookY} - Mid : F * 3.f; float EyeZ = (P.bCam ? P.CamZ : 1.95f) + Tall, ToZ = (P.bCam ? P.LookZ : 1.1f) + Tall * 0.7f;
 		const auto Spin = [&](nr::Pt V) { return nr::Pt{V.X * Cos - V.Y * Sin, V.X * Sin + V.Y * Cos}; }; Eye = Spin(Eye); To = Spin(To);
 		const float Want = std::max(0.5f, nr::Len(Eye)); EyeZ = std::max(C.Heave + 0.5f, EyeZ - Rise * Want * 0.8f); ToZ += std::max(0.f, Rise) * 1.5f;
-		// three lines from the roof to the eye: a wall takes it in, a single post at the side does not
-		const nr::Pt Out = Eye * (1.f / Want), Side{Out.Y, -Out.X}; float Got = Want; int Hits = 0; for (const float S : {0.f, -0.34f, 0.34f}) { const nr::Pt O = Mid + Side * S; const float K = R.Free(O, Top, O + Out * (Want + 0.3f), Top + (EyeZ - Top) * (Want + 0.3f) / Want); if (K < 0.999f) { Hits += S == 0.f ? 2 : 1; Got = std::min(Got, K * (Want + 0.3f) - 0.3f); } }
-		if (Hits < 2) Got = Want; Got = std::max(0.6f, Got);
-		Far = bCut || Got < Far ? Got : Far + (Got - Far) * (1.f - std::exp(-2.6f * Dt)); const float Share = std::min(1.f, Far / Want); EyeZ = Top + (EyeZ - Top) * Share; if (Far < 3.1f) EyeZ = std::max(EyeZ, C.Heave + (bTruck ? 2.75f : 1.85f)); // close by it looks over the roof
+		// three lines from the roof to the eye: a wall and what hangs from it take it in, a single post at the side does not. A wall does it at once, what hangs there within a few pictures.
+		// The same is asked for where car and eye will be in an eighth of a second, so that a corner takes the eye in gently before it stands in the way.
+		const nr::Pt Out = Eye * (1.f / Want); const auto Reach = [&](nr::Pt M, nr::Pt To2, float& Stone) { const nr::Pt Side{To2.Y, -To2.X}; float Got = Want; Stone = Want; int Hits = 0;
+			for (const float S : {0.f, -0.34f, 0.34f}) { const nr::Pt O = M + Side * S, E = O + To2 * (Want + 0.3f); const float Ez = Top + (EyeZ - Top) * (Want + 0.3f) / Want, Hard = R.Free(O, Top, E, Ez), K = std::min(Hard, Hanging(O, Top, E, Ez)); if (Hard < 0.999f) Stone = std::min(Stone, Hard * (Want + 0.3f) - 0.3f); if (K < 0.999f) { Hits += S == 0.f ? 2 : 1; Got = std::min(Got, K * (Want + 0.3f) - 0.3f); } }
+			if (Hits < 2) Got = Stone = Want; return std::max(0.6f, Got); };
+		float Stone, Any; const float Got = Reach(Mid, Out, Stone); float Soon = Got;
+		if (!bCut && Mid.Dist(MidWas) < 1.f) for (const float Ahead : {0.04f, 0.08f, 0.125f}) { const float N = Ahead / std::max(Dt, 0.001f); nr::Pt Next = Mid + (Mid - MidWas) * N; if (R.Free(Mid, Top, Next, Top) < 0.999f) Next = Mid; Soon = std::min(Soon, Reach(Next, nr::Norm(Out + (Out - OutWas) * N), Any)); }
+		MidWas = Mid; OutWas = Out;
+		if (bCut) Far = Got; else { float To_ = Soon < Far ? std::max(Soon, Far - 30.f * Dt) : Far + (Soon - Far) * (1.f - std::exp(-2.6f * Dt)); if (Got < Far) To_ = std::min(To_, std::max(Got, std::min(Stone, Far - 55.f * Dt))); Far = To_; }
+		const float Share = std::min(1.f, Far / Want); EyeZ = Top + (EyeZ - Top) * Share; if (const float Up = C.Heave + (bTruck ? 2.75f : 1.85f); Far < 3.1f && EyeZ < Up && Hanging(Mid, Top, Mid + Out * (Far + 0.15f), Up + 0.15f) >= 1.f) EyeZ = Up; // close by it looks over the roof, unless something hangs there
 		const float Q = W.bMotion ? P.Shake * 0.05f : 0.f; const nr::Pt At = Mid + Out * Far, D = Mid + To - At; const float Z = EyeZ + std::sin(Clock * 53.f) * Q;
 		return {At.X + std::sin(Clock * 41.f) * Q, At.Y, Z, nr::YawOfDrive(D), std::atan2(ToZ - Z, std::max(0.3f, nr::Len(D))), W.bMotion ? -P.CamRoll : 0.f, W.bMotion ? P.Fov : 60.f + (P.Fov - 60.f) * 0.3f};
 	}

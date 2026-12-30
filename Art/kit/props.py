@@ -1176,7 +1176,7 @@ def bench():
 
 def fire_alarm():
     m = PM("SM_FireAlarmBox")
-    R, I = "PR_Red", "PR_Cast"
+    R, I = "PR_PrBlue", "PR_Cast"
     z = octa_base(m, I, .72, .40, False)
     shaft(m, z, 1.06, .062, .05, I, 10, 40)
     turn(m, [(.05, 1.055), (.06, 1.07), (.11, 1.10), (.125, 1.115), (.125, 1.13)], I, 20)
@@ -1189,14 +1189,14 @@ def fire_alarm():
     for s in (0, 180):  # both faces carry the name, the street side has the pull
         with m.at(rz=s):
             rib(m, [(-.128, Z + .04), (.128, Z + .04), (.128, Z + .352), (0, Z + .462), (-.128, Z + .352)], .014, -.095, R, .009, True)
-            text(m, "FIRE", 0, Z + .285, .066, "PR_Cream", -.095, .006, .22, .66)
+            text(m, "POLICE", 0, Z + .285, .066, "PR_Cream", -.095, .006, .22, .66, fit=.225)
             if s:
                 text(m, "PORT", 0, Z + .17, .05, "PR_Cream", -.095, .005); text(m, "SORROW", 0, Z + .10, .05, "PR_Cream", -.095, .005, fit=.21)
                 continue
             text(m, "BOX 317", 0, Z + .252, .02, "PR_Cream", -.095, .004)
             prism(m, rect(-.088, .088, Z + .07, Z + .238, .012), -.108, -.09, R, .004, False)
             prism(m, rect(-.066, .066, Z + .118, Z + .222, .006), -.1125, -.107, "PR_PrCream", 0, False)
-            text(m, "BREAK GLASS", 0, Z + .200, .0125, "PR_PrRed", -.1129, 0, fit=.115); text(m, "PULL HOOK DOWN", 0, Z + .182, .0115, "PR_Ink", -.1129, 0, fit=.12)
+            text(m, "CALL BOX", 0, Z + .200, .0125, "PR_PrRed", -.1129, 0, fit=.115); text(m, "OFFICERS ONLY", 0, Z + .182, .0115, "PR_Ink", -.1129, 0, fit=.12)
             rib(m, rect(-.066, .066, Z + .118, Z + .222), .007, -.1125, "PR_Brass", .004, True)
             pipe(m, [(-.026, -.112, Z + .158), (-.026, -.128, Z + .150), (-.026, -.128, Z + .128), (.026, -.128, Z + .128), (.026, -.128, Z + .150), (.026, -.112, Z + .158)], .0055, "PR_Porcelain", 8, .008)
             flat(m, rect(-.006, .006, Z + .124, Z + .172), -.1131, "PR_Ink")

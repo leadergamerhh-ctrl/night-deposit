@@ -148,16 +148,13 @@ def windows(q):
     print(q.name, "windows", number.max() + 1); return q
 
 
-DOORS = {"SM_Bld_Cafe": (-3.0, -1.8, .72, .90, .06, 2.41), "SM_Bld_Hotel": (-.935, .935, .40, .60, .55, 2.59)}  # one can walk in there, as in make_pieces.py
-
-
 def city():
     import export_district as town
     src = town.sources(); new = os.path.exists(TREE + "/Art/hideout.py"); end = "_New" if new else ""
     def house(name):
         q = bare(src[name])
-        if name in DOORS:
-            x0, x1, y0, y1, z0, z1 = DOORS[name]; clear(q, lambda f: all(x0 < v.co.x < x1 and y0 < v.co.y < y1 and z0 - .02 < v.co.z < z1 + .02 for v in f.verts))
+        if name in town.DOORS:
+            x0, x1, y0, y1, z0, z1 = town.DOORS[name]; clear(q, lambda f: all(x0 < v.co.x < x1 and y0 < v.co.y < y1 and z0 - .02 < v.co.z < z1 + .02 for v in f.verts))
         if name == "SM_Bld_Pawnshop":  # the real shop stands inside: the front, the walls and everything above stay
             def inside(f): c = f.calc_center_median(); return c.z < 4.12 and .115 < c.y < 11.8 and abs(c.x) < 4.47 or c.z < 2.3 and c.y > 11.5 and 2.05 < c.x < 3.4
             clear(q, inside)
