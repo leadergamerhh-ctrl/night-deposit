@@ -72,7 +72,7 @@ static void Slides() {
 	W.Put(Track); W.Go(0.8f, 0, 1, Run); W.One(0, 1, Run | Low); W.Go(1.2f, 0, 1, Run); Check(W.M().bSprinting && W.V() > 4.5f, "a tap slides, then he runs on");
 	{ Walker C(false); constexpr Pt From{18.f, -10.1f}; C.Put(From, 1.5708f); C.J->W.Rolls(1, {{From - Pt{6.5f, 0.f}, {0.f, 1.f}, 0, true}}); C.Go(0.8f, 0, 1, Run); int On = 0, Slid = 0; Pt P = C.At();
 		for (int K = 0; K < 90; ++K) { C.One(0, 1, Run | Low); if (C.M().Slide > 0.f) { ++Slid; On += C.At().Dist(P) < 0.4f / 60.f; } P = C.At(); }
-		Check(Slid > 5 && From.Dist(P) > 5.f && On <= 3, Str("a slide against a car ends there: %d pictures of sliding, %d of them on the spot, %.2f m on", Slid, On, double(From.Dist(P)))); }
+		Check(Slid > 5 && From.Dist(P) > 5.f && On <= 3, Str("a slide against a car ends there: %.0f pictures of sliding, %.0f of them on the spot, %.2f m on", Slid, On, double(From.Dist(P)))); }
 	W.Put(Pt{48.6f, 41.5f}, 3.14159f); W.Go(0.6f, 0, 1, Run); W.Go(0.7f, 0, 1, Run | Low); Check(W.At().Y < 36.8f && W.M().bCrouched, Str("he can slide under a low roof, to y %.2f", double(W.At().Y)));
 }
 static float Vault(Walker& W, float X, uint32_t B, float& High, Pt& End) { W.Put(Pt{X, 46.4f}); High = 0.f; float T = 0.f; int N = 0; for (int K = 0; K < 200; ++K) { W.One(0, 1, B); High = std::max(High, W.M().Z); if (W.M().Climb > 0.f) { T += W.Dt; ++N; End = W.At(); } else if (N) break; } End = W.At(); return N ? T : 0.f; }

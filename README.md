@@ -1,8 +1,8 @@
 # Night Deposit
 
-A first-person 1940s noir heist game for Windows, made with Unreal Engine 5 and Blender. Rob a rainy city whose guards remember you and warn each other.
+A first-person 1950s noir heist game for Windows, made with Unreal Engine 5 and Blender. Rob a rainy city whose guards remember you and warn each other.
 
-**Status:** early development. There is nothing to play yet. See `PROGRESS.md` for what is really done.
+**Status:** early development. The first job, Moreau's pawnshop and the drive home through one district, can be played in Unreal. See `PROGRESS.md` for what is really done.
 
 | Folder | What is in it |
 |---|---|
