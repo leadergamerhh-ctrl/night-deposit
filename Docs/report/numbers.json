@@ -1,4 +1,6 @@
 [
+{"id": "uefps", "label": "Pictures per second in Unreal on your PC", "value": 31, "unit": "or more", "note": "A loud job in the normal window, medium quality, 10-second averages of 31 to 40. The goal is 30"},
+{"id": "uetests", "label": "Tests passed inside Unreal", "value": 14, "unit": "of 14", "note": "On your PC, December 29"},
 {"id": "drivepics", "label": "Driving pictures with the view inside a wall or a car", "value": 0, "unit": "of about 136,000", "note": "By the last independent tester, with four kinds of car and a simulated controller"},
 {"id": "play", "label": "Full test jobs that loaded every bag", "value": 12, "unit": "of 12", "note": "On easy, with keys and a simulated controller. In 9 of them the car also got home; the police caught the other 3"},
 {"id": "stuck", "label": "Times the player got stuck", "value": 0, "unit": "in 28 minutes", "note": "Random walking, 3.7 km, by the independent tester"},

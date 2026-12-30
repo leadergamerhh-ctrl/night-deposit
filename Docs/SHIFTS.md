@@ -2,14 +2,16 @@
 
 The owner's order of 2026-12-29: five hours of work, then five hours of pause, again and again. While this project pauses, another project of the owner works, so the two must never run at the same time. Times in Eastern time.
 
-**On hold since 2026-12-29, 22:58 Eastern.** The owner: "I want you to pause as of right now until the Unreal Engine transfer is completed." Phase 3 and everything after it wait until the game has been built and has started on the owner's PC (branch `pc-run-2`, `Docs/PC_RUN_2.md`). Only help with that run is allowed meanwhile. After it, work goes on in the hours of the table that belong to this project.
+**The hold is over.** The owner had stopped all work at 22:58 on 2026-12-29 "until the Unreal Engine transfer is completed". It is completed since 23:31: the game was built and ran on the owner's PC (`Docs/PC_RUN_2.md`, joined into `main` as 3ea400c).
 
 | When | Nickel Rain |
 |---|---|
 | 2026-12-29, 17:38 to 22:38 | works |
 | 2026-12-29, 22:41 to 22:58 | worked, then put on hold by the owner |
-| 2026-12-29, 22:58 to 2026-12-30, 5:00 | pauses |
-| 2026-12-30, 5:00 to 10:00 | works, if the transfer is completed |
+| 2026-12-29, 22:58 to 23:32 | pauses (hold) |
+| 2026-12-29, 23:32 to 24:00 | works |
+| 2026-12-30, 0:00 to 5:00 | pauses |
+| 2026-12-30, 5:00 to 10:00 | works (start set by the owner) |
 | 2026-12-30, 10:00 to 15:00 | pauses |
 | 2026-12-30, 15:00 to 20:00 | works |
 | 2026-12-30, 20:00 to 2026-12-31, 1:00 | pauses |
@@ -44,7 +46,7 @@ Start with the bar of the current phase (ten blocks and a percentage) and what c
 **2026-12-29, 22:58 Eastern (03:58 UTC).** Phase 3 stands at 80 %.
 
 - Run `wf_3e7510b6-a2c`, script `nickel-rain-phase3-resume.js` in the session's workflow folder (copy: `wip/` on the branch `shift-wip`). Finished in it: join, Unreal version, round 1 of the three testers (all three failed it). Stopped in the middle for the second time: "phase 3 repair 1".
-- All its unfinished changes are on the branch `shift-wip-2026-12-29b`: the first commit is the work, the second only its scripts and results (`wip/p3rep`, never for `main`). `/home/user/NickelRain` stands on that branch. To go on: `git switch main`, then `git cherry-pick -n shift-wip-2026-12-29b~1`. The older branches `shift-wip-2026-12-29` and `shift-wip` hold earlier copies; the notes `p3fix` are on `shift-wip`.
+- Taken up again at 23:32 with the PC's repairs joined in. Until then all its unfinished changes were on the branch `shift-wip-2026-12-29b`: the first commit is the work, the second only its scripts and results (`wip/p3rep`, never for `main`). `/home/user/NickelRain` stands on that branch. To go on: `git switch main`, then `git cherry-pick -n shift-wip-2026-12-29b~1`. The older branches `shift-wip-2026-12-29` and `shift-wip` hold earlier copies; the notes `p3fix` are on `shift-wip`.
 - On resuming, that agent starts anew. The script already tells it to go on from the open changes; name the folder `p3rep` and this list in it as well.
 
 Written: police lose him when he is inside the hideout; shut doors for closed cafes and hotels; shapes of awnings and bay windows for the Unreal chase camera; city file split (12 MB limit kept); boards to the shop; getting out of a car. The art and the city were built anew at 03:54 UTC.
