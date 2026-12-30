@@ -163,7 +163,7 @@ With the sharpness free, as in the game, every hour, Railway Avenue, the square 
 
 **Why it is cheap:** the lamps are the dearest thing of the night. By day all 346 lamps outside the rooms are off, and that pays for the sun.
 
-**The night stays as approved.** Same spot in the real city and in the trial at hour 0, brightness 0 to 255: sky 32.9 and 33.2, houses 10.0 and 10.0, wall 10.3 and 11.9, pavement 3.1 and 3.4 (the rest is rain and passing cars).
+**The night stays as approved.** Same spot in the real city and in the trial at hour 0, brightness 0 to 255: sky 32.9 and 33.2, houses 10.0 and 10.0, wall 10.3 and 11.9, pavement 3.1 and 3.4 (what is left is probably rain and passing cars).
 
 **How I would build it in the game:**
 
@@ -172,7 +172,7 @@ With the sharpness free, as in the game, every hour, Railway Avenue, the square 
 3. The sun goes on in steps of 4 degrees, each blended over; 2.3 ms cheaper than moving all the time.
 4. Lamps and signs go out one after the other between about half past six and half past seven and come back between six and seven in the evening, each at its own moment. `NRTown` already holds them in lists.
 5. Exposure stays fixed at 1.3, so nothing pumps when he steps out of a door. Daylight did not leak into the garage.
-6. My part: about one working day with the sky in the game, the windows, the shops by day and the measuring of every hour.
+6. My part then: the sky in the game, the windows, the shops by day and the measuring of every hour.
 
 **Weak, and to do then:** lamp globes and lit windows look warm even at noon, because their paint is warm; windows need a second paint for the day. Rain falls at every hour, a dry grey morning was not tried. The shop and the cars' insides by day, low and high, and a hunt by day were not looked at. The sun's shadows end after 120 m.
 
