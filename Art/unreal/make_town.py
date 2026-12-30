@@ -328,16 +328,19 @@ def boards():
                 if wanted(P): out.append((P, me.materials[f.material_index].name.split(".")[0], [tuple(uv[i].uv) for i in f.loop_indices]))
         for o in new: bpy.data.objects.remove(o)
         return out
-    def lift(name, wanted, up):
-        """Moves the wanted faces of a finished model up and writes it again."""
+    def lift(name, wanted, up, y=0):
+        """Moves the wanted faces of a finished model up, or along y, and writes it again."""
         old = set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=f"{OUT}/{name}.fbx"); o = next(o for o in bpy.data.objects if o not in old); o.data.transform(o.matrix_world); o.matrix_world.identity(); me = o.data
         for i, m in enumerate(me.materials): me.materials[i] = bpy.data.materials.get(m.name.split(".")[0], m)      # a second import calls them .001
-        for i in {i for f in me.polygons if wanted([tuple(me.vertices[i].co) for i in f.vertices]) for i in f.vertices}: me.vertices[i].co.z += up
+        for i in {i for f in me.polygons if wanted([tuple(me.vertices[i].co) for i in f.vertices]) for i in f.vertices}: me.vertices[i].co.z += up; me.vertices[i].co.y += y
         export(o, name, "ways")
     inside = lambda x0, x1, y0, y1, z0, z1: lambda P: all(x0 < a < x1 and y0 < b < y1 and z0 < c < z1 for a, b, c in P)
     s = Shape("SM_Way_Boards"); UP = 3; own = lambda z: inside(-23.2, -17.3, -62.3, -60.4, 3.2 + z, 7.6 + z); quay = faces("SM_Way_Turns", own(0))
-    if quay: lift("SM_Way_Turns", own(0), UP)
+    if any(m == "M_TwnWaySign" and min(p[2] for p in P) < 4 for P, m, _ in quay): lift("SM_Way_Turns", own(0), UP)
     else: quay = [([(a, b, c - UP) for a, b, c in P], m, uv) for P, m, uv in faces("SM_Way_Turns", own(UP))]; assert quay      # it was lifted before
+    own_part = {f: (np.min(q, 0), np.max(q, 0)) for f in (True, False) for q in [np.array([t for P, m, uv in quay if m == "M_TwnWaySign" and (min(b for _, b, _ in P) < -61.2) == f for t in uv])]}
+    rail = inside(57, 63.4, -62.5, -60.4, 2.8, 7)      # the one at Railway Avenue comes 3.5 m nearer to the crossing: signal and street plate stood before it, and higher up the railway would
+    if faces("SM_Way_Turns", rail): lift("SM_Way_Turns", rail, 0, -3.5)
     for P, m, uv in quay: s.face([(a - 68.44, b, c + 3) for a, b, c in P], m, uv)
     X, Y, Z, K = -11.0, 14.15, 6.3, 1.7; goods = faces("SM_Way_Walkway", inside(4.3, 6.9, -.3, .2, 2.95, 5.05)); assert goods      # its front looks west, to Union Avenue
     for P, m, uv in goods:
@@ -350,6 +353,19 @@ def boards():
     plate = [q for q in faces("SM_Way_Plates", inside(-20.6, -20.2, -5, 1, 4.4, 5.4)) if q[1] == "M_TwnWaySign" and np.cross(np.subtract(q[0][1], q[0][0]), np.subtract(q[0][2], q[0][0]))[0] > 0]; assert plate
     lo, hi = (k([p for P, _, _ in plate for p in P], 0) for k in (np.min, np.max)); mid, k = (lo + hi) / 2, 3.4 / (hi - lo)[1]
     for P, m, uv in plate: s.face([(X + .12 * K, Y + (b - mid[1]) * k, Z + .67 + (c - mid[2]) * k) for a, b, c in P], m, uv)
+    # Foundry Road: before Canal Street the large board of the pawnshop from either side, and at the streets before it the one that says "at the next corner". On the back stands the street that comes next.
+    def part(name, wanted):
+        """The place in the picture that a finished board shows."""
+        q = np.array([t for P, m, uv in faces(name, wanted) if m == "M_TwnWaySign" for t in uv]); assert len(q); return q.min(0), q.max(0)
+    street = lambda y: part("SM_Way_Plates", inside(97, 120, y - .5, y + .5, 3.8, 4.8)); CANAL, CHANDLER, CANNERY = street(-2.8), street(51), street(-71.2)
+    LEFT, RIGHT = part("SM_Way_Adverts", inside(-17.8, -17.4, -30, -22, 2.8, 7)), part("SM_Way_Adverts", inside(-17.8, -17.4, 1, 9, 2.8, 7)); NEXT_L, NEXT_R = part("SM_Way_Turns", lambda P: all(57 < a < 62.5 and b < -64.75 for a, b, c in P)), part("SM_Way_Turns", lambda P: all(-23.2 < a < -17.3 and b < -61.25 and c > 5 for a, b, c in P))
+    ROAD, OLD, Y0 = 109.2, -27.7, -61.2
+    for y, turned, front, back in ((-61.2, False, NEXT_L, CANNERY), (6.2, False, LEFT, CANAL), (-27.3, True, RIGHT, CANAL), (41.2, True, NEXT_R, CHANDLER)):
+        for P, m, uv in quay:
+            k = -1 if turned else 1; at = [(ROAD + k * (a - OLD), y + k * (b - Y0), c + UP) for a, b, c in P]
+            if m == "M_TwnWaySign":
+                fore = min(b for _, b, _ in P) < Y0; lo, hi = own_part[fore]; to = front if fore else back; uv = [tuple(to[0] + (np.array(t) - lo) / (hi - lo) * (to[1] - to[0])) for t in uv]
+            s.face(at, m, uv)
     export(s.done(30), "SM_Way_Boards", "boards")
 
 
