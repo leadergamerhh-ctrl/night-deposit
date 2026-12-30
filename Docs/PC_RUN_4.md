@@ -95,9 +95,22 @@ Not measured again after the change: Railway Avenue, the square, the fight on th
 
 Not looked at: up to 4 pm it was not on `pc-run-3`.
 
+## 6. Better models from Blender
+
+The owner said yes to it. Nothing new is in the game, only what was there looks better.
+
+- **People** (`Art/kit/characters.py`): softer cheekbones, laugh lines as a groove instead of a cut, more open eyes on the man in the coat, duller skin and hair, a real tie knot, finer coats. The four figures and their two simpler versions were exported again.
+- **Garage** (`Art/hideout.py`, new `Art/workshop.py`): twelve real tools on a wooden wall, vice, toolbox, pistol, trunks and cases with locks and labels.
+- **Inside of the cars** (`Art/kit/vehicles.py`): sun visors, frames round the glass, marks and rings on the dials, knobs and chrome lines, a rounded mirror. All four cars and the truck were exported again.
+- `make_town.py` can now make the garage alone (`-- room`), `make_people.py` runs in plain Blender for the figures (`-- SK_P_Trench`).
+
+Checked in the real game: content 55 of 55, no broken material, 14 tests with 0 failed (13 clean, 1 with the known warning). Pictures per second with the new models: garage 31.9, street 31.9, shop 32.0, shop door 32.6 (before 32.6, 32.7, 31.3, 31.8), slowest of a hundred 47 ms.
+
+Weakest things left: hands are still plain, small folds of the coats still have a hard edge, the back of the woman's hair is one smooth piece. Seen only in Blender, not in the game: the police officer, the man with glasses and the inside of the truck.
+
 ## Real pictures
 
-In `Docs/pc_pictures/phase3/`, names with `r4_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
+In `Docs/pc_pictures/phase3/`, names with `r4_` and, for part 6, `r5_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
 
 ## For the Creative engineer
 
@@ -109,5 +122,5 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, 1920 x 1080, medium, only saved
 
 - By the owner: one whole loud job, with the way home, and the sound (points 5, 10, 15).
 - By me: the traffic when it comes, the awnings of the hotels, the places not measured again.
-- Seen, not repaired: people with stiff faces and hands and jagged edges on their coats, plain tools and boxes in the garage, a bare roof and dashboard in the car. The owner has said yes to better models for these; that is next.
+- By me: hands, folds of the coats and the back of the woman's hair (part 6).
 - Unreal keeps writing its section `AndroidFileServerRuntimeSettings` into `Config/DefaultEngine.ini`; it is not committed.

@@ -614,7 +614,7 @@
    "bytes": 195084
   },
   "SM_DeliveryTruck_Body": {
-   "tris": 23451,
+   "tris": 25733,
    "lo": [
     -3.19,
     -1.082,
@@ -644,11 +644,11 @@
     "M_VhSeat",
     "M_VhWheel",
     "M_VhDial",
-    "M_VhHelm",
     "M_VhCream",
+    "M_VhHelm",
     "M_VhSteel"
    ],
-   "bytes": 786140
+   "bytes": 866668
   },
   "SM_Dumpster_Period": {
    "tris": 12039,
@@ -1152,7 +1152,7 @@
    "bytes": 154620
   },
   "SM_PoliceCar_Body": {
-   "tris": 33750,
+   "tris": 40676,
    "lo": [
     -2.6948,
     -0.9678,
@@ -1172,14 +1172,14 @@
     "M_VhGlass",
     "M_VhChrome",
     "M_VhTrim",
+    "M_VhWheel",
+    "M_VhSeat",
     "M_VhLens",
     "M_VhBeam",
     "M_VhPark",
     "M_VhTail",
-    "M_VhSeat",
     "M_VhSteel",
     "M_VhRail",
-    "M_VhWheel",
     "M_VhDial",
     "M_VhHelm",
     "M_VhNavy",
@@ -1187,7 +1187,7 @@
     "M_VhBrass",
     "M_VhBeacon"
    ],
-   "bytes": 1173116
+   "bytes": 1393916
   },
   "SM_PosterSet": {
    "tris": 6400,
@@ -1257,7 +1257,7 @@
    "bytes": 32236
   },
   "SM_Sedan_Body": {
-   "tris": 31284,
+   "tris": 38210,
    "lo": [
     -2.6948,
     -0.9678,
@@ -1276,22 +1276,22 @@
     "M_VhGlass",
     "M_VhChrome",
     "M_VhTrim",
+    "M_VhWheel",
+    "M_VhSeat",
     "M_VhLens",
     "M_VhBeam",
     "M_VhPark",
     "M_VhTail",
-    "M_VhSeat",
     "M_VhSteel",
     "M_VhCream",
     "M_VhRail",
-    "M_VhWheel",
     "M_VhDial",
     "M_VhHelm"
    ],
-   "bytes": 1089500
+   "bytes": 1310540
   },
   "SM_Sedan_Maroon": {
-   "tris": 39812,
+   "tris": 46738,
    "lo": [
     -2.6948,
     -0.9678,
@@ -1310,11 +1310,11 @@
     "M_VhGlass",
     "M_VhChrome",
     "M_VhTrim",
+    "M_VhSeat",
     "M_VhLens",
     "M_VhBeam",
     "M_VhPark",
     "M_VhTail",
-    "M_VhSeat",
     "M_VhSteel",
     "M_VhCream",
     "M_VhBlack",
@@ -1324,7 +1324,7 @@
     "M_VhWall",
     "M_VhWheel"
    ],
-   "bytes": 1308940
+   "bytes": 1531020
   },
   "SM_Shut_Cafe": {
    "tris": 238,
@@ -1490,7 +1490,7 @@
    "bytes": 303420
   },
   "SM_Taxi_Body": {
-   "tris": 33814,
+   "tris": 40740,
    "lo": [
     -2.6948,
     -0.9678,
@@ -1509,22 +1509,22 @@
     "M_VhGlass",
     "M_VhChrome",
     "M_VhTrim",
+    "M_VhWheel",
+    "M_VhSeat",
     "M_VhBlack",
     "M_VhLens",
     "M_VhBeam",
     "M_VhPark",
     "M_VhTail",
-    "M_VhSeat",
     "M_VhSteel",
     "M_VhCream",
     "M_VhRail",
-    "M_VhWheel",
     "M_VhDial",
     "M_VhHelm",
     "M_VhSign",
     "M_VhBeacon"
    ],
-   "bytes": 1185116
+   "bytes": 1406220
   },
   "SM_TrafficSignal": {
    "tris": 10026,

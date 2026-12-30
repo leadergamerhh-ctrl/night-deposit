@@ -3,6 +3,7 @@ shop   the pawnshop, every piece once; panes, doors and drawers by themselves
 city   houses whose windows can be dark one by one, the hollow pawnshop, the hideout, and what the bigger town of phase 3 adds
 extra  what the browser makes in code: sawhorses, steering wheel, shutter, rain, splashes, steam, dust, light cones, things of the test room
 ways   landmarks and signs that lead the way, from Web/src/ways.js. First:  node Art/unreal/dump_ways.mjs DIR OUT, then --ways OUT
+room   the inside of the hideout alone, after a change of Art/hideout.py or Art/workshop.py
 boards more of the same boards where Unreal needs them, cut out of the finished models of "ways": after ways, always run boards too
 --tree names a checkout with another version of the town; its sources are only read. Without one everything comes from here.
 A set replaces only its own models. Art/unreal/town/manifest.json carries the facts that are checked after the import."""
@@ -20,7 +21,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if SETS == ["boards"]: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -96,6 +97,8 @@ def slots(q):
 
 def export(q, name, group, **more):
     slots(q); q.name = name; q.data.name = name
+    for m in q.data.materials:  # the pictures come in Unreal; their nodes would write the folder of this computer into the file
+        if m.node_tree: [m.node_tree.nodes.remove(n) for n in list(m.node_tree.nodes) if n.type == "TEX_IMAGE"]
     bpy.ops.object.select_all(action="DESELECT"); q.select_set(True); bpy.context.view_layer.objects.active = q
     bpy.ops.export_scene.fbx(filepath=f"{OUT}/{name}.fbx", use_selection=True, object_types={"MESH"}, mesh_smooth_type="FACE", axis_forward="Y", axis_up="Z", path_mode="STRIP", bake_anim=False)
     me = q.data; me.calc_loop_triangles(); v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", v); v = v.reshape(-1, 3); mats = [m.name.split(".")[0] for m in me.materials]; mats_used.update(mats)
@@ -172,7 +175,13 @@ def city():
         for n in ("SM_Hideout_Room", "SM_Hideout_Lane", "SM_RugRack"): export(bare(src[n]), n, "city_New")
 
 
-# ---------------------------------------------------------------- what the browser makes in code
+def room():
+    import district, hideout
+    from kit import ground, props, pawnshop  # they know the materials
+    for o in hideout.models(district.P):
+        if o.name == "SM_Hideout_Room": export(bare(o), o.name, "city_New")
+
+
 def crossed(name, mat, wide, low, high, tile, planes=2, spin=0):
     s = Shape(name)
     for k in range(planes):
@@ -346,7 +355,7 @@ def boards():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards}[s]()
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

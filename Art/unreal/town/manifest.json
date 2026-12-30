@@ -1087,7 +1087,7 @@
   },
   "SM_Hideout_Room": {
    "set": "city_New",
-   "tris": 9917,
+   "tris": 20253,
    "lo": [
     -6.7331,
     0.0,
@@ -1113,22 +1113,22 @@
     "M_Brass",
     "M_BldWalnut",
     "M_BldGalv",
+    "M_BldClay",
     "M_BldLeaf",
     "M_BldVitro",
     "M_BldLinen",
+    "M_BldCurtain",
     "M_PaintMaroon",
-    "M_BldGhost",
-    "M_BldClay",
     "M_PaintGreen",
     "M_BldChina",
     "M_BldShadeGlow",
     "M_BldRust",
-    "M_BldCurtain",
+    "M_BldGhost",
     "M_BldSpruce",
     "M_BldDial",
     "M_BldBake"
    ],
-   "bytes": 305292
+   "bytes": 531612
   },
   "SM_Horse": {
    "set": "extra",

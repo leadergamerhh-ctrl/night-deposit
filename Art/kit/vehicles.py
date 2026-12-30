@@ -679,6 +679,7 @@ def sedan_body(name="SM_Sedan_Body", lamps=True):
     # headliner and pillar trim
     trim(m, B, ub[::2], np.array([0, .24, .43, .54, .65, .80, .92, .985]), "VhTrim", dense([(.872, 0), (.872, .985), (-1.97, .985), (-1.97, 0)], .12),
          holes=W + [scr, bk], off=-.030, flip=True)
+    lining(m, B, W, scr, bk)
     # painted moulding that hides the joint of roof and body
     joint = seam(A, B, lin(.80, -1.93, .11)); bead(m, B, joint, .020, .012, "body", sink=.008, caps=True)
     # ---- belt moulding, hood spear and side louvres
@@ -841,6 +842,24 @@ def wheelwork(m):
     m.rbox(-2.36, -1.88, -.30, .42, .33, .44, D, .03)
 
 
+def lining(m, B, W, scr, bk):
+    """What the driver sees above and around him: seams of the cloth, painted mouldings round the glass, a sun visor. Mirrored with the body."""
+    for u in (.20, -.06, -.36, -.68, -1.02):                             # sewn seams from side to side
+        P, N, *_ = frame(B, np.stack([np.full(11, u), np.linspace(0, .52, 11)], 1)); m.sweep(P - N * .031, -N, [(-.009, -.008), (-.0045, .0035), (0, .0055), (.0045, .0035), (.009, -.008)], "VhTrim", sharp=80, t0=(0, 1, 0))
+    for w, mat in [(w, "dash") for w in W] + [(scr, "dash"), (bk, "dash")]:
+        out = B.shift(w, -.010 if _ccw(B, w) else .010, True); P, N, *_ = frame(B, out)
+        m.sweep(P - N * .029, -N, [(-.017, -.003), (-.015, .005), (-.006, .009), (.006, .009), (.015, .005), (.017, -.003)], mat, True, sharp=70)
+    # the visor: a padded board that hangs from two arms under the edge of the roof
+    ys = np.array([.105, .110, .125, .19, .26, .33, .41, .475, .490, .495]); f = np.array([.35, .7, 1, 1, 1, 1, 1, 1, .7, .35]); rings = []
+    a, b = (B.inv(np.stack([np.full(10, x) - .10 * np.maximum(ys - .2, 0) ** 1.35, ys], 1), (0, 1), (-.4, .60, 0, .75)) for x in (.335, .175))
+    (Pa, Na, *_), (Pb, Nb, *_) = frame(B, a), frame(B, b)
+    for pa, na, pb, nb, k in zip(Pa, Na, Pb, Nb, f):
+        p, q, n = pa - na * .058, pb - nb * .046, -(na + nb) / np.linalg.norm(na + nb); mid, half = (p + q) / 2, (p - q) / 2
+        rings.append([mid + half * (abs(math.cos(t)) ** .35 * math.copysign(1, math.cos(t))) * (.90 + .10 * k) + n * math.sin(t) * .0075 * k for t in np.arange(12) * math.pi / 6])
+    m.skin(rings, "VhSeat")
+    for y in (.17, .43): (p,), (n,), *_ = frame(B, B.inv([(.17 - .10 * max(y - .2, 0) ** 1.35, y)], (0, 1), (-.4, .60, 0, .75))); m.rod([p - n * .026, p - n * .046], .0055, "VhChrome", 8)
+
+
 def cabin(m, A, B, hole):
     """Half of the interior: door cards, floor, benches, dash. Mirrored with the body."""
     lin = np.linspace
@@ -874,12 +893,18 @@ def fittings(m, rear=True):
         m.add(P, [nn] * 18, [(k, k + 1, 10 + k, 9 + k) for k in range(8)], "dash")
     for sd in (-1, 1):                             # close the ends of the dash
         P = [(.58 + q[0], sd * .66 * k_, q[1]) for q, k_ in zip(prof, wd)] + [(.85, sd * .62, .85)]; m.add(P, [(0, sd, 0)] * len(P), [(len(P) - 1, i, i + 1) for i in range(len(P) - 2)], "dash", False)
-    for y, r in ((.36, .062), (.215, .036), (.505, .036)):
-        m.rev([(r * 1.14, -.01), (r * 1.14, .006), (r, .008)], "VhChrome", (.578, y, .975), (-1, 0, .05), 20); m.rev([(r, .004), (0, .005)], "VhDial", (.578, y, .975), (-1, 0, .05), 20)
-        m.rod([(.572, y, .975), (.572, y + r * .55, .975 + r * .5)], .002, "VhGap", 4)
+    for y, r in ((.36, .062), (.215, .036), (.505, .036)):   # the big one stands a little proud, or the board covers its upper edge
+        m.rev([(r * 1.14, -.01), (r * 1.14, .006), (r, .008)], "VhChrome", (.578 - .005 * (r > .05), y, .975), (-1, 0, .05), 20); m.rev([(r, .004), (0, .005)], "VhDial", (.578 - .005 * (r > .05), y, .975), (-1, 0, .05), 20)
+        face = lambda a, d, x=None: ((.5705 - .005 * (r > .05) if x is None else x), y + math.sin(a) * d * r, .975 + math.cos(a) * d * r); big = r > .05
+        for k in range(21 if big else 9):                                  # marks round the dial, every other one long
+            a = math.radians(130 - 260 * k / (20 if big else 8)); long = k % 2 == 0; m.rod([face(a, .92), face(a, .74 if long else .83)], .0011 if long else .0007, "VhGap", 4)
+        a = math.radians(118 if big else 40); m.rod([face(a + math.pi, .20), face(a, .70)], .0013 if big else .001, "VhGap", 4); m.rev([(r * .10, 0), (r * .09, .003), (0, .004)], "VhGap", face(0, 0, .5715 - .005 * big), (-1, 0, .05), 12)
+        m.rev([(r * 1.22, -.006), (r * 1.20, .004), (r * 1.10, .011), (r * 1.02, .009), (r, .002)], "VhChrome", (.578 - .005 * (r > .05), y, .975), (-1, 0, .05), 28)
     m.rbox(.572, .582, -.12, .10, .90, 1.02, "VhChrome", .004)
+    for z in (.872, 1.052): m.sweep([(.5785 if z < 1 else .5795, y, z) for y in np.linspace(-.63, .63, 7)], (-1, 0, .1), [(-.004, -.003), (-.003, .003), (0, .0045), (.003, .003), (.004, -.003)], "VhChrome", caps=True)   # two bright lines along the board
+    for y, g in ((.135, 0), (-.150, 1), (.595, 0)): m.rev([(.013, -.004), (.013, .002), (.008, .004), (.0075, .014), (.0125, .018), (.0125, .027), (.009, .031), (0, .032)], "VhCream" if g else "VhBlack", (.576, y, .915), (-1, 0, 0), 14)
     for k in range(5): m.rbox(.569, .574, -.10, .08, .912 + k * .021, .922 + k * .021, "VhGap", .001)
-    m.rbox(.572, .582, -.50, -.22, .90, 1.02, "dash", .004); m.rev([(.012, 0), (.010, .014), (0, .016)], "VhChrome", (.572, -.36, 1.0), (-1, 0, 0), 10)
+    m.rbox(.572, .582, -.50, -.22, .90, 1.02, "dash", .004); [m.rod(p, .0016, "VhGap", 4) for p in ([(.5715, -.505, .895), (.5715, -.215, .895)], [(.5715, -.505, 1.025), (.5715, -.215, 1.025)], [(.5715, -.505, .895), (.5715, -.505, 1.025)], [(.5715, -.215, .895), (.5715, -.215, 1.025)])]; m.rev([(.012, 0), (.010, .014), (0, .016)], "VhChrome", (.572, -.36, 1.0), (-1, 0, 0), 10)
     c, ax = np.array((.315, .36, 1.025)), np.array((-.82, 0, .57))
     torus(m, c, ax, .208, .0115, "VhHelm", 32, 8); torus(m, c - ax * .012, ax, .120, .0045, "VhHelm", 24, 6)
     m.rev([(.030, -.05), (.040, -.02), (.034, .006), (0, .012)], "VhHelm", c - ax * .03, ax, 16)
@@ -890,7 +915,11 @@ def fittings(m, rear=True):
             t = np.cross(ax, d) / np.linalg.norm(ax); m.rod([c - ax * .03 + d * .03 + t * o, c + d * .203 + t * o], .0032, "VhHelm", 5)
     m.rod([c - ax * .05, c - ax * .55], .022, "VhBlack", 10); m.rod([c - ax * .11, c - ax * .10 + (0, -.09, .04), c - ax * .09 + (0, -.17, .07)], .005, "VhChrome", 6); m.rev([(0, -.014), (.010, -.009), (.0135, 0), (.010, .009), (0, .014)], "VhCream", c - ax * .09 + (0, -.17, .07), n=12)   # gear lever with its knob
     m.rod([(.44, .03, .40), (.36, .03, .74)], .008, "VhChrome", 6); m.rev([(0, -.02), (.018, -.012), (.022, 0), (.018, .012), (0, .02)], "VhBlack", (.355, .03, .755), n=12)
-    m.rod([(.432, 0, 1.54), (.46, 0, 1.47)], .006, "VhChrome", 6); m.rbox(.445, .468, -.10, .10, 1.42, 1.475, "VhBlack", .010)
+    g = VMesh("mirror")   # the lorry has a higher window, so its mirror hangs higher
+    g.rod([(.432, 0, 1.54), (.46, 0, 1.47)], .006, "VhChrome", 6); g.rev([(.022, 0), (.020, .006), (.010, .010), (0, .011)], "VhChrome", (.438, 0, 1.546), (-.3, 0, -1), 14)
+    g.skin([[(.4585 + dx, .108 * w * math.copysign(abs(math.cos(t)) ** .55, math.cos(t)), 1.4475 + .031 * w * math.copysign(abs(math.sin(t)) ** .7, math.sin(t))) for t in np.arange(24) * math.pi / 12] for dx, w in ((.016, .55), (.012, .82), (.002, .97), (-.010, 1.0), (-.0135, .975), (-.0135, .93))], "VhBlack")
+    g.add([(.4448, .1005 * math.copysign(abs(math.cos(t)) ** .55, math.cos(t)), 1.4475 + .0285 * math.copysign(abs(math.sin(t)) ** .7, math.sin(t))) for t in np.arange(24) * math.pi / 12], [(-1, 0, 0)] * 24, [tuple(range(24))], "VhRail", False)
+    m.merge(g, (0, 0, 0) if rear else (-.015, 0, .065))
 
 
 def decal(m, S, pts, F, mat, side=1, off=.0014, box=None):

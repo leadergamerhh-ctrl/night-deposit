@@ -15,6 +15,8 @@ import bmesh
 import numpy as np
 from mathutils import Matrix, Vector as V
 from mathutils.bvhtree import BVHTree
+NAMES = {a for a in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]) if not a.startswith("-")}
+if NAMES and NAMES <= {"SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # figures alone paint no picture, so Blender itself is enough:  blender -b -P Art/unreal/people/make_people.py -- SK_P_Trench
 import characters as kit
 import gadgets, pawnshop, props  # noqa: E401  they enter their colours into MATS
 from nr_mesh import MATS
@@ -353,7 +355,7 @@ def picture(name, a):
 
 
 if __name__ == "__main__":
-    names = {a for a in sys.argv[1:] if not a.startswith("-")}; mf = f"{HERE}/manifest.json"; old = json.load(open(mf)) if os.path.exists(mf) else {}
+    names = NAMES; mf = f"{HERE}/manifest.json"; old = json.load(open(mf)) if os.path.exists(mf) else {}
     COLUMNS += old.get("columns", [])                                 # columns keep their place, so that one model can be made anew by itself
     for n, s in FIGURES.items():
         if not names or n in names: figure(n, s)

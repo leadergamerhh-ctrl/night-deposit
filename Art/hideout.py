@@ -52,6 +52,7 @@ hideout = build
 def models(P):
     import random
     from kit import buildings as B
+    import workshop as W_
     T, put, M, r = B.T, B.put, B.Mesh, random.Random(6); S = lambda n: SOLID[n][:6]
     def full(m, n, mat, skip="d"): m.box(*S(n), mat, skip)
     def plate(m, text, at, h=.16):                      # a name board, drawn facing -y and put where it hangs
@@ -115,10 +116,12 @@ def models(P):
     x0, x1, y0, y1, _, h = S("bench"); m.box(x0, x1, y0, y1, h - .08, h, "BldOak"); m.box(x0 + .1, x1 - .1, y0 + .12, y1, .12, .18, "BldOak"); m.box(x0 + 2.2, x1 - .12, y0 + .04, y1, .18, h - .08, "BldWalnut", "bt")
     for x in (x0 + .05, x0 + 1.1, x0 + 2.1, x1 - .15): m.box(x, x + .1, y0 + .05, y1 - .05, 0, h - .08, "BldOak", "td")
     for k in range(3): m.box(x0 + 2.26, x1 - .18, y0 + .025, y0 + .04, .24 + k * .21, .41 + k * .21, "BldOak", "b"); B.ball(m, .02, ((x0 + x1) / 2 + 1.05, y0 + .02, .325 + k * .21), "Brass", 6, 4)
-    m.box(1.35, 4.45, 11.66, 11.7, 1.25, 2.45, "BldWalnut", "b")
-    for k in range(12): x = 1.55 + k * .25; e = r.uniform(.25, .6); m.box(x, x + .05, 11.62, 11.66, 2.25 - e, 2.25, r.choice(["Chrome", "BldGalv", "PaintRed"]), "b"); m.box(x - .03, x + .08, 11.61, 11.66, 2.25 - e, 2.31 - e, "Chrome", "b")
-    m.box(1.5, 1.86, 11.2, 11.42, h, h + .2, "BldGalv"); m.box(1.6, 1.76, 11.0, 11.2, h + .1, h + .2, "BldGalv"); m.tube([(1.68, 10.98, h + .13), (1.68, 11.2, h + .13)], .02, "Chrome", 6); m.box(3.7, 4.3, 11.25, 11.55, h, h + .22, "PaintRed"); m.tube([(3.85, 11.4, h + .22), (3.85, 11.4, h + .29), (4.15, 11.4, h + .29), (4.15, 11.4, h + .22)], .012, "Chrome", 5)
-    m.box(2.3, 3.3, 11.0, 11.4, h, h + .008, "BldFelt", "d"); m.box(2.45, 2.95, 11.15, 11.2, h + .01, h + .05, "Iron"); m.box(2.9, 3.15, 11.13, 11.22, h + .01, h + .06, "BldWalnut"); plate(m, "WORKBENCH", T(2.9, 11.7, 2.75))
+    m.box(1.35, 4.45, 11.66, 11.7, 1.25, 2.45, "BldOak", "b")
+    for k in range(5): m.box(1.352, 4.448, 11.657, 11.661, 1.25 + k * .24 + .236, 1.25 + k * .24 + .24, "Iron", "b")          # boards, not one sheet
+    s = M("rim"); B.frame(s, 1.33, 4.47, 1.23, 2.47, .035, 11.64, 11.70, "BldWalnut"); put(m, s, T())
+    for k, t in enumerate(W_.tools(B)): put(m, t, T(1.56 + k * .247, 11.66, 2.18, s=1.25))
+    W_.vice(B, m, 1.68, 11.0, h); W_.toolbox(B, m, 3.7, 4.3, 11.25, 11.55, h)
+    m.box(2.3, 3.3, 11.0, 11.4, h, h + .008, "BldFelt", "d"); put(m, W_.pistol(B), T(2.86, 11.17, h + .026, 8, -90, s=1.0)); plate(m, "WORKBENCH", T(2.9, 11.7, 2.75))
     # safe
     x0, x1, y0, y1, _, h = S("safe"); B.rbox(m, x0, x1, y0 + .06, y1, .08, h, .03, low); m.box(x0 + .04, x1 - .04, y0 + .1, y1, 0, .08, "Iron", "d"); B.frame(m, x0 + .07, x1 - .07, .16, h - .08, .015, y0 + .045, y0 + .06, "BldGold")
     B.turn(m, [(.075, 0), (.07, .03), (.03, .05), (0, .052)], "Brass", n=16, M=T(.2, y0 + .055, .82, 0, 90)); s = M("w"); [s.box(-.13, .13, -.045, -.02, -.012, .012, "Chrome", "") for _ in (0,)]; [put(m, s, T(.2, y0 + .05, .52, ry=60 * k)) for k in range(3)]; plate(m, "SAFE", T(.2, 11.7, 1.75))
@@ -128,7 +131,7 @@ def models(P):
     for z in (.12, .68, 1.24, h - .04): m.box(x0, x1, y0, y1, z, z + .04, "BldOak")
     for z in (.16, .72, 1.28):
         y = y0 + .12
-        while y < y1 - .5: w, e, c = r.uniform(.24, .46), r.uniform(.2, .4), r.choice(["BldHide", "BldTin", "BldGalv", "PaintGreen", "BldWalnut", "BldGhost", "PaintMaroon"]); m.box(x0 + .08, x1 - .1, y, y + w, z, z + e, c, "d"); m.box(x0 + .065, x1 - .1, y - .012, y + w + .012, z + e - .05, z + e + .012, "BldWalnut" if c != "BldWalnut" else "BldHide", "r"); m.box(x0 + .068, x0 + .08, y + w / 2 - .06, y + w / 2 + .06, z + .06, z + .13, "Paper", "r"); y += w + r.uniform(.06, .14)
+        while y < y1 - .5: w, e, c = r.uniform(.24, .46), r.uniform(.2, .4), r.choice(["BldHide", "BldTin", "BldGalv", "PaintGreen", "BldWalnut", "BldCurtain", "PaintMaroon"]); W_.crate(B, m, x0 + .08, x1 - .1, y, y + w, z, e, c, {"BldTin": 0, "BldGalv": 0, "PaintGreen": 0, "BldHide": 1, "PaintMaroon": 1}.get(c, 2)); y += w + r.uniform(.06, .14)
     plate(m, "KIT", T(IN, (y0 + y1) / 2, 2.35, -90), .2)
     # four masks over a cabinet: heron, moon, furnace, clock
     x0, x1, y0, y1, _, h = S("mask wall"); m.box(x0, x1, y0, y1, 0, .9, "BldWalnut", "d"); m.box(x0 - .02, x1, y0 - .02, y1 + .02, .9, .95, "BldOak"); m.box(x1 - .05, x1, y0, y1, .95, h - .08, "BldFelt", "r"); m.box(x0 + .1, x1, y0, y1, h - .08, h, "BldOak")

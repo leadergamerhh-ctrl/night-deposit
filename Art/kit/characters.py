@@ -13,14 +13,14 @@ from mathutils import Matrix, Quaternion, Vector as V
 from nr_mesh import MATS, Mesh, material
 
 MATS.update({
-    "Ch_Skin": (None, (0.45, 0.250, 0.165), 0.5, 0, 0), "Ch_SkinRuddy": (None, (0.42, 0.205, 0.135), 0.5, 0, 0),
-    "Ch_SkinPale": (None, (0.53, 0.320, 0.230), 0.46, 0, 0), "Ch_SkinOlive": (None, (0.30, 0.165, 0.095), 0.5, 0, 0),
-    "Ch_Lip": (None, (0.33, 0.140, 0.100), 0.42, 0, 0), "Ch_Lipstick": (None, (0.28, 0.012, 0.016), 0.28, 0, 0),
+    "Ch_Skin": (None, (0.45, 0.250, 0.165), 0.64, 0, 0), "Ch_SkinRuddy": (None, (0.42, 0.205, 0.135), 0.64, 0, 0),
+    "Ch_SkinPale": (None, (0.53, 0.320, 0.230), 0.62, 0, 0), "Ch_SkinOlive": (None, (0.30, 0.165, 0.095), 0.62, 0, 0),
+    "Ch_Lip": (None, (0.33, 0.140, 0.100), 0.52, 0, 0), "Ch_Lipstick": (None, (0.28, 0.012, 0.016), 0.28, 0, 0),
     "Ch_Shave": (None, (0.245, 0.145, 0.105), 0.6, 0, 0), "Ch_Nail": (None, (0.46, 0.27, 0.2), 0.3, 0, 0),
-    "Ch_EyeWhite": (None, (0.50, 0.47, 0.42), 0.16, 0, 0), "Ch_IrisBlue": (None, (0.05, 0.10, 0.14), 0.12, 0, 0),
+    "Ch_EyeWhite": (None, (0.58, 0.55, 0.50), 0.16, 0, 0), "Ch_IrisBlue": (None, (0.05, 0.10, 0.14), 0.12, 0, 0),
     "Ch_IrisBrown": (None, (0.055, 0.025, 0.01), 0.12, 0, 0), "Ch_Pupil": (None, (0.002, 0.002, 0.002), 0.06, 0, 0),
-    "Ch_HairDark": (None, (0.012, 0.009, 0.007), 0.58, 0, 0), "Ch_HairBrown": (None, (0.035, 0.018, 0.009), 0.58, 0, 0),
-    "Ch_HairGrey": (None, (0.075, 0.07, 0.066), 0.5, 0, 0), "Ch_HairAuburn": (None, (0.070, 0.02, 0.009), 0.52, 0, 0),
+    "Ch_HairDark": (None, (0.012, 0.009, 0.007), 0.74, 0, 0), "Ch_HairBrown": (None, (0.035, 0.018, 0.009), 0.74, 0, 0),
+    "Ch_HairGrey": (None, (0.075, 0.07, 0.066), 0.70, 0, 0), "Ch_HairAuburn": (None, (0.070, 0.02, 0.009), 0.72, 0, 0),
     "Ch_Trench": (None, (0.118, 0.088, 0.054), 0.86, 0, 0), "Ch_TrenchTrim": (None, (0.078, 0.057, 0.034), 0.8, 0, 0),
     "Ch_Overcoat": (None, (0.013, 0.015, 0.020), 0.92, 0, 0), "Ch_OvercoatTrim": (None, (0.020, 0.022, 0.028), 0.85, 0, 0),
     "Ch_Uniform": (None, (0.010, 0.015, 0.032), 0.88, 0, 0), "Ch_UniformTrim": (None, (0.006, 0.009, 0.019), 0.8, 0, 0),
@@ -256,7 +256,8 @@ def head_field(P):
         d = smin(d, chain(x, q, z, [(.0500 * J, -.008, .066), (.0440 * J, .006, .0345), (.0150 * J, .068, .0145 - .002 * P["chin"])], [.012, .0135, .0120]), .026)
         d = smin(d, ell(x, q, z, (0, .0760, .0165), (.0200 * J, .0150 * P["chin"], .0150)), .014)
         # cheekbones, brow, muzzle
-        d = smin(d, chain(x, q, z, [(.034, .0730, .0960), (.0520, .0520, .1000), (.0665, .010, .1070)], [.0100 * P["cheek"], .0110 * P["cheek"], .0060]), .026)
+        d = smin(d, chain(x, q, z, [(.032, .0715, .0930), (.0500, .0520, .0965), (.0650, .010, .1060)], [.0092 * P["cheek"], .0100 * P["cheek"], .0055]), .034)
+        d = smin(d, ell(x, q, z, (.0365, .0470, .0745), (.0205, .0250, .0230)), .024); d = smin(d, ell(x, q, z, (.0545, .0170, .0800), (.0110, .0300, .0200)), .022)          # the flesh of the cheek below them, and before the ear
         d = smin(d, ell(x, q, z, (0, .0680, .0560), (.0290, .0245, .0270)), .018)
         b = P["brow"]
         d = smin(d, chain(x, q, z, [(.006, .0870, .1370), (.028, .0860, .1400 + .002 * P["browarch"]), (.0480, .0680, .1375), (.0580, .0480, .1290)], [.0065 * b, .0080 * b, .0075 * b, .0050]), .014)
@@ -278,15 +279,15 @@ def head_field(P):
         n = smax(n, -ell(x, q, z, (.0064 * P["nosew"], .0985 + .004 * N, .0765), (.0036, .0070, .0052)), .0022)
         d = smin(d, n, .0070)
         # nasolabial fold, philtrum
-        fold = cap(x, q, z, (.0205, .0870, .0830), (.0325, .0790, .0530), .0022, .0010)
-        d = smax(d, -fold - .0045 * (1 - P["age"]), .008 + .004 * (1 - P["age"]))
+        t = np.clip(((x - .0205) * .0120 - (z - .0830) * .0300) / .001044, 0, 1); way = (x - .0205 - .0120 * t) ** 2 + (z - .0830 + .0300 * t) ** 2
+        d = d + .0019 * max(0, .3 + .7 * P["age"]) * (1 - .55 * t) * np.exp(-way / .0036 ** 2) * (q > .04)          # a soft groove; a channel cut through the flesh came out again beside the mouth
         d = smax(d, -cap(x, q, z, (0, .0985, .0745), (0, .0975, .0655), .0020, .0020), .0040)
         # lips
         L = P["lip"]
         up = chain(x, q, z, [(0, .0915, .0608), (.0050, .0920, .0618), (.0145, .0875, .0592), (.0235, .0800, .0562)], [.0042 * L, .0046 * L, .0036 * L, .0014], .002)
         lo = chain(x, q, z, [(0, .0912, .0512), (.0090, .0895, .0514), (.0225, .0805, .0553)], [.0053 * L, .0050 * L, .0014], .002)
         d = smin(d, up, .0038); d = smin(d, lo, .0042)
-        d = smax(d, -chain(x, q, z, [(0, .1010, .0563), (.0060, .0995, .0572), (.0150, .0940, .0562), (.0255, .0835, .0555)], [.0022, .0022, .0022, .0014]), .0022)
+        d = smax(d, -chain(x, q, z, [(0, .1010, .0563), (.0060, .0995, .0572), (.0150, .0945, .0562), (.0250, .0865, .0555)], [.0022, .0022, .0022, .0012]), .0026)
         d = smax(d, -ell(x, q, z, (0, .0960, .0400), (.0170, .0080, .0055)), .0100)
         # eyes: lid globe, crease, opening
         d = smin(d, np.sqrt((x - ex) ** 2 + (q - ef) ** 2 + (z - ez) ** 2) - .0148, .0050)
@@ -587,7 +588,7 @@ def peaked_cap(cloth, trim, z=.172, n=36, tilt=.03):
 
 # ------------------------------------------------------------------------------------------------------- people
 GUARD = {**FACE, "jaw": 1.10, "chin": 1.1, "brow": 1.12, "nosew": 1.16, "nose": .92, "lip": .72, "neck": 1.10, "lid": .75, "eye": .92, "fat": .55, "age": .7, "ear": 1.05}
-DETECTIVE = {**FACE, "jaw": .97, "chin": 1.12, "nose": 1.12, "nosew": .95, "hook": 1.0, "lip": .74, "hollow": 1.0, "lid": .9, "eye": .95, "age": 1.0, "cheek": 1.05}
+DETECTIVE = {**FACE, "jaw": .97, "chin": 1.12, "nose": 1.12, "nosew": .95, "hook": 1.0, "lip": .74, "hollow": .35, "lid": .45, "eye": 1.12, "age": .7, "cheek": .96}
 CITIZEN = {**FACE, "jaw": .98, "chin": .92, "brow": .92, "nose": 1.0, "nosew": 1.06, "lip": .80, "fat": .9, "lid": .45, "age": .5, "neck": 1.0}
 WOMAN = {**FACE, "jaw": .70, "chin": .62, "brow": .56, "nose": .74, "nosew": .74, "lip": 1.0, "eye": 1.42, "lid": .10, "neck": .78, "cheek": .82, "browarch": 1.5, "ear": .9, "short": .012, "age": -1.2, "fat": .75}
 
@@ -1154,7 +1155,12 @@ def shirt_and_tie(B, shirt, tie, rule):
     out = [front_panel(B, [(-w * k + .001, z, w * k - .001, z) for k, z in ((.06, bot), (.5, (top + bot) / 2), (1, top), (1.12, top + .02))], 9, .0018, shirt, rule)]
     out.append(front_panel(B, [(-.012, bot - .01, .012, bot - .01), (-.024, bot + .03, .024, bot + .03), (-.021, (top + bot) / 2, .021, (top + bot) / 2), (-.0125, top - .032, .0125, top - .032)], 5, [(0, .25, .5, 1), (.0032, .0036, .0070, .0080)], tie, rule))
     P, N = cast(B, [(0, -.45, top - .018)], (0, 1, 0)); c = P[0]
-    out.append(sculpt(lambda x, y, z: smax(ell(x, y, z, (c[0], c[1] - .006, c[2]), (.0195, .0145, .0260)), np.abs(x) - .0125 - .30 * (z - c[2] + .010), .006), (-.03, c[1] - .03, c[2] - .03), (.03, c[1] + .02, c[2] + .03), .0032, 110, tie, rule=rule))
+    def knot(x, y, z):                                                       # a four-in-hand: broad above, narrow below, one fold across it
+        u, w = (y - c[1] + .0045), z - c[2]
+        d = smax(np.abs(x) - (.0105 + .20 * (w + .004)), np.abs(w) - .0135, .004)
+        d = smax(d, np.sqrt(u ** 2 + (x * .42) ** 2) - .0088, .004)
+        return d + .0010 * np.exp(-((w - .35 * x + .002) / .0016) ** 2)
+    out.append(sculpt(knot, (-.03, c[1] - .03, c[2] - .03), (.03, c[1] + .02, c[2] + .03), .0022, 260, tie, rule=rule))
     under = lambda x, y, z: B.solid(x, y, z) + .009                          # one level below the coat, so lapels cut it off cleanly
     out.append(fall_collar(under, shirt, rule_collar, top=(1.553, 1.522), edge=((0, 1.512), (1.57, 1.512), (2.62, 1.462)), gap=.20, neck=(.0630, .0650), yc=.021, t=.003, n=23, puff=.002, free=(.0085, 1.7, .034)))
     return out
@@ -1179,7 +1185,7 @@ def pair(p):
 
 def trench_coat(cloth, trim, lining, horn="Ch_Horn", plain=False):
     B = Body([(.99, .172, .122, .118), (1.05, .163, .116, .108), (1.16, .176, .128, .120), (1.28, .190, .139, .131), (1.38, .184, .124, .128), (1.44, .150, .100, .112), (1.50, .098, .072, .084), (1.535, .070, .058, .062)], vneck=(1.50, .052, 1.335), blouse=.010, sleeve=(.065, .056, .050), pad=.046)
-    R = B.rule(); out = [B.mesh(cloth, 3200)]
+    R = B.rule(); out = [B.mesh(cloth, 4600)]
     S = Skirt(B, 1.052, .405, (.196, .148, .152), (.250, .214, .226), seed=1, flare=.021)
     out.append(S.mesh(cloth, lining))
     out += shirt_and_tie(B, "Ch_Shirt", "Ch_TieDark", R)
@@ -1255,7 +1261,7 @@ def detective(crowd=False):
 def uniform_coat(cloth, trim, lining, metal="Ch_Brass"):
     B = Body([(.99, .182, .135, .124), (1.05, .176, .134, .116), (1.16, .188, .143, .126), (1.28, .200, .146, .136), (1.38, .194, .130, .132), (1.44, .158, .105, .116), (1.50, .104, .076, .088), (1.535, .074, .062, .066)],
              sleeve=(.069, .058, .052), pad=.049, blouse=.007, folds=.85, cuff=.0035)
-    R = B.rule(); out = [B.mesh(cloth, 3200)]
+    R = B.rule(); out = [B.mesh(cloth, 4600)]
     S = Skirt(B, 1.052, .520, (.206, .158, .158), (.252, .208, .222), overlap=.46, seed=2.4, nfold=8, flare=.016)
     out.append(S.mesh(cloth, lining, 44, 9))
     out.append(front_panel(B, [(-.086, 1.040, .05, 1.040), (-.090, 1.16, .05, 1.16), (-.096, 1.30, .05, 1.30), (-.098, 1.38, .05, 1.38), (-.060, 1.462, .03, 1.468)], 7, (.0060, .0004), cloth, R, sub=2))
@@ -1365,7 +1371,7 @@ WOMAN_LAPEL = [(-.004, 1.225, .006, 1.216), (.012, 1.275, .070, 1.278), (.026, 1
 def lady_coat(cloth, trim, lining):
     B = Body([(.99, .160, .118, .124), (1.05, .137, .104, .098), (1.09, .134, .104, .096), (1.17, .150, .114, .108), (1.28, .168, .122, .120), (1.38, .164, .112, .118), (1.44, .132, .090, .104), (1.50, .086, .066, .078), (1.535, .062, .053, .057)],
              vneck=(1.50, .050, 1.222), pad=.041, sleeve=(.056, .047, .043), bust=1.0, gather=1.075, folds=.7, end=.225)
-    R = B.rule(); out = [B.mesh(cloth, 3200)]
+    R = B.rule(); out = [B.mesh(cloth, 4600)]
     S = Skirt(B, 1.078, .455, (.196, .148, .160), (.272, .232, .246), overlap=.30, seed=.7, nfold=7, flare=.026, bell=.30)
     out.append(S.mesh(cloth, lining, 46, 11))
     top, w, bot = B.v                                                           # silk scarf in the neck of the coat
