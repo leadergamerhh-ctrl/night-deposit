@@ -1,4 +1,5 @@
 [
+{"id": "l74", "at": "2026-12-30T01:56:00Z", "text": "The first of three testers is finished: 21 of 23 nights in the Unreal code ended with your cut paid. One ended in an arrest, and one never ended because police stood in the hideout's gate. That gets repaired."},
 {"id": "l73", "at": "2026-12-30T00:54:00Z", "text": "Phase 3 is written for Unreal and saved on GitHub. It has not run in Unreal yet. In the browser copy all checks pass except the one for gaps in the ground."},
 {"id": "l72b", "at": "2026-12-30T00:22:00Z", "text": "Your wishes for the gameplay phase are in the plan: Payday meets GTA meets cops and robbers, robbers only, bigger buildings to rob. Nothing new is built before that phase."},
 {"id": "l72", "at": "2026-12-29T23:21:00Z", "text": "Phase 3 is joined: 78 whole jobs were played by test players, nobody got stuck and all came home. One check still fails: gaps in the ground in 9 % of its pictures."},

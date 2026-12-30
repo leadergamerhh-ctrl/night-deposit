@@ -1,4 +1,6 @@
 [
+{"id": "gatecops", "what": "If police follow you right to the hideout, the night can go on forever and you never get paid", "status": "planned", "note": "Found by the Unreal tester in 1 of 23 nights. They stand in the gate and keep seeing you. It is repaired after this test round."},
+{"id": "seethrough", "what": "You can walk through a newsstand panel, and some cafés have an open doorway that stops you", "status": "planned", "note": "Found by the tester on foot. It is repaired after this test round."},
 {"id": "uedark", "what": "The street in Unreal is too dark", "status": "working", "note": "Set to a dark blue night at 55 % of the bright version, the number you chose. Not seen in Unreal yet."},
 {"id": "uepeople", "what": "People come into Unreal at the wrong size", "status": "working", "note": "A new file in centimetres is made and measures right here. The next run on your PC shows whether Unreal agrees."},
 {"id": "shopdoor", "what": "A check said a door between two rooms of the shop shuts itself", "status": "working", "note": "Cause found: someone in the shop had already opened it, so the test’s key press shut it again. The door works. The test gets corrected when the parts are joined."},
