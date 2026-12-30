@@ -25,12 +25,12 @@ struct Numbers {
 struct ScoreShow { float State = 0.f, T = 0.f, Got = 0.f, Need = 6.f, Eyes = 1.f, X = 0.f, Y = 0.f, Paid = 0.f; }; // the four small robberies of the town: café till, hotel desk, newsstand, delivery truck
 struct Road { // nj_drive, same rule. For the car he drives, the chase and the way home
 	float In, Speed, Rpm, Gear, Shift, Slip, Health, Heat, Known, Seen, Unseen, Getaway, HomeX, HomeY, Boxed, Entering, Leaving, EyeX, EyeY, EyeZ, LookX, LookY, LookZ, Fov, Roll, Shake, Near, Bags, Surface, Impact; // Near: number of the car he could take, or -1
-	float AtHome, Pursuers, Block, BlockX, BlockY, LoseAfter, Lost, CanLeave, Throttle, Id, X, Y, ChaseFor, LastX, LastY, ForceOut, Steer, Booth;
+	float AtHome, Pursuers, Block, BlockX, BlockY, LoseAfter, Lost, CanLeave, Throttle, Id, X, Y, ChaseFor, LastX, LastY, ForceOut, Steer, Booth, Indoors;
 	ScoreShow Scores[4];
 };
-constexpr size_t NumbersCount = 164, RoadCount = 80; // floats in each block
+constexpr size_t NumbersCount = 164, RoadCount = 81; // floats in each block
 static_assert(sizeof(Numbers) == NumbersCount * sizeof(float) && sizeof(Road) == RoadCount * sizeof(float), "the blocks must stay as long as the browser's");
-static_assert(offsetof(Numbers, Crew) == 119 * sizeof(float) && offsetof(Numbers, EyeH) == 137 * sizeof(float) && offsetof(Road, Scores) == 48 * sizeof(float), "a number is missing or too many");
+static_assert(offsetof(Numbers, Crew) == 119 * sizeof(float) && offsetof(Numbers, EyeH) == 137 * sizeof(float) && offsetof(Road, Scores) == 49 * sizeof(float), "a number is missing or too many");
 
 struct Person { // everybody but the player: watchmen, police, crew, people in the shop and on the street
 	int Id = 0;                    // 1 to 99 watchmen, 100 Dot, 101 Sal, 102 Augie, 200 and up police, 400 and up people, 600 and up those of the street (bWalker)

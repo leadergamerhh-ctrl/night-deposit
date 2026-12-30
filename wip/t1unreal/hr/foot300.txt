@@ -1,0 +1,10 @@
+LOG NR_GAME light: simple, exposure 3.25, sky 3.40, mist 1.00 of the map
+LOG NR_GAME town: 21 movers, 19 panes, 48 traffic lights, 117 lamps, 7 of the shop, 6 at home, 27 neon signs, 8 roofs, 10 signs
+LOG NR_GAME sound: 443 takes and 306 lines wanted, 0 missing, music ready
+LOG NR_GAME quality 1: level 1, 85 percent of the dots
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8

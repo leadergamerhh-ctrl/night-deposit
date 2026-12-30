@@ -1,0 +1,10 @@
+stuck           9 ok   0 not    49 s
+solid          52 ok   0 not   185 s
+camera-room     9 ok   0 not    14 s
+camera-city     7 ok   0 not    23 s
+whole-walk      6 ok   0 not    21 s
+drawn-street    2 ok   0 not    60 s
+drawn-alley     2 ok   0 not    62 s
+drawn-doors     4 ok   0 not    97 s
+play-auto      15 ok   0 not    97 s
+Everything in /tmp/claude-0/s/936695750120/scratchpad/p3t1foot/shots/p2

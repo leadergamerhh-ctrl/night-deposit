@@ -1,0 +1,57 @@
+In file included from /tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/bridge_job.cpp:3:
+In file included from /tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/../Source/NickelRain/Core/NRJob.h:10:
+/tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/../Source/NickelRain/Core/NRWorld.h:79:287: warning: misleading indentation; statement is not part of the previous 'for' [-Wmisleading-indentation]
+                        const float X = std::fabs(P.X - (B[0].X + B[1].X) * 0.5f), Y = std::fabs(P.Y - (A[0].Y + A[1].Y) * 0.5f), V = std::max(X, Y) - 8.98f, T = (std::min(X, Y) - 6.f) / 1.55f; if (T > 0.f && V < 0.98f) return 0.15f * std::max(0.f, 1.f - T - std::max(0.f, std::fabs(V) - 0.36f) / 0.62f); } return 0.f; }
+                                                                                                                                                                                                                                                                                                                   ^
+/tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/../Source/NickelRain/Core/NRWorld.h:78:112: note: previous statement is here
+                for (const auto& A : district::Roads) if (A[1].X - A[0].X > A[1].Y - A[0].Y && P.X > A[0].X && P.X < A[1].X) for (const auto& B : district::Roads) if (B[1].X - B[0].X < B[1].Y - B[0].Y && P.Y > B[0].Y && P.Y < B[1].Y) {
+                                                                                                                             ^
+/tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/../Source/NickelRain/Core/NRWorld.h:79:287: warning: misleading indentation; statement is not part of the previous 'if' [-Wmisleading-indentation]
+                        const float X = std::fabs(P.X - (B[0].X + B[1].X) * 0.5f), Y = std::fabs(P.Y - (A[0].Y + A[1].Y) * 0.5f), V = std::max(X, Y) - 8.98f, T = (std::min(X, Y) - 6.f) / 1.55f; if (T > 0.f && V < 0.98f) return 0.15f * std::max(0.f, 1.f - T - std::max(0.f, std::fabs(V) - 0.36f) / 0.62f); } return 0.f; }
+                                                                                                                                                                                                                                                                                                                   ^
+/tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/../Source/NickelRain/Core/NRWorld.h:78:41: note: previous statement is here
+                for (const auto& A : district::Roads) if (A[1].X - A[0].X > A[1].Y - A[0].Y && P.X > A[0].X && P.X < A[1].X) for (const auto& B : district::Roads) if (B[1].X - B[0].X < B[1].Y - B[0].Y && P.Y > B[0].Y && P.Y < B[1].Y) {
+                                                      ^
+/tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/../Source/NickelRain/Core/NRWorld.h:79:287: warning: misleading indentation; statement is not part of the previous 'for' [-Wmisleading-indentation]
+                        const float X = std::fabs(P.X - (B[0].X + B[1].X) * 0.5f), Y = std::fabs(P.Y - (A[0].Y + A[1].Y) * 0.5f), V = std::max(X, Y) - 8.98f, T = (std::min(X, Y) - 6.f) / 1.55f; if (T > 0.f && V < 0.98f) return 0.15f * std::max(0.f, 1.f - T - std::max(0.f, std::fabs(V) - 0.36f) / 0.62f); } return 0.f; }
+                                                                                                                                                                                                                                                                                                                   ^
+/tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/../Source/NickelRain/Core/NRWorld.h:78:3: note: previous statement is here
+                for (const auto& A : district::Roads) if (A[1].X - A[0].X > A[1].Y - A[0].Y && P.X > A[0].X && P.X < A[1].X) for (const auto& B : district::Roads) if (B[1].X - B[0].X < B[1].Y - B[0].Y && P.Y > B[0].Y && P.Y < B[1].Y) {
+                ^
+In file included from /tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/bridge_job.cpp:5:
+/tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/../Source/NickelRain/Core/NRDrive.h:833:6: warning: variable 'Seen' set but not used [-Wunused-but-set-variable]
+        int Seen = 0;
+            ^
+In file included from /tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/bridge_job.cpp:3:
+/tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/../Source/NickelRain/Core/NRJob.h:138:93: warning: private field 'SideTurn' is not used [-Wunused-private-field]
+        int GadgetSlot = 0, NextId = 600, NextCop = 200, PathsLeft = 2, SafeTaken = 0, Misses = 0, SideTurn = 0, SquadLeft = 0, SquadSide = 0, Turn = 0, LateSpawns = 0;
+                                                                                                   ^
+/tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/../Source/NickelRain/Core/NRJob.h:140:133: warning: private field 'SirenAt' is not used [-Wunused-private-field]
+        float MissLeft = -1.f, SpawnIn = 0.f, StepNoise = 0.f, DrillNoise = 0.f, HomeIn = -1.f, GasIn = 0.f, SayIn = 0.f, WhistleIn = 0.f, SirenAt = -1.f, PhoneIn = -1.f, TakenFor = 0.f, CourageIn = 0.f, Planned = 0.f, Fallen = 0.f, WaveFor = 0.f, PauseLong = 0.f, FirstMore = 0.f, JamFor = 0.f;
+                                                                                                                                           ^
+In file included from /tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/bridge_job.cpp:5:
+/tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/../Source/NickelRain/Core/NRDrive.h:316:131: warning: private field 'NextCall' is not used [-Wunused-private-field]
+        Dice Rng; float Acc = 0.f, NextDispatch = 0.f, NextRole = 0.f, NextHunt = 0.f, NextBlock = 20.f, NextFill = 0.f, NextCrew = 2.f, NextCall = 0.f, HeatAge = 99.f; int NextId = 1, Calls = 0; float SeenHold = 0.f, TooEarly = 0.f; float RanOverAgo = 9.f, BoxMissed = 0.f, EnterHeld = 0.f, NoticeIn = 0.f; bool bHornWas = false; int LampWas[2] = {-1, -1}; size_t NextWalker = 0; int FirstCars = 0; float NextTip = 0.f;
+                                                                                                                                         ^
+/tmp/claude-0/s/936695750120/scratchpad/p3t1foot/repo/Web/../Source/NickelRain/Core/NRDrive.h:317:153: warning: private field 'AtClock' is not used [-Wunused-private-field]
+        float HornAt[8] = {}; int Horns = 0; float KnockIn = 0.f; int Order[4] = {0, 1, 2, 3}, ChimesLeft = 0; float NextChime = 0.f; int ChimeStep = 0; float AtClock = 0.f; int TruckCar = -1, LastStation = -1;
+                                                                                                                                                               ^
+8 warnings generated.
+space       11 ok   0 not     89 s
+jobs        15 ok   0 not     76 s
+walk        39 ok   0 not    236 s
+home        18 ok   0 not     91 s
+junctions   79 ok   2 not    900 s
+NO  junctions broke off: page.evaluate: Target page, context or browser has been closed
+NO  junctions took too long
+foot: with seed 5 the police won, stayed behind him, or he came home by car, all fair, so once more
+foot: with seed 11 the police won, stayed behind him, or he came home by car, all fair, so once more
+foot: with seed 17 the police won, stayed behind him, or he came home by car, all fair, so once more
+foot         5 ok   0 not   2141 s
+street      15 ok   0 not    213 s
+ground_eye   3 ok   0 not    165 s
+ground_sight   0 ok   2 not    831 s
+NO  earth seen in 214 pictures of 2488
+NO  something missing by the draw list in 417 pictures of 2488
+sweep        1 ok   0 not    104 s
+Everything in /tmp/claude-0/s/936695750120/scratchpad/p3t1foot/shots/p3

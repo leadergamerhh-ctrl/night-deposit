@@ -1,0 +1,78 @@
+PASS wanted_exist 138
+LOG NR_GAME light: simple, exposure 3.25, sky 3.40, mist 1.00 of the map
+LOG NR_GAME town: 21 movers, 19 panes, 48 traffic lights, 117 lamps, 7 of the shop, 6 at home, 27 neon signs, 8 roofs, 10 signs
+LOG NR_GAME sound: 443 takes and 306 lines wanted, 0 missing, music ready
+LOG NR_GAME quality 1: level 1, 85 percent of the dots
+PASS opening 
+PASS four_figures 4
+PASS title 
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+PASS board_by_key 
+PASS job_by_key 
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+quiet, seed 5: paid, $707, clock 196 s, stages 0 1 3 4 , 41 s at the wheel; 11853 pictures, 1.47 ms each, worst 19.5; 1062 sounds; loud 0
+PASS newspaper 
+PASS quiet 
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 102.4
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 87.3
+SHOT 560 100.5
+loud, seed 5: paid, $348, clock 852 s, stages 0 1 2 3 4 , 569 s at the wheel; 51294 pictures, 2.29 ms each, worst 18.0; 6027 sounds; loud 1
+PASS newspaper 
+PASS loud 
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 560 103.1
+caught, seed 5: lost, $0, clock 191 s, stages 0 1 2 5 , 0 s at the wheel; 11609 pictures, 3.27 ms each, worst 19.5; 2450 sounds; loud 1
+PASS newspaper 
+PASS caught 
+PASS rain_on_the_panes 101 pictures in the waiting car, 34172 at the wheel, wrong 0, light wrong 0
+PASS rain_only_where_it_should 4784 looks, 36 from the garage, 22 of these from a car; drops outside 13950072, in the garage 0, in the shop 0, in his car 0
+PASS sheet_away 
+PASS near_plane_back 
+PASS unbound 
+LOG NR_GAME light: simple, exposure 3.25, sky 3.40, mist 1.00 of the map
+LOG NR_GAME town: 0 movers, 0 panes, 0 traffic lights, 0 lamps, 0 of the shop, 0 at home, 0 neon signs, 0 roofs, 0 signs
+LOG NR_GAME sound: 443 takes and 306 lines wanted, 0 missing, music ready
+LOG NR_GAME quality 1: level 1, 85 percent of the dots
+PASS test_room 
+most corners on the screen 6808
+ALL OK

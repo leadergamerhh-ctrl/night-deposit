@@ -1,0 +1,1219 @@
+A	/Game/NickelRain/Materials/M_NR_Wet	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_NR_Surface	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_NR_Glass	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_NR_Rain	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_NR_Sky	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldAwning	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldBake	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldBlindLit	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldBlock	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldBrickNew	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldBrickSoot	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldBronze	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldBrownstone	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldBulb	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldCast	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldChina	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldClay	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldCurtain	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldDenim	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldDial	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldDoorBrass	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldDoorWorn	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldDrapeLit	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldGalv	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldGhost	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldGlobe	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldGold	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldLeaf	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldLime	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldLimeDark	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldLinen	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldOak	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldPlasterWarm	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldPrism	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldPrismDim	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldRedSeat	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldRender	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldRoom	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldRust	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldSash	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldSashCream	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldSashWorn	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldShadeGlow	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldShadow	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldSpruce	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldSunburst	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldTar	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldTile	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldTin	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldTube	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldVelvet	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldVitro	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldVitroRed	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldWallLit	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldWalnut	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_Brass	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_Brick	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BrickDark	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BrickTan	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_Chrome	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GlassDark	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndBrickShaft	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndCobble	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndConcreteDark	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndGutter	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndIron	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndIronWorn	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndJoint	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndKerb	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndMud	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndPaving	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndPavingB	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndRoad	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndRoadPaint	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndRoadPatch	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndTar	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndVoid	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_GndWater	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_Iron	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_Metal	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_NeonAmber	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_NeonRed	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_NeonTeal	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_AlarmLamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Bakelite	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Black	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Brass	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Bulb	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_CanvasCream	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_CanvasRed	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Cast	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_CatEye	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Claw	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Concrete	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Cream	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Dial	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_EWGreen	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_EWRed	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_EarPink	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Feather	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_FeatherDark	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_FeatherNeck	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Fur	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_FurPale	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Galv	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Globe	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Half	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Ink	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_NSGreen	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_NSRed	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_NeonGreen	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_News	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_NewsEdge	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Oak	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Pine	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Porcelain	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Post	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_PrAmber	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_PrBlue	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_PrCream	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_PrRed	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_PrSea	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_PrSkin	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Red	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_RedDeep	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Rust	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_SignLit	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Steel	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Twine	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Void	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_WoodDark	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_WoodGreen	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_WoodGrey	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PaintGreen	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PaintMaroon	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PaintRed	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnBrass	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnInk	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnIron	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnLeather	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnLeatherBlue	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnLeatherTan	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnOak	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnPine	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_Stone	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_TailGlow	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhAmber	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhBeacon	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhBeam	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhBlack	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhBrass	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhChassis	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhChrome	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhCream	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhDial	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhGap	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhGilt	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhGlass	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhGreen	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhIronwork	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhLens	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhMaroon	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhNavy	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhPark	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhRail	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhRubber	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhSeat	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhSign	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhSteel	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhTail	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhTrim	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhWall	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhWheel	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_Wood	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_NR_Signal_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_NR_Signal_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_NR_Signal_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_NR_Signal_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Models/SM_AlleyCat	-9.1741 -19.0993 -0.0996 14.1681 9.7313 36.5016	M_PR_Fur M_PR_CatEye M_PR_Ink M_PR_FurPale M_PR_EarPink M_PR_Claw
+A	/Game/NickelRain/Models/SM_AlleyPipes	-143.5000 -2.0000 0.0000 150.0000 27.7588 400.0000	M_PR_Cast M_PR_Rust M_PR_Void M_PR_Concrete M_PR_Galv M_PR_Brass M_PR_Steel M_PR_Red M_PR_Post M_PR_PrCream M_PR_PrRed M_PR_Ink
+A	/Game/NickelRain/Models/SM_Alley_6m	-300.0000 -200.0000 -29.2000 300.0000 200.0000 0.7654	M_GndMud M_GndCobble M_GndWater M_GndIron M_GndIronWorn M_GndConcreteDark M_GndKerb
+A	/Game/NickelRain/Models/SM_Alley_Mouth_1m	-50.0000 -200.0000 -9.0377 50.0000 200.0000 0.5910	M_GndMud M_GndCobble M_GndKerb
+A	/Game/NickelRain/Models/SM_Barricade	-145.0000 -36.7227 -1.4816 150.0000 36.7227 136.0000	M_BldOak M_BldLinen M_PaintRed M_Iron M_TailGlow
+A	/Game/NickelRain/Models/SM_Bench	-88.0000 -35.7124 0.0000 88.0000 35.5000 88.4691	M_PR_Cast M_PR_WoodGreen M_PR_Steel
+A	/Game/NickelRain/Models/SM_Bld_Bank	-992.0000 -1285.4122 0.0000 1033.4122 119.4122 4600.0000	M_BldLimeDark M_GlassDark M_BldDoorBrass M_BldBlindLit M_BldSash M_BldLime M_BldVitro M_BldBronze M_BldGold M_BldShadeGlow M_Iron M_BldCast M_BldBulb M_BldWallLit M_Chrome M_BrickTan M_BldGalv M_BldChina M_BldTar M_NeonAmber M_BldGlobe
+A	/Game/NickelRain/Models/SM_Bld_Cafe	-505.0000 -1234.6239 0.0000 505.0000 133.6574 2082.0000	M_Brick M_BldSash M_GlassDark M_BldLimeDark M_BldLinen M_BldWalnut M_BldWallLit M_BldBlindLit M_BldShadow M_BldCurtain M_Iron M_BldBulb M_BldTar M_BldSashCream M_BldRoom M_Chrome M_BldShadeGlow M_BldDrapeLit M_BldTile M_BldBrickNew M_BldGhost M_BldLeaf M_BldVitro M_BldChina M_NeonAmber M_NeonTeal M_BldGalv M_PaintMaroon M_BldPrism M_BldPrismDim M_BldPlasterWarm M_BldRedSeat M_BldClay M_BldSpruce M_BldTube M_BldGlobe M_BldAwning
+A	/Game/NickelRain/Models/SM_Bld_Ferry	-945.0000 -1253.0001 0.0000 945.0000 45.0000 4000.0000	M_BrickTan M_BldLimeDark M_BldPrism M_Iron M_BldLime M_NeonAmber M_BldBlindLit M_BldSash M_BldWallLit M_GlassDark M_BldTar M_BldBronze M_BldDial M_BldVitro M_BldLeaf M_BldShadeGlow
+A	/Game/NickelRain/Models/SM_Bld_Garage	-706.0000 -1234.6239 0.0000 706.0000 90.4122 649.0000	M_BrickDark M_BldSash M_GlassDark M_BldLimeDark M_BldLinen M_BldOak M_Iron M_BldCast M_BldBulb M_BldTar M_BldBrickSoot M_BldRust M_BldGalv M_BldTin M_Brass M_BldDoorWorn M_BldBlindLit M_BldBlock M_BldPrism M_BldVitro M_BldGold
+A	/Game/NickelRain/Models/SM_Bld_Hotel	-605.0000 -1234.6239 0.0000 605.0000 131.2000 2729.9999	M_BrickTan M_BldSash M_GlassDark M_BldLimeDark M_BldLinen M_BldWalnut M_BldCurtain M_BldWallLit M_BldBlindLit M_BldShadow M_Iron M_BldBulb M_BldTar M_BldLime M_BldTile M_BldGold M_BldShadeGlow M_BldBronze M_BldDoorBrass M_BldRoom M_BldDrapeLit M_BldTube M_BldGalv M_BldVitro M_BldVelvet M_BldPlasterWarm M_BldDial M_BldLeaf M_BldGlobe M_BldGhost M_BldPrismDim
+A	/Game/NickelRain/Models/SM_Bld_Pawnshop	-455.0000 -1234.6239 -0.4000 455.0000 133.6574 1732.0000	M_Brick M_BldSash M_GlassDark M_BldLimeDark M_BldLinen M_BldOak M_BldCurtain M_BldWallLit M_BldBlindLit M_BldShadow M_Iron M_BldCast M_BldBulb M_BldTar M_BldSashCream M_Brass M_BldShadeGlow M_BldWalnut M_BldBrownstone M_BldRoom M_BldDrapeLit M_BldGold M_BldVitro M_NeonAmber M_BldGalv M_BldPrism M_BldPrismDim M_BldTile M_BldVelvet M_BldBake M_BldDial M_BldChina M_BldClay M_BldLeaf M_Chrome M_BldSpruce M_BldSunburst M_BldTube M_BldBrickSoot
+A	/Game/NickelRain/Models/SM_Bld_Power	-1315.0000 -1850.0000 0.0000 1315.0000 67.6667 5000.0000	M_BldLimeDark M_BldBlindLit M_Iron M_GlassDark M_BldWallLit M_BrickDark M_BldBrickSoot M_BldTin M_BldVitro M_NeonTeal M_BldTar M_BrickTan M_BldLinen M_TailGlow
+A	/Game/NickelRain/Models/SM_Bld_Radio	-716.0000 -1216.0001 0.0000 716.0000 100.0000 5400.0000	M_BldLimeDark M_GlassDark M_BldSash M_BldBlindLit M_BldWallLit M_BrickTan M_BldLime M_BldBronze M_BldTar M_BldDoorBrass M_BldPrism M_NeonRed M_Iron M_BldLinen M_BldGalv M_BldRedSeat M_TailGlow
+A	/Game/NickelRain/Models/SM_Bld_Tenement	-655.0000 -1234.6239 0.0000 655.0000 133.6574 2412.0001	M_BrickDark M_BldSash M_GlassDark M_BldLimeDark M_BldLinen M_BldOak M_BldCurtain M_BldWallLit M_BldBlindLit M_BldShadow M_Iron M_BldBulb M_BldTar M_BldSashWorn M_BldBrownstone M_BldBrickSoot M_BldRoom M_BldWalnut M_BldGold M_BldShadeGlow M_BldDrapeLit M_BldRust M_BldBrickNew M_BldRender M_BldTin M_BldDoorWorn M_BldPrism M_BldLeaf M_BldDenim M_BldGhost M_BldGalv M_BldClay M_BldPrismDim
+A	/Game/NickelRain/Models/SM_Bld_VelvetHour	-705.0000 -1234.6239 0.0000 705.0000 303.9024 2055.9999	M_BrickDark M_BldSash M_GlassDark M_BldLimeDark M_BldCurtain M_BldLinen M_BldWalnut M_BldWallLit M_BldBlindLit M_BldShadow M_Iron M_BldBulb M_BldTar M_BldRender M_BldChina M_BldGold M_BldShadeGlow M_BldRoom M_BldDrapeLit M_NeonRed M_BldVitro M_NeonAmber M_BldBlock M_BldVelvet M_BldTube M_BldVitroRed M_BldDoorBrass M_BldGalv M_BldClay M_BldPrismDim
+A	/Game/NickelRain/Models/SM_CablesSpan	-400.0000 -36.0000 -48.0000 400.0000 36.0000 6.0000	M_PR_Ink M_PR_Steel M_PR_WoodDark M_PR_Cast M_PR_Rust M_PR_Porcelain
+A	/Game/NickelRain/Models/SM_Crate	-40.4400 -40.4400 0.0000 40.4400 40.4400 74.2400	M_PR_Void M_PR_Pine M_PR_Steel M_PR_Ink M_PR_PrRed
+A	/Game/NickelRain/Models/SM_CrateStack	-51.8000 -38.5811 0.0000 51.8000 36.0000 99.8000	M_PawnPine M_PawnIron M_PawnInk
+A	/Game/NickelRain/Models/SM_Dumpster_Period	-127.0187 -41.0831 0.0000 155.7708 58.7409 121.3230	M_PR_Rust M_PR_Cast M_PR_PrCream M_PR_Void M_PR_News M_PR_Twine M_PR_NewsEdge M_PR_Half M_PR_Pine M_PR_Galv M_PR_Steel M_PR_Concrete M_PR_WoodDark M_PR_PrSea M_GlassDark M_PR_Ink
+A	/Game/NickelRain/Models/SM_Elevated_Bay	-604.3380 -515.2000 -5.0000 604.3380 515.2000 832.1651	M_Metal M_Stone M_Iron M_Wood M_Chrome
+A	/Game/NickelRain/Models/SM_FireAlarmBox	-19.4400 -19.4400 0.0000 19.4400 19.4400 196.5000	M_PR_Cast M_PR_Rust M_PR_Red M_PR_Cream M_PR_PrCream M_PR_PrRed M_PR_Ink M_PR_Brass M_PR_Porcelain M_PR_AlarmLamp
+A	/Game/NickelRain/Models/SM_Hydrant	-20.8000 -16.5000 0.0000 20.8000 21.3000 79.4000	M_PR_Red M_PR_Rust M_PR_Cast
+A	/Game/NickelRain/Models/SM_Intersection	-1022.0000 -1022.0000 -12.0000 1022.0000 1022.0000 17.1280	M_GndWater M_GndJoint M_GndTar M_GndRoadPaint M_GndRoad M_GndGutter M_GndRoadPatch M_GndConcreteDark M_GndIron M_GndIronWorn M_GndVoid M_GndKerb M_GndPavingB M_GndPaving
+A	/Game/NickelRain/Models/SM_Junction_L	-1022.0000 -1022.0001 -62.0000 1022.0000 1022.0000 17.5000	M_GndWater M_GndJoint M_GndTar M_GndRoadPaint M_GndRoad M_GndGutter M_GndRoadPatch M_GndConcreteDark M_GndIron M_GndIronWorn M_GndVoid M_GndKerb M_GndPavingB M_GndPaving M_GndBrickShaft M_GndMud
+A	/Game/NickelRain/Models/SM_Junction_T	-1022.0000 -1022.0000 -62.0000 1022.0000 1022.0000 17.5000	M_GndWater M_GndJoint M_GndTar M_GndRoadPaint M_GndRoad M_GndGutter M_GndRoadPatch M_GndConcreteDark M_GndIron M_GndIronWorn M_GndVoid M_GndKerb M_GndPavingB M_GndPaving M_GndBrickShaft M_GndMud
+A	/Game/NickelRain/Models/SM_Mailbox	-26.7000 -23.3000 0.0000 26.7000 27.5458 122.2493	M_PR_Post M_PR_Cream M_PR_Cast M_PR_Rust M_PR_Steel M_PR_Brass M_PR_Ink M_PR_PrCream M_PR_PrRed M_PR_Half
+A	/Game/NickelRain/Models/SM_Name_Cafe_0	-93.8000 15.5000 348.4411 133.5588 27.0000 398.5981	M_NeonTeal M_BldGalv
+A	/Game/NickelRain/Models/SM_Name_Cafe_1	-93.8000 15.5000 348.4411 132.8000 27.0000 398.5201	M_NeonTeal M_BldGalv
+A	/Game/NickelRain/Models/SM_Name_Cafe_2	-93.8000 15.5000 348.4411 133.2797 27.0000 398.5981	M_NeonRed M_BldGalv
+A	/Game/NickelRain/Models/SM_Name_Hotel_0	-157.8600 95.1667 363.6665 157.8600 100.8333 412.4537	M_NeonAmber
+A	/Game/NickelRain/Models/SM_Name_Hotel_1	-157.8600 95.1667 364.5278 157.6322 100.8333 412.4537	M_NeonAmber
+A	/Game/NickelRain/Models/SM_Name_Hotel_2	-157.8600 95.1667 363.6665 157.8600 100.8333 412.4537	M_NeonAmber
+A	/Game/NickelRain/Models/SM_Name_VelvetHour_0	-188.8409 74.6667 519.7483 186.3000 83.3333 770.2517	M_NeonRed
+A	/Game/NickelRain/Models/SM_Name_VelvetHour_1	-188.9000 74.6667 519.7483 186.3000 83.3333 771.7527	M_NeonTeal
+A	/Game/NickelRain/Models/SM_NeonArrow	-95.1000 -0.0000 -0.1849 86.0000 25.0000 179.1000	M_PR_RedDeep M_PR_Cast M_PR_Brass M_NeonAmber M_NeonRed M_PR_Bulb M_PR_Porcelain
+A	/Game/NickelRain/Models/SM_NeonCocktail	-83.9990 -0.0000 -0.1000 83.9990 27.9093 216.1003	M_PR_PrBlue M_PR_Cast M_PR_Brass M_NeonRed M_NeonTeal M_NeonAmber M_PR_NeonGreen M_PR_Black M_PR_Porcelain
+A	/Game/NickelRain/Models/SM_Newsstand	-188.4244 -63.1699 -0.1452 188.4244 130.8750 272.0000	M_PR_WoodDark M_PR_WoodGreen M_PR_Oak M_PR_Galv M_PR_Brass M_PR_PrCream M_PR_PrAmber M_PR_CanvasRed M_PR_CanvasCream M_PR_Cast M_PR_Ink M_PR_Porcelain M_PR_Bulb M_PR_PrRed M_PR_PrSea M_PR_PrBlue M_PR_PrSkin M_PR_Steel M_PR_NewsEdge M_PR_News M_PR_Half M_PR_Twine
+A	/Game/NickelRain/Models/SM_PhoneBooth	-52.5000 -52.5000 0.0000 52.5000 52.5000 262.5000	M_PR_Concrete M_PR_Oak M_PR_Cast M_PR_WoodDark M_PR_Steel M_PR_Brass M_PR_SignLit M_PR_Black M_PR_Ink M_PR_Bulb M_PR_Cream M_PR_PrCream M_PR_Void M_PR_Bakelite M_PR_NewsEdge M_PR_PrBlue M_PR_PrAmber M_PR_PrRed M_PR_Half
+A	/Game/NickelRain/Models/SM_Pigeon	-5.6466 -18.0000 0.0904 5.6466 11.2500 23.3506	M_PR_Feather M_PR_FeatherDark M_PR_FeatherNeck M_PR_PrAmber M_PR_Ink M_PR_Claw M_PR_FurPale
+A	/Game/NickelRain/Models/SM_PosterSet	-218.0000 -98.1224 0.0000 218.0000 3.0000 233.5000	M_PR_WoodGrey M_PR_WoodDark M_PR_NewsEdge M_PR_PrCream M_PR_PrRed M_PR_PrAmber M_PR_PrSea M_PR_PrSkin M_PR_Ink M_PR_PrBlue M_PR_Half
+A	/Game/NickelRain/Models/SM_RugRack	-162.0000 -20.0000 0.0000 162.0000 20.0000 237.0000	M_Iron M_Brass M_BldVelvet M_BldGold M_PaintGreen M_BldLinen M_BldClay
+A	/Game/NickelRain/Models/SM_Sign_Hotel	-66.0000 -0.0000 -0.5500 66.0000 140.9000 579.0000	M_PR_RedDeep M_PR_Cast M_PR_Brass M_PR_Cream M_PR_Black M_NeonRed M_NeonAmber M_PR_Steel M_PR_Bulb M_PR_Rust
+A	/Game/NickelRain/Models/SM_SteamVent	-62.0000 -36.0000 0.0000 62.0000 36.0000 171.0000	M_PR_Cast M_PR_Void M_PR_Rust M_PR_CanvasCream M_PR_RedDeep
+A	/Game/NickelRain/Models/SM_StreetClock	-48.8000 -28.3500 0.0000 48.8000 28.3500 443.0000	M_PR_Cast M_PR_Rust M_PR_Brass M_PR_Black M_PR_Dial M_PR_Ink
+A	/Game/NickelRain/Models/SM_StreetLamp	-82.0007 -35.7825 0.0000 82.0007 35.7825 477.0000	M_PR_Cast M_PR_Rust M_PR_Brass M_PR_Globe
+A	/Game/NickelRain/Models/SM_Street_12m	-600.0000 -1022.0000 -62.0000 600.0000 1022.0000 17.5000	M_GndIron M_GndIronWorn M_GndBrickShaft M_GndWater M_GndVoid M_GndMud M_GndJoint M_GndRoad M_GndTar M_GndGutter M_GndRoadPaint M_GndRoadPatch M_GndConcreteDark M_GndKerb M_GndPaving M_GndPavingB
+A	/Game/NickelRain/Models/SM_TrafficSignal	-35.9000 -35.9000 0.0000 35.9000 35.9000 377.0000	M_PR_Cast M_PR_Rust M_PR_Brass M_PR_Post M_PR_NSRed M_PR_Ink M_PR_NSGreen M_PR_EWRed M_PR_EWGreen
+A	/Game/NickelRain/Models/SM_TrashCan	-30.4289 -29.6223 0.0000 30.8688 29.6703 88.5089	M_PR_Galv M_PR_Steel
+A	/Game/NickelRain/Models/SM_TrunkStack	-53.9845 -32.0397 0.0000 54.0246 31.4000 115.3000	M_PawnLeatherBlue M_PawnInk M_PawnOak M_PawnBrass M_PawnIron M_PawnLeather M_PawnLeatherTan
+A	/Game/NickelRain/Models/SM_WaterTower	-184.1235 -184.1235 0.0000 184.1235 194.1000 772.0000	M_PR_Concrete M_PR_Rust M_PR_WoodGrey M_PR_Void M_PR_WoodDark M_PR_Cast M_PR_Galv
+A	/Game/NickelRain/Models/SM_Wheel_Sedan	-35.3000 -8.6625 -35.3135 35.3000 10.8000 35.3135	M_VhRubber M_VhWall M_VhChrome M_VhWheel M_VhGap M_VhChassis
+A	/Game/NickelRain/Models/SM_Wheel_Truck	-40.3000 -9.7125 -40.3157 40.3000 11.6000 40.3157	M_VhRubber M_VhChrome M_VhMaroon M_VhGap M_VhBlack M_VhChassis
+A	/Game/NickelRain/Models/SM_Wheel_TruckDual	-40.3000 -33.7125 -40.3157 40.3000 11.6000 40.3157	M_VhRubber M_VhChrome M_VhMaroon M_VhGap M_VhBlack M_VhChassis
+A	/Game/NickelRain/Models/SM_Yards	-14638.0005 -12855.9998 -27.0000 15938.0005 14875.9995 -0.4000	M_GndTar M_GndConcreteDark M_GndPaving M_GndRoad
+A	/Game/NickelRain/Models/SM_DeliveryTruck_Body	-319.0000 -108.2000 23.4262 281.8000 108.2000 252.0000	M_VhGap M_VhGreen M_VhChassis M_VhRubber M_VhGlass M_VhChrome M_VhTrim M_VhBlack M_VhLens M_VhBeam M_VhPark M_VhRail M_VhGilt M_VhTail M_VhIronwork M_VhSeat M_VhWheel M_VhDial M_VhSteel M_VhCream
+A	/Game/NickelRain/Models/SM_PoliceCar_Body	-269.4846 -96.7846 19.8320 264.1200 96.7846 200.7017	M_VhGap M_VhBlack M_VhChassis M_VhCream M_VhRubber M_VhGlass M_VhChrome M_VhTrim M_VhLens M_VhBeam M_VhPark M_VhTail M_VhSeat M_VhSteel M_VhRail M_VhWheel M_VhDial M_VhNavy M_VhGilt M_VhBrass M_VhBeacon
+A	/Game/NickelRain/Models/SM_Rain	-1000.0000 -1000.0000 -600.0000 1000.0000 1000.0000 600.0000	M_Rain
+A	/Game/NickelRain/Models/SM_Sedan_Body	-269.4846 -96.7846 19.8320 264.1200 96.7846 172.0503	M_VhGap M_VhBlack M_VhChassis M_VhRubber M_VhGlass M_VhChrome M_VhTrim M_VhLens M_VhBeam M_VhPark M_VhTail M_VhSeat M_VhSteel M_VhCream M_VhRail M_VhWheel M_VhDial
+A	/Game/NickelRain/Models/SM_Sedan_Maroon	-269.4846 -96.7846 -0.3135 264.1200 96.7846 172.0503	M_VhGap M_VhMaroon M_VhChassis M_VhRubber M_VhGlass M_VhChrome M_VhTrim M_VhLens M_VhBeam M_VhPark M_VhTail M_VhSeat M_VhSteel M_VhCream M_VhBlack M_VhRail M_VhDial M_VhWall M_VhWheel
+A	/Game/NickelRain/Models/SM_Taxi_Body	-269.4846 -96.7846 19.8320 264.1200 96.7846 186.2110	M_VhGap M_VhAmber M_VhChassis M_VhRubber M_VhGlass M_VhChrome M_VhTrim M_VhBlack M_VhLens M_VhBeam M_VhPark M_VhTail M_VhSeat M_VhSteel M_VhCream M_VhRail M_VhWheel M_VhDial M_VhSign M_VhBeacon
+A	/Game/NickelRain/Materials/M_PawnBakelite	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnBlack	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnBoard	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnBoardDark	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnBulb	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnCash	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnCloth	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnConcrete	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnDialGlow	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnEmerald	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnEtch	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnFelt	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnFrost	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnGem	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnGilt	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnGlass	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnGlassEdge	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnGold	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnGreen	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnGrime	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnIvory	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnLeatherBlack	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnLinoA	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnLinoB	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnLinoC	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnLinoD	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnLinoWornA	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnLinoWornC	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnLumi	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnMahogany	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnMica	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnNickel	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnOlive	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnPaper	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnPearl	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnPlaster	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnPorcelain	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnRed	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnRuby	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnSafe	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnSafeTrim	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnShade	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnSilver	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnSkyGlass	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnSmoke	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnSoot	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnSteel	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnSteelDark	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnTin	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnVelvet	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnWalnut	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnWhite	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_Rubber	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_TwnBand	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_TwnBox	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_TwnBrass	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_TwnChrome	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_TwnCone	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_TwnCrate	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_TwnRubber	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_TwnSaw	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_TwnSawRed	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_TwnTarget	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_TwnWheel	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_TwnZinc	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhCar	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhCarDark	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhCarLamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhCarLit	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhCarSash	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhGlassWarm	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhWoodwork	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldBlindLit_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldBlock_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldBulb_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldDial_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldDrapeLit_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldGlobe_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldPrism_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldPrismDim_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldShadeGlow_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldShadow_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldTube_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_BldWallLit_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_NeonAmber_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_NeonRed_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_NeonTeal_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_AlarmLamp_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Bulb_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_CatEye_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Dial_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_EWGreen_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_Globe_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_NSRed_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_NeonGreen_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PR_SignLit_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_TailGlow_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhBeacon_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhBeam_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhDial_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhLens_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhPark_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhSign_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhTail_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnBulb_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnDialGlow_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnEtch_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnFrost_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnGlassEdge_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnLumi_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_PawnSmoke_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhCarLamp_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Materials/M_VhCarLit_Lamp	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnRain	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnSplash	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnPuff	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnSmoke	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnPaneRain	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnBeam	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnDust	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnSky	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnMeasure	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnEarth	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnWaySign	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnWayChalk	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnWindow	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnBrick	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnNeon	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnCarLamp0	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnCarLamp1	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnCarLamp2	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnWayPaint	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnWayRun	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnWayUplit	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnWayBlink	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnWayWind	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/M_TwnWayNeon	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_BldBlindLit	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_BldBlock	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_BldBrickNew	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_BldBrickSoot	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_BldDrapeLit	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_BldPrism	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_BldPrismDim	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_BldRoom	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_BldShadow	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_BldWallLit	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_Brick	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_BrickDark	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_BrickTan	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_GndBrickShaft	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_NeonAmber	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_NeonRed	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_NeonTeal	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_PR_NeonGreen	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_VhBeacon	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_VhBeam	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_VhLens	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_VhPark	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/MI_Twn_VhTail	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/SM_AlarmBell	-11.8000 -0.0000 -42.0000 11.8000 9.8000 11.8000	M_PawnSteelDark M_PawnRed M_PawnNickel M_PawnCloth
+A	/Game/NickelRain/Town/SM_Alley_6m_New	-300.0000 -200.0000 -29.2000 300.0000 200.0000 0.7654	M_GndMud M_GndCobble M_GndWater M_GndIron M_GndIronWorn M_GndConcreteDark M_GndKerb
+A	/Game/NickelRain/Town/SM_Alley_Mouth_1m_New	-50.0000 -200.0000 -9.0377 50.0000 200.0000 0.5910	M_GndMud M_GndCobble M_GndKerb
+A	/Game/NickelRain/Town/SM_Bld_Bank	-992.0000 -1285.4122 0.0000 1033.4122 119.4122 4600.0000	M_BldLimeDark M_GlassDark M_BldDoorBrass M_BldBlindLit M_BldSash M_BldLime M_BldVitro M_BldBronze M_BldGold M_BldShadeGlow M_Iron M_BldCast M_BldBulb M_BldWallLit M_Chrome M_BrickTan M_BldGalv M_BldChina M_BldTar M_NeonAmber M_BldGlobe
+A	/Game/NickelRain/Town/SM_Bld_Ferry	-945.0000 -1253.0001 0.0000 945.0000 45.0000 4000.0000	M_BrickTan M_BldLimeDark M_BldPrism M_Iron M_BldLime M_NeonAmber M_BldBlindLit M_BldSash M_BldWallLit M_GlassDark M_BldTar M_BldBronze M_BldDial M_BldVitro M_BldLeaf M_BldShadeGlow
+A	/Game/NickelRain/Town/SM_Bld_Hideout_New	-706.0000 -1285.4121 0.0000 750.4122 90.4122 649.0000	M_Brick M_Iron M_BldTar M_BldLimeDark M_BldBrickSoot M_BldTin M_BldRust M_BldGalv M_BldSash M_BldBlindLit M_BldBlock M_BldPrism M_GlassDark M_BldVitro M_BldGold M_BldChina M_BldCast M_BldBulb M_PaintGreen M_Brass
+A	/Game/NickelRain/Town/SM_Bld_Pier	-1540.0000 -2160.0000 -1.8691 1000.0000 95.4122 3840.0002	M_BldLimeDark M_GlassDark M_BldSash M_BrickDark M_BldBrickSoot M_PaintGreen M_Iron M_BldVitro M_NeonAmber M_BldCast M_BldBulb M_BldTin M_BldTar M_BldWallLit M_BldGalv M_BldRust M_TailGlow M_BldShadeGlow
+A	/Game/NickelRain/Town/SM_Bld_Power	-1315.0000 -1850.0000 0.0000 1315.0000 67.6667 5000.0000	M_BldLimeDark M_BldBlindLit M_Iron M_GlassDark M_BldWallLit M_BrickDark M_BldBrickSoot M_BldTin M_BldVitro M_NeonTeal M_BldTar M_BrickTan M_BldLinen M_TailGlow
+A	/Game/NickelRain/Town/SM_Bld_Radio	-716.0000 -1216.0001 0.0000 716.0000 100.0000 5400.0000	M_BldLimeDark M_GlassDark M_BldSash M_BldBlindLit M_BldWallLit M_BrickTan M_BldLime M_BldBronze M_BldTar M_BldDoorBrass M_BldPrism M_NeonRed M_Iron M_BldLinen M_BldGalv M_BldRedSeat M_TailGlow
+A	/Game/NickelRain/Town/SM_Cage_Cashier	-100.5000 -75.8000 0.0000 100.5000 92.0000 233.5000	M_PawnMahogany M_PawnBrass M_PawnBlack M_PawnGilt
+A	/Game/NickelRain/Town/SM_Cage_Gate	-0.9000 -4.9000 6.0000 72.3000 5.2000 202.0000	M_PawnBrass M_PawnSteelDark M_PawnInk
+A	/Game/NickelRain/Town/SM_CashRegister	-21.5000 -20.0000 0.0000 28.3000 21.8000 53.0000	M_PawnMahogany M_PawnBrass M_PawnNickel M_PawnBlack M_PawnRed M_PawnIvory M_PawnInk M_PawnWhite M_PawnWalnut
+A	/Game/NickelRain/Town/SM_Chair_Banker	-29.7770 -33.7000 0.0602 29.7770 23.5000 94.4000	M_PawnOak M_PawnIron M_PawnSteel
+A	/Game/NickelRain/Town/SM_Counter_Glass	-91.2000 -33.7000 0.0000 91.2000 33.9000 103.4000	M_PawnBlack M_PawnMahogany M_PawnVelvet M_PawnBrass M_PawnGlassEdge M_PawnLumi M_PawnWalnut M_PawnGold M_PawnGem M_PawnSilver M_PawnRuby M_PawnEmerald M_PawnWhite M_PawnInk M_PawnPearl M_PawnLeatherBlack M_PawnNickel M_PawnSteelDark M_PawnLeather M_PawnIvory
+A	/Game/NickelRain/Town/SM_CrateStack	-51.8000 -38.5811 0.0000 51.8000 36.0000 99.8000	M_PawnPine M_PawnIron M_PawnInk
+A	/Game/NickelRain/Town/SM_Desk_Banker	-75.0000 -39.0000 0.0000 75.0000 39.0000 94.0660	M_PawnOak M_PawnFelt M_PawnGilt M_PawnBrass M_PawnLeatherBlack M_PawnPaper M_PawnShade M_PawnInk M_PawnBlack M_PawnGem M_PawnBakelite
+A	/Game/NickelRain/Town/SM_Desk_Drawer	-18.7000 -58.0000 0.0000 18.7000 2.8113 16.8000	M_PawnOak M_PawnBrass M_PawnPine M_PawnPaper M_PawnNickel
+A	/Game/NickelRain/Town/SM_DisplayTable	-80.0000 -42.0000 0.0000 80.0000 42.0000 154.4565	M_PawnOak M_PawnLeatherBlack M_PawnBrass M_PawnLeatherTan M_PawnPaper M_PawnShade M_PawnInk M_PawnLeatherBlue M_PawnBlack M_PawnIvory M_PawnNickel M_PawnPearl M_PawnLeather M_PawnOlive M_PawnSteel M_PawnMahogany M_PawnGilt M_PawnFelt M_PawnRed M_PawnSteelDark M_Rubber M_PawnWalnut M_PawnCloth M_PawnDialGlow M_PawnBakelite M_PawnGem M_PawnWhite
+A	/Game/NickelRain/Town/SM_Door_Back	-1.1000 -12.1015 1.5000 94.4000 7.1000 208.0000	M_PawnOlive M_PawnSteelDark M_PawnSteel M_PawnNickel M_PawnBrass M_PawnInk
+A	/Game/NickelRain/Town/SM_Door_Office	-0.6657 -11.3000 1.2000 89.0000 6.5000 208.5000	M_PawnWalnut M_PawnFrost M_PawnGilt M_PawnBrass M_PawnInk
+A	/Game/NickelRain/Town/SM_Door_Stock	-0.6657 -11.3000 1.2000 89.0000 6.5000 208.5000	M_PawnWalnut M_PawnBrass M_PawnInk
+A	/Game/NickelRain/Town/SM_Door_Street	0.4000 -8.3000 1.4000 65.5000 8.3000 214.0000	M_PawnMahogany M_PawnBrass
+A	/Game/NickelRain/Town/SM_Elevated_Bay_New	-604.3380 -515.2000 -5.0000 604.3380 515.2000 832.1651	M_Metal M_Stone M_Iron M_Wood M_Chrome
+A	/Game/NickelRain/Town/SM_FilingCabinet	-23.0000 -33.0000 0.0000 23.0000 37.5000 154.8574	M_PawnOlive M_PawnBlack M_PawnNickel M_PawnPaper M_PawnInk M_PawnShade M_PawnGilt M_PawnLeatherBlue M_PawnLeatherTan M_PawnOak M_PawnRed M_PawnBrass
+A	/Game/NickelRain/Town/SM_FilingCabinet_Drawer	-21.4000 -60.0000 0.0000 21.4000 4.5000 29.8500	M_PawnOlive M_PawnNickel M_PawnPaper M_PawnInk M_PawnSteelDark M_PawnCloth
+A	/Game/NickelRain/Town/SM_FuseBox_Body	-20.6000 -0.0000 0.0000 21.2000 14.5000 244.0000	M_PawnSteelDark M_PawnBakelite M_PawnPorcelain M_PawnBrass M_PawnMica M_PawnInk M_PawnCloth M_PawnRed M_PawnSteel
+A	/Game/NickelRain/Town/SM_FuseBox_Door	-0.6000 -0.6000 0.2000 40.0000 3.4000 56.1000	M_PawnOlive M_PawnPaper M_PawnRed M_PawnInk M_PawnNickel M_PawnSteel
+A	/Game/NickelRain/Town/SM_FuseBox_Lever	-5.0000 -1.0000 -0.9000 5.0000 5.6000 15.0000	M_PawnBrass M_PawnBakelite M_PawnRed
+A	/Game/NickelRain/Town/SM_Goods_Accordion	-17.5000 -15.7070 0.2000 20.0000 11.7000 34.2000	M_PawnBlack M_PawnLeatherBlack M_PawnIvory M_PawnNickel M_PawnPearl M_PawnLeather
+A	/Game/NickelRain/Town/SM_Goods_Gramophone	-23.6470 -22.7079 0.0000 26.0000 18.5000 76.4565	M_PawnMahogany M_PawnGilt M_PawnFelt M_PawnNickel M_PawnBlack M_PawnRed M_PawnSteelDark M_PawnOak M_PawnShade M_PawnBrass
+A	/Game/NickelRain/Town/SM_Goods_Guitar	-18.8376 -26.6699 0.0776 18.8376 13.5102 104.9121	M_PawnMahogany M_PawnOak M_PawnIvory M_PawnInk M_PawnBlack M_PawnNickel M_PawnSteel M_PawnPearl M_PawnIron
+A	/Game/NickelRain/Town/SM_Goods_Radio	-17.7000 -10.4000 0.0000 17.7000 11.8500 41.6650	M_PawnWalnut M_PawnMahogany M_PawnCloth M_PawnBrass M_PawnDialGlow M_PawnInk M_PawnBakelite
+A	/Game/NickelRain/Town/SM_Goods_SewingMachine	-22.0000 -10.0000 0.0000 22.0000 10.0000 31.8000	M_PawnOak M_PawnBlack M_PawnNickel M_PawnGilt M_PawnRed
+A	/Game/NickelRain/Town/SM_Goods_Suitcase	-30.3000 -8.9000 0.1000 30.3000 9.3000 46.7500	M_PawnLeather M_PawnBrass M_PawnLeatherTan
+A	/Game/NickelRain/Town/SM_Goods_Typewriter	-21.8277 -15.0000 0.0000 19.0000 17.8000 30.0200	M_PawnBlack M_Rubber M_PawnSteel M_PawnNickel M_PawnIvory M_PawnSteelDark M_PawnPaper M_PawnInk M_PawnGilt
+A	/Game/NickelRain/Town/SM_Goods_Violin	-10.2593 -25.6086 0.3156 10.2593 0.2233 58.5316	M_PawnMahogany M_PawnInk M_PawnOak M_PawnBlack M_PawnNickel M_PawnIvory M_PawnSteel M_PawnBrass
+A	/Game/NickelRain/Town/SM_Grate_Cover	-36.9000 -1.2560 -2.8000 36.9000 73.8000 2.9464	M_PawnIron M_PawnSteel M_PawnSteelDark M_PawnNickel
+A	/Game/NickelRain/Town/SM_Grate_Frame	-49.5000 -49.5000 -242.0000 49.5000 49.5000 0.4000	M_PawnIron M_BrickDark M_PawnConcrete
+A	/Game/NickelRain/Town/SM_Hideout_Lane	310.0000 -3010.4000 0.0000 700.0000 -1199.6000 311.9052	M_GndConcreteDark M_BldOak M_BldTin M_BldCurtain M_BldGhost M_BldLinen M_BldWalnut M_PaintGreen M_BldCast M_BldLeaf M_BldChina M_BldVitro M_BldRedSeat M_BldGold M_Iron M_BldBulb
+A	/Game/NickelRain/Town/SM_Hideout_Room	-673.3053 -1200.0000 0.0000 673.3053 -0.0000 470.0000	M_BldRender M_BldCast M_BldOak M_GlassDark M_Iron M_GndConcreteDark M_BldBulb M_BldGold M_BldTin M_Chrome M_BldRedSeat M_Brass M_BldWalnut M_BldGalv M_BldLeaf M_BldVitro M_BldLinen M_PaintMaroon M_BldGhost M_BldClay M_PaintGreen M_BldChina M_BldShadeGlow M_BldRust M_BldCurtain M_BldSpruce M_BldDial M_BldBake
+A	/Game/NickelRain/Town/SM_Horse	-120.0000 -30.5000 0.0000 120.0000 30.5000 104.0000	M_TwnSawRed M_TwnSaw M_TwnCrate
+A	/Game/NickelRain/Town/SM_Horse_Broken	-137.2249 -80.0724 0.0000 137.2249 80.0724 35.1000	M_TwnSawRed M_TwnSaw M_TwnCrate
+A	/Game/NickelRain/Town/SM_House_Cafe	-505.0000 -1234.6239 0.0000 505.0000 133.6574 2082.0000	M_Brick M_BldSash M_GlassDark M_BldLimeDark M_BldLinen M_BldWalnut M_BldWallLit M_BldBlindLit M_BldShadow M_BldCurtain M_Iron M_BldBulb M_BldTar M_BldSashCream M_BldRoom M_Chrome M_BldShadeGlow M_BldDrapeLit M_BldTile M_BldBrickNew M_BldGhost M_BldLeaf M_BldVitro M_BldChina M_NeonAmber M_NeonTeal M_BldGalv M_PaintMaroon M_BldPrism M_BldPrismDim M_BldPlasterWarm M_BldRedSeat M_BldClay M_BldSpruce M_BldTube M_BldGlobe M_BldAwning
+A	/Game/NickelRain/Town/SM_House_Garage	-706.0000 -1234.6239 0.0000 706.0000 90.4122 649.0000	M_BrickDark M_BldSash M_GlassDark M_BldLimeDark M_BldLinen M_BldOak M_Iron M_BldCast M_BldBulb M_BldTar M_BldBrickSoot M_BldRust M_BldGalv M_BldTin M_Brass M_BldDoorWorn M_BldBlindLit M_BldBlock M_BldPrism M_BldVitro M_BldGold
+A	/Game/NickelRain/Town/SM_House_Hotel	-605.0000 -1234.6239 0.0000 605.0000 131.2000 2729.9999	M_BrickTan M_BldSash M_GlassDark M_BldLimeDark M_BldLinen M_BldWalnut M_BldCurtain M_BldWallLit M_BldBlindLit M_BldShadow M_Iron M_BldBulb M_BldTar M_BldLime M_BldTile M_BldGold M_BldShadeGlow M_BldBronze M_BldDoorBrass M_BldRoom M_BldDrapeLit M_BldTube M_BldGalv M_BldVitro M_BldVelvet M_BldPlasterWarm M_BldDial M_BldLeaf M_BldGlobe M_BldGhost M_BldPrismDim
+A	/Game/NickelRain/Town/SM_House_Pawnshop	-455.0000 -1234.6239 -0.4000 455.0000 133.6574 1732.0000	M_Brick M_BldSash M_GlassDark M_BldLimeDark M_BldLinen M_BldOak M_BldCurtain M_BldWallLit M_BldBlindLit M_BldShadow M_Iron M_BldCast M_BldBulb M_BldTar M_BldSashCream M_Brass M_BldShadeGlow M_BldWalnut M_BldBrownstone M_BldRoom M_BldDrapeLit M_BldGold M_BldVitro M_NeonAmber M_BldGalv M_BldPrism M_BldPrismDim M_BldClay M_BldBrickSoot
+A	/Game/NickelRain/Town/SM_House_Tenement	-655.0000 -1234.6239 0.0000 655.0000 133.6574 2412.0001	M_BrickDark M_BldSash M_GlassDark M_BldLimeDark M_BldLinen M_BldOak M_BldCurtain M_BldWallLit M_BldBlindLit M_BldShadow M_Iron M_BldBulb M_BldTar M_BldSashWorn M_BldBrownstone M_BldBrickSoot M_BldRoom M_BldWalnut M_BldGold M_BldShadeGlow M_BldDrapeLit M_BldRust M_BldBrickNew M_BldRender M_BldTin M_BldDoorWorn M_BldPrism M_BldLeaf M_BldDenim M_BldGhost M_BldGalv M_BldClay M_BldPrismDim
+A	/Game/NickelRain/Town/SM_House_VelvetHour	-705.0000 -1234.6239 0.0000 705.0000 303.9024 2055.9999	M_BrickDark M_BldSash M_GlassDark M_BldLimeDark M_BldCurtain M_BldLinen M_BldWalnut M_BldWallLit M_BldBlindLit M_BldShadow M_Iron M_BldBulb M_BldTar M_BldRender M_BldChina M_BldGold M_BldShadeGlow M_BldRoom M_BldDrapeLit M_NeonRed M_BldVitro M_NeonAmber M_BldBlock M_BldVelvet M_BldTube M_BldVitroRed M_BldDoorBrass M_BldGalv M_BldClay M_BldPrismDim
+A	/Game/NickelRain/Town/SM_Lamp_Banker	-13.9000 -6.7000 0.0000 13.9000 9.5000 35.8662	M_PawnBrass M_PawnShade M_PawnBulb
+A	/Game/NickelRain/Town/SM_Lamp_Pendant	-21.5700 -21.5700 -106.9271 21.5700 21.5700 0.0000	M_PawnBrass M_PawnCloth M_PawnShade M_PawnWhite M_PawnBulb
+A	/Game/NickelRain/Town/SM_Loot_Cash	-24.2483 -7.1248 -0.0000 24.2040 7.1191 7.3400	M_PawnCash M_PawnPaper M_PawnShade
+A	/Game/NickelRain/Town/SM_Loot_RingTray	-13.0000 -8.5000 0.0000 13.0000 8.5000 3.6798	M_PawnWalnut M_PawnVelvet M_PawnSilver M_PawnGem M_PawnGold M_PawnRuby M_PawnEmerald
+A	/Game/NickelRain/Town/SM_Pawn_Ceiling_Back	-420.0000 -210.0000 -17.0000 420.0000 210.0000 20.0000	M_PawnPlaster M_PawnBoardDark M_PawnSteelDark
+A	/Game/NickelRain/Town/SM_Pawn_Ceiling_Shop	-420.0000 -340.0000 -4.5000 420.0000 340.0000 20.0000	M_PawnTin M_PawnGreen
+A	/Game/NickelRain/Town/SM_Pawn_Floor_Back	-420.0000 -210.0000 -14.0000 420.0000 210.0000 0.0299	M_PawnGrime M_PawnBoard M_PawnIron M_PawnBoardDark
+A	/Game/NickelRain/Town/SM_Pawn_Floor_Shop	-420.0000 -340.0000 -14.0000 420.0000 340.0000 0.4000	M_PawnGrime M_PawnLinoC M_PawnLinoA M_PawnLinoB M_PawnLinoD M_PawnLinoWornA M_PawnLinoWornC M_PawnBrass
+A	/Game/NickelRain/Town/SM_Pawn_Partition_Door	-105.0000 -10.0000 -0.3000 105.0000 10.0000 360.0000	M_PawnMahogany M_PawnBrass M_PawnFrost M_PawnEtch M_PawnSmoke
+A	/Game/NickelRain/Town/SM_Pawn_Partition_Glazed	-105.0000 -10.0000 0.0000 105.0000 10.0000 360.0000	M_PawnMahogany M_PawnFrost M_PawnEtch M_PawnSmoke
+A	/Game/NickelRain/Town/SM_Pawn_Partition_Lettered	-105.0000 -10.0000 0.0000 105.0000 10.0000 360.0000	M_PawnMahogany M_PawnFrost M_PawnEtch M_PawnGilt M_PawnSmoke
+A	/Game/NickelRain/Town/SM_Pawn_Partition_Solid	-105.0000 -10.0000 0.0000 105.0000 10.0000 360.0000	M_PawnMahogany
+A	/Game/NickelRain/Town/SM_Pawn_Wall_A	-110.0000 -10.0000 0.0000 110.0000 12.5000 360.2000	M_PawnPlaster M_PawnGreen M_PawnWalnut M_PawnTin M_PawnBrass M_PawnInk
+A	/Game/NickelRain/Town/SM_Pawn_Wall_B	-110.0000 -10.0000 0.0000 110.0000 12.5000 360.2000	M_PawnPlaster M_PawnSoot M_PawnPine M_PawnInk M_PawnGreen M_PawnWalnut M_PawnTin M_PawnIron M_PawnBrass
+A	/Game/NickelRain/Town/SM_Pawn_Wall_Back	-420.0000 -10.0000 -0.4000 420.0000 22.3135 360.2000	M_PawnPlaster M_PawnGreen M_PawnWalnut M_PawnTin M_PawnSteelDark M_PawnSteel M_PawnIron M_PawnBrass M_PawnBulb
+A	/Game/NickelRain/Town/SM_Pawn_Wall_Front	-420.0000 -62.0000 -0.5000 420.0000 12.5000 360.2000	M_PawnPlaster M_PawnGreen M_PawnWalnut M_PawnTin M_PawnOak M_PawnMahogany M_PawnFrost M_PawnBrass M_PawnLumi
+A	/Game/NickelRain/Town/SM_Rack_Instruments	-95.0000 -0.0000 11.5000 95.0000 13.8500 110.0000	M_PawnWalnut M_PawnBrass M_PawnMahogany M_PawnOak M_PawnIvory M_PawnInk M_PawnBlack M_PawnNickel M_PawnSteel M_PawnPearl M_PawnSilver M_PawnPaper M_PawnRed
+A	/Game/NickelRain/Town/SM_Radio_Console	-34.5000 -17.0000 0.0000 34.5000 21.2316 137.5000	M_PawnWalnut M_PawnMahogany M_PawnCloth M_PawnBrass M_PawnDialGlow M_PawnInk M_PawnRed M_PawnIvory M_PawnPaper M_PawnLeather
+A	/Game/NickelRain/Town/SM_RugRack	-162.0000 -20.0000 0.0000 162.0000 20.0000 237.0000	M_Iron M_Brass M_BldVelvet M_BldGold M_PaintGreen M_BldLinen M_BldClay
+A	/Game/NickelRain/Town/SM_Safe_Body	-51.9027 -43.0000 -0.0000 51.9027 49.5000 152.0000	M_PawnSafe M_PawnSteel M_PawnFelt M_PawnSafeTrim M_PawnIron M_PawnBrass M_PawnGilt M_PawnWalnut M_PawnSteelDark M_PawnInk M_PawnLeatherTan M_PawnPaper M_PawnLeather M_PawnOak M_PawnRed M_PawnShade
+A	/Game/NickelRain/Town/SM_Safe_Bolts	45.0000 -26.8000 36.5000 77.1000 -19.0000 126.5000	M_PawnNickel M_PawnSteelDark
+A	/Game/NickelRain/Town/SM_Safe_Dial	-6.4500 0.0400 -6.4500 6.4500 4.2000 6.4500	M_PawnBlack M_PawnWhite M_PawnNickel M_PawnRed
+A	/Game/NickelRain/Town/SM_Safe_Door	-2.7000 -28.1000 21.7500 80.2500 2.6590 141.2500	M_PawnSafe M_PawnSteel M_PawnGilt M_PawnSafeTrim M_PawnBrass M_PawnNickel M_PawnRed M_PawnSteelDark M_PawnInk
+A	/Game/NickelRain/Town/SM_Safe_Handle	-14.0233 0.2000 -12.1491 14.0233 7.6000 14.6200	M_PawnNickel
+A	/Game/NickelRain/Town/SM_ScissorGate	-243.0000 -3.6000 0.0000 243.0000 4.1000 234.5000	M_PawnIron M_PawnSteelDark M_PawnBrass
+A	/Game/NickelRain/Town/SM_Shelf_Goods_A	-100.0000 -23.5251 0.0000 100.0000 24.5000 243.6196	M_PawnWalnut M_PawnBoardDark M_PawnLeatherTan M_PawnBrass M_PawnLeather M_PawnPaper M_PawnInk M_PawnRed M_PawnMahogany M_PawnIvory M_PawnLeatherBlack M_PawnNickel M_PawnWhite M_PawnSteelDark M_PawnGem M_PawnBlack M_Rubber M_PawnSteel M_PawnGilt M_PawnGold M_PawnBakelite M_PawnCloth M_PawnDialGlow M_PawnOak M_PawnSilver M_PawnIron M_PawnShade M_PawnLeatherBlue M_PawnOlive
+A	/Game/NickelRain/Town/SM_Shelf_Goods_B	-100.0000 -23.1852 0.0000 100.0000 24.5000 243.6196	M_PawnWalnut M_PawnBoardDark M_PawnOlive M_PawnSteel M_PawnPaper M_PawnBrass M_PawnInk M_PawnRed M_PawnLeatherBlack M_PawnLeather M_PawnBlack M_Rubber M_PawnNickel M_PawnIvory M_PawnSteelDark M_PawnGilt M_PawnShade M_PawnLeatherBlue M_PawnPearl M_PawnMahogany M_PawnCloth M_PawnDialGlow M_PawnLeatherTan M_PawnGem M_PawnOak M_PawnIron M_PawnSilver
+A	/Game/NickelRain/Town/SM_Shelf_Goods_C	-100.0000 -20.0202 0.0000 100.0000 24.5000 243.6196	M_PawnWalnut M_PawnBoardDark M_PawnOlive M_PawnSteel M_PawnOak M_PawnPaper M_PawnRed M_PawnBrass M_PawnInk M_PawnLeatherBlack M_PawnNickel M_PawnSteelDark M_PawnGem M_PawnWhite M_PawnLeather M_PawnShade M_PawnSilver M_PawnBlack M_PawnGilt M_PawnLeatherTan M_Rubber M_PawnIvory M_PawnLeatherBlue M_PawnMahogany M_PawnCloth M_PawnDialGlow M_PawnGold
+A	/Game/NickelRain/Town/SM_Shutter_Foot	-66.0000 -3.0000 0.0000 66.0000 7.0000 11.5000	M_TwnBox M_TwnBrass M_TwnChrome
+A	/Game/NickelRain/Town/SM_Shutter_Frame	-71.0000 -14.0000 0.0000 83.5000 10.0000 256.0000	M_TwnBox M_TwnBrass
+A	/Game/NickelRain/Town/SM_Shutter_Slat	-66.0000 -0.9000 0.0000 66.0000 2.0000 10.0000	M_TwnZinc
+A	/Game/NickelRain/Town/SM_Skylight_Frame	-83.0000 -103.0000 2.0000 83.0000 103.0000 97.0923	M_PawnPlaster M_PawnGreen M_PawnSteelDark M_PawnBrass
+A	/Game/NickelRain/Town/SM_Skylight_Sash	-1.4000 -90.0000 -74.1506 77.3001 90.0000 2.6000	M_PawnSteelDark M_PawnBrass M_PawnIron M_PawnSteel
+A	/Game/NickelRain/Town/SM_SteeringWheel	-3.0000 -22.2500 -22.2500 2.0000 22.2500 22.2500	M_TwnWheel M_TwnChrome
+A	/Game/NickelRain/Town/SM_Telephone	-13.0641 -11.3417 -0.0655 12.8440 9.5289 14.8427	M_PawnBlack M_PawnNickel M_PawnPaper M_PawnIvory
+A	/Game/NickelRain/Town/SM_TestCone	-20.0000 -20.0000 0.0000 20.0000 20.0000 59.0000	M_TwnRubber M_TwnCone M_TwnBand
+A	/Game/NickelRain/Town/SM_TestTarget	-34.0000 -34.0000 0.0000 34.0000 34.0000 178.0000	M_TwnRubber M_TwnTarget M_TwnBand
+A	/Game/NickelRain/Town/SM_TrunkStack	-53.9845 -32.0397 0.0000 54.0246 31.4000 115.3000	M_PawnLeatherBlue M_PawnInk M_PawnOak M_PawnBrass M_PawnIron M_PawnLeather M_PawnLeatherTan
+A	/Game/NickelRain/Town/SM_WallClock	-19.8634 -0.0000 -40.0000 19.8634 8.5000 19.8634	M_PawnOak M_PawnBlack M_PawnBrass M_PawnIvory M_PawnInk M_PawnPaper
+A	/Game/NickelRain/Town/SM_Way_Adverts	-10626.0002 -3050.0000 280.0000 4365.0002 2940.0000 750.8890	M_TwnWayPaint M_TwnWaySign M_TwnWayNeon
+A	/Game/NickelRain/Town/SM_Way_BellTurning	-270.0905 -270.0902 -652.0000 270.0905 270.0902 14.1421	M_TwnWayPaint M_TwnWayUplit
+A	/Game/NickelRain/Town/SM_Way_Bells	-7434.4154 -5193.9999 374.5000 4174.4156 370.0000 921.6000	M_TwnWayPaint M_TwnWaySign M_TwnWayUplit M_TwnWayNeon
+A	/Game/NickelRain/Town/SM_Way_Corners	-13700.0000 -15246.8033 -18.6528 20346.8033 13696.0007 6744.9997	M_TwnWayPaint M_TwnWayUplit M_TwnWayNeon M_TwnWayBlink
+A	/Game/NickelRain/Town/SM_Way_Festoon	-1556.2000 9.6386 715.9028 4166.1999 2010.3615 961.5523	M_TwnWayPaint M_TwnWayNeon M_TwnWayWind M_TwnWaySign
+A	/Game/NickelRain/Town/SM_Way_Hideout	-8890.0002 -2771.9999 494.6670 -8010.7796 -2052.0000 2312.0209	M_TwnWayPaint M_TwnWaySign
+A	/Game/NickelRain/Town/SM_Way_Hour	-17.0000 402.0000 -50.0000 17.0004 405.0000 165.0000	M_TwnWayPaint
+A	/Game/NickelRain/Town/SM_Way_LampLine	-8025.0000 -1297.0000 339.5000 4025.0000 -1200.5876 382.5556	M_TwnWayPaint M_TwnWayNeon
+A	/Game/NickelRain/Town/SM_Way_Minute	-11.0003 407.0000 -50.0000 10.9998 410.0000 250.0000	M_TwnWayPaint
+A	/Game/NickelRain/Town/SM_Way_Plates	-10607.0000 -6825.0000 360.0000 11907.0000 8844.9997 537.0000	M_TwnWayPaint M_TwnWaySign
+A	/Game/NickelRain/Town/SM_Way_Pointers	-10626.0002 -6844.0002 428.0000 -2310.0000 1472.0000 1611.5557	M_TwnWayPaint M_TwnWaySign M_TwnWayNeon
+A	/Game/NickelRain/Town/SM_Way_Railway	4720.0001 -6393.9999 655.0000 5824.0002 8413.9999 786.0000	M_TwnWayPaint M_TwnWaySign
+A	/Game/NickelRain/Town/SM_Way_Shop	95.8908 -453.2538 675.0000 784.3112 456.1416 2323.5723	M_TwnWayPaint M_TwnWaySign M_TwnWayRun M_TwnWayUplit
+A	/Game/NickelRain/Town/SM_Way_Turns	-2203.0001 -3625.4124 292.0000 6299.0002 5902.9999 793.1807	M_TwnWayPaint M_TwnWaySign M_TwnWayNeon
+A	/Game/NickelRain/Town/SM_Way_Walkway	213.0000 -1632.0000 262.0000 736.0000 16.0000 496.5000	M_TwnWayPaint M_TwnWaySign M_TwnWayRun M_TwnWayNeon
+A	/Game/NickelRain/Town/SM_Way_Wheel	160.0000 -2550.0000 595.8697 960.0000 -1750.0000 3229.9999	M_TwnWayPaint M_TwnWaySign
+A	/Game/NickelRain/Town/SM_Way_WheelTurning	-494.0000 -62.0100 -492.8253 494.0000 62.0100 492.8253	M_TwnWayPaint
+A	/Game/NickelRain/Town/SM_Yards_New	-14638.0005 -12855.9998 -27.0000 15938.0005 14875.9995 -0.4000	M_GndTar M_GndConcreteDark M_GndPaving M_GndRoad
+A	/Game/NickelRain/Town/SM_Dust	-113.3217 -111.1755 -204.0914 118.5557 113.0396 -20.3416	M_TwnDust
+A	/Game/NickelRain/Town/SM_LightCone	-135.0000 -135.0000 -230.0000 135.0000 135.0000 0.0000	M_TwnBeam
+A	/Game/NickelRain/Town/SM_Pane_Counter_Glass_0	-88.2000 31.3500 45.8000 88.2000 31.8500 100.2000	M_PawnGlass
+A	/Game/NickelRain/Town/SM_Pane_Counter_Glass_1	-89.3500 -30.7000 45.8000 -88.8500 30.7000 100.2000	M_PawnGlass
+A	/Game/NickelRain/Town/SM_Pane_Counter_Glass_2	88.8500 -30.7000 45.8000 89.3500 30.7000 100.2000	M_PawnGlass
+A	/Game/NickelRain/Town/SM_Pane_Counter_Glass_3	-88.0000 -30.5000 73.5000 88.0000 -0.5000 74.3000	M_PawnGlass
+A	/Game/NickelRain/Town/SM_Pane_Counter_Glass_4	-91.2000 -23.5000 102.0000 91.2000 33.7000 102.0000	M_PawnGlass
+A	/Game/NickelRain/Town/SM_Pane_Counter_Glass_5	-91.2000 -23.5000 103.2000 91.2000 33.7000 103.2000	M_PawnGlass
+A	/Game/NickelRain/Town/SM_Pane_Door_Back_0	36.5000 -5.7000 147.0000 58.5000 -0.3000 177.0000	M_PawnSkyGlass
+A	/Game/NickelRain/Town/SM_Pane_Door_Street_0	10.4000 -0.3000 86.0000 55.5000 0.3000 202.0000	M_PawnGlass
+A	/Game/NickelRain/Town/SM_Pane_Skylight_Frame_0	-72.0000 89.6000 59.0000 72.0000 90.4000 91.0000	M_PawnSkyGlass
+A	/Game/NickelRain/Town/SM_Pane_Skylight_Frame_1	-72.0000 -90.4000 59.0000 72.0000 -89.6000 91.0000	M_PawnSkyGlass
+A	/Game/NickelRain/Town/SM_Pane_Skylight_Frame_2	-74.9851 -89.0000 58.7816 -3.6552 89.0000 90.9237	M_PawnSkyGlass
+A	/Game/NickelRain/Town/SM_Pane_Skylight_Sash_0	3.6552 -89.0000 -33.2184 74.9851 89.0000 -1.0763	M_PawnSkyGlass
+A	/Game/NickelRain/Town/SM_Puff	0.0000 -50.0000 -50.0000 0.0000 50.0000 50.0000	M_TwnPuff
+A	/Game/NickelRain/Town/SM_RainColumn	-75.0000 -75.0000 -600.0000 75.0000 75.0000 600.0000	M_TwnRain
+A	/Game/NickelRain/Town/SM_Splash	-50.0000 -50.0000 0.0000 50.0000 50.0000 100.0000	M_TwnSplash
+A	/Game/NickelRain/Town/SM_TrainCar	-587.5000 -142.5000 -3.0000 587.5000 142.5000 385.0000	M_VhCar M_VhCarLit M_VhCarSash M_VhGlassWarm M_VhRubber M_VhBrass M_VhIronwork M_VhBeacon M_VhChrome M_VhLens M_VhBeam M_VhCarDark M_VhWoodwork M_VhSeat M_VhGap M_VhCarLamp M_VhSteel M_VhGilt M_VhRail
+A	/Game/NickelRain/Town/SM_Way_Chalk	-1125.0000 -1121.6000 1.4000 970.0000 2485.0000 215.0000	M_TwnWayChalk
+A	/Game/NickelRain/People/M_People	0 0 0 0 0 0	
+A	/Game/NickelRain/People/M_Mask	0 0 0 0 0 0	
+A	/Game/NickelRain/People/M_Bulb	0 0 0 0 0 0	
+A	/Game/NickelRain/People/M_PeopleShade	0 0 0 0 0 0	
+A	/Game/NickelRain/People/SM_P_Alderman	-1.8936 -6.0932 -11.2748 1.8620 14.1200 1.7824	M_People
+A	/Game/NickelRain/People/SM_P_Harbor	-2.2467 -40.9889 -16.2354 2.2525 64.0436 4.1738	M_People
+A	/Game/NickelRain/People/SM_P_Riveter	-6.2110 -37.1473 -16.2110 6.2110 37.0923 3.6922	M_People
+A	/Game/NickelRain/People/SM_P_Longshore	-5.9951 -42.2564 -15.4911 2.8064 69.7782 7.1920	M_People
+A	/Game/NickelRain/People/SM_P_Mask_Heron	-9.5806 -10.2020 155.6886 9.5688 19.5015 172.8920	M_People M_Mask
+A	/Game/NickelRain/People/SM_P_Mask_Moon	-10.1400 -10.2216 152.2604 10.1400 14.3334 172.5408	M_People M_Mask
+A	/Game/NickelRain/People/SM_P_Mask_Furnace	-10.4969 -10.1862 153.8377 8.8659 14.5318 177.4571	M_People M_Mask
+A	/Game/NickelRain/People/SM_P_Mask_Clock	-11.2998 -10.2033 151.3001 11.2998 14.4345 173.9002	M_People M_Mask
+A	/Game/NickelRain/People/SM_P_Umbrella	-54.8090 -54.8090 -11.0150 54.8090 54.8090 83.5000	M_People
+A	/Game/NickelRain/People/SM_P_Torch	-2.7610 -2.7298 -9.5194 2.7984 2.7496 8.1025	M_People M_Bulb
+A	/Game/NickelRain/People/SM_P_Suitcase	-9.3000 -1.2500 -30.3000 8.9000 45.4000 30.3000	M_People
+A	/Game/NickelRain/People/SM_P_Bag	-19.9439 -32.4912 -15.8955 17.4520 32.4868 22.5251	M_People
+A	/Game/NickelRain/People/SM_P_Grenade	-2.9108 -2.9108 -5.9992 2.9108 3.2841 8.1332	M_People
+A	/Game/NickelRain/People/SM_P_Rope	-12.9646 -11.3749 -0.7062 9.0888 13.1907 4.1751	M_People
+A	/Game/NickelRain/People/SM_P_Phone	-2.8559 -10.3855 -48.1068 5.3430 3.6584 11.7285	M_People
+A	/Game/NickelRain/People/SM_P_Club	-1.6574 -5.2353 -14.2378 1.6574 5.2353 37.6500	M_People
+A	/Game/NickelRain/People/SM_P_Cutters	-12.7355 -1.4000 -13.0475 1.7355 1.4000 37.1305	M_People
+A	/Game/NickelRain/People/SM_P_Spanner	-2.6323 -0.7000 -11.7000 2.6323 0.7000 20.7500	M_People
+A	/Game/NickelRain/People/SM_P_Helmet	-13.6688 -17.2914 154.8241 13.6688 16.2510 185.0000	M_People
+A	/Game/NickelRain/People/SM_P_Plate	-23.4833 -17.3800 77.4371 27.0901 21.4114 153.4674	M_People
+A	/Game/NickelRain/People/SM_P_Tank	-21.6421 -29.7128 100.5000 21.5576 14.7842 156.1641	M_People
+A	/Game/NickelRain/People/SM_P_GasMask	-9.9997 -11.7469 153.7817 9.9997 20.0627 174.2850	M_People
+A	/Game/NickelRain/People/SM_P_Coil	-22.6459 -18.4291 93.0000 28.3157 17.1593 153.8287	M_People
+A	/Game/NickelRain/People/SM_P_Stripes_L	30.5740 -8.1364 133.0020 34.7266 2.6251 140.7908	M_People
+A	/Game/NickelRain/People/SM_P_Stripes_R	-34.6447 -8.0761 133.0020 -30.4751 2.5503 140.7908	M_People
+A	/Game/NickelRain/Hands/M_Hands_Hard	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/M_Hands_Leather	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/M_Hands_Cloth	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/M_Hands_Wood	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/M_Hands_Mask	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/M_Hands_Glow	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/M_FX_Smoke	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/M_FX_Light	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/M_FX_Mark	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/M_FX_Brass	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/M_FX_Hull	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/M_FX_Cord	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/M_FX_Chip	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/M_FX_Shard	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/SM_Coin	-1.1111 -1.1111 0.0000 1.1111 1.1111 0.1944	Hands_Hard
+A	/Game/NickelRain/Hands/SM_FX_Brass	-1.2000 -0.5600 -0.5600 1.2000 0.5600 0.5600	FX_Brass
+A	/Game/NickelRain/Hands/SM_FX_Chip	-57.7350 -57.7350 -57.7350 57.7350 57.7350 57.7350	FX_Chip
+A	/Game/NickelRain/Hands/SM_FX_Cord	-50.0000 -100.0000 -86.6025 50.0000 100.0000 86.6025	FX_Cord
+A	/Game/NickelRain/Hands/SM_FX_Hull	-2.9000 -0.9900 -0.9415 2.9000 0.9900 0.9415	FX_Hull
+A	/Game/NickelRain/Hands/SM_FX_Quad	0.0000 -100.0000 -100.0000 0.0000 100.0000 100.0000	FX_Puff
+A	/Game/NickelRain/Hands/SM_Gadget_Decoy	-5.8056 -4.1389 0.0000 3.0556 4.1389 11.0556	Hands_Hard
+A	/Game/NickelRain/Hands/SM_Gadget_FuseJumper	-8.2222 -13.2778 -0.0278 5.0556 13.5556 3.2500	Hands_Hard
+A	/Game/NickelRain/Hands/SM_Gadget_Magnet	-11.5833 -4.5833 0.0000 9.8056 4.5833 5.8611	Hands_Hard
+A	/Game/NickelRain/Hands/SM_Gadget_NoiseMaker	-3.4444 -4.5556 0.0000 4.0833 4.3611 11.2778	Hands_Hard
+A	/Game/NickelRain/Hands/SM_Gadget_SleepGas	-2.6667 -13.1667 0.0000 6.7222 5.7778 11.1667	Hands_Hard
+A	/Game/NickelRain/Hands/SM_Gadget_Smoke	-3.1944 -3.6944 0.0000 3.5278 3.1944 15.7222	Hands_Hard
+A	/Game/NickelRain/Hands/SM_Gadget_SpringTrap	-6.1667 -7.8611 0.0000 7.4444 7.8611 2.6944	Hands_Hard
+A	/Game/NickelRain/Hands/SM_Gadget_Tripwire	-2.7778 -6.6944 0.0000 4.4167 3.3889 23.6944	Hands_Hard
+A	/Game/NickelRain/Hands/SM_Gun_Alderman	-6.0485 -1.8623 -11.3195 14.1200 1.8623 1.7650	Hands_Hard
+A	/Game/NickelRain/Hands/SM_Gun_Harbor	-41.0542 -2.2190 -16.2491 63.9763 2.2146 4.2688	Hands_Hard
+A	/Game/NickelRain/Hands/SM_Gun_Longshore	-42.2938 -2.7904 -15.5265 69.7766 6.0235 7.1915	Hands_Hard
+A	/Game/NickelRain/Hands/SM_Gun_Riveter	-37.1956 -6.1025 -16.1025 37.0929 6.1025 3.6492	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_alderman_body	-6.0365 -1.8501 -11.3201 14.1201 1.8501 1.7601	Hands_Hard Hands_Wood
+A	/Game/NickelRain/Hands/SM_H_alderman_crane	-4.9500 -0.8801 -0.7000 0.9000 0.8801 2.8000	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_alderman_cylinder	-2.0600 -1.8520 -1.8496 2.0100 1.8425 1.8496	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_alderman_ejector	0.0000 -0.3600 -0.3510 1.4000 0.3600 0.3510	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_alderman_hammer	-1.9230 -0.4300 -0.6000 0.8758 0.4300 2.3800	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_alderman_loader	-2.1000 -1.7500 -1.7500 3.7000 1.7500 1.7500	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_alderman_rounds	-2.0520 -1.7650 -1.5986 1.3000 1.7650 1.5986	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_alderman_shell	-0.0200 -0.4800 -0.4727 2.8000 0.4800 0.4727	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_alderman_trigger	-0.4819 -0.4140 -2.3369 0.4122 0.4140 0.0641	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_harbor_body	-41.0494 -2.0994 -16.3092 63.9870 2.0994 4.2926	Hands_Hard Hands_Wood
+A	/Game/NickelRain/Hands/SM_H_harbor_bolt	2.6001 -1.1199 -1.1179 12.6001 1.2799 1.1179	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_harbor_lifter	0.0000 -0.9999 -0.2995 8.4001 0.9999 0.1995	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_harbor_shell	-0.0350 -1.1099 -1.1099 6.0601 1.1099 1.1099	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_harbor_slide	10.0000 -2.2195 -5.0697 42.7004 2.2195 -0.6295	Hands_Wood Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_harbor_spent	-0.0351 -1.1100 -1.1100 6.6401 1.1100 1.1100	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_harbor_trigger	-0.2898 -0.4256 -2.9996 0.6528 0.4256 0.0363	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_item_bag_body	-32.5003 -17.4167 -0.3988 32.5003 19.9531 30.5650	Hands_Cloth Hands_Leather Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_item_bag_handle	-15.5384 -11.3185 26.3300 15.5279 11.2964 38.1091	Hands_Leather
+A	/Game/NickelRain/Hands/SM_H_item_clockkey_body	-5.3000 -0.7000 -2.1000 7.5001 0.7000 2.1000	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_item_cord_body	-19.3920 -0.8576 -9.2367 7.4599 1.2577 5.2599	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_item_drill_body	0.0000 -15.3279 -44.1070 32.6832 15.3279 16.1006	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_item_drill_chuck	-0.9000 -2.2499 -2.2499 9.8001 2.2499 2.2499	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_item_drill_wheel	28.8003 5.3996 -3.3998 30.9503 11.3999 2.7234	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_item_jemmy_body	-18.6002 -1.4737 -1.0501 24.5228 1.4737 7.6935	Hands_Hard Hands_Leather
+A	/Game/NickelRain/Hands/SM_H_item_wheel_body	-1.5498 -22.2103 -22.2103 42.0004 22.2103 22.2103	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_longshore_body	-42.2996 -2.8027 -15.5381 69.7767 2.6003 7.2004	Hands_Hard Hands_Wood Hands_Leather
+A	/Game/NickelRain/Hands/SM_H_longshore_bolt	-10.3999 -1.0400 -4.7095 10.8001 6.0201 1.0400	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_longshore_magazine	-3.7992 -1.1601 -5.5358 4.4830 1.1601 2.8811	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_longshore_shell	-0.0200 -0.5900 -0.5810 5.0000 0.5900 0.5810	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_longshore_trigger	-0.2899 -0.4256 -2.9024 0.6509 0.4256 0.0374	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_riveter_body	-37.2003 -2.3605 -14.6035 37.1004 2.3605 3.6356	Hands_Hard Hands_Wood
+A	/Game/NickelRain/Hands/SM_H_riveter_bolt	-6.0001 -4.5440 -1.6176 3.2601 1.6104 1.6176	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_riveter_drum	-2.4009 -6.1400 -6.1400 2.4009 6.1400 6.8712	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_riveter_rotor	0.0000 -1.3000 -1.2905 1.3716 1.3000 1.2905	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_riveter_shell	-0.0200 -0.5800 -0.5712 2.3000 0.5800 0.5712	Hands_Hard
+A	/Game/NickelRain/Hands/SM_H_riveter_trigger	-0.2899 -0.4256 -2.9024 0.6509 0.4256 0.0374	Hands_Hard
+A	/Game/NickelRain/Hands/SM_Mask_Clock	-11.0033 -11.2998 -2.8999 13.6345 11.2998 19.7002	Hands_Mask Hands_Cloth Hands_Hard
+A	/Game/NickelRain/Hands/SM_Mask_Furnace	-10.9862 -8.8659 -0.3592 13.7318 10.3913 23.2571	Hands_Cloth Hands_Mask Hands_Hard
+A	/Game/NickelRain/Hands/SM_Mask_Heron	-11.0020 -9.5688 1.4886 18.7015 9.5688 18.6980	Hands_Cloth Hands_Mask Hands_Hard
+A	/Game/NickelRain/Hands/SM_Mask_Moon	-11.0216 -10.1400 -1.9397 13.5334 10.1400 18.3408	Hands_Mask Hands_Cloth Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_ammo	-16.2643 -26.6935 0.1996 16.2643 26.6935 20.6002	Hands_Wood Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_bag_cash	-32.5028 -17.4166 -0.3988 32.5038 19.9533 38.1100	Hands_Cloth Hands_Leather Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_bag_gold	-29.5037 -18.1025 -0.3638 29.5037 20.0278 25.4258	Hands_Cloth Hands_Leather Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_bag_goods	-33.5065 -18.3877 -0.4054 33.5065 25.1862 40.0771	Hands_Cloth Hands_Leather Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_bullhorn	-15.2058 -11.4396 -30.3413 23.8404 11.4396 11.4396	Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_clockkey	-5.3000 -0.7000 -2.1000 7.5001 0.7000 2.1000	Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_doctor	-9.8433 -19.3999 -0.3998 10.0000 19.3999 26.1599	Hands_Hard Hands_Leather
+A	/Game/NickelRain/Hands/SM_T_drill	0.0000 -15.3308 -44.0998 32.6832 15.3308 16.1007	Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_drill_chuck	-6.9001 -2.2500 -2.2500 3.8005 2.2500 2.2500	Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_drill_wheel	-0.4000 -3.0000 -2.9995 1.7470 3.0000 3.1213	Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_grenade	-2.9002 -2.9002 0.0000 3.2800 2.9002 14.1067	Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_roadblock	-35.1189 -120.2010 -0.5968 35.1189 120.2010 129.4886	Hands_Hard Hands_Cloth Hands_Wood Hands_Glow
+A	/Game/NickelRain/Hands/SM_T_rope	-11.4084 -9.0377 -0.6901 13.2774 13.0683 4.0970	Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_rounds	-5.2000 -8.0000 0.0000 5.0000 8.0000 12.9000	Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_shutter	-16.5033 -106.5037 0.0000 16.5033 106.5037 278.0024	Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_shutter_curtain	-1.7036 -100.0028 0.0000 4.8696 100.0028 239.5621	Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_timeclock	-0.4996 -18.2997 -4.0087 16.9720 18.2997 49.6004	Hands_Wood Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_timeclock_hour	0.5999 -0.4900 -1.6000 0.7400 0.4900 5.4000	Hands_Hard
+A	/Game/NickelRain/Hands/SM_T_timeclock_minute	0.9001 -0.3499 -1.6001 1.0400 0.3499 8.6001	Hands_Hard
+A	/Game/NickelRain/Hands/SM_Torch	-9.5556 -2.8056 0.0278 8.1111 2.7778 5.5833	Hands_Hard
+A	/Game/NickelRain/Screen/M_Opening	0 0 0 0 0 0	
+A	/Game/NickelRain/Screen/M_Mood	0 0 0 0 0 0	
+A	/Game/NickelRain/Screen/M_Print	0 0 0 0 0 0	
+L	/Game/NickelRain/Maps/L_PortSorrow
+A	/Game/NickelRain/Textures/T_Asphalt_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Asphalt_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Asphalt_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Brick_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Brick_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Brick_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Cobble_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Cobble_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Cobble_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Concrete_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Concrete_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Concrete_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Metal_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Metal_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Metal_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Paving_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Paving_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Paving_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Planks_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Planks_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Planks_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Plaster_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Plaster_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Plaster_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Road_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Road_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Road_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_RoadPaint_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_RoadPaint_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_RoadPaint_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Stone_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Stone_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Stone_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Wood_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Wood_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Wood_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Flat_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Flat_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Flat_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Textures/T_Rain	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/Pictures/T_Drops	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/Pictures/T_Splash	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/Pictures/T_Puff	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/Pictures/T_WaySigns_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/Pictures/T_WaySigns_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/Pictures/T_WayTone_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Town/Pictures/T_WayTone_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Maps/L_PortSorrow	0 0 0 0 0 0	
+A	/Game/NickelRain/People/T_People_C	0 0 0 0 0 0	
+A	/Game/NickelRain/People/T_People_Masks_C	0 0 0 0 0 0	
+A	/Game/NickelRain/People/T_People_R	0 0 0 0 0 0	
+A	/Game/NickelRain/People/T_People_Twill_N	0 0 0 0 0 0	
+A	/Game/NickelRain/People/SK_P_Officer	0 0 0 0 0 0	
+A	/Game/NickelRain/People/SK_P_Officer_Skeleton	0 0 0 0 0 0	
+A	/Game/NickelRain/People/SK_P_Officer_L1	0 0 0 0 0 0	
+A	/Game/NickelRain/People/SK_P_Officer_L2	0 0 0 0 0 0	
+A	/Game/NickelRain/People/SK_P_Suit	0 0 0 0 0 0	
+A	/Game/NickelRain/People/SK_P_Suit_L1	0 0 0 0 0 0	
+A	/Game/NickelRain/People/SK_P_Suit_L2	0 0 0 0 0 0	
+A	/Game/NickelRain/People/SK_P_Trench	0 0 0 0 0 0	
+A	/Game/NickelRain/People/SK_P_Trench_L1	0 0 0 0 0 0	
+A	/Game/NickelRain/People/SK_P_Trench_L2	0 0 0 0 0 0	
+A	/Game/NickelRain/People/SK_P_Woman	0 0 0 0 0 0	
+A	/Game/NickelRain/People/SK_P_Woman_L1	0 0 0 0 0 0	
+A	/Game/NickelRain/People/SK_P_Woman_L2	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/T_FX_Marks	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/T_FX_Puff_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/T_Hands_Leather_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/T_Hands_Masks_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/T_Hands_Palette_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/T_Hands_Palette_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/T_Hands_Steel_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/T_Hands_Twill_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/T_Hands_Walnut_C	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/T_Hands_Walnut_N	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/T_Hands_Walnut_R	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/SK_Arms	0 0 0 0 0 0	
+A	/Game/NickelRain/Hands/SK_Arms_Skeleton	0 0 0 0 0 0	
+A	/Game/NickelRain/Screen/T_Coin	0 0 0 0 0 0	
+A	/Game/NickelRain/Screen/T_Sign	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_ammo_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_ammo_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_armour_back_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_armour_break_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_armour_break_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_back_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_back_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bag_land_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bag_land_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bag_land_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bag_land_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bag_load_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bag_load_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bag_load_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bag_take_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bag_take_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bag_take_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bag_throw_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bag_throw_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bag_throw_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_block_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_block_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_block_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_carpet_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_carpet_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_carpet_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_carpet_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_carpet_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_carpet_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_glass_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_glass_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_glass_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_glass_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_glass_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_glass_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_metal_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_metal_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_metal_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_metal_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_metal_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_metal_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_stone_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_stone_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_stone_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_stone_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_stone_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_stone_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_tile_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_tile_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_tile_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_tile_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_tile_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_tile_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_wet_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_wet_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_wet_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_wet_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_wet_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_wet_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_wood_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_wood_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_wood_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_wood_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_wood_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_boot_wood_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bump_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bump_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_bump_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_car_door_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_car_door_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_car_door_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_car_horn_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_car_horn_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_car_start_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_click_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_click_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_click_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_click_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_coin1_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_coin_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_coins_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_coins_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_coins_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_coins_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_cough_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_cough_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_cough_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_counter_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_counter_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_counter_smash_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_counter_smash_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_counter_smash_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_counter_smash_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_crash_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_crash_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_crash_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_crash_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_cuffs_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_cuffs_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_deny_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_dialphone_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_doctor_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_dog_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_dog_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_dog_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_door_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_door_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_door_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_door_kick_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_door_kick_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_drill_bite_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_drill_fix_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_drill_fix_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_drill_fix_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_drill_jam_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_drill_jam_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_drill_place_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_drill_through_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_drop_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_drop_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_drop_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_dry_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_dry_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_dry_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_fall_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_fall_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_fall_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_far_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_far_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_far_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_far_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_fire_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_fire_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_foghorn_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gas_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gas_pop_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gas_pop_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gate_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gate_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gear_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gear_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gear_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_glass_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_glass_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_glass_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun0_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun0_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun0_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun0_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun1_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun1_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun1_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun1_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun2_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun2_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun2_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun2_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun2_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun2_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun3_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun3_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun3_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_gun3_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_heart_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_armour_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_armour_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_armour_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_armour_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_armour_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_brick_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_brick_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_brick_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_brick_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_brick_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_flesh_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_flesh_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_flesh_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_flesh_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_flesh_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_glass_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_glass_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_glass_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_glass_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_glass_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_mark_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_mark_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_mark_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_steel_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_steel_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_steel_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_steel_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_steel_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_stone_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_stone_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_stone_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_stone_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_stone_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_wood_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_wood_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_wood_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_wood_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hit_wood_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hull_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hull_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hull_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hull_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hurt_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hurt_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_hurt_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_jewels_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_jewels_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_jewels_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_key_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_key_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_key_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_kill_mark_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_kill_mark_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_knock_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_knock_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_bell_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_city_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_drill_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_gas_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_grind_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_hum_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_rain_cloth_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_rain_glass_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_rain_road_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_rain_tin_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_roll_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_siren_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_skid_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_train_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_v8_high_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_v8_idle_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_l_v8_mid_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_lever_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_lever_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_loot_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_loot_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_loot_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_mask_off_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_mask_off_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_mask_on_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_mask_on_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_mech0_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_mech0_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_mech0_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_mech3_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_mech3_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_neon_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_noise_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_objective_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_paper_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_paper_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_paper_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_pass_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_pass_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_pass_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_pass_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_pass_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_phone_up_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_pick2_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_pick2_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_pick_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_pick_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_pick_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_pick_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_pick_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_pick_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_place_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_place_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_place_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_plink_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_police_whistle_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_police_whistle_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_police_whistle_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_power_off_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_power_on_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_punch_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_punch_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_punch_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_punch_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_punch_clock_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_punch_clock_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_revive_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_ricochet_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_ricochet_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_ricochet_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_ricochet_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_ring_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl0_close_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl0_close_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl0_in_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl0_in_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl0_out_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl0_out_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl1_pump_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl1_pump_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl1_pump_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl1_shell_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl1_shell_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl1_shell_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl1_shell_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl2_close_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl2_close_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl2_in_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl2_in_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl2_out_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl2_out_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl3_bolt_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl3_bolt_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl3_bolt_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl3_in_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl3_in_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rl3_out_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rope_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rope_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_rope_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_safe_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_safe_open_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_screech_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_screech_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_shell_stone_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_shell_stone_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_shell_stone_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_shell_stone_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_shell_stone_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_shell_wood_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_shell_wood_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_shell_wood_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_shell_wood_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_shell_wood_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_shut_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_shut_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_shut_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_shutter_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_shutter_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_siren_blip_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_slide_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_slide_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_slip_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_slip_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_smoke_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_smoke_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_snap_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_snap_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_snip_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_snip_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_splash_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_splash_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_splash_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_stamp_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_carpet_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_carpet_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_carpet_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_carpet_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_carpet_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_carpet_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_carpet_6	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_glass_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_glass_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_glass_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_glass_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_glass_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_glass_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_glass_6	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_metal_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_metal_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_metal_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_metal_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_metal_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_metal_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_metal_6	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_stone_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_stone_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_stone_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_stone_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_stone_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_stone_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_stone_6	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_tile_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_tile_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_tile_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_tile_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_tile_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_tile_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_tile_6	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_wet_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_wet_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_wet_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_wet_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_wet_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_wet_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_wet_6	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_wood_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_wood_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_wood_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_wood_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_wood_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_wood_5	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_step_wood_6	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_swing_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_swing_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_swing_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tail_alley_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tail_alley_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tail_alley_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tail_back_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tail_back_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tail_back_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tail_car_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tail_shop_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tail_shop_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tail_shop_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tail_street_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tail_street_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tail_street_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_thunder_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_thunder_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_thunder_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tick_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tick_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tick_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tick_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_tick_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_trap_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_trap_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_type_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_type_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_type_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_type_3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_type_4	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_ui_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_ui_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_ui_2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_vault_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_vault_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_body1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_clear1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_clear2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_dark1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_dead1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_huh1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_huh2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_idle1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_idle2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_idle3	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_light1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_look1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_lost1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_open1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_phone1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_search1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_spot1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_spot2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_a_wake1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_augie_drill_jam1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_b_body1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_b_clear1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_b_dark1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_b_huh1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_b_idle1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_b_look1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_b_lost1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_b_search1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_b_spot1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_cop1_stop1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_dot_bulldog1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_dot_bulldog2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_dot_loud1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_dot_loud2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_dot_marksman1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_dot_mask1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_dot_mask2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_dot_patrol1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_dot_patrol2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_dot_riot1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_dot_riot2	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_p_in1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_p_lost1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_p_search1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_p_spot1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_sal_bulldog1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_sergeant_wave_1_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_voice_wren_mask1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_whirr_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_whistle_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_window_smash_0	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_window_smash_1	0 0 0 0 0 0	
+A	/Game/NickelRain/Audio/S_window_smash_2	0 0 0 0 0 0	

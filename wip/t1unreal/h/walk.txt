@@ -1,0 +1,82 @@
+PASS wanted_exist 138
+LOG NR_GAME light: simple, exposure 3.25, sky 3.40, mist 1.00 of the map
+LOG NR_GAME town: 21 movers, 19 panes, 48 traffic lights, 117 lamps, 7 of the shop, 6 at home, 27 neon signs, 8 roofs, 10 signs
+LOG NR_GAME sound: 443 takes and 306 lines wanted, 0 missing, music ready
+LOG NR_GAME quality 1: level 1, 85 percent of the dots
+PASS opening 
+PASS four_figures 4
+PASS title 
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+PASS board_by_key 
+PASS job_by_key 
+PASS free_walk 
+PASS home_offered 
+   hideout at -80.5 27.1
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+PASS home_used 
+PASS shop_offered 
+PASS home_lamps 6
+PASS lamps_answer_the_places 9 of 17, with shadows 2
+PASS eye_was_at_home 
+   seen at -8304.0 -2152.0 0.0
+   seen at -7734.0 -2072.0 0.0
+   seen at -7664.0 -2482.0 0.0
+   seen at -8656.5 173.9 0.0
+   seen at -8485.6 -4920.5 0.0
+   seen at -8737.2 -1056.8 -0.0
+   seen at -3612.7 -4273.6 0.0
+   seen at -1946.5 -1968.0 0.0
+   seen at -6851.9 -4877.0 0.0
+   seen at -8123.6 1840.7 0.0
+   seen at -5095.8 142.7 0.0
+   seen at -1817.1 -1786.5 0.0
+   seen at -1895.0 -1638.5 0.0
+   seen at -3616.8 -2563.7 0.0
+   seen at -2229.8 -4903.1 -13.0
+PASS crew_at_home 3
+PASS signs_turn 10
+PASS lamps_go_back 
+PASS takes_a_car 
+PASS drives 
+PASS gets_out 
+LOG NR_GAME quality 0: level 0, 67 percent of the dots
+LOG NR_GAME quality 1: level 1, 85 percent of the dots
+LOG NR_GAME quality 2: level 3, 100 percent of the dots
+LOG NR_GAME quality 1: level 1, 85 percent of the dots
+PASS pause 
+PASS keyboard_goes_on 
+PASS controller_gone 
+PASS goes_on 
+PASS rain_only_where_it_should 373 looks, 128 from the garage, 0 of these from a car; drops outside 1032152, in the garage 0, in the shop 0, in his car 0
+PASS sheet_away 
+PASS near_plane_back 
+PASS unbound 
+LOG NR_GAME light: simple, exposure 3.25, sky 3.40, mist 1.00 of the map
+LOG NR_GAME town: 0 movers, 0 panes, 0 traffic lights, 0 lamps, 0 of the shop, 0 at home, 0 neon signs, 0 roofs, 0 signs
+LOG NR_GAME sound: 443 takes and 306 lines wanted, 0 missing, music ready
+LOG NR_GAME quality 1: level 1, 85 percent of the dots
+PASS test_room 
+most corners on the screen 4200
+ALL OK

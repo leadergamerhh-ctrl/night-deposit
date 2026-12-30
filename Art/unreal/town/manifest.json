@@ -2955,14 +2955,14 @@
   },
   "SM_Way_Pointers": {
    "set": "ways",
-   "tris": 1592,
+   "tris": 1990,
    "lo": [
     -106.26,
     -14.72,
     4.28
    ],
    "hi": [
-    -23.1,
+    113.78,
     68.44,
     16.1156
    ],
@@ -2971,7 +2971,7 @@
     "M_TwnWaySign",
     "M_TwnWayNeon"
    ],
-   "bytes": 52572
+   "bytes": 61164
   },
   "SM_Way_Railway": {
    "set": "ways",
@@ -3015,23 +3015,23 @@
   },
   "SM_Way_Turns": {
    "set": "ways",
-   "tris": 1226,
+   "tris": 1512,
    "lo": [
-    -22.03,
-    -59.03,
+    -22.93,
+    -62.23,
     2.92
    ],
    "hi": [
-    62.99,
-    36.2541,
-    7.9318
+    119.26,
+    62.92,
+    8.5543
    ],
    "materials": [
     "M_TwnWayPaint",
     "M_TwnWaySign",
     "M_TwnWayNeon"
    ],
-   "bytes": 46284
+   "bytes": 52924
   },
   "SM_Way_Walkway": {
    "set": "ways",
@@ -3102,12 +3102,12 @@
    "tris": 746,
    "lo": [
     -146.38,
-    -148.76,
+    -183.76,
     -0.27
    ],
    "hi": [
     159.38,
-    128.56,
+    163.56,
     -0.004
    ],
    "materials": [
@@ -3116,7 +3116,7 @@
     "M_GndPaving",
     "M_GndRoad"
    ],
-   "bytes": 40140
+   "bytes": 40124
   }
  },
  "materials": {

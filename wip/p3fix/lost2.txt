@@ -1,0 +1,3 @@
+got out 4000 times: 0 into something, 18 with no level way on, 0 could not
+got out 4000 times: 0 into something, 17 with no level way on, 0 could not
+end

@@ -1,0 +1,15 @@
+[[70.9,-54.5,5.3,0.8],
+   [159,103,136],"missing in view",827,[["SM_Bld_Hotel",37,48.24,"dist 108","px 70,118,128","direct mirror"],
+   ["SM_Bld_Cafe",37.7,0,"dist 64","px 22,114,126","direct mirror"],
+   ["SM_Bld_Hotel",1.5,-20.2,"dist 77","px 16,130,136","direct mirror"],
+   ["SM_Bld_Tenement",62.94,24.12,"dist 79","px 10,125,136","direct mirror"],
+   ["SM_Bld_Hotel",42.62,99.94,"dist 157","px 5,118,119","direct mirror"]]]
+[[-4.2,-0.7,1.62,4.91],
+   [79,85,92],"missing in view",451,[["SM_Bld_Garage",6.2,16.4,"dist 20","px 8,91,92","direct mirror"]]]
+[[93.7,12.6,1.62,0.2],
+   [67,102,143],"missing in view",177,[["SM_Bld_Hotel",37,48.24,"dist 67","px 15,114,143","direct mirror"],
+   ["SM_Bld_Tenement",82.42,68.44,"dist 57","px 13,103,116","direct mirror"],
+   ["SM_Bld_Tenement",69.42,68.44,"dist 61","px 7,102,115","direct mirror"]]]
+[[-105.1,-87.5,1.62,1.77],
+   [52,90,112],"missing in view",4,[["SM_Bld_Cafe",-114.72,-88.64,"dist 10","px 52,90,112","direct mirror"]]]
+[]

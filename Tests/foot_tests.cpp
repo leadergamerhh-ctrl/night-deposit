@@ -144,7 +144,20 @@ static void DrillShown() { // the dial opens the safe without a drill; a drill i
 		if (b) { Go(int(J.T.DrillPlace * 60.f) + 30, BtnUse); T(J.Bit.State != EDrill::None); T(Drills(J, At) == 1); T(At.Dist({-3.15f, 9.955f}) < 0.01f); In.MoveY = 1.f; Go(60, 0); T(J.Me.At.Y < 9.5f); In.MoveY = 0.f; }
 		J.H.bSafeOpened = true; Go(180, 0); T(J.Bit.State == EDrill::Done); T(Drills(J, At) == b); if (b) T(Room::Beside(7, J.H.Map.Ajar[7], At) < 0.05f); T(J.H.Map.Ajar[7] > Hinges[7].Far - 0.02f); }
 }
+static void Besieged() { // two officers and a squad car stand in the yard gate and look in: the night must end all the same, on foot and in the car, but not at once
+	for (EHardness Hard : {EHardness::Easy, EHardness::Normal, EHardness::Hard}) for (int Heat : {1, 3}) for (bool bCar : {false, true}) {
+		Heist Hs{7, EHardness::Normal, {}}; World W{Hs.Map}; auto D = std::make_unique<Drive>(W, 115, Hard); D->T.Traffic = D->T.People = D->T.Beat = 0; D->bDispatch = false; for (Walker& P : D->People) P.bUsed = false; for (Auto& C : D->Cars) C.bGhost = true;
+		const Pt In = D->Hideout, Post[2] = {{-73.7f, 26.4f}, {-73.7f, 28.6f}}; const int Law = D->AddCar(EAuto::Squad, {-68.f, 27.1f}, 1.5708f, EDriver::Police); T(Law >= 0); JobSetup Set; Set.OpenFor = 0.f; Job J(Set); J.Stage = EJobStage::Getaway; J.Me.At = In; D->StartGetaway(bCar ? In : Pt{-70.f, -8.f}, bCar ? 1.5708f : 0.f, 6, Heat);
+		if (!bCar) { D->Cars[size_t(D->Mine)].bGhost = true; D->Mine = -1; D->Getaway = EGetaway::OnFoot; } for (Pt P : Post) { Walker O; O.Id = 900 + int(D->People.size()); O.Kind = 1; O.At = O.Was = P; O.Want = EWant::Hunt; D->People.push_back(O); }
+		float S = 0.f, Seen = 0.f; bool bHome = false, bCaught = false; for (; S < 240.f && !bHome && !bCaught; S += Drive::H) {
+			int K = 0; for (Walker& O : D->People) if (O.bUsed && O.Kind == 1 && K < 2) { O.At = O.Was = Post[K++]; O.Face = Norm(In - O.At); O.V = {}; } { Auto& C = D->Cars[size_t(Law)]; C.At = C.Was = {-68.f, 27.1f}; C.Yaw = C.YawWas = 1.5708f; C.V = {}; }
+			if (!bCar) D->SetFoot(In, {1.f, 0.f}, 0.f, false, false); D->Wheel = {}; D->Step(); D->Cues.clear(); Seen += D->bSeen ? Drive::H : 0.f; bCaught = D->Getaway == EGetaway::Arrested || (bCar && D->Mine < 0);
+			bHome = bCar ? D->Getaway == EGetaway::Delivered : J.HomeOnFoot(D->Hideout, D->Quiet(), Drive::H);
+		}
+		std::printf("besieged at home, hardness %d, heat %d, %s: over after %.0f s, seen for %.0f s\n", int(Hard), Heat, bCar ? "in the car" : "on foot", double(S), double(Seen)); T(bHome); T(!bCaught); T(S > 8.f); T(S < 70.f); T(Seen > 5.f);
+	}
+}
 int main() {
-	OneTown(); Standers(); BackAgain(); LetGo(); Traffic(); Crossing(); Arrivals(); BackDoor(); People(); Friends(); Taps(); Shells(); Slides(); Fronts(); Pockets(); Openings(); DrillShown();
+	OneTown(); Standers(); BackAgain(); LetGo(); Traffic(); Crossing(); Arrivals(); BackDoor(); People(); Friends(); Taps(); Shells(); Slides(); Fronts(); Pockets(); Openings(); DrillShown(); Besieged();
 	std::printf("foot_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }

@@ -1,0 +1,307 @@
+== HOLES in the ground, from above: 276 places, 3215 samples
+    252 x   3190  gully
+     24 x     25  HOLE
+    -34.63.. -34.53  -17.01.. -16.91  h -0.27  v -0.272  n     2  HOLE
+     58.97..  58.97   66.39..  66.39  h -0.27  v -0.272  n     1  HOLE
+    101.37.. 101.37  -16.41.. -16.41  h -0.27  v -0.272  n     1  HOLE
+     45.37..  45.37   -3.61..  -3.61  h -0.27  v -0.272  n     1  HOLE
+     60.07..  60.07   -3.61..  -3.61  h -0.27  v -0.272  n     1  HOLE
+    -89.33.. -89.33   -3.21..  -3.21  h -0.27  v -0.272  n     1  HOLE
+    -34.03.. -34.03   -2.31..  -2.31  h -0.27  v -0.272  n     1  HOLE
+    -19.93.. -19.93  -16.41.. -16.41  h -0.27  v -0.272  n     1  HOLE
+    -89.93.. -89.93  -18.31.. -18.31  h -0.27  v -0.272  n     1  HOLE
+    -88.53.. -88.53  -72.41.. -72.41  h -0.22  v -0.220  n     1  HOLE
+    -35.93.. -35.93  -72.31.. -72.31  h -0.27  v -0.272  n     1  HOLE
+    -89.03.. -89.03  -71.91.. -71.91  h -0.27  v -0.272  n     1  HOLE
+    -20.83.. -20.83  -71.71.. -71.71  h -0.27  v -0.272  n     1  HOLE
+    102.27.. 102.27  -71.71.. -71.71  h -0.27  v -0.272  n     1  HOLE
+    -89.53.. -89.53  -71.41.. -71.41  h -0.27  v -0.272  n     1  HOLE
+     46.47..  46.47   50.29..  50.29  h -0.27  v -0.272  n     1  HOLE
+     58.97..  58.97   50.29..  50.29  h -0.27  v -0.272  n     1  HOLE
+    -21.23.. -21.23   50.99..  50.99  h -0.27  v -0.272  n     1  HOLE
+    102.67.. 102.67   50.99..  50.99  h -0.27  v -0.272  n     1  HOLE
+     44.67..  44.67   52.09..  52.09  h -0.27  v -0.272  n     1  HOLE
+     60.77..  60.77   52.09..  52.09  h -0.27  v -0.272  n     1  HOLE
+     44.67..  44.67   64.59..  64.59  h -0.27  v -0.272  n     1  HOLE
+     60.77..  60.77   64.59..  64.59  h -0.27  v -0.272  n     1  HOLE
+     46.47..  46.47   66.39..  66.39  h -0.27  v -0.272  n     1  HOLE
+    -14.63.. -14.13   -4.51..  -4.21  h -0.27  v -0.272  n    20  gully
+    103.27.. 103.57  -53.51.. -52.91  h -0.27  v -0.272  n    20  gully
+    -47.13.. -46.53   -4.51..  -4.21  h -0.27  v -0.272  n    20  gully
+     -2.63..  -2.13   -4.51..  -4.21  h -0.27  v -0.272  n    20  gully
+    -59.13.. -58.53   -4.51..  -4.21  h -0.27  v -0.272  n    20  gully
+    -83.13.. -82.53   -4.51..  -4.21  h -0.27  v -0.272  n    20  gully
+    -22.13.. -21.83  -23.51.. -22.91  h -0.27  v -0.272  n    20  gully
+    -90.53.. -90.23  -23.51.. -22.91  h -0.27  v -0.272  n    20  gully
+    103.27.. 103.57  -29.51.. -28.91  h -0.27  v -0.272  n    20  gully
+    -22.13.. -21.83  -35.51.. -34.91  h -0.27  v -0.272  n    20  gully
+    -90.53.. -90.23  -35.51.. -34.91  h -0.27  v -0.272  n    20  gully
+    103.27.. 103.57  -41.51.. -40.91  h -0.27  v -0.272  n    20  gully
+    -22.13.. -21.83  -47.51.. -46.91  h -0.27  v -0.272  n    20  gully
+    -90.53.. -90.23  -47.51.. -46.91  h -0.27  v -0.272  n    20  gully
+    -71.13.. -70.53   -4.51..  -4.21  h -0.27  v -0.272  n    20  gully
+    103.27.. 103.57   14.99..  15.49  h -0.27  v -0.272  n    20  gully
+    -22.13.. -21.83   44.99..  45.49  h -0.27  v -0.272  n    20  gully
+    -90.53.. -90.23   44.99..  45.49  h -0.27  v -0.272  n    20  gully
+    103.27.. 103.57   38.99..  39.49  h -0.27  v -0.272  n    20  gully
+    -22.13.. -21.83   32.99..  33.49  h -0.27  v -0.272  n    20  gully
+    -90.53.. -90.23   32.99..  33.49  h -0.27  v -0.272  n    20  gully
+    103.27.. 103.57   26.99..  27.49  h -0.27  v -0.272  n    20  gully
+    -22.13.. -21.83   20.99..  21.49  h -0.27  v -0.272  n    20  gully
+    -90.53.. -90.23   20.99..  21.49  h -0.27  v -0.272  n    20  gully
+      9.37..   9.87   -4.51..  -4.21  h -0.27  v -0.272  n    20  gully
+    -22.13.. -21.83    8.99..   9.49  h -0.27  v -0.272  n    20  gully
+    -90.53.. -90.23    8.99..   9.49  h -0.27  v -0.272  n    20  gully
+    103.27.. 103.57    2.99..   3.49  h -0.27  v -0.272  n    20  gully
+     89.57..  90.07   -4.51..  -4.21  h -0.27  v -0.272  n    20  gully
+     77.57..  78.07   -4.51..  -4.21  h -0.27  v -0.272  n    20  gully
+     65.57..  66.07   -4.51..  -4.21  h -0.27  v -0.272  n    20  gully
+     33.37..  33.87   -4.51..  -4.21  h -0.27  v -0.272  n    20  gully
+     21.37..  21.87   -4.51..  -4.21  h -0.27  v -0.272  n    20  gully
+     -2.63..  -2.13  -72.91.. -72.61  h -0.27  v -0.272  n    20  gully
+    -22.13.. -21.83  -59.51.. -58.91  h -0.27  v -0.272  n    20  gully
+    -71.13.. -70.53  -72.91.. -72.61  h -0.27  v -0.272  n    20  gully
+== STEPS: drawn floor and floor of the rules differ by more than 5.5 cm: 376 places, 8850 samples
+    124 x   6141  SM_Street_12m drawn lower than the rules
+    136 x   1260  SM_Alley_6m drawn lower than the rules
+     25 x    718  SM_Junction_L drawn lower than the rules
+     25 x    491  SM_Junction_T drawn lower than the rules
+     18 x     70  SM_Alley_Mouth_1m drawn lower than the rules
+      4 x     51  SM_Intersection drawn higher than the rules
+     34 x     35  SM_Intersection drawn lower than the rules
+      1 x     30  SM_Bld_Hotel drawn lower than the rules
+      4 x     25  SM_Junction_T drawn higher than the rules
+      1 x     15  SM_Bld_Hotel drawn higher than the rules
+      4 x     14  SM_Junction_L drawn higher than the rules
+    -22.13.. -21.73  -25.31.. -21.41  h -0.21  v -0.077  n    74  SM_Street_12m drawn lower than the rules
+    103.17.. 103.57  -67.31.. -63.41  h -0.21  v -0.077  n    74  SM_Street_12m drawn lower than the rules
+    -60.93.. -57.03   -4.51..  -4.11  h -0.21  v -0.077  n    74  SM_Street_12m drawn lower than the rules
+    103.17.. 103.57  -43.31.. -39.41  h -0.21  v -0.077  n    74  SM_Street_12m drawn lower than the rules
+    -22.13.. -21.73  -49.31.. -45.41  h -0.21  v -0.077  n    74  SM_Street_12m drawn lower than the rules
+    -84.93.. -81.03   -4.51..  -4.11  h -0.21  v -0.077  n    74  SM_Street_12m drawn lower than the rules
+    -22.13.. -21.73  -61.11.. -57.41  h -0.21  v -0.077  n    73  SM_Street_12m drawn lower than the rules
+    -22.13.. -21.73  -37.11.. -33.41  h -0.21  v -0.077  n    73  SM_Street_12m drawn lower than the rules
+     63.97..  67.87   -4.51..  -4.11  h -0.21  v -0.077  n    72  SM_Street_12m drawn lower than the rules
+    103.17.. 103.57   25.19..  28.89  h -0.21  v -0.077  n    72  SM_Street_12m drawn lower than the rules
+    103.17.. 103.57   13.19..  17.09  h -0.21  v -0.077  n    72  SM_Street_12m drawn lower than the rules
+    -22.13.. -21.73   31.19..  35.09  h -0.21  v -0.077  n    72  SM_Street_12m drawn lower than the rules
+    103.17.. 103.57   37.19..  41.09  h -0.21  v -0.077  n    72  SM_Street_12m drawn lower than the rules
+    103.17.. 103.57    1.19..   4.89  h -0.21  v -0.077  n    72  SM_Street_12m drawn lower than the rules
+    -22.13.. -21.73    7.19..  11.09  h -0.21  v -0.077  n    72  SM_Street_12m drawn lower than the rules
+    103.17.. 103.57  -31.21.. -27.51  h -0.21  v -0.077  n    70  SM_Street_12m drawn lower than the rules
+    -22.13.. -21.73   19.29..  22.99  h -0.21  v -0.077  n    70  SM_Street_12m drawn lower than the rules
+    103.17.. 103.57  -55.21.. -51.51  h -0.21  v -0.077  n    70  SM_Street_12m drawn lower than the rules
+   -102.13..-101.73   37.49..  40.69  h -0.21  v -0.080  n    70  SM_Street_12m drawn lower than the rules
+    -22.13.. -21.73   43.29..  46.99  h -0.21  v -0.077  n    70  SM_Street_12m drawn lower than the rules
+   -102.13..-101.73   49.49..  52.69  h -0.21  v -0.080  n    70  SM_Junction_L drawn lower than the rules
+    -48.83.. -45.13   -4.51..  -4.11  h -0.21  v -0.077  n    70  SM_Street_12m drawn lower than the rules
+    -34.03.. -30.93  -84.51.. -84.11  h -0.21  v -0.080  n    69  SM_Junction_T drawn lower than the rules
+    -22.03.. -18.93  -84.51.. -84.11  h -0.21  v -0.080  n    69  SM_Junction_T drawn lower than the rules
+     37.97..  41.07  -84.51.. -84.11  h -0.21  v -0.080  n    69  SM_Street_12m drawn lower than the rules
+    -90.53.. -87.33  -84.51.. -84.11  h -0.21  v -0.080  n    68  SM_Junction_L drawn lower than the rules
+   -102.13..-101.73   -6.91..  -3.71  h -0.21  v -0.080  n    68  SM_Junction_T drawn lower than the rules
+    -42.53.. -39.33  -84.51.. -84.11  h -0.21  v -0.080  n    68  SM_Street_12m drawn lower than the rules
+   -102.13..-101.73  -18.91.. -15.71  h -0.21  v -0.080  n    68  SM_Junction_T drawn lower than the rules
+    -98.93.. -96.23  -84.51.. -84.11  h -0.21  v -0.080  n    68  SM_Junction_L drawn lower than the rules
+   -102.13..-101.73  -66.91.. -63.71  h -0.21  v -0.080  n    68  SM_Street_12m drawn lower than the rules
+   -102.13..-101.73  -42.91.. -39.71  h -0.21  v -0.080  n    68  SM_Street_12m drawn lower than the rules
+      7.57..  10.77   -4.51..  -4.11  h -0.21  v -0.077  n    67  SM_Street_12m drawn lower than the rules
+   -102.13..-101.73   58.39..  61.09  h -0.21  v -0.080  n    65  SM_Junction_L drawn lower than the rules
+    106.37.. 109.07  -84.51.. -84.11  h -0.21  v -0.080  n    65  SM_Junction_L drawn lower than the rules
+     94.87..  97.37  -84.51.. -84.11  h -0.21  v -0.080  n    64  SM_Street_12m drawn lower than the rules
+      2.37..   4.97  -84.51.. -84.11  h -0.21  v -0.080  n    64  SM_Street_12m drawn lower than the rules
+     26.37..  28.97  -84.51.. -84.11  h -0.21  v -0.080  n    64  SM_Street_12m drawn lower than the rules
+   -102.13..-101.73  -78.51.. -75.71  h -0.21  v -0.080  n    64  SM_Junction_L drawn lower than the rules
+   -102.13..-101.73    1.69..   4.19  h -0.21  v -0.080  n    64  SM_Street_12m drawn lower than the rules
+== FIGHT: two things less than 2.5 mm apart, from above: 92 places, 889 samples
+     22 x    421  SM_Bld_Cafe / SM_Street_12m
+     18 x    236  SM_Street_12m / SM_Bld_Cafe
+      3 x     66  SM_Junction_L / SM_Bld_Cafe
+      6 x     45  SM_Street_12m / SM_Yards (same paint)
+      5 x     34  SM_Bld_Cafe / SM_Junction_L
+      8 x     30  SM_Street_12m / SM_Yards
+      2 x     11  SM_Street_12m / SM_Bld_Garage
+      2 x      9  SM_Bld_Garage / SM_Street_12m
+      2 x      9  SM_Bld_Hideout / SM_Street_12m
+      8 x      8  SM_Bld_Tenement / SM_Street_12m
+      5 x      7  SM_Street_12m / SM_SteamVent
+      3 x      5  SM_Alley_6m / SM_Bld_Garage
+      2 x      2  SM_Bld_Garage / SM_Alley_6m
+      2 x      2  SM_Bld_Tenement / SM_Junction_L
+      2 x      2  SM_SteamVent / SM_Street_12m
+      2 x      2  SM_Street_12m / SM_Bld_Tenement
+     38.07..  40.97   -0.01..   0.09  h  0.00  v  0.001  n    60  SM_Bld_Cafe / SM_Street_12m
+    -73.53.. -68.03  -20.21.. -20.21  h  0.00  v  0.002  n    56  SM_Bld_Cafe / SM_Street_12m
+     92.97..  98.47   -0.01..  -0.01  h  0.00  v  0.002  n    55  SM_Bld_Cafe / SM_Street_12m
+     31.77..  36.47  -88.61.. -88.61  h  0.00  v  0.002  n    48  SM_Bld_Cafe / SM_Street_12m
+      8.77..  12.47  -88.61.. -88.61  h  0.00  v  0.002  n    38  SM_Bld_Cafe / SM_Street_12m
+   -106.23..-106.23   18.19..  21.49  h  0.00  v  0.002  n    34  SM_Bld_Cafe / SM_Street_12m
+     36.37..  37.97   -0.01..   0.09  h  0.00  v  0.001  n    34  SM_Street_12m / SM_Bld_Cafe
+    -47.23.. -44.03  -88.61.. -88.61  h  0.00  v  0.002  n    33  SM_Bld_Cafe / SM_Street_12m
+     41.07..  42.27   -0.01..   0.09  h  0.00  v  0.001  n    26  SM_Street_12m / SM_Bld_Cafe
+   -106.23..-106.23  -88.31.. -85.81  h  0.00  v  0.002  n    26  SM_Junction_L / SM_Bld_Cafe
+    116.47.. 118.87  -88.61.. -88.61  h  0.00  v  0.002  n    25  SM_Junction_L / SM_Bld_Cafe
+   -106.23..-106.23   42.19..  44.49  h  0.00  v  0.002  n    24  SM_Bld_Cafe / SM_Street_12m
+     33.57..  34.27   -0.01..   0.09  h  0.00  v  0.000  n    16  SM_Street_12m / SM_Bld_Cafe
+   -106.23..-106.23   40.69..  42.09  h  0.00  v  0.002  n    15  SM_Street_12m / SM_Bld_Cafe
+   -106.23..-106.23   39.19..  40.59  h  0.00  v  0.001  n    15  SM_Bld_Cafe / SM_Street_12m
+    -43.93.. -42.53  -88.61.. -88.61  h  0.00  v  0.002  n    15  SM_Street_12m / SM_Bld_Cafe
+     12.57..  13.97  -88.61.. -88.61  h  0.00  v  0.002  n    15  SM_Street_12m / SM_Bld_Cafe
+   -106.23..-106.23  -84.21.. -82.81  h  0.00  v  0.002  n    15  SM_Junction_L / SM_Bld_Cafe
+   -106.23..-106.23   16.69..  18.09  h  0.00  v  0.002  n    15  SM_Street_12m / SM_Bld_Cafe
+   -106.23..-106.23  -85.71.. -84.31  h  0.00  v  0.001  n    15  SM_Bld_Cafe / SM_Junction_L
+     10.07..  10.97  -20.31.. -20.21  h -0.00  v  0.002  n    14  SM_Street_12m / SM_Yards (same paint)
+     78.47..  79.37  -20.31.. -20.21  h -0.00  v  0.002  n    13  SM_Street_12m / SM_Yards (same paint)
+   -106.23..-106.23   15.49..  16.59  h  0.00  v  0.001  n    12  SM_Bld_Cafe / SM_Street_12m
+   -106.23..-106.23   12.39..  13.49  h  0.00  v  0.001  n    12  SM_Street_12m / SM_Bld_Cafe
+     39.77..  40.87  -88.61.. -88.61  h  0.00  v  0.002  n    12  SM_Street_12m / SM_Bld_Cafe
+    -42.43.. -41.33  -88.61.. -88.61  h  0.00  v  0.001  n    12  SM_Bld_Cafe / SM_Street_12m
+    -39.23.. -38.13  -88.61.. -88.61  h  0.00  v  0.001  n    12  SM_Street_12m / SM_Bld_Cafe
+     16.77..  17.87  -88.61.. -88.61  h  0.00  v  0.002  n    12  SM_Street_12m / SM_Bld_Cafe
+   -106.23..-106.23   35.39..  36.49  h  0.00  v  0.001  n    12  SM_Street_12m / SM_Bld_Cafe
+     36.57..  37.67  -88.61.. -88.61  h  0.00  v  0.002  n    12  SM_Street_12m / SM_Bld_Cafe
+    115.37.. 116.37  -88.61.. -88.61  h  0.00  v  0.001  n    11  SM_Bld_Cafe / SM_Junction_L
+    -54.43.. -53.63    0.09..   0.09  h -0.00  v  0.002  n     9  SM_Street_12m / SM_Yards (same paint)
+     33.17..  33.47   -0.01..   0.09  h  0.00  v  0.002  n     8  SM_Bld_Cafe / SM_Street_12m
+   -106.23..-106.23   38.49..  39.09  h  0.00  v  0.002  n     7  SM_Street_12m / SM_Bld_Cafe
+     14.07..  14.67  -88.61.. -88.61  h  0.00  v  0.001  n     7  SM_Bld_Cafe / SM_Street_12m
+      7.67..   7.97  -20.31.. -20.21  h -0.00  v  0.002  n     6  SM_Street_12m / SM_Yards
+     89.37..  89.87   -0.01..  -0.01  h  0.00  v  0.002  n     6  SM_Street_12m / SM_Bld_Cafe
+     76.07..  76.37  -20.31.. -20.21  h -0.00  v  0.002  n     6  SM_Street_12m / SM_Yards
+     62.47..  62.57  -43.61.. -43.41  h  0.00  v  0.001  n     6  SM_Street_12m / SM_Bld_Garage
+     89.97..  90.47   -0.01..  -0.01  h  0.00  v  0.001  n     6  SM_Bld_Cafe / SM_Street_12m
+== BODY: free for his middle, but something is drawn within 17 cm of it (v: how deep his 30 cm go in): 106 places, 1391 samples
+     76 x    933  he can stand in SM_Bld_Tenement
+      6 x    125  he can stand in SM_DeliveryTruck
+      5 x    115  he can stand in SM_Bld_Hotel
+      8 x     96  he can stand in SM_Bld_Power
+      4 x     53  he can stand in SM_Newsstand
+      1 x     21  he can stand in SM_WaterTower
+      1 x     13  he can stand in Mover_door_stock
+      1 x     12  he can stand in Mover_door_connecting
+      1 x     12  he can stand in Mover_door_office
+      2 x     10  he can stand in SM_Bld_Cafe
+      1 x      1  he can stand in Mover_back_door
+     -5.33..   0.47  -68.71.. -68.71  h  0.00  v  0.195  n    59  he can stand in SM_Bld_Tenement
+     24.57..  25.97    3.19..   4.29  h  0.00  v  0.293  n    58  he can stand in SM_Bld_Hotel
+    -17.53.. -12.53  -68.71.. -68.71  h  0.00  v  0.195  n    51  he can stand in SM_Bld_Tenement
+     42.77..  42.87  -50.81.. -45.91  h  0.00  v  0.204  n    51  he can stand in SM_Bld_Tenement
+    -50.93.. -46.03  -68.81.. -68.71  h  0.00  v  0.204  n    51  he can stand in SM_Bld_Tenement
+    -85.93.. -81.03  -68.81.. -68.71  h  0.00  v  0.204  n    51  he can stand in SM_Bld_Tenement
+     72.97..  77.87  -68.71.. -68.71  h  0.00  v  0.204  n    50  he can stand in SM_Bld_Tenement
+     85.07..  88.17  -68.71.. -68.71  h  0.00  v  0.204  n    32  he can stand in SM_Bld_Tenement
+     31.27..  32.17    0.69..   1.69  h  0.00  v  0.292  n    32  he can stand in SM_Bld_Hotel
+     80.97..  83.17  -68.71.. -68.71  h  0.00  v  0.180  n    23  he can stand in SM_Bld_Tenement
+      3.57..   5.77  -68.71.. -68.71  h  0.00  v  0.180  n    23  he can stand in SM_Bld_Tenement
+     21.77..  22.07    0.69..   1.49  h  0.00  v  0.275  n    23  he can stand in SM_Bld_Hotel
+     -9.43..  -7.23  -68.71.. -68.71  h  0.00  v  0.180  n    23  he can stand in SM_Bld_Tenement
+    -42.93.. -40.73  -68.71.. -68.71  h  0.00  v  0.180  n    23  he can stand in SM_Bld_Tenement
+    -77.93.. -75.73  -68.71.. -68.71  h  0.00  v  0.180  n    23  he can stand in SM_Bld_Tenement
+     22.07..  24.17  -48.31.. -48.31  h  0.00  v  0.211  n    22  he can stand in SM_DeliveryTruck
+     42.77..  42.77  -42.71.. -40.61  h  0.00  v  0.180  n    22  he can stand in SM_Bld_Tenement
+    -71.93.. -71.93  -74.81.. -72.71  h  0.00  v  0.211  n    22  he can stand in SM_DeliveryTruck
+     94.17..  94.77   25.49..  25.69  h  0.00  v  0.287  n    21  he can stand in SM_WaterTower
+      8.87..   8.87  -84.31.. -82.31  h  0.00  v  0.200  n    21  he can stand in SM_DeliveryTruck
+     22.67..  24.57   19.29..  19.29  h  0.00  v  0.172  n    20  he can stand in SM_DeliveryTruck
+    -56.43.. -56.43   22.19..  24.09  h  0.00  v  0.172  n    20  he can stand in SM_DeliveryTruck
+    -73.93.. -73.93   -6.21..  -4.31  h  0.00  v  0.172  n    20  he can stand in SM_DeliveryTruck
+     27.87..  29.47  -19.91.. -19.91  h  0.00  v  0.160  n    17  he can stand in SM_Bld_Tenement
+    -40.53.. -38.93  -19.91.. -19.91  h  0.00  v  0.160  n    17  he can stand in SM_Bld_Tenement
+     20.77..  22.37  -19.91.. -19.91  h  0.00  v  0.160  n    17  he can stand in SM_Bld_Tenement
+     25.57..  27.17  -19.91.. -19.91  h  0.00  v  0.160  n    17  he can stand in SM_Bld_Tenement
+    -86.23.. -86.23  -47.51.. -45.91  h  0.00  v  0.160  n    17  he can stand in SM_Bld_Tenement
+    -86.23.. -86.23  -42.71.. -41.11  h  0.00  v  0.160  n    17  he can stand in SM_Bld_Tenement
+    -86.23.. -86.23  -40.41.. -38.81  h  0.00  v  0.160  n    17  he can stand in SM_Bld_Tenement
+     -7.13..  -5.53  -19.91.. -19.91  h  0.00  v  0.160  n    17  he can stand in SM_Bld_Tenement
+     -9.43..  -7.83  -19.91.. -19.91  h  0.00  v  0.160  n    17  he can stand in SM_Bld_Tenement
+    -14.23.. -12.63  -19.91.. -19.91  h  0.00  v  0.160  n    17  he can stand in SM_Bld_Tenement
+    -42.83.. -41.23  -19.91.. -19.91  h  0.00  v  0.160  n    17  he can stand in SM_Bld_Tenement
+    -60.63.. -59.03  -19.91.. -19.91  h  0.00  v  0.160  n    17  he can stand in SM_Bld_Tenement
+    -55.83.. -54.23  -19.91.. -19.91  h  0.00  v  0.160  n    17  he can stand in SM_Bld_Tenement
+    -53.53.. -51.93  -19.91.. -19.91  h  0.00  v  0.160  n    17  he can stand in SM_Bld_Tenement
+    -47.63.. -46.03  -19.91.. -19.91  h  0.00  v  0.160  n    17  he can stand in SM_Bld_Tenement
+     23.27..  23.57  -17.91.. -17.51  h  0.00  v  0.298  n    16  he can stand in SM_Newsstand
+     89.47..  90.87  -68.71.. -68.71  h  0.00  v  0.180  n    15  he can stand in SM_Bld_Tenement
+     19.57..  19.87  -17.91.. -17.51  h  0.00  v  0.290  n    14  he can stand in SM_Newsstand
+      3.07..   3.37    6.59..   6.89  h  0.00  v  0.270  n    13  he can stand in Mover_door_stock
+    118.87.. 118.87  -19.61.. -18.51  h  0.00  v  0.211  n    12  he can stand in SM_Bld_Power
+     -3.23..  -3.03    6.59..   6.89  h  0.00  v  0.270  n    12  he can stand in Mover_door_office
+    118.87.. 118.87  -16.01.. -14.91  h  0.00  v  0.211  n    12  he can stand in SM_Bld_Power
+    118.87.. 118.87  -12.41.. -11.31  h  0.00  v  0.211  n    12  he can stand in SM_Bld_Power
+    118.87.. 118.87   -8.81..  -7.71  h  0.00  v  0.211  n    12  he can stand in SM_Bld_Power
+    118.87.. 118.87   -5.21..  -4.11  h  0.00  v  0.211  n    12  he can stand in SM_Bld_Power
+    118.87.. 118.87   -1.61..  -0.51  h  0.00  v  0.211  n    12  he can stand in SM_Bld_Power
+     68.07..  68.37  -30.21.. -29.91  h  0.00  v  0.293  n    12  he can stand in SM_Newsstand
+    118.87.. 118.87    1.99..   3.09  h  0.00  v  0.211  n    12  he can stand in SM_Bld_Power
+     -0.13..   0.17    7.79..   7.99  h  0.00  v  0.289  n    12  he can stand in Mover_door_connecting
+    118.87.. 118.87  -23.21.. -22.11  h  0.00  v  0.211  n    12  he can stand in SM_Bld_Power
+     64.37..  64.57  -30.21.. -29.91  h  0.00  v  0.293  n    11  he can stand in SM_Newsstand
+     95.27..  96.17  -68.71.. -68.71  h  0.00  v  0.180  n    10  he can stand in SM_Bld_Tenement
+     42.77..  42.77  -38.71.. -37.91  h  0.00  v  0.131  n     9  he can stand in SM_Bld_Tenement
+     98.07..  98.87  -68.71.. -68.71  h  0.00  v  0.131  n     9  he can stand in SM_Bld_Tenement
+      7.67..   8.47  -68.71.. -68.71  h  0.00  v  0.131  n     9  he can stand in SM_Bld_Tenement
+    -38.83.. -38.03  -68.71.. -68.71  h  0.00  v  0.131  n     9  he can stand in SM_Bld_Tenement
+    -73.83.. -73.03  -68.71.. -68.71  h  0.00  v  0.131  n     9  he can stand in SM_Bld_Tenement
+== AIR: he is stopped where nothing is drawn: 237 places, 815 samples
+     58 x    108  nothing drawn here; box 0.72 x 0.72, h 0.00..6.20, kind 2; next thing SM_Elevated_Bay
+      7 x     97  nothing drawn here; box 10.00 x 12.00, h 0.00..19.10, kind 0; next thing nothing
+      8 x     84  nothing drawn here; box 0.40 x 0.40, h 0.00..3.40, kind 2; next thing SM_DeliveryTruck
+      2 x     65  nothing drawn here; box 14.00 x 12.00, h 0.00..18.00, kind 0; next thing nothing
+      4 x     59  nothing drawn here; box 2.30 x 161.32, h 0.00..20.00, kind 0; next thing nothing
+      5 x     44  nothing drawn here; box 2.48 x 1.20, h 0.00..1.00, kind 1; next thing SM_DeliveryTruck
+     27 x     33  nothing drawn here; box 0.40 x 0.40, h 0.00..3.40, kind 2; next thing SM_Sedan
+      2 x     25  nothing drawn here; box 14.00 x 12.00, h 0.00..6.40, kind 0; next thing nothing
+      8 x     23  nothing drawn here; box 2.94 x 0.32, h 0.00..2.20, kind 1; next thing SM_AlleyPipes
+      2 x     20  nothing drawn here; box 14.00 x 12.00, h 0.00..6.40, kind 0; next thing SM_DeliveryTruck
+      2 x     18  nothing drawn here; box 3.28 x 0.94, h 0.00..0.60, kind 1; next thing SM_DeliveryTruck
+      2 x     18  nothing drawn here; box 0.85 x 0.80, h 0.70..3.20, kind 1; next thing nothing
+      2 x     16  nothing drawn here; box 0.12 x 18.10, h 0.00..2.60, kind 1; next thing SM_DeliveryTruck
+      1 x     14  nothing drawn here; box 14.00 x 12.00, h 0.00..18.00, kind 0; next thing SM_TrashCan
+      6 x     14  nothing drawn here; box 2.84 x 1.04, h 0.00..1.21, kind 1; next thing SM_Dumpster_Period
+      9 x     14  nothing drawn here; box 0.40 x 0.40, h 0.00..3.40, kind 2; next thing SM_Sedan_Maroon
+      9 x     12  nothing drawn here; box 2.48 x 1.20, h 0.00..1.00, kind 1; next thing SM_Sedan
+      1 x     11  nothing drawn here; box 19.80 x 12.00, h 0.00..18.00, kind 0; next thing SM_Crate
+      1 x     10  nothing drawn here; box 229.76 x 2.30, h 0.00..20.00, kind 0; next thing SM_DeliveryTruck
+      1 x      9  nothing drawn here; box 10.00 x 12.00, h 0.00..19.10, kind 0; next thing SM_DeliveryTruck
+      1 x      9  nothing drawn here; box 2.84 x 1.04, h 0.00..1.21, kind 1; next thing SM_DeliveryTruck
+      1 x      8  nothing drawn here; box 0.80 x 0.80, h 0.00..0.74, kind 1; next thing SM_DeliveryTruck
+      7 x      8  nothing drawn here; box 0.40 x 0.40, h 0.00..3.40, kind 2; next thing SM_Taxi
+      8 x      8  nothing drawn here; box 0.40 x 0.40, h 0.00..0.79, kind 1; next thing SM_Sedan
+      4 x      7  nothing drawn here; box 1.00 x 1.00, h 0.00..0.80, kind 1; next thing nothing
+    -79.23.. -78.23   48.29..  48.49  h  0.00  v  1.000  n    33  nothing drawn here; box 14.00 x 12.00, h 0.00..18.00, kind 0; next thing nothing
+     12.97..  14.47   -0.21..  -0.11  h  0.00  v  1.000  n    32  nothing drawn here; box 14.00 x 12.00, h 0.00..18.00, kind 0; next thing nothing
+    118.97.. 118.97  -88.11.. -85.51  h  0.00  v  1.000  n    27  nothing drawn here; box 2.30 x 161.32, h 0.00..20.00, kind 0; next thing nothing
+     28.17..  28.67   48.29..  48.49  h  0.00  v  1.000  n    18  nothing drawn here; box 10.00 x 12.00, h 0.00..19.10, kind 0; next thing nothing
+     70.07..  70.57   48.29..  48.49  h  0.00  v  1.000  n    18  nothing drawn here; box 10.00 x 12.00, h 0.00..19.10, kind 0; next thing nothing
+    118.97.. 118.97  -10.91..  -9.21  h  0.00  v  1.000  n    18  nothing drawn here; box 2.30 x 161.32, h 0.00..20.00, kind 0; next thing nothing
+    -47.03.. -46.73  -16.21.. -15.11  h  0.00  v  1.000  n    16  nothing drawn here; box 0.40 x 0.40, h 0.00..3.40, kind 2; next thing SM_DeliveryTruck
+    -40.73.. -40.33   48.29..  48.49  h  0.00  v  1.000  n    15  nothing drawn here; box 10.00 x 12.00, h 0.00..19.10, kind 0; next thing nothing
+    -46.93.. -46.73  -14.61.. -13.61  h  0.00  v  1.000  n    15  nothing drawn here; box 0.40 x 0.40, h 0.00..3.40, kind 2; next thing SM_DeliveryTruck
+    -79.73.. -79.33   48.29..  48.49  h  0.00  v  1.000  n    14  nothing drawn here; box 14.00 x 12.00, h 0.00..18.00, kind 0; next thing SM_TrashCan
+     62.67..  62.67  -42.91.. -41.71  h  0.00  v  1.000  n    13  nothing drawn here; box 14.00 x 12.00, h 0.00..6.40, kind 0; next thing nothing
+     22.87..  23.37  -68.61.. -68.51  h  0.00  v  1.000  n    12  nothing drawn here; box 10.00 x 12.00, h 0.00..19.10, kind 0; next thing nothing
+     91.27..  91.77   -0.21..  -0.11  h  0.00  v  1.000  n    12  nothing drawn here; box 10.00 x 12.00, h 0.00..19.10, kind 0; next thing nothing
+     93.77..  94.07  -82.71.. -82.01  h  0.00  v  1.000  n    12  nothing drawn here; box 2.48 x 1.20, h 0.00..1.00, kind 1; next thing SM_DeliveryTruck
+    -58.53.. -58.23  -82.71.. -82.01  h  0.00  v  1.000  n    12  nothing drawn here; box 0.40 x 0.40, h 0.00..3.40, kind 2; next thing SM_DeliveryTruck
+     65.27..  65.77  -68.61.. -68.51  h  0.00  v  1.000  n    12  nothing drawn here; box 10.00 x 12.00, h 0.00..19.10, kind 0; next thing nothing
+     62.67..  62.67  -40.91.. -39.81  h  0.00  v  1.000  n    12  nothing drawn here; box 14.00 x 12.00, h 0.00..6.40, kind 0; next thing nothing
+     79.27..  79.27  -30.01.. -29.01  h  0.00  v  1.000  n    11  nothing drawn here; box 19.80 x 12.00, h 0.00..18.00, kind 0; next thing SM_Crate
+     21.77..  22.37  -42.01.. -41.81  h  0.00  v  1.000  n    10  nothing drawn here; box 14.00 x 12.00, h 0.00..6.40, kind 0; next thing SM_DeliveryTruck
+     93.87..  94.07  -84.61.. -84.01  h  0.00  v  1.000  n    10  nothing drawn here; box 2.48 x 1.20, h 0.00..1.00, kind 1; next thing SM_DeliveryTruck
+     92.67..  92.87   52.29..  52.89  h  0.00  v  1.000  n    10  nothing drawn here; box 2.48 x 1.20, h 0.00..1.00, kind 1; next thing SM_DeliveryTruck
+     23.77..  24.37  -42.01.. -41.81  h  0.00  v  1.000  n    10  nothing drawn here; box 14.00 x 12.00, h 0.00..6.40, kind 0; next thing SM_DeliveryTruck
+    -58.43.. -58.23  -84.61.. -84.01  h  0.00  v  1.000  n    10  nothing drawn here; box 229.76 x 2.30, h 0.00..20.00, kind 0; next thing SM_DeliveryTruck
+    -66.73.. -66.33  -20.11.. -20.01  h  0.00  v  1.000  n    10  nothing drawn here; box 10.00 x 12.00, h 0.00..19.10, kind 0; next thing nothing
+     24.47..  24.87   25.59..  25.79  h  0.00  v  1.000  n     9  nothing drawn here; box 2.84 x 1.04, h 0.00..1.21, kind 1; next thing SM_DeliveryTruck
+     24.67..  25.27    0.89..   0.99  h  0.00  v  1.000  n     9  nothing drawn here; box 0.85 x 0.80, h 0.70..3.20, kind 1; next thing nothing
+     15.17..  15.37  -84.61.. -84.11  h  0.00  v  1.000  n     9  nothing drawn here; box 0.40 x 0.40, h 0.00..3.40, kind 2; next thing SM_DeliveryTruck
+     40.17..  40.37   54.29..  54.79  h  0.00  v  1.000  n     9  nothing drawn here; box 3.28 x 0.94, h 0.00..0.60, kind 1; next thing SM_DeliveryTruck
+     23.97..  24.17   54.29..  54.79  h  0.00  v  1.000  n     9  nothing drawn here; box 0.40 x 0.40, h 0.00..3.40, kind 2; next thing SM_DeliveryTruck
+     28.07..  28.67    0.89..   0.99  h  0.00  v  1.000  n     9  nothing drawn here; box 0.85 x 0.80, h 0.70..3.20, kind 1; next thing nothing
+     15.17..  15.37  -82.61.. -82.01  h  0.00  v  1.000  n     9  nothing drawn here; box 0.40 x 0.40, h 0.00..3.40, kind 2; next thing SM_DeliveryTruck
+     23.97..  24.17   52.29..  52.79  h  0.00  v  1.000  n     9  nothing drawn here; box 10.00 x 12.00, h 0.00..19.10, kind 0; next thing SM_DeliveryTruck
+     40.17..  40.37   52.29..  52.79  h  0.00  v  1.000  n     9  nothing drawn here; box 3.28 x 0.94, h 0.00..0.60, kind 1; next thing SM_DeliveryTruck
+    -80.43.. -80.23   -6.61..  -6.21  h  0.00  v  1.000  n     8  nothing drawn here; box 0.40 x 0.40, h 0.00..3.40, kind 2; next thing SM_DeliveryTruck
+    -62.93.. -62.73   21.79..  22.19  h  0.00  v  1.000  n     8  nothing drawn here; box 0.12 x 18.10, h 0.00..2.60, kind 1; next thing SM_DeliveryTruck
+    -80.43.. -80.23   -4.41..  -4.01  h  0.00  v  1.000  n     8  nothing drawn here; box 2.48 x 1.20, h 0.00..1.00, kind 1; next thing SM_DeliveryTruck
+    -62.93.. -62.73   23.99..  24.39  h  0.00  v  

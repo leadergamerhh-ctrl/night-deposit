@@ -1,0 +1,138 @@
+3893786 triangles below 7 m
+760 drives, 36 did not fit
+back lanes: 81937 pictures; eye within 5 cm of a drawn thing 73 (0.09 %), nearest 0.000 m; car wholly hidden 37, longest 0.22 s
+   near SM_Bld_Cafe 3
+   near SM_Bld_Garage 1
+   near SM_Bld_Hideout 2
+   near SM_Bld_Tenement 1
+   near SM_Bld_VelvetHour 2
+   near SM_Elevated_Bay 47
+   near SM_Hideout_Room 7
+   near SM_StreetLamp 5
+   near SM_WaterTower 5
+   hidden by SM_Bld_Hideout 5
+   hidden by SM_Elevated_Bay 3
+   hidden by SM_Hideout_Lane 2
+   hidden by SM_Hideout_Room 4
+   hidden by SM_StreetLamp 1
+   hidden by SM_WaterTower 22
+   car -50.2 -54.3 -90 eye -49.97 -48.74 2.56 gap 0.030
+   car -16.9 -54.3 -90 eye -20.79 -58.55 3.90 gap 0.018
+   car 40.5 14.1 -90 eye 40.69 12.34 2.74 gap 0.047
+   car 62.7 14.1 -90 eye 57.31 12.27 6.00 gap 0.011
+   car 62.7 34.1 -90 eye 57.26 35.97 5.89 gap 0.019
+   car 64.9 34.1 90 eye 64.98 35.91 2.76 gap 0.050
+   car 95.0 34.1 90 eye 93.31 28.43 4.63 gap 0.042
+   car 96.3 34.1 90 eye 96.00 28.25 3.05 gap 0.023
+   car 94.1 34.1 90 eye 95.72 28.38 5.09 gap 0.016
+   car -77.3 27.1 90 eye -79.92 25.03 4.37 gap 0.005
+   car -77.4 27.1 90 eye -80.09 24.99 4.37 gap 0.047
+   car -78.5 27.1 90 eye -81.40 25.28 4.49 gap 0.044
+   car -81.4 27.1 90 eye -84.36 25.36 4.49 gap 0.022
+   car -53.2 7.8 -180 eye -50.39 10.27 4.24 gap 0.019
+   car -54.1 14.1 -90 eye -50.45 9.90 3.59 gap 0.031
+   car 54.2 -42.8 15 eye 57.51 -47.46 6.00 gap 0.033
+   car 54.1 -42.7 15 eye 57.46 -47.38 6.01 gap 0.027
+   car 54.1 -42.6 15 eye 57.42 -47.30 6.01 gap 0.021
+   car 54.1 -42.5 15 eye 57.37 -47.22 6.02 gap 0.015
+   car 54.0 -42.4 15 eye 57.33 -47.13 6.03 gap 0.009
+   car 54.0 -42.3 15 eye 57.28 -47.04 6.03 gap 0.003
+   car 54.0 -42.2 15 eye 57.23 -46.95 6.04 gap 0.003
+   car 54.0 -42.1 15 eye 57.18 -46.85 6.04 gap 0.009
+   car 53.9 -42.0 15 eye 57.13 -46.76 6.05 gap 0.008
+   car 53.9 -41.8 15 eye 57.08 -46.66 6.06 gap 0.044
+   car 46.7 -35.0 75 eye 47.95 -40.63 6.06 gap 0.024
+   car 51.0 17.0 -45 eye 48.22 22.04 6.02 gap 0.012
+   car 54.0 41.9 165 eye 49.86 37.89 6.00 gap 0.018
+   car 54.0 41.8 165 eye 49.84 37.81 6.00 gap 0.045
+   car 53.9 41.7 165 eye 49.82 37.73 6.01 gap 0.011
+   car 52.3 34.1 -90 eye 57.23 37.06 6.08 gap 0.036
+   car 52.4 34.1 -90 eye 57.41 37.07 6.09 gap 0.024
+   car 51.0 34.1 90 eye 48.30 39.05 5.99 gap 0.045
+   car 50.8 34.1 90 eye 48.27 39.15 6.01 gap 0.026
+   car 53.4 -54.3 -89 eye 49.21 -58.03 5.87 gap 0.018
+   car 110.7 -40.5 46 eye 116.07 -42.20 4.08 gap 0.037
+   car 53.2 18.2 -135 eye 57.42 22.08 5.98 gap 0.038
+   longest hidden at car 94.0 34.1 90 eye 95.58 28.38 4.81
+lanes, close to a wall: 26586 pictures; eye within 5 cm of a drawn thing 9 (0.03 %), nearest 0.007 m; car wholly hidden 0, longest 0.00 s
+   near SM_AlleyPipes 2
+   near SM_Bld_Garage 2
+   near SM_Bld_Tenement 5
+   car -49.0 -53.5 55 eye -49.94 -51.36 3.93 gap 0.042
+   car -49.0 -53.5 55 eye -49.99 -51.28 4.00 gap 0.048
+   car -15.4 -35.8 -90 eye -15.01 -32.54 2.63 gap 0.031
+   car -13.6 -33.6 85 eye -17.56 -37.80 0.56 gap 0.024
+   car -13.7 -33.6 85 eye -17.57 -37.87 0.56 gap 0.007
+   car -75.7 14.8 -101 eye -75.56 12.32 2.75 gap 0.044
+   car 15.8 14.6 -95 eye 10.87 12.24 1.75 gap 0.036
+   car -2.4 33.9 -84 eye -2.43 35.93 2.75 gap 0.045
+   car 7.2 33.0 -94 eye 2.40 36.03 0.49 gap 0.036
+   longest hidden at car 0.0 0.0 0 eye 0.00 0.00 0.00
+pavement: 70883 pictures; eye within 5 cm of a drawn thing 35 (0.05 %), nearest 0.002 m; car wholly hidden 27, longest 0.20 s
+   near SM_Bld_Cafe 2
+   near SM_Bld_Hideout 1
+   near SM_Bld_Tenement 3
+   near SM_Elevated_Bay 6
+   near SM_NeonArrow 6
+   near SM_StreetLamp 16
+   near SM_WaterTower 1
+   hidden by SM_Bld_Tenement 1
+   hidden by SM_Elevated_Bay 4
+   hidden by SM_PhoneBooth 1
+   hidden by SM_StreetLamp 9
+   hidden by SM_WaterTower 12
+   car -47.3 -3.0 -131 eye -44.12 -3.21 4.31 gap 0.017
+   car 29.3 -18.3 82 eye 32.77 -16.97 4.31 gap 0.038
+   car 27.8 -18.1 82 eye 33.07 -17.03 4.06 gap 0.037
+   car -64.0 -70.2 -80 eye -63.71 -69.73 2.62 gap 0.038
+   car -64.2 -70.3 -80 eye -63.91 -69.75 2.63 gap 0.045
+   car 6.1 49.8 -90 eye 3.64 51.39 4.42 gap 0.018
+   car 6.1 49.8 -90 eye 3.59 51.33 4.37 gap 0.012
+   car 10.4 53.3 -69 eye 14.03 48.93 0.37 gap 0.006
+   car 10.4 53.3 -69 eye 13.84 48.77 0.37 gap 0.006
+   car 21.9 51.3 43 eye 19.23 51.28 4.09 gap 0.018
+   car 21.9 51.3 42 eye 19.13 51.41 4.20 gap 0.005
+   car 21.9 51.4 41 eye 19.04 51.53 4.30 gap 0.044
+   car 37.0 51.5 62 eye 33.75 51.42 3.82 gap 0.038
+   car 37.0 51.5 62 eye 33.64 51.41 3.93 gap 0.002
+   car 37.0 51.5 62 eye 33.52 51.40 4.04 gap 0.039
+   car 36.9 51.5 63 eye 33.20 51.38 4.36 gap 0.023
+   car 36.9 51.5 63 eye 33.10 51.36 4.47 gap 0.046
+   car 36.9 51.5 63 eye 33.00 51.35 4.59 gap 0.002
+   car 85.4 51.2 -53 eye 89.16 51.25 4.26 gap 0.022
+   car 85.4 51.3 -53 eye 89.28 51.40 4.50 gap 0.027
+   car -19.1 34.9 0 eye -17.62 29.19 0.52 gap 0.039
+   car 61.2 40.1 -180 eye 62.64 45.53 5.91 gap 0.020
+   car 61.2 40.0 -180 eye 62.67 45.50 5.91 gap 0.025
+   car 61.2 40.0 -180 eye 62.71 45.46 5.91 gap 0.009
+   car 61.2 40.0 -180 eye 62.74 45.43 5.92 gap 0.044
+   car 61.2 40.0 -180 eye 62.78 45.40 5.92 gap 0.025
+   car 61.2 39.9 -180 eye 62.81 45.36 5.92 gap 0.010
+   car 100.2 27.7 -180 eye 94.72 26.03 6.02 gap 0.013
+   car -89.0 26.5 0 eye -86.05 31.11 1.89 gap 0.033
+   car 44.7 -39.8 -179 eye 48.02 -43.44 5.44 gap 0.042
+   car 44.7 -39.8 -179 eye 48.20 -43.31 5.45 gap 0.046
+   car 59.4 -55.3 -165 eye 57.56 -49.66 6.03 gap 0.045
+   car 59.4 -55.4 -165 eye 57.45 -49.78 6.08 gap 0.039
+   car 59.4 -55.4 -166 eye 57.34 -49.91 6.12 gap 0.008
+   car 57.2 29.5 -23 eye 57.38 24.87 5.29 gap 0.025
+   longest hidden at car 100.2 27.7 -180 eye 94.72 26.03 6.02
+streets: 43799 pictures; eye within 5 cm of a drawn thing 14 (0.03 %), nearest 0.020 m; car wholly hidden 2, longest 0.02 s
+   near SM_Elevated_Bay 12
+   near SM_StreetLamp 2
+   hidden by SM_StreetLamp 2
+   car -98.1 25.3 -180 eye -103.04 22.03 4.62 gap 0.042
+   car -98.1 25.2 -180 eye -103.29 22.28 4.36 gap 0.048
+   car 54.6 -30.5 0 eye 57.53 -25.63 5.99 gap 0.044
+   car 54.6 -30.4 0 eye 57.54 -25.53 6.00 gap 0.038
+   car 54.6 -30.3 0 eye 57.55 -25.44 6.01 gap 0.034
+   car 54.6 -30.2 0 eye 57.55 -25.34 6.02 gap 0.035
+   car 54.6 -30.1 0 eye 57.56 -25.25 6.03 gap 0.039
+   car 54.6 -30.1 0 eye 57.56 -25.16 6.04 gap 0.044
+   car 54.6 -30.0 0 eye 57.57 -25.07 6.04 gap 0.050
+   car 53.1 -23.8 -26 eye 48.27 -20.95 6.00 gap 0.034
+   car 53.1 -23.8 -26 eye 48.17 -21.10 6.00 gap 0.031
+   car 53.2 -23.7 -26 eye 48.08 -21.26 6.01 gap 0.027
+   car 53.2 -23.7 -26 eye 48.00 -21.43 6.01 gap 0.023
+   car 53.2 -23.6 -26 eye 47.93 -21.60 6.02 gap 0.020
+   longest hidden at car -98.1 25.3 -180 eye -103.17 22.15 4.49

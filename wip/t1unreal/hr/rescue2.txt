@@ -1,0 +1,11 @@
+LOG NR_GAME light: simple, exposure 3.25, sky 3.40, mist 1.00 of the map
+LOG NR_GAME town: 21 movers, 19 panes, 48 traffic lights, 117 lamps, 7 of the shop, 6 at home, 27 neon signs, 8 roofs, 10 signs
+LOG NR_GAME sound: 443 takes and 306 lines wanted, 0 missing, music ready
+LOG NR_GAME quality 1: level 1, 85 percent of the dots
+PASS on_foot_comes_back 38 of 38
+PASS in_a_car 
+PASS by_car_comes_back 23 of 23
+PASS in_a_job_comes_back 11 of 11
+PASS rain drops outside 5267067, garage 0, shop 0, car 0; panes wrong 0, dash wrong 0
+worst picture 123.7 ms, mean 1.21 ms, 22656 pictures
+ALL OK

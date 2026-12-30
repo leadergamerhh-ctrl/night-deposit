@@ -1,0 +1,16 @@
+way                                         runs  home caught   lost  stuck  foot  cars  loud  job s ride s
+quiet, back door                              10    10      0      0      0     0     0   10%    185     41
+quiet, skylight                               10     9      1      0      0     0     2   50%    190     78
+quiet, cellar grate                           10    10      0      0      0     0     1   40%    208     63
+loud, open front door, out by the alley       10    10      0      0      0     0     1  100%    214    135
+loud, open front door, out by the street      10    10      0      0      0     0     0  100%    232    174
+loud, front smashed, out by the alley         10    10      0      0      0     0     3  100%    215    133
+loud, front smashed, out by the street        10    10      0      0      0     0     3  100%    232    193
+loud, back door, out by the alley             10     9      1      0      0     0     5  100%    210    152
+loud, back door, out by the street            10    10      0      0      0     0     1  100%    233    181
+loud, skylight, out by the street             10    10      0      0      0     0     0  100%    222    207
+loud, cellar grate, out by the alley          10     9      1      0      0     0     2  100%    212    133
+quiet, back door, last part on foot           10    10      0      0      0     9     0   20%    174     35
+loud, front smashed, last part on foot        10    10      0      0      0     9     0  100%    227    149
+policemen who appeared where the player could see it: 0
+routes: 15 passed, 0 failed

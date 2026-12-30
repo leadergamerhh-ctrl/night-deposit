@@ -63,6 +63,7 @@ public:
 		const float Q = M * O.Shake; Trauma = std::max(0.f, Trauma - Dt * 1.5f); const float N = Trauma * Trauma * Q; Side = Kx.Step(Dt) * Q + N * .035f * std::sin(Time * 47.f + 1.f); Up = Ky.Step(Dt) * M + N * .035f * std::sin(Time * 59.f); Back = Kz.Step(Dt) * Q; Tilt = Kr.Step(Dt) * Q + N * .030f * std::sin(Time * 41.f + 2.f); if (Train > 0.f) { Train -= Dt; const float K = std::min(1.f, Train) * Q; Up += std::sin(Time * 61.f) * .0035f * K; Tilt += std::sin(Time * 37.f) * .0012f * K; }
 		Settle(S); Out.Ads = AdsOf(S); Out.bScoped = GunFeels[int(S.Gun) & 3].bScope && Out.Ads > 0.93f && !S.Driving() && S.InCar <= 0.f;
 		if (S.Driving()) Wheel(R, O, I, Dt); else if (S.InCar > 0.f) Sit(S, O, Dt, M); else if (S.Dial > 0.f) Dialling(Dt); else Walk(R, O, I, Dt, M);
+		if (!Fine(Out.Eye)) { const nrt::Sight Kept = Good; Reset(); Good = Kept; if (!std::isfinite(Yaw + Pitch)) { Yaw = Kept.Yaw; Pitch = Kept.Pitch; } Out.Eye = Now = Good; Out.bSwitch = true; } else Good = Out.Eye; // one place that is no number must not stay in what the eye remembers
 		Out.Mode = Mode; Out.Into = Mode == EEye::Drive || Mode == EEye::Seat || bDoor ? K_ : 1.f; Out.bCabin = Mode == EEye::Seat || (Mode == EEye::Drive && O.bSeat);
 		Out.bHands = !Out.bScoped && S.Dial <= 0.f && S.Stage < 4.f && (Mode == EEye::Foot ? !(bDoor && K_ < 0.55f) : Mode == EEye::Drive && O.bSeat && K_ >= 0.6f); return Out;
 	}
@@ -79,7 +80,8 @@ public:
 	}
 
 private:
-	Sees Out; nrt::Sight From, Now; nrt::Viewer Car; EEye Mode = EEye::None; float K_ = 1.f, T_ = 0.f, Time = 0.f; bool bDoor = false, bPlaced = false, bFloor = false; float X = 0.f, Y = 0.f, SideIn = 1.f, SeatX = 0.f, SeatY = 0.f, SeatYaw = 0.f; bool bTruck = false;
+	static bool Fine(const nrt::Sight& E) { return std::isfinite(E.X + E.Y + E.Z + E.Yaw + E.Pitch + E.Roll + E.Up); }
+	Sees Out; nrt::Sight From, Now, Good; nrt::Viewer Car; EEye Mode = EEye::None; float K_ = 1.f, T_ = 0.f, Time = 0.f; bool bDoor = false, bPlaced = false, bFloor = false; float X = 0.f, Y = 0.f, SideIn = 1.f, SeatX = 0.f, SeatY = 0.f, SeatYaw = 0.f; bool bTruck = false;
 	float SlipX = 0.f, SlipY = 0.f, Rise = 0.f, Floor_ = 0.f, Amp = 0.f, Roll = 0.f, Add = 0.f, Scope = 0.f, Trauma = 0.f, Train = 0.f, Side = 0.f, Up = 0.f, Back = 0.f, Tilt = 0.f, KickP = 0.f, KickY = 0.f, PullP = 0.f, PullY = 0.f; float Tight = 0.f, Wide_[8] = {1.6f, 1.6f, 1.6f, 1.6f, 1.6f, 1.6f, 1.6f, 1.6f}; int Turn_ = 0; Spring Kx{230.f, 22.f}, Ky{130.f, 16.f}, Kz{260.f, 24.f}, Kr{190.f, 18.f}; Rumble Rumble_; uint32_t Dice = 77;
 	float Any() { Dice = Dice * 1664525u + 1013904223u; return float(Dice >> 16) / 32768.f - 1.f; }
 	void Feel(Rumble R) { if (R.Strong + R.Weak >= Rumble_.Strong + Rumble_.Weak) Rumble_ = R; }

@@ -1,0 +1,18 @@
+PASS main_first_run 29 checks 
+     town_groups 897 things in 57 groups
+     town_lights 354 lamps
+     town_signs 24 landmarks and signs
+     town_shop 87 pieces, 21 of them move or can be taken, 19 panes
+     town_hideout 17 places in the hideout
+     town_solid everything that stops somebody has its model
+PASS main_second_run 227 imports at first, 0 later; things in the maps {'/Game/NickelRain/Maps/L_PortSorrow': 635, '/Game/NickelRain/Maps/L_TestRoom': 7}
+PASS main_every_row_stands 897 copies for 816 rows 
+PASS main_every_lamp_shines 354
+PASS main_signals 48
+PASS main_movers []
+PASS main_lamps_of_the_shop model, light, cone and dust each
+PASS main_every_slot_dressed []
+PASS main_draws 635 material slots in 57 groups
+PASS main_home 17 places, the bell swings
+PASS main_without_code 897 things in 57 groups; /Script/NickelRain.NRTownGroup is not in the compiled code, so they stand one by one
+TOWN CHECK OK

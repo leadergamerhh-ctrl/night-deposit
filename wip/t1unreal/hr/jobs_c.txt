@@ -1,0 +1,99 @@
+LOG NR_GAME light: simple, exposure 3.25, sky 3.40, mist 1.00 of the map
+LOG NR_GAME town: 21 movers, 19 panes, 48 traffic lights, 117 lamps, 7 of the shop, 6 at home, 27 neon signs, 8 roofs, 10 signs
+LOG NR_GAME sound: 443 takes and 306 lines wanted, 0 missing, music ready
+LOG NR_GAME quality 1: level 1, 85 percent of the dots
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 86.1
+SHOT 560 103.1
+SHOT 560 83.9
+SHOT 560 83.9
+PASS NIGHT  7 loud front, street, Union and northern alley seed 18: PAID $163, loaded 5, bags lost 0, loud, car in the street, clock 401 ride 199 s, on foot 1 s, longest stand 14 s at 45.0 -75.3, heat 3, way: Canal/Union NorthAlley back_gate hideout garage_door Quay/lane Canal/Quay court; jump 2.68; 174 s of work
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 560 103.1
+PASS NIGHT  8 loud front, alley                            seed 19: PAID $121, loaded 4, bags lost 0, loud, car in the alley, clock 315 ride 120 s, on foot 1 s, longest stand 14 s at -30.6 -14.9, heat 3, way: alley Canal/Union phone_booth Canal/Railway Chandler/Union UnionNorth NorthAlley back_gate hideout garage_door; jump 2.70; 100 s of work
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 560 103.1
+PASS NIGHT  9 loud back, alley                             seed 20: PAID $333, loaded 6, bags lost 2, loud, car in the alley, clock 590 ride 374 s, on foot 4 s, longest stand 32 s at -56.2 -7.3, heat 4, way: alley Canal/Union court Canal/Railway phone_booth NorthAlley back_gate hideout garage_door Quay/lane; jump 2.66; 163 s of work
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 86.1
+PASS NIGHT 10 loud back, street                            seed 21: PAID $385, loaded 7, bags lost 3, loud, car in the street, clock 374 ride 140 s, on foot 2 s, longest stand 11 s at 53.2 48.2, heat 4, way: Canal/Union Canal/Quay Quay/lane garage_door Chandler/Quay Chandler/Union UnionNorth NorthAlley back_gate hideout; jump 2.60; 151 s of work
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 560 103.1
+PASS NIGHT 11 loud skylight, street                        seed 22: PAID $136, loaded 4, bags lost 0, loud, car in the street, clock 528 ride 324 s, on foot 2 s, longest stand 7 s at 55.6 53.5, heat 3, way: Canal/Union Canal/Quay Quay/lane garage_door Chandler/Quay Chandler/Union hideout; jump 5.51; 117 s of work
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 86.1
+SHOT 560 86.1
+SHOT 560 86.1
+SHOT 560 103.1
+PASS NIGHT 12 loud grate, alley                            seed 23: lost $0, loaded 7, bags lost 3, loud, car in the alley, clock 345 ride 113 s, on foot 5 s, longest stand 48 s at 28.3 -84.7, heat 3, way: alley Canal/Union; jump 3.16; 76 s of work
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 560 103.1
+SHOT 560 86.1
+SHOT 560 86.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+PASS NIGHT 12 loud grate, alley                            seed 28: PAID $121, loaded 4, bags lost 0, loud, car in the alley, clock 488 ride 293 s, on foot 7 s, longest stand 44 s at -48.5 59.8, heat 4, way: alley UnionNorth Chandler/Union Canal/Union court Canal/Quay Quay/lane garage_door Chandler/Quay hideout; jump 2.63; 83 s of work
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 560 103.1
+SHOT 560 103.1
+PASS NIGHT 13 loud front, on foot                          seed 24: PAID $136, loaded 4, bags lost 0, loud, car in the street, clock 416 ride 204 s, on foot 30 s, longest stand 9 s at -65.2 -79.8, heat 3, way: phone_booth Canal/Union court Canal/Quay Quay/lane Chandler/Quay Chandler/Union UnionNorth NorthAlley back_gate hideout; jump 2.74; 83 s of work
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+PASS NIGHT 14 mixed                                        seed 25: PAID $148, loaded 5, bags lost 0, quiet, car in the alley, clock 146 ride 37 s, on foot 1 s, longest stand 3 s at -22.4 14.0, heat 0, way: alley NorthAlley back_gate hideout garage_door; jump 2.68; 21 s of work
+PASS rain drops outside 33885771, garage 0, shop 0, car 0; panes wrong 0, dash wrong 0
+worst picture 419.7 ms, mean 4.25 ms, 217482 pictures
+ALL OK

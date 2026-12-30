@@ -1,0 +1,74 @@
+LOG NR_GAME light: simple, exposure 3.25, sky 3.40, mist 1.00 of the map
+LOG NR_GAME town: 21 movers, 19 panes, 48 traffic lights, 117 lamps, 7 of the shop, 6 at home, 27 neon signs, 8 roofs, 10 signs
+LOG NR_GAME sound: 443 takes and 306 lines wanted, 0 missing, music ready
+LOG NR_GAME quality 1: level 1, 85 percent of the dots
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+PASS NIGHT  0 quiet back, straight alley to Quay Road      seed 11: PAID $148, loaded 5, bags lost 0, quiet, car in the alley, clock 346 ride 27 s, on foot 1 s, longest stand 4 s at -86.3 26.8, heat 0, way: alley Quay/lane garage_door hideout; jump 2.68; 140 s of work
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+PASS NIGHT  1 quiet back, northern alley and yard gate     seed 12: PAID $773, loaded 7, bags lost 0, quiet, car in the alley, clock 310 ride 145 s, on foot 1 s, longest stand 29 s at 20.4 21.7, heat 0, way: alley yard UnionNorth NorthAlley back_gate hideout garage_door; jump 2.69; 84 s of work
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+PASS NIGHT  2 quiet skylight, Union and Canal              seed 13: PAID $591, loaded 4, bags lost 0, quiet, car in the alley, clock 172 ride 54 s, on foot 1 s, longest stand 3 s at -96.7 1.0, heat 0, way: alley Canal/Union Canal/Quay Quay/lane garage_door hideout; jump 5.42; 37 s of work
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+PASS NIGHT  3 quiet grate, own way                         seed 14: PAID $115, loaded 4, bags lost 0, quiet, car in the alley, clock 147 ride 37 s, on foot 1 s, longest stand 3 s at -22.3 14.0, heat 0, way: alley NorthAlley back_gate hideout garage_door; jump 2.67; 29 s of work
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+PASS NIGHT  4 quiet back, last part on foot                seed 15: PAID $500, loaded 6, bags lost 0, loud, car in the street, clock 387 ride 112 s, on foot 0 s, longest stand 7 s at -34.9 52.2, heat 4, way: Canal/Union Canal/Quay Quay/lane Chandler/Quay Chandler/Union UnionNorth garage_door hideout back_gate; jump 2.56; 117 s of work
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 86.1
+SHOT 560 103.1
+SHOT 560 102.9
+PASS NIGHT  5 loud front, street, Canal and Quay           seed 16: PAID $673, loaded 7, bags lost 0, loud, car in the street, clock 461 ride 233 s, on foot 1 s, longest stand 26 s at -22.0 -12.2, heat 4, way: Canal/Union Canal/Quay court Quay/lane garage_door hideout; jump 2.60; 155 s of work
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 720 85.8
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 103.1
+SHOT 560 86.1
+PASS NIGHT  6 loud front, street, Bell's Court             seed 17: PAID $333, loaded 6, bags lost 2, loud, car in the street, clock 434 ride 217 s, on foot 2 s, longest stand 38 s at -89.8 27.9, heat 3, way: Canal/Union court Quay/lane Canal/Quay Chandler/Union Chandler/Quay garage_door hideout; jump 2.54; 157 s of work
+PASS rain drops outside 20406962, garage 0, shop 0, car 0; panes wrong 0, dash wrong 0
+worst picture 387.8 ms, mean 5.04 ms, 136416 pictures
+ALL OK

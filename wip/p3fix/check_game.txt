@@ -1,0 +1,7 @@
+PASS main_first_run 16 checks of the street, 55 of the game, 5 s 
+PASS main_second_run 16 checks of the street, 55 of the game, 1 s 
+PASS main_nothing_made_twice imports after the proof: 858, then 0; 559 wires in materials, then 0; 1238 assets; things in the maps {'L_GrayRoom': 47, 'L_TrialStreet': 1171, 'L_PortSorrow': 635, 'L_TestRoom': 7}
+PASS main_names_of_the_code 44 names read from the files 
+PASS main_every_slot_dressed 
+      {'Hands': 105, 'Materials': 292, 'Audio': 491, 'Town': 178, 'People': 46, 'Textures': 40, 'Proof': 8, 'Models': 63, 'Maps': 4, 'Screen': 5, 'Gray': 3}
+GAME CHECK OK

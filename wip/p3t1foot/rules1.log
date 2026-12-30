@@ -1,0 +1,58 @@
+### pockets
+doors shut: 613254 places, 69 without a way in 12 groups
+   68.5 -51.9: 22 of 24 directions lead out, he can get in: yes
+   -4.9 -43.1: 23 of 24 directions lead out, he can get in: yes
+   42.1 1.5: 14 of 24 directions lead out, he can get in: yes
+   22.9 2.9: 0 of 24 directions lead out, he can get in: no
+   21.3 3.1: 0 of 24 directions lead out, he can get in: no
+   22.1 3.7: 0 of 24 directions lead out, he can get in: no
+   -7.1 12.3: 13 of 24 directions lead out, he can get in: yes
+   -73.5 16.7: 23 of 24 directions lead out, he can get in: yes
+   17.9 21.3: 24 of 24 directions lead out, he can get in: yes
+   76.3 28.7: 24 of 24 directions lead out, he can get in: yes
+   -17.3 42.5: 22 of 24 directions lead out, he can get in: yes
+   -69.5 64.5: 20 of 24 directions lead out, he can get in: yes
+doors open: 613276 places, 85 without a way in 14 groups
+   68.5 -51.9: 22 of 24 directions lead out, he can get in: yes
+   -4.9 -43.1: 23 of 24 directions lead out, he can get in: yes
+   1.9 -0.5: 24 of 24 directions lead out, he can get in: yes
+   42.1 1.5: 14 of 24 directions lead out, he can get in: yes
+   22.9 2.9: 0 of 24 directions lead out, he can get in: no
+   21.3 3.1: 0 of 24 directions lead out, he can get in: no
+   22.1 3.7: 0 of 24 directions lead out, he can get in: no
+   2.7 10.9: 22 of 24 directions lead out, he can get in: yes
+   -7.1 12.3: 13 of 24 directions lead out, he can get in: yes
+   -73.5 16.7: 23 of 24 directions lead out, he can get in: yes
+   17.9 21.3: 24 of 24 directions lead out, he can get in: yes
+   76.3 28.7: 24 of 24 directions lead out, he can get in: yes
+   -17.3 42.5: 22 of 24 directions lead out, he can get in: yes
+   -69.5 64.5: 20 of 24 directions lead out, he can get in: yes
+exit 0
+### carry 1 3
+  front to bank_back: stepped aside 3 times
+carry seed 1: 118 walks, 5.6 km as the crow flies, 0 failed; 236 throws, 0 not reached, 0 far round, 0 no offer; longest step 7.91 m at 7.6 -2.2; bag still there 1; asked aside 8
+  square to home_range: stepped aside 4 times
+  square to home_dot: stepped aside 3 times
+  square to start: stepped aside 9 times
+  square to fuse: stepped aside 4 times
+  near bag at 3.44 5.22 other offer 19 first (place counter2)
+carry seed 2: 120 walks, 11.5 km as the crow flies, 0 failed; 240 throws, 0 not reached, 0 far round, 1 no offer; longest step 7.91 m at 7.6 -2.2; bag still there 1; asked aside 42
+  hideout from newsstand: stepped aside 4 times
+  near bag at 4.87 7.19 other offer 4 first (place skylight)
+carry seed 3: 120 walks, 8.6 km as the crow flies, 0 failed; 240 throws, 0 not reached, 0 far round, 1 no offer; longest step 7.91 m at 7.6 -2.2; bag still there 1; asked aside 10
+exit 0
+### bags 1.0
+bags: 146466 throws, 5 land shut in (rescued), 2111 over something, 0 with more than 15 m of way round
+exit 0
+### grid 1.3
+grid: 14545 starts, 0 held, 0 snagged once
+exit 0
+### wild 1 400 0
+wild seed 1: 400 walks of 40 s, 40 km, 245 climbs: 0 stuck, 0 in something, 0 bags lost; longest step 0.12 at -82.9 16.6
+exit 0
+### wild 2 200 1
+wild seed 2 with traffic: 200 walks of 40 s, 20 km, 107 climbs: 0 stuck, 0 in something, 0 bags lost; longest step 0.16 at 8.6 -12.7
+exit 0
+### wild 3 300 0 1
+wild seed 3: 300 walks of 40 s, 29 km, 159 climbs: 0 stuck, 0 in something, 0 bags lost; longest step 0.13 at -8.4 -51.3
+exit 0

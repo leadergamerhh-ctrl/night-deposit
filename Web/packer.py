@@ -1,4 +1,5 @@
 """Writes meshes as small typed buffers the playtest loads directly."""
+import gzip
 import json
 import numpy as np
 
@@ -31,7 +32,7 @@ class Packer:
         return out
 
     def save(self, stem):
-        open(stem + ".bin", "wb").write(b"".join(self.blob)); json.dump(self.meta, open(stem + ".json", "w"), separators=(",", ":"))
+        open(stem + ".bin", "wb").write(gzip.compress(b"".join(self.blob), 9, mtime=0)); json.dump(self.meta, open(stem + ".json", "w"), separators=(",", ":"))
         return round(self.off / 1e6, 2)
 
 

@@ -1,0 +1,1 @@
+const NJ=require('/tmp/claude-0/s/936695750120/scratchpad/t1unreal/repo/Web/build/job.js');NJ().then(M=>{for(const f of ['_nj_forget','_nj_begin'])try{M[f](5,0,1,2,0,0,0);console.log(f,'ok')}catch(e){console.log(f,String(e).slice(0,200),(e.stack||'').split('\n').filter(l=>l.length<200).slice(0,8).join('\n'))}},e=>console.log('load',String(e).slice(0,300)));

@@ -1,0 +1,39 @@
+### ../bin/game
+3267 passed, 0 failed
+compared: 9985190 people, 19270087 cars, 2115486 things, 14227 cues of 114 kinds out of 157, 7085 drive cues of 48 kinds out of 60; 0 differences
+3267 passed, 0 failed
+exit 0
+### ../bin/trial
+10437 passed, 0 failed
+written path: 0.0001 m apart on foot, 0.0001 m in the car
+10437 passed, 0 failed
+exit 0
+### ../bin/town
+TOWN PLAN OK
+PASS dice 0.0000
+TOWN PLAN OK
+exit 0
+### ../bin/people
+9 ok, 0 failed
+ok    body jumps more than 11 cm in one picture, share                   0.0000 (at most 0.0000)
+9 ok, 0 failed
+exit 0
+### ../bin/fx
+  five minutes of everything: at most 827 puffs at once, 1961 marks made, 220 of them kept
+EFFECTS PASS: 59164 right, 0 wrong
+exit 0
+### python3 Content/Python/nr_town_check.py
+TOWN CHECK OK
+PASS main_without_code 803 things in 55 groups; /Script/NickelRain.NRTownGroup is not in the compiled code, so they stand one by one
+TOWN CHECK OK
+exit 0
+### python3 Tools/check_game.py
+GAME CHECK OK
+      {'Materials': 292, 'Town': 178, 'Audio': 491, 'People': 46, 'Models': 61, 'Gray': 3, 'Maps': 4, 'Hands': 105, 'Textures': 40, 'Screen': 5, 'Proof': 8}
+GAME CHECK OK
+exit 0
+### python3 Tools/check_street.py
+STREET CHECK OK 
+PASS and_whole_again the street is as it was at first
+STREET CHECK OK 
+exit 0

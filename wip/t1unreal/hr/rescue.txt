@@ -1,0 +1,34 @@
+LOG NR_GAME light: simple, exposure 3.25, sky 3.40, mist 1.00 of the map
+LOG NR_GAME town: 21 movers, 19 panes, 48 traffic lights, 117 lamps, 7 of the shop, 6 at home, 27 neon signs, 8 roofs, 10 signs
+LOG NR_GAME sound: 443 takes and 306 lines wanted, 0 missing, music ready
+LOG NR_GAME quality 1: level 1, 85 percent of the dots
+   on foot nan 0.0: now 114.0 68.1, eye nan
+   on foot -198.8 -123.2: now -106.0 -88.3, eye nan
+   on foot 181.2 -80.1: now 114.1 -80.0, eye nan
+   on foot -3.3 229.8: now -8.0 68.1, eye nan
+   on foot 150.7 -15.9: now 114.0 -15.8, eye nan
+   on foot 288.1 -85.2: now 113.9 -85.2, eye nan
+   on foot 50.8 -106.0: now 45.9 -88.3, eye nan
+   on foot 30.6 -189.2: now 26.3 -88.3, eye nan
+   on foot -201.1 -32.9: now -106.0 -32.9, eye nan
+   on foot -95.0 -222.5: now -100.7 -88.1, eye nan
+   on foot 126.8 178.3: now 114.1 68.1, eye nan
+   on foot 194.0 -74.5: now 114.0 -74.4, eye nan
+   on foot -204.4 86.9: now -106.0 68.1, eye nan
+   on foot -84.4 86.0: now -84.6 68.1, eye nan
+   on foot 251.2 96.2: now 114.0 68.1, eye nan
+   on foot -124.8 -67.4: now -106.0 -67.4, eye nan
+   on foot 4.1 206.9: now 4.4 68.1, eye nan
+   on foot 262.9 -106.6: now 114.1 -88.2, eye nan
+   on foot -226.6 122.9: now -106.0 68.1, eye nan
+   on foot 84.3 -110.2: now 83.9 -88.3, eye nan
+   on foot 273.1 170.1: now 114.0 68.1, eye nan
+   on foot -115.6 -148.2: now -106.0 -88.3, eye nan
+   on foot 56.2 141.7: now 51.5 68.1, eye nan
+   on foot 250.9 210.7: now 114.1 68.1, eye nan
+   on foot -168.1 -19.1: now -106.0 -19.1, eye nan
+   on foot 42.6 -49.2: now 42.8 -49.2, eye nan
+   on foot 165.2 -62.0: now 115.2 -61.9, eye nan
+   on foot 121.3 -139.1: now 113.9 -88.2, eye nan
+FAIL on_foot_comes_back 10 of 38
+PASS in_a_car 
