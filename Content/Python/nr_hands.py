@@ -11,6 +11,7 @@ from nr_assets import GAME, MEL, ROOT, check, feed, node, picture, put, scalar, 
 HERE = os.path.join(ROOT, "Art", "unreal", "hands")
 HOME = f"{GAME}/Hands"
 RECIPE = "1"  # change it when a material below changes
+BARE = ("SM_Coin", "SM_Torch")  # as the gadgets, these have no dark corners in the browser either: all white in the file
 FAR = ("gun", "mask", "thing", "gadget")  # what other people carry and what lies in the street gets simpler versions for far away
 # surface: (picture of the grain, strength of its slope). The size of each grain in metres stands in the manifest; the first picture frame of a model counts 4 m from edge to edge
 GRAIN = {"Hands_Hard": ("Steel_N", "steel", .13), "Hands_Leather": ("Leather_N", "leather", .4), "Hands_Cloth": ("Twill_N", "twill", .8), "Hands_Wood": ("Walnut_N", "walnut", .5), "Hands_Mask": ("Steel_N", "steel", .12)}
@@ -184,6 +185,8 @@ def models(man, mats):
 
     def finish(m):
         name = str(m.get_name())
+        flat.remove_lods(m)
+        art.EAL.set_metadata_tag(m, "NRShade", "yes" if flat.has_vertex_colors(m) else "no")  # asked before the simpler versions are made: with them has_vertex_colors stops Unreal 5.8 when the full one is all white
         s = flat.get_lod_build_settings(m, 0)  # the grain repeats up to 110 times along a sleeve: the usual rounding of the picture frame would show as steps
         flat.set_lod_build_settings(m, 0, put(s, use_full_precision_u_vs=True, generate_lightmap_u_vs=False))
         if man[name]["kind"] in FAR and man[name]["tris"] > 1500:
@@ -192,9 +195,13 @@ def models(man, mats):
     o = art.fbx(False, collision=False)
     put(o.get_editor_property("static_mesh_import_data"), vertex_color_import_option=unreal.VertexColorImportOption.REPLACE)
     here = {n: m for n, m in man.items() if m["kind"] != "arms"}
+    for n in here:
+        old = art.load(f"{HOME}/{n}")
+        if old and not art.EAL.get_metadata_tag(old, "NRShade"):  # came in before that question was asked: once more
+            art.EAL.set_metadata_tag(old, "NRSource", "")
     out = art.family("models", [os.path.join(HERE, n + ".fbx") for n in here], HOME, options=o, finish=finish, kind=unreal.StaticMesh)
     art.fitted(out, here, mats)
-    poor = [n for n, a in out.items() if here[n]["kind"] != "fx" and (not flat.has_vertex_colors(a) or flat.get_num_uv_channels(a, 0) < 2)]
+    poor = [n for n, a in out.items() if here[n]["kind"] != "fx" and ((n not in BARE and here[n]["kind"] != "gadget" and str(art.EAL.get_metadata_tag(a, "NRShade")) != "yes") or flat.get_num_uv_channels(a, 0) < 2)]
     tally("hands_two_picture_frames_and_shade", len(out), poor)
 
 

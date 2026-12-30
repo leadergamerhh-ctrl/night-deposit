@@ -1,3 +1,4 @@
+#include "Game/NRTown.h"
 #include "Game/NRTownWork.h"
 #include "Game/NRTownGroup.h"
 #include "Components/ExponentialHeightFogComponent.h"

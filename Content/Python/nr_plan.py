@@ -207,6 +207,8 @@ def town_lights(d):
         power, radius = kinds[l["k"]]
         x, y, z = l["at"]
         out.append(dict(x=x, y=y, z=z, color=l["c"], cd=round(power * l["p"], 3), radius=radius, kind=l["k"], far=SEEN[l["k"]]))
+    if "home" not in d:  # the strong bulb in the garage, BULBS in Web/src/street.js; phase 3 brings its own lamps
+        out.append(dict(x=-77.5, y=23.5, z=3.3, color=(1, .70, .40), cd=80, radius=13, kind="room", far=26))
     return out
 
 

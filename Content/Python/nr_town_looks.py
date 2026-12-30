@@ -250,9 +250,9 @@ def make(man, tex, stock):
             feed(wire(tone, node(m, "Multiply", const_b=.3)) if kind == "Uplit" else tone, "BASE_COLOR", "" if kind == "Uplit" else "RGB")
             feed(node(m, "Constant", r=.55), "ROUGHNESS")
             feed(times(m, tone, power, "RGB"), "EMISSIVE_COLOR")
+            nanite(m)  # before anything moves: Unreal 5.8 makes shaders at once here, and stops when the material moves its corners but is not compiled anew yet
             if kind == "Wind":
                 feed(code(m, "wind", T=node(m, "Time"), Place=node(m, "WorldPosition"), Much=phase), "WORLD_POSITION_OFFSET")
-            nanite(m)
         return graph
 
     def painted(m, t):
@@ -291,7 +291,7 @@ def make(man, tex, stock):
         return a
 
     out, bad = {}, []
-    graphs = {"M_TwnRain": drops, "M_TwnSplash": soft("T_Splash", (.30, .36, .46)), "M_TwnPuff": soft("T_Puff", (.10, .10, .115)), "M_TwnSmoke": smoke, "M_TwnPaneRain": pane, "M_TwnBeam": beam, "M_TwnDust": dust, "M_TwnSky": sky, "M_TwnMeasure": measure, "M_TwnEarth": earth,
+    graphs = {"M_TwnRain": drops, "M_TwnSplash": soft("T_Splash", (.075, .085, .10)), "M_TwnPuff": soft("T_Puff", (.10, .10, .115)), "M_TwnSmoke": smoke, "M_TwnPaneRain": pane, "M_TwnBeam": beam, "M_TwnDust": dust, "M_TwnSky": sky, "M_TwnMeasure": measure, "M_TwnEarth": earth,
               "M_TwnWaySign": painted, "M_TwnWayChalk": chalk, "M_TwnWindow": window, "M_TwnBrick": brick, "M_TwnNeon": neon, **{f"M_TwnCarLamp{i}": carlamp(i) for i in sorted(set(CAR.values()))},
               **{"M_TwnWay" + k: paint(k) for k in ("Paint", "Run", "Uplit", "Blink", "Wind", "Neon")}}
     for name, graph in graphs.items():

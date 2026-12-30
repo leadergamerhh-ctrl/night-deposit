@@ -93,7 +93,11 @@ UInstancedStaticMeshComponent* ANRFx::Many(const TCHAR* Model, const TCHAR* Look
 	C->SetMobility(EComponentMobility::Movable);
 	C->SetStaticMesh(NRPlace::Model(Model, TEXT("Hands")));
 	UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/NickelRain/Hands/%s.%s"), Look, Look));
-	if (M) C->SetMaterial(0, M);
+	if (M)
+	{
+		M->CacheShaders(EMaterialShaderPrecompileMode::Synchronous); // or the first shell flies in the pale colour of a material that is not ready
+		C->SetMaterial(0, M);
+	}
 	else UE_LOG(LogNRFx, Warning, TEXT("NR_GAME material missing: Hands/%s"), Look);
 	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	C->SetCastShadow(false);
