@@ -6,6 +6,8 @@ Owner's order (2026-12-30): the chat in the cloud is the creative engineer, the 
 
 **Not your files now,** the cloud chat works on them: `Source/NickelRain/Core/` (the stuck traffic is repaired in `NRDrive.h`) and `Source/NickelRain/Game/NRGame*`. If something there is wrong, write down what you saw and where.
 
+**All the time:** work by `Docs/WORLDFORGE.md` and keep your section of the report fresh. How: `Docs/PC_REPORT.md`.
+
 1. **Bring the branch up to date.** `git pull` on `pc-run-3`.
 2. **Phase 2 in Unreal.** Walking, camera and controls were judged only in the browser. Go through the phase 2 gate of `Docs/WORLDFORGE.md` in the real game: walk, run, jump, crouch, lean, climb, get in and out, drive, brake, camera near walls. Record numbers and say right, wrong or not looked at.
 3. **What run 3 left open** (`Docs/PC_RUN_3.md`): the awnings (9), home with the police behind until the night ends (10), pushing one of the crew (4), lamps coming up (3), railway post, steam vent and gate (14), the other two corners at Cannery Street (13). Sound (5) and how it feels stay with the owner.
