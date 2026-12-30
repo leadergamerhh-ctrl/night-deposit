@@ -105,7 +105,14 @@ Every place at all three qualities, one run each, 7 seconds a place, with the ne
 
 ## 5. The new traffic
 
-Not looked at: up to 4 pm it was not on `pc-run-3`.
+**Right.** Version `1d448d2`. The place of every car was written down twice a second while the player stood still.
+
+| Where he stood | How long | Longest stop of a car that was driving | Cars near the crossing at once |
+|---|---|---|---|
+| Garage gate on Canal Street | 10 min | 29 s, two cars on Quay Road behind each other | 1 on average, 4 at most |
+| Corner of Canal Street and Quay Road | 4 min | under 25 s | 1 on average, 5 at most |
+
+No car stood longer than a minute; what stood longer were the parked ones, checked against the parking places of the plan. People and umbrellas passed the corner without a jam. **Not seen:** people walking round a car that stands in their way; it did not come up.
 
 ## 6. Better models from Blender
 
@@ -134,9 +141,44 @@ Weakest things left: faces do not move, the edge where a shirt meets the coat is
 
 `NRScreenMenu.h` draws "Lost on the way: 2 bags. Nobody pays for them." from `R.Lost`, only after a paid job and only when it is more than none; with one bag "1 bag. Nobody pays for it." `NRScreenCheck.cpp` now has lost bags in its newspapers; it cannot be compiled here (no g++ with FreeType), so **the overflow check of the page is not run: please run it once**. To look at the page in Unreal without playing: `-nrstart=board -nrnews=2` (new, only in our test builds, saves nothing). Seen in the game: `r6_paper_lost_bags.jpg`.
 
+## 9. Trial for phase 4: day and night
+
+**Yes, it works at 30 pictures per second on this PC, and the day is cheaper than the night.** It is a map of its own, `/Game/NickelRain/Trial/L_DayTrial`, a copy of the city; the game does not know it. Everything is made and driven by `Content/Python/nr_day_trial.py` (run it twice to make the map, how to use it stands at its top). `L_PortSorrow` was not touched.
+
+Pictures of the same corner: `r6_day_1_night.jpg`, `r6_day_2_dawn.jpg`, `r6_day_3_grey_morning.jpg`, `r6_day_4_noon.jpg`.
+
+**What it costs.** 1920 x 1080, medium, in front of the Velvet Hour, 6 seconds each and 15 with the clock running. Measured with the sharpness fixed at 75 percent, because otherwise the game hides a cost behind fewer dots:
+
+| | Per picture | Pictures per second |
+|---|---|---|
+| Night as now | 32.4 and 33.1 ms | 30.8 and 30.2 |
+| Dawn, lamps still on | 31.2 ms | 32.1 |
+| Day, sun without shadows | 26.1 ms | 38.3 |
+| Day, sun with shadows, standing still | 28.5 ms | 35.1 |
+| Day, sun goes on 4 degrees at a time | 29.1 ms | 34.3 |
+| Day, sun moves all the time | 31.4 ms | 31.8 |
+| Garage, night and noon | 33.3 and 32.8 ms | 30.0 and 30.5 |
+
+With the sharpness free, as in the game, every hour, Railway Avenue, the square and a clock that runs through 12 hours in 30 seconds made 32.3 to 34.1.
+
+**Why it is cheap:** the lamps are the dearest thing of the night. By day all 346 lamps outside the rooms are off, and that pays for the sun.
+
+**The night stays as approved.** Same spot in the real city and in the trial at hour 0, brightness 0 to 255: sky 32.9 and 33.2, houses 10.0 and 10.0, wall 10.3 and 11.9, pavement 3.1 and 3.4 (the rest is rain and passing cars).
+
+**How I would build it in the game:**
+
+1. The clock is a rule in `Core/`: hour 0 to 24. The picture only reads it. A table of 12 hours holds daylight, warmth, sun, sky light, mist and lamps; between them it goes over softly (`DAY` in the script, ready to use).
+2. One sky instead of two: the approved night sky and the grey one with clouds in one material with the numbers `Day`, `Warm` and `Sun`. The sky light catches it by itself.
+3. The sun goes on in steps of 4 degrees, each blended over; 2.3 ms cheaper than moving all the time.
+4. Lamps and signs go out one after the other between about half past six and half past seven and come back between six and seven in the evening, each at its own moment. `NRTown` already holds them in lists.
+5. Exposure stays fixed at 1.3, so nothing pumps when he steps out of a door. Daylight did not leak into the garage.
+6. My part: about one working day with the sky in the game, the windows, the shops by day and the measuring of every hour.
+
+**Weak, and to do then:** lamp globes and lit windows look warm even at noon, because their paint is warm; windows need a second paint for the day. Rain falls at every hour, a dry grey morning was not tried. The shop and the cars' insides by day, low and high, and a hunt by day were not looked at. The sun's shadows end after 120 m.
+
 ## Real pictures
 
-In `Docs/pc_pictures/phase3/`, names with `r4_` and, for part 6, `r5_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
+In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
 
 ## For the Creative engineer
 
