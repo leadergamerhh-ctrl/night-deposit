@@ -114,6 +114,11 @@ Every place at all three qualities, one run each, 7 seconds a place, with the ne
 
 No car stood longer than a minute; what stood longer were the parked ones, checked against the parking places of the plan. People and umbrellas passed the corner without a jam. **Not seen:** people walking round a car that stands in their way; it did not come up.
 
+**Repair 4 (`72ebb43`)**, built, 14 tests: 13 clean, 1 with the known warning, 0 failed; the comparison file is written anew and passes.
+
+- *The shop closes:* **right**, watched once from the pavement and once from inside, mask off. "Moreau turns the sign round. Closed", then the customers leave through the door one after the other, about two seconds apart, and the two halves of the door shut behind the last one. The guard goes to the door and tries it. Inside, "You stand out" comes up some ten seconds later. The steel shutter hangs there only after a job through the front, so it was **not seen**.
+- *Between cars at the light:* **not seen in the game.** It needs four cars round him, and in 14 minutes at the crossing that never came up. While he squeezes, 12 cm are left between him and a car.
+
 ## 6. Better models from Blender
 
 The owner said yes to it. Nothing new is in the game, only what was there looks better.
