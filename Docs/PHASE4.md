@@ -1,0 +1,29 @@
+# Phase 4: the plan
+
+The lead's order of work for gameplay. What each part is stands in `Docs/JOB_SPEC.md` sections 9, 11 and 13 to 16, with the owner's words; this file only says in which steps it is built. It starts when phase 3 has passed its testers. Unreal only (`CLAUDE.md`, rule 16).
+
+**The aim:** "payday meets gta and cop and Robber", with spying as in Hitman, work by hand like a simulator, a jail in the spirit of Prison Break, and progress all the way. Robbers only.
+
+Phase 4 is too large for one swarm, so it has six steps. Each step is played by bots and three testers before the next begins, and each leaves a game that works from start to end. Loud play and the free city stay the heart: when a new part slows them, the new part changes.
+
+| Step | What the player gets | Proof before the next step |
+|---|---|---|
+| **1. The heist and the hunt** | The pawnshop job as a full Payday style heist: every change of section 11 checked in the code and what is missing built. The hunt after it as a game of its own: police search, block roads, follow, lose sight, look again. No more chases of 20 minutes, no standing boxed in, no spot where nobody arrests | The targets of the balance bots (easy 70 to 90 %, normal 55 to 75 %, hard 35 to 60 %, 60 jobs each); the longest chase and the longest stand have a limit the tests hold; skipping the drill earns clearly less |
+| **2. Money and the climb** | Cash with its seven rules, parts for the four guns, car, drill, vest, tricks; the hideout does what its 17 places promise; ten ranks, goals, bond with the crew; everything saved | Careers of 25 jobs with bots of three skills that own nothing, half and everything; no job without progress; no build best everywhere; old saves still open |
+| **3. The city between the jobs** | Small robberies (café till, hotel desk, shops), streets that stay hot, patrols that remember, buyers with tastes, bribes, things that happen by chance, hiding places. Spying: watch, photograph, tap, disguises; what was seen lands on the planning table and changes the next job | A spied job is clearly easier or pays clearly more; a player who only does heists is never held up; nothing pays when it is only repeated |
+| **4. Jail, small** | An arrest goes on in the cell of the police station: serve the time, bail, one escape by hand, or the crew comes. Change over to Dot, Sal or Augie outside while he sits | No save without a way out; one way always free; getting arrested on purpose never pays; an escape can be won with nothing bought |
+| **5. The bank** | Rooms on more than one floor in the rules (height first, tested alone), then the bank with its vault, guards, several ways in, quiet and loud | The old jobs run exactly as before with the new height; the bank reaches the same targets as the pawnshop |
+| **6. The big prison** | A real place in the harbour of the same city: fixed day, prisoners who bring and want something, hidden tools, a way prepared piece by piece, the night it all has to work, robbing outside meanwhile | At least three ways out, each won by a bot; what goes wrong changes the plan and never ends it |
+
+**Who works in a step:** one who writes the contract first (data, files, who owns what), builders side by side on their own files (rules, police, money, city, screens and words, Unreal), one who joins, three testers who built nothing, repairs until it passes. Every step brings its own Unreal version and its own run on the owner's PC.
+
+**Progress from the first step on** (the owner: "there has to be progression as well"): no step may add something that does not move name, things, crew or city forward.
+
+**Taken over from phase 3**
+- Chases that last too long (up to 1,845 s seen), police beside him without an arrest, a car boxed in for 105 s before the shop, the spot (-70, 68).
+- A decent driver gets home on normal in about 50 to 56 % of the loud chases, hard 36 to 44 %.
+- Policemen at arm's length fill the picture in the alley. Swinging leaves do not push anybody.
+
+**For the owner to decide, with what is done until then**
+- The ten general ideas (the city remembers you, photographs become the plan, inside man, talk your way out, rival crew, chance events, police radio, hiding places, own style, a grand finale at Meridian Bank): those that already stand in section 16 are built, the others wait for a yes.
+- Which big building comes first: the bank, as proposed.
