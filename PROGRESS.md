@@ -222,6 +222,27 @@ Every press shows in the next picture. In these cases the hands only jolt at onc
 | He wears no mask | fire, aim, reload, other gun, hit | not possible; a note names the mask key |
 | The car slides free of a wall (about 2 s, 2.25 s at most) | get out | not possible, like at speed |
 
+### Phase 3, repair 3 (2026-12-30)
+Unreal only. Proven outside the engine; **nothing of it has run in Unreal**.
+
+| Fault | Cause | Repair | Test that catches it |
+|---|---|---|---|
+| Cannery Street and Quay Road, and the alley mouth on Union Avenue, named no place to go to | no lit board stood there; the bell is too small to read from the far corners | two lit boards, Moreau's with a hand: high on Quay Road, and across the mouth of the alley (`make_town.py boards`) | `Tools/check_ways.py`: from every corner of the 12 crossings and the alley mouth a named board, large enough and not hidden |
+| Out of the car the eye went through lamps, posts and vents | the way from the view behind the car to the feet was a straight line without a guard | the eye goes round what is in the way (`Fly` in `NRGameView.h`) and is pushed aside from anything nearer than 9 cm; least measured 4.5 cm | `game_check` Doors_: 1,500 narrow places, out and in |
+| Leaning, the eye came to 2 cm from the iron of the garage and other thin parts | posts, bars, sills, belts and handrails were drawn but unknown to the rules; the guard kept only 9 cm, belts and sills stand out up to 18 | boxes for them (972 instead of 893); the head stops 21 cm before what the rules know | `check_solid.py` leaning: 5.4 million times |
+| Climbing at the café window the eye came to 1 cm from a post | the posts of the café door were unknown to the rules | boxes for them | `check_solid.py` climbing: 11,144 climbs |
+| `drive_sim 1 0 0 0 24` said CAR IN A WALL: the rescue swung the tail over the gate post | the fine search took only 10.5 cm where 12 count as clear, so it lifted the car over the post, and there depth cost nothing | the fine search uses the 12 cm; a lift costs more the deeper it goes; the lift itself is counted apart, not as a wall | the same run is now part of `run.sh` |
+
+The tester's own tool with this state: 800 times out and in, 400 places leaning, 260 walks with climbs: never nearer than 8 cm. Before it was 1 to 20 mm at the places above.
+
+`world_tests` measures the 1.1 m of room now in squares of 12.5 cm instead of 25: the café door is 1.16 m wide between its posts, and the coarse squares stepped over the 6 cm that leaves. The limit is the same.
+
+Car, before and after: 25 hours of blind driving each, about 22,750 places. Gas alone did not free the car in 21 and 22, reverse alone in 15 and 11, neither in 0 and 1; there a police truck and parked cars had closed him in, and the police took him. 60 chases each: home 82 % (easy, new driver, street), 53 % (normal, decent, alley), 55 % (hard, decent, street).
+
+**Run on the finished state, 2026-12-30:** `Tests/run.sh` all 17 lines (world 26,209, drive 624, foot 355, heist 224, player 171, core 63, routes 11, 15 and 7). For Unreal, outside the engine: `game_check` 3,159, trial 10,443, people 9, effects 59,133, sound 1,268, screen 13,369, hands 176,781, town plan, `check_doors`, `check_closed`, `check_street`, `nr_town_check`, `check_game`, `check_solid`, `check_ways`.
+
+**Not repaired:** where he gets out, he sometimes cannot walk away at first because of his own car (4 of 800 places here); E or a few steps free him. The rest of the testers' small finds is for phase 4.
+
 ### Still weak
 - Nobody has played it: feel, a real controller and a real graphics card are unchecked.
 - On this build the whole loud job was played once with keys and once with the controller, on easy with the same seed: both got home at the first try, after chases of about four and two minutes. The run over 12 seeds (12 finished, 9 got home) is from before the last repairs.
@@ -231,7 +252,7 @@ Every press shows in the next picture. In these cases the hands only jolt at onc
 - The bag and kit keys show nothing when he has neither. While the mask goes on, aim, reload, change gun and shout show nothing in the drawn picture for about 0.9 to 1.1 s; fire shows after about 0.3 s. Putting the mask on is a listed wind-up. `busy.js` compares hand positions, not the drawn picture, so it cannot see this.
 - `node chase.js 5500 613` fails one of its 51 checks: the camera stayed at the low raised step (eye at 2.1 m) for 1.67 s with a free view, the limit is 1 s. The picture looks right. Its timer stands still while the car stands or creeps. Changing between gas and reverse every 1.3 s from a tight start can take over 10 s (43 of 389; 2 still there after 25 s). Holding one pedal always freed the car.
 - A car penned in between posts on all sides is lifted over one after about five seconds. During a chase it is not: there it stays until the police have him or lose him.
-- The wall map is coarse: the car's body can reach up to 0.29 m into a stone corner or a post. In 21 of 9,456 places only one of gas and reverse got the car out; the other one always did. A car that already stands in a wall may be carried over a post or a corner.
+- The wall map is coarse: the car's body can reach up to 0.39 m into the steps of the hotel at (25.4, -2.6), a truck 0.37 m at (-51.4, 0.2). For the gate post it is 12 cm; only while a car is lifted over a post, the last way out, it goes deeper. In 21 of 9,456 places only one of gas and reverse got the car out; the other one always did. A car that already stands in a wall may be carried over a post or a corner.
 - "Take the car" can show while the car is behind the player. Being down and very long fights were checked little.
 
 ### Left for later phases

@@ -2788,6 +2788,27 @@
    ],
    "bytes": 144364
   },
+  "SM_Way_Boards": {
+   "set": "boards",
+   "tris": 576,
+   "lo": [
+    -91.37,
+    -62.23,
+    6.3
+   ],
+   "hi": [
+    -10.796,
+    17.7,
+    10.1711
+   ],
+   "materials": [
+    "M_TwnWayPaint",
+    "M_TwnWaySign",
+    "M_TwnWayNeon",
+    "M_TwnWayRun"
+   ],
+   "bytes": 33068
+  },
   "SM_Way_Chalk": {
    "set": "ways",
    "tris": 10,

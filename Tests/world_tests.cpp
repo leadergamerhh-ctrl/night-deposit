@@ -77,11 +77,11 @@ static void Getaways(const World& W) { // two that feel different, whichever sid
 		T(A.Long > 100.f && A.Long < 330.f); T(B.Long > 90.f && B.Long < 330.f); T(A.Street > 0.6f * A.Long); T(B.Street < 0.45f * B.Long); T(C.Long < 420.f); }
 }
 // ---- on foot: the graph of DESIGN.md, walked
-struct Floor_ { // what somebody of a given half width can reach, in squares of a quarter metre
-	static constexpr float S = 0.25f; int NX = int((district::MaxX - district::MinX) / S), NY = int((district::MaxY - district::MinY) / S); std::vector<uint8_t> Ok; std::vector<float> D;
-	Floor_(const World& W, float R) : Ok(size_t(NX * NY)) { for (int Y = 0; Y < NY; ++Y) for (int X = 0; X < NX; ++X) if (const Pt P = At(X, Y); !W.Inside(P)) Ok[size_t(Y * NX + X)] = W.Free(P, R); }
+struct Floor_ { // what somebody of a given half width can reach, in squares of S metres
+	float S; int NX = int((district::MaxX - district::MinX) / S), NY = int((district::MaxY - district::MinY) / S); std::vector<uint8_t> Ok; std::vector<float> D;
+	Floor_(const World& W, float R, float S_ = 0.25f) : S(S_), Ok(size_t(NX * NY)) { for (int Y = 0; Y < NY; ++Y) for (int X = 0; X < NX; ++X) if (const Pt P = At(X, Y); !W.Inside(P)) Ok[size_t(Y * NX + X)] = W.Free(P, R); }
 	Pt At(int X, int Y) const { return {district::MinX + (float(X) + 0.5f) * S, district::MinY + (float(Y) + 0.5f) * S}; }
-	int Of(Pt P) const { int B = -1; float E = 1.6f; const int X0 = int((P.X - district::MinX) / S), Y0 = int((P.Y - district::MinY) / S); for (int Y = Y0 - 6; Y <= Y0 + 6; ++Y) for (int X = X0 - 6; X <= X0 + 6; ++X) if (X >= 0 && Y >= 0 && X < NX && Y < NY && Ok[size_t(Y * NX + X)]) if (const float F = At(X, Y).Dist(P); F < E) { E = F; B = Y * NX + X; } return B; }
+	int Of(Pt P) const { int B = -1; float E = 1.6f; const int X0 = int((P.X - district::MinX) / S), Y0 = int((P.Y - district::MinY) / S); const int R = int(1.6f / S); for (int Y = Y0 - R; Y <= Y0 + R; ++Y) for (int X = X0 - R; X <= X0 + R; ++X) if (X >= 0 && Y >= 0 && X < NX && Y < NY && Ok[size_t(Y * NX + X)]) if (const float F = At(X, Y).Dist(P); F < E) { E = F; B = Y * NX + X; } return B; }
 	float Walk(Pt A, Pt B, std::vector<int>* Way = nullptr) {
 		const int F = Of(A), Z = Of(B); if (F < 0 || Z < 0) return 1e9f; D.assign(Ok.size(), 1e9f); std::vector<int> Up(Way ? Ok.size() : 0, -1); using Q = std::pair<float, int>; std::priority_queue<Q, std::vector<Q>, std::greater<Q>> O; D[size_t(F)] = 0.f; O.push({0.f, F});
 		while (!O.empty()) { const Q C = O.top(); O.pop(); if (C.second == Z) break; if (C.first > D[size_t(C.second)]) continue; const int X = C.second % NX, Y = C.second / NX; for (int I = 0; I < 9; ++I) { const int A_ = X + I % 3 - 1, B_ = Y + I / 3 - 1; if (A_ < 0 || B_ < 0 || A_ >= NX || B_ >= NY || !Ok[size_t(B_ * NX + A_)] || !Ok[size_t(Y * NX + A_)] || !Ok[size_t(B_ * NX + X)]) continue; const float E = C.first + (I % 2 ? 1.f : 1.4142f) * S; if (E < D[size_t(B_ * NX + A_)]) { D[size_t(B_ * NX + A_)] = E; if (Way) Up[size_t(B_ * NX + A_)] = C.second; O.push({E, B_ * NX + A_}); } } }
@@ -91,7 +91,7 @@ struct Floor_ { // what somebody of a given half width can reach, in squares of 
 		const float L = Walk(A, B); Ok = Was; return L; }
 };
 static void Routes(World& W) {
-	W.bShutterOpen = W.bBackOpen = false; Floor_ Slim(W, 0.3f), Broad(W, 0.55f); const auto At = [&](const char* Id) { return W.Find(Id)->At; }; const Pt Front = At("pawnshop"), Alley = At("alley"), Way_{5.6f, 5.f};
+	W.bShutterOpen = W.bBackOpen = false; Floor_ Slim(W, 0.3f), Broad(W, 0.55f, 0.125f); /* finer: the door of the cafe is 1.16 m wide between its posts, and squares of a quarter metre step over the 6 cm that leaves */ const auto At = [&](const char* Id) { return W.Find(Id)->At; }; const Pt Front = At("pawnshop"), Alley = At("alley"), Way_{5.6f, 5.f};
 	const struct { const char* Name; Pt A, B; float Most; bool bTwo; } Links[] = { // the connections a job needs. Broad: 1.1 m free all the way, so that a man with a bag need not aim
 		{"Canal Street, the shop", {-14.f, -2.f}, Front, 20.f, false}, {"the shop, the walkway", Front, Way_, 10.f, true}, {"the walkway, the alley", Way_, Alley, 11.f, true}, {"the shop, the alley", Front, Alley, 20.f, true}, {"the alley, the yard", Alley, At("yard"), 22.f, true}, {"the yard, the alley to the north", At("yard"), {20.f, 34.1f}, 22.f, true},
 		{"the shop, the Cut", Front, At("cut"), 32.f, true}, {"the Cut, the lane to the south", At("cut"), {12.5f, -34.3f}, 12.f, true}, {"the shop, under the tracks", Front, {52.7f, -8.f}, 58.f, true}, {"the shop, Lantern Square", Front, At("square"), 80.f, true}, {"Canal Street, Bell's Court", {-50.f, -2.f}, At("court"), 12.f, true}, {"Bell's Court, the yard gate", At("court"), At("back_gate"), 40.f, true},

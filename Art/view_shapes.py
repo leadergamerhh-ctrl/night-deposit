@@ -102,5 +102,9 @@ inline float Hanging(nr::Pt A, float ZA, nr::Pt B, float ZB) {{
 		for (int I = HangFrom[H.Kind]; I < HangFrom[H.Kind + 1]; ++I) {{ const Hang& G = Hangs[I]; const float Lo[3] = {{G.X0, -G.Out, G.Z0}}, Hi[3] = {{G.X1, -G.In, G.Z1}}; float T0 = -1.f, T1 = Best; for (int K = 0; K < 3 && T0 < T1; ++K) {{ if (std::fabs(D[K]) < 1e-6f) {{ if (O[K] < Lo[K] || O[K] > Hi[K]) T1 = -2.f; continue; }} const float U = (Lo[K] - O[K]) / D[K], V = (Hi[K] - O[K]) / D[K]; T0 = std::max(T0, std::min(U, V)); T1 = std::min(T1, std::max(U, V)); }} if (T0 < T1 && T0 > 0.f) Best = T0; }} }};
 	for (const Front& H : Fronts) Try(H); for (const Front& H : Boards) Try(H); return Best;
 }}
+// Metres to the handrails of a stoop, never more than Most: they stand higher than the rules have the stoop. For the eye on foot.
+inline float RailGap(float X, float Y, float Z, float Most) {{
+	float D = Most; if (Z < 1.6f + Most) for (const Front& H : Fronts) if (H.Kind == {kinds.index("Tenement")}) {{ const float A = X - H.X, B = Y - H.Y; if (A * A + B * B > 9.f) continue; const float C = std::cos(H.Yaw * 0.01745329f), S = std::sin(H.Yaw * 0.01745329f), U = std::fabs(A * C + B * S), V = B * C - A * S; D = std::min(D, std::hypot(std::max({{1.09f - U, 0.f, U - 1.15f}}), std::max({{-1.14f - V, 0.f, V}}), std::max(0.f, Z - 1.46f))); }} return D;
+}}
 }} // namespace nrt
 """)
