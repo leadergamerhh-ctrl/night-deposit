@@ -1,4 +1,5 @@
 [
+{"id": "noshut", "what": "On some nights the pawnshop never closes, so a quiet job can't work", "status": "planned", "note": "Found by the tester on foot: 26 of 300 test nights on normal and 95 of 300 on hard. It gets repaired with the next round."},
 {"id": "jam", "what": "Cars get stuck for minutes at the crossing right outside your hideout", "status": "working", "note": "In 7 of 16 test worlds a car stood still for 3 to 23 minutes. You can still get home, but slower. This gets repaired first."},
 {"id": "bagpay", "what": "Bags you leave behind can still get paid", "status": "planned", "note": "After changing cars, the bags left in the old one still count. Repaired together with the traffic."},
 {"id": "gatecops", "what": "If police follow you right to the hideout, the night can go on forever and you never get paid", "status": "fixed", "note": "The police lose sight of you after 8 seconds inside. In 96 test chases to the hideout, 91 got paid and none hung."},
