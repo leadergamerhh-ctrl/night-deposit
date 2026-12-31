@@ -124,6 +124,7 @@ inline void Job::HurtMate(int I, float D, int By) {
 }
 inline void Job::DropMate(int I) {
 	Mate& M = Crew[I]; M.Health = 0.f; ++M.Downs; M.DownLeft = M.Downs > T.MateDowns ? 0.01f : T.MateDownTime; M.Path.clear(); M.Helps = -1; M.ReviveFor = 0.f; if (LootBag* B = M.Bag ? FindBag(M.Bag) : nullptr) { B->By = -2; B->At = M.At; } M.Bag = 0; if (M.Order == EOrder::TakeBag) M.Order = EOrder::Follow;
+	if (T.DownBreath > 0.f) for (Cop& C : Cops) if (Fights(C) && C.At.Dist(M.At) < T.DownNear) { C.Tell = 0.f; C.Shots = 0; C.FireIn = std::max(C.FireIn, T.DownBreath * Rng.In(0.7f, 1.3f)); } // they look who is still standing: a moment to get him up or to get away
 	Say(EJobCue::MateDown, M.Id, M.At); SayIn = 0.f; Say(EJobCue::CrewSays, M.Id, M.At, 0.5f, float(int(ELine::NeedHelp)));
 }
 

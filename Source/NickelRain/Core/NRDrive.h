@@ -129,7 +129,7 @@ struct Sawhorse { Pt At, V; float Yaw = 0.f, Spin = 0.f; bool bBroken = false; }
 struct Roadblock { bool bUp = false; Pt At, Across; float Left = 0.f; int Car = -1, N = 0; Sawhorse Horse[4]; };
 struct Score { EScore Kind; const char* Name; const char* Idea; Pt At; EScoreState State = EScoreState::Ready; float T = 0.f, Got = 0.f, Need = 6.f; int Pay = 40, Paid = 0; bool bEyes = true, bWarned = false; float Turn = 4.f, Caught = 0.f; int Who = -1; };
 struct Secret { ESecret Kind; const char* Name; const char* Text; Pt At; bool bFound = false; int Step = 0; float T = 0.f; };
-struct Foot { Pt At, Face{0.f, 1.f}; float Speed = 0.f; bool bMasked = false, bGun = false, bUse = false; };
+struct Foot { Pt At, Face{0.f, 1.f}; float Speed = 0.f; bool bMasked = false, bGun = false, bUse = false; float Hurt = 0.f; int HurtBy = 0; Pt HurtFrom; }; // Hurt: what the bullets of the street police took since it was last asked for, see Job::StreetShots
 struct ChaseCam { Pt Eye, Look; float EyeZ = 1.9f, LookZ = 1.1f, Fov = 62.f, Roll = 0.f, Shake = 0.f; bool bSet = false; };
 
 // ---------------------------------------------------------------- the ground: how far it is to the nearest wall
@@ -255,6 +255,7 @@ public:
 	std::vector<std::pair<int, int>> Meets;      // who greeted whom since the last clear, for the city's memory
 	Pursuit Trail;                               // the hunt as the player sees it: NRHunt.h
 	Roadblock Block; ChaseCam Cam; Score Scores[4]; Secret Secrets[5];
+	void ShotDown() { if (Mine < 0 && Heat > 0 && Getaway != EGetaway::Arrested) Take(Me.HurtBy, Me.HurtFrom); } // his health is gone in the street: they have him
 	Foot Me; Controls Wheel; int Mine = -1, HisCar = -1;      // the car the player sits in, or -1; the id of the one he drove last: it waits for him
 	bool bRain = true, bTrain = false, bCrewAboard = false, bDispatch = true, bRoadblockExpected = false; // bDispatch off: no squad cars, and neither patrol cars nor patrolmen join in: NRJob.h sends its own police
 	float Clock = 0.f, Alpha = 1.f, Wet = 1.f;
@@ -336,7 +337,7 @@ private:
 	 bool Yield(Auto& C); float Behind(const Auto& C) const; static void Creep(Auto& C, float Steer, float Go) { const float Yaw = C.Yaw + std::tan(Steer * 0.6f) / Wheelbase * Go; C.At = C.At + Ahead(C.Yaw) * (Go - Wheelbase * 0.5f) + Ahead(Yaw) * (Wheelbase * 0.5f); C.Yaw = Yaw; } // as it rolls at walking pace
 	 float Run(Auto C, float Far) const; bool Roomy(const Auto& C, Pt At, float Yaw) const; bool Shown(const Auto& C) const; bool Shown(Pt P) const { const Pt You = Spot(), S = LeftOf(Norm(P - You)) * 0.6f; for (const float K : {0.f, -1.f, 1.f}) if (W.Sees(You + S * K, 1.6f, P, 1.3f)) return true; return false; }
 	void Person(Walker& P); Pt Round(const Walker& P, Pt To, bool& bWait) const; Pt Beside(Pt From, Pt To) const; Pt Past(Walker& P, Pt To); void Detour(Walker& P, Pt To) const; void Stroll(Walker& P, Pt To, float Speed); int Hire(int Kind, Pt At); void Idea(Walker& P); void NextCorner(Walker& P); void Guard(Walker& P, Pt You); bool PlaceWalker(Walker& P, bool bUnseen); void Alarm(Pt At, float Radius); void Solid(); void Touch();
-	void Law(); void Dispatch(); void Roles(); bool AwaitsCrew(const Auto& C) const { for (const Walker& P : People) if (P.bUsed && P.Police() && P.Car == int(&C - Cars.data()) && P.Want != EWant::Down) return true; return false; } void PlanBlock(); bool Drop(Auto& C, bool bBoth); bool Mouth(const Auto& C) const; bool Held() const; void Retire(Auto& C); void Seek(Walker& P); void Take(int Who, Pt At); int Searchers() const { int N = 0; for (const Walker& P : People) N += P.bUsed && P.Police() && (P.Want == EWant::Hunt || P.Want == EWant::Aim); return N; } void Report(int Level, Pt At); void Fresh() { Known = 0.f; bNewFace = true; } void StandDown(); bool Fill(Auto& C, bool bUnseen); void OutOfCar(bool bForced);
+	void Law(); void Dispatch(); void Roles(); bool AwaitsCrew(const Auto& C) const { for (const Walker& P : People) if (P.bUsed && P.Police() && P.Car == int(&C - Cars.data()) && P.Want != EWant::Down) return true; return false; } void PlanBlock(); bool Drop(Auto& C, bool bBoth); bool Mouth(const Auto& C) const; bool Held() const; void Retire(Auto& C); void Seek(Walker& P); void Take(int Who, Pt At); void Shoot(int Who, Pt At, float Hit) { Say(EDriveCue::OfficerFires, Who, At, Hit); if (Hit > 0.f && Mine < 0) { Me.Hurt += Hit; Me.HurtBy = Who; Me.HurtFrom = At; } } int Searchers() const { int N = 0; for (const Walker& P : People) N += P.bUsed && P.Police() && (P.Want == EWant::Hunt || P.Want == EWant::Aim); return N; } void Report(int Level, Pt At); void Fresh() { Known = 0.f; bNewFace = true; } void StandDown(); bool Fill(Auto& C, bool bUnseen); void OutOfCar(bool bForced);
 	void SmallScores(); void Spoil(Score& S); void Hidden(); void Found(int K); void Camera(); void Deliver(); void Stands(); void Rescue(); void Know();
 	static int Level_(ECrime C) { switch (C) { case ECrime::Mask: case ECrime::CarTheft: return 1; case ECrime::RanOver: case ECrime::Robbery: case ECrime::Gunfire: return 2; case ECrime::RamPolice: case ECrime::OfficerHurt: return 3; default: return 3; } }
 };
@@ -975,7 +976,7 @@ inline void Drive::Person(Walker& P) {
 		const bool bLooks = P.Fear > 0.f && Off < 14.f, bSeek = Unseen > 3.f && !bLooks && !W.Home(LastSeen); if (!bSeek) P.bSeek = false, P.Eyes = 0.f; if (bSeek && !P.bSeek && (P.At.Dist(LastSeen) < 1.2f || Unseen > 8.f)) Seek(P);
 			const Pt Goal = Unseen < 1.f || bLooks ? You : P.bSeek ? P.Goal : LastSeen; const float D = P.At.Dist(You), Run = P.bSeek ? 2.5f : (Trail.Spent() ? 3.4f : P.Puff < 7.f ? 4.8f : P.Puff < 15.f ? 4.5f : 3.4f) * T.Pace * (Trail.Spent() ? 0.8f : 1.f); const bool bEye = P.Fear > 0.f && D < 30.f;
 		if (W.Home(You) && P.Want == EWant::Aim) { P.Want = EWant::Hunt; P.WantAge = 0.f; break; } // nobody is shot or taken at home
-		if (P.Want == EWant::Aim) { P.V = P.V * 0.8f; P.Face = Norm(You - P.At); if (P.Left <= 0.f) { Say(EDriveCue::OfficerFires, P.Id, P.At, Rng.Unit() < T.HitChance * (1.2f - D / 24.f) ? 16.f : 0.f); P.Want = EWant::Hunt; P.Notice = 0.f; P.NextCheck = Rng.In(1.4f, 2.6f); } break; }
+		if (P.Want == EWant::Aim) { P.V = P.V * 0.8f; P.Face = Norm(You - P.At); if (P.Left <= 0.f) { Shoot(P.Id, P.At, Rng.Unit() < T.HitChance * (1.2f - D / 24.f) && P.Fear > 0.f ? 16.f : 0.f); P.Want = EWant::Hunt; P.Notice = 0.f; P.NextCheck = Rng.In(1.4f, 2.6f); } break; }
 		P.NextCheck -= H; if (Mine < 0 && !W.Home(You) && bEye && D < 18.f && D > 3.f && P.NextCheck <= 0.f && (Me.bGun || Me.bMasked || Heat >= 3)) { P.Want = EWant::Aim; P.Left = T.AimTell; Say(EDriveCue::OfficerAims, P.Id, P.At, T.AimTell); break; }
 		if (P.bSeek && (P.Eyes > 0.f || P.At.Dist(P.Goal) < 0.7f || P.Stuck > 1.5f)) { // he stands and lets the light of his torch go round, or into the hiding place
 				if (P.Eyes <= 0.f) P.Eyes = Rng.In(1.4f, P.NookWas >= 0 ? Trail.T.Look : 2.6f); P.V = P.V * 0.8f; P.Stuck = 0.f; const Pt To = P.NookWas >= 0 ? Norm(Pt{Nooks[P.NookWas].X, Nooks[P.NookWas].Y} - P.At) : Ahead(YawOf(P.Face) + (P.Id & 1 ? 1.1f : -1.1f)); P.Face = Norm(P.Face + (To - P.Face) * 0.05f); if ((P.Eyes -= H) <= 0.f) P.bSeek = false; break; }
@@ -1012,7 +1013,7 @@ inline void Drive::Touch() { // cars against people and sawhorses
 }
 
 // ---------------------------------------------------------------- the player and his cars
-inline int Drive::CarNear(Pt P) const { int Best = -1; float D = Reach; for (size_t K = 0; K < Cars.size(); ++K) { const Auto& C = Cars[K]; if (C.bGhost || C.bGuest || C.Health <= 0.f || Len(C.V) > 1.6f || (C.By == EDriver::Police && C.Crew > 0)) continue; const float G = Gap(C, P); if (G < D) { D = G; Best = int(K); } } return Best; }
+inline int Drive::CarNear(Pt P) const { int Best = -1; float D = Reach; for (size_t K = 0; K < Cars.size(); ++K) { const Auto& C = Cars[K]; if (C.bGhost || C.bGuest || C.Health <= 0.f || Len(C.V) > 1.6f || (C.By == EDriver::Police && C.Crew > 0)) continue; const float G = Gap(C, P), V = G - (C.Bags > 0 ? 0.6f : 0.f); if (G < Reach && V < D) { D = V; Best = int(K); } } return Best; } // between two cars it is the one with the bags
 inline float Drive::Enter(float Dt) {
 	if (Mine >= 0 || bStillHeld || Getaway == EGetaway::Arrested || Trail.Hidden() || Trail.Hide == EHide::GoingIn || (Thrown > 3 && Held())) return 0.f; const int C = CarNear(Me.At); if (C < 0) { Entering = 0.f; EnterCar = -1; return 0.f; } if (C != EnterCar) { EnterCar = C; Entering = 0.f; } if (Entering <= 0.f) Say(EDriveCue::CarDoor, Cars[size_t(C)].Id, Cars[size_t(C)].At);
 	Entering += Dt; EnterHeld = 0.1f; if (Entering < EnterTime) return Entering / EnterTime;
@@ -1022,7 +1023,7 @@ inline float Drive::Enter(float Dt) {
 }
 inline bool Drive::Held() const { for (const Walker& O : People) if (O.bUsed && O.Police() && O.Want == EWant::Hunt && O.Fear > 0.f && O.At.Dist(Me.At) < 3.5f) return true; return false; } // after the fourth time they do not let him near a door
 inline void Drive::SeatIn(int C) { SeatedAt = Clock;
-	Auto& A = Cars[size_t(C)]; if (A.Stand >= 0) { W.Leave(A.Stand); A.Stand = -1; } Nook.Phase = 0; Nook.Moves.clear(); A.Freeing = A.Stuck = 0.f; A.Anchor = A.At; A.AnchorYaw = A.Yaw; A.By = EDriver::Player; A.bSleep = false; A.bSiren = false; A.bLamps = true; A.In = {}; A.Leg = -1; A.Halt = 0.f; Mine = C; HisCar = A.Id; Me.At = A.At; Me.Speed = 0.f; Entering = 0.f; Leaving = 0.f; EnterCar = -1; Wheel = {}; Cam.bSet = false;
+	Auto& A = Cars[size_t(C)]; if (A.Stand >= 0) { W.Leave(A.Stand); A.Stand = -1; } Nook.Phase = 0; Nook.Moves.clear(); A.Freeing = A.Stuck = 0.f; A.Anchor = A.At; A.AnchorYaw = A.Yaw; A.By = EDriver::Player; A.bSleep = false; A.bSiren = false; A.bLamps = true; A.In = {}; A.Leg = -1; A.Halt = 0.f; Mine = C; HisCar = A.Id; Me.At = A.At; Me.Speed = Me.Hurt = 0.f; Entering = 0.f; Leaving = 0.f; EnterCar = -1; Wheel = {}; Cam.bSet = false;
 	Say(EDriveCue::EngineStart, A.Id, A.At); if (Heat > 0 && !A.bKnown && Unseen > 2.f) { Fresh(); Trail.bOther = true; Say(EDriveCue::CarForgotten, A.Id, A.At); } else { Trail.bOther = false; A.bKnown |= Heat > 0; } Trail.bDark = false; if (Getaway == EGetaway::OnFoot) { Getaway = EGetaway::Running; A.Bags += Carried; Carried = 0; }
 }
 // Whether somebody on foot gets six metres away from here, past walls and standing cars.
@@ -1115,7 +1116,7 @@ inline void Drive::Camera() {
 	const float Back = 5.7f + std::min(2.f, Fast * 0.075f); Pt Want = C.At - Go * Back; const Pt D = Norm(Want - C.At); const float Free = Flat.Reach(C.At + D * 0.2f, D, 0.3f, Back) ; Want = C.At + D * std::max(1.9f, std::min(Back, Free - 0.1f));
 	if (!Cam.bSet) { Cam.Eye = Want; Cam.Look = C.At + F * 3.f; Cam.bSet = true; } const Pt Move = C.V * H; Cam.Eye = Cam.Eye + Move; Cam.Look = Cam.Look + Move;
 	Cam.Eye = Cam.Eye + (Want - Cam.Eye) * (1.f - std::exp(-5.2f * H)); if (Flat.At(Cam.Eye) < 0.25f) Cam.Eye = Cam.Eye + Flat.Normal(Cam.Eye) * (0.25f - Flat.At(Cam.Eye)); Cam.Look = Cam.Look + (C.At + F * (2.6f + Fast * 0.12f) + C.V * 0.12f - Cam.Look) * (1.f - std::exp(-9.f * H));
-	const float Tight = std::clamp(1.f - Cam.Eye.Dist(C.At) / Back, 0.f, 1.f); Cam.EyeZ += (1.95f + 0.03f * Fast + Tight * 1.5f - Cam.EyeZ) * 4.f * H; Cam.LookZ = 1.1f + C.Heave * 0.4f; Cam.Fov += (60.f + std::min(17.f, Fast * 0.62f) - Cam.Fov) * 3.f * H; Cam.Roll += (-C.Spin * std::min(Fast, 20.f) * 0.0022f - Cam.Roll) * 5.f * H; Cam.Shake = std::min(1.f, C.Impact * 0.09f + (C.Surface == 1 ? 0.0035f * Fast : 0.f));
+	const float Tight = std::clamp(1.f - Cam.Eye.Dist(C.At) / Back, 0.f, 1.f); Cam.EyeZ += (1.95f + 0.03f * Fast + Tight * 1.5f - Cam.EyeZ) * 4.f * H; for (size_t K = 0; K < Cars.size(); ++K) if (const Auto& O = Cars[K]; int(K) != Mine && !O.bGhost && O.Model == EAuto::Truck && O.At.Dist(Cam.Eye) < 6.f) Cam.EyeZ = std::max(Cam.EyeZ, 1.9f + 0.95f * std::clamp((1.6f - Gap(O, Cam.Eye)) / 1.2f, 0.f, 1.f)); Cam.LookZ = 1.1f + C.Heave * 0.4f; // over the roof of a van, not through it Cam.Fov += (60.f + std::min(17.f, Fast * 0.62f) - Cam.Fov) * 3.f * H; Cam.Roll += (-C.Spin * std::min(Fast, 20.f) * 0.0022f - Cam.Roll) * 5.f * H; Cam.Shake = std::min(1.f, C.Impact * 0.09f + (C.Surface == 1 ? 0.0035f * Fast : 0.f));
 }
 
 // ---------------------------------------------------------------- one step of 1/60 s

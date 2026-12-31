@@ -506,7 +506,7 @@
    "bytes": 941532
   },
   "SM_Bld_VelvetHour": {
-   "tris": 26303,
+   "tris": 28819,
    "lo": [
     -7.05,
     -3.039,
@@ -541,15 +541,25 @@
     "M_BldVitro",
     "M_NeonAmber",
     "M_BldBlock",
-    "M_BldVelvet",
-    "M_BldTube",
     "M_BldVitroRed",
+    "M_BldBoard",
+    "M_PR_Ink",
+    "M_BldVelvet",
     "M_BldDoorBrass",
+    "M_BldTube",
     "M_BldGalv",
     "M_BldClay",
-    "M_BldPrismDim"
+    "M_BldPrismDim",
+    "M_PR_PrBlue",
+    "M_PR_NewsEdge",
+    "M_PR_PrSea",
+    "M_PR_PrAmber",
+    "M_PR_PrCream",
+    "M_PR_PrRed",
+    "M_PR_PrSkin",
+    "M_PR_Half"
    ],
-   "bytes": 672636
+   "bytes": 738028
   },
   "SM_CablesSpan": {
    "tris": 4074,
@@ -974,7 +984,7 @@
    "bytes": 24748
   },
   "SM_Name_VelvetHour_0": {
-   "tris": 596,
+   "tris": 684,
    "lo": [
     -1.8884,
     -0.8333,
@@ -988,10 +998,10 @@
    "materials": [
     "M_NeonRed"
    ],
-   "bytes": 29276
+   "bytes": 30556
   },
   "SM_Name_VelvetHour_1": {
-   "tris": 700,
+   "tris": 756,
    "lo": [
     -1.889,
     -0.8333,
@@ -1005,7 +1015,7 @@
    "materials": [
     "M_NeonTeal"
    ],
-   "bytes": 32524
+   "bytes": 32940
   },
   "SM_NeonArrow": {
    "tris": 3610,
@@ -1031,10 +1041,10 @@
    "bytes": 102428
   },
   "SM_NeonCocktail": {
-   "tris": 3617,
+   "tris": 4602,
    "lo": [
     -0.84,
-    -0.2791,
+    -0.2565,
     -0.001
    ],
    "hi": [
@@ -1047,13 +1057,12 @@
     "M_PR_Cast",
     "M_PR_Brass",
     "M_NeonRed",
-    "M_NeonTeal",
-    "M_NeonAmber",
-    "M_PR_NeonGreen",
     "M_PR_Black",
+    "M_NeonAmber",
+    "M_NeonTeal",
     "M_PR_Porcelain"
    ],
-   "bytes": 115100
+   "bytes": 125916
   },
   "SM_Newsstand": {
    "tris": 13365,
@@ -1746,6 +1755,17 @@
    "roughness": 0.12,
    "metallic": 0,
    "glow": 0.55
+  },
+  "M_BldBoard": {
+   "texture": null,
+   "color": [
+    1,
+    0.78,
+    0.5
+   ],
+   "roughness": 0.4,
+   "metallic": 0,
+   "glow": 1.6
   },
   "M_BldBrickNew": {
    "texture": "Brick",
@@ -2857,17 +2877,6 @@
    "roughness": 0.25,
    "metallic": 0,
    "glow": 3.2
-  },
-  "M_PR_NeonGreen": {
-   "texture": null,
-   "color": [
-    0.1,
-    0.85,
-    0.16
-   ],
-   "roughness": 0.3,
-   "metallic": 0,
-   "glow": 8
   },
   "M_PR_News": {
    "texture": null,

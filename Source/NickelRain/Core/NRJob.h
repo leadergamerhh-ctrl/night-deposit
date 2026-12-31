@@ -128,6 +128,7 @@ public:
 	float ThiefTall(int I) const { return I == 0 ? (Me.bDown ? 0.5f : Me.EyeH > 0.f ? Me.EyeH + 0.16f : Me.bCrouched ? 1.15f : 1.78f) : Crew[I - 1].Tall(); }
 	void GoLoud(int Why = 0);     // 0 seen, 1 a shot, 2 the clock, 3 the front door, 4 the street
 	void HurtMe(float Damage, int By, Pt From);
+	template <class Streets> void StreetShots(Streets& D);        // on foot in the city: what the police there hit costs health and armour as in the job. Without health he is not down but taken
 	void HurtMate(int I, float Damage, int By);
 	void HurtCop(Cop& C, float Damage, EPart Part, Pt From, int By);
 	Cop& AddCop(EKind K, Pt At, int Side);

@@ -3,6 +3,7 @@
 #include "Game/NRGameFlow.h"
 #include "Game/NRPeopleAct.h"
 #include "Game/NRPeopleLook.h"
+#include "Game/NRScreenFilm.h"
 #include <algorithm>
 #include <map>
 #include <vector>
@@ -25,12 +26,13 @@ public:
 	One* Find(int Key) { for (One& O : All) if (O.bUsed && O.Key == Key) return &O; return nullptr; }
 	const One* Find(int Key) const { return const_cast<Bodies*>(this)->Find(Key); }
 
+	float LineUp = 0.f, LineX = 0.f, LineY = 0.f, LineYaw = 0.f, LineAge = 0.f;
 	void Step(const nrg::Moment& M) {
 		Gather(M); Choose(M); Hear(M); const float Dt = M.WorldDt; int Turn = 0;
 		for (One& O : All) { O.bMoved = false; if (!O.bUsed) continue; ++Turn; const Wish* W = nullptr; for (const Wish& X : Wishes) if (X.Key() == O.Key) { W = &X; break; } if (!W) continue; O.P = W->P; O.D = W->D; O.Rest += Dt; const float Every = O.D < 14.f ? 0.f : O.D < 35.f ? 1.f / 30.f : 1.f / 12.f;
 			if (O.bNew || (Dt > 0.f && O.Rest >= Every - .002f)) { O.Move.Rounds = O.Detail == 0 ? 3 : O.Detail == 1 ? 1 : 0; const float T = std::min(O.Rest, .12f); if (W->bSeat) O.Move.Seat(O.Key, W->P.Kind, W->Eye, W->CarYaw, W->Steer, W->bDrives, W->bDucks, O.bNew ? .5f : T); else O.Move.Step(W->P, O.bNew ? 0.f : T, M.View.Eye.X, M.View.Eye.Y, O.Dress.bHat && !O.Dress.WornCount); O.Rest = O.bNew ? .012f * float(Turn % 7) : 0.f; O.bMoved = true; O.bNew = false; O.ShownX = O.Move.X; O.ShownY = O.Move.Y; O.ShownZ = O.Move.Z; }
 			else if (!W->bSeat && Dt > 0.f) { O.ShownX = W->P.X; O.ShownY = W->P.Y; } // between two moves he still goes on
-			const V H = O.Move.World(O.Move.B.P[Head]); const nrt::Sight& E = M.View.Eye; O.bTooClose = std::hypot(H.X - E.X, H.Y - E.Y, H.Z - E.Z) < TooClose; }
+			const V H = O.Move.World(O.Move.B.P[Head]); const nrt::Sight& E = M.View.Eye; O.bTooClose = std::hypot(H.X - E.X, H.Y - E.Y, H.Z - E.Z) < TooClose || nrs::Cinema::InTheWay(M, H.X, H.Y, O.P.Id == Mover::Himself); }
 		for (Loose& L : Flying) if (L.Age < 8.f && Dt > 0.f) Fall(L, Dt);
 		for (int& T : Torch) T = -1; std::vector<std::pair<float, int>> Lit; for (int I = 0; I < MostBodies; ++I) if (All[I].bUsed && All[I].Move.bTorchLit && !All[I].bSeat && All[I].D < 60.f) Lit.push_back({All[I].D, I}); std::sort(Lit.begin(), Lit.end()); for (size_t I = 0; I < Lit.size() && I < size_t(MostTorches); ++I) Torch[I] = Lit[I].second;
 	}
@@ -48,7 +50,14 @@ private:
 		const auto Far = [&](float X, float Y) { const float D = std::hypot(X - E.X, Y - E.Y); return D < 3.f ? D : D / Zoom * ((X - E.X) * Look.X + (Y - E.Y) * Look.Y < -.2f * D ? 1.6f : 1.f); };
 		const auto Add = [&](const nrg::Person& P) { if (P.Pose == nr::EPose::Drive) return; const float D = Far(P.X, P.Y); if (D < FarOff) { Wish W; W.P = P; W.D = D; Wishes.push_back(W); } };
 		if (!M.Extras.empty()) { for (const nrg::Person& P : M.Extras) Add(P); return; }
+		if (LineUp > 0.f) { // -nrlineup=10: only to look at. Everybody of the police stands so many metres before him, side by side
+			static constexpr nr::EKind Ks[] = {nr::EKind::Patrolman, nr::EKind::Riot, nr::EKind::Gasser, nr::EKind::Lineman, nr::EKind::Marksman, nr::EKind::Bulldog}; LineX = M.S.X; LineY = M.S.Y; LineYaw = M.S.Yaw; const nr::Pt F = nr::Heading(LineYaw);
+			for (int I = 0; I < 6; ++I) { nrg::Person P; P.Id = 970 + I; P.Kind = Ks[I]; const float Off = (float(I) - 2.5f) * .95f; P.X = LineX + F.X * LineUp + F.Y * Off; P.Y = LineY + F.Y * LineUp - F.X * Off; P.Z = M.World.Ground(P.X, P.Y); P.Yaw = LineYaw + 3.1416f + (std::fmod(LineAge, 12.f) < 6.f ? .25f : 1.5f); P.PoseTime = LineAge; Add(P); } LineAge += M.WorldDt; return; }
 		for (const nrg::Person& P : M.S.People) Add(P); // between two jobs the rules have the crew at home, Job::CrewHome()
+		if (M.Game.Scene.Id > 0.f) { // in a cinematic sequence he sees himself
+			const nr::EScene Q = nr::EScene(int(M.Game.Scene.Id)); const int Mask = M.S.Masked > 0.f || Q == nr::EScene::MasksOn ? nr::FlagMasked : 0; if (const nrg::CarPic* C = M.S.Car()) Sit(M, *C, nr::EKind::Dot, Mover::Himself, Mask, 0, std::max(Far(C->X, C->Y), .8f));
+			else { nrg::Person P; P.Id = Mover::Himself; P.Kind = nr::EKind::Dot; P.X = M.S.X; P.Y = M.S.Y; P.Z = M.S.Floor; P.Yaw = M.Game.View.Yaw; P.PoseTime = M.Game.Scene.Time; P.Flags = Mask | (Q == nr::EScene::MasksOn && M.Game.Scene.Shot <= 0.f && M.Game.Scene.Time < 1.4f ? Mover::PutsMaskOn : 0); Wish W; W.P = P; W.D = std::min(Far(P.X, P.Y), 1.f); Wishes.push_back(W); }
+		}
 		// in the cars: the crew with the player or before they leave, and a driver in the cars close by
 		const nr::Job* J = M.World.Rules(); if (const nrg::CarPic* C = M.S.Car()) LastMine = C->Id; const nrg::CarPic* Ours = nullptr; for (const nrg::CarPic& C : M.S.Cars) if (C.Id == 10599 || C.Id == 10598 || (LastMine && C.Id == LastMine)) { Ours = &C; if (C.Id == LastMine) break; }
 		if (J && Ours && Ours->Tip == 0.f) for (int I = 0; I < 3; ++I) if (J->Crew[size_t(I)].Task == nr::EMate::InCar) { const float D = Far(Ours->X, Ours->Y); if (D < 40.f) Sit(M, *Ours, nr::EKind(int(nr::EKind::Dot) + I), 100 + I, M.S.Masked > 0.f ? nr::FlagMasked : 0, 1 + I, std::max(D, .8f)); }

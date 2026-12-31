@@ -44,7 +44,11 @@ public:
 	void Hit(float DirX, float DirY, float K) { const V L = Rz(-Face) * V{DirX, DirY, 0.f}; const float N = std::hypot(L.X, L.Y); if (N < 1e-4f) return; PushX = L.X / N; PushY = L.Y / N; Fx.S += PushX * K * 7.f; Fy.S += PushY * K * 7.f; Fx.S = Clamp(Fx.S, -9.f, 9.f); Fy.S = Clamp(Fy.S, -9.f, 9.f); } // Dir: the way the shot flies, in the frame of the rules
 
 	// Tick is nrg::Person as it is in this picture. EyeX, EyeY: the player, whom people near him look at. bHat: his hat can fall off
+	static constexpr int Himself = 990, PutsMaskOn = 128; // the player as a person, seen only in cinematic sequences and in the opening; and the flag while he lifts the mask to his face
+	float MaskK = 1.f;                                    // 0 the mask is still in his hands before the chest, 1 on his face
+	V MaskFrom() const { return V{0.f, -.17f - .06f * MaskK, -.40f} * (1.f - MaskK); } // how far it is from its place
 	void Step(const nrg::Person& P, float Dt, float EyeX, float EyeY, bool bHat = true) {
+		MaskK = P.Flags & PutsMaskOn ? Smooth(.40f, 1.05f, P.PoseTime) : 1.f;
 		const bool bFirst = !bSet; if (bFirst) { Face = P.Yaw + Pi; X = P.X; Y = P.Y; Z = P.Z; Seed = unsigned(P.Key() * 7 + int(P.Kind) * 3); Clock = float(Seed % 97) * .37f; bShe = P.Kind == nr::EKind::Woman || P.Kind == nr::EKind::Dot; }
 		if (Dt <= 0.f && !bFirst) return; Clock += Dt;
 		const EMain Want = MainOf(P); const float Dx = P.X - X, Dy = P.Y - Y; float Gone = std::hypot(Dx, Dy); const bool bJump = bFirst || Gone > std::max(1.5f, 9.f * Dt); if (bJump) { Gone = 0.f; Vx = Vy = 0.f; Z = P.Z; bPlaced = false; Tails.Reset(); }
@@ -78,7 +82,7 @@ public:
 private:
 	static float Drop(float Ducked) { return .985f - .45f * Ducked; } // from the eyes of somebody in a car down to its floor
 	enum class EMain : uint8_t { Up, Struck, Punch, Knees, Tied, Kneel, Wounded, Fallen, Cower, Drive }; // bodies that do not share their legs. Up: everything on two feet
-	enum class ECarry : uint8_t { Free, Gun, HandsUp, Phone, Use, Throw, Behind, Neck, Help, Wound, Shield, Rest }; // what the arms are for
+	enum class ECarry : uint8_t { Free, Gun, HandsUp, Phone, Use, Throw, Behind, Neck, Help, Wound, Shield, Rest, Mask }; // what the arms are for
 	EMain Main = EMain::Up; ECarry Arms_ = ECarry::Free;
 	Pose FromC, LastC; Grip FromG[2], LastG[2]; Spot FromGun, LastGun; Coat Tails;
 	struct Off { V At; float Yaw = 0.f, Pitch = 0.f, Toe = 0.f, Free = 0.f; V Knee; } Away[2], Began[2]; float LockX[2] = {}, LockY[2] = {}, LockYaw[2] = {}, StepT[2] = {-1.f, -1.f}, StepFor[2] = {.3f, .3f}; bool Was[2] = {}, bPlaced = false;
@@ -91,6 +95,7 @@ private:
 			case Downed: return P.Crew() ? EMain::Wounded : EMain::Fallen; case Dead: return EMain::Fallen; case nr::EPose::Cower: return EMain::Cower; case nr::EPose::Drive: return EMain::Drive; default: return EMain::Up; }
 	}
 	static ECarry CarryOf(const nrg::Person& P) {
+		if (P.Flags & PutsMaskOn) return ECarry::Mask;
 		using enum nr::EPose; switch (P.Pose) { case nr::EPose::HandsUp: return ECarry::HandsUp; case nr::EPose::Phone: return ECarry::Phone; case nr::EPose::Use: return ECarry::Use; case nr::EPose::Throw: return ECarry::Throw; case nr::EPose::Tied: return ECarry::Behind; case nr::EPose::Knees: return ECarry::Neck; case Revive: return ECarry::Help; case Downed: return P.Crew() ? ECarry::Wound : ECarry::Free; case nr::EPose::Cower: return ECarry::Shield; case nr::EPose::Drive: return ECarry::Rest;
 			case Dead: case nr::EPose::Punch: return ECarry::Free; default: return P.Gun >= 0 ? ECarry::Gun : ECarry::Free; }
 	}
@@ -136,7 +141,7 @@ private:
 		if (P.Pose == nr::EPose::Throw) { const float T_ = P.PoseTime; C.ChestYaw += -34.f * Smooth(0.f, .34f, T_) + 62.f * Smooth(.40f, .58f, T_) - 28.f * Smooth(.72f, 1.05f, T_); C.ChestPitch += -7.f * Smooth(0.f, .34f, T_) + 22.f * Smooth(.40f, .58f, T_) - 15.f * Smooth(.72f, 1.05f, T_); } // the shoulders turn with the arm
 		if (TellFor > 0.f) { const float K = std::sin(Pi * Clamp1(TellFor / .38f)); C.ChestPitch += 4.5f * K; C.Z -= .022f * K; }
 		if (TalkK > 0.f && Main == EMain::Up) { C.HeadPitch += TalkK * (3.2f * Swing(Clock * 1.7f) + 2.f * Swing(Clock * 2.9f)); C.HeadYaw += TalkK * 5.f * Swing(Clock * .63f); if (Arms_ == ECarry::Free && !P.bWalker) { Arm& L = C.A[0]; L.Flex = Mix(L.Flex, 24.f + 13.f * Swing(Clock * 1.15f), TalkK); L.Elbow = Mix(L.Elbow, 78.f + 17.f * Swing(Clock * 1.45f + .2f), TalkK); L.In = Mix(L.In, 4.f + 12.f * Swing(Clock * .8f), TalkK); L.Curl = Mix(L.Curl, 16.f, TalkK); } }
-		const bool bLooks = Main == EMain::Up && AimK < .2f && P.Pose != nr::EPose::Phone && P.Pose != nr::EPose::Use; float Ly = 0.f; const float D = std::hypot(EyeX - X, EyeY - Y); if (bLooks && D < 9.f && D > .3f) { const V L = Rz(-Face) * V{EyeX - X, EyeY - Y, 0.f}; const float A = std::atan2(L.X, -L.Y); if (std::fabs(A) < 1.2f) Ly = A / Deg * (.55f + .3f * TalkK) * Smooth(9.f, 6.f, D); } LookY += (Ly - LookY) * Ease(5.f, Dt); C.HeadYaw = C.HeadYaw * (1.f - .8f * Clamp1(std::fabs(LookY) / 20.f)) + LookY;
+		const bool bLooks = Main == EMain::Up && AimK < .2f && P.Id != Himself && P.Pose != nr::EPose::Phone && P.Pose != nr::EPose::Use; float Ly = 0.f; const float D = std::hypot(EyeX - X, EyeY - Y); if (bLooks && D < 9.f && D > .3f) { const V L = Rz(-Face) * V{EyeX - X, EyeY - Y, 0.f}; const float A = std::atan2(L.X, -L.Y); if (std::fabs(A) < 1.2f) Ly = A / Deg * (.55f + .3f * TalkK) * Smooth(9.f, 6.f, D); } LookY += (Ly - LookY) * Ease(5.f, Dt); C.HeadYaw = C.HeadYaw * (1.f - .8f * Clamp1(std::fabs(LookY) / 20.f)) + LookY;
 	}
 
 	// Feet stay where they have come down. T is where the pose wants them; Away is how far they are from that, and only a foot in the air may make it up
@@ -207,6 +212,7 @@ private:
 				if (P.Carries() && P.bWalker) { const int S = P.Umbrella() ? 0 : 1; const float K = S ? -1.f : 1.f; G[S] = GripOn(S, {B.On(Pelvis, {K * .285f, .012f, .815f}) + V{0.f, -.035f * Sway * (S ? 1.f : -1.f), 0.f}, Upright({K * .04f, -1.f, 0.f}, {0.f, .05f * Sway, -1.f})}, {K * .3f, .8f, -.2f}, .999f); Fist2 = S; C.A[S].Curl = 74.f; C.A[S].Thumb = 34.f; }
 				if (P.Kind == nr::EKind::Watchman && WaryK > .5f) { Fist = EHeld::Club; C.A[1].Curl = 70.f; C.A[1].Thumb = 36.f; } if (Fist != EHeld::None) { C.A[1].Curl = 70.f; C.A[1].Thumb = 36.f; }
 			} else if (Main == EMain::Punch && P.Kind == nr::EKind::Watchman) Fist = EHeld::Club; break;
+		case ECarry::Mask: { const V Low = MaskFrom(); for (int S = 0; S < 2; ++S) { const float K = S ? -1.f : 1.f; G[S] = HandAt(S, B.On(Head, {K * .125f, -.045f, 1.600f}) + Low, {-K * .22f, -.62f, .74f}, {K * .95f, .18f, .20f}, {K * .85f, -.10f, -.85f}); C.A[S].Curl = 26.f; C.A[S].Thumb = 22.f; } C.HeadPitch += 14.f * (1.f - MaskK); break; }
 		default: break; }
 		if (BagK > .02f) { const Spot Bg{B.On(Spine3, {.235f, .075f, 1.615f}), B.D[Spine3] * Ry(.30f) * Rz(-.10f)}; Give(EHeld::Bag, Bg); if (Arms_ == ECarry::Gun || Arms_ == ECarry::Free) { G[0] = HandAt(0, Bg * V{.06f, -.305f, -.03f}, {-.35f, .25f, .85f}, {.35f, -.9f, .1f}, {.75f, -.55f, -.5f}, BagK); C.A[0].Curl = 34.f; } }
 		if (ArmMix < 1.f) { const float K = Smooth(0.f, 1.f, ArmMix); for (int S = 0; S < 2; ++S) G[S] = MixGrip(FromG[S], G[S], K); } LastG[0] = G[0]; LastG[1] = G[1]; LastGun = Gun;

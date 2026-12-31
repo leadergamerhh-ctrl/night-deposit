@@ -1752,24 +1752,20 @@ def neon_arrow():
 
 
 def neon_cocktail():
+    """The hanging sign of the Velvet: a reel, film that runs off it, and the word. The file keeps the older name, SM_NeonCocktail, because the map asks for it."""
     m = PM("SM_NeonCocktail")
-    y, b = -.20, -.09
+    y, b = -.20, -.09; ring = lambda x, z, r, n=24, yy=y - .040: [(x + r * cos(2 * pi * k / n), yy, z + r * sin(2 * pi * k / n)) for k in range(n)]
     P = [(-.78, .10), (-.68, 0), (.68, 0), (.78, .10), (.78, .42), (.66, .50)] + arc(0, 1.32, .84, -45, 225, 32)[1:-1] + [(-.66, .50), (-.78, .42)]
     P = [p for i, p in enumerate(P) if i == 0 or (V(p) - V(P[i - 1])).length > .02]
     tray(m, P, y, b, "PR_PrBlue")
     rib(m, [(-.70, .47), (.70, .47)], .014, y, "PR_Brass", .008)
     pipe(m, [(p, y - .034, q) for p, q in arc(0, 1.32, .745, -40, 220, 34)], .010, "NeonRed", 6)
-    for d, r in ((0, .0125),):  # the glass, tipped a little
-        with m.at(-.02, y - .040, .62, ry=9):
-            pipe(m, [(-.40, 0, 1.03), (.40, 0, 1.03), (0, 0, .50), (-.40, 0, 1.03)], r, "NeonTeal", 8, .03, 3, closed=False)
-            pipe(m, [(0, 0, .49), (0, 0, .09)], r, "NeonTeal", 8); pipe(m, [(-.21, 0, .035), (-.17, 0, .065), (0, 0, .085), (.17, 0, .065), (.21, 0, .035), (-.21, 0, .035)], r, "NeonTeal", 8, .02)
-            pipe(m, [(-.285, -.004, .915), (-.14, -.004, .93), (0, -.004, .91), (.14, -.004, .925), (.285, -.004, .915)], .009, "NeonAmber", 6, .05)
-            pipe(m, [(.33, -.026, 1.24), (-.03, -.026, .72)], .0075, "NeonAmber", 6)
-            pipe(m, [(.055 + .066 * cos(2 * pi * k / 18), -.030, .845 + .054 * sin(2 * pi * k / 18)) for k in range(18)], .0105, "PR_NeonGreen", 6, closed=True)
-            pipe(m, [(.095 + .018 * cos(2 * pi * k / 10), -.032, .85 + .018 * sin(2 * pi * k / 10)) for k in range(10)], .008, "NeonRed", 6, closed=True)
-            flat(m, [(-.43, 1.055), (.43, 1.055), (.0, .47)], .0385, "PR_Black")
-    for (x, z, r) in ((-.36, 1.80, .030), (-.25, 1.90, .022), (-.44, 1.68, .020)): pipe(m, [(x + r * cos(2 * pi * k / 12), y - .036, z + r * sin(2 * pi * k / 12)) for k in range(12)], .007, "NeonAmber", 6, closed=True)
-    text(m, "COCKTAILS", 0, .150, .22, "NeonRed", y - .046, tube=.0105, wt=.12, w=.62, gap=.3, fit=1.33)
+    flat(m, [(.0 + .60 * cos(2 * pi * k / 32), 1.36 + .60 * sin(2 * pi * k / 32)) for k in range(32)], y - .004, "PR_Black")
+    pipe(m, ring(0, 1.36, .58, 36), .0135, "NeonAmber", 8, closed=True); pipe(m, ring(0, 1.36, .075, 14), .010, "NeonAmber", 6, closed=True)
+    for k in range(5): a = 2 * pi * k / 5 + pi / 2; pipe(m, ring(.33 * cos(a), 1.36 + .33 * sin(a), .145, 18), .0115, "NeonTeal", 6, closed=True)  # the five holes of a reel
+    for s in (0, .105): pipe(m, [(p[0], y - .044, p[1] - s) for p in ((-.60, .74), (-.30, .70), (0, .735), (.30, .70), (.62, .74))], .009, "NeonTeal", 6, .05)  # and the film below it
+    for k in range(9): x = -.52 + k * .13; pipe(m, [(x, y - .042, .715), (x, y - .042, .635)], .0065, "NeonTeal", 5)
+    text(m, "PICTURES", 0, .150, .24, "NeonRed", y - .046, tube=.0105, wt=.12, w=.62, gap=.3, fit=1.33)
     for x in (-.55, .55):
         for z in (.3, 1.55): cb(m, x - .025, x + .025, b - .002, 0, z - .025, z + .025, "PR_Cast", .003); cb(m, x - .06, x + .06, -.012, 0, z - .06, z + .06, "PR_Cast", .003)
     for x, z in ((-.60, .86), (.60, .86), (0, 2.065)): pipe(m, [(x, y, z), (x, y - .034, z)], .008, "PR_Porcelain", 6)

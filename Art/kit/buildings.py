@@ -31,7 +31,7 @@ MATS.update({
     "BldBulb": (None, (1, .62, .30), .3, 0, 60), "BldTube": (None, (1, .66, .34), .3, 0, 30), "BldGlobe": (None, (1, .70, .42), .3, 0, 7), "BldFoot": (None, (1, .60, .28), .3, 0, 9), "BldShadeGlow": (None, (1, .55, .22), .5, 0, 3.2), "BldBlindLit": (None, (.80, .42, .15), .8, 0, .56),
     "BldDrapeLit": (None, (.62, .26, .085), .9, 0, .32), "BldWallLit": (None, (.80, .42, .16), .9, 0, .5), "BldWallCool": (None, (.34, .48, .50), .9, 0, .5),
     "BldShadow": (None, (.10, .035, .012), .9, 0, .12), "BldPrism": (None, (.60, .33, .12), .22, 0, .42), "BldPrismDim": (None, (.54, .29, .10), .22, 0, .38), "BldBlock": (None, (.75, .33, .11), .12, 0, .55),
-    "BldDial": (None, (.85, .30, .05), .3, 0, .9), "BldSky": (None, (.62, .40, .20), .15, 0, .35), "BldNeonDim": (None, (.9, .03, .03), .3, 0, 7),
+    "BldDial": (None, (.85, .30, .05), .3, 0, .9), "BldSky": (None, (.62, .40, .20), .15, 0, .35), "BldNeonDim": (None, (.9, .03, .03), .3, 0, 7), "BldBoard": (None, (1, .78, .50), .4, 0, 1.6),
 })
 
 # Extra single-stroke letters, so signs are not limited to the base alphabet.
@@ -384,13 +384,14 @@ SAME = {"Stone": "BldLimeDark", "Metal": "BldGalv", "Enamel": "BldVitro", "Rubbe
         "Cloth": "BldCurtain", "ClothDark": "BldSash", "BldFelt": "BldLeaf", "BldCopper": "BldLeaf", "Plaster": "BldGhost", "PaintRed": "BldRedSeat", "BldFoot": "BldShadeGlow"}
 
 
-def done(m, **more):
-    """Fold similar materials together and build the object."""
+def done(m, late=(), **more):
+    """Fold similar materials together and build the object. late: (mesh, place) of printed things, whose thin layers stay as they are."""
     same = {**SAME, **more}; name = lambda n: name(same[n]) if same.get(n, n) != n else n; new = []
     for n in m.mats:
         if name(n) not in new: new.append(name(n))
     m.m = [new.index(name(m.mats[k])) for k in m.m]; m.mats = new
     part_coplanar(m)
+    for s, M in late: put(m, s, M)
     return m.finish()
 
 
@@ -910,25 +911,11 @@ def pawnshop():
     return done(m, BldVitroRed="BldVelvet", BldRedSeat="BldVelvet")
 
 
-# ---------------------------------------------------------------- 2. the Velvet Hour club
-def poster(kind, w=.72, h=1.12):
-    """Framed act poster built from flat inks: 0 singer and moon, 1 trumpet, 2 piano keys and glass."""
-    m = Mesh("po"); frame(m, 0, w, 0, h, .05, -.05, 0, "BldGold"); frame(m, .05, w - .05, .05, h - .05, .012, -.03, 0, "Brass")
-    m.face([(.05, -.012, .05), (w - .05, -.012, .05), (w - .05, -.012, h - .05), (.05, -.012, h - .05)], ("BldVitroRed", "BldInk", "BldCreamInk")[kind])
-    cx, y = w / 2, -.014; disc = lambda x, z, r, mt, yy: poly(m, [(x + r * math.cos(2 * PI * k / 18), z + r * math.sin(2 * PI * k / 18)) for k in range(18)], yy, mt)
-    if kind == 0:
-        disc(cx + .06, h * .62, .20, "BldCreamInk", y); poly(m, [(cx + x * .72 - .04, .19 + z * .72) for x, z in SIL["woman"]], y - .002, "BldInk"); m.tube([(cx + .15, y - .006, .19), (cx + .13, y - .006, .60)], .006, "BldGold", 4); disc(cx + .125, .62, .024, "BldGold", y - .004)
-        letters(m, "LOLA VANE", cx, y - .002, h - .19, .085, "BldGold", w=.042, gap=.5, t=.011); letters(m, "SINGS", cx, y - .002, .095, .06, "BldCreamInk", w=.045, t=.011)
-    elif kind == 1:
-        for k in range(7): a = .35 + k * .33; poly(m, [(cx - .2, .36), (cx - .2 + .62 * math.cos(a - .06) * .8, .36 + .62 * math.sin(a - .06)), (cx - .2 + .62 * math.cos(a + .06) * .8, .36 + .62 * math.sin(a + .06))] if a < 1.6 else [(0.06, .3), (.07, .3), (.07, .31)], y, "BldVitroRed")
-        s = Mesh("t"); poly(s, [(-.24, .015), (-.24, -.015), (.05, -.02), (.16, -.09), (.20, -.10), (.20, .10), (.16, .09), (.05, .02)], 0, "BldGold"); frame(s, -.12, .02, -.07, .055, .018, -.002, 0, "BldGold")
-        for k in range(3): s.box(-.09 + k * .035, -.075 + k * .035, -.003, 0, .05, .11, "BldGold", "b")
-        put(m, s, T(cx, y - .003, .55, ry=-24)); letters(m, "THE", cx, y - .002, h - .16, .05, "BldCreamInk", w=.04, t=.01); letters(m, "RAIN", cx, y - .002, .205, .085, "BldGold", w=.055, gap=.5, t=.012); letters(m, "KINGS", cx, y - .002, .095, .085, "BldGold", w=.055, gap=.5, t=.012)
-    else:
-        for k in range(9): x = .09 + k * (w - .18) / 9; m.face([(x, y, .30), (x + .055, y, .30), (x + .055, y, .56 + .02 * k), (x, y, .56 + .02 * k)], "BldInk" if k % 2 else "BldVitroRed")
-        disc(cx, .80, .11, "BldVitroRed", y); poly(m, [(cx - .09, .86), (cx + .09, .86), (cx + .008, .77), (cx + .008, .66), (cx + .05, .65), (cx - .05, .65), (cx - .008, .66), (cx - .008, .77)], y - .003, "BldInk")
-        letters(m, "NINE", cx - .15, y - .002, h - .15, .07, "BldInk", w=.042, gap=.45, t=.010); letters(m, "SHARP", cx + .135, y - .002, h - .15, .07, "BldInk", w=.042, gap=.45, t=.010); letters(m, "TRIO", cx, y - .002, .12, .10, "BldVitroRed", w=.07, t=.018)
-    return m
+# ---------------------------------------------------------------- 2. the Velvet, a picture house of 1952 (its files keep the older name, VelvetHour)
+def lightboard(m, x0, x1, z0, z1, y, *lines):
+    """A lit board of milk glass with black letters. lines: (text, height, middle)."""
+    m.box(x0, x1, y, y + .09, z0, z1, "BldBoard", "b"); frame(m, x0 - .03, x1 + .03, z0 - .03, z1 + .03, .035, y - .015, y + .09, "BldGold")
+    for t, h, z in lines: n = len(t); w = min(h * .62, (x1 - x0) * .92 / (n * 1.3)); letters(m, t, (x0 + x1) / 2, y - .010, z - h / 2, h, "PR_Ink", w=w, gap=.3, t=h * .17, space=.6)
 
 
 def half_oval(w, d, n=20, y0=0.0, flat=.45):
@@ -972,10 +959,10 @@ def velvet_hour():
     for x in (-.55, -.18, .18, .55): m.box(x - .055, x + .055, -.76, -.66, 8.2, 11.2, "BldGold", "b"); m.box(x - .055, x + .055, -.76, -.66, 14.0, 20.0 - abs(x), "BldGold", "b")
     for k in range(3): m.tube([(-1.45, -.455, 8.45 + k * .24), (-.98, -.455, 8.45 + k * .24)], .018, "NeonRed", 6); m.tube([(.98, -.455, 8.45 + k * .24), (1.45, -.455, 8.45 + k * .24)], .018, "NeonRed", 6)
     # sign rows on brass rails
-    for t, z in (("VELVET", 6.62), ("HOUR", 5.22)):
+    for t, z in (("VELVET", 6.62), ("THEATER", 5.22)):
         for q in (.16, .88): m.box(-1.98, 1.98, -.775, -.74, z + q, z + q + .035, "Brass")
         for x in (-1.9, 1.9): m.box(x - .02, x + .02, -.74, -.2, z + .16, z + .195, "Brass"); m.box(x - .02, x + .02, -.74, -.2, z + .88, z + .915, "Brass")
-        for off, r, mt in ((0, .026, "NeonRed"),): letters(m, t, 0, -.79, z, 1.06, mt, w=.46 if len(t) > 4 else .60, gap=.42 if len(t) > 4 else .45, tube=r)
+        for off, r, mt in ((0, .026, "NeonRed"),): letters(m, t, 0, -.79, z, 1.06, mt, w=.46 if t == "VELVET" else .37, gap=.42 if t == "VELVET" else .40, tube=r)
     # the midnight clock
     cz, Y = 12.55, -.78; Q = T(0, 0, cz, 0, 90)
     turn(m, [(1.16, .40), (1.16, .74), (1.24, .76), (1.24, .84), (1.12, .86), (1.08, .80)], "BldGold", n=40, M=Q, top=False); turn(m, [(1.08, .80), (0, .802)], "BldVitro", n=40, M=Q)
@@ -1003,15 +990,25 @@ def velvet_hour():
                 (ax, ay), (bx, by) = P(q0 + .025, .36), P(q1 - .025, .36); m.face([(ax, ay, za + g), (bx, by, za + g), (bx, by, zb - g), (ax, ay, zb - g)], "BldBlock")
             (ax, ay), (bx, by) = P(q0, .345), P(q1, .345); m.face([(ax, ay, z0), (bx, by, z0), (bx, by, z1), (ax, ay, z1)], "BldTileDark")
         for z in (z0 - .02, z1 - .03): turn(m, [(.42, 0), (.42, .05)], "Brass", (cx, -.02, z), 20)
-    kinds = [0, 1, 2, 0]
-    for (a, b), kd in zip(vit, (2, 1, 0, 1)):
-        d = .95; inbox(m, a, b, -.02, d, z0, z1, V, "BldVelvet", "BldVelvet", V); frame(m, a - .05, b + .05, z0 - .05, z1 + .05, .05, -.07, .02, "Brass")
-        drape(m, a, b, z0, z1, d - .10, "BldVelvet", 11 if b - a > 1.7 else 9, .045); w = (b - a) * .27
-        drape(m, a, a + w, z0, z1, .30, "BldVelvet", 5, .045, .42); drape(m, b, b - w, z0, z1, .30, "BldVelvet", 5, .045, .42)
-        for k in range(5): p = a + (b - a) * k / 5; q = a + (b - a) * (k + 1) / 5; poly(m, [(p, z1)] + [(p + (q - p) * t / 6, z1 - .20 - .12 * math.sin(PI * t / 6)) for t in range(7)] + [(q, z1)], .19 + .004 * (k % 2), "BldVelvet"); m.tube([(p + (q - p) * t / 6, .185, z1 - .20 - .12 * math.sin(PI * t / 6)) for t in range(7)], .010, "BldGold", 4)
-        trough(m, a + .1, b - .1, .31, z1 - .09, 12, .09); trough(m, a + .1, b - .1, .09, z0 + .03, 142, .06, "BldFoot"); m.box(a, b, .0, .06, z1 - .14, z1, V, "b")
-        cx = (a + b) / 2; put(m, poster(kd), T(cx - .36, .56, z0 + .34, 0, -4)); m.box(cx - .3, cx + .3, .42, .70, z0, z0 + .30, "BldGold", "d"); m.box(cx - .36, cx + .36, .38, .74, z0 + .30, z0 + .345, V)
-        for s in (-1, 1): m.box(cx + s * .2 - .015, cx + s * .2 + .015, .66, .69, z0 + .3, z0 + 1.0, "Brass")
+    from kit import props  # its matt ink: lacquer would mirror the lamps of the street and the letters drown in them
+    late = []  # posters of films nobody has made: The Long Wet Night, She Lied Twice, A Nickel for a Ghost
+    def film(i, cx, z, s, y):
+        p = props.PM("film"); props.POSTERS[i](p, 0); late.append((p, T(cx, y, z, s=s) @ Matrix.Diagonal((1, 5, 1, 1))))  # the inks lie .4 mm over each other: too little for a whole house, whose corners stand on a coarse grid in Unreal
+    for n, (a, b) in enumerate(vit[:2] + vit[3:]):  # cases with a poster, a lit board over it and bulbs all round
+        cx, s = (a + b) / 2, 1.62 if n != 1 else 1.42; d = .20; inbox(m, a, b, -.02, d, z0, z1, "BldGold", "BldVitroRed", V, V); frame(m, a - .05, b + .05, z0 - .05, z1 + .05, .05, -.07, .02, "Brass")
+        lightboard(m, a + .12, b - .12, 2.80, 3.05, .02, ("COMING SOON" if n == 1 else "NOW SHOWING", .15, 2.925)); w, h, z = .35 * s, 1.04 * s, .96 + (1.68 - 1.04 * s) / 2
+        frame(m, cx - w - .05, cx + w + .05, z - .05, z + h + .05, .05, .10, d, "BldGold"); film((0, 1, 4)[n], cx, z, s, d - .004)
+        for sx in (-1, 1):
+            for k in range(9): ball(m, .021, (cx + sx * (w + .105), .13, z + h * k / 8), "BldBulb", 6, 4)
+    # the ticket window: brass bars before frosted glass, and somebody sits behind it
+    a, b = vit[2]; cx = (a + b) / 2; inbox(m, a, b, -.02, .55, z0, z1, V, "BldWallLit", V, V); frame(m, a - .05, b + .05, z0 - .05, z1 + .05, .05, -.07, .02, "Brass")
+    wall(m, a, b, z0, z1, [(cx - .52, cx + .52, z0, 2.16)], "BldVitroRed", y=.03); reveal(m, cx - .52, cx + .52, z0, 2.16, .12, "BldGold", y=.03); frame(m, cx - .58, cx + .58, z0, 2.22, .06, -.01, .03, "BldGold")
+    m.face([(cx - .52, .15, z0), (cx + .52, .15, z0), (cx + .52, .15, 2.16), (cx - .52, .15, 2.16)], "BldBlindLit"); poly(m, [(cx + .04 + x * 1.02, .93 + z * .92) for x, z in SIL["woman"]], .135, "BldShadow")
+    m.box(a - .02, b + .02, -.20, .03, z0, z0 + .055, "BldGold", ""); m.box(cx - .15, cx + .15, -.16, .0, z0 + .055, z0 + .075, "Brass", "")
+    for k in range(9): x = cx - .44 + k * .11; m.tube([(x, .06, 1.24), (x, .06, 2.16)], .008, "Brass", 6)
+    for z in (1.24, 1.70): m.box(cx - .52, cx + .52, .045, .075, z - .012, z + .012, "Brass", "")
+    lightboard(m, a + .12, b - .12, 2.44, 2.86, -.06, ("TICKETS", .28, 2.65)); m.box(cx + .16, cx + .50, -.13, -.115, z0 + .06, z0 + .29, "BldCreamInk", "")
+    for t, z in (("ADULTS 50", z0 + .20), ("CHILDREN 20", z0 + .105)): letters(m, t, cx + .33, -.140, z, .045, "PR_Ink", w=.019 if len(t) > 9 else .023, gap=.4, t=.007)
     # entrance lobby
     y1 = 1.7; s = Mesh("lob"); inbox(s, -1.62, 1.62, -.02, y1, .02, 3.05, "BldVelvet", V, "BldTileDark", "BldRoom"); put(m, s, T())
     for sx in (-1, 1):
@@ -1038,17 +1035,25 @@ def velvet_hour():
     for k in range(9): s = Mesh("r"); s.box(-.012, .012, -.02, 0, .10, .40, "BldGold", "b"); put(m, s, T(0, y1 - .10, 2.58, ry=-80 + 20 * k))
     turn(m, [(.11, 0), (0, .03)], "BldDial", n=16, M=T(0, y1 - .10, 2.60, 0, 90))
     # streamlined marquee: three oval tiers, neon on every step, bulbs under
-    for w, d, a, b, mt in ((2.45, 3.0, 3.02, 3.22, V), (2.30, 2.80, 3.22, 3.52, "BldVitroRed"), (2.08, 2.5, 3.52, 3.78, V), (1.8, 2.12, 3.78, 3.98, "BldVitroRed")): oval_tier(m, w, d, a, b, mt)
-    for w, d, z, mt in ((2.475, 3.022, 3.06, "NeonRed"), (2.475, 3.022, 3.17, "NeonRed"), (2.325, 2.822, 3.48, "NeonAmber"), (2.105, 2.522, 3.74, "NeonRed")): m.tube([(x, y, z) for x, y in half_oval(w, d, 20, -.25)], .017, mt, 6)
+    for w, d, a, b, mt in ((2.45, 3.0, 3.02, 3.20, V), (2.34, 2.86, 3.20, 3.98, "BldBoard"), (2.45, 3.0, 3.98, 4.10, V), (2.1, 2.5, 4.10, 4.24, "BldVitroRed")): oval_tier(m, w, d, a, b, mt)
+    for w, d, z, mt in ((2.475, 3.022, 3.06, "NeonRed"), (2.475, 3.022, 4.04, "NeonRed"), (2.125, 2.522, 4.19, "NeonAmber")): m.tube([(x, y, z) for x, y in half_oval(w, d, 20, -.25)], .017, mt, 6)
+    way = half_oval(2.34, 2.86, 60); run = [0]; [run.append(run[-1] + math.dist(p, q)) for p, q in zip(way, way[1:])]
+    def round_(t, h, z, step, mid=.5):  # letters one by one round the nose of the canopy, as they are hung on rails
+        for k, c in enumerate(t):
+            at = run[-1] * mid + (k - (len(t) - 1) / 2) * step; i = max(j for j, r in enumerate(run[:-1]) if r <= at); (px, py), (qx, qy) = way[i], way[i + 1]; u = (at - run[i]) / (run[i + 1] - run[i])
+            if c != " ": s = Mesh("c"); letters(s, c, 0, -.012, 0, h, "PR_Ink", w=step * .70, t=h * .17); put(m, s, T(px + (qx - px) * u, py + (qy - py) * u, z, math.degrees(math.atan2(qy - py, qx - px))))
+    round_("THE LONG WET NIGHT", .27, 3.63, .215); round_("A NICKEL FOR A GHOST", .21, 3.29, .180)
+    for z in (3.24, 3.585, 3.94): m.tube([(x * 1.004, y * 1.004, z) for x, y in half_oval(2.34, 2.86, 24, -.1)], .008, "BldGold", 5)
+    for k in range(34): p = half_oval(2.45, 3.0, 33)[k]; ball(m, .026, (p[0] * 1.004, p[1] * 1.006, 3.145), "BldBulb", 6, 4)
     for k in range(17): q = PI * (k + .5) / 17; r = (2.33, 2.86); ball(m, .032, (-r[0] * math.cos(q), -r[1] * .45 - r[1] * .55 * math.sin(q), 3.015), "BldBulb", 6, 4)
     for y in (-2.1, -1.4, -.7, .3, 1.0):
         for x in (-1.0, 0, 1.0): turn(m, [(.0, -.01), (.10, 0), (.12, .02), (.12, .03)], "BldShadeGlow" if y < 0 else "BldTube", (x, y, 3.0 if y < 0 else 3.03), 10); turn(m, [(.15, 0), (.15, .02)], "BldGold", (x, y, 3.0 if y < 0 else 3.03), 10)
-    for sx in (-1, 1): m.tube([(sx * 1.55, -1.75, 3.98), (sx * 1.35, -.43, 5.15)], .018, "Brass", 6); turn(m, [(.05, 0), (.05, .03), (0, .05)], "Brass", (sx * 1.55, -1.75, 3.98), 8); turn(m, [(.05, 0), (0, .04)], "Brass", n=8, M=T(sx * 1.35, -.44, 5.15, 0, 90))
+    for sx in (-1, 1): m.tube([(sx * 1.55, -1.75, 4.24), (sx * 1.35, -.43, 5.15)], .018, "Brass", 6); turn(m, [(.05, 0), (.05, .03), (0, .05)], "Brass", (sx * 1.55, -1.75, 4.24), 8); turn(m, [(.05, 0), (0, .04)], "Brass", n=8, M=T(sx * 1.35, -.44, 5.15, 0, 90))
     # roof
     bulkhead(m, -.2, 7.2, top, 2.6, 2.2, 2.4, "BrickDark"); chimney(m, -5.6, 10.6, top, 1.5, .7, 2.0, "BrickDark", 3); skylight(m, -3.9, 4.1, top)
     skylight(m, -.9, 4.4, top, both=True, sz=(1.7, 3.0, .5, .5)); vents(m, [(-5.9, 7.0, top, "duct"), (-5.7, 2.0, top, "mush"), (2.3, 9.8, top, "spin"), (1.7, 2.2, top, "pipe"), (-3.1, 8.6, top, "mush"), (3.0, 1.6, top, "spin")])
     for x in (-1.2, 1.2): m.bar((x, .4, 19.2), (x * 1.3, 2.4, top + .02), .06, "Iron")
-    return done(m, Brass="BldGold", BldCast="BldSash", BldOak="BldWalnut", BldDial="BldBlock", BldSashCream="BldChina")
+    return done(m, late, Brass="BldGold", BldCast="BldSash", BldOak="BldWalnut", BldDial="BldBlock", BldSashCream="BldChina")
 
 
 # ---------------------------------------------------------------- 3. the all-night cafe

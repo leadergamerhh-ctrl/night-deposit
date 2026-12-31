@@ -51,6 +51,17 @@ def distances(mesh):
     unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem).set_lods(mesh, unreal.StaticMeshReductionOptions(auto_compute_lod_screen_size=False, reduction_settings=steps))
 
 
+FINE = {"SM_House_VelvetHour"}  # houses with print on them
+
+
+def fine(mesh):
+    """Nanite rounds the corners of a big model to a coarse grid, and thin layers of print sink into each other. These keep steps of a tenth of a millimetre."""
+    if str(mesh.get_name()) in FINE:
+        s = mesh.get_editor_property("nanite_settings")
+        put(s, position_precision=7)
+        mesh.set_editor_property("nanite_settings", s)
+
+
 def pictures(man):
     names = sorted({m["texture"] for m in man["materials"].values() if m.get("texture")} | {"Asphalt", "Brick"})
     files = [os.path.join(ROOT, "Art", "textures", f"T_{t}_{k}.png") for t in names for k in "CNR"] + [os.path.join(ROOT, "Art", "unreal", f) for f in ("T_Flat_C.png", "T_Flat_N.png", "T_Flat_R.png", "T_Rain.png")]
@@ -102,7 +113,7 @@ def bring_in(man):
         clear = {n for n, m in here.items() if any("alpha" in man["materials"].get(s, {}) or s in PLAIN or s == "M_Rain" for s in m["materials"])}
         file = lambda names: [os.path.join(ROOT, folder, n + ".fbx") for n in sorted(names)]
         kind = dict(folder=f"{GAME}/{shelf}", kind=unreal.StaticMesh)
-        got = mine(lambda: art.family("models_" + shelf.lower(), file(set(here) - clear), options=art.fbx(False, collision=False, nanite=True), **kind))
+        got = mine(lambda: art.family("models_" + shelf.lower(), file(set(here) - clear), options=art.fbx(False, collision=False, nanite=True), finish=fine, **kind))
         got.update(mine(lambda: art.family("clear_" + shelf.lower(), file(clear), options=art.fbx(False, collision=False), finish=lambda m: distances(m) if here[str(m.get_name())]["tris"] > 1500 else None, **kind)))
         if shelf == "Models":
             mats = stock  # as nr_street.py dresses them: both maps share these models

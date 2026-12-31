@@ -33,7 +33,7 @@ THIN = {"SM_StreetLamp": ((2600, 700, 160), (.02, .1, .3)), "SM_Elevated_Bay": (
         "SM_Bld_SkylightLeaf": ((140, 90, 40), (.02, .1, .3)), "SM_Bld_HatchLid": ((120, 60, 24), (.02, .1, .3)), "SM_Awning": ((1200, 400, 80), (.02, .1, .3)), "SM_PuddleDecal": None}
 for n in ("SM_Sedan", "SM_Sedan_Maroon", "SM_Taxi", "SM_PoliceCar", "SM_DeliveryTruck"): THIN[n] = CARS
 HIDDEN = {"VhSeat", "VhTrim", "VhDial"}  # behind dark glass
-SIGNS = {"SM_Bld_VelvetHour": [("VELVET", "HOUR"), ("MARINE", "ROOM"), ("SILVER", "PIER")], "SM_Bld_Hotel": [("LANTERN",), ("HARBOUR",), ("PELICAN",)], "SM_Bld_Cafe": [("CAPER",), ("COMET",), ("DAISY",)]}
+SIGNS = {"SM_Bld_VelvetHour": [("VELVET", "THEATER"), ("MARINE", "THEATER"), ("SILVER", "THEATER")], "SM_Bld_Hotel": [("LANTERN",), ("HARBOUR",), ("PELICAN",)], "SM_Bld_Cafe": [("CAPER",), ("COMET",), ("DAISY",)]}
 TINTS = {1: {"NeonRed": "NeonTeal"}, 2: {"NeonRed": "NeonAmber", "NeonTeal": "NeonRed"}}
 
 

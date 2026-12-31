@@ -70,7 +70,7 @@ static void Calls() { // the call box: whoever is let alone there brings more; w
 }
 
 static void Car() { // they wait at the car only after one of them has seen or heard it
-	int Watch = 0, Early = 0; for (uint32_t Seed = 1; Seed <= 6; ++Seed) { auto J = Start(Seed, EHardness::Normal, {-1.98f, 9.88f}); J->Order(EOrder::Car); int Most = 0; for (int K = 0; K < 30 * 92; ++K) { Step(*J, 0.f, true); int N = 0; for (const Cop& C : J->Cops) N += Job::Fights(C) && C.Duty == EDuty::WatchCar; Most = std::max(Most, N); Early += N > 0 && !J->Siege.bCarKnown; J->Cues.clear(); } Watch += Most; T(Most <= Front::CarMen[1]); }
+	int Watch = 0, Early = 0; for (uint32_t Seed = 1; Seed <= 6; ++Seed) { auto J = Start(Seed, EHardness::Normal, {-1.98f, 9.88f}); J->Order(EOrder::Car); int Most = 0; for (int K = 0; K < 30 * int(J->T.CarAfter + Front::HoldMost[1] + 17.f); ++K) { Step(*J, 0.f, true); int N = 0; for (const Cop& C : J->Cops) N += Job::Fights(C) && C.Duty == EDuty::WatchCar; Most = std::max(Most, N); Early += N > 0 && !J->Siege.bCarKnown; J->Cues.clear(); } Watch += Most; T(Most <= Front::CarMen[1]); }
 	std::printf("the car: %d men went there in 6 jobs\n", Watch); T(Watch >= 6); T(Early == 0);
 }
 

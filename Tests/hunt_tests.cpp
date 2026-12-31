@@ -1,4 +1,6 @@
 // The hunt as the player sees it: stages in order, a number that only means one thing, an end (NRHunt.h, NRDriveLaw.h).
+#include "NRJob.h"
+#define YawOf YawOfDrive // both headers bring this helper
 #include "NRDrive.h"
 #include <memory>
 #include <cstdio>
@@ -78,4 +80,22 @@ static void Searching() { // officers get out inside the circle, not more than t
 		while (D.Heat > 0 && Q.Clock_ < 90.f) { Q.Go(); if (D.Heat == 0) break; const HuntShow H = D.Trail.Show(D); if (H.Stage == float(int(EHunt::Search))) { Most = std::max(Most, int(H.Searchers)); if (H.Searchers > 0.f) First = std::min(First, Q.Clock_); } for (const Walker& O : D.People) if (O.bUsed && O.bSeek) { ++Goals; Out += O.Goal.Dist(D.LastSeen) > D.Trail.Circle(D) + 4.f; } bStage &= int(H.Stage) >= Was; Was = int(H.Stage); int N = 0; for (const Auto& C : D.Cars) N += !C.bGhost && C.By == EDriver::Police && C.Role != ERole::None; if (N == 1 && Gone == 0.f && H.Stage == float(int(EHunt::GiveUp))) Gone = Q.Clock_; }
 		std::printf("search, level %d: %d officers on foot, the first after %.0f s, over after %.0f s\n", L, Most, double(First), double(Q.Clock_)); T(Most >= 2 && Most <= Feet); T(Goals > 200); T(Out == 0); T(bStage); T(First < 20.f); T(D.Heat == 0); }
 }
-int main() { Words(); Hiding(); Unseen(); Bar(); Glimpse(); Weary(); Stands(); ThrownOut(); Grip(); Shots(); Nook_(); OtherCar(); Dark(); Searching(); std::printf("hunt_tests: %d passed, %d failed\n", Pass, Fail); return Fail != 0; }
+static void Tear() { // out of breath he walks, and a walk does not shake off a hand: two on his heels have him. A run does
+	for (const float V : {3.3f, 5.6f}) { Scene Q(40); Drive& D = *Q.D; const Pt A = Lane, B = Lane + Pt{-60.f, 0.f}; const auto Way = Q.W.Path(A, B); size_t K = 0; Pt At = A; Q.Foot(A); Q.Wanted(2, A); D.bDispatch = false; Q.Officer(Q.W.Nearest(A + Pt{2.5f, 0.f}), 0); Q.Officer(Q.W.Nearest(A + Pt{3.f, 1.f}), 1);
+		while (!Q.Taken() && Q.Clock_ < 9.f && K < Way.size()) { if (At.Dist(Way[K]) < 0.4f) { ++K; continue; } const Pt N = Q.W.Slide(At, Norm(Way[K] - At) * (V * Drive::H)); D.SetFoot(N, Norm(Way[K] - At), V, true, false); At = N; Q.Go(); } T(Q.Taken() == (V < 4.f)); if (V < 4.f) T(Q.Heard(EDriveCue::Surrounded) == 1); }
+}
+static void Bullets() { // the street police hit him on foot: it costs what a bullet costs in the job, and without health he is taken. Who gets behind a wall while they aim is not hit
+	JobSetup S; S.Seed = 5; Job J(S); Scene Q(41); Drive& D = *Q.D; Q.Foot(Lane); Q.Wanted(3, Lane); D.bDispatch = false; float All = 0.f; for (int K = 0; K < 60 * 40 && All < 60.f; ++K) { D.People.clear(); Q.Officer(Lane + Pt{9.f, 0.f}); Walker& O = D.People.back(); O.Fear = 0.4f; O.Want = EWant::Aim; O.Left = 0.f; D.Heat = 3; Q.Foot(Lane); Q.Go(); All += D.Me.Hurt; const float Was = J.Me.Health + J.Me.Armour, Hit = D.Me.Hurt; J.StreetShots(D); T(D.Me.Hurt == 0.f); T(Hit > 0.f ? J.Me.Health + J.Me.Armour < Was : J.Me.Health + J.Me.Armour == Was); } T(All >= 60.f); T(!Q.Taken());
+	J.Me.Armour = 0.f; J.Me.Health = 10.f; D.Me.Hurt = 16.f; J.StreetShots(D); T(Q.Taken()); T(!J.Me.bDown); T(J.Me.Health > 0.f); T(D.Heat == 0);
+	Scene R(42); R.Foot(Lane); R.Wanted(3, Lane); int Shots = 0; for (int K = 0; K < 300; ++K) { R.D->People.clear(); R.Officer(Lane + Pt{9.f, 0.f}); Walker& O = R.D->People.back(); O.Fear = 0.f; O.Face = {1.f, 0.f}; O.Want = EWant::Aim; O.Left = 0.f; R.D->Heat = 3; R.D->Unseen = 2.f; R.Foot(Lane); const int Had = R.Heard(EDriveCue::OfficerFires); R.Go(); Shots += R.Heard(EDriveCue::OfficerFires) - Had; } T(Shots > 50); T(R.D->Me.Hurt == 0.f);
+}
+static void Theft() { // taking a car while no policeman looks is a clean change of cars, also when a squad car stands near with its back to him; before its eyes it is not
+	const Pt At{-26.f, -10.f}; for (const bool bLooks : {false, true}) { Scene Q(43); Drive& D = *Q.D; Q.Foot(At + Pt{0.f, 1.6f}); Q.Wanted(2, At + Pt{60.f, 0.f}); D.Unseen = 9.f; D.bDispatch = false; const int C = D.AddCar(EAuto::Taxi, At, 1.5708f, EDriver::None); const float Yaw = bLooks ? YawOf(Pt{-1.f, 0.f}) : YawOf(Pt{1.f, 0.f}); const int Sq = Q.Squad(At + Pt{22.f, 0.f}, Yaw); D.Cars[size_t(Sq)].Crew = 2; T(Q.W.Sees(D.Cars[size_t(Sq)].At, 1.4f, At, 1.2f));
+		for (int K = 0; K < 200 && D.Mine < 0; ++K) { D.Unseen = 9.f; D.Enter(Drive::H); } T(D.Mine == C); Q.Said[0] = 0; for (const DriveCue& X : D.Cues) ++Q.Said[int(X.What)]; D.Cues.clear(); T(Q.Heard(EDriveCue::CarTaken) == 1); T(Q.Heard(EDriveCue::CarForgotten) == 1); T((Q.Heard(EDriveCue::CarKnown) == 1) == bLooks); T(D.Trail.bOther == !bLooks); }
+}
+static void Eye() { // the camera behind the car goes over a van that stands there, not through it, and does not jump
+	Scene Q(44); Drive& D = *Q.D; const Pt At = Open(D, {-40.f, -11.f}, 2.2f); D.SeatIn(D.AddCar(EAuto::Sedan, At, 1.5708f, EDriver::None)); const int V = D.AddCar(EAuto::Truck, At + Pt{20.f, 0.f}, 1.5708f, EDriver::None); float Low = 9.f, Jump = 0.f, Was = 0.f; bool bOver = false;
+	for (int K = 0; K < 600; ++K) { auto& C = D.Cars[size_t(V)]; C.At = C.Was = At + Pt{20.f - 0.04f * float(std::min(K, 340)), 0.f}; D.Cars[size_t(D.Mine)].At = At; D.Cars[size_t(D.Mine)].V = {}; D.Wheel = {}; Was = D.Cam.EyeZ; Q.Go(); if (K > 60) Jump = std::max(Jump, std::fabs(D.Cam.EyeZ - Was)); if (D.Gap(C, D.Cam.Eye) < 0.05f) { bOver = true; Low = std::min(Low, D.Cam.EyeZ); } }
+	T(bOver); T(Low > 2.7f); T(Jump < 0.06f);
+}
+int main() { Words(); Hiding(); Unseen(); Bar(); Glimpse(); Weary(); Stands(); ThrownOut(); Grip(); Shots(); Nook_(); OtherCar(); Dark(); Searching(); Tear(); Bullets(); Theft(); Eye(); std::printf("hunt_tests: %d passed, %d failed\n", Pass, Fail); return Fail != 0; }

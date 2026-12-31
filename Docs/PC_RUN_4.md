@@ -320,7 +320,54 @@ Pictures: `pc_pictures/phase4/d1_morning.jpg`, `d2_noon.jpg`, `d3_evening.jpg`, 
 
 Pictures: `pc_pictures/phase4/s1_shop_open.jpg`, `s2_shop_night.jpg`, `s3_shop_card.jpg`.
 
-### Points 3 to 13
+### Point 3: cinematic sequences (`NRScreenFilm.h/.cpp`, `NRPeopleShow.h`, `NRPeopleAct.h`, `NRHands.cpp`)
+
+All six were played with `-nrscene=1` to `6` in the real game and repaired in several rounds.
+
+- Two black bars, the words of the plan as a subtitle, the ring of the held key with "Hold to skip" from the first second. Prompts and numbers fade by `Scene.Blend`; voices stay readable.
+- He sees himself: as Wren, standing or at the wheel. In "masks on" he lifts the mask from his chest to his face. His hands sink out of the picture instead of vanishing.
+- Two lamps of its own for each sequence: warm and blue on the face, warm on the safe, broad soft ones on cars, a small one from the dials on the driver. Blurred background by the lens.
+- The camera is held by hand (not with calm camera), goes nearer or to the other side when a wall or another car is in the way, and flies over the roof of his car on its way back, no longer through it. The side is chosen once per shot. Who stands right before the lens is left out.
+- `-nrscenewait=24`: seconds before the first one with `-nrscene=`, to walk to where it belongs.
+- **Seen, yes:** in rain, on the street, in the shop at the safe, in the car, at the garage. **Not seen:** by day; while the safe really opens (the rehearsal does not open it); really coming home with the loot; the calm camera; speed measured during a sequence.
+- **Better numbers for `NRScenes.h`** (already corrected on my side, so if they are put in, tell me and I take mine out): "last car door" stands too low, the door hides whoever sits inside. Shot 1 up 1.52 to 1.62 instead of 0.9 to 1.0, shot 2 up 1.35 to 1.45 instead of 0.6 to 0.7, target ahead 0.1, up 1.16.
+- Tests in Unreal: 13 clean, 1 with the known warning, 0 failed.
+
+Pictures: `pc_pictures/phase4/s3_mask_going_on.jpg`, `s3_mask_on.jpg`, `s3_police.jpg`, `s3_safe.jpg`, `s3_car.jpg`, `s3_shop.jpg`.
+
+### Point 4: the wave and the call-out
+
+- **Nerve and side:** the bar beside the wave runs with `S.Front.Nerve`. "From the street", "From the alley", "From both sides" is built and shows as soon as `SideLeft` is above 0. **Not seen**, the number still stands at 0.
+- **Call-out:** his name once, large and red, and a ring at the man that closes until he acts, with name and metres. When he is behind the picture's edge, the ring stands at the edge and points to him. Seen for the gasser in three real robberies, about four seconds before wave 2. Seen with numbers set by hand (taken out again) for the lineman and the marksman. Marksman, lineman and Bulldog called out in a real robbery: **not seen**, the robbery ended before.
+- **Three faults found while looking, repaired:** a glow that drew a box behind the word, the mark on top of the bullets, and the name swallowed when "Back on your feet" stood there at the same moment. Now it waits for the other headline.
+- Can it be read in a fight? **Yes** in the quiet seconds before a wave. In the middle of shooting: the mark yes, the name after the repair **not seen**.
+
+### Point 5: sounds of the specialists and of the other new events
+
+- Only from sounds that were there, no new credits: gasser two bottles that touch and three breaths in a mask; lineman hooks and pliers; marksman one bolt; Bulldog four slow steps with plates. First act: a lid and a throw, two snips, a tick, a lock. Music, city and shots step back to half for 0.6 s.
+- Squad turning, bell of the clerk, horn of Augie when the way is blocked or the car is far, hunt over, hiding place in, out, checked and found, known car, surrounded, sleep and "not now" have a sound too. Quiet on purpose: `HuntStage`, `NearlyFree`, `CarForgotten`, `SceneStarts`, `SceneEnds`, `DayPart`, `StoreOpens`; each has its reason in `NRSoundHear.h`.
+- **Not judged by ear.** I cannot hear here. The tests that play every event run clean.
+
+### Point 6: outlines
+
+- Before: at 25 m all six had the same coat and cap. Now: gasser with canvas hood and two tall bottles; lineman with a hook pole half a metre above his cap and a big cable ring; marksman with a broad stiff hat and a rifle case across the back; Bulldog with collar and shoulder plates. The helmet still belongs to the riot man alone.
+- Seen at 10 and 25 m, by day and at night against lit windows: **yes**, each can be told apart. The weakest is the Bulldog in the dark, his cap is that of the others.
+- To look again: start with `-nrlineup=10` (metres), all six stand in front of the player.
+- For the rules: the gasser's bottles are now 1.00 to 1.66 m high and 16 cm wide each, at 12 cm left and right. If the part `Tank` is smaller, hits on the upper end do not count.
+
+Pictures: `pc_pictures/phase4/s4_gasser_called_out.jpg`, `s6_specialists_10_and_25_m.jpg`.
+
+### Point 13: the Velvet is a movie theater
+
+- Same body, no night club any more: "VELVET THEATER" in red neon, a lit canopy with the films of the week, a ticket window with brass bars and somebody behind frosted glass, three cases with posters and bulbs. A reel of film with "PICTURES" hangs where the cocktail was. The second house of this kind in the city is now the "Marine Theater".
+- The films are ours, their posters were already in the art files: The Long Wet Night, A Nickel for a Ghost, She Lied Twice.
+- File names stay as they were (`VelvetHour`, `NeonCocktail`), because the map asks for them. `Web/export_district.py` got the new names, nothing else there changed.
+- Found and repaired: thin layers of print sank into each other, because Unreal keeps the corners of a big house on a coarse grid. Black letters were lacquer and mirrored the street lamps, now matt.
+- Seen by day and at night: **yes**. The second theater: **not seen**.
+
+Pictures: `pc_pictures/phase4/s13_velvet_night.jpg`, `s13_velvet_day.jpg`, `s13_velvet_posters.jpg`. To make it anew: `make_town.py -- velvet` and `make_pieces.py -- SM_Bld_VelvetHour SM_Name_VelvetHour_0 SM_Name_VelvetHour_1 SM_NeonCocktail`.
+
+### Points 7 to 12 and 14
 
 In work or not begun; what is done gets its own part here.
 
@@ -329,6 +376,12 @@ In work or not begun; what is done gets its own part here.
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
 
 ## For the Creative engineer
+
+**Phase 4, from point 3:**
+
+- **He was arrested while a sequence played.** With `-nrscene=5` the police saw him in his car; the shots went on and at the end he stood arrested in the street. `bDanger` should also be true when an officer is after him close by, not only when he is hit.
+- `MarkAt(EMark::Squad)` takes the nearest police car anew in every picture. If two are about, the shot can jump from one to the other. Better: choose one at the start of the shot and keep it.
+- Every car has the plate "SM 4471", his own, taxis and police cars too. In close-ups that is easy to see (`NRTownCars.cpp`, or the model).
 
 **From the shift of 2026-12-31:**
 

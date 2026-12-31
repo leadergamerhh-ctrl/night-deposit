@@ -459,6 +459,10 @@ inline void Job::HurtMe(float D, int By, Pt From) {
 	if (M.Armour > 0.f) { const float A = std::min(M.Armour, D); M.Armour -= A; D = (D - A) * 0.5f; if (M.Armour <= 0.f) Say(EJobCue::ArmourGone, 0, M.At); }
 	M.Health -= D; if (M.Health <= 0.f) { M.Health = 0.f; DropMe(); } else if (M.Health < 35.f) for (int I = 0; I < 3; ++I) if (Crew[I].Up() && Loud()) { Line(I, ELine::TheyHurtYou, 6.f); break; }
 }
+template <class Streets> inline void Job::StreetShots(Streets& D) {
+	const float Hit = D.Me.Hurt; D.Me.Hurt = 0.f; if (Hit <= 0.f || Me.bInCar) return; const float Rest = Me.Armour > 0.f ? (Hit - std::min(Me.Armour, Hit)) * 0.5f : Hit;
+	if (Me.Health - Rest <= 0.f) { Me.Health = 1.f; D.ShotDown(); } else HurtMe(Hit, D.Me.HurtBy, D.Me.HurtFrom);
+}
 inline void Job::DropMe() {
 	Hero& M = Me; if (M.bInCar) { M.bInCar = false; M.At = W.Nearest(CarAt); }
 	M.bDown = true; if (M.Go.Climbing()) M.At = M.Last = M.Climb > 0.5f ? M.Go.To : M.Go.From; ++M.Downs; ++Result.Downs; M.DownLeft = T.DownTime; M.ReviveFor = 0.f; M.Busy = {}; M.ReloadLeft = 0.f; M.Slot = 1; M.Switch = 0.4f; H.Cancel(); if (M.Mag[1] == 0) M.Mag[1] = 6;
