@@ -224,12 +224,14 @@ Version `90f734f` (with `Settled()`): built, 14 tests: 12 clean, 2 with a warnin
 
 | Question | Result |
 |---|---|
-| One arrest on foot | **Right.** Cafe till robbed, he stands behind the parked sedan. He is not moved at all, the first officer stops 1.14 m before him, the second 1.12 m. The face takes about 1 % of the picture instead of a third. **New:** both officers stop at the same spot, 13 cm apart, and stand inside each other like one man with two heads. Picture `r8_arrest.jpg` |
+| One arrest on foot | **Right.** Cafe till robbed, he stands behind the parked sedan. He is not moved at all, the first officer stops 1.14 m before him, the second 1.12 m. The face takes about 1 % of the picture instead of a third. **New:** both officers stop at the same spot, 13 cm apart, and stand inside each other like one man with two heads |
 | E held for three seconds in the car | **Right.** He gets out once and stays out, 6 s watched. A new press of 1.6 s puts him in again and he stays in |
 
 **The crossing, first ten minutes with repair 7 (2:52 to 3:04), nobody had seen the theft.** His car in the lane at (-7.3, -7.8). Longest stand of a driver near the crossing 44 s, patrol cars passed too, no two cars slid into each other, 30.8 ms a picture on average, 99 of 100 under 47 ms. **No police came, so this says nothing about the police car.** The next runs only count when a police car has come.
 
 **Second ten minutes with repair 7 (3:14 to 3:24), a patrol car near him, again nobody after him.** The longest stand of a driver near the crossing 37 s, two patrol cars got past his car by themselves (one turned back, one drove through). A parked taxi was pushed 3 m along the kerb. Still no hunt. So the next run makes sure of it: the cafe till is robbed, he runs back to the shop and takes the mask off there.
+
+**Repair 8 (`82e772e`)**: built, 14 tests: 13 clean, 1 with the known warning, 0 failed, `SameKeys` compares again. **One more arrest: right.** The first officer stops 1.13 m before him, the second walks round to his side and stands 86 cm from the first and 63 cm from him. On his way round he comes as near as 55 cm and moves him 18 cm once; then nobody moves. Picture `r8_arrest.jpg`.
 
 ## Real pictures
 
@@ -239,8 +241,7 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 
 **From the shift of 2026-12-31:**
 
-- **After repair 7:** the two officers of an arrest stand inside each other (36.24, -3.96 and 36.16, -4.06). The second should stop beside the first, or on his other side.
-- `trial_path.txt` wants `trial_check --write` again, `SameKeys` did not compare.
+- *Done with repair 8 and seen:* the two officers of an arrest stand apart; `SameKeys` compares again.
 - **First, because phase 3 waits for it: a police car that has been after him never gets out of a jam again.** Seen in 3 of 3 runs. The cause is read in the code, not tried: `Dispatch()` turns a patrol car into `EDriver::Police` (`NRDrive.h` 909). When nobody is wanted any more its role is `None` and it does `Cruise(C, 9.f, false)` (878), but passing, turning back, shunting, backing up and `Think` in `Cruise` all ask for `By == EDriver::Traffic`. It also goes away only beyond 40 m and out of his sight (907). Idea: once `Heat == 0` and its officers are back in, make it `EDriver::Traffic` again. A test for it: his car in the lane, a short chase, then ten minutes.
 - **An officer who has caught him shoves him along the pavement.** In both runs he stood still and was pushed 2.6 m in 3 s (from 35.21, -3.44 to 33.39, -1.53) before "Arrested" came, without a key. The officer keeps running to his very spot (`Stroll(P, Past(P, Goal), 4.7)` in `NRDrive.h`) and `World::Past` moves him out of the way. Better: the officer stops about 0.9 m before him. That would also repair the next point.
 - The officer's face then fills a third of the picture, from about half a metre.
