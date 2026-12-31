@@ -233,6 +233,13 @@ Version `90f734f` (with `Settled()`): built, 14 tests: 12 clean, 2 with a warnin
 
 **Repair 8 (`82e772e`)**: built, 14 tests: 13 clean, 1 with the known warning, 0 failed, `SameKeys` compares again. **One more arrest: right.** The first officer stops 1.13 m before him, the second walks round to his side and stands 86 cm from the first and 63 cm from him. On his way round he comes as near as 55 cm and moves him 18 cm once; then nobody moves. Picture `r8_arrest.jpg`.
 
+**Ten minutes after a robbery (3:31 to 3:41, repair 8).** Cafe till robbed with mask and gun, he runs back to the shop, mask off. **This time police came, but only to look: nobody hunted him.**
+
+- Three police cars came to the cafe, 2, 26 and 39 s after the robbery. The second stood in the lane before the cafe for 18 s, then drove off, waited for the light at the crossing, went on west and was gone. The first and the third were taken away about 43 m from him while he looked the other way.
+- No driver near the crossing stood longer than 20 s. 31.0 ms a picture on average, 99 of 100 under 47 ms.
+- Officers walking back to their car were not seen: my recording only reached 16 m. The next run fires shots at the crossing itself and records officers up to 60 m.
+- **New: his own car was gone when he came back.** Details under "For the Creative engineer".
+
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
@@ -241,6 +248,7 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 
 **From the shift of 2026-12-31:**
 
+- **The car he drove himself vanishes.** Left in the lane at (-9.2, -8.5), he went on foot to the cafe (44 m), robbed it, and 16 s after he had left the car it was not there any more. I think it is `NRDrive.h` line 1280: a car without a driver, older than 60 s, goes as soon as he is 40 m away and has not been able to see it for a second. For strangers' cars that is right. The last car he drove himself should stay, at least until he takes another one or is some hundred metres away, or every small robbery with a parked car ends on foot.
 - *Done with repair 8 and seen:* the two officers of an arrest stand apart; `SameKeys` compares again.
 - **First, because phase 3 waits for it: a police car that has been after him never gets out of a jam again.** Seen in 3 of 3 runs. The cause is read in the code, not tried: `Dispatch()` turns a patrol car into `EDriver::Police` (`NRDrive.h` 909). When nobody is wanted any more its role is `None` and it does `Cruise(C, 9.f, false)` (878), but passing, turning back, shunting, backing up and `Think` in `Cruise` all ask for `By == EDriver::Traffic`. It also goes away only beyond 40 m and out of his sight (907). Idea: once `Heat == 0` and its officers are back in, make it `EDriver::Traffic` again. A test for it: his car in the lane, a short chase, then ten minutes.
 - **An officer who has caught him shoves him along the pavement.** In both runs he stood still and was pushed 2.6 m in 3 s (from 35.21, -3.44 to 33.39, -1.53) before "Arrested" came, without a key. The officer keeps running to his very spot (`Stroll(P, Past(P, Goal), 4.7)` in `NRDrive.h`) and `World::Past` moves him out of the way. Better: the officer stops about 0.9 m before him. That would also repair the next point.
