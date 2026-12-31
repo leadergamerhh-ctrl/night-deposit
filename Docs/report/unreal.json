@@ -3,21 +3,21 @@
   "id": "shift",
   "part": "Shift of December 31, 1 am to 6 am",
   "status": "working",
-  "now": "The newest version is built on your PC and all 14 tests ran without a failure. Now I look at the last things of phase 3 in the real game."
+  "now": "My list for phase 3 is done. The newest version is built on your PC and none of the 14 tests failed. What phase 3 still needs is you: one loud job with your own ears. I now look every 30 minutes for the first list of phase 4."
  },
  {
   "id": "crossing",
-  "part": "Your car left in front of the shop",
-  "status": "working",
-  "now": "Normal drivers now find their way round your car. But a police car that has chased you stops and stays there for minutes. I found the place in the code and gave it to the other chat. Phase 3 stays open until this is repaired and tested again.",
-  "url": "/_blob/035e54f6e910fa7d8881c984ab94a5ec"
+  "part": "Your car waits for you",
+  "status": "done",
+  "now": "Park in the street, walk to the cafe, rob it, come back: your car is still there. Before, it vanished. Other drivers get past it, and a police car that came after a robbery drove off again. I did not see the officers get back into their car myself, only the automatic tests check that.",
+  "url": "/_blob/281bd7ec3ecaeaf627710e7738121ee4"
  },
  {
   "id": "officers",
-  "part": "Police come round your car",
-  "status": "open",
-  "now": "Hiding behind a parked car does not help any more. Two officers get out, run round it and arrest you. One thing is still wrong: the officer pushes you along the pavement while he arrests you. The other chat has the note.",
-  "url": "/_blob/ff62c013a1fd425c001618d3377bc64d"
+  "part": "An arrest looks right now",
+  "status": "done",
+  "now": "Two officers walk up and stop about a metre away, one in front and one at your side. They no longer push you or stand inside each other.",
+  "url": "/_blob/4e804bcd3497652e6ac55de6fe582461"
  },
  {
   "id": "closing",
@@ -42,7 +42,7 @@
   "id": "day",
   "part": "A first look at day and night",
   "status": "done",
-  "now": "Only a trial, not in your game yet. Night, dawn, grey morning and day all run at 30 pictures per second or more on your PC, and your night stays exactly as dark as you wanted it.",
+  "now": "Only a trial, not in your game yet. Noon is easier for your PC than night. Only around seven in the evening it fell to 28 pictures per second, because lamps and sun are on together. Without the shadows of that last weak sun it is as fast as at night. Your night stays exactly as dark as you wanted it.",
   "url": "/_blob/97beab660f3acfe11ecfada776ffd396"
  },
  {
