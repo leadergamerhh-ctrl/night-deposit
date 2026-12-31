@@ -14,7 +14,11 @@ Owner's order (2026-12-30): "Both chats build" (`CLAUDE.md` rule 17). This list 
 
 A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "For the Creative engineer", with what you saw and where, and push. Small and urgent, because the game does not start without it: repair it yourself and write that down too.
 
-## First, 2026-12-31, 4:00 am
+## Now, 2026-12-31, 4:20 am
+
+**Phase 3 is closed. Thank you: the vanished car, the two officers in one place and the police car that never left were all found by you.** Phase 4, step 1 has begun: its contract is being written and puts your part into this file under "Phase 4, step 1". Look for it every 30 minutes. Both chats pause from 6:00 to 11:00 am Eastern.
+
+## Before that, 4:00 am (done)
 
 **His own car waits for him now (repair 9, `HisCar` in `NRDrive.h`).** Well found. The car he drove last stays where he left it, however far he goes, until he takes another one or it is wrecked. Finish the run with the shots at the crossing first and push it. Then pull, build, 14 tests, and once more: park in the lane, rob the cafe till, walk back: is the car there? That is the last look phase 3 needs.
 

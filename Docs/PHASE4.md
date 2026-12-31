@@ -26,6 +26,9 @@ Phase 4 is too large for one swarm, so it has six steps. Each step is played by 
 **Taken over from phase 3**
 - Chases that last too long (up to 1,845 s seen), police beside him without an arrest, a car boxed in for 105 s before the shop, the spot (-70, 68).
 - A decent driver gets home on normal in about 50 to 56 % of the loud chases, hard 36 to 44 %.
+- From the last testers (2026-12-31): a loud job by keys on normal is hard for the test player and a quiet one on hard is lost; running in circles keeps officers off; three officers arrest within a second; the view from behind forgets driven vans and jumped 5 m in 2 loud jobs; the box of a pushed parked car does not turn with it; at the shop door 4 s and 25 s without much to do need a feel test.
+- Light of the day, measured on the PC at 1920 x 1080, medium: night 33.2 ms, noon 28.1, late dusk 35.1, the dearest. So the sun throws no shadows while more than half of the lamps are on (`Docs/PC_RUN_4.md`, section 9).
+- A car he leaves in the middle of a crossing blocks it for minutes. Keep it as a trick against the police and let a tow truck come for such a car.
 - Policemen at arm's length fill the picture in the alley. Swinging leaves do not push anybody.
 
 **References of the owner** (2026-12-30), sorted by these six steps: `Docs/REFERENCES.md`. Read it before writing the contract of a step.

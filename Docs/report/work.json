@@ -7,5 +7,6 @@
 {"id": "m_sound", "part": "Sound and music", "status": "done", "now": "160 sounds, 48 spoken lines and the band. Nobody has listened to them in Unreal yet."},
 {"id": "m_check", "part": "Joining and checking", "status": "done", "now": "Reviewed and repaired. The rain on the car's windows, the pause for an unplugged controller and a guard against low speed were added."},
 {"id": "unreal", "part": "Repairs after your first run", "status": "done", "now": "Your light is in and you kept it. People now come in at the right size."},
-{"id": "phase3", "part": "Phase 3: map and world", "status": "working", "now": "The blocked crossing is repaired. Two testers try to break the city once more, by car and on foot. On your PC the Game designer builds the new version next."}
+{"id": "phase3", "part": "Phase 3: map and world", "status": "done", "now": "Finished. The city, the hideout and the traffic run in Unreal on your PC."},
+{"id": "p4s1", "part": "Phase 4, step 1: the heist and the hunt", "status": "working", "now": "One agent writes the plan, then five build side by side: the heist, the police, the hunt, the city with day and night, and the test players."}
 ]
