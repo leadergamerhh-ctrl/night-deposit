@@ -491,7 +491,7 @@ The clip follows the clock of the rules, so another time may be chosen. Every gu
 
 **For the testers:** `nr.Gun courier` puts that gun into the hands, `nr.Gun courier reload .6` holds a move still at that part, `nr.Gun` alone gives the hands back to the rules. Not in the finished game. The number at the bottom still belongs to the gun of the rules.
 
-Looked at in the garage at 20:00, from the hip, aimed, and at moments of loading. Weakest things, repaired and seen again: while he loaded the Doorman his arm covered a third of the picture (it comes up from below now); the carbine's strap was too wide and too light; his fingertips hid its front sight (both sights are 7 mm higher, the eye nearer). Shot and loaded with the keys: only Sparrow and Courier, before these repairs, in the street. The four old guns were looked at again from the hip and aimed: as before. **Not judged:** the speed of the moves in real play and the sounds; they have none of their own yet. `NRHandsCheck.cpp` knows the new numbers (8 guns, 125 nodes, 145 clips) but there is no compiler for it here: please let it run.
+Looked at in the garage at 20:00, from the hip, aimed, and at moments of loading. Weakest things, repaired and seen again: while he loaded the Doorman his arm covered a third of the picture (it comes up from below now); the carbine's strap was too wide and too light; his fingertips hid its front sight (both sights are 7 mm higher, the eye nearer). All four were shot and loaded with the keys in the garage after the repairs (14:23): flash, shell and loading come from the right places. The four old guns were looked at again from the hip and aimed: as before. **Not judged:** the speed of the moves in real play and the sounds; they have none of their own yet. `NRHandsCheck.cpp` knows the new numbers (8 guns, 125 nodes, 145 clips) but there is no compiler for it here: please let it run.
 
 Pictures: `pc_pictures/phase4/s15_gun_<name>_hip.jpg` and `_aim.jpg`, and `s15_gun_doorman_load.jpg`. Tests after it (14:19): 13 clean, the known warning, 0 failed.
 
@@ -532,9 +532,9 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 - The guns do not fire while he strolls through the city, so police could only be called by a car theft that somebody sees. If that is meant so, nothing is to do.
 - Another shot at speed, if wanted: fewer lamps that shine into the shop from the street. Without the street lamps it saves about 4 ms, without the light of signs and doors about 3.
 
-## Where I stopped (2026-12-31, 5:40 Eastern)
+## Where I stopped (2026-12-31, 14:25 Eastern)
 
-Phase 4, step 1 has begun. Point 1 (day and night) works in the city and is pushed; what is open there stands in section 13. Next, from 11:00: point 2 (Moreau's by day) and on in the order of the list. Built and tested last: the commit "Bulbs go out by day".
+Phase 4, step 1. Points 1 to 13 and 15 are made and pushed. Point 14 waits for the joined rules, and with it: the hiding places at their real spots, the gate, furs, switch and bed moved by the rules, and one look at all of it in real play. No Unreal is running. Tests last run at 14:19: 13 clean, the known warning, 0 failed.
 
 ## Still open
 
