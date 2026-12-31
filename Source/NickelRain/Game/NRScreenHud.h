@@ -39,7 +39,7 @@ public:
 			if (E.Is(EOwn::MyKill)) Hit(3); else if (E.Is(EOwn::LetGo)) Banner("Let go", "They had nothing on you. You are back at the garage", 3.f);
 			else if (E.Is(EOwn::Ordered)) { const int K = std::clamp(int(E.Value), 0, 4); Tell(OrderNotes[K]); Wake(ShowCrew, 5.f); if (nr::EOrder(K) == nr::EOrder::Hold) { Pin = E; Pin.Z = M.World.Ground(E.X, E.Y) + .2f; PinFor = 2.4f; } }
 			else if (E.Is(EOwn::Slept)) { SleptFor = SleptAll; Notes.clear(); BigFor = 0.f; }
-			else if (E.Is(EOwn::NotNow)) Tell("Shut now. Come back at " + Hour(E.Value)); else if (E.Is(EOwn::StoreOpens)) { if (bRoam && E.Who == int(nr::EStore::Moreau) && std::hypot(S.X - 2.2f, S.Y + 1.4f) < 30.f) Tell(E.Value > 0.f ? "Moreau's opens" : "Moreau's closes"); } // SceneStarts, SceneEnds and DayPart need no words: bars, sky and lamps tell them
+			else if (E.Is(EOwn::NotNow)) Tell(E.Value < 0.f ? "Not while the police look for you" : M.Game.Day.Hour < 8.f ? "Shut. Moreau's opens at eight" : "Closing. Come back after eight"); else if (E.Is(EOwn::StoreOpens)) { if (bRoam && E.Who == int(nr::EStore::Moreau) && std::hypot(S.X - 2.2f, S.Y + 1.4f) < 30.f) Tell(E.Value > 0.f ? "Moreau's opens" : "Moreau's closes"); } // SceneStarts, SceneEnds and DayPart need no words: bars, sky and lamps tell them
 			else if (E.Is(EOwn::PadReady)) { bPadKnown = true; Tell("Controller ready", 1); }
 			else if (E.Is(EOwn::NoTool)) Tell(E.Value > 0.f ? "No room for that here" : "Tools are for inside the shop"); else if (E.Is(EOwn::Wait)) { if (E.Value == 1.f) Tell("{mask} Hold to put the mask on first"); if (E.Value == 2.f) Tell("{crouch} Step back from the dial first"); }
 			if (E.From == nrg::EFrom::Job) Job(E, S, bRoam);

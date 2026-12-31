@@ -430,6 +430,23 @@ StaffAlarm, WayBlocked, WayClear, CarFar, SquadTurns, NotByDay, NotNow, Slept an
 
 Hour in the lower right corner on foot and on the map (`s14_map_hour.jpg`), prompts for `Bed` and `Store`. Waiting for the rules: `BedTo`, `Shut`, `CanAgain`, `Visiting`, `MarksOf`, `Rolling`, the row `films`.
 
+Repaired here too: a line of the horn (`Also` begins with "cop:") counts as the law in `NRSoundCheck.cpp`; the note of `NotNow` says the same words as the prompt, also for -1. Built, the sound check itself was not run here.
+
+### What was still open to look at
+
+- *Shop from inside at noon:* the street outside is grey daylight, the room stays warm from its own lamps, one thin bright strip lies on the floor behind the window. No light where none belongs. `s1_shop_inside_noon.jpg`.
+- *Closing at 20:00 with the clock running:* the light in the room goes down to half and the card turns: **yes**. The note "Moreau's closes" was not caught in a picture.
+- *Sequences by day (2 and 4 at 12.5):* **yes**, both look right. `s3_mask_on_by_day.jpg`, `s3_police_by_day.jpg`.
+- *Late dusk in a car chase:* **yes, smooth.** 26 seconds driving through Union Avenue and Canal Street with police after him, medium, 1920 x 1080, clock standing:
+
+| Hour | Mean | Slowest of a hundred | Worst |
+|---|---|---|---|
+| 18.6 | 30.9 ms | 47 ms | 47 ms |
+| 22 | 31.1 ms | 47 ms | 47 ms |
+
+  With screenshots taken in between: 18.6, 18.9, 12.5 and 22 all 31.7 to 32.0 ms, worst about 700 ms, which is the screenshot. The words "They know this car" were seen while driving. `s7_chase_at_dusk.jpg`.
+- Still not looked at: a whole day of 24 hours, lightning by day, the calm camera, the safe really opening, coming home with loot.
+
 Tests after points 9 to 12: new build, 13 clean, 1 known warning (`EndPlay` in Metrics), 0 failed.
 
 ## Real pictures
