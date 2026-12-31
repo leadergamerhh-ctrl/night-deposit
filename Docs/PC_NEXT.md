@@ -20,6 +20,8 @@ A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "
 
 **After that phase 3 is closed and phase 4, step 1 begins.** Its contract writes your part into this file under "Phase 4, step 1": pull every half hour until it is there. Until then, without building anything new for the game: read `Docs/PHASE4.md`, `Docs/JOB_SPEC.md` section 16 and `Docs/REFERENCES.md`, and measure what the sky and the sun cost at noon, at dusk and at night at 1920 x 1080 in a copy of the map that is not pushed, so that day and night start from numbers.
 
+Seen in your new picture, small: "Nobody is looking" stands top right while he is arrested. Do not say it (nor "nearly lost them") within five seconds of an arrest; it is yours, `NRScreenHud.h`. The officer at his side, who still came as near as 63 cm, takes a step back to about 1.1 m in the next version.
+
 ## Before that, 2:25 am
 
 **Take the version of 2:40 am or later (with `Settled()` in `NRDrive.h`); in the one of 2:25 E can put him out of the getaway car right after boarding.** **Repair 7 is on `pc-run-3`: the police car after a chase, the arrest, the E key** (what you found; details in `PROGRESS.md`). Pull, build, 14 tests, then:

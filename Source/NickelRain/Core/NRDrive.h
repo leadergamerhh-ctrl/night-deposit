@@ -1073,6 +1073,7 @@ inline void Drive::Stroll(Walker& P, Pt To, float Speed) { // one step on foot: 
 inline void Drive::Guard(Walker& P, Pt You) {
 	const Walker* O = nullptr; for (const Walker& Q : People) if (&Q != &P && Q.bUsed && Q.Police() && Q.Id < P.Id && (Q.Want == EWant::Hunt || Q.Want == EWant::Aim) && Q.At.Dist(P.At) < 0.85f) O = &Q;
 	if (O) for (const float K : {P.Id & 1 ? 1.f : -1.f, P.Id & 1 ? -1.f : 1.f}) { const Pt R = Norm(O->At - You), To = You + (R * 0.35f + LeftOf(R) * (0.94f * K)) * 1.1f; bool bFree = Flat.At(To) > 0.35f; for (const Auto& C : Cars) bFree &= C.bGhost || C.At.Dist(To) > 4.f || Gap(C, To) > 0.35f; if (!bFree) continue; Stroll(P, To, 1.8f); P.Face = Norm(P.Face + (Norm(You - P.At) - P.Face) * 0.2f); return; }
+	if (const float D = P.At.Dist(You); D < 0.95f && D > 0.05f) { const Pt To = You + Norm(P.At - You) * 1.12f; if (Flat.At(To) > 0.35f) { Stroll(P, To, 0.9f); P.Face = Norm(You - P.At); return; } } // too near: a step back
 	P.V = {}; P.Face = Norm(You - P.At);
 }
 inline void Drive::NextCorner(Walker& P) {
