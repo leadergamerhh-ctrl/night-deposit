@@ -2,7 +2,7 @@
 
 Night Deposit is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A phase starts only when the gate before it is passed. Status rests on evidence, not intent. Phases 1 and 2 were judged on the browser version. From phase 3 on every phase is made and judged in Unreal, by the owner's order of 2026-12-29: here in the rules, the browser bench and the Unreal code, and at last on the owner's PC. Everything in Unreal stays **unverified** until it has run there. Record of version 1: `Docs/PROGRESS_V1.md`.
 
-**Current step (2026-12-31):** phase 3 is passed. Phase 4, step 1, the heist and the hunt, is **in progress**: all parts are joined and pass their checks here; it has not run in Unreal, and no tester has judged it yet (last section of this page, `Docs/PHASE4_STEP1.md`).
+**Current step (2026-12-31):** phase 3 is passed. Phase 4, step 1, the heist and the hunt, is **in progress**: all parts are joined and pass their checks here, and the joined version is built on the PC (14 tests, none failed); no tester has judged it yet (last section of this page, `Docs/PHASE4_STEP1.md`).
 
 | Phase | Gate for version 2 | Evidence | Missing |
 |---|---|---|---|

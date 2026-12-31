@@ -56,6 +56,14 @@ Start with the bar of the current phase (ten blocks and a percentage) and what c
 
 ## Where it stopped
 
+**2026-12-31, 4:00 pm Eastern (21:00 UTC).** Phase 4, step 1: all five parts are joined, on `main` and `pc-run-3` alike, and built on the PC (14 tests: 13 clean, the known warning, 0 failed). No agent runs. Nothing is unfinished in the working folder, so there is no new copy on `shift-wip-2026-12-31` (the one there is older than `main`; do not take it back).
+
+- **Run `wf_fd4e1a27-7f7`**, script `night-deposit-phase4-step1.js`. Finished in it: contract, HEIST, POLICE, HUNT, CITY, BOTS, the joiner. Stopped halfway: the three testers of round 1. What they ran and saw is in the scratchpad `p4s1/testers/`; the script tells them to start from there. **First take the PC's newest work into `main`, then resume.**
+- **For the testers and the repairs:** on easy, never drilling gets away in 97 % (aim at most 90); quiet jobs on normal still turn loud in about 15 %; camping in the back works in 8 % on normal and never on hard. Sound, people and whole nights were not measured again after the hiding places became solid.
+- **On the PC next** (`Docs/PC_RUN_4.md`, "Where I stopped"): the material `M_PR_NeonGreen` of `SM_NeonCocktail` is missing; hiding places at their real spots (`nr.Nook` must use `OutX`, `OutY` of `Core/NRNooks.h`); point 14; points 3 to 8 of the afternoon list; one look at everything in real play; own pieces for the Canal.
+- **After step 1 has passed:** pictures and report, then step 2, money and the climb (`Docs/PHASE4.md`), contract first.
+- Open with the owner: one whole loud job with sound; bank or hotel first (bank taken); five small changes in `Tools/setup.ps1`.
+
 **2026-12-31, 6:00 am Eastern (11:00 UTC).** Phase 3 is passed (4:18 am). Phase 4, step 1 is being built. `main` holds only what is tested: the contract (`Docs/PHASE4_STEP1.md`) and day and night from the PC. No agent runs.
 
 - **Run `wf_fd4e1a27-7f7`**, script `night-deposit-phase4-step1.js` in the session's workflow folder. Finished in it: contract, HEIST, POLICE. Stopped halfway: HUNT, CITY, BOTS. Their orders in the script now say that they were interrupted and where their work stands, so resuming keeps the first three and starts these again.
