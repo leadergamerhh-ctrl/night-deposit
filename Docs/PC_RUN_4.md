@@ -565,7 +565,7 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 
 End of the shift from 11:00 to 16:00; the next one starts at 21:00. Phase 4, step 1. Points 1 to 13, 15 and 16 are made and pushed.
 
-**The joined rules came at 15:43.** Taken in, built without an error, the 14 tests at 15:46: 13 clean, the known warning, 0 failed. The town was made again and the game starts with it. Nothing else of them has been seen or tried yet.
+**The joined rules came at 15:43.** Taken in, built without an error, the 14 tests at 15:46: 13 clean, the known warning, 0 failed. The town was made again and the game starts with it; one of its checks failed: `SM_NeonCocktail` lacks the material `M_PR_NeonGreen` (55 of 56 are there), to repair next. Nothing else of them has been seen or tried yet.
 
 **Next, in this order:**
 
