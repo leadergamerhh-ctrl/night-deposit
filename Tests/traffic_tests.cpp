@@ -76,7 +76,21 @@ static void AtTheShop() { // his car stands in the lane in front of the shop, ju
 	}
 	std::printf("his car in the lane in front of the shop, 12 towns, ten minutes each: the longest stand %.0f s, %d times over two minutes, %d changed places in his sight\n", double(Most), Long_, Jumps); T(Long_ <= 1); T(Most < 300.f); T(Jumps == 0);
 }
-int main(int C, char** V) {
-	Round(); Caught(); Left(C > 1 ? std::atoi(V[1]) * 3 : 16); AtTheShop(); Flows(C > 1 ? std::atoi(V[1]) : 5, C > 2 ? std::atoi(V[2]) : 12);
+static void AfterTheHunt() { // the same place, and the police came for him first: once nobody is wanted the officers go back to their cars, and the cars go on patrol like everybody else
+	int Long_ = 0, Out_ = 0, Law_ = 0, Came = 0, Jumps = 0; float Most = 0.f;
+	for (int Q = 0; Q < 12; ++Q) {
+		Dice R(uint32_t(5101 + Q * 7)); Room Rm; World W(Rm); auto O = std::make_unique<Drive>(W, uint32_t(9101 + Q), EHardness::Normal); Drive& D = *O; const auto Step = [&] { D.Step(); D.Cues.clear(); D.Meets.clear(); }; D.SetFoot({2.f, -2.f}, {0.f, -1.f}, 0.f, false, false); for (int K = 0; K < 900; ++K) Step();
+		const Pt At{R.In(-12.f, -4.f), R.In(-8.7f, -7.9f)}; for (auto& C : D.Cars) if (!C.bGhost && C.By == EDriver::Traffic && C.At.Dist(At) < 9.f) C.bGhost = true; if (Q % 3) T(D.AddCar(EAuto::Sedan, At, 1.5708f, EDriver::None) >= 0); const Pt Me = W.Nearest({R.In(-6.f, 8.f), -2.5f});
+		const float Hunted = R.In(9.f, 40.f); for (float S = 0.f; S < Hunted; S += Drive::H) { if (D.Getaway == EGetaway::Arrested) break; D.Heat = 2; D.Known = 1.f; D.Unseen = 0.f; D.LastSeen = Me; D.SetFoot(Me, Norm(At - Me), 0.f, true, false); Step(); }
+		for (int K = 0; K < 140; ++K) { D.SetFoot(Me, Norm(At - Me), 0.f, false, false); Step(); } D.Release(); Came += D.Pursuers() > 0; std::map<int, std::pair<Pt, float>> Since; float Top = 0.f; std::vector<std::pair<int, Pt>> Was(Drive::MostCars); const auto Seen = [&](Pt P) { return P.Dist(Me) < 120.f && W.Sees(Me, 1.6f, P, 1.2f); };
+		for (int F = 0; F < 10 * 3600; ++F) { D.SetFoot(Me, Norm(At - Me), 0.f, false, false); Step(); for (size_t K = 0; K < D.Cars.size(); ++K) { const auto& C = D.Cars[K]; const int Id = C.bGhost ? 0 : C.Id; if (F && (Id != Was[K].first || (Id && C.At.Dist(Was[K].second) > 1.2f)) && ((Was[K].first && Seen(Was[K].second)) || (Id && Seen(C.At)))) ++Jumps; Was[K] = {Id, C.At}; }
+			if (F % 60) continue; for (const auto& C : D.Cars) { if (C.bGhost || C.By == EDriver::None || C.By == EDriver::Player) { Since.erase(C.Id); continue; } auto& Z = Since[C.Id]; if (Z.second <= 0.f || Z.first.Dist(C.At) > 3.f) Z = {C.At, 1.f}; else Z.second += 1.f; if (Z.second > Top) Top = Z.second; }
+			if (F == 90 * 60) { for (const auto& C : D.Cars) Law_ += !C.bGhost && C.By == EDriver::Police && C.Health > 0.f; for (const auto& P : D.People) Out_ += P.bUsed && P.Police() && P.Want == EWant::Hunt; } }
+		Most = std::max(Most, Top); Long_ += Top > 120.f;
+	}
+	std::printf("after a hunt in front of the shop, 12 towns, ten minutes each: police came %d times, after 90 s %d officers still on foot and %d cars not on patrol; the longest stand %.0f s, %d times over two minutes, %d changed places in his sight\n", Came, Out_, Law_, double(Most), Long_, Jumps); T(Came >= 9); T(Out_ == 0); T(Law_ == 0); T(Long_ <= 1); T(Most < 300.f); T(Jumps == 0);
+}
+int main(int C, char** V) { if (C > 1 && V[1][0] == 'h') { AfterTheHunt(); return 0; }
+	Round(); Caught(); Left(C > 1 ? std::atoi(V[1]) * 3 : 16); AtTheShop(); AfterTheHunt(); Flows(C > 1 ? std::atoi(V[1]) : 5, C > 2 ? std::atoi(V[2]) : 12);
 	std::printf("traffic_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }

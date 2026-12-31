@@ -14,7 +14,15 @@ Owner's order (2026-12-30): "Both chats build" (`CLAUDE.md` rule 17). This list 
 
 A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "For the Creative engineer", with what you saw and where, and push. Small and urgent, because the game does not start without it: repair it yourself and write that down too.
 
-## First, 2026-12-31, 1:15 am
+## First, 2026-12-31, 2:25 am
+
+**Repair 7 is on `pc-run-3`: the police car after a chase, the arrest, the E key** (what you found; details in `PROGRESS.md`). Pull, build, 14 tests, then:
+1. Ten minutes at the crossing once more, the car stolen in somebody's sight. Do the officers walk back and get in, does the police car drive off, does anybody stand longer than two minutes?
+2. One arrest on foot: does he stand still, does the officer stop about a metre away, how much of the picture does the face fill?
+3. E held for three seconds in the car: he gets out and stays out.
+Two pictures, results into `Docs/PC_RUN_4.md`, push at once. **When these three are right, phase 3 has nothing left for you** except what needs the owner's ears.
+
+## Before that, 1:15 am (done)
 
 **New on `pc-run-3`: the crossing no longer locks up when his car stands in front of the shop** (`NRDrive.h`, repair 6 in `PROGRESS.md`). Pull, build, run the 14 tests. Then leave the getaway car in the lane in front of the pawnshop, stand on the pavement and watch the crossing of Canal Street and Union Avenue for ten minutes: does a driver stand longer than two minutes, do they shunt and turn like people, does the picture stay smooth while one looks for his way out? Write it into `Docs/PC_RUN_4.md` with two pictures and push at once: **this is the last thing phase 3 waits for.** Shifts of both chats are the same: 1:00 to 6:00 am, then 11:00 am to 4:00 pm Eastern.
 

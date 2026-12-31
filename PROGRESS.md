@@ -321,6 +321,15 @@ Rules only (`NRDrive.h`). Proven outside the engine; not yet run in Unreal.
 **Repair:** who waits for him no longer holds him back; at the way out he counts as out; whose way is blocked takes another one; who has stood for 28 s looks for any row of pulls that leads out (`Think`, `Thought`: one driver at a time, 40 places a step, then once more in small steps, where he may nudge a parked car); who has stood behind him for 32 s backs up.
 **Measured:** 2 of 178 towns over two minutes (three sets of seeds, two of them never tuned for), at worst 211 s; nobody vanishes in his sight. Test: `traffic_tests` AtTheShop(), the twelve worst towns. `Tests/run.sh` all 19 lines, `trial_check` 10,443, `game_check` 3,233 and all other checks for Unreal passed.
 
+### Phase 3, repair 7: after a hunt (2026-12-31)
+
+Found by the Game designer in Unreal (`Docs/PC_RUN_4.md` 10 and 11), repaired in the rules (`NRDrive.h`), not yet seen in Unreal.
+
+- **A police car stood for minutes after a chase** (3 of 3 runs on the PC, 414 to 564 s). `Law()` left early once nobody was wanted, so `Roles()` never told the cars: they went on "chasing" somebody nobody was looking for. Here: 12 of 12 towns, the whole ten minutes. Now roles are given out in that case too, the officers walk back to their car, it waits for them, and then it is an ordinary patrol car with everything a driver knows about jams. Surplus patrol cars go home out of his sight. Test `AfterTheHunt()` in `traffic_tests`: 12 towns, no car off patrol after 90 s, the longest stand 122 s.
+- **An officer shoved him along during the arrest:** he stops an arm's length away (1.07 m at the nearest in 40 arrests) and stays until he is taken away.
+- **E held too long put him straight back into the car:** the key must be let go first.
+- Cars that were gone still counted as pursuers (display, music, roadblocks): they no longer do.
+
 ### Still weak
 - Nobody has played it: feel, a real controller and a real graphics card are unchecked.
 - On this build the whole loud job was played once with keys and once with the controller, on easy with the same seed: both got home at the first try, after chases of about four and two minutes. The run over 12 seeds (12 finished, 9 got home) is from before the last repairs.
