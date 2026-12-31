@@ -1,4 +1,6 @@
 [
+{"id": "balance", "what": "Easy is too easy and hard is too hard: the test players got away with the money in every job on easy and in only 18 of 100 on hard", "status": "open", "note": "Measured before phase 4 changes anything. The goal is 70 to 90 on easy, 55 to 75 on normal and 35 to 60 on hard."},
+{"id": "longhunt", "what": "Some police hunts go on far too long: 22 of 60 on hard lasted more than 6 minutes", "status": "open", "note": "Measured before phase 4 changes anything. The hunt gets clear stages, and the police get tired."},
 {"id": "shove", "what": "An officer who arrests you pushes you along the pavement and stands with his face right in yours", "status": "fixed", "note": "Repaired and seen on your PC: you stay where you are, the officer stops about a meter away, and the second officer stands beside the first one."},
 {"id": "mycar", "what": "Your own parked car could vanish while you robbed a place around the corner", "status": "fixed", "note": "Found on your PC and repaired: the car you drove last waits where you left it."},
 {"id": "hunters", "what": "Police on foot walk into a parked car instead of around it, so a chase can go on forever", "status": "fixed", "note": "Repaired. The police now come around a parked car, some from the other side. New testers did not find it again."},
