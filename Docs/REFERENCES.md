@@ -179,3 +179,38 @@ For looking only, like the others: no person, brand or shop name from them goes 
 | `keys_1939` | Money and progress: A locksmith who travels around, Arizona, 1939. A key board like this can hang in your hideout. ([source](https://www.loc.gov/item/2017740650/)) |
 | `jail_1943` | Jail and cinematics: Small jail, Texas, 1943. Iron lattice door, stained wall, a stack of mattresses. For the first arrest. ([source](https://www.loc.gov/item/2017852620/)) |
 | `prison_two_cells` | Jail and cinematics: Two cells side by side in the big prison. Here you talk to your neighbor through the wall. ([source](https://www.loc.gov/item/ca1498/)) |
+
+### Pictures from the games, one for each part of the plan
+
+Chosen on the owner's wish ("from the different games that match, each plan that I want to have"). They are shown only in the owner's private report. They belong to their makers, so they are not kept in this repo and nothing in them is copied: no person, name, building or sign.
+
+| Part of the plan | Picture from | What it shows |
+|---|---|---|
+| The heist, like Payday 3 | [PAYDAY 3](https://store.steampowered.com/app/1272080/) | the crew holds the bank hall |
+| The open city, like GTA | [Grand Theft Auto V](https://store.steampowered.com/app/3240220/) | a whole city you can drive through |
+| The spying, like Hitman | [HITMAN World of Assassination](https://store.steampowered.com/app/1659040/) | one face among many in a crowd |
+| The hunt, like cops and robbers | [Need for Speed: Most Wanted (2005)](https://www.youtube.com/watch?v=U2bIn2EfUMA) | breaking through a police roadblock |
+| Jail and the big breakout | [A Way Out](https://store.steampowered.com/app/1222700/) | two people, one prison yard |
+| Everything in one city | [Mafia II](https://store.steampowered.com/app/1030830/) | a city of the time, full of life |
+| Play as your crew while in prison | [Watch Dogs: Legion](https://www.youtube.com/watch?v=ZWzfsPlFUaY) | you pick who you play next |
+| Day and night | [Mafia II](https://store.steampowered.com/app/1030830/) | shops along the street in evening light |
+| Cinematic sequences | [A Way Out](https://www.youtube.com/watch?v=YNb94pbjGjM) | a quiet moment between the action |
+| It feels like a simulator | [Thief Simulator 2](https://store.steampowered.com/app/1332720/) | you see inside the lock while you pick it |
+| You only play the robber | [Red Dead Redemption 2](https://store.steampowered.com/app/1174180/) | masks on, guns out |
+| Your references | [PAYDAY 3](https://www.youtube.com/watch?v=9lI8UJOUdDk) | one of your 21 videos |
+| Lessons from other games | [PAYDAY 3](https://store.steampowered.com/app/1272080/) | going quiet past the lasers |
+| Neon nights and busy days | [Your photo](https://commons.wikimedia.org/wiki/File:Old_Woolworth%27s_storefront_on_34th_Street_in_New_York_City_in_1954.jpg) | New York, 1954 |
+| Bigger buildings to rob | [HITMAN World of Assassination](https://store.steampowered.com/app/1659040/) | a huge building with many ways in |
+| The money | [PAYDAY 2](https://store.steampowered.com/app/218620/) | inside the vault, bag on the back |
+| Dirty and clean money | [Don Duality](https://store.steampowered.com/app/2247570/) | two kinds of money at the top of the screen |
+| Money can be lost and shared | [Mafia III](https://www.youtube.com/watch?v=78uy45uHXJA) | cash is only safe in here |
+| Buyers, bribes and businesses | [Mafia II](https://www.youtube.com/watch?v=2kMo5VClQF8) | settling it with the police, face to face |
+| Buy guns, ten new ones | [Mafia II](https://store.steampowered.com/app/1030830/) | guns that fit the time |
+| Buy attachments, fit them at the workbench | [PAYDAY 2](https://store.steampowered.com/app/218620/) | a gun part up close |
+| Three places to buy upgrades | [Red Dead Redemption 2](https://www.youtube.com/watch?v=U8i-aPcnNYs) | the buyer is a person, not a menu |
+| The upgrades | [Thief Simulator 3](https://store.steampowered.com/app/3223070/) | your own garage with the car on the lift |
+| Progression in everything you do | [Grand Theft Auto V](https://www.youtube.com/watch?v=zcoNmuCAy4g) | the planning board with the crew |
+| Ranks and the hideout | [PAYDAY 2](https://www.youtube.com/watch?v=Nbe9ubFKtw4) | a hideout that gets better, even with a butler |
+| Exploring helps your heists | [Thief Simulator 3](https://store.steampowered.com/app/3223070/) | watching from the dark before you move |
+| First the bank, then the hotel | [PAYDAY 3](https://store.steampowered.com/app/1272080/) | the bank at the corner, a hotel behind it |
+| Where the ideas come from | [Mafia II](https://store.steampowered.com/app/1030830/) | cars and streets of the early 1950s |
