@@ -561,9 +561,21 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 - The guns do not fire while he strolls through the city, so police could only be called by a car theft that somebody sees. If that is meant so, nothing is to do.
 - Another shot at speed, if wanted: fewer lamps that shine into the shop from the street. Without the street lamps it saves about 4 ms, without the light of signs and doors about 3.
 
-## Where I stopped (2026-12-31, 15:43 Eastern)
+## Where I stopped (2026-12-31, 15:50 Eastern)
 
-End of the shift from 11:00 to 16:00; the next one starts at 21:00. Phase 4, step 1. Points 1 to 13, 15 and 16 are made and pushed. Point 14 waits for the joined rules, and with it: the hiding places at their real spots, the gate, furs, switch and bed moved by the rules, and one look at all of it in real play. Still mine in point 16: own models for the new pieces of the Canal, and room on the mat for its long stock. No Unreal is running. Tests last run at 15:42: 13 clean, the known warning, 0 failed.
+End of the shift from 11:00 to 16:00; the next one starts at 21:00. Phase 4, step 1. Points 1 to 13, 15 and 16 are made and pushed.
+
+**The joined rules came at 15:43.** Taken in, built without an error, the 14 tests at 15:46: 13 clean, the known warning, 0 failed. The town was made again and the game starts with it. Nothing else of them has been seen or tried yet.
+
+**Next, in this order:**
+
+1. The hiding places at their real spots. `nr.Nook` still uses my own old way of standing before them: at 2 and 11 it looks at a bare wall, at 5 down the alley. It must take `OutX`, `OutY` and the place of the piece from `Core/NRNooks.h`. Then look at each one from outside and from inside.
+2. Point 14: the prompts, the settings row for the sequences, "Try again, same night", the marks on the map.
+3. The list "From the Creative engineer (2026-12-31, afternoon)" in `PC_NEXT.md`, points 3 to 8.
+4. One look at everything in real play.
+5. Left from point 16: own models for the new pieces of the Canal, and room on the mat for its long stock.
+
+No Unreal is running.
 
 ## Still open
 
