@@ -371,6 +371,8 @@ static FAutoConsoleCommand GoSpot(TEXT("nr.Spot"), TEXT("x y [1: inside]"), FCon
 static FAutoConsoleCommand GoPlan(TEXT("nr.Plan"), TEXT("task x y left staff left warned bar done: the small step on the screen, nothing in the rules. Without numbers: off"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("plan ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoSleep(TEXT("nr.Sleep"), TEXT("[1: until evening] as in the bed of the hideout"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("sleep ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoWanted(TEXT("nr.Wanted"), TEXT("the hunt begins"), FConsoleCommandDelegate::CreateLambda([] { GoTo = TEXT("wanted"); }));
+static FString PressIt; // nr.Press options: as if this line or button of the menu had been clicked (options, tab.Play, main, again ...), nr.Press pause: the pause
+static FAutoConsoleCommand GoPress(TEXT("nr.Press"), TEXT("name of a button of the menu, or pause"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { PressIt = FString::Join(A, TEXT(" ")); }));
 #endif
 
 void ANRScreen::Show(const nrg::Moment& M)
@@ -380,6 +382,19 @@ void ANRScreen::Show(const nrg::Moment& M)
 	ANRPlayController* const PC = Parts->Player;
 	nrs::Whole& W = In->All;
 	if (G.Opt.Quality != Quality) Choose(G.Opt.Quality);
+	if (G.World.Ready()) // he steps into a hiding place: his eyes go to the way out, else he would stare at the wall
+	{
+		static bool bWasHid = false; static float Turning = 0.f; static float Out = 0.f; const nr::HuntShow& H = G.World.Latest().Drive.Hunt; const bool bHid = H.Hide >= float(int32(nr::EHide::In));
+		if (bHid && !bWasHid)
+			for (const nr::Nook& Q : nr::Nooks)
+				if (std::hypot(Q.X - H.HideX, Q.Y - H.HideY) < .3f) { Out = FMath::Atan2(-Q.OutX, Q.OutY); Turning = Q.bPiece ? .01f : .45f; } // the piece cuts the picture anyway, behind crates he turns
+		bWasHid = bHid;
+		if (Turning > 0.f && bHid)
+		{
+			const float K = FMath::Clamp(M.Dt / Turning, 0.f, 1.f), Off = FMath::FindDeltaAngleRadians(G.View.Yaw, Out);
+			G.View.Face(G.View.Yaw + Off * K, G.View.Pitch * (1.f - K)); Turning -= M.Dt;
+		}
+	}
 #if !UE_BUILD_SHIPPING
 	int32 Lost = -1; // -nrnews=2 with -nrstart=board: the paper after a loud night with so many bags lost, only to look at. Nothing of it is saved
 	if (static bool bAsked = false; !bAsked && FParse::Value(FCommandLine::Get(), TEXT("nrnews="), Lost))
@@ -388,6 +403,19 @@ void ANRScreen::Show(const nrg::Moment& M)
 		P.R.Stage = nr::EJobStage::Paid; P.R.bLoud = true; P.R.Bags = 6 - Lost; P.R.Lost = Lost; P.R.Gross = 9200; P.R.Share = 1840; P.R.Seconds = 612.f; P.R.Shots = 143; P.R.Hits = 81; P.R.Heads = 17; P.R.CopsDown = 24; P.R.Waves = 3; P.R.Downs = 1;
 		G.Screen = nrg::EScreen::News;
 		bAsked = true;
+	}
+	if (!PressIt.IsEmpty())
+	{
+		const std::string Id = TCHAR_TO_UTF8(*PressIt);
+		PressIt.Reset();
+		if (Id == "pause") G.Pause(!G.bPaused);
+		else
+		{
+			std::function<void()> Take;
+			for (const auto& I : W.Menu.Items()) if (I.Id == Id && !I.bOff) Take = I.Take;
+			UE_LOG(LogNRScreen, Display, TEXT("NR_PRESS %s %s"), UTF8_TO_TCHAR(Id.c_str()), Take ? TEXT("done") : TEXT("is not there"));
+			if (Take) Take();
+		}
 	}
 	if (!GoTo.IsEmpty() && G.World.Ready() && G.World.Streets()) // the commands of the testers, below
 	{
@@ -398,15 +426,23 @@ void ANRScreen::Show(const nrg::Moment& M)
 		const bool bNook = L[0] == TEXT("nook");
 		if (bNook || L[0] == TEXT("spot"))
 		{
-			const nr::Nook& Q = nr::Nooks[FMath::Clamp(int32(N(1)), 0, int32(UE_ARRAY_COUNT(nr::Nooks)) - 1)];
-			const nr::Pt Is = bNook ? nr::Pt{Q.X, Q.Y} : nr::Pt{N(1), N(2)}; float Best = -1.f; At = Is;
-			for (int32 K = 0; K < 24; ++K) // the side from which most of the way is free
+			const nr::Nook& Q = nr::Nooks[FMath::Clamp(int32(N(1)), 0, nr::NookCount - 1)]; const nr::Pt Is = bNook ? nr::Pt{Q.X, Q.Y} : nr::Pt{N(1), N(2)}; float Best = 0.f; At = Is;
+			if (bNook && N(2) > 0.f) To = Is + nr::Pt{Q.OutX, Q.OutY} * 4.f; // in his place, looking out as the rules turn him
+			else if (bNook) // in front of it and a little to its open end, as far back as the way is free
 			{
-				const float Way = float(K) * PI / 12.f; float Go = 0.f; while (Go < 5.5f && D.Flat.At(Is + nr::Pt{FMath::Cos(Way), FMath::Sin(Way)} * (Go + .25f)) > .3f) Go += .25f;
-				if (Go > Best) { Best = Go; At = Is + nr::Pt{FMath::Cos(Way), FMath::Sin(Way)} * FMath::Max(Go - .3f, 0.f); }
+				const nr::Pt Door{Q.DoorX(), Q.DoorY()}, Go{Q.OutX + Q.RightX() * .5f, Q.OutY + Q.RightY() * .5f}; while (Best < 3.f && D.Flat.At(Door + Go * (Best + .2f)) > .3f) Best += .2f;
+				At = Door + Go * Best; To = {Q.LookX(), Q.LookY()};
 			}
-			UE_LOG(LogNRScreen, Display, TEXT("NR_NOOK %d %s at %.1f %.1f: wall %.2f m away, free %.1f m"), bNook ? int32(N(1)) : -1, bNook ? UTF8_TO_TCHAR(Q.Name) : TEXT("a new place"), Is.X, Is.Y, D.Flat.At(Is), Best);
-			To = Is; if (N(bNook ? 2 : 3) > 0.f) std::swap(At, To); // from inside, looking out
+			else
+			{
+				for (int32 K = 0; K < 24; ++K) // the side from which most of the way is free
+				{
+					const float Way = float(K) * PI / 12.f; float Go = 0.f; while (Go < 5.5f && D.Flat.At(Is + nr::Pt{FMath::Cos(Way), FMath::Sin(Way)} * (Go + .25f)) > .3f) Go += .25f;
+					if (Go > Best) { Best = Go; At = Is + nr::Pt{FMath::Cos(Way), FMath::Sin(Way)} * FMath::Max(Go - .3f, 0.f); }
+				}
+				To = Is; if (N(3) > 0.f) std::swap(At, To); // from inside, looking out
+			}
+			UE_LOG(LogNRScreen, Display, TEXT("NR_NOOK %d %s at %.1f %.1f, piece %d: wall %.2f m away, free %.1f m"), bNook ? int32(N(1)) : -1, bNook ? UTF8_TO_TCHAR(Q.Name) : TEXT("a new place"), Is.X, Is.Y, bNook && Q.bPiece ? 1 : 0, D.Flat.At(Is), Best);
 		}
 		if (L[0] == TEXT("sleep")) G.Sleep(N(1) > 0.f);
 		else if (L[0] == TEXT("plan"))

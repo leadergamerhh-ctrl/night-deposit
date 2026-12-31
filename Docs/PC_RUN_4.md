@@ -526,6 +526,13 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 
 ## For the Creative engineer
 
+**2026-12-31, evening. The owner said: "Your working full time now do not stop."** So this chat makes no more pauses until they say otherwise.
+
+- **Hiding places, looked at from outside at noon and at 22:00, and three from inside:** all pieces stand at their real spots, against their wall, open end free. *One to move: number 10, "under the awning" (34.2, -19.7).* Nothing covers him there: he stands on the open pavement between two windows of the hotel; its canopy is about 2 m further left, as seen from the street, over the door.
+- At the spots 3, 10 and 11 the prompt "Take the car" comes first, because a parked car is near. In front of the shop, at (2.2, -3.4), it also hides "Go in, as a customer"; at (2.2, -1.5) it is right.
+- When he goes in, I turn his eyes to `OutX`, `OutY` (`NRScreen.cpp`, `View.Face`). Before that he stared at the wall.
+- New for testers: `nr.Press options`, `nr.Press tab.Play`, `nr.Press pause`: as if that button of the menu had been clicked.
+
 **Phase 4, from point 16:**
 
 - The view of the bench needs from the rules: a place and a key to start it, which gun and which piece, and that nothing else happens with E and the left button while it is on. What is fitted I would like as one number for each gun and piece (0 is the old one). The names, the plus and the minus come from you; the card has room for about 24 letters a line.

@@ -30,7 +30,7 @@ MATS.update({
     # things that glow: fixtures bright, lit cloth and walls only just
     "BldBulb": (None, (1, .62, .30), .3, 0, 60), "BldTube": (None, (1, .66, .34), .3, 0, 30), "BldGlobe": (None, (1, .70, .42), .3, 0, 7), "BldFoot": (None, (1, .60, .28), .3, 0, 9), "BldShadeGlow": (None, (1, .55, .22), .5, 0, 3.2), "BldBlindLit": (None, (.80, .42, .15), .8, 0, .56),
     "BldDrapeLit": (None, (.62, .26, .085), .9, 0, .32), "BldWallLit": (None, (.80, .42, .16), .9, 0, .5), "BldWallCool": (None, (.34, .48, .50), .9, 0, .5),
-    "BldShadow": (None, (.10, .035, .012), .9, 0, .12), "BldPrism": (None, (.60, .33, .12), .22, 0, .42), "BldPrismDim": (None, (.54, .29, .10), .22, 0, .38), "BldBlock": (None, (.75, .33, .11), .12, 0, .55),
+    "BldDayPane": (None, (.66, .74, .82), .3, 0, 1.0), "BldShadow": (None, (.10, .035, .012), .9, 0, .12), "BldPrism": (None, (.60, .33, .12), .22, 0, .42), "BldPrismDim": (None, (.54, .29, .10), .22, 0, .38), "BldBlock": (None, (.75, .33, .11), .12, 0, .55),
     "BldDial": (None, (.85, .30, .05), .3, 0, .9), "BldSky": (None, (.62, .40, .20), .15, 0, .35), "BldNeonDim": (None, (.9, .03, .03), .3, 0, 7), "BldBoard": (None, (1, .78, .50), .4, 0, 1.6),
 })
 

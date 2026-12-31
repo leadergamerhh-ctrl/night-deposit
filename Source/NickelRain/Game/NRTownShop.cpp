@@ -121,6 +121,8 @@ static TArray<FString> StandHere;
 static FAutoConsoleCommand SetStand(TEXT("nr.Stand"), TEXT("model x y yaw"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { StandHere = A; if (A.IsEmpty()) StandHere.Add(TEXT("-")); }));
 #endif
 
+constexpr float SheenMost = 7.f; // candela, at night
+
 /** What the seed of the night has chosen: the gate across the alley with its chain, where the two furs hang, on which wall the main switch is. */
 void ANRTown::ShowNight(const nrg::Moment& M, bool bAtOnce)
 {
@@ -160,6 +162,7 @@ void ANRTown::ShowNight(const nrg::Moment& M, bool bAtOnce)
 		NightParts[Glow]->SetWorldTransform(At({8.4f, 14.2f, 0.f, 90.f}));
 		GateLamp = Bulb(FLinearColor(1.f, .70f, .40f), 34.f, 650.f); // he has to see the chain from ten metres
 		GateLamp->SetWorldLocation(NRPlace::At(8.4f, 14.2f, 2.46f));
+		NookSheen = Bulb(FLinearColor(.62f, .74f, 1.f), 0.f, 620.f); // a hiding place stays dark, but he must see that something to hide behind stands there: a little of the sky falls on it. One light, always at the nearest place
 		for (int32 K = 0; K < MoverMeshes.Num(); ++K)
 			if (W->Movers[K].Move.Id == "fusebox_door")
 			{
@@ -174,6 +177,17 @@ void ANRTown::ShowNight(const nrg::Moment& M, bool bAtOnce)
 	const bool bLit = bGate && M.Game.Day.Lamps > .5f;
 	See(Glow, bLit);
 	if (GateLamp->IsVisible() != bLit) GateLamp->SetVisibility(bLit);
+	const nr::Nook* Near = nullptr;
+	float Far = 34.f;
+	for (const nr::Nook& Q : nr::Nooks)
+		if (const float D = std::hypot(Q.X - M.S.X, Q.Y - M.S.Y); D < Far) { Far = D; Near = &Q; }
+	const float Sheen = Near ? SheenMost * M.Game.Day.Lamps * FMath::SmoothStep(0.f, 1.f, (34.f - Far) / 12.f) : 0.f; // gone before another place is the nearest
+	if (NookSheen->IsVisible() != Sheen > .01f) NookSheen->SetVisibility(Sheen > .01f);
+	if (Sheen > .01f)
+	{
+		NookSheen->SetIntensity(Sheen);
+		NookSheen->SetWorldLocation(NRPlace::At(Near->X + Near->OutX * 2.f - Near->RightX() * .8f, Near->Y + Near->OutY * 2.f - Near->RightY() * .8f, M.World.Ground(Near->X, Near->Y) + 3.3f));
+	}
 	See(Chain, bGate && Done <= 0.f);
 	See(Fallen, bGate && Done > 0.f);
 	if (bGate)

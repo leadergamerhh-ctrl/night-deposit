@@ -286,12 +286,14 @@ def fbx(skeletal, skeleton=None, collision=True, nanite=False):
     return o
 
 
-def dress(a, mats, prop, missing):
-    """Gives every slot the material of the same name."""
+def dress(a, mats, prop, missing, own=None):
+    """Gives every slot the material of the same name. own: the materials the model has now; Unreal keeps a slot of an older version of it, empty."""
     slots, changed = a.get_editor_property(prop), False
     for i, s in enumerate(slots):
         slot = str(s.get_editor_property("imported_material_slot_name"))
         want, have = mats.get(slot), s.get_editor_property("material_interface")
+        if not want and own and slot not in own:
+            continue
         if not want:
             missing.append(f"{a.get_name()}:{slot}")
         elif not have or have.get_path_name() != want.get_path_name():
@@ -325,7 +327,7 @@ def fitted(out, man, mats):
     """Dresses the models that came in and compares them with what left Blender."""
     missing, wrong = [], []
     for n, a in out.items():
-        dress(a, mats, "static_materials", missing)
+        dress(a, mats, "static_materials", missing, man[n].get("materials"))
         box = a.get_bounding_box()
         off = misplaced(man[n], box.min, box.max, .6)
         if off:

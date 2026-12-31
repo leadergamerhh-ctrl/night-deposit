@@ -1265,7 +1265,7 @@
     "M_BldRender",
     "M_BldCast",
     "M_BldOak",
-    "M_GlassDark",
+    "M_BldDayPane",
     "M_Iron",
     "M_GndConcreteDark",
     "M_BldBulb",
@@ -1293,7 +1293,7 @@
     "M_BldSpruce",
     "M_BldDial"
    ],
-   "bytes": 1028092
+   "bytes": 1028028
   },
   "SM_Horse": {
    "set": "extra",
@@ -3679,6 +3679,17 @@
    "roughness": 0.95,
    "metallic": 0,
    "glow": 0
+  },
+  "M_BldDayPane": {
+   "texture": null,
+   "color": [
+    0.66,
+    0.74,
+    0.82
+   ],
+   "roughness": 0.3,
+   "metallic": 0,
+   "glow": 1.0
   },
   "M_BldDenim": {
    "texture": null,
