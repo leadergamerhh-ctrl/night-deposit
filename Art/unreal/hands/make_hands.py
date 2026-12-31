@@ -88,34 +88,42 @@ WALNUT = cell("X_Walnut", .55 * linear(pixels(DATA + "/arsenal_walnut_C.jpg")[..
 GUNS = ["alderman", "harbor", "riveter", "longshore"]; NEW, OTHER = [], {}
 
 
-def join():
-    """guns2.glb is a file of its own with the same fp, gun and hands in it. Its numbers move behind those of arsenal.glb; what both have by name is taken from the first."""
+def join(file):
+    """guns2.glb and guns3.glb are files of their own with the same fp and gun in them. Their numbers move behind those of arsenal.glb; what both have by name is taken from the first, only a shape given anew takes the place of the old one."""
     global body
-    m = json.load(open(HERE + "/guns2.json")); r = open(HERE + "/guns2.glb", "rb").read(); c = struct.unpack("<I", r[12:16])[0]; g = json.loads(r[20:20 + c]); far, na, nv, nm, nt = len(body), *(len(glb[k]) for k in ("accessors", "bufferViews", "meshes", "materials")); body += r[28 + c:]; NEW.extend(m["guns"])
+    m = json.load(open(f"{HERE}/{file}.json")); r = open(f"{HERE}/{file}.glb", "rb").read(); c = struct.unpack("<I", r[12:16])[0]; g = json.loads(r[20:20 + c]); far, na, nv, nm, nt = len(body), *(len(glb[k]) for k in ("accessors", "bufferViews", "meshes", "materials")); body += r[28 + c:]; NEW.extend(m["guns"])
     for v in g["bufferViews"]: v["byteOffset"] = v.get("byteOffset", 0) + far
     for a in g["accessors"]: a["bufferView"] += nv
+    cells = [cell(n, *((linear(np.array(c) / 255)), rr / 255, mm / 255)) for n, *c, rr, mm in m["palette"]]
     for k, q in enumerate(g["meshes"]):
-        OTHER[nm + k] = [cell(n, *((linear(np.array(c) / 255)), rr / 255, mm / 255)) for n, *c, rr, mm in m["palette"]] if not OTHER else next(iter(OTHER.values()))
+        OTHER[nm + k] = cells
         for p in q["primitives"]: p["attributes"] = {n: i + na for n, i in p["attributes"].items()}; p["indices"] += na; p["material"] += nt
-    mine = lambda n: n.startswith(tuple(NEW)); num = {}  # noqa: E731
+    fresh = {n["name"] for n in g["nodes"]} - set(AT); num = {}
     for i, n in enumerate(g["nodes"]):
-        if mine(n["name"]): num[i] = len(NODES); AT[n["name"]] = num[i]; NODES.append(n)
-        elif n["name"] in AT: num[i] = AT[n["name"]]
+        if n["name"] in fresh: num[i] = len(NODES); AT[n["name"]] = num[i]; NODES.append(n)
+        else: num[i] = AT[n["name"]]
     for i, n in enumerate(g["nodes"]):
-        if not mine(n["name"]): continue
-        if "children" in n: n["children"] = [num[c] for c in n["children"]]; OVER.update({c: num[i] for c in n["children"]})
-        if "mesh" in n: n["mesh"] += nm
-    root = NODES[AT["gun"]]["children"]; at = root.index(AT["longshore"]) + 1; root[at:at] = [AT[n] for n in NEW]; OVER.update({AT[n]: AT["gun"] for n in NEW})
+        kids = [num[c] for c in n.get("children", [])]
+        if n["name"] in fresh:
+            if "children" in n: n["children"] = kids; OVER.update({c: num[i] for c in kids})
+            if "mesh" in n: n["mesh"] += nm
+        else:
+            old = NODES[num[i]]
+            if not m["guns"] and "mesh" in n: old["mesh"] = n["mesh"] + nm; old["scale"] = n["scale"]
+            new = [c for c in kids if NODES[c]["name"] in fresh and NODES[c]["name"] not in m["guns"] and n["name"] != "fp"]
+            if new: old["children"] = old.get("children", []) + new; OVER.update({c: num[i] for c in new})
+    root = NODES[AT["gun"]]["children"]; at = root.index(AT["longshore"]) + 1; root[at:at] = [AT[n] for n in m["guns"]]; OVER.update({AT[n]: AT["gun"] for n in m["guns"]})
     for k in ("accessors", "bufferViews", "meshes", "materials"): glb[k] += g[k]
-    for a in g["animations"]:
-        if not mine(a["name"]): continue
+    for a in g.get("animations", []):
+        if not a["name"].startswith(tuple(m["guns"])): continue
         for s in a["samplers"]: s["input"] += na; s["output"] += na
         for c in a["channels"]: c["target"]["node"] = num[c["target"]["node"]]
         glb["animations"].append(a)
-    meta["guns"].update(m["guns"]); meta["clips"].update({k: v for k, v in m["clips"].items() if mine(k)}); GUNS.extend(NEW)
+    meta["guns"].update(m["guns"]); meta["clips"].update({k: v for k, v in m["clips"].items() if k.startswith(tuple(m["guns"]))}); GUNS.extend(m["guns"])
 
 
-if os.path.exists(HERE + "/guns2.glb"): join()
+for file in ("guns2", "guns3"):
+    if os.path.exists(f"{HERE}/{file}.glb"): join(file)
 
 
 # ---------------------------------------------------------------- shapes into files
@@ -348,13 +356,14 @@ def clips(bind):
 if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True); only = set(sys.argv[1:]); path = HERE + "/manifest.json"; old = json.load(open(path))["meshes"] if only and os.path.exists(path) else {}
     if "guns2" in only: only |= {"SM_Gun_" + g.capitalize() for g in NEW} | {"SM_H_" + n for n in VIEW if n.startswith(tuple(NEW))}
+    if "old" in only: only |= {"SM_H_" + n for n in VIEW if n.startswith(tuple(GUNS[:4]))}
     want = lambda n: not only or n in only  # noqa: E731
     for n in VIEW:
         if want("SM_H_" + n): i = AT[n]; save(mesh("SM_H_" + n, pieces(i, np.eye(4), False), SEE), "view")
     for g in GUNS:
         n = "SM_Gun_" + g.capitalize()
         if want(n):
-            P = pieces(AT[g], np.eye(4), True, {f"{g}_{x}" for x in ("shell", "spent", "loader", "rounds", "ejector", *(f"{a}_{b}" for a in ("new", "two") for b in ("barrel", "sight", "front", "magazine", "grip", "stock", "action")))})
+            P = pieces(AT[g], np.eye(4), True, {f"{g}_{x}" for x in ("shell", "spent", "loader", "rounds", "ejector", *(f"{a}_{b}" for a in ("new", "two") for b in ("barrel", "ejector", "sight", "front", "magazine", "grip", "stock", "action")))})
             P = [("hard", p, nn, c, k, np.tile([(WALNUT % 16 + .5) / 16, (WALNUT // 16 + .5) / 16], (len(p), 1)) if m == "wood" else u, t) for m, p, nn, c, k, u, t in P]; m = meta["guns"][g]
             save(lean(mesh(n, P, SEE), 4500), "gun", muzzle=[round(-m["muzzle"][2], 4), round(m["muzzle"][0], 4), round(m["muzzle"][1], 4)], grips={s: [round(v, 5) for v in (-q["p"][2], q["p"][0], q["p"][1])] for s, q in m["grips"].items()})
     for k in ("heron", "moon", "furnace", "clock"):

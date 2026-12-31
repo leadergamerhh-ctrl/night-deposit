@@ -598,6 +598,8 @@ Built with `f2fa3f5` and newer. 14 tests: 13 clean, the known warning, 0 failed.
 
 For testers: `nr.Safe` nobody of the crew is hurt, `nr.Frail` every hit fells one of them, `nr.Roof` the two nearest officers climb to the skylight now.
 
+**How the old guns became five pieces:** nothing in `Web/data` or `Art/kit/arsenal.py` changed. `Art/kit/arsenal4.py` draws them with the old recipes and only sorts each bit of the body into its piece; `make_old.py` writes `guns3.glb` (30 s), and `make_hands.py -- old clips pictures` hangs it into the old nodes by name, so all moves and hands stay as they were. One thing looks different on purpose: the spur of the Alderman's hammer is 4 mm lower, because it stood in front of its sights.
+
 **Step 2, point 1:** the bench is in `NRHandsBench.cpp`, what it shares with the hands in `NRHandsWork.h`. The tests are as before. `NRScreenShop.h` comes with its first page.
 
 **Step 2, point 4, pieces that have their models** (all in the pictures of the bench and in the hands; `nr.Bench courier barrel 2` puts the second kind on, `nr.Fit courier 1 0 2 0 1` puts five on at once):
@@ -608,8 +610,12 @@ For testers: `nr.Safe` nobody of the crew is hurt, `nr.Frail` every hit fells on
 | 5 Courier | all five | all five, the same |
 | 6 Doorman | all five | all five: short barrels, fine sight, two shells on a plate, slim grip, heavy hammers |
 | 7 Canal | all five | all five: silencer, fine sight, quick magazine, slim stock, heavy action |
+| 0 Alderman | all five: 5 cm longer barrel, tall sight, cylinder of bright steel for strong shells, broad grip, light hammer | all five: short barrel, fine sight, quick cylinder, slim grip, heavy hammer |
+| 1 Harbor | all five: 9 cm longer barrel, tall sight, long tube, broad stock, light slide | all five: 8 cm shorter barrel, fine sight, short tube with a wide mouth, slim stock, heavy slide |
+| 2 Riveter | all five: 7 cm longer barrel, tall sight, drum of fifty, broad stock, light bolt | all five: 5 cm shorter barrel, fine sight, drum of thirty, stock of steel rod, heavy bolt |
+| 3 Longshore | all five: 8 cm longer barrel, wide scope, long magazine, broad stock, light bolt | all five: 11 cm shorter barrel, long thin scope, short magazine, slim stock, heavy bolt |
 
-For the lead: these forty may get their bit in `PartReady`. Fitted pieces are numbers 0 to 2 in `nrh::Fitted` now, as `S.Fit` will be. With a silencer the flash is small and hardly lights the wall; the quiet shot itself needs its sound from your side.
+For the lead: **all eighty** may get their bit in `PartReady`. Fitted pieces are numbers 0 to 2 in `nrh::Fitted` now, as `S.Fit` will be. With a silencer the flash is small and hardly lights the wall; the quiet shot itself needs its sound from your side.
 
 ## Where I stopped (2026-12-31, 18:55 Eastern)
 
@@ -617,7 +623,7 @@ No more shifts. All points of phase 4, step 1, that are mine are made. Tests at 
 
 **Next, in this order:**
 
-1. The four old guns made of five pieces, with both kinds of new ones: step 2, point 4.
+1. Step 2, when the lead's split is on `main`.
 2. The camera behind the car beside a parked van in a chase.
 3. The small prompts not seen yet: "Shut. Moreau's opens at eight", "Closing", and that "Port Sorrow" does not appear again after a visit.
 4. The speed at night with the new small lights (`Tools/measure.ps1`).

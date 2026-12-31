@@ -22,14 +22,14 @@ struct Piece { int Slot = -1, Kind = 0; bool bFront = false; };
 inline Piece PieceOf(const char* View, int Gun) {
 	const size_t L = std::strlen(GunNames[Gun]); if (std::strncmp(View, GunNames[Gun], L) || View[L] != '_') return {}; const char* T = View + L + 1; Piece P;
 	if (!std::strncmp(T, "new_", 4)) { P.Kind = 1; T += 4; } else if (!std::strncmp(T, "two_", 4)) { P.Kind = 2; T += 4; }
-	for (int K = 0; K < SlotCount; ++K) if (!std::strcmp(T, SlotNames[K])) P.Slot = K; if (!std::strcmp(T, "stock")) P.Slot = SlotGrip; if (!std::strcmp(T, "front")) { P.Slot = SlotSight; P.bFront = true; } // the stock of a long gun is its grip, the bead at the muzzle belongs to the sight
+	for (int K = 0; K < SlotCount; ++K) if (!std::strcmp(T, SlotNames[K])) P.Slot = K; if (!std::strcmp(T, "stock")) P.Slot = SlotGrip; if (!std::strcmp(T, "front")) { P.Slot = SlotSight; P.bFront = true; } if (Gun < 4 && P.Slot < 0) { if (!std::strcmp(T, "cylinder") || !std::strcmp(T, "drum") || !std::strcmp(T, "rotor")) P.Slot = SlotMagazine; if ((Gun == 0 && !std::strcmp(T, "hammer")) || (Gun == 1 && !std::strcmp(T, "slide")) || (Gun > 1 && !std::strcmp(T, "bolt"))) P.Slot = SlotAction; if (!std::strcmp(T, "ejector")) P.Slot = SlotBarrel; } // the stock of a long gun is its grip, the bead at the muzzle belongs to the sight
 	return P; }
 inline int Fitted[8][SlotCount] = {}; // what is on each gun, 0 to 2. So far only testers change it (nr.Bench, nr.Fit); the rules will say it with S.Fit
 /** Whether there is a model of this kind. */
 inline bool Made(int Gun, int Slot, int Kind) { static int All[8][SlotCount] = {}; static bool bKnown = false; if (!bKnown) { bKnown = true; for (int G = 0; G < 8; ++G) for (const char* V : Views) if (const Piece P = PieceOf(V, G); P.Slot >= 0) All[G][P.Slot] |= 1 << P.Kind; } return Gun >= 0 && Gun < 8 && Slot >= 0 && Slot < SlotCount && (All[Gun][Slot] >> Kind & 1); }
 inline int Worn(int Gun, int Slot) { const int K = Fitted[Gun][Slot]; return K && Made(Gun, Slot, K) ? K : 0; }
 /** Metres that the end of the barrel lies further ahead than that of the old one: there the flash and the smoke come out, and there a bead at the muzzle stands. */
-constexpr double Reaches[8][3] = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, .032, .097}, {0, .045, .136}, {0, .080, -.074}, {0, .060, .164}};
+constexpr double Reaches[8][3] = {{0, .051, -.052}, {0, .090, -.084}, {0, .070, -.050}, {0, .080, -.110}, {0, .032, .097}, {0, .045, .136}, {0, .080, -.074}, {0, .060, .164}};
 inline double Reach(int Gun) { return Reaches[Gun][Worn(Gun, SlotBarrel)]; }
 inline bool Silenced(int Gun) { return (Gun == 4 || Gun == 5 || Gun == 7) && Worn(Gun, SlotBarrel) == 2; }
 
@@ -62,7 +62,7 @@ struct Bench {
 
 	static Pose Hand(const V3& Wrist, V3 Along, V3 Palm) { const V3 X = Along.Unit(), Z = ((Palm - X * Palm.Dot(X)) * -1.0).Unit(); return {Wrist, Quat::Axes(X, Z.Cross(X), Z)}; }
 	V3 Middle(const Pose& P, const Bit& B) const { return P * B.Mid; }
-	bool LeftWorks(int Slot) const { return Slot == SlotBarrel || Slot == SlotSight; }
+	bool LeftWorks(int Slot) const { return Slot == SlotBarrel || Slot == SlotSight || (G == 1 && Slot == SlotAction); } // the slide of the pump gun lies far to the left
 	/** Both hands at the moment T. Slot -1: they only rest beside the gun. */
 	void Hands(int Slot, double T, double Clock, Pose (&At)[2], Curl (&C)[2]) const { // 0 right, 1 left
 		const double Out = std::min(.33, (OneHanded(G) ? .215 : .16) + Wide * .30);
