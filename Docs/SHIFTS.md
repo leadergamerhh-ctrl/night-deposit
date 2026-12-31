@@ -1,5 +1,7 @@
 # Shifts
 
+**No shifts at the moment.** Owner's order (2026-12-31, 5:15 pm Eastern): "Your working full time now do not stop". The Creative engineer in the cloud works without pauses until the owner says otherwise, and the 30-minute updates run all the time. Everything below about pauses and shift times is kept only in case the owner wants shifts again. The order was given to the Creative engineer; the Game designer on the PC keeps its own times until the owner tells it the same there.
+
 The owner's order of 2026-12-29: five hours of work, then five hours of pause, again and again. While this project pauses, another project of the owner works, so the two must never run at the same time. Times in Eastern time.
 
 **The hold is over.** The owner had stopped all work at 22:58 on 2026-12-29 "until the Unreal Engine transfer is completed". It is completed since 23:31: the game was built and ran on the owner's PC (`Docs/PC_RUN_2.md`, joined into `main` as 3ea400c).
@@ -18,7 +20,8 @@ The owner's order of 2026-12-29: five hours of work, then five hours of pause, a
 | 2026-12-31, 0:50 to 6:00 | works (the owner started it ten minutes early) |
 | 2026-12-31, 6:00 to 11:00 | pauses |
 | 2026-12-31, 11:00 to 16:00 | works |
-| 2026-12-31, 16:00 to 21:00 | pauses |
+| 2026-12-31, 16:00 to 17:15 | paused |
+| **from 2026-12-31, 17:15** | **works without pauses (owner's order); the lines below no longer count** |
 | 2026-12-31, 21:00 to 2027-01-01, 2:00 | works |
 | 2027-01-01, 2:00 to 7:00 | pauses |
 | 2027-01-01, 7:00 to 12:00 | works |
