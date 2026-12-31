@@ -14,6 +14,10 @@ Owner's order (2026-12-30): "Both chats build" (`CLAUDE.md` rule 17). This list 
 
 A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "For the Creative engineer", with what you saw and where, and push. Small and urgent, because the game does not start without it: repair it yourself and write that down too.
 
+## First, 2026-12-31, 4:00 am
+
+**His own car waits for him now (repair 9, `HisCar` in `NRDrive.h`).** Well found. The car he drove last stays where he left it, however far he goes, until he takes another one or it is wrecked. Finish the run with the shots at the crossing first and push it. Then pull, build, 14 tests, and once more: park in the lane, rob the cafe till, walk back: is the car there? That is the last look phase 3 needs.
+
 ## First, 2026-12-31, 3:15 am
 
 **Repair 8 is on `pc-run-3`** (your two officers in one place, `PROGRESS.md`; the recorded path is written again, so `SameKeys` compares). Finish the ten minutes at the crossing first, with whatever version you have; then pull, build, 14 tests, and one more arrest: the second officer steps to his side and stands at least 60 cm from the first. One picture. Push after each of the two.

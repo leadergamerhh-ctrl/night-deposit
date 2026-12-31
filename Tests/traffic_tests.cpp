@@ -90,7 +90,21 @@ static void AfterTheHunt() { // the same place, and the police came for him firs
 	}
 	std::printf("after a hunt in front of the shop, 12 towns, ten minutes each: police came %d times, after 90 s %d officers still on foot and %d cars not on patrol; the longest stand %.0f s, %d times over two minutes, %d changed places in his sight\n", Came, Out_, Law_, double(Most), Long_, Jumps); T(Came >= 9); T(Out_ == 0); T(Law_ == 0); T(Long_ <= 1); T(Most < 300.f); T(Jumps == 0);
 }
-int main(int C, char** V) { if (C > 1 && V[1][0] == 'h') { AfterTheHunt(); return 0; }
-	Round(); Caught(); Left(C > 1 ? std::atoi(V[1]) * 3 : 16); AtTheShop(); AfterTheHunt(); Flows(C > 1 ? std::atoi(V[1]) : 5, C > 2 ? std::atoi(V[2]) : 12);
+static void HisCarWaits() { // seen on the PC: he robs the cafe, comes back, and the car he had left at the shop is gone
+	int Kept = 0, Older = 0, Runs = 0; float Far = 0.f;
+	for (int Q = 0; Q < 8; ++Q) {
+		Room Rm; World W(Rm); auto O = std::make_unique<Drive>(W, uint32_t(7301 + Q), EHardness::Normal); Drive& D = *O; const auto Wait = [&](Pt At, Pt Face, float S) { for (float X = 0.f; X < S; X += Drive::H) { D.SetFoot(At, Face, 0.f, false, false); D.Step(); D.Cues.clear(); D.Meets.clear(); } };
+		const auto Take = [&](Pt At) { const int I = D.AddCar(EAuto::Sedan, At, 1.5708f, EDriver::None); if (I < 0) return -1; const int Id = D.Cars[size_t(I)].Id; D.SetFoot(W.Nearest(At + Pt{0.f, 2.f}), {0.f, -1.f}, 0.f, false, false); D.SeatIn(I); for (int K = 0; K < 60; ++K) D.Step(); D.Leave(); return Id; };
+		for (auto& C : D.Cars) if (!C.bGhost && C.By == EDriver::Traffic && C.At.Dist({-9.2f, -8.5f}) < 12.f) C.bGhost = true;
+		const int First = Take({-9.2f, -8.5f}); if (First < 0 || D.HisCar != First) continue; ++Runs;
+		const auto There = [&](int Id) { for (const auto& C : D.Cars) if (!C.bGhost && C.Id == Id) { Far = std::max(Far, C.At.Dist({-9.2f, -8.5f})); return true; } return false; };
+		Wait(W.Nearest({36.f, 2.3f}), {0.f, 1.f}, 100.f); Wait(W.Nearest({60.f, -40.f}), {1.f, 0.f}, 100.f); Kept += There(First);
+		for (auto& C : D.Cars) if (!C.bGhost && C.By == EDriver::Traffic && C.At.Dist({40.f, -8.5f}) < 12.f) C.bGhost = true;
+		if (Take({40.f, -8.5f}) >= 0 && D.HisCar != First) { Wait(W.Nearest({60.f, -40.f}), {1.f, 0.f}, 100.f); Older += !There(First); }
+	}
+	std::printf("the car he drove last waits for him: %d of %d still there after 200 s far away, at most %.1f m moved; after he takes another one the old one goes in %d\n", Kept, Runs, double(Far), Older); T(Runs >= 6); T(Kept == Runs); T(Older > 0);
+}
+int main(int C, char** V) { if (C > 1 && V[1][0] == 'k') { HisCarWaits(); return 0; } if (C > 1 && V[1][0] == 'h') { AfterTheHunt(); return 0; }
+	Round(); Caught(); Left(C > 1 ? std::atoi(V[1]) * 3 : 16); AtTheShop(); AfterTheHunt(); HisCarWaits(); Flows(C > 1 ? std::atoi(V[1]) : 5, C > 2 ? std::atoi(V[2]) : 12);
 	std::printf("traffic_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }

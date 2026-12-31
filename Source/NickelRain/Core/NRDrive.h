@@ -261,7 +261,7 @@ public:
 	std::vector<Leg> Legs; std::vector<int> RoadLegs; std::vector<Corner> Corners; std::vector<Pavement> Paths;
 	std::vector<std::pair<int, int>> Meets;      // who greeted whom since the last clear, for the city's memory
 	Roadblock Block; ChaseCam Cam; Score Scores[4]; Secret Secrets[5];
-	Foot Me; Controls Wheel; int Mine = -1;      // the car the player sits in, or -1
+	Foot Me; Controls Wheel; int Mine = -1, HisCar = -1;      // the car the player sits in, or -1; the id of the one he drove last: it waits for him
 	bool bRain = true, bTrain = false, bCrewAboard = false, bDispatch = true, bRoadblockExpected = false; // bDispatch off: no squad cars, and neither patrol cars nor patrolmen join in: NRJob.h sends its own police
 	float Clock = 0.f, Alpha = 1.f, Wet = 1.f;
 	int Heat = 0; float Known = 0.f, Unseen = 99.f, Cool = 0.f; bool bSeen = false, bNewFace = false; Pt LastSeen, LastV;
@@ -1162,7 +1162,7 @@ inline float Drive::Enter(float Dt) {
 	SeatIn(C); if (!bOwn) { A.bWarrant = true; Say(EDriveCue::CarTaken, A.Id, A.At); Crime(bLaw ? ECrime::RamPolice : ECrime::CarTheft, A.At); } return 1.f;
 }
 inline void Drive::SeatIn(int C) { SeatedAt = Clock;
-	Auto& A = Cars[size_t(C)]; if (A.Stand >= 0) { W.Leave(A.Stand); A.Stand = -1; } Nook.Phase = 0; Nook.Moves.clear(); A.Freeing = A.Stuck = 0.f; A.Anchor = A.At; A.AnchorYaw = A.Yaw; A.By = EDriver::Player; A.bSleep = false; A.bSiren = false; A.bLamps = true; A.In = {}; A.Leg = -1; A.Halt = 0.f; Mine = C; Me.At = A.At; Me.Speed = 0.f; Entering = 0.f; Leaving = 0.f; EnterCar = -1; Wheel = {}; Cam.bSet = false;
+	Auto& A = Cars[size_t(C)]; if (A.Stand >= 0) { W.Leave(A.Stand); A.Stand = -1; } Nook.Phase = 0; Nook.Moves.clear(); A.Freeing = A.Stuck = 0.f; A.Anchor = A.At; A.AnchorYaw = A.Yaw; A.By = EDriver::Player; A.bSleep = false; A.bSiren = false; A.bLamps = true; A.In = {}; A.Leg = -1; A.Halt = 0.f; Mine = C; HisCar = A.Id; Me.At = A.At; Me.Speed = 0.f; Entering = 0.f; Leaving = 0.f; EnterCar = -1; Wheel = {}; Cam.bSet = false;
 	Say(EDriveCue::EngineStart, A.Id, A.At); if (Unseen > 3.f && Heat > 0) Fresh(); if (Getaway == EGetaway::OnFoot) { Getaway = EGetaway::Running; A.Bags += Carried; Carried = 0; }
 }
 // Whether somebody on foot gets six metres away from here, past walls and standing cars.
@@ -1278,7 +1278,7 @@ inline void Drive::Step() {
 	// keep the street full around the player, out of his sight
 	NextFill -= H; if (NextFill > 0.f) return; NextFill = 0.25f; const Pt Eye = Spot(); int Moving = 0, Folk = 0, Beat = 0; for (const Auto& C : Cars) Moving += !C.bGhost && C.By == EDriver::Traffic; for (const Walker& P : People) if (P.bUsed) { if (P.Police()) Beat += P.Car < 0; else ++Folk; }
 	// the last resort for traffic: it has not gained two metres of its lane in 40 s, however much it rocked
-	for (Auto& C : Cars) { if (C.bGhost || &C == &Cars[size_t(std::max(0, Mine))] || C.By == EDriver::Player) continue; const bool bBad = C.By == EDriver::Traffic ? C.Idle > 40.f || C.Health <= 0.f || (KindOf(C.At) != 0 && Len(C.V) < 1.f) : C.By == EDriver::None && !C.bGuest && C.Stand >= int(std::size(district::Cars)) && C.Bags == 0 && C.Model != EAuto::Getaway && C.Age > 60.f; if (!bBad || C.At.Dist(Eye) < (Mine < 0 && C.Idle > 40.f ? 22.f : 40.f) || Shown(C)) { C.Hid = 0; continue; } if (++C.Hid < 4) continue; if (C.By == EDriver::Traffic) { if (Fill(C, true)) { ++Recycled; C.Health = 1.f; } } else { if (int(&C - Cars.data()) == TruckCar) TruckCar = -1; C.bGhost = true; } break; }
+	for (Auto& C : Cars) { if (C.bGhost || &C == &Cars[size_t(std::max(0, Mine))] || C.By == EDriver::Player) continue; const bool bBad = C.By == EDriver::Traffic ? C.Idle > 40.f || C.Health <= 0.f || (KindOf(C.At) != 0 && Len(C.V) < 1.f) : C.By == EDriver::None && !C.bGuest && C.Stand >= int(std::size(district::Cars)) && C.Bags == 0 && C.Model != EAuto::Getaway && C.Age > 60.f && (C.Id != HisCar || C.Health <= 0.f); if (!bBad || C.At.Dist(Eye) < (Mine < 0 && C.Idle > 40.f ? 22.f : 40.f) || Shown(C)) { C.Hid = 0; continue; } if (++C.Hid < 4) continue; if (C.By == EDriver::Traffic) { if (Fill(C, true)) { ++Recycled; C.Health = 1.f; } } else { if (int(&C - Cars.data()) == TruckCar) TruckCar = -1; C.bGhost = true; } break; }
 	if (Heat == 0 && Moving > T.Traffic) for (Auto& C : Cars) if (!C.bGhost && C.By == EDriver::Traffic && C.Model == EAuto::Squad && C.At.Dist(Eye) > 60.f && !Shown(C)) { C.bGhost = true; break; } // after a chase one patrol car after the other goes home, out of his sight
 	if (Moving < T.Traffic) { const EAuto M = TruckCar < 0 ? EAuto::Truck : Rng.Below(5) == 0 ? EAuto::Squad : EAuto(Rng.Below(3)); Auto New; New.Model = M; const int I = AddCar(M, {}, 0.f, EDriver::Traffic); if (I >= 0) { if (!Fill(Cars[size_t(I)], true)) Cars[size_t(I)].bGhost = true; else if (M == EAuto::Truck) TruckCar = I; } }
 	if (Folk < T.People || Beat < T.Beat) { const int I = Hire(Beat < T.Beat ? 1 : Rng.Below(2) ? 7 : 8, {}); if (I >= 0 && !PlaceWalker(People[size_t(I)], true)) People[size_t(I)].bUsed = false; }

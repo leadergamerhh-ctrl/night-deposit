@@ -341,6 +341,12 @@ Found by the Game designer in Unreal (`Docs/PC_RUN_4.md` 10 and 11), repaired in
 
 **Fresh copy, 2026-12-31, 3:16 am Eastern:** the version of repair 8 copied new from the project store: all 19 test lines pass. The notes of the paused phase 3 (`Docs/phase3_paused`) are removed; everything in them is built, and the branch `phase3-paused` still holds them.
 
+### Phase 3, repair 9: his own car waits for him (2026-12-31)
+
+- **Seen on the PC:** he parked at the shop, robbed the cafe 44 m away and came back on foot: his car was gone. The clean-up of abandoned cars (older than 60 s, 40 m away, not to be seen) did not know which one was his.
+- **Repaired:** the car he drove last is never cleared away while it still drives; the one before it is. Test `HisCarWaits()` in `Tests/traffic_tests.cpp`: 200 s far away, still there in 8 of 8 towns (0 of 8 without the repair); after he takes another one, the old one goes in 8 of 8.
+- **Seen on the PC in the same run (repair 8):** three police cars came to the robbed cafe, looked, and drove off again by themselves; no driver near the crossing stood longer than 20 s; 31.0 ms a picture.
+
 ### Still weak
 - Nobody has played it: feel, a real controller and a real graphics card are unchecked.
 - On this build the whole loud job was played once with keys and once with the controller, on easy with the same seed: both got home at the first try, after chases of about four and two minutes. The run over 12 seeds (12 finished, 9 got home) is from before the last repairs.
