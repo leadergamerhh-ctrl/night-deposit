@@ -84,6 +84,7 @@ private:
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Slats;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> ShutterFoot;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> ShutterFrame;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Card;
 	UPROPERTY() TArray<TObjectPtr<USceneComponent>> RoomParts;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> RoomCones;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> RoomTargets;
@@ -106,6 +107,7 @@ private:
 	void ShowGlass(const nrg::Moment& M);
 	void Break(int32 K, const FVector& At, const FVector& Way);
 	void ShowShutter(const nrg::Moment& M, bool bAtOnce);
+	void ShowCard(const nrg::Moment& M, bool bAtOnce);
 
 	// NRTownCars.cpp
 	void BeginCars();

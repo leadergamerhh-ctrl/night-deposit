@@ -114,7 +114,7 @@ UPointLightComponent* ANRTown::Bulb(const FLinearColor& Colour, float Candela, f
 TArray<FString> ANRTown::Wanted()
 {
 	TArray<FString> L;
-	for (const TCHAR* N : {TEXT("SM_RainColumn"), TEXT("SM_Splash"), TEXT("SM_Puff"), TEXT("SM_Horse"), TEXT("SM_Horse_Broken"), TEXT("SM_SteeringWheel"), TEXT("SM_TrainCar"), TEXT("SM_Shutter_Slat"), TEXT("SM_Shutter_Foot"), TEXT("SM_Shutter_Frame"), TEXT("SM_TestCone"), TEXT("SM_TestTarget"),
+	for (const TCHAR* N : {TEXT("SM_RainColumn"), TEXT("SM_Splash"), TEXT("SM_Puff"), TEXT("SM_Horse"), TEXT("SM_Horse_Broken"), TEXT("SM_SteeringWheel"), TEXT("SM_TrainCar"), TEXT("SM_Shutter_Slat"), TEXT("SM_Shutter_Foot"), TEXT("SM_Shutter_Frame"), TEXT("SM_Shop_Card"), TEXT("SM_TestCone"), TEXT("SM_TestTarget"),
 		TEXT("MI_Twn_VhBeam"), TEXT("MI_Twn_VhLens"), TEXT("MI_Twn_VhPark"), TEXT("MI_Twn_VhTail"), TEXT("MI_Twn_VhBeacon"), TEXT("M_TwnSmoke"), TEXT("M_TwnPaneRain"), TEXT("M_TwnMeasure")}) L.Add(FString::Printf(TEXT("Town/%s"), N));
 	for (const nrt::CarParts& P : nrt::Models)
 		for (const char* N : {*P.Body ? P.Body : P.Whole, P.FrontWheel, P.BackWheel}) // the whole car is only for a map without the body
@@ -152,6 +152,7 @@ void ANRTown::NewJob(const nrg::Moment& M)
 	for (FNRTownWork::FSignal& Q : W->Signals) Q.Shown = -1;
 	ShowShop(M, true);
 	ShowShutter(M, true);
+	ShowCard(M, true);
 	if (M.Game.bGray && !W->bRoomMade) BeginRoom();
 	W->Cones.clear();
 	for (const nr::district::XY& C : nr::graymap::Cones) { nrw::Cone Q; Q.X = C.X; Q.Y = C.Y; Q.bMoves = true; W->Cones.push_back(Q); }
@@ -179,6 +180,7 @@ void ANRTown::Show(const nrg::Moment& M)
 	ShowSigns(M);
 	ShowShop(M, false);
 	ShowShutter(M, false);
+	ShowCard(M, false);
 	ShowGlass(M);
 	ChooseShadows(M);
 	ShowRoom(M);
@@ -302,7 +304,9 @@ void ANRTown::ShowCurrent(const nrg::Moment& M)
 		for (UPrimitiveComponent* C : NeonMeshes) C->SetCustomPrimitiveDataFloat(0, Neon);
 		for (int32 K = 0; K < NeonLights.Num(); ++K) NeonLights[K]->SetIntensity(W->NeonFull[K] * Neon);
 	}
-	const float To[2] = {M.S.Power, M.S.PowerBack}, Rate = FMath::Min(1.f, M.WorldDt * 14.f);
+	// outside a job a shut shop has only its night light: little in front, the lamp of the watchman behind. A job begins behind a black picture, so nobody sees it change there
+	const bool bNight = M.Game.Screen == nrg::EScreen::Roam && !M.Game.bGray && M.Game.Day.Open <= 0.f;
+	const float To[2] = {M.S.Power * (bNight ? .12f : 1.f), M.S.PowerBack * (bNight ? .45f : 1.f)}, Rate = FMath::Min(1.f, M.WorldDt * 14.f);
 	bool bNew = false;
 	for (int32 K = 0; K < 2; ++K)
 	{
