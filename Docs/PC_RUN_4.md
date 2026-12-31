@@ -227,6 +227,8 @@ Version `90f734f` (with `Settled()`): built, 14 tests: 12 clean, 2 with a warnin
 | One arrest on foot | **Right.** Cafe till robbed, he stands behind the parked sedan. He is not moved at all, the first officer stops 1.14 m before him, the second 1.12 m. The face takes about 1 % of the picture instead of a third. **New:** both officers stop at the same spot, 13 cm apart, and stand inside each other like one man with two heads. Picture `r8_arrest.jpg` |
 | E held for three seconds in the car | **Right.** He gets out once and stays out, 6 s watched. A new press of 1.6 s puts him in again and he stays in |
 
+**The crossing, first ten minutes with repair 7 (2:52 to 3:04), nobody had seen the theft.** His car in the lane at (-7.3, -7.8). Longest stand of a driver near the crossing 30 s, patrol cars passed too, no two cars slid into each other, 30.8 ms a picture on average, 99 of 100 under 47 ms. **No police came, so this says nothing about the police car.** The next runs only count when a police car has come.
+
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
