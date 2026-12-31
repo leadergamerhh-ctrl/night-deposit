@@ -273,11 +273,13 @@ void ANRHands::ShowHands(const nrg::Moment& M)
 	Eye->SetWorldLocationAndRotation(NRPlace::At(E.X, E.Y, E.Z) - Way.RotateVector(FVector(0, 0, 45. * Gone)), Way);
 	for (int32 K = 0; K < ViewMeshes.Num(); ++K)
 	{
-		const bool bNow = bSeen && R.A.Sees(K);
+		bool bNow = bSeen && R.A.Sees(K);
+		const int32 Slot = bNow ? nrh::SlotOf(nrh::Views[K], R.A.G) : -1, New = bNow ? nrh::NewOf(nrh::Views[K], R.A.G) : -1;
+		if (New >= 0) bNow = nrh::Fitted[R.A.G][New];
+		if (Slot >= 0 && nrh::Own[R.A.G][Slot] && nrh::Fitted[R.A.G][Slot]) bNow = false; // the new one hangs in its place
 		if (bNow)
 		{
 			FTransform At = InView(R.Root * R.A.Out[W->ViewNode[size_t(K)]]);
-			const int32 Slot = R.A.G >= 0 ? nrh::SlotOf(nrh::Views[K], R.A.G) : -1;
 			if (Slot >= 0 && nrh::Fitted[R.A.G][Slot])
 			{
 				At = InView(R.Root * R.A.Out[W->ViewNode[size_t(K)]] * nrh::Pose{nrh::Shift[R.A.G][Slot], {}});
@@ -516,19 +518,20 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 			Clear();
 			Q.Gun = Gun;
 			if (Slot >= 0) nrh::Fitted[Gun][Slot] = false;
-			nrh::Bench::Bit Five[nrh::SlotCount];
+			nrh::Bench::Bit Five[nrh::SlotCount], New[nrh::SlotCount];
+			for (const char* N : nrh::Views) if (const int32 K = nrh::NewOf(N, Gun); K >= 0) nrh::Own[Gun][K] = true;
 			FBox All(ForceInit);
 			for (int32 Set = -1; Set < nrh::SlotCount; ++Set)
 				for (int32 K = 0; K < int32(std::size(nrh::Views)); ++K)
 				{
 					const FString Name(UTF8_TO_TCHAR(nrh::Views[K]));
-					const int32 S = nrh::SlotOf(nrh::Views[K], Gun);
+					const int32 S = nrh::SlotOf(nrh::Views[K], Gun), N = nrh::NewOf(nrh::Views[K], Gun);
 					if (!Name.StartsWith(FString(UTF8_TO_TCHAR(nrh::GunNames[Gun])) + TEXT("_")) || Name.EndsWith(TEXT("_shell")) || Name.EndsWith(TEXT("_loader")) || Name.EndsWith(TEXT("_spent"))) continue;
 					if (Set >= 0)
 					{
 						bool bPart = false;
 						for (int32 O = 0; O < int32(std::size(nrh::Views)); ++O) bPart |= nrh::SlotOf(nrh::Views[O], Gun) == Set && Under(K, O);
-						if (!bPart) continue;
+						if (!bPart || (N >= 0 && N != Set) || (S == Set && nrh::Own[Gun][Set])) continue;
 					}
 					UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
 					C->SetMobility(EComponentMobility::Movable);
@@ -541,10 +544,12 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 					Q.Bits.Add({K, Set});
 					if (Set >= 0 || !C->GetStaticMesh()) continue;
 					const FBox Box = C->GetStaticMesh()->GetBoundingBox().TransformBy(InView(Rest(K)));
+					const FVector O = Box.GetCenter() / 100., E = Box.GetExtent() / 100.;
+					if (N >= 0) { New[N] = {{O.Y, O.Z, -O.X}, {E.Y, E.Z, E.X}}; continue; }
 					All += Box;
-					if (S >= 0) { const FVector O = Box.GetCenter() / 100., E = Box.GetExtent() / 100.; Five[S] = {{O.Y, O.Z, -O.X}, {E.Y, E.Z, E.X}}; }
+					if (S >= 0) Five[S] = {{O.Y, O.Z, -O.X}, {E.Y, E.Z, E.X}};
 				}
-			Q.B.Lay(Gun, {All.Min.Y / 100., All.Min.Z / 100., -All.Max.X / 100.}, {All.Max.Y / 100., All.Max.Z / 100., -All.Min.X / 100.}, Five);
+			Q.B.Lay(Gun, {All.Min.Y / 100., All.Min.Z / 100., -All.Max.X / 100.}, {All.Max.Y / 100., All.Max.Z / 100., -All.Min.X / 100.}, Five, New);
 			Q.B.Drop(FMath::Max(Slot, 0));
 		}
 	}
@@ -572,7 +577,7 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 
 	// the eye goes down to the mat
 	const nrt::Sight& E = M.View.Eye;
-	const double Off = nrh::OneHanded(Q.Gun) ? .56 : .76;
+	const double Off = nrh::OneHanded(Q.Gun) ? FMath::Clamp(.345 + .95 * Q.B.Wide, .44, .62) : .76; // a small gun from closer by
 	const FTransform Down = InView(nrh::Pose{{0, Off * .80, Off * .66}, nrh::Quat::About({1, 0, 0}, -.90)}) * Mat, Up(NRPlace::Turned(E.Pitch, E.Yaw, E.Roll), NRPlace::At(E.X, E.Y, E.Z));
 	FTransform Now;
 	Now.Blend(Up, Down, float(In));
@@ -586,14 +591,15 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 	for (int32 K = 0; K < BenchMeshes.Num(); ++K)
 	{
 		const FNRBenchWork::FBit& B = Q.Bits[K];
+		const int32 New = nrh::NewOf(nrh::Views[B.View], Q.Gun), Old = nrh::SlotOf(nrh::Views[B.View], Q.Gun);
 		int32 Moving = -1, Had = -1;                      // Had: a new piece from before that is still on the gun
-		for (int32 O = 0; O < int32(std::size(nrh::Views)) && B.Set < 0; ++O) { const int32 S = nrh::SlotOf(nrh::Views[O], Q.Gun); if (S >= 0 && S != Q.Slot && nrh::Fitted[Q.Gun][S] && Under(B.View, O)) Had = S; }
-		const bool bThere = B.Set < 0 || B.Set == Q.Slot || !nrh::Fitted[Q.Gun][B.Set];
+		for (int32 O = 0; O < int32(std::size(nrh::Views)) && B.Set < 0; ++O) { const int32 S = nrh::SlotOf(nrh::Views[O], Q.Gun); if (S >= 0 && S != Q.Slot && nrh::Fitted[Q.Gun][S] && !nrh::Own[Q.Gun][S] && Under(B.View, O)) Had = S; }
+		const bool bThere = B.Set >= 0 ? B.Set == Q.Slot || !nrh::Fitted[Q.Gun][B.Set] : New >= 0 ? New != Q.Slot && nrh::Fitted[Q.Gun][New] : !(Old >= 0 && Old != Q.Slot && nrh::Own[Q.Gun][Old] && nrh::Fitted[Q.Gun][Old]);
 		if (BenchMeshes[K]->IsVisible() != bThere) BenchMeshes[K]->SetVisibility(bThere);
 		for (int32 O = 0; O < int32(std::size(nrh::Views)) && B.Set < 0 && Q.Slot >= 0; ++O) if (nrh::SlotOf(nrh::Views[O], Q.Gun) == Q.Slot && Under(B.View, O)) Moving = Q.Slot;
 		nrh::Pose At = B.Set >= 0 ? (B.Set == Q.Slot ? Q.B.New(B.Set, Q.T) : Q.B.Loose[B.Set]) : Moving >= 0 ? Q.B.Old(Moving, Q.T) : Q.B.Gun;
 		if (Had >= 0 && Moving < 0) At = At * nrh::Pose{nrh::Shift[Q.Gun][Had], {}};
-		const nrh::V3 Size = B.Set >= 0 ? nrh::NewSize[B.Set] : Had >= 0 && Moving < 0 ? nrh::NewSize[Had] : nrh::V3(1, 1, 1);
+		const nrh::V3 Size = B.Set >= 0 ? Q.B.Size(B.Set) : Had >= 0 && Moving < 0 ? nrh::NewSize[Had] : nrh::V3(1, 1, 1);
 		const FTransform Own = InView(Rest(B.View)) * FTransform(FQuat::Identity, FVector::ZeroVector, FVector(Size.Z, Size.X, Size.Y));
 		BenchMeshes[K]->SetWorldTransform(Own * InView(At) * Mat);
 	}
@@ -619,7 +625,7 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 	nrh::Card_.bDone = Q.T >= nrh::Bench::On;
 	if (Q.Slot >= 0 && Parts && Parts->Player && PX > 0)
 	{
-		const nrh::V3 P = Q.B.Middle(Q.B.Loose[Q.Slot], Q.Slot, nrh::NewSize[Q.Slot]);
+		const nrh::V3 P = Q.B.Middle(Q.B.Loose[Q.Slot], Q.B.News[Q.Slot]);
 		const FVector L = Down.InverseTransformPosition(Mat.TransformPosition(InView(P)));
 		const double Wide = FMath::Tan(FMath::DegreesToRadians(33.));
 		nrh::Card_.X = float(.5 + .5 * L.Y / L.X / Wide);

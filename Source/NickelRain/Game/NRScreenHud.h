@@ -173,7 +173,7 @@ private:
 		Taken.push_back({X, Y - 3.f * (BH + 6.f), BW, 3.f * (BH + 6.f)});
 	}
 	void Fitting(Sheet& P, const nrh::BenchCard& C) { // the workbench: a slip of paper beside the new piece, what it does and what it costs him
-		const nrh::BenchWords& W = nrh::BenchSays[std::clamp(C.Slot, 0, int(nrh::SlotCount) - 1)]; const float F = P.Em(1.05f), N = 25.f * P.T, BW = 236.f * std::max(1.f, P.T), BH = N * 1.5f + F * 3.5f, X = std::clamp(C.Y > .5f ? C.X * P.W - BW - 80.f : C.X * P.W + 34.f, 20.f, P.W - BW - 20.f), Y = std::clamp(C.Y * P.H - BH - 26.f, 20.f, P.H - BH - 20.f), A = C.A;
+		const nrh::BenchWords& W = nrh::BenchSays[std::clamp(C.Slot, 0, int(nrh::SlotCount) - 1)]; const float F = P.Em(1.05f), N = 25.f * P.T, BW = 236.f * std::max(1.f, P.T), BH = N * 1.5f + F * 3.5f, X = std::clamp(C.Y < .35f ? C.X * P.W + 34.f : C.X > .5f ? C.X * P.W + 64.f : C.X * P.W - BW - 80.f, 20.f, P.W - BW - 20.f), Y = std::clamp(C.Y * P.H - BH - 26.f, 20.f, P.H - BH - 20.f), A = C.A;
 		Shadow(P, {X, Y, BW, BH}, A, 9.f); P.Rect(X, Y, BW, BH, Fade(Card, A)); P.Rect(X, Y, BW, 4.f, Fade(Rgb(0x23508a), A)); P.Word(EFont::Head, N, X + 15.f, Y + N * 1.12f, Fade(Dark, A), W.Name);
 		const auto Line = [&](float At, bool bGood, const char* T) { const Colour K = Fade(bGood ? Rgb(0x2d6b46) : Rgb(0xa3141f), A); const float M = At - F * .32f; P.Rect(X + 16.f, M - 1.5f, 12.f, 3.f, K); if (bGood) P.Rect(X + 20.5f, M - 6.f, 3.f, 12.f, K); P.Word(EFont::Body, F, X + 38.f, At, Fade(Dark, A), T); }; Line(Y + N * 1.5f + F * 1.05f, true, W.Plus); Line(Y + N * 1.5f + F * 2.45f, false, W.Minus);
 		Sheet::Style Q = P.Plain(P.Em(), Fade(Cream, A), 1.35f, .8f); P.Say(0.f, P.H - 52.f, P.W, C.bDone ? "{use} Done" : "{use} Faster", Q, EAt::Middle);
