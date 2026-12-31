@@ -354,7 +354,7 @@ if __name__ == "__main__":
     for g in GUNS:
         n = "SM_Gun_" + g.capitalize()
         if want(n):
-            P = pieces(AT[g], np.eye(4), True, {f"{g}_{x}" for x in ("shell", "spent", "loader", "rounds", "ejector")})
+            P = pieces(AT[g], np.eye(4), True, {f"{g}_{x}" for x in ("shell", "spent", "loader", "rounds", "ejector", "new_barrel", "new_sight", "new_magazine", "new_grip", "new_stock", "new_action")})
             P = [("hard", p, nn, c, k, np.tile([(WALNUT % 16 + .5) / 16, (WALNUT // 16 + .5) / 16], (len(p), 1)) if m == "wood" else u, t) for m, p, nn, c, k, u, t in P]; m = meta["guns"][g]
             save(lean(mesh(n, P, SEE), 4500), "gun", muzzle=[round(-m["muzzle"][2], 4), round(m["muzzle"][0], 4), round(m["muzzle"][1], 4)], grips={s: [round(v, 5) for v in (-q["p"][2], q["p"][0], q["p"][1])] for s, q in m["grips"].items()})
     for k in ("heron", "moon", "furnace", "clock"):

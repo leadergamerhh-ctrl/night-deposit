@@ -506,13 +506,15 @@ Pictures: `pc_pictures/phase4/s15_gun_<name>_hip.jpg` and `_aim.jpg`, and `s15_g
 Looked at four times. Repaired and seen again: the lamp was so bright that the mat went white; the hand that keeps the gun still covered it; the old piece lay under a hand; a longer barrel stuck out at both ends; bits of old shadows stayed on the mat (Unreal keeps shadows of what has moved; the lamp now draws them anew while he works); one press of E did two steps; a piece fitted before was gone from the gun at the next one.
 
 **Not done or not seen:**
-- **The new pieces have no models of their own.** They are the old ones, longer, taller or broader. That is enough to see that something changed, not to like it. Their own models are my next step here.
+- **The new pieces of the Sparrow, Doorman and Canal have no models of their own.** They are the old ones, longer, taller or broader.
 - The first four guns cannot lie there: they are not made of five pieces.
 - With the Doorman the move for the barrel takes the fore wood along, and its magazine is two loose shells.
 - No sound yet. Not judged in motion, only in pictures from the running move.
 - For the ordinary keys the rules do not know the bench: whether the left button also fires the gun there was not tried.
 
-Pictures: `s16_bench_walk_up.jpg`, `s16_bench_piece_on.jpg`, `s16_bench_canal.jpg`.
+**The five new pieces of the Courier** (`courier_new` in `Art/kit/arsenal2.py`, models `SM_H_courier_new_*`, 15:15 to 15:27): a longer barrel with a brake at the muzzle, a white bead in a ring with a leaf between two ears behind, a longer magazine with a sleeve of horn, broad plates of red wood, a light action of dull steel with long windows. Each hangs on the node of the old piece, so all moves of the hands fit without a change. Looked at three times: the red wood looked like orange plastic, the action first like the old one, then white; both repaired and seen again. Seen on the gun from the hip, aimed and at three moments of loading. The flash of a shot still comes from the end of the old barrel, 45 mm too far back. `NRHandsCheck.cpp` now expects 130 nodes; it cannot run on this PC.
+
+Pictures: `s16_bench_walk_up.jpg`, `s16_bench_piece_on.jpg`, `s16_bench_canal.jpg`, `s16_courier_pieces.jpg`, `s16_courier_all_new.jpg`.
 
 ## Real pictures
 
@@ -555,9 +557,9 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 - The guns do not fire while he strolls through the city, so police could only be called by a car theft that somebody sees. If that is meant so, nothing is to do.
 - Another shot at speed, if wanted: fewer lamps that shine into the shop from the street. Without the street lamps it saves about 4 ms, without the light of signs and doors about 3.
 
-## Where I stopped (2026-12-31, 15:14 Eastern)
+## Where I stopped (2026-12-31, 15:29 Eastern)
 
-Phase 4, step 1. Points 1 to 13, 15 and 16 are made and pushed. Point 14 waits for the joined rules, and with it: the hiding places at their real spots, the gate, furs, switch and bed moved by the rules, and one look at all of it in real play. Still mine in point 16: own models for the new pieces. No Unreal is running. Tests last run at 15:13: 13 clean, the known warning, 0 failed.
+Phase 4, step 1. Points 1 to 13, 15 and 16 are made and pushed. Point 14 waits for the joined rules, and with it: the hiding places at their real spots, the gate, furs, switch and bed moved by the rules, and one look at all of it in real play. Still mine in point 16: own models for the new pieces of the Sparrow, Doorman and Canal. No Unreal is running. Tests last run at 15:26: 13 clean, the known warning, 0 failed.
 
 ## Still open
 
