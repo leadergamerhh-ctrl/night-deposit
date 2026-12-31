@@ -331,7 +331,7 @@ private:
 	void Push(Auto& C, Pt At, Pt J) const { const AutoDef& D = Def(C); C.V = C.V + J * (1.f / D.Mass); C.Spin += Cross(At - C.At, J) / Turning(D); C.bSleep = false; }
 	static float Turning(const AutoDef& D) { return D.Mass * (D.Long * D.Long + D.Wide * D.Wide) * 0.36f; }
 	Pt On(int L, float S) const; Pt Along(int L, float S) const; Pt Rail(const Auto& C, float More) const;
-	 int Pick(const Auto& C); bool Jammed(int L) const { for (const Auto& O : Cars) if (!O.bGhost && O.By == EDriver::Traffic && O.Leg == L && O.Idle > 22.f) return true; return false; } bool MayGo(Auto& C); void Traffic(Auto& C); void Police(Auto& C); void Cruise(Auto& C, float Cap, bool bLaw); float GapAhead(const Auto& C, float Far, float& Lead, int& Who, bool& bStill) const;
+	 int Pick(const Auto& C); bool Jammed(int L) const { for (const Auto& O : Cars) if (!O.bGhost && O.By == EDriver::Traffic && O.Leg == L && O.Idle > 22.f) return true; return false; } bool MayGo(Auto& C); bool Waits(const Auto& O, const Auto& C) const; void Traffic(Auto& C); void Police(Auto& C); void Cruise(Auto& C, float Cap, bool bLaw); float GapAhead(const Auto& C, float Far, float& Lead, int& Who, bool& bStill) const;
 	void SteerTo(Auto& C, Pt Aim, float Want) const; Pt AroundCars(const Auto& C, Pt Aim, float& Free) const;
 	bool Shunt(Auto& C, float Far = 8.f); bool PassBy(Auto& C, int Who, float Free); bool TurnBack(Auto& C, int Other = -1); // Other: the lane it wants to end in, -1: the one that goes the other way
 	 bool Yield(Auto& C); float Behind(const Auto& C) const; static void Creep(Auto& C, float Steer, float Go) { const float Yaw = C.Yaw + std::tan(Steer * 0.6f) / Wheelbase * Go; C.At = C.At + Ahead(C.Yaw) * (Go - Wheelbase * 0.5f) + Ahead(Yaw) * (Wheelbase * 0.5f); C.Yaw = Yaw; } // as it rolls at walking pace
@@ -672,13 +672,16 @@ inline float Drive::GapAhead(const Auto& C, float Far, float& Lead, int& Who, bo
 	if (Block.bUp) for (int K = 0; K < Block.N; ++K) if (!Block.Horse[K].bBroken && !Off_(Block.Horse[K].At, 0.9f)) Try(3000 + K, Block.Horse[K].At, Pt{}, [&](Pt Q) { return Q.Dist(Block.Horse[K].At) - 0.9f; });
 	return Best;
 }
+inline bool Drive::Waits(const Auto& O, const Auto& C) const { // O stands in the crossing and cannot leave it before C has gone
+	const int To = int(&C - Cars.data()); if (O.Blocked < 3.f) return false; int K = O.BlockedBy; for (int N = 0; N < 6 && K >= 0 && K < int(Cars.size()); ++N) { if (K == To) return true; K = Cars[size_t(K)].BlockedBy; } return false;
+}
 inline bool Drive::MayGo(Auto& C) {
 	const Leg &L = Legs[size_t(C.Leg)], &G = Legs[size_t(C.NextLeg)]; const int Lamp = World::Signal(L.J, L.bNorthSouth, Clock); const float U = C.Speed(), D = L.Long - C.S - Def(C).Long;
 	if (Lamp == 0) return false; if (Lamp == 1 && !(D < U * U / 9.f) && !(G.bLeft && C.Waited > 3.f)) return false;
 	int Going = 0; float Tail = 99.f;
 	for (const Auto& O : Cars) {
 		if (&O == &C || O.bGhost || O.By == EDriver::None) continue;
-		if (O.Granted >= 0) { if (O.Granted != C.NextLeg) for (int K : G.Hits) if (K == O.Granted) return false; if (Legs[size_t(O.Granted)].To == G.To) ++Going; }
+		if (O.Granted >= 0) { if (O.Granted != C.NextLeg) for (int K : G.Hits) if (K == O.Granted && !Waits(O, C)) return false; if (Legs[size_t(O.Granted)].To == G.To) ++Going; }
 		if (O.Leg == G.To && O.S < 26.f && O.Speed() < 3.f) Tail = std::min(Tail, O.S - Def(O).Long); else if (O.Leg != G.To && O.Speed() < 1.f) { const Pt R = O.At - G.P[G.N - 1], Way = Along(G.To, 0.f); const float X = Dot(R, Way); if (X > 0.f && X < 14.f && std::fabs(Cross(Way, R)) < 2.4f) Tail = std::min(Tail, X - Def(O).Long); } // somebody stands across the way out of the junction
 		if (G.bLeft && !(Lamp == 1 && C.Waited > 3.f) && O.Leg >= 0 && O.Leg != C.Leg && Legs[size_t(O.Leg)].bRoad && Legs[size_t(O.Leg)].J == L.J && Legs[size_t(O.Leg)].bNorthSouth == L.bNorthSouth && O.NextLeg >= 0 && !Legs[size_t(O.NextLeg)].bLeft && Legs[size_t(O.Leg)].Long - O.S < 20.f && O.Speed() > 1.f) return false;
 	}
@@ -715,6 +718,7 @@ inline void Drive::Cruise(Auto& C, float Cap, bool bLaw) {
 	const bool bHeld = Who >= 0 && U < 0.6f && Want < 1.f && Free < 5.f; C.Blocked = bHeld ? C.Blocked + H : std::max(0.f, C.Blocked - 2.f * H); C.BlockedBy = Who; C.NextHorn -= H; C.Jam = bHeld ? C.Jam + H : U > 2.5f ? 0.f : C.Jam;
 	if (bHeld && C.Blocked > 2.2f && C.NextHorn <= 0.f && (Who >= 1000 || (Cars[size_t(Who)].By != EDriver::Traffic || Cars[size_t(Who)].Halt > 0.f))) { C.NextHorn = Rng.In(2.5f, 6.f); Say(EDriveCue::Horn, C.Id, C.At); }
 	if (C.By == EDriver::Traffic && bHeld && Who < 1000 && C.Blocked > 2.f && (C.bPass || std::max(C.Off, C.OffTo) > 1.5f)) { C.bPass = false; C.Off = C.OffTo = C.Blocked = 0.f; C.Shy = 4.f; Shunt(C); return; } // overtaking has failed: back behind the one it wanted to pass
+	if (C.By == EDriver::Traffic && bHeld && L.bTurn && bStill && C.Blocked > 2.f && Who < 1000 && Cars[size_t(Who)].By != EDriver::Traffic && L.Long - C.S < 9.f && C.NextLeg >= 0) { C.S = 0.f; C.Leg = C.NextLeg; C.NextLeg = Pick(C); C.Waited = 0.f; C.Granted = -1; C.Blocked = 4.f; return; } // left standing at the way out of the crossing: it counts as out, and passes it from there
 	if (bHeld && !L.bTurn && bStill && C.Shy <= 0.f && C.Blocked > 3.5f && std::fabs(C.OffTo) < 0.1f && ((Who < 1000 && (Cars[size_t(Who)].By != EDriver::Traffic || Cars[size_t(Who)].Halt > 1.f || Cars[size_t(Who)].Health <= 0.f)) || Who >= 2000)) {
 		if (C.By == EDriver::Traffic) { if (!PassBy(C, Who, Free)) { C.Shy = 1.2f; if (C.Idle > 18.f && TurnBack(C)) return; } }
 		else { bool bOk = true; const Pt D = Along(C.Leg, C.S); for (const Auto& O : Cars) if (&O != &C && !O.bGhost) { const Pt R = O.At - C.At; const float A = Dot(R, D), B = Cross(D, R); if (A > -4.f && A < (Dot(O.V, D) < -1.f ? 42.f : 15.f) && B > 1.9f && B < 5.4f) bOk = false; }
@@ -724,7 +728,7 @@ inline void Drive::Cruise(Auto& C, float Cap, bool bLaw) {
 	if (C.By == EDriver::Traffic) { if (C.Blocked > 7.f && bStill && Who < 1000 && (Cars[size_t(Who)].By != EDriver::Traffic || Cars[size_t(Who)].Health <= 0.f)) { C.Blocked = 3.6f; if (C.Tries < 3) Shunt(C); } else if (C.Blocked > 7.f && Who < 1000) { C.Blocked = 5.f; Yield(C); } } else if (C.Blocked > 12.f && C.Back <= 0.f && bStill) { C.Back = 1.6f; C.BackSteer = Rng.In(-0.6f, 0.6f); C.Blocked = 6.f; C.OffTo = 0.f; }
 	if (C.By == EDriver::Traffic && bHeld && !L.bTurn && !C.bPass && C.Idle > 28.f && Who < 1000 && C.Shy <= 0.f) { C.Shy = 2.5f; if (TurnBack(C)) return; }
 	SteerTo(C, Rail(C, 3.4f + 0.42f * std::fabs(U)), Want);
-	if (U < 0.3f && Want > 1.f && Who < 0) { C.Still += H; if (C.Still > 1.6f) { if (C.By != EDriver::Traffic || !((C.Idle > 15.f && !L.bTurn && TurnBack(C, C.Leg)) || Shunt(C))) { C.Back = 1.3f; C.BackSteer = -C.In.Steer; } C.Still = 0.f; } } else if (U > 1.f) C.Still = 0.f;
+	if (U < 0.3f && Want > 1.f) { C.Still += H; if (C.Still > 1.6f) { if (C.By != EDriver::Traffic || !((C.Idle > 15.f && !L.bTurn && (TurnBack(C, C.Leg) || (C.Idle > 25.f && TurnBack(C)))) || Shunt(C))) { C.Back = 1.3f; C.BackSteer = -C.In.Steer; } C.Still = 0.f; } } else if (U > 1.f) C.Still = 0.f;
 }
 // Caught on something: which short shunt, back and forward or forward and back, lets it drive on along its lane? It is tried in the head first, so it never repeats what cannot work.
 inline bool Drive::Roomy(const Auto& C, Pt At, float Yaw) const {
