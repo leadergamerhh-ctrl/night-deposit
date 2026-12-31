@@ -23,13 +23,13 @@ void ANRTown::BeginDay()
 			DuskLights.Add(L);
 			W->Dusk.Add({L->Intensity, .06f + .88f * nrw::Dice(FMath::RoundToInt32(P.X * .13 + P.Y * .71), 5), A.ActorHasTag(TEXT("sign")), true}); // they do not all go out in the same moment
 		}
-		if (bRoom || bNeon || !(A.IsA<ANRTownGroup>() || A.ActorHasTag(TEXT("NRSign")))) continue; // neon has a number of its own
+		if (bRoom || !(A.IsA<ANRTownGroup>() || bNeon || A.ActorHasTag(TEXT("NRSign")))) continue;
 		TInlineComponentArray<UMeshComponent*> Meshes_(&A);
 		for (UMeshComponent* C : Meshes_)
 			for (int32 K = 0; K < C->GetNumMaterials(); ++K)
 			{
 				UMaterialInterface* const Paint = C->GetMaterial(K);
-				if (!Cast<UMaterialInstance>(Paint) || Paint->IsA<UMaterialInstanceDynamic>()) continue;
+				if (!Cast<UMaterialInstance>(Paint) || Paint->IsA<UMaterialInstanceDynamic>() || Paint->GetName().Contains(TEXT("Neon"))) continue; // neon goes by the signs and has a number of its own
 				if (UMaterialInstanceDynamic** Had = Made.Find(Paint)) { if (*Had) C->SetMaterial(K, *Had); continue; }
 				float Full = 0.f;
 				UMaterialInstanceDynamic* New = nullptr;
@@ -77,7 +77,7 @@ void ANRTown::ShowDay(const nrg::Moment& M)
 			Q.bOn = bOn;
 			DuskLights[K]->SetVisibility(bOn);
 		}
-		for (int32 K = 0; K < Glows.Num(); ++K) Glows[K]->SetScalarParameterValue(TEXT("Glow"), W->GlowFull[K] * (.012f + .988f * D.Lamps));
+		for (int32 K = 0; K < Glows.Num(); ++K) Glows[K]->SetScalarParameterValue(TEXT("Glow"), FMath::Lerp(FMath::Min(.012f * W->GlowFull[K], .01f), W->GlowFull[K], D.Lamps)); // bulbs shine sixty times as much as a window, so what is left by day may not be a share of it
 	}
 	const float S = D.Sun;
 	if (S == W->DayShown && (S <= 0.f || D.Hour == W->HourShown)) return;
