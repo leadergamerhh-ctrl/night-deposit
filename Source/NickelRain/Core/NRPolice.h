@@ -36,6 +36,7 @@ constexpr CopDef CopDefs[] = {
 };
 
 enum class ECop : uint8_t { Arrive, Advance, Hold, Peek, Flank, Breach, Errand, Fallback, Surrender, Search, Leave };
+enum class EDuty : uint8_t { None, CallBox, WatchCar, Roof, Cordon }; // CallBox: he runs to telephone for more men. WatchCar: he has seen the getaway car and waits there. Roof: over the roof and through the skylight. Cordon: before the first wave he keeps outside, behind cover, and guards the door
 constexpr int CrewSize = 4; // 0 the player, 1 Dot, 2 Sal, 3 Augie
 
 struct Trace { Pt At; float Age = 99.f; bool bSure = false; }; // where a thief was last known to be
@@ -49,6 +50,14 @@ struct Cop : Body {
 	int Shots = 0, Gas = 0, Side = 0, Ammo = 6;
 	bool bUp = true, bTied = false, bLeft = false, bHelmet = false;
 	float Plate = 0.f;           // steel breastplate
+	float Notice[CrewSize] = {}; // 0..1: how sure he is of what he sees there; at 1 he has seen him
+	Trace Lead;                  // where he looked last and found nobody: the search begins there
+	EDuty Duty = EDuty::None; float DutyFor = 0.f, Work = 0.f; // Work: how long he has been at it, 0 while he is on his way
+	float Told = 0.f;            // seconds before a specialist may do what he came for
+	float Angry = 0.f; int Foe = -1; // he was shot at, and by whom: in a pause he answers only that
+	float Close = 0.f;           // how long somebody has stood in his face
+	int Blind = 0, Via = -1;     // Blind: shots left at the place where he lost him. Via: the inner door of his way round
+	bool bActed = false, bMet = false; Pt LostAt, ViaAt;
 	Pt Goal, Last;
 	std::vector<Pt> Path;
 };

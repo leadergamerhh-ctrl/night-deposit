@@ -27,6 +27,7 @@ bool FNRGameFlowTest::RunTest(const FString& Parameters)
 	Go(60 * 8);
 	TestTrue(TEXT("the title comes by itself"), G.Screen == nrg::EScreen::Title);
 	TestTrue(TEXT("people and cars live behind the title"), G.World.Latest().People.size() > 3 && G.World.Latest().Cars.size() > 3);
+	G.Opt.Films = 0; // the mask alone, without its sequence
 	G.StartJob(nrg::EStart::Loud);
 	Go(5);
 	K.Held = "G";
@@ -40,6 +41,19 @@ bool FNRGameFlowTest::RunTest(const FString& Parameters)
 	const float Clock = G.World.Latest().Clock;
 	Go(30);
 	TestTrue(TEXT("pause stands still"), G.World.Latest().Clock == Clock);
+	K.Held = "";
+	G.Roam();
+	G.Clock.Set(12.f);
+	Go(120);
+	TestTrue(TEXT("the day goes on in the street"), G.Clock.Hour > 12.f && G.Day.Open > 0.f && G.Day.Sun > .5f);
+	G.ToBoard();
+	G.StartJob(nrg::EStart::Loud);
+	TestTrue(TEXT("a job planned by day begins at eight"), G.Clock.Hour == 20.f && G.Day.Open <= 0.f);
+	G.Roam();
+	Go(60);
+	TestTrue(TEXT("a sequence begins"), G.Play(nr::EScene::MasksOn, true) && G.Rolling());
+	Go(60 * 6);
+	TestFalse(TEXT("and ends by itself"), G.Rolling());
 	return true;
 }
 
@@ -50,9 +64,12 @@ bool FNRGameSaveTest::RunTest(const FString& Parameters)
 	nrg::Profile P, Q;
 	P.Cash = 1234;
 	P.Guns = {0, 1, 3};
+	P.Hour = 12.5f;
+	P.Days = 4;
+	P.Coming = 77;
 	P.City = nrg::Memory().Save(1234);
 	std::string Text = P.Write();
-	TestTrue(TEXT("read again"), Q.Read(Text) && Q.Cash == 1234 && Q.Owns(3) && Q.City == P.City);
+	TestTrue(TEXT("read again"), Q.Read(Text) && Q.Cash == 1234 && Q.Owns(3) && Q.City == P.City && Q.Hour == 12.5f && Q.Days == 4 && Q.Coming == 77u);
 	Text[20] = '9';
 	nrg::Profile R;
 	TestFalse(TEXT("damage is seen"), R.Read(Text));

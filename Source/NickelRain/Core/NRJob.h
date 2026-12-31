@@ -19,6 +19,8 @@ constexpr Pt BackOut{2.75f, 12.05f}, BackIn{2.75f, 10.1f}, BackDoor{2.75f, 11.1f
 constexpr Pt SkyOut{5.6f, 7.0f}, GrateOut{-3.3f, -1.0f}, ClockStand{1.2f, 10.15f}, Battery{-3.65f, 6.0f};
 constexpr Pt PileBack{2.3f, 9.6f}, PileFront{2.3f, 1.5f}, CarAlley{4.9f, 14.8f}, CarStreet{0.4f, -8.0f}, ShopMiddle{1.6f, 3.0f}, ClerkAt{-2.5f, 3.4f};
 struct Goods { Pt At, Stand; EBag Kind; };
+constexpr Goods Rack{{3.72f, 3.15f}, {3.05f, 3.1f}, EBag::Furs}, Wardrobe{{3.945f, 5.35f}, {3.05f, 5.3f}, EBag::Furs}, Window{{3.65f, 1.15f}, {3.05f, 1.15f}, EBag::Furs}, ShelfFront{{-3.85f, 1.7f}, {-3.3f, 1.7f}, EBag::Furs}, ShelfRear{{-3.85f, 4.6f}, {-3.3f, 4.6f}, EBag::Furs};
+constexpr Goods Furs[4][2] = {{Rack, Wardrobe}, {Window, Wardrobe}, {ShelfFront, Rack}, {ShelfRear, Window}}; // where the two bags of furs hang: one pair a night
 constexpr Goods Shelf[] = {{{-1.7f, 2.2f}, {-0.95f, 2.2f}, EBag::Jewels}, {{-1.7f, 4.04f}, {-0.95f, 3.9f}, EBag::Jewels}, {{1.15f, 4.75f}, {1.15f, 4.05f}, EBag::Jewels}, {{3.72f, 3.15f}, {3.05f, 3.1f}, EBag::Furs}, {{3.945f, 5.35f}, {3.05f, 5.3f}, EBag::Furs}};
 }
 

@@ -1,13 +1,84 @@
-// The police of the job as the player reads them: nerve, side, specialists who announce themselves (NRJobFront.h).
-#include "NRJob.h"
-#include <memory>
+// The police of the job: do they play fair? They know only what they saw or heard, come from the side that was called out, announce their specialists,
+// keep the pause, keep their distance, and only so many of them shoot at him at once (NRJobFront.h, NRJobPolice.h).
+#include "NRWorld.h"
 #include <cstdio>
+#include <functional>
+#include <map>
+#include <memory>
+#include <set>
+#define private public // the eyes of one policeman are looked at alone
+#include "NRJob.h"
+#undef private
 static int Pass = 0, Fail = 0;
 #define T(x) do { if (x) ++Pass; else { ++Fail; std::printf("FAIL line %d: %s\n", __LINE__, #x); } } while (0)
 using namespace nr;
+constexpr float Dt = 1.f / 30.f;
+using Game = std::unique_ptr<Job>;
 
-int main() { // three waves with nobody who fights back: every specialist is announced, the numbers stay in their bounds
-	int Came = 0, Shown = 0; for (uint32_t Seed = 1; Seed <= 6; ++Seed) { JobSetup S; S.Seed = Seed; S.OpenFor = 0.f; auto J = std::make_unique<Job>(S); J->GoLoud(1); J->Me.bMasked = true;
-		for (int K = 0; K < 60 * 260 && J->Stage == EJobStage::Loud; ++K) { J->Me.Health = 100.f; J->Me.bDown = false; J->Input({}); J->Tick(1.f / 60.f); const FrontShow Q = J->Siege.Show(*J); T(Q.Nerve >= 0.f && Q.Nerve <= 1.f); T(Q.NewIn >= 0.f && Q.NewIn <= Front::Tell); T(Q.Side >= 0.f && Q.Side <= 2.f);
-			for (const JobCue& C : J->Cues) if (C.What == EJobCue::SpecialComes) { ++Came; Shown += int(Q.NewWho) == C.Who && int(Q.New) == int(C.Value); } J->Cues.clear(); } }
-	std::printf("specialists: %d came, %d of them were shown in the same step\n", Came, Shown); T(Came > 3); T(Shown * 10 >= Came * 9); std::printf("front_tests: %d passed, %d failed\n", Pass, Fail); return Fail != 0; }
+// A loud job in which he stands somewhere and nothing kills him. Without a crew unless asked: then every shot is one of the police.
+static Game Start(uint32_t Seed, EHardness L, Pt At, bool bCrew = false, float Yaw = 0.f) {
+	JobSetup S; S.Seed = Seed; S.Level = L; S.OpenFor = 0.f; auto J = std::make_unique<Job>(S); J->H.Guards.clear(); J->Civs.clear(); J->Me.bMasked = true; J->Me.At = J->Me.Last = J->W.Nearest(At); J->Me.Yaw = Yaw; if (!bCrew) for (Mate& M : J->Crew) M.Task = EMate::Arrested; J->Stage = EJobStage::Quiet; J->GoLoud(1); J->Cops.clear(); J->Cues.clear(); return J;
+}
+static void Step(Job& J, float Yaw, bool bLow = false) { J.Me.Health = 100.f; J.Me.Armour = J.T.Armour; J.Me.bDown = false; J.Me.Downs = 0; JobInput I; I.Yaw = Yaw; I.Buttons = bLow ? uint32_t(BtnCrouch) : 0u; J.Input(I); J.Tick(Dt); }
+static bool Busy(EWave P) { return P == EWave::Assault || P == EWave::Push; }
+
+static void Loud() { // long loud jobs with a target that does not fight back, on every level
+	struct Sum { int Came = 0, Shown = 0, Acts = 0, Shots = 0, Hits = 0, PauseShots = 0, Turns = 0, Both = 0, Roof = 0, Roofs = 0, Down = 0; float Soonest = 99.f, Nearest = 99.f, Face = 0.f, Most = 0.f, Crowd = 0.f; long Live = 0, Frames = 0; } A[3]; int Inner[2] = {0, 0}, Pulled = 0;
+	for (int L = 0; L < 3; ++L) for (uint32_t Seed = 1; Seed <= 5; ++Seed) {
+		Sum& Q = A[L]; auto J = Start(Seed, EHardness(L), Seed % 2 ? Pt{1.9f, 7.8f} : Pt{-1.f, 3.1f}); std::map<int, float> Told, Close, Since; std::map<int, int> Known; std::map<int, float> Height; std::map<int, bool> Acted; float SideAge = 99.f, Called = -99.f, Hammer = -99.f; int Side = J->Siege.Side, Next = -1; EWave Was = J->Phase; float Yaw = 0.f;
+		for (int K = 0; K < 30 * 420 && J->Stage == EJobStage::Loud; ++K) {
+			Yaw += 0.01f; for (Cop& C : J->Cops) if (Job::Fights(C) && (Since[C.Id] += Dt) > 28.f) J->HurtCop(C, 999.f, EPart::Body, C.At + C.Face, -1); // nobody lives for ever, so that others come
+			Step(*J, Yaw, K / 300 % 2); const FrontShow S = J->Siege.Show(*J); ++Q.Frames; T(S.Nerve >= 0.f && S.Nerve <= 1.f && S.NewIn >= 0.f && S.NewIn <= Front::Tell && S.Side >= 0.f && S.Side <= 2.f && S.SideLeft >= 0.f && S.SideLeft <= Front::SideFor);
+			for (const JobCue& C : J->Cues) switch (C.What) {
+			case EJobCue::SpecialComes: ++Q.Came; Q.Shown += int(S.NewWho) == C.Who && int(S.New) == int(C.Value); Told[C.Who] = J->Clock; break;
+			case EJobCue::SpecialActs: ++Q.Acts; T(!Acted[C.Who]); Acted[C.Who] = true; T(Told.count(C.Who) == 1); Q.Soonest = std::min(Q.Soonest, J->Clock - Told[C.Who]); break;
+			case EJobCue::Glint: case EJobCue::GasThrown: case EJobCue::PowerCut: if (C.Who >= 200) T(Acted[C.Who]); break; // nothing special before it is told
+			case EJobCue::SquadTurns: ++Q.Turns; Called = J->Clock; Next = int(C.Value); Q.Both += Next == 2; T(Next < 2 || J->Wave >= Front::TwoFrom); break;
+			case EJobCue::Breach: if (C.Z > 2.9f && C.Value < 0.5f && J->Clock - Hammer > 5.f) Hammer = J->Clock; if (C.Z > 2.9f && C.Value > 0.5f) { ++Q.Roofs; T(J->Clock - Hammer >= 1.9f); T(J->Wave >= Front::RoofFrom[L]); } break;
+			case EJobCue::Shot: if (C.Who >= 200) { ++Q.Shots; Q.PauseShots += J->Siege.Calm(*J) && Was == J->Phase && C.At.Dist(J->Me.At) > Front::TruceNear + 0.3f; } break;
+			case EJobCue::HitMe: ++Q.Hits; break; default: break; }
+			J->Cues.clear(); SideAge += Dt; if (J->Siege.Side != Side) { T(J->Siege.Side == Next && J->Clock - Called > (J->Phase == EWave::First ? -0.01f : Front::Ahead - 0.1f)); if (Busy(J->Phase) && Was == J->Phase) T(SideAge > Front::SideFor - 0.1f); Side = J->Siege.Side; SideAge = 0.f; } if (J->Phase != Was && J->Phase != EWave::Assault) SideAge = 99.f; Was = J->Phase;
+			int Live = 0, Near = 0; for (const Cop& C : J->Cops) if (Job::Fights(C)) {
+				Live += C.Target == 0 && (C.Tell > 0.f || C.Shots > 0); const float D = C.At.Dist(J->Me.At); if (C.Z < 1.f) { Near += D < Front::FaceFar - 0.6f; if (J->ThiefUp(0) && C.Knows[0].Age < 1.f && C.Task != ECop::Errand && C.Task != ECop::Fallback) { Q.Nearest = std::min(Q.Nearest, D); float& F = Close[C.Id]; F = D < 1.5f ? F + Dt : 0.f; Q.Face = std::max(Q.Face, F); } }
+				if (!Known.count(C.Id)) { Known[C.Id] = C.Side; bool bCar = false; for (const ParkedBox& B : J->Boxes) bCar |= B.At.Dist(C.At) < 6.f; if (C.Kind != EKind::Marksman && !bCar) T(J->Siege.Side == 2 || C.Side == J->Siege.Side); Height[C.Id] = C.Z; } // he comes from where the crew said
+				if (const float Z = std::fabs(C.Z - Height[C.Id]); Z > 0.45f) { ++Pulled; std::printf("  he jumps %.1f m at %.1f, %.1f\n", double(Z), double(C.At.X), double(C.At.Y)); } Height[C.Id] = C.Z; Q.Roof += C.Duty == EDuty::Roof && C.Z > 4.f; if (C.Task == ECop::Flank && C.Via >= 0) ++Inner[C.Via]; }
+			Q.Live = std::max(Q.Live, long(Live)); T(Live <= J->T.LiveShooters); Q.Crowd = Near > Front::FaceMen[L] + 1 ? Q.Crowd + Dt : 0.f; Q.Most = std::max(Q.Most, Q.Crowd); } }
+	int Roofs = 0, Both = 0; for (int L = 0; L < 3; ++L) { const Sum& Q = A[L]; std::printf("level %d: %d specialists, first act after %.2f s at the soonest; %d turns, %d from both sides, %d through the skylight; %ld shoot at most; %d shots, %d hits, %d shots in a pause; nearest %.2f m, longest in his face %.1f s, longest crowd %.1f s\n", L, Q.Came, double(Q.Soonest), Q.Turns, Q.Both, Q.Roofs, Q.Live, Q.Shots, Q.Hits, Q.PauseShots, double(Q.Nearest), double(Q.Face), double(Q.Most));
+		T(Q.Came > 5); T(Q.Shown * 10 >= Q.Came * 9); T(Q.Acts > 2); T(Q.Soonest >= Front::Tell - Dt); T(Q.PauseShots == 0); T(Q.Shots > 100); T(Q.Face < 2.6f); T(Q.Most < 6.f); Roofs += Q.Roofs; Both += Q.Both; }
+	std::printf("ways round inside: %d and %d steps\n", Inner[0], Inner[1]); T(Roofs > 0); T(Both > 3); T(Inner[0] > 100 && Inner[1] > 100); T(Pulled == 0);
+}
+
+static void Blind() { // two nights that differ in one thing only: where he hides. As long as nobody has seen or heard him, every policeman does the same in both
+	int Same = 0, Apart = 0; float Long = 0.f; const Pt Hide[][2] = {{{-1.98f, 9.88f}, {3.78f, 8.9f}}, {{-3.8f, 7.2f}, {1.95f, 9.3f}}, {{1.95f, 7.75f}, {-1.98f, 9.88f}}};
+	for (int L = 0; L < 3; ++L) for (const auto& P : Hide) for (uint32_t Seed = 1; Seed <= 4; ++Seed) {
+		auto A = Start(Seed, EHardness(L), P[0]), B = Start(Seed, EHardness(L), P[1]); bool bKnown = false; const auto Knows = [](const Job& J) { for (const Cop& C : J.Cops) { if (C.Knows[0].Age < 90.f) return true; for (float N : C.Notice) if (N > 0.f) return true; } return false; };
+		for (int K = 0; K < 30 * 100 && !bKnown; ++K) { Step(*A, 0.f, true); Step(*B, 0.f, true); A->Cues.clear(); B->Cues.clear(); bKnown = Knows(*A) || Knows(*B); if (bKnown) { Long = std::max(Long, float(K) * Dt); break; }
+			bool bSame = A->Cops.size() == B->Cops.size(); for (size_t I = 0; bSame && I < A->Cops.size(); ++I) bSame = A->Cops[I].At.Dist(B->Cops[I].At) < 1e-4f && A->Cops[I].Goal.Dist(B->Cops[I].Goal) < 1e-4f; ++(bSame ? Same : Apart); if (!bSame) { std::printf("  level %d seed %u: they part after %.1f s\n", L, Seed, double(float(K) * Dt)); break; } } }
+	std::printf("nobody knows where he is: %d steps alike, %d different; the longest hiding took %.0f s\n", Same, Apart, double(Long)); T(Apart == 0); T(Same > 20000);
+}
+
+static void Eyes() { // near and lit at once, far or low and still later; a cloud or a wall never
+	auto J = Start(3, EHardness::Normal, {-20.f, -10.f}); const auto Time = [&](float D, bool bLow) { auto K = Start(3, EHardness::Normal, {-20.f, -10.f}); Cop& C = K->AddCop(EKind::Patrolman, K->Me.At + Pt{D, 0.f}, 0); C.Face = {-1.f, 0.f}; C.Goal = C.At; K->Me.bCrouched = bLow; float S = 0.f; while (S < 5.f && C.Target < 0) { K->LookRound(C, 0.05f); S += 0.05f; } return S; };
+	const float Near = Time(4.f, false), Far = Time(30.f, false), Low = Time(30.f, true); std::printf("seen after %.2f s at 4 m, %.2f s at 30 m, %.2f s at 30 m when he is low and still\n", double(Near), double(Far), double(Low)); T(Near <= 0.11f); T(Far > 0.6f && Far < 1.6f); T(Low > Far + 0.2f && Low < 2.6f);
+	Cop& C = J->AddCop(EKind::Patrolman, J->Me.At + Pt{8.f, 0.f}, 0); C.Face = {1.f, 0.f}; for (int K = 0; K < 40; ++K) J->LookRound(C, 0.2f); T(C.Target < 0); // he looks the other way
+	C.Knows[0] = Trace{J->Me.At + Pt{2.f, 3.f}, 1.5f, false}; C.Face = Norm(C.Knows[0].At - C.At); J->Me.At = {-20.f, -40.f}; J->LookRound(C, 0.2f); T(C.Knows[0].Age > 90.f && C.Lead.Age < 5.f); // he looked where he thought he was: nobody there, so he searches from there
+}
+
+static void Calls() { // the call box: whoever is let alone there brings more; whoever is shot at does not
+	int More = 0, Less = 0, Told = 0; for (uint32_t Seed = 1; Seed <= 6; ++Seed) for (int Stop = 0; Stop < 2; ++Stop) { auto J = Start(Seed, EHardness::Normal, {-1.98f, 9.88f}); int Came = 0; for (int K = 0; K < 30 * 80; ++K) { Step(*J, 0.f, true); for (const JobCue& C : J->Cues) if (C.What == EJobCue::PoliceCalled) { Told += C.Value < 0.5f; if (C.Value < 0.5f && Stop) for (Cop& P : J->Cops) if (P.Id == C.Who) J->HurtCop(P, 500.f, EPart::Body, P.At + Pt{3.f, 0.f}, 0); if (C.Value > 0.5f) ++Came; } J->Cues.clear(); } (Stop ? Less : More) += Came; T(Came <= Front::Calls[1]); }
+	std::printf("call box: %d began to telephone, %d of 6 got through when nobody stopped them, %d of 6 when he did\n", Told, More, Less); T(More >= 5); T(Less == 0);
+}
+
+static void Car() { // they wait at the car only after one of them has seen or heard it
+	int Watch = 0, Early = 0; for (uint32_t Seed = 1; Seed <= 6; ++Seed) { auto J = Start(Seed, EHardness::Normal, {-1.98f, 9.88f}); J->Order(EOrder::Car); int Most = 0; for (int K = 0; K < 30 * 92; ++K) { Step(*J, 0.f, true); int N = 0; for (const Cop& C : J->Cops) N += Job::Fights(C) && C.Duty == EDuty::WatchCar; Most = std::max(Most, N); Early += N > 0 && !J->Siege.bCarKnown; J->Cues.clear(); } Watch += Most; T(Most <= Front::CarMen[1]); }
+	std::printf("the car: %d men went there in 6 jobs\n", Watch); T(Watch >= 6); T(Early == 0);
+}
+
+static void Pause() { // in a pause they leave him alone, but whoever starts gets an answer
+	auto J = Start(2, EHardness::Normal, {1.9f, -2.2f}); J->Wave = 1; Cop& C = J->AddCop(EKind::Patrolman, J->Me.At + Pt{18.f, 0.f}, 0); C.Face = {-1.f, 0.f}; J->EndWave(true); T(J->Siege.Calm(*J)); int Shots = 0, After = 0; for (int K = 0; K < 30 * 6; ++K) { for (Cop& P : J->Cops) P.Goal = P.At, P.Wait = 9.f; Step(*J, -1.5708f); for (const JobCue& Q : J->Cues) Shots += Q.What == EJobCue::Shot; J->Cues.clear(); }
+	J->HurtCop(J->Cops[0], 5.f, EPart::Body, J->Me.At, 0); for (int K = 0; K < 30 * 4; ++K) { for (Cop& P : J->Cops) P.Goal = P.At, P.Wait = 9.f; Step(*J, -1.5708f); for (const JobCue& Q : J->Cues) After += Q.What == EJobCue::Shot; J->Cues.clear(); }
+	std::printf("a pause at 18 m: %d shots in 6 s, %d in the 4 s after he was hit\n", Shots, After); T(Shots == 0); T(After > 0);
+}
+
+int main() {
+	Loud(); Blind(); Eyes(); Calls(); Car(); Pause(); std::printf("front_tests: %d passed, %d failed\n", Pass, Fail); return Fail != 0; }

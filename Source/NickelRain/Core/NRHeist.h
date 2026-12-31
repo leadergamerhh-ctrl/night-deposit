@@ -123,7 +123,7 @@ public:
 		Wren.Bag = std::move(Bag); Wren.Health = T.ThiefHealth; Wren.Bullets = T.Bullets;
 		const int N = T.Guards + (Counters.count(ECounter::PairedPatrols) ? 1 : 0);
 		for (int K = 0; K < N; ++K) AddGuard(false, (Rng.Below(Stops) + K * (Stops / std::max(1, N))) % Stops);
-		Tools.FuseBoxes[1] = Tools.FuseBoxes[2] = ToPt(pawnshop::FuseStand);
+		Tools.FuseBoxes[1] = Tools.FuseBoxes[2] = Map.Fuse();
 		RainStopsAt = Rng.In(50.f, 140.f); TrainAt = Rng.In(15.f, 70.f);
 		BlackoutAt = Rng.Unit() < 0.4f ? Rng.In(40.f, 120.f) : 1e9f;
 		RingAt = Rng.Unit() < 0.6f ? Rng.In(25.f, 100.f) : 1e9f;
@@ -167,7 +167,7 @@ public:
 				const Pt At = pawnshop::Loot[K].bInSafe ? ToPt(pawnshop::SafeStand) : Pt{pawnshop::Loot[K].At.X, 4.75f};
 				Try(At, {EAct::Loot, int(K), 0.7f});
 			}
-		Try(ToPt(pawnshop::FuseStand), {EAct::Lever, 0, 0.5f});
+		Try(Map.Fuse(), {EAct::Lever, 0, 0.5f});
 		if (!bLineCut) Try(LineBox(), {EAct::CutLine, 0, 2.2f});
 		for (int K = 0; K < 3; ++K) if (WayOpened[size_t(K)]) Try(ToPt(pawnshop::Ways[K].Inside), {EAct::Leave, K, K == int(EWay::BackDoor) ? 0.6f : 2.f});
 		Try(ToPt(pawnshop::StreetDoor), {EAct::StreetDoor, 0, 1.6f});
@@ -217,7 +217,7 @@ public:
 		const EGadget G = Wren.Bag[Slot];
 		const bool bThrown = G == EGadget::NoiseMaker || G == EGadget::Decoy || G == EGadget::Smoke || G == EGadget::SleepGas;
 		if (At.Dist(Wren.At) > (bThrown ? 6.f : 1.6f) || !Map.Lands(At) || !Map.Sees(Wren.At, 1.4f, At, 0.3f)) return 0;
-		if (G == EGadget::FuseJumper && ToPt(pawnshop::FuseStand).Dist(Wren.At) > 1.6f) return 0;
+		if (G == EGadget::FuseJumper && Map.Fuse().Dist(Wren.At) > 1.6f) return 0;
 		Wren.Bag.erase(Wren.Bag.begin() + long(Slot));
 		const int Id = Tools.Place(G, At, LinkTo, 1);
 		Say(ECue::GadgetPlaced, int(G), At);
@@ -499,7 +499,7 @@ private:
 		if (G.Task != ETask::Chase && G.Task != ETask::Phone && !Map.Power[1]) {
 			G.DarkFor += Dt;
 			if (G.DarkFor > 2.2f && G.Task == ETask::Patrol && PowerBackAt > 1e8f) {
-				G.Task = ETask::Fuse; Say(ECue::Huh, G.Id, G.At); GoTo(G, ToPt(pawnshop::FuseStand)); G.Wait = Counters.count(ECounter::SpareFuses) ? 1.2f : 3.5f;
+				G.Task = ETask::Fuse; Say(ECue::Huh, G.Id, G.At); GoTo(G, Map.Fuse()); G.Wait = Counters.count(ECounter::SpareFuses) ? 1.2f : 3.5f;
 				if (++G.FuseTrips > 1) G.Mind.Level = std::max(G.Mind.Level, 0.62f);
 			}
 		} else G.DarkFor = 0.f;
