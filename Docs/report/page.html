@@ -35,6 +35,7 @@
 .nr-tag.failed,.nr-tag.open{color:var(--color-bad);border-color:currentColor}
 .nr-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 32px}
 .nr .nr-intro{color:var(--color-fg-muted);margin:-8px 0 20px}
+.nr-plan{margin-bottom:32px!important}.nr-plan img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:50% 80%;border-radius:6px;background:var(--night)}
 .nr-card{border-top:2px solid var(--color-border-line);padding-top:12px}
 .nr-card img{display:block;width:100%;height:auto;border-radius:6px;margin-bottom:12px;background:var(--night)}
 .nr-card.working{border-color:var(--amber)}.nr-card.done{border-color:var(--color-ok)}
@@ -64,7 +65,7 @@
 <section class="nr-band"><div class="nr-in"><h2 id="phases">The ten WORLDFORGE phases</h2><ul class="nr-list" data-draw="phases" data-source="phases"></ul></div></section>
 <section class="nr-band nr-alt"><div class="nr-in"><h2 id="work">Who is building what</h2><div class="nr-cards" data-draw="work" data-source="work"></div></div></section>
 <section class="nr-band"><div class="nr-in"><h2 id="unreal">From the Game designer: in Unreal on your PC</h2><p class="nr-intro">Written by the chat that builds and runs the game on your PC. Every picture is from the real game.</p><div class="nr-cards" data-draw="unreal" data-source="unreal"></div></div></section>
-<section class="nr-band nr-alt"><div class="nr-in"><h2 id="gameplay">The gameplay plan</h2><p class="nr-intro">For phase 4, and not built yet. The titles marked “Your wish” come from you, the details under them are my plan and can still change.</p><div class="nr-cards" data-draw="gameplay" data-source="gameplay"></div></div></section>
+<section class="nr-band nr-alt"><div class="nr-in"><h2 id="gameplay">The gameplay plan</h2><p class="nr-intro">For phase 4, and not built yet. The titles marked “Your wish” come from you, the details under them are my plan and can still change.</p><figure class="nr-plan" id="gameplay-picture"><img src="/_blob/326fc239ea812aa7e634da8760f83242" alt="City street at night in 1952, lit by neon signs, with parked cars and headlights"><figcaption><p>Your photo of Las Vegas in 1952, the year our game plays in. Our liveliest street should feel like this at night. It is a real photograph, not the game, and the signs in our city get their own names.</p></figcaption></figure><div class="nr-cards" data-draw="gameplay" data-source="gameplay"></div></div></section>
 <section class="nr-band"><div class="nr-in"><h2 id="pictures">Latest pictures</h2><div class="nr-pics" data-draw="pics" data-source="pictures"></div></div></section>
 <section class="nr-band nr-alt"><div class="nr-in"><h2 id="numbers">Checked numbers</h2><div class="nr-nums" data-draw="nums"></div></div></section>
 <section class="nr-band"><div class="nr-in"><h2 id="problems">Known problems</h2><ul class="nr-list" data-draw="problems" data-source="problems"></ul></div></section>
