@@ -106,6 +106,39 @@ float2 thin = 1.0 - smoothstep(float2(0.008, 0.008), 0.008 + e, a), wide = 1.0 -
 float dim = saturate(1.0 - max(e.x, e.y) * 2.5);
 return Tone * (1.0 - 0.30 * max(thin.x, thin.y) * dim - 0.45 * max(wide.x, wide.y)) * float3(1.0, 1.0, 1.02);"""),
 }
+# The sky of every hour: the night above when Day is 0, else grey clouds. Day and Warm (the glow of a low sun on the horizon) 0 to 1, Sun the way to it
+DAY_SKY = """
+struct FNight { float3 Main(float3 V, float T, float Bolt, float Dir) { %s } };
+FNight S;
+float3 night = S.Main(V, T, Bolt, Dir);
+float y = max(V.z, 0.0), c = 0.0;
+float2 q = V.xy / (y + 0.30);
+float3 often = float3(0.9, 2.3, 5.6), much = float3(0.52, 0.31, 0.17), drift = float3(0.010, -0.014, 0.018);
+for (int o = 0; o < 3; o++) {
+	float2 p = q * often[o] + T * drift[o], i = floor(p), f = frac(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float s = 0.0;
+	for (int k = 0; k < 4; k++) {
+		float2 e = float2(k %% 2, k / 2), g = frac((i + e) * float2(123.34, 456.21));
+		g += dot(g, g + 45.32);
+		s += frac(g.x * g.y) * lerp(1.0 - f.x, f.x, e.x) * lerp(1.0 - f.y, f.y, e.y);
+	}
+	c += s * much[o];
+}
+c = smoothstep(0.18, 0.82, c);
+float up = smoothstep(0.0, 0.7, y);
+float3 grey = lerp(float3(0.29, 0.31, 0.335), float3(0.155, 0.18, 0.22), up) * (0.55 + 0.95 * c);
+float near = saturate(dot(V, Sun));
+grey += float3(0.30, 0.28, 0.24) * pow(near, 14.0) * (0.35 + 0.5 * c);
+grey = lerp(grey, float3(1.25, 0.50, 0.22) * (0.35 + 0.9 * c), Warm * exp(-y * 2.6) * (0.40 + 0.60 * pow(0.5 + 0.5 * dot(normalize(V.xy + 1e-4), normalize(Sun.xy + 1e-4)), 2.0)));
+float a = atan2(V.y, V.x) * 13.0, i = floor(a), f = frac(a);
+float2 one = frac(float2(i, 3.0) * float2(123.34, 456.21)), two = frac(float2(i, 8.0) * float2(123.34, 456.21));
+one += dot(one, one + 45.32); two += dot(two, two + 45.32);
+float high = 0.05 + 0.085 * frac(one.x * one.y) + 0.05 * step(0.8, frac(two.x * two.y)) * step(0.3, f) * step(f, 0.6);
+if (V.z < high) grey = lerp(float3(0.17, 0.183, 0.205), float3(0.25, 0.265, 0.29), saturate(1.0 - V.z / high) * 0.8);
+return lerp(night, grey * Day, saturate(Day * 6.0)) + night * (1.0 - saturate(Day * 2.0)) * saturate(Day * 6.0);
+"""
+CODE["day_sky"] = ((("V", 3), ("T", 1), ("Bolt", 1), ("Dir", 1), ("Day", 1), ("Warm", 1), ("Sun", 3)), 3, DAY_SKY % CODE["sky"][2].strip())
 NEON = ("M_NeonRed", "M_NeonAmber", "M_NeonTeal", "M_PR_NeonGreen")
 WINDOWS = ("M_BldBlindLit", "M_BldRoom", "M_BldDrapeLit", "M_BldWallLit", "M_BldShadow", "M_BldPrism", "M_BldPrismDim", "M_BldBlock")
 CAR = {"M_VhBeam": 0, "M_VhLens": 0, "M_VhPark": 0, "M_VhTail": 1, "M_VhBeacon": 2}  # lamps of the cars: which number of the car switches them
@@ -188,7 +221,8 @@ def make(man, tex, stock):
     def sky(m, t):
         art.put(m, shading_model=unreal.MaterialShadingModel.MSM_UNLIT, two_sided=True, is_sky=True)
         ahead = wire(node(m, "CameraVectorWS"), node(m, "Multiply", const_b=-1.0))
-        feed(code(m, "sky", V=ahead, T=node(m, "Time"), Bolt=own(m, 0, 0.0), Dir=own(m, 1, .6)), "EMISSIVE_COLOR")
+        way = mask(m, four(m, 4), "rgb")
+        feed(code(m, "day_sky", V=ahead, T=node(m, "Time"), Bolt=own(m, 0, 0.0), Dir=own(m, 1, .6), Day=own(m, 2, 0.0), Warm=own(m, 3, 0.0), Sun=way), "EMISSIVE_COLOR")
 
     def place(m):
         """Where in the world, as plain numbers: Unreal 5 hands the bare node to shader code as a type of its own that has no .xy, and the material would not compile."""

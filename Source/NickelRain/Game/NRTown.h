@@ -8,6 +8,8 @@ class ANRTrialCar;
 class UExponentialHeightFogComponent;
 class UInstancedStaticMeshComponent;
 class ULightComponent;
+class UDirectionalLightComponent;
+class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class UPointLightComponent;
 class UPrimitiveComponent;
@@ -56,6 +58,9 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Night;
 	UPROPERTY() TObjectPtr<ULightComponent> Moon;
 	UPROPERTY() TObjectPtr<USkyLightComponent> Sky;
+	UPROPERTY() TObjectPtr<UDirectionalLightComponent> Sun;
+	UPROPERTY() TArray<TObjectPtr<ULightComponent>> DuskLights;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> Glows;
 	UPROPERTY() TObjectPtr<UExponentialHeightFogComponent> Mist;
 
 	// what is made here
@@ -119,6 +124,10 @@ private:
 	void ShowTrain(const nrg::Moment& M);
 	void ShowSteam(const nrg::Moment& M);
 	void ShowSigns(const nrg::Moment& M);
+
+	// NRTownDay.cpp
+	void BeginDay();
+	void ShowDay(const nrg::Moment& M);
 
 	// NRTownRoom.cpp
 	void BeginRoom();

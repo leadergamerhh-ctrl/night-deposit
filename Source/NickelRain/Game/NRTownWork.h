@@ -47,6 +47,11 @@ struct FNRTownWork
 	nrw::Smoke Smoke;
 	nrw::Shutter Shutter;
 	bool bShutter = false;
+	// the hour of the city
+	struct FDusk { float Full = 0.f, When = 0.f; bool bSign = false, bOn = true; };
+	TArray<FDusk> Dusk;
+	TArray<float> GlowFull;
+	float DayShown = -1.f, HourShown = -1.f, LampsShown = -1.f, SignsNow = -1.f, MoonShare = 1.f, MistNight = 0.f;
 	int32 SlatsShown = -1;
 	TMap<int32, float> SmokeWait;
 	TArray<int32> CarModel;

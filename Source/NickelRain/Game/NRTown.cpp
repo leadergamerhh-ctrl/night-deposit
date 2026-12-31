@@ -133,6 +133,7 @@ void ANRTown::Begin(const FNRParts& All)
 	BeginCars();
 	BeginSky();
 	Light();
+	BeginDay();
 	UE_LOG(LogNRTown, Display, TEXT("NR_GAME town: %d movers, %d panes, %d traffic lights, %d lamps, %d of the shop, %d at home, %d neon signs, %d roofs, %d signs"), MoverMeshes.Num(), PaneMeshes.Num(), Signals.Num(), StreetLights.Num(), ShopLights.Num(), HomeLights.Num(), NeonMeshes.Num(), int32(W->Dry.size()), SignMeshes.Num());
 }
 
@@ -163,6 +164,7 @@ void ANRTown::Show(const nrg::Moment& M)
 	if (!W) return;
 	W->Time += M.WorldDt;
 	Light();
+	ShowDay(M); // before the neon, which asks how far the signs are on
 	ShowCars(M); // first, because rain asks where the own car is
 	ShowCarLamps(M);
 	ShowSmoke(M);
@@ -283,6 +285,7 @@ void ANRTown::Light()
 		if (Sky && P.Sky != W->NowLight.Sky) Sky->SetIntensity(P.Sky);
 		if (Mist && P.Mist != W->NowLight.Mist) Mist->SetFogInscatteringColor(FLinearColor(W->MistColour.R * P.Mist, W->MistColour.G * P.Mist, W->MistColour.B * P.Mist, W->MistColour.A));
 		W->NowLight = P;
+		W->DayShown = -1.f;
 	}
 	if (bNew || !W->bLightTold) UE_LOG(LogNRTown, Display, TEXT("NR_GAME light: %s, exposure %.2f, sky %.2f, mist %.2f of the map"), bFull ? TEXT("full") : TEXT("simple"), P.Stops, P.Sky, P.Mist);
 	W->bLightTold = true;
@@ -292,7 +295,7 @@ void ANRTown::Light()
 /** Neon of the town and the two circuits of the shop. */
 void ANRTown::ShowCurrent(const nrg::Moment& M)
 {
-	const float Neon = nrw::Current(W->Time, M.Opt.bFlash);
+	const float Neon = nrw::Current(W->Time, M.Opt.bFlash) * FMath::Max(0.f, W->SignsNow);
 	if (Neon != W->Neon)
 	{
 		W->Neon = Neon;

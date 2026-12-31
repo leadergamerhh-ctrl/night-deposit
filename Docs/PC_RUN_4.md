@@ -270,6 +270,49 @@ Version `90f734f` (with `Settled()`): built, 14 tests: 12 clean, 2 with a warnin
 
 **With this the list of phase 3 is done on the PC.** Not seen by me: officers getting back into their car (held by the tests). Open for the owner: the loud job with sound, by their own ears.
 
+## 13. Phase 4, step 1 (from 2026-12-31, 5:18)
+
+**Builds and tests**
+
+| Version | 14 tests in Unreal |
+|---|---|
+| `76440d6`, the contract with its hooks | 13 clean, 1 with the known warning about `EndPlay`, 0 failed |
+| `16c3746`, with day and night | the same: 13, 1, 0 |
+| the commit after it, bulbs out by day | the same: 13, 1, 0 |
+
+### Point 1: day and night (`NRTownDay.cpp`, `nr_town_looks.py`)
+
+Works in the real city now, by `Day.Sun`, `Day.Lamps`, `Day.Signs` and `Day.Hour`: sky, sun, mist, moon, 335 lamps that go out each at its own moment, 19 glowing paints, neon and signs. The map did not have to be built again, only the material of the sky.
+
+The same corner each time, 75 % picture size, five to seven seconds of measuring, one run for each hour:
+
+| Hour | Average | Slowest of a hundred |
+|---|---|---|
+| 6.9 | 28.7 ms | 32 ms |
+| 7.4 | 27.3 ms | 32 ms |
+| 12.5 | 27.9 and 28.4 ms | 32 ms |
+| 18.6 | 27.6 ms | 32 ms |
+| 19.2 | 29.3 ms | 46 ms |
+| 22 | 28.3 ms | 32 ms |
+| clock runs (`-nrhour=5.6 -nrday`), 40 s | 28.5 ms | 32 ms, worst 47 |
+
+The whole dusk with the clock running (`-nrhour=17.3 -nrday`), six pieces of 14 s one after the other, same corner: 28.0, 30.2, 28.5, 28.6, 28.3, 29.5 ms on average; slowest of a hundred 32 to 47 ms, one single picture 94 ms. So late dusk is no longer the dearest time (35 ms in the trial), because the sun and more than half of the lamps are never on together.
+
+- **Night as approved:** brightness of the picture of 22:00 against the approved one, 0 to 255: sky 33.4 to 32.9, houses 6.7 to 6.6, pavement 2.3 to 2.4, road 14.2 to 14.6.
+- **Sun and lamps:** the first try let the sun shine without shadows while more than half of the lamps burn. Then it shone through the houses: bright lines on the pavement at 6.9. Now the sun itself comes only when half of the lamps are out; until then the sky alone brings the light. Seen gone.
+- The sun turns in steps of four degrees, because every turn draws its shadows anew.
+- *Does the sun come into the garage?* No, seen at 12.5. *Into the shop?* Not to be seen through the window and the door; from inside not looked at yet.
+- *Do lamps burn at noon?* No longer. The first version left the bulbs under the canopy of the Velvet Hour and the lamp of the telephone box burning: a leftover of 1.2 % is much for a bulb that shines sixty times as strong as a window, and things with neon on them were passed over. Repaired and seen from the same place at 12.5 and at 22. The headlights of cars burn at noon (`NRTownCars.cpp`, not mine). A teal sign far down Canal Street seemed to glow at noon; not looked at again.
+- By day a thin row of bright strokes runs aslant over the brick wall in the alley beside the shop. Looked at closely with finer shadows: it stays in the same place, so I take it for real sun through a narrow slit between two houses. Left as it is.
+- Not looked at yet: puddles at noon for longer than a picture, lightning by day, the way through a whole day of 24 hours, late dusk with a car chase (only standing at the corner).
+- `nr_town_check.py` cannot run on this PC: it makes links to files, which Windows allows only with special rights.
+
+Pictures: `pc_pictures/phase4/d1_morning.jpg`, `d2_noon.jpg`, `d3_evening.jpg`, `d4_night.jpg`, `d5_hideout_noon.jpg`.
+
+### Points 2 to 12
+
+Not begun. To settle first in point 2: the list wants the shutter down whenever the shop is shut, but a job at 22:00 starts at a door without a shutter unless the rules put one there (`M.S.Shutter`). In the city at night it would be down and gone again at the start of the job. My plan: at night outside a job only the light out and the sign turned, the shutter only where the rules have one.
+
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
@@ -295,9 +338,9 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 - The guns do not fire while he strolls through the city, so police could only be called by a car theft that somebody sees. If that is meant so, nothing is to do.
 - Another shot at speed, if wanted: fewer lamps that shine into the shop from the street. Without the street lamps it saves about 4 ms, without the light of signs and doors about 3.
 
-## Where I stopped (2026-12-31, 4:20 Eastern)
+## Where I stopped (2026-12-31, 5:40 Eastern)
 
-The list of phase 3 in `Docs/PC_NEXT.md` is done, with everything that is not seen named in section 12. Built and tested last: `9b25bec` (repair 9). The light of the day is measured (section 9). I look for "Phase 4, step 1" every 30 minutes and start nothing else until it is there.
+Phase 4, step 1 has begun. Point 1 (day and night) works in the city and is pushed; what is open there stands in section 13. Next, from 11:00: point 2 (Moreau's by day) and on in the order of the list. Built and tested last: the commit "Bulbs go out by day".
 
 ## Still open
 
