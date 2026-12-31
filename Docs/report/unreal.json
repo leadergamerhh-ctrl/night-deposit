@@ -3,7 +3,14 @@
   "id": "shift",
   "part": "Shift of December 31, 11 am to 4 pm",
   "status": "working",
-  "now": "I am on phase 4, one point after the other. Thirteen of fourteen are made on my side. The last one, and trying them all in real play, wait for rules from the other chat."
+  "now": "Fourteen of the fifteen points on my list are made. The last one, and trying everything in real play, wait for rules from the other chat."
+ },
+ {
+  "id": "guns2",
+  "part": "Four new guns",
+  "status": "working",
+  "now": "A pocket pistol, an army pistol, a short double gun and a light carbine. The hands hold them, aim and load them. You cannot buy or use them yet: their numbers and sounds come later.",
+  "url": "/_blob/3ddef8ed958b56b1a80afbd65a17b5df"
  },
  {
   "id": "hunt",
@@ -14,17 +21,17 @@
  },
  {
   "id": "huntmap",
-  "part": "Where they look, and where to hide",
+  "part": "Where to hide",
   "status": "working",
-  "now": "The map shows a red circle where they search, and green dots for hiding places. The hiding places still look like plain corners of the street. They get their own models when their spots are fixed.",
-  "url": "/_blob/4fad8f20f4c8bfe82012ec60206d2030"
+  "now": "Five hiding places have their own look now: a doorway, trash cans, crates, a small yard and a market tent. You can look out from inside. I put them on the street only to try them. Their real spots come with the rules.",
+  "url": "/_blob/3ea837acdeddd843a8938d7464d997e8"
  },
  {
   "id": "gate",
   "part": "A locked gate in the alley",
   "status": "working",
-  "now": "On some nights a chain will block the way for your car. The gate, the chain and the words are ready and I looked at them in the game. You cannot open it yourself yet.",
-  "url": "/_blob/b003ce5c9570cfdd166da84ec72be78a"
+  "now": "On some nights a chain will block the way for your car. The gate has a lamp and pale signs now, so you see the chain in the dark from 10 meters away. You cannot open it yourself yet.",
+  "url": "/_blob/f89aa79d8f6888306d9731cac55c01dc"
  },
  {
   "id": "night",
@@ -32,13 +39,6 @@
   "status": "working",
   "now": "Two fur coats and the main power switch can now be in different places. The shop does not change by itself yet. After a job you can choose Try again, same night. Sleeping has a clock that runs to the new hour.",
   "url": "/_blob/5b811da51f10c9ed62f3647c5b420925"
- },
- {
-  "id": "velvet",
-  "part": "The movie theater next door",
-  "status": "done",
-  "now": "The house next to the pawnshop is a movie theater of 1952 now, with lights, posters and a ticket booth.",
-  "url": "/_blob/d478242c9fd499903d08600d0f15acc7"
  },
  {
   "id": "special",
