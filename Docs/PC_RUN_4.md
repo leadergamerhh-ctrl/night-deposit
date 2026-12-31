@@ -198,6 +198,7 @@ Same place, 1920 x 1080, medium, sharpness fixed at 75 percent, 7 seconds each, 
 
 - The sky itself costs nothing that can be measured. The sun costs about 2 ms, all of it for its shadows.
 - **The dearest minute of the day is not the night but the end of dusk**, when lamps and sun are on together.
+- **And that can be avoided** (4:14, two rounds): at 19:00 the last weak sun without its shadows 33.6 ms, with them 35.5; in the morning at 6:36 29.5 instead of 31.8; night in the same run 32.5 and 34.6. So in the game: while more than half of the lamps are on, the sun throws no shadows. They come in softly when the lamps are out.
 
 ## 10. The last list of phase 3 (2026-12-31, from 1:00)
 
@@ -265,6 +266,10 @@ Version `90f734f` (with `Settled()`): built, 14 tests: 12 clean, 2 with a warnin
 - A police car came 6 s after the robbery, its two officers found him behind the parked cars and arrested him after about 40 s; one of them walked round the cars for 17 s first. **Officers going back to their car I have now not seen in five tries**, always for another reason (nobody came, he was too far away, or they arrested him). I leave it at that: a police car driving off again is seen, and the officers getting in is held by `AfterTheHunt` in the tests.
 - **Arrest: right.** The first officer stops 1.10 m from him, the second 0.97 m, 1.03 m between them; on his way round he comes as near as 0.75 m. He is not moved. "Nobody is looking" no longer stands there.
 
+**Repair 9 (`9b25bec`): his own car waits. Right.** Built, 14 tests: 13 clean, 1 with the known warning, 0 failed. Twice looked: once he was arrested on the way and stood 66 m away for a minute, the car did not move from its place. Once the whole way: parked in the lane at (-8.4, -8.6), to the cafe on foot (44 m), till robbed, back: **the car is there**. Picture `r9_his_car_waits.jpg`. Police were with him before he could get in, so driving off in it was not tried.
+
+**With this the list of phase 3 is done on the PC.** Not seen by me: officers getting back into their car (held by the tests). Open for the owner: the loud job with sound, by their own ears.
+
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
@@ -273,9 +278,9 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 
 **From the shift of 2026-12-31:**
 
-- **The car he drove himself vanishes.** Left in the lane at (-9.2, -8.5), he went on foot to the cafe (44 m), robbed it, and 16 s after he had left the car it was not there any more. I think it is `NRDrive.h` line 1280: a car without a driver, older than 60 s, goes as soon as he is 40 m away and has not been able to see it for a second. For strangers' cars that is right. The last car he drove himself should stay, at least until he takes another one or is some hundred metres away, or every small robbery with a parked car ends on foot.
+- *Done with repair 9 and seen:* **the car he drove himself vanishes.** Left in the lane at (-9.2, -8.5), he went on foot to the cafe (44 m), robbed it, and 16 s after he had left the car it was not there any more. I think it is `NRDrive.h` line 1280: a car without a driver, older than 60 s, goes as soon as he is 40 m away and has not been able to see it for a second. For strangers' cars that is right. The last car he drove himself should stay, at least until he takes another one or is some hundred metres away, or every small robbery with a parked car ends on foot.
 - *Done with repair 8 and seen:* the two officers of an arrest stand apart; `SameKeys` compares again.
-- **First, because phase 3 waits for it: a police car that has been after him never gets out of a jam again.** Seen in 3 of 3 runs. The cause is read in the code, not tried: `Dispatch()` turns a patrol car into `EDriver::Police` (`NRDrive.h` 909). When nobody is wanted any more its role is `None` and it does `Cruise(C, 9.f, false)` (878), but passing, turning back, shunting, backing up and `Think` in `Cruise` all ask for `By == EDriver::Traffic`. It also goes away only beyond 40 m and out of his sight (907). Idea: once `Heat == 0` and its officers are back in, make it `EDriver::Traffic` again. A test for it: his car in the lane, a short chase, then ten minutes.
+- *Done with repair 7, seen driving off at 3:31:* **a police car that has been after him never gets out of a jam again.** Seen in 3 of 3 runs. The cause is read in the code, not tried: `Dispatch()` turns a patrol car into `EDriver::Police` (`NRDrive.h` 909). When nobody is wanted any more its role is `None` and it does `Cruise(C, 9.f, false)` (878), but passing, turning back, shunting, backing up and `Think` in `Cruise` all ask for `By == EDriver::Traffic`. It also goes away only beyond 40 m and out of his sight (907). Idea: once `Heat == 0` and its officers are back in, make it `EDriver::Traffic` again. A test for it: his car in the lane, a short chase, then ten minutes.
 - **An officer who has caught him shoves him along the pavement.** In both runs he stood still and was pushed 2.6 m in 3 s (from 35.21, -3.44 to 33.39, -1.53) before "Arrested" came, without a key. The officer keeps running to his very spot (`Stroll(P, Past(P, Goal), 4.7)` in `NRDrive.h`) and `World::Past` moves him out of the way. Better: the officer stops about 0.9 m before him. That would also repair the next point.
 - The officer's face then fills a third of the picture, from about half a metre.
 - **Both officers come round the same end of the car**, one behind the other. If they are meant to take one side each, the second one needs the other way.
@@ -290,9 +295,9 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 - The guns do not fire while he strolls through the city, so police could only be called by a car theft that somebody sees. If that is meant so, nothing is to do.
 - Another shot at speed, if wanted: fewer lamps that shine into the shop from the street. Without the street lamps it saves about 4 ms, without the light of signs and doors about 3.
 
-## Where I stopped (2026-12-31, 2:30 Eastern)
+## Where I stopped (2026-12-31, 4:20 Eastern)
 
-Everything on the list in `Docs/PC_NEXT.md` up to "First, 2026-12-31, 1:15 am" is done. Built and tested last: `77f6326` (repair 6). **Phase 3 is not closed: a police car after a chase stays standing** (first point under "For the Creative engineer"). When its repair is on `pc-run-3`: build, 14 tests, ten minutes at the crossing once more, with the car stolen in somebody's sight. Until then I look for something new every 30 minutes and start nothing else.
+The list of phase 3 in `Docs/PC_NEXT.md` is done, with everything that is not seen named in section 12. Built and tested last: `9b25bec` (repair 9). The light of the day is measured (section 9). I look for "Phase 4, step 1" every 30 minutes and start nothing else until it is there.
 
 ## Still open
 
