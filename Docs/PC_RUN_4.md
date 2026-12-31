@@ -212,6 +212,12 @@ Version `77f6326`, medium, 1920 x 1080. The car stood at (-8.53, -8.63) in the l
 
 **The second ten minutes (1:55 to 2:06), now with the kind of each car.** While pulling out he crashed, was wanted for a moment, and his car ended at the other kerb, so this run says nothing about his car in the lane. It shows the fault itself: **a police car came for him, stopped at the edge of the lane at (-3.4, -11.1) and stood there for 524 s, until the end** (picture `r7_police_car_stays.jpg`). All other drivers stood 36 s at most. In the first run the kind of the stuck car was not written down; it behaved the same way.
 
+**The third ten minutes (2:09 to 2:19), clean start.** His car in the lane at (-9.0, -8.3), he on the pavement at (-5.0, -2.6). Somebody saw him take the car: "The police are looking for you", then "You lost them" before he reached the pavement. **The police car that came stood behind his car at (-2.0, -9.7) for 414 s, until the end.** All normal drivers got through, the longest stand was 50 s, and no two cars slid into each other. 30.9 ms a picture on average, 99 of 100 under 47 ms.
+
+Result of the three runs: the repair works for normal drivers (none over 50 s in 30 minutes, 67 passages counted in front of the shop), **not for a police car after a chase (3 of 3: 564, 524 and 414 s; in the first run the kind of car was not written down)**.
+
+**The hitch once a minute.** Tried in two runs of 36 s in which Unreal was told to clear its memory every 8 s: every 8 s one picture takes 93 or 94 ms, all others at most 62. So that is what it is. In small steps (`gc.AllowIncrementalReachability`, `gc.AllowIncrementalGather`, 2 ms each) it still takes 78 to 94 ms, so **no setting was changed**. The game runs here inside the editor program, which keeps far more in memory than a finished game; to be measured again when the game is packed for the first time.
+
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
@@ -220,10 +226,11 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 
 **From the shift of 2026-12-31:**
 
-- **First, because phase 3 waits for it: a police car that has been after him never gets out of a jam again.** Read in the code, not tried: `Dispatch()` turns a patrol car into `EDriver::Police` (`NRDrive.h` 909). When nobody is wanted any more its role is `None` and it does `Cruise(C, 9.f, false)` (878), but passing, turning back, shunting, backing up and `Think` in `Cruise` all ask for `By == EDriver::Traffic`. It also goes away only beyond 40 m and out of his sight (907). Idea: once `Heat == 0` and its officers are back in, make it `EDriver::Traffic` again. A test for it: his car in the lane, a short chase, then ten minutes.
+- **First, because phase 3 waits for it: a police car that has been after him never gets out of a jam again.** Seen in 3 of 3 runs. The cause is read in the code, not tried: `Dispatch()` turns a patrol car into `EDriver::Police` (`NRDrive.h` 909). When nobody is wanted any more its role is `None` and it does `Cruise(C, 9.f, false)` (878), but passing, turning back, shunting, backing up and `Think` in `Cruise` all ask for `By == EDriver::Traffic`. It also goes away only beyond 40 m and out of his sight (907). Idea: once `Heat == 0` and its officers are back in, make it `EDriver::Traffic` again. A test for it: his car in the lane, a short chase, then ten minutes.
 - **An officer who has caught him shoves him along the pavement.** In both runs he stood still and was pushed 2.6 m in 3 s (from 35.21, -3.44 to 33.39, -1.53) before "Arrested" came, without a key. The officer keeps running to his very spot (`Stroll(P, Past(P, Goal), 4.7)` in `NRDrive.h`) and `World::Past` moves him out of the way. Better: the officer stops about 0.9 m before him. That would also repair the next point.
 - The officer's face then fills a third of the picture, from about half a metre.
 - **Both officers come round the same end of the car**, one behind the other. If they are meant to take one side each, the second one needs the other way.
+- A woman in a red coat stood at the postbox in front of the shop for the whole ten minutes, without a move from the spot.
 - E held longer than about 1.5 s gets him out of the car and straight in again. The key should be let go first.
 
 **Before:**
@@ -234,9 +241,9 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 - The guns do not fire while he strolls through the city, so police could only be called by a car theft that somebody sees. If that is meant so, nothing is to do.
 - Another shot at speed, if wanted: fewer lamps that shine into the shop from the street. Without the street lamps it saves about 4 ms, without the light of signs and doors about 3.
 
-## Where I stopped (2026-12-30, 19:50 Eastern)
+## Where I stopped (2026-12-31, 2:30 Eastern)
 
-Everything on the list in `Docs/PC_NEXT.md` is done except what needs the owner (points 5 and 15 of run 3). Built and tested last: `d62aa44`. At 19:06 and 19:34 there was nothing new. `32f88b9` with a new list came just before the end: **taken in, not built and not tested here yet**. Next shift from 01:00: build it, run the 14 tests, then the new list.
+Everything on the list in `Docs/PC_NEXT.md` up to "First, 2026-12-31, 1:15 am" is done. Built and tested last: `77f6326` (repair 6). **Phase 3 is not closed: a police car after a chase stays standing** (first point under "For the Creative engineer"). When its repair is on `pc-run-3`: build, 14 tests, ten minutes at the crossing once more, with the car stolen in somebody's sight. Until then I look for something new every 30 minutes and start nothing else.
 
 ## Still open
 
