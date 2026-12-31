@@ -208,6 +208,7 @@ Chosen on the owner's wish ("from the different games that match, each plan that
 | Buy guns, ten new ones | [Mafia II](https://store.steampowered.com/app/1030830/) | guns that fit the time |
 | Buy attachments, fit them at the workbench | [The Last of Us Part II](https://www.youtube.com/watch?v=pCqMXNQSxo0) | working on the gun yourself, tools all around |
 | Three places to buy upgrades | [Red Dead Redemption 2](https://www.youtube.com/watch?v=U8i-aPcnNYs) | the buyer is a person, not a menu |
+| The upgrades | [The Last of Us Part II](https://www.youtube.com/watch?v=ZrrIuZsiM6k) | the menu says what a part does and costs |
 | The upgrades | [Thief Simulator 3](https://store.steampowered.com/app/3223070/) | your own garage with the car on the lift |
 | Progression in everything you do | [Grand Theft Auto V](https://www.youtube.com/watch?v=zcoNmuCAy4g) | the planning board with the crew |
 | Ranks and the hideout | [PAYDAY 2](https://www.youtube.com/watch?v=Nbe9ubFKtw4) | a hideout that gets better, even with a butler |
