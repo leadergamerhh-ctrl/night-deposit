@@ -362,6 +362,15 @@ void ANRScreen::Choose(int32 To)
 
 // ---------------------------------------------------------------- one picture
 
+#if !UE_BUILD_SHIPPING
+// For testers. nr.At 21 -45: stand there. nr.Nook 3: stand before hiding place 3 and look at it, nr.Nook 3 1: stand in it and look out. nr.Spot 21 -45: the same for any place. nr.Wanted: the police have seen him ram a car
+static FString GoTo;
+static FAutoConsoleCommand GoAt(TEXT("nr.At"), TEXT("x y: stand there"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("at ") + FString::Join(A, TEXT(" ")); }));
+static FAutoConsoleCommand GoNook(TEXT("nr.Nook"), TEXT("number [1: inside]"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("nook ") + FString::Join(A, TEXT(" ")); }));
+static FAutoConsoleCommand GoSpot(TEXT("nr.Spot"), TEXT("x y [1: inside]"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("spot ") + FString::Join(A, TEXT(" ")); }));
+static FAutoConsoleCommand GoWanted(TEXT("nr.Wanted"), TEXT("the hunt begins"), FConsoleCommandDelegate::CreateLambda([] { GoTo = TEXT("wanted"); }));
+#endif
+
 void ANRScreen::Show(const nrg::Moment& M)
 {
 	if (!In || !Parts->Player) return;
@@ -377,6 +386,28 @@ void ANRScreen::Show(const nrg::Moment& M)
 		P.R.Stage = nr::EJobStage::Paid; P.R.bLoud = true; P.R.Bags = 6 - Lost; P.R.Lost = Lost; P.R.Gross = 9200; P.R.Share = 1840; P.R.Seconds = 612.f; P.R.Shots = 143; P.R.Hits = 81; P.R.Heads = 17; P.R.CopsDown = 24; P.R.Waves = 3; P.R.Downs = 1;
 		G.Screen = nrg::EScreen::News;
 		bAsked = true;
+	}
+	if (!GoTo.IsEmpty() && G.World.Ready() && G.World.Streets()) // the commands of the testers, below
+	{
+		TArray<FString> L; GoTo.ParseIntoArrayWS(L); GoTo.Reset();
+		const auto N = [&L](int32 I) { return L.IsValidIndex(I) ? FCString::Atof(*L[I]) : 0.f; };
+		const nr::Drive& D = *G.World.Streets();
+		nr::Pt At{N(1), N(2)}, To = At + nr::Pt{0.f, 5.f};
+		const bool bNook = L[0] == TEXT("nook");
+		if (bNook || L[0] == TEXT("spot"))
+		{
+			const nr::Nook& Q = nr::Nooks[FMath::Clamp(int32(N(1)), 0, int32(UE_ARRAY_COUNT(nr::Nooks)) - 1)];
+			const nr::Pt Is = bNook ? nr::Pt{Q.X, Q.Y} : nr::Pt{N(1), N(2)}; float Best = -1.f; At = Is;
+			for (int32 K = 0; K < 24; ++K) // the side from which most of the way is free
+			{
+				const float Way = float(K) * PI / 12.f; float Go = 0.f; while (Go < 5.5f && D.Flat.At(Is + nr::Pt{FMath::Cos(Way), FMath::Sin(Way)} * (Go + .25f)) > .3f) Go += .25f;
+				if (Go > Best) { Best = Go; At = Is + nr::Pt{FMath::Cos(Way), FMath::Sin(Way)} * FMath::Max(Go - .3f, 0.f); }
+			}
+			UE_LOG(LogNRScreen, Display, TEXT("NR_NOOK %d %s at %.1f %.1f: wall %.2f m away, free %.1f m"), bNook ? int32(N(1)) : -1, bNook ? UTF8_TO_TCHAR(Q.Name) : TEXT("a new place"), Is.X, Is.Y, D.Flat.At(Is), Best);
+			To = Is; if (N(bNook ? 2 : 3) > 0.f) std::swap(At, To); // from inside, looking out
+		}
+		if (L[0] == TEXT("wanted")) { nr::Drive& X = const_cast<nr::Drive&>(D); X.Crime(nr::ECrime::RamPolice, X.Spot()); X.Heat = FMath::Max(X.Heat, 2); X.Known = 1.f; X.Unseen = X.Cool = 0.f; X.bSeen = true; X.LastSeen = X.Spot(); } // also when nobody was near
+		else { const float Yaw = FMath::Atan2(-(To.X - At.X), To.Y - At.Y); G.World.Place(At.X, At.Y, Yaw); G.View.Face(Yaw); }
 	}
 #endif
 	int32 X = 0, Y = 0;

@@ -367,7 +367,45 @@ Pictures: `pc_pictures/phase4/s4_gasser_called_out.jpg`, `s6_specialists_10_and_
 
 Pictures: `pc_pictures/phase4/s13_velvet_night.jpg`, `s13_velvet_day.jpg`, `s13_velvet_posters.jpg`. To make it anew: `make_town.py -- velvet` and `make_pieces.py -- SM_Bld_VelvetHour SM_Name_VelvetHour_0 SM_Name_VelvetHour_1 SM_NeonCocktail`.
 
-### Points 7 to 12 and 14
+### Point 7: the hunt on the screen
+
+- One plate at the top: the words of `Hunts[]` and **one bar** from `Hunt.Close`. The two lamps of a police car blink while they see him, amber while they search, green when they give up. The four stars are gone.
+- `Ring` over 0.35: the same plate says "Surrounded. Break out or give up" with a red bar.
+- In the car, under the speed: "They know this car" or "Nobody knows this car" (`KnowsCar`).
+- Map: the red circle of `SearchX/Y/R` with "They look here", cut off at the edge of the paper, and small green dots for the hiding places.
+- "Nearly lost them" and "Nobody is looking" stay silent for five seconds after an arrest.
+- Seen in real hunts at 16:00 and 22:00: They see you, Out of sight, They search with a growing circle, found again, arrested, back in the garage: **yes**. Only with numbers set by hand: "They are giving up" and "Surrounded". Not seen: the words about the car.
+- Without a map he knows how close he is: **yes**, from the bar alone.
+- For testers in the console: `nr.Wanted` (a hunt begins), `nr.At x y`, `nr.Nook n [1]`, `nr.Spot x y [1]`. Not in the finished game.
+- With the old rules the bar is not empty when a hunt starts at two stars. The new `Need()` on the other branch looks right for that.
+
+Pictures: `s7_hunt_they_see_you.jpg`, `s7_hunt_map_circle.jpg`, `s7_hunt_arrested.jpg`.
+
+### Point 8: the hiding places
+
+The screen is ready: a small moon with the name within 12 m while they hunt him, "Hide behind the crates" with the ring of holding, the view from inside (the dark of the place closes round the picture, each kind differently), "Hidden", "Keep still. He is looking" with a bar, "Come out". The rule is not there yet, so this was seen only with numbers set by hand.
+
+**The thirteen places, each looked at from outside and from inside at 12:30. No wall stands in any of them, but nothing to hide behind stands there either:**
+
+| Nr | Place | What is really there | Fits? |
+|---|---|---|---|
+| 0 | 21, -45 crates | the parked laundry truck stands on it | **no, move** |
+| 1 | -70, -46 yard | a parked black sedan stands on it | **no, move** |
+| 2 | 71, -52 dustbins | bare wall at the corner of an alley | place yes, bins missing |
+| 3 | 30, 22 crates | open yard, large bin 2.4 m away | place yes, crates missing |
+| 4 | 72, 17 yard | bare wall of an alley, dark | yes |
+| 5 | -49, -17 doorway | open sidewalk beside a lamp and a truck, no door | **no, move** |
+| 6 | -5, 30 dustbins | one dustbin and a bench | nearly |
+| 7 | -9, -37 dustbins | bare wall of an alley | place yes, bins missing |
+| 8 | 96, -18 doorway | sidewalk behind a telephone booth, no door | **no, move** |
+| 9 | -41, -52 yard | alley, bare wall, one dustbin | yes |
+| 10 | 34, -19 awning | sidewalk, the hotel's canopy is about 3 m beside it | move under the canopy |
+| 11 | -70, 67 doorway | sidewalk beside a telephone booth, no door | **no, move** |
+| 12 | -40, 31 crates | bare wall at the mouth of an alley | place yes, crates missing |
+
+Free places at a wall without a car, seen the same way: (-72.2, -49.1), (-3.9, -49.1), (-44.6, -36.3), (92.9, -32.8), (-13.2, -36.4), (-9.9, -52.6). The crates that stand in the town are too low to hide a man, so I will build a piece for each kind (`ENook`) that stands against the wall, as soon as the places are settled. They need a box in the rules, or people walk through them.
+
+### Points 9 to 12 and 14
 
 In work or not begun; what is done gets its own part here.
 
