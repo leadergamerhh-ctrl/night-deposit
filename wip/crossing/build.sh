@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/936695750120/scratchpad/p3r5/tester_car; for p in "$@"; do nice -n 10 g++ -std=c++20 -O2 -w -fno-access-control -Irepo/Source/NickelRain -Irepo/Source/NickelRain/Core -Irepo/Tests -Irepo/Web src/$p.cpp -o b/$p > o/b_$p.txt 2>&1; echo "$p $?"; done
