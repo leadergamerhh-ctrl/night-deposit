@@ -111,6 +111,7 @@ public:
 		case C::CopTell: return true;                                                                      // a tell for the eye only, as in the browser
 		case C::MateUp: case C::MateBack: case C::Traded: case C::Courage: case C::StoodUp: return true;  // they say it themselves, or steps follow
 		case C::CivDown: case C::CivRuns: case C::CivTells: return true;                                   // no voices recorded yet
+		case C::StaffAlarm: case C::WayBlocked: case C::WayClear: case C::CarFar: case C::SquadTurns: case C::SpecialActs: case C::NotByDay: return true; // phase 4, step 1: no sound yet
 		default: return false; }
 	}
 
@@ -133,6 +134,7 @@ public:
 		case C::CarTaken: case C::OfficerOut: case C::ForcedOut: return true;                              // the door is heard
 		case C::PersonDives: case C::PersonScreams: case C::PersonGreets: case C::PersonCalls: case C::CallDone: case C::CallStopped: return true; // no voices recorded yet
 		case C::HeatUp: case C::HeatDown: case C::OutOfSight: case C::SeenAgain: case C::Tip: case C::SquadJoins: case C::RoadblockSet: case C::OfficerAims: case C::BoxedIn: case C::NotWhileSeen: case C::Delivered: case C::ScoreStart: case C::EyesAway: case C::EyesBack: case C::ScoreFailed: return true; // words on the screen; sirens and the band say the rest
+		case C::HuntStage: case C::NearlyFree: case C::HuntOver: case C::HideIn: case C::HideOut: case C::HideChecked: case C::HideFound: case C::CarForgotten: case C::CarKnown: case C::Surrounded: return true; // phase 4, step 1: no sound yet
 		default: return false; }
 	}
 	bool OnOwn(const nrg::Moment& M, const nrg::Event& E) {
@@ -142,6 +144,7 @@ public:
 		case C::Ordered: { static constexpr struct { nr::EOrder A; const char* B; } Use[] = {{nr::EOrder::Follow, "order_follow"}, {nr::EOrder::Hold, "order_hold"}, {nr::EOrder::TakeBag, "order_bag"}, {nr::EOrder::Revive, "order_revive"}, {nr::EOrder::Car, "order_car"}}; for (const auto& U : Use) if (int(U.A) == int(E.Value)) Mix.Speak("wren", U.B, nullptr); Mix.Play(ESound::Click, nullptr); return true; }
 		case C::NoTool: Mix.Play(ESound::Deny, nullptr); return true; case C::Wait: Mix.Play(ESound::Click, nullptr, {0.5f}); return true; case C::Horn: Mix.Play(ESound::CarHorn, nullptr); return true;
 		case C::Stage: case C::MyKill: case C::LetGo: case C::PadReady: case C::HomePlace: return true;   // the band; CopDown; the picture; words on the screen; phase 4 gives the places of the garage a voice
+		case nrg::EOwn::SceneStarts: case nrg::EOwn::SceneEnds: case nrg::EOwn::DayPart: case nrg::EOwn::StoreOpens: case nrg::EOwn::Slept: case nrg::EOwn::NotNow: return true; // phase 4, step 1: no sound yet
 		default: return false; }
 	}
 
