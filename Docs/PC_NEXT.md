@@ -54,6 +54,13 @@ First pull, build, the 14 tests, then the points in this order. Push after each 
     - **The gate at night:** a small lamp over it or a paler sign, so that he sees the chain from 10 m without the mark.
     - **The first four new guns of step 2, only their models and hands** (names and uses are approved, section on guns in `Docs/JOB_SPEC.md`): *Sparrow* pocket pistol, *Courier* army pistol with eight shots, *Doorman* sawn-off double barrel, *Canal* light carbine. Made by a script in Blender like the four that exist, shapes of our own from the time, no real maker's name or mark. Each with five separate pieces that can be changed later: barrel, sight, magazine (or shells), stock or grip, action. Grip points for both hands, and the way each one is loaded. Show each in the hands in the garage, one picture each from the hip and aimed. Do not put them into the rules or the shop yet: their numbers come with the contract of step 2.
 
+16. **The workbench, seen from close by (from 2026-12-31, 2:45 pm), while you wait for the joined rules.** The four guns are very good. The owner approved: parts are bought in the city, but he fits them himself at the bench in the hideout. The look: `gunsmith_shop_1943` and `gunsmith_vise_1943` in `Docs/REFERENCES.md`, section "Fitting parts by hand at a workbench".
+    - The bench in the garage: wood with oil stains, a vise, tools hanging on a board with their painted outlines, a lamp on an arm that lights the gun, small drawers, a mat.
+    - A view from above at an angle when he works there: the gun lies on the mat or in the vise, his hands rest beside it, the five pieces lie loose around it. One move for each kind of piece (barrel, sight, magazine, stock or grip, action): old piece off, new one on, two to three seconds, always to be cut short. The new piece is then seen on the gun in his hands.
+    - A small paper card beside the piece with one line for what it does and one for what it costs him (the plus and the minus). Words only as an example, the real ones come with the contract of step 2.
+    - A start for testers (`nr.Bench courier barrel`), nothing in the rules. Two pictures: the bench as he walks up, and a piece going on.
+    - **As soon as the commit with the joined rules is here, that goes first:** pull, build, the 14 tests, then point 14, the hiding places, and one look at everything in real play.
+
 **Your question on point 2, the shutter:** yes, as you plan it. At night outside a job only the light out and the sign turned; the shutter only where the rules put one (`M.S.Shutter`).
 
 **Day and night: very good work.** Headlights at noon belong to the Creative engineer (`NRTownCars.cpp`) and get done when the five parts are joined.

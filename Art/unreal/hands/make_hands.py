@@ -1,6 +1,7 @@
 """Everything the player sees of himself, for Unreal:  Art/bl unreal/hands/make_hands.py [clips | pictures | name ...]
 Reads what Web/export_arsenal.py and Web/export_gear.py made from the art (Web/data/arsenal.glb and gear.bin), so Unreal shows the same corners as the browser.
 Writes here: SM_H_* parts of the guns and tools in the first-person view, SK_Arms, SM_Gun_* for other people, SM_Mask_*, SM_T_* things that lie about, SM_FX_*, T_*, manifest.json.
+The four guns of step 2 come from guns2.glb, which make_guns.py writes here; the word guns2 stands for all their models.
 And Source/NickelRain/Game/NRHandsData.inl and NRHandsClips.inl: nodes, rest pose, moves and facts, as plain numbers for the code.
 
 Frames. The browser looks along -z with y up. A part of the first-person view goes to Unreal as (-z, x, y): x ahead, y right, z up. A thing of the world faces +z there and +x here: (z, -x, y).
@@ -52,8 +53,10 @@ def pieces(i, M, deep=True, skip=()):
 def shapes(i, K):
     out = []
     for p in glb["meshes"][NODES[i]["mesh"]]["primitives"]:
-        a = p["attributes"]; P = numbers(a["POSITION"]) @ K[:3, :3].T + K[:3, 3]; N = numbers(a["NORMAL"]) @ K[:3, :3].T; N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
-        out.append((glb["materials"][p["material"]]["name"], P, N, numbers(a["COLOR_0"])[:, 0], numbers(a["TEXCOORD_1"]), numbers(a["TEXCOORD_0"]) if "TEXCOORD_0" in a else np.full((len(P), 2), .5 / 16), numbers(p["indices"]).reshape(-1, 3).astype(np.int64)))
+        a = p["attributes"]; U = numbers(a["TEXCOORD_0"]) if "TEXCOORD_0" in a else np.full((glb["accessors"][a["POSITION"]]["count"], 2), .5 / 16)
+        if NODES[i]["mesh"] in OTHER and "TEXCOORD_0" in a: k = np.array(OTHER[NODES[i]["mesh"]])[np.floor(U[:, 0] * 16).astype(int) + 16 * np.floor(U[:, 1] * 16).astype(int)]; U = np.stack([(k % 16 + .5) / 16, (k // 16 + .5) / 16], 1)  # its colours have other places in this palette
+        P = numbers(a["POSITION"]) @ K[:3, :3].T + K[:3, 3]; N = numbers(a["NORMAL"]) @ K[:3, :3].T; N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+        out.append((glb["materials"][p["material"]]["name"], P, N, numbers(a["COLOR_0"])[:, 0], numbers(a["TEXCOORD_1"]), U, numbers(p["indices"]).reshape(-1, 3).astype(np.int64)))
     return out
 
 
@@ -79,6 +82,40 @@ for n in GEAR:
             if m["tex"]: c = c * linear(pixels(f"{ROOT}/Art/textures/T_{m['tex']}_C.png")[..., :3]).mean((0, 1)); r *= float(pixels(f"{ROOT}/Art/textures/T_{m['tex']}_R.png")[..., 0].mean())
             cell(g["m"], c, r, m["m"])
 WALNUT = cell("X_Walnut", .55 * linear(pixels(DATA + "/arsenal_walnut_C.jpg")[..., :3]).mean((0, 1)), float(pixels(DATA + "/arsenal_walnut_R.jpg")[..., 0].mean()), 0)
+
+
+# ---------------------------------------------------------------- the guns of step 2: their nodes, shapes and moves join those above
+GUNS = ["alderman", "harbor", "riveter", "longshore"]; NEW, OTHER = [], {}
+
+
+def join():
+    """guns2.glb is a file of its own with the same fp, gun and hands in it. Its numbers move behind those of arsenal.glb; what both have by name is taken from the first."""
+    global body
+    m = json.load(open(HERE + "/guns2.json")); r = open(HERE + "/guns2.glb", "rb").read(); c = struct.unpack("<I", r[12:16])[0]; g = json.loads(r[20:20 + c]); far, na, nv, nm, nt = len(body), *(len(glb[k]) for k in ("accessors", "bufferViews", "meshes", "materials")); body += r[28 + c:]; NEW.extend(m["guns"])
+    for v in g["bufferViews"]: v["byteOffset"] = v.get("byteOffset", 0) + far
+    for a in g["accessors"]: a["bufferView"] += nv
+    for k, q in enumerate(g["meshes"]):
+        OTHER[nm + k] = [cell(n, *((linear(np.array(c) / 255)), rr / 255, mm / 255)) for n, *c, rr, mm in m["palette"]] if not OTHER else next(iter(OTHER.values()))
+        for p in q["primitives"]: p["attributes"] = {n: i + na for n, i in p["attributes"].items()}; p["indices"] += na; p["material"] += nt
+    mine = lambda n: n.startswith(tuple(NEW)); num = {}  # noqa: E731
+    for i, n in enumerate(g["nodes"]):
+        if mine(n["name"]): num[i] = len(NODES); AT[n["name"]] = num[i]; NODES.append(n)
+        elif n["name"] in AT: num[i] = AT[n["name"]]
+    for i, n in enumerate(g["nodes"]):
+        if not mine(n["name"]): continue
+        if "children" in n: n["children"] = [num[c] for c in n["children"]]; OVER.update({c: num[i] for c in n["children"]})
+        if "mesh" in n: n["mesh"] += nm
+    root = NODES[AT["gun"]]["children"]; at = root.index(AT["longshore"]) + 1; root[at:at] = [AT[n] for n in NEW]; OVER.update({AT[n]: AT["gun"] for n in NEW})
+    for k in ("accessors", "bufferViews", "meshes", "materials"): glb[k] += g[k]
+    for a in g["animations"]:
+        if not mine(a["name"]): continue
+        for s in a["samplers"]: s["input"] += na; s["output"] += na
+        for c in a["channels"]: c["target"]["node"] = num[c["target"]["node"]]
+        glb["animations"].append(a)
+    meta["guns"].update(m["guns"]); meta["clips"].update({k: v for k, v in m["clips"].items() if mine(k)}); GUNS.extend(NEW)
+
+
+if os.path.exists(HERE + "/guns2.glb"): join()
 
 
 # ---------------------------------------------------------------- shapes into files
@@ -134,7 +171,6 @@ def packed(name):
     return out
 
 
-GUNS = ["alderman", "harbor", "riveter", "longshore"]
 VIEW = [n["name"] for n in NODES if n["name"].startswith(tuple(g + "_" for g in GUNS) + tuple(f"item_{k}_" for k in meta["items"])) and not n["name"].endswith("_mesh")]
 THINGS = sorted({n["name"] for n in NODES if n["name"].startswith("thing_") and n["name"].count("_") == 1} | {"thing_bag_cash", "thing_bag_gold", "thing_bag_goods"})
 
@@ -297,7 +333,7 @@ def clips(bind):
         f.write("};\nconstexpr ClipDef Clips[ClipCount] = { // name, tracks, length, longest track, repeats, moment of the blow or release, items\n")
         for name, first, count, long in moves:
             c = meta["clips"][name]; e = c["events"]; items = sum(1 << k for k, x in enumerate(list(meta["items"]) + ["shell", "loader", "spent"]) if x in c["items"]); f.write(f'\t{{"{name}", {first}, {count}, {c["length"]:.9g}, {long:.9g}, {str(c["loop"]).lower()}, {e.get("hit", 0):.9g}, {e.get("release", 0):.9g}, {items}}},\n')
-        f.write("};\nconstexpr GunDef Guns[4] = { // muzzle, port, hip, aim\n")
+        f.write(f"}};\nconstexpr GunDef Guns[{len(GUNS)}] = {{ // muzzle, port, hip, aim\n")
         for g in GUNS: m = meta["guns"][g]; f.write(f'\t{{"{g}", {F(m["muzzle"])}, {F(m["eject"])}, {F(m["hip"]["p"])}, {F(m["hip"]["q"])}, {F(m["aim"]["p"])}, {F(m["aim"]["q"])}}},\n')
         a = meta["arm"]; f.write(f"}};\nconstexpr double Upper = {a['upper']}, Fore = {a['fore']}; constexpr double Shoulder[2][3] = {{{F(a['shoulder'][0])}, {F(a['shoulder'][1])}}}, Pole[2][3] = {{{F(a['pole'][0])}, {F(a['pole'][1])}}};\n")
         f.write(f"constexpr const char* Items[7] = {{{', '.join(chr(34) + x + chr(34) for x in meta['items'])}}};\nconstexpr int BoneCount = {len(bind)};\nconstexpr BoneDef Bones[BoneCount] = {{ // of SK_Arms: name, place and turn while the glove was sewn on\n")
@@ -311,6 +347,7 @@ def clips(bind):
 
 if __name__ == "__main__":
     bpy.ops.wm.read_factory_settings(use_empty=True); only = set(sys.argv[1:]); path = HERE + "/manifest.json"; old = json.load(open(path))["meshes"] if only and os.path.exists(path) else {}
+    if "guns2" in only: only |= {"SM_Gun_" + g.capitalize() for g in NEW} | {"SM_H_" + n for n in VIEW if n.startswith(tuple(NEW))}
     want = lambda n: not only or n in only  # noqa: E731
     for n in VIEW:
         if want("SM_H_" + n): i = AT[n]; save(mesh("SM_H_" + n, pieces(i, np.eye(4), False), SEE), "view")

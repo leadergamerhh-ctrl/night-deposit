@@ -11,10 +11,13 @@ inline const char* ToolNames[8] = {"SM_Gadget_Tripwire", "SM_Gadget_NoiseMaker",
 constexpr bool ToolFlies[8] = {false, true, true, true, false, false, true, false}; // thrown, not set down: `k: 'throw'` in Web/src/story.js
 constexpr double ToolStays[8] = {1.5, 5, 11, 9, 1.5, .8, 8, 1.5}; // seconds it is seen after it went off
 
+inline int TryGun = -1; // nr.Gun of the tester: this one is shown in place of the gun of the rules
+inline int HeldGun(int G) { return TryGun >= 0 ? TryGun : std::clamp(G, 0, 3); }
+
 inline Quat EyeTurn(const nrt::Sight& E) { return Quat::Turned(E.Pitch, E.Yaw, -E.Roll); } // of the browser's world: x east, y up, z south
 
 inline Body BodyOf(const nrg::Moment& M, double MaskOver, double LookX, double LookY) {
-	const nrg::State& S = M.S; const nrg::Sees& V = M.View; Body B; B.Masked = S.Masked; B.Mask = S.Mask; B.Roam = S.Roam; B.Gray = S.Gray; B.Aiming = S.Aiming; B.AimIn = S.AimIn; B.Climb = S.Climb; B.Slide = S.Slide; B.Down = S.Down; B.InCar = S.InCar; B.Dial = S.Dial; B.Stage = S.Stage; B.Taken = S.Taken; B.Stun = S.Stun; B.Crouched = S.Crouched; B.BagKind = S.BagKind; B.Wait = S.Wait; B.Air = S.Air; B.Speed = S.Speed; B.VelX = S.VelX; B.VelY = S.VelY; B.EyeH = S.EyeH; B.Floor = S.Floor; B.Lean = S.Lean; B.Stride = S.Stride; B.Sprinting = S.Sprinting; B.Busy = S.Busy; B.ReloadLeft = S.ReloadLeft; B.ReloadTime = S.ReloadTime; B.Mag = S.Mag; B.Gun = std::clamp(int(S.Gun), 0, 3); B.BusyKind = int(S.BusyKind);
+	const nrg::State& S = M.S; const nrg::Sees& V = M.View; Body B; B.Masked = S.Masked; B.Mask = S.Mask; B.Roam = S.Roam; B.Gray = S.Gray; B.Aiming = S.Aiming; B.AimIn = S.AimIn; B.Climb = S.Climb; B.Slide = S.Slide; B.Down = S.Down; B.InCar = S.InCar; B.Dial = S.Dial; B.Stage = S.Stage; B.Taken = S.Taken; B.Stun = S.Stun; B.Crouched = S.Crouched; B.BagKind = S.BagKind; B.Wait = S.Wait; B.Air = S.Air; B.Speed = S.Speed; B.VelX = S.VelX; B.VelY = S.VelY; B.EyeH = S.EyeH; B.Floor = S.Floor; B.Lean = S.Lean; B.Stride = S.Stride; B.Sprinting = S.Sprinting; B.Busy = S.Busy; B.ReloadLeft = S.ReloadLeft; B.ReloadTime = S.ReloadTime; B.Mag = S.Mag; B.Gun = HeldGun(int(S.Gun)); B.BusyKind = int(S.BusyKind);
 	B.LookX = LookX; B.LookY = LookY; B.Ahead = V.Ahead; B.MaskOver = MaskOver; B.Yaw = V.Eye.Yaw; B.Pitch = V.Eye.Pitch; B.Roll = -V.Eye.Roll; B.EyeX = V.Eye.X; B.EyeY = V.Eye.Z; B.EyeZ = -V.Eye.Y; B.Entering = S.Drive.Entering; B.Into = V.Into; B.bLess = M.Opt.bMotion; B.bBob = M.Opt.bBob; B.bSeat = M.Opt.bSeat; B.bDrives = S.Driving();
 	if (const nrg::CarPic* C = S.Car()) { // the driver's head at rest, bolted to the car: the point of nrt::Viewer::Seat without its wishes
 		const bool bTruck = C->Model == nr::EAuto::Truck, bTip = C->Tip != 0.f; const double A = bTruck ? .30 : -.12, H = (bTruck ? 1.82 : 1.30) - (bTip ? nrt::TipAt : nrt::LeanAt), Z = bTip ? (C->Front + C->Back) * .5 + nrt::TipLift(C->Tip) : C->Heave + nrt::LeanAt; B.Steer = C->Steer; B.WheelYaw = C->Yaw; B.WheelPitch = C->Pitch; B.WheelRoll = -(double(C->Roll) + C->Tip);
@@ -68,9 +71,9 @@ private:
 	void Hear(const nrg::Event& E, const nrg::Moment& M, const Say& Do) {
 		const nrg::State& S = M.S; const bool bLess = M.Opt.bMotion; if (E.Is(nrg::EOwn::Wait)) R.Heard(bLess); if (E.From != nrg::EFrom::Job) return; const int V = int(E.Value); const double G = M.World.Ground(E.X, E.Y) + .02;
 		switch (nr::EJobCue(E.What)) {
-			case nr::EJobCue::Shot: if (E.Who == 0 && E.bFirst) R.Shoot(std::clamp(V, 0, 3)); break;
-			case nr::EJobCue::DryFire: R.Dry(); break; case nr::EJobCue::GunSwitch: R.Take(std::clamp(V, 0, 3), S.Down > 0.f); break; case nr::EJobCue::Melee: case nr::EJobCue::GlassSmash: R.Strike(); break;
-			case nr::EJobCue::MaskOn: MaskT = 0; break; case nr::EJobCue::IAmDown: R.Take(0, true); break; case nr::EJobCue::IAmUp: R.Take(std::clamp(int(S.Gun), 0, 3), false); break; case nr::EJobCue::BagThrown: R.ThrowBag(); break; case nr::EJobCue::Deployed: R.Toss(false); break;
+			case nr::EJobCue::Shot: if (E.Who == 0 && E.bFirst) R.Shoot(HeldGun(V)); break;
+			case nr::EJobCue::DryFire: R.Dry(); break; case nr::EJobCue::GunSwitch: R.Take(HeldGun(V), S.Down > 0.f); break; case nr::EJobCue::Melee: case nr::EJobCue::GlassSmash: R.Strike(); break;
+			case nr::EJobCue::MaskOn: MaskT = 0; break; case nr::EJobCue::IAmDown: R.Take(0, true); break; case nr::EJobCue::IAmUp: R.Take(HeldGun(int(S.Gun)), false); break; case nr::EJobCue::BagThrown: R.ThrowBag(); break; case nr::EJobCue::Deployed: R.Toss(false); break;
 			case nr::EJobCue::IShout: if (S.Masked > 0.f) R.Point(bLess); break; case nr::EJobCue::Land: R.Land(std::clamp(.5 + double(E.Value) * .6, .5, 1.6)); break;
 			case nr::EJobCue::GadgetPlaced: { const int K = E.Who & 7; R.Toss(ToolFlies[K]); const nrt::Sight& Y = M.View.Eye; const V3 H = EyeTurn(Y) * V3{-.24, -.20, -.55}; T.Placed(K, {Y.X + H.X, Y.Y - H.Z, Y.Z + H.Y}, {E.X, E.Y, G}, Do); break; }
 			case nr::EJobCue::GadgetFired: T.Fired(E.Who & 7, {E.X, E.Y, G}, Do); break; default: break; } }

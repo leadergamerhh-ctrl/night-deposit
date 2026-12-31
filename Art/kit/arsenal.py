@@ -625,7 +625,8 @@ def grips(name, G):
         """x: fingers, z: back of the hand."""
         x, z = V(x).normalized(), V(z); z = (z - x * z.dot(x)).normalized(); H = put_hand(x, z.cross(x), (at[0], -at[1], at[2]), to); fit = Fit(S, H @ V((66, 0, -24))); H, _ = fit.solve(H @ T(0, 0, 14), relaxed(thumb=th), 1, dict(root=1, heel=.3, ball=.7, edge=.5), (), (2, 1), 24, palm=True); q = S.close(H, relaxed(thumb=th), 1); w = {**wrap, "index_1": .5, "index_2": .8, "index_3": 1.2, "thumb_3": 1, "thumb_2": .5, "web": .4, "heel": .3, **k}
         return 1, *fit.solve(H, q, 1, w, [("thumb_3", .6, thumb, .16)], free_, say=f"{name} left")
-    if name == "alderman":
+    if hasattr(G, "hold"): out.update(G.hold(right, left))                  # the guns of arsenal2.py say it themselves
+    elif name == "alderman":
         out["r"] = right((.97, -.24, 0), (.24, .97, 0), (58, 34, -13), (-37, -26, 0), (18, -52, 0), (8, -30, -15), way=(.90, -.22, .36), th=(44, 2, 0, 12, 12))
     elif name == "harbor":
         out["r"] = right((.96, -.06, .26), (.06, .99, 0), (58, 34, -13), (-97, -15, 3), (10, -62, 0), (-62, -26, -17), way=(.95, .02, .30), top=-22); out["l"] = left((.40, .10, .90), (.05, -1, .10), (74, 0, -15), (346, -50.5, 0), (366, -24, -21))
@@ -815,6 +816,7 @@ def gun_clips(name, G, H, bag=None):
             T0 = 2.6 if not empty else 3.2; keys = [(0, Z), (.22, tl), (.44, (-34, 16, -34, 8, 9, 22)), (.90, tl), (1.36, (-32, 30, -34, 9, 16, 24)), (1.50, (-32, 40, -34, 9, 20, 24)), (1.66, tl)] + ([(1.98, (-20, 4, -14, 6, 2, -10)), (2.36, (-34, 2, -14, 7, 1, -16)), (2.62, (-6, 0, -8, 3, -1, -10)), (3.0, (0, 1, 0, 0, .4, 0)), (T0, Z)] if empty else [(2.16, (0, 4, -4, 2, 2, 2)), (2.38, (0, -2, 0, 0, -.5, 0)), (T0, Z)])
             return Clip(T0, keys, {"magazine": [(0, Z), (.34, Z), (.42, (-2, -8, 0, 0, -8, 0)), (.54, (-6, -70, -6, 0, -6, 0)), (.80, gone), (.92, gone), (1.30, (-4, -64, -4, 0, -5, 0)), (1.40, (-2, -34, 0, 0, -4, 0)), (1.50, Z), (T0, Z)], **({"bolt": [(k + (0 if k == 0 else 0), v) for k, v in bolt(2.02)] + [(T0, Z)]} if empty else {})}, [(0, r)] + ([(1.72, r), (1.98, bk), (2.46, bk), (2.74, r), (T0, r)] if empty else []), [(0, l), (.27, mg), (1.62, mg), (2.06, l), (T0, l)], events={"out": .42, "in": 1.48, **({"bolt": 2.2} if empty else {}), "ready": T0 - .2})
         C["reload"], C["reload_empty"] = rifle(False), rifle(True)
+    if hasattr(G, "moves"): C.update(G.moves(name, G, H, l))
     return C
 
 

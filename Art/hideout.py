@@ -119,9 +119,9 @@ def models(P):
     m.box(1.35, 4.45, 11.66, 11.7, 1.25, 2.45, "BldOak", "b")
     for k in range(5): m.box(1.352, 4.448, 11.657, 11.661, 1.25 + k * .24 + .236, 1.25 + k * .24 + .24, "Iron", "b")          # boards, not one sheet
     s = M("rim"); B.frame(s, 1.33, 4.47, 1.23, 2.47, .035, 11.64, 11.70, "BldWalnut"); put(m, s, T())
-    for k, t in enumerate(W_.tools(B)): put(m, t, T(1.56 + k * .247, 11.66, 2.18, s=1.25))
+    for k, t in enumerate(W_.tools(B)): at = T(1.56 + k * .247, 11.66, 2.18, s=1.25); W_.outline(B, m, t, at, 11.6555); put(m, t, at)
     W_.vice(B, m, 1.68, 11.0, h); W_.toolbox(B, m, 3.7, 4.3, 11.25, 11.55, h)
-    m.box(2.3, 3.3, 11.0, 11.4, h, h + .008, "BldFelt", "d"); put(m, W_.pistol(B), T(2.86, 11.17, h + .026, 8, -90, s=1.0)); plate(m, "WORKBENCH", T(2.9, 11.7, 2.75))
+    W_.mat(B, m, 2.24, 3.36, 10.94, 11.42, h); W_.desk(B, m, h); plate(m, "WORKBENCH", T(2.9, 11.7, 2.75))
     # safe
     x0, x1, y0, y1, _, h = S("safe"); B.rbox(m, x0, x1, y0 + .06, y1, .08, h, .03, low); m.box(x0 + .04, x1 - .04, y0 + .1, y1, 0, .08, "Iron", "d"); B.frame(m, x0 + .07, x1 - .07, .16, h - .08, .015, y0 + .045, y0 + .06, "BldGold")
     B.turn(m, [(.075, 0), (.07, .03), (.03, .05), (0, .052)], "Brass", n=16, M=T(.2, y0 + .055, .82, 0, 90)); s = M("w"); [s.box(-.13, .13, -.045, -.02, -.012, .012, "Chrome", "") for _ in (0,)]; [put(m, s, T(.2, y0 + .05, .52, ry=60 * k)) for k in range(3)]; plate(m, "SAFE", T(.2, 11.7, 1.75))

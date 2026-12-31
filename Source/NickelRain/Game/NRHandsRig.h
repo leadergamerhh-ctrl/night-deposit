@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cstring>
 #include <functional>
+#include <iterator>
 #include <vector>
 
 namespace nrh {
@@ -86,7 +87,9 @@ private:
 };
 
 // ---- arms, guns and held things: FirstPerson of crew_kit.js ----
-constexpr const char* GunNames[4] = {"alderman", "harbor", "riveter", "longshore"};
+constexpr const char* GunNames[8] = {"alderman", "harbor", "riveter", "longshore", "sparrow", "courier", "doorman", "canal"}; // the rules know the first four
+static_assert(std::size(Guns) == std::size(GunNames), "make_hands.py wrote other guns");
+constexpr bool OneHanded(int G) { return G == 0 || G == 4 || G == 5; }
 class Arms {
 public:
 	Mixer M; int G = -1, Cur = -1, Shown = 0; double Aim = 0; const char* Base = "idle"; const char* Key = ""; V3 SwayP; Quat SwayQ; double SwayEye = 1; bool bGun = false; // Key: the short name of the clip that runs. Shown: EItem. bGun: the gun itself is drawn
@@ -111,11 +114,17 @@ public:
 			const V3 B = V3(D.HipP) + (V3(D.AimP) - V3(D.HipP)) * K; const Quat Q = Between(Hip.Q, {D.AimQ[0], D.AimQ[1], D.AimQ[2], D.AimQ[3]}, K); W = {Q * R.P + B, Q * R.Q}; }
 		const V3 E = SwayQ * (W.P * SwayEye); W.P = W.P * (1 - SwayEye) + E + SwayP; W.Q = SwayQ * W.Q; Gun_ = W; Bend(false); Bend(true); Chain(); }
 	V3 World(const double* P) const { return Gun_ * V3(P); }
+	/** Both hands at a place of their own, without a clip: right and left wrist under the eye, and how far fingers and thumb are bent, 0..1. For the workbench. */
+	void Lay(const Pose (&Wrist)[2], const double (&Bent)[2][2]) {
+		Gun_ = {}; for (int K = 0; K < NodeCount; ++K) M.At[K] = {V3(Nodes[K].P), {Nodes[K].Q[0], Nodes[K].Q[1], Nodes[K].Q[2], Nodes[K].Q[3]}}; M.At[HandR] = Wrist[0]; M.At[HandL] = Wrist[1];
+		for (int K = 0; K < NodeCount; ++K) { const char* N = Nodes[K].Name; const size_t L = std::strlen(N); if (L < 9 || N[L - 2] != '_' || N[L - 4] != '_' || (N[L - 1] != 'r' && N[L - 1] != 'l')) continue; const int J = N[L - 3] - '1', S = N[L - 1] == 'l'; if (J < 0 || J > 2) continue; const bool bThumb = !std::strncmp(N, "thumb", 5); if (!bThumb && std::strncmp(N, "index", 5) && std::strncmp(N, "middle", 6) && std::strncmp(N, "ring", 4) && std::strncmp(N, "pinky", 5)) continue;
+			static constexpr double Far[2][3] = {{.95, 1.05, .70}, {.35, .55, .50}}; M.At[K].Q = M.At[K].Q * Quat::About({0, 1, 0}, Far[bThumb][J] * Bent[S][bThumb]); }
+		Aim = 0; Bend(false); Bend(true); Chain(); }
 	const Pose& GunPose() const { return Gun_; }
 	const Pose& Bone(int K) const { // where a bone of SK_Arms is. The arm itself is bent, not played: its nodes of the same name only hold the rest
 		const char* N = Bones[K].Name; const int S = N[std::strlen(N) - 1] == 'l'; for (int L = 0; L < 3; ++L) if (!std::strncmp(N, L == 0 ? "upperarm" : L == 1 ? "lowerarm" : "twist", L == 2 ? 5 : 8)) return Limb[S][L]; return Out[NodeOf(N)]; }
 	bool Sees(int View) const { // is this model of the first-person view drawn?
-		const char* N = Views[View]; for (int K = 0; K < 4; ++K) { const size_t L = std::strlen(GunNames[K]); if (std::strncmp(N, GunNames[K], L)) continue; const char* T = N + L; return G == K && bGun && (!std::strcmp(T, "_shell") ? (Shown & IShell) != 0 : !std::strcmp(T, "_loader") ? (Shown & ILoader) != 0 : !std::strcmp(T, "_spent") ? (Shown & ISpent) != 0 : true); }
+		const char* N = Views[View]; for (int K = 0; K < int(std::size(GunNames)); ++K) { const size_t L = std::strlen(GunNames[K]); if (std::strncmp(N, GunNames[K], L)) continue; const char* T = N + L; return G == K && bGun && (!std::strcmp(T, "_shell") ? (Shown & IShell) != 0 : !std::strcmp(T, "_loader") ? (Shown & ILoader) != 0 : !std::strcmp(T, "_spent") ? (Shown & ISpent) != 0 : true); }
 		for (int K = 0; K < 7; ++K) if (!std::strncmp(N, "item_", 5) && !std::strncmp(N + 5, Items[K], std::strlen(Items[K]))) return (Shown >> K & 1) != 0; return false; }
 private:
 	const char* Then = nullptr; Pose Raw, Gun_;
@@ -127,6 +136,8 @@ private:
 	void Chain() { for (int K = 0; K < NodeCount; ++K) Out[K] = Nodes[K].Over < 0 ? M.At[K] : K == GunNode ? Gun_ : Out[Nodes[K].Over] * M.At[K]; }
 };
 
+inline const char* TryClip = nullptr; inline double TryAt = 0; // nr.Gun of the tester: a move held still at one moment, 0..1
+
 // ---- the whole player: Hands of hands.js ----
 struct Body { // what the hands have to know in one picture
 	double Masked = 0, Mask = 0, Roam = 0, Gray = 0, Aiming = 0, AimIn = 0, Climb = 0, Slide = 0, Down = 0, InCar = 0, Dial = 0, Stage = 1, Taken = 0, Stun = 0, Crouched = 0, BagKind = 0, Wait = 0, Air = 0, Speed = 0, VelX = 0, VelY = 0, EyeH = 1.62, Floor = 0, Lean = 0, Stride = 0, Sprinting = 0, Busy = 0, ReloadLeft = 0, ReloadTime = 1, Mag = 1;
@@ -134,7 +145,7 @@ struct Body { // what the hands have to know in one picture
 	double Entering = 0, Into = 1, Steer = 0, WheelX = 0, WheelY = 0, WheelZ = 0, WheelYaw = 0, WheelPitch = 0, WheelRoll = 0, EyeX = 0, EyeY = 0, EyeZ = 0; bool bDrives = false, bSeat = true; // Wheel: the driver's head at rest, bolted to the car, in the world of the browser (y up, z south); Eye the same for the camera
 	bool bLess = false, bBob = true; };
 struct Feel { double Kick[3], Weight, Low; }; // Kick: back, up and roll that a shot adds to its clip. Weight: how far the gun trails behind the body. Low: length that has to fit in front of a wall, metres
-constexpr Feel Feels[4] = {{{.020, .060, .05}, .8, .62}, {{.034, .050, .035}, 1.15, .98}, {{.009, .013, .012}, 1.2, .92}, {{.030, .045, .03}, 1.25, 1.0}};
+constexpr Feel Feels[8] = {{{.020, .060, .05}, .8, .62}, {{.034, .050, .035}, 1.15, .98}, {{.009, .013, .012}, 1.2, .92}, {{.030, .045, .03}, 1.25, 1.0}, {{.012, .030, .03}, .6, .50}, {{.018, .050, .04}, .85, .64}, {{.038, .070, .05}, 1.0, .72}, {{.018, .026, .02}, 1.05, .92}};
 struct Job { const char* Clip; double How, Up; }; // How: 0 the clip repeats, 1 it follows the job from end to end, over 1 that many blows, the last one lands as the job ends, below 0 the job is the part of the clip from a quarter to there. What is left of the clip then plays out by itself. Up: how far up they are held
 inline const Job* JobOf(int Kind) { // by the number of the job (nr::EDo)
 	static constexpr Job Use{"use", 0, .035}, J6{"smash", 4, .01}, J11{"key", -.8, .03}, J12{"revive", 0, .14}, J14{"drill_place", 1, 0}, J18{"smash", 1.01, .01}, J20{"bag_lift", -.7, .10}, J21{"bag_throw", -.45, .01}, J22{"rope", -.84, .07}, J24{"revive", 0, .11};
@@ -182,6 +193,7 @@ private:
 		if (S.Entering > .04 && !(S.Climb > 0) && !(S.Aiming > 0)) return "use"; const Job* J = S.BusyKind > 2 ? JobOf(S.BusyKind) : nullptr;
 		if (Rest > 0 && Doing && Is(Doing->Clip) && (!(S.Aiming > 0) || Doing->How == -1) && !(S.Climb > 0) && !(S.Down > 0)) return Mode; if (S.Climb > 0) return bM ? "gun" : "vault"; return J ? J->Clip : bM ? "gun" : ""; }
 	void GunClips(double, const Body& S) {
+		if (TryClip && A.Has(TryClip)) { A.Scrub(TryClip, TryAt * A.Length(TryClip), 0); return; }
 		const bool bClimb = S.Climb > 0, bBag = S.BagKind > 0, bFree = !A.Busy() || A.Is("carry_in") || A.Is("carry_out"), bQuiet = Next < 0 && !A.Is("draw") && !A.Is("away"); const bool bAim = S.Aiming > 0, bLoad = S.ReloadLeft > 0;
 		if (S.Gun == I && bQuiet) { const double K = 1 - std::clamp(S.AimIn, 0.0, 1.0); Ads = 1 - K * K; } else Ads = Lerp(Ads, bAim && !bLoad && !bClimb && bQuiet ? 1 : 0, EaseOf(bAim && !bLoad && !bClimb && bQuiet ? 19 : 15, Dt_)); if (Ads < .001) Ads = 0; if (Ads > .999) Ads = 1;
 		const bool bBusy = bAim || bLoad || SinceShot < .9 || S.Down > 0, bCarry = bBag && !bBusy && !bClimb, bRun = S.Sprinting > 0 && S.Speed > 3.8 && !bBusy && !bClimb && !(S.Slide > 0) && !bCarry; A.Base = bCarry ? "carry" : bRun ? "sprint" : "idle";

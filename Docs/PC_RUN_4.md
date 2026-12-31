@@ -467,11 +467,62 @@ Repaired here too: a line of the horn (`Also` begins with "cop:") counts as the 
 
 Tests after points 9 to 12: new build, 13 clean, 1 known warning (`EndPlay` in Metrics), 0 failed.
 
+### Point 15: the first four new guns
+
+Only models and hands. **Nothing is in the rules or the shop.** `Art/kit/arsenal2.py` draws them, `Art/unreal/hands/make_guns.py` fits the hands and writes `guns2.glb` and `guns2.json` (45 s), `make_hands.py -- guns2 clips pictures` makes the Unreal files, `nr_hands.py` brings them in. The files in `Web/` are as they were. In Unreal: `SM_Gun_Sparrow`, `_Courier`, `_Doorman`, `_Canal` whole (up to 4,500 triangles, for a table or a shop), and `SM_H_<gun>_<piece>` for the hands.
+
+| Gun | Five pieces that can be changed | Moves by itself | Right hand at (mm) | Left hand at (mm) |
+|---|---|---|---|---|
+| Sparrow, 7 | barrel, sight, magazine, grip, action | body, trigger, shell | (-57, -23, 0) | free |
+| Courier, 8 | barrel, sight, magazine, grip, action | body, trigger, hammer, shell | (-68, -37, 0) | free |
+| Doorman, 2 | barrel, sight, magazine (two shells), grip, action (hammers) | body, trigger, lever, loader | (-88, -38, 0) | (128, -37, 0), goes with the barrels |
+| Canal, 15 | barrel, sight, magazine, stock, action | body, trigger, shell | (-113, -17, 3) | (222, -39, 0) |
+
+The number behind the name is how many rounds the model was drawn for, not a rule. Places are x forward, y up, z right, from the middle of each gun.
+
+| Gun | How it is loaded | Time | Time when empty |
+|---|---|---|---|
+| Sparrow | the box drops, the left hand pushes a new one in; empty: the slide stays open and the thumb lets it go | 1.5 s | 1.85 s |
+| Courier | the same, with a heavier gun | 1.75 s | 2.1 s |
+| Doorman | the lever, the barrels fall open, two shells fly out, two new ones go in together, shut | 2.4 s | 2.4 s |
+| Canal | the left hand changes the box; empty: the right hand pulls the handle | 2.1 s | 2.75 s |
+
+The clip follows the clock of the rules, so another time may be chosen. Every gun also has `fire`, `dry` and all the moves the first four have (run, vault, knock down, bag and so on). These were made but not looked at one by one.
+
+**For the testers:** `nr.Gun courier` puts that gun into the hands, `nr.Gun courier reload .6` holds a move still at that part, `nr.Gun` alone gives the hands back to the rules. Not in the finished game. The number at the bottom still belongs to the gun of the rules.
+
+Looked at in the garage at 20:00, from the hip, aimed, and at moments of loading. Weakest things, repaired and seen again: while he loaded the Doorman his arm covered a third of the picture (it comes up from below now); the carbine's strap was too wide and too light; his fingertips hid its front sight (both sights are 7 mm higher, the eye nearer). All four were shot and loaded with the keys in the garage after the repairs (14:23): flash, shell and loading come from the right places. The four old guns were looked at again from the hip and aimed: as before. **Not judged:** the speed of the moves in real play and the sounds; they have none of their own yet. `NRHandsCheck.cpp` knows the new numbers (8 guns, 125 nodes, 145 clips) but there is no compiler for it here: please let it run.
+
+Pictures: `pc_pictures/phase4/s15_gun_<name>_hip.jpg` and `_aim.jpg`, and `s15_gun_doorman_load.jpg`. Tests after it (14:19): 13 clean, the known warning, 0 failed.
+
+### Point 16: the workbench from close by (2026-12-31, 14:55 to 15:14)
+
+**The bench** (`Art/hideout.py`, `Art/workshop.py`, part of `SM_Hideout_Room`): oil stains and rings on the wood, painted outlines behind the tools on the board, a lamp on an arm, a chest of 18 small drawers, a green mat with a leather edge, an oil can, a tin of screws, a brush. The vise was there already. The lamp really lights the mat, only when he is within 12 m.
+
+**From above** (`NRHandsBench.h`, `ANRHands::ShowBench` in `NRHands.cpp`): the eye goes down to the mat in half a second. The gun lies there with its five loose pieces, his hands rest beside it. One move of 2.9 s: old piece off, laid aside, new one taken, put on, pressed. The left hand does barrel and sight, the right one magazine, grip or stock, and action. The other hand keeps the gun still. A slip of paper beside the new piece has one plus and one minus (`Fitting` in `NRScreenHud.h`; the words are examples).
+
+**For testers:** `nr.Bench courier barrel` (sparrow, courier, doorman, canal; barrel, sight, magazine, grip or stock, action). `nr.Bench courier barrel .4` holds the move still there. `nr.Bench courier` shows only the view. `nr.Bench` goes back. E or the left button makes it faster, once more leaves, walking away leaves too. Then he holds that gun with the new pieces on it; `nr.Gun` gives the guns of the rules back.
+
+Looked at four times. Repaired and seen again: the lamp was so bright that the mat went white; the hand that keeps the gun still covered it; the old piece lay under a hand; a longer barrel stuck out at both ends; bits of old shadows stayed on the mat (Unreal keeps shadows of what has moved; the lamp now draws them anew while he works); one press of E did two steps; a piece fitted before was gone from the gun at the next one.
+
+**Not done or not seen:**
+- **The new pieces have no models of their own.** They are the old ones, longer, taller or broader. That is enough to see that something changed, not to like it. Their own models are my next step here.
+- The first four guns cannot lie there: they are not made of five pieces.
+- With the Doorman the move for the barrel takes the fore wood along, and its magazine is two loose shells.
+- No sound yet. Not judged in motion, only in pictures from the running move.
+- For the ordinary keys the rules do not know the bench: whether the left button also fires the gun there was not tried.
+
+Pictures: `s16_bench_walk_up.jpg`, `s16_bench_piece_on.jpg`, `s16_bench_canal.jpg`.
+
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
 
 ## For the Creative engineer
+
+**Phase 4, from point 16:**
+
+- The view of the bench needs from the rules: a place and a key to start it, which gun and which piece, and that nothing else happens with E and the left button while it is on. What is fitted I would like as one number for each gun and piece (0 is the old one). The names, the plus and the minus come from you; the card has room for about 24 letters a line.
 
 **Phase 4, from point 9:**
 
@@ -504,9 +555,9 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 - The guns do not fire while he strolls through the city, so police could only be called by a car theft that somebody sees. If that is meant so, nothing is to do.
 - Another shot at speed, if wanted: fewer lamps that shine into the shop from the street. Without the street lamps it saves about 4 ms, without the light of signs and doors about 3.
 
-## Where I stopped (2026-12-31, 5:40 Eastern)
+## Where I stopped (2026-12-31, 15:14 Eastern)
 
-Phase 4, step 1 has begun. Point 1 (day and night) works in the city and is pushed; what is open there stands in section 13. Next, from 11:00: point 2 (Moreau's by day) and on in the order of the list. Built and tested last: the commit "Bulbs go out by day".
+Phase 4, step 1. Points 1 to 13, 15 and 16 are made and pushed. Point 14 waits for the joined rules, and with it: the hiding places at their real spots, the gate, furs, switch and bed moved by the rules, and one look at all of it in real play. Still mine in point 16: own models for the new pieces. No Unreal is running. Tests last run at 15:13: 13 clean, the known warning, 0 failed.
 
 ## Still open
 
