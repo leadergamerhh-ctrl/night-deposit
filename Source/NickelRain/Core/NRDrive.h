@@ -279,6 +279,7 @@ public:
 	// ---- the player ----
 	void SetFoot(Pt At, Pt Face, float Speed, bool bMasked, bool bGun, bool bUse = false) { if (Mine < 0) { Me.At = At; Me.Face = Face; Me.Speed = Speed; } Me.bMasked = bMasked; Me.bGun = bGun; Me.bUse = bUse; bStillHeld = bStillHeld && bUse; } // bStillHeld: the press that got him out is not yet let go, it does not put him in again
 	int CarNear(Pt P) const;                     // the car whose door is within reach, or -1
+	bool Settled() const { return Clock - SeatedAt > 0.5f; } // a key pressed in the moment he sits down does not get him out again
 	float Enter(float Dt);                       // hold: 0..1; at 1 the player sits in the car
 	bool Lifting() const { return Mine >= 0 && Nook.bOver && Cars[size_t(Mine)].Freeing > 0.f; } // the player's car is being lifted over a post, the last way out of a place that is shut all round
 	bool CanLeave() const { return Mine >= 0 && Len(Cars[size_t(Mine)].V) < 8.f && Cars[size_t(Mine)].Freeing <= 0.f && Leaving <= 0.f; } // not at speed and not while the car is still sliding out of a wall
@@ -321,7 +322,7 @@ public:
 	int Pursuers() const { int N = 0; for (const Auto& C : Cars) N += !C.bGhost && C.By == EDriver::Police && C.Health > 0.f; return N; }
 
 private:
-	Dice Rng; float Acc = 0.f, NextDispatch = 0.f, NextRole = 0.f, NextHunt = 0.f, NextBlock = 20.f, NextFill = 0.f, NextCrew = 2.f, NextCall = 0.f, HeatAge = 99.f; int NextId = 1, Calls = 0; float SeenHold = 0.f, TooEarly = 0.f; float RanOverAgo = 9.f, BoxMissed = 0.f, EnterHeld = 0.f, NoticeIn = 0.f; bool bHornWas = false, bStillHeld = false; int LampWas[2] = {-1, -1}; size_t NextWalker = 0; int FirstCars = 0; float NextTip = 0.f; int Thrown = 0; Pt ThrownAt; // Thrown: how often they have pulled him out of a car at one spot. After the fourth time he does not get in again: the arrest is quicker
+	Dice Rng; float Acc = 0.f, NextDispatch = 0.f, NextRole = 0.f, NextHunt = 0.f, NextBlock = 20.f, NextFill = 0.f, NextCrew = 2.f, NextCall = 0.f, HeatAge = 99.f; int NextId = 1, Calls = 0; float SeenHold = 0.f, TooEarly = 0.f; float RanOverAgo = 9.f, BoxMissed = 0.f, EnterHeld = 0.f, NoticeIn = 0.f; bool bHornWas = false, bStillHeld = false; float SeatedAt = -9.f; int LampWas[2] = {-1, -1}; size_t NextWalker = 0; int FirstCars = 0; float NextTip = 0.f; int Thrown = 0; Pt ThrownAt; // Thrown: how often they have pulled him out of a car at one spot. After the fourth time he does not get in again: the arrest is quicker
 	float HornAt[8] = {}; int Horns = 0; float KnockIn = 0.f; int Order[4] = {0, 1, 2, 3}, ChimesLeft = 0; float NextChime = 0.f; int ChimeStep = 0; float AtClock = 0.f; int TruckCar = -1, LastStation = -1;
 
 	void Roll(Auto& C, float Dt); void Topple(Auto& C, float Dt); void Feel(Auto& C); void Unstick(Auto& C); bool Search(Auto& C, float Dir); void NextMove(Auto& C); float GroundAt(Pt P) const { return W.bGray ? W.Floor(P, 0.f) : KindOf(P) == 0 ? -0.13f : 0.f; } float OnRails(const Auto& C, Pt Axle) const; bool bPathed = false, bTurned = false; void Walls(Auto& C); void Pairs(const Pt* Old, const float* OldYaw); void Look(Auto& C); void Hurt(Auto& C, float Dv, Pt From);
@@ -1149,7 +1150,7 @@ inline float Drive::Enter(float Dt) {
 	if (bDriver) if (const int I = Hire(Rng.Below(2) ? 7 : 8, W.Nearest(A.At + LeftOf(Ahead(A.Yaw)) * 1.7f)); I >= 0) { People[size_t(I)].Want = EWant::Flee; People[size_t(I)].Danger = A.At; People[size_t(I)].Left = 12.f; People[size_t(I)].Face = Norm(A.At - People[size_t(I)].At); }
 	SeatIn(C); if (!bOwn) { A.bWarrant = true; Say(EDriveCue::CarTaken, A.Id, A.At); Crime(bLaw ? ECrime::RamPolice : ECrime::CarTheft, A.At); } return 1.f;
 }
-inline void Drive::SeatIn(int C) {
+inline void Drive::SeatIn(int C) { SeatedAt = Clock;
 	Auto& A = Cars[size_t(C)]; if (A.Stand >= 0) { W.Leave(A.Stand); A.Stand = -1; } Nook.Phase = 0; Nook.Moves.clear(); A.Freeing = A.Stuck = 0.f; A.Anchor = A.At; A.AnchorYaw = A.Yaw; A.By = EDriver::Player; A.bSleep = false; A.bSiren = false; A.bLamps = true; A.In = {}; A.Leg = -1; A.Halt = 0.f; Mine = C; Me.At = A.At; Me.Speed = 0.f; Entering = 0.f; Leaving = 0.f; EnterCar = -1; Wheel = {}; Cam.bSet = false;
 	Say(EDriveCue::EngineStart, A.Id, A.At); if (Unseen > 3.f && Heat > 0) Fresh(); if (Getaway == EGetaway::OnFoot) { Getaway = EGetaway::Running; A.Bags += Carried; Carried = 0; }
 }

@@ -110,7 +110,7 @@ private:
 	void Tick(float Dt) {
 		using namespace nr; BangIn -= Dt; D->bRain = J->H.bRaining; D->bTrain = J->H.bTrain; J->W.bRain = J->H.bRaining;
 		if (D->Getaway == EGetaway::Arrested) Held(Dt);
-		D->Wheel = Drives; if (D->Mine < 0) Walk(Dt); else { D->Me.bUse = (In.Buttons & BtnUse) != 0; if ((In.Buttons & ~Was & BtnUse) && D->CanLeave()) D->Leave(); } D->Tick(Dt);
+		D->Wheel = Drives; if (D->Mine < 0) Walk(Dt); else { D->Me.bUse = (In.Buttons & BtnUse) != 0; if ((In.Buttons & ~Was & BtnUse) && D->Settled() && D->CanLeave()) D->Leave(); } D->Tick(Dt);
 		if (D->Mine >= 0) { const Auto& C = D->Cars[size_t(D->Mine)]; Hero& M = J->Me; M.bInCar = true; M.At = M.Last = C.At; M.Z = J->W.Ground(C.At); M.V = C.V; M.Yaw = C.Yaw; M.Speed = C.Speed(); if (std::fabs(M.Speed) > 0.5f) J->Sweep(C.At, Ahead(C.Yaw) * (M.Speed < 0.f ? -1.f : 1.f), std::fabs(M.Speed)); }
 		else if (D->Leaving > 0.f || J->Me.bInCar) { J->Me.At = J->Me.Last = D->Me.At; J->Me.bInCar = false; }
 		Was = In.Buttons;

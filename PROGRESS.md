@@ -328,6 +328,7 @@ Found by the Game designer in Unreal (`Docs/PC_RUN_4.md` 10 and 11), repaired in
 - **A police car stood for minutes after a chase** (3 of 3 runs on the PC, 414 to 564 s). `Law()` left early once nobody was wanted, so `Roles()` never told the cars: they went on "chasing" somebody nobody was looking for. Here: 12 of 12 towns, the whole ten minutes. Now roles are given out in that case too, the officers walk back to their car, it waits for them, and then it is an ordinary patrol car with everything a driver knows about jams. Surplus patrol cars go home out of his sight. Test `AfterTheHunt()` in `traffic_tests`: 12 towns, no car off patrol after 90 s, the longest stand 122 s.
 - **An officer shoved him along during the arrest:** he stops an arm's length away (1.07 m at the nearest in 40 arrests) and stays until he is taken away.
 - **E held too long put him straight back into the car:** the key must be let go first.
+- **E pressed in the moment he is seated in the getaway car** got him straight out again; the old "in again" fault had hidden it. The first half second after sitting down does not count (`Settled()`, asked for in all three bridges). `game_check`: the test player at the keys wins 3 of 3 nights (1 of 3 before this day's repairs).
 - Cars that were gone still counted as pursuers (display, music, roadblocks): they no longer do.
 
 ### Still weak

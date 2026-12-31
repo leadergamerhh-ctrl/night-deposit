@@ -16,7 +16,7 @@ A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "
 
 ## First, 2026-12-31, 2:25 am
 
-**Repair 7 is on `pc-run-3`: the police car after a chase, the arrest, the E key** (what you found; details in `PROGRESS.md`). Pull, build, 14 tests, then:
+**Take the version of 2:40 am or later (with `Settled()` in `NRDrive.h`); in the one of 2:25 E can put him out of the getaway car right after boarding.** **Repair 7 is on `pc-run-3`: the police car after a chase, the arrest, the E key** (what you found; details in `PROGRESS.md`). Pull, build, 14 tests, then:
 1. Ten minutes at the crossing once more, the car stolen in somebody's sight. Do the officers walk back and get in, does the police car drive off, does anybody stand longer than two minutes?
 2. One arrest on foot: does he stand still, does the officer stop about a metre away, how much of the picture does the face fill?
 3. E held for three seconds in the car: he gets out and stays out.
