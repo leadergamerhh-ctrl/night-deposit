@@ -38,6 +38,18 @@ struct FNRHandsWork
 	bool bGun = false;
 };
 
+#if !UE_BUILD_SHIPPING
+// nr.Gun courier: the hands hold that gun, the rules go on with their own. nr.Gun courier reload .4: its move held still at that part. Without a name: as the rules say
+static FAutoConsoleCommand SetTryGun(TEXT("nr.Gun"), TEXT("sparrow, courier, doorman, canal, or one of the first four"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A)
+{
+	nrh::TryGun = -1;
+	nrh::TryClip = nullptr;
+	for (const char* K : {"fire", "reload", "reload_empty", "sprint", "melee", "point"}) if (A.Num() > 2 && A[1] == UTF8_TO_TCHAR(K)) nrh::TryClip = K;
+	if (A.Num() > 2) nrh::TryAt = FCString::Atod(*A[2]);
+	for (int32 K = 0; K < int32(std::size(nrh::GunNames)); ++K) if (A.Num() && A[0] == UTF8_TO_TCHAR(nrh::GunNames[K])) nrh::TryGun = K;
+}));
+#endif
+
 namespace
 {
 	constexpr int32 CordPieces = 40;
@@ -283,7 +295,7 @@ bool ANRHands::Muzzle(FVector& Out) const
 {
 	if (!W || !W->bGun) return false;
 	const nrh::Rig& R = W->Now.R;
-	const nrh::V3 P = nrh::Through(R.Root * R.A.World(nrh::Guns[R.A.G].Muzzle), std::tan(HandsUp / 2 * nrh::Pi / 180), std::tan(W->Sight.Up / 2 * nrh::Pi / 180), R.A.G == 0 ? .62 : .85);
+	const nrh::V3 P = nrh::Through(R.Root * R.A.World(nrh::Guns[R.A.G].Muzzle), std::tan(HandsUp / 2 * nrh::Pi / 180), std::tan(W->Sight.Up / 2 * nrh::Pi / 180), nrh::OneHanded(R.A.G) ? .62 : .85);
 	Out = NRPlace::At(W->Sight.X, W->Sight.Y, W->Sight.Z) + NRPlace::Turned(W->Sight.Pitch, W->Sight.Yaw, W->Sight.Roll).Quaternion().RotateVector(InView(P));
 	return true;
 }

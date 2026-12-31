@@ -467,6 +467,34 @@ Repaired here too: a line of the horn (`Also` begins with "cop:") counts as the 
 
 Tests after points 9 to 12: new build, 13 clean, 1 known warning (`EndPlay` in Metrics), 0 failed.
 
+### Point 15: the first four new guns
+
+Only models and hands. **Nothing is in the rules or the shop.** `Art/kit/arsenal2.py` draws them, `Art/unreal/hands/make_guns.py` fits the hands and writes `guns2.glb` and `guns2.json` (45 s), `make_hands.py -- guns2 clips pictures` makes the Unreal files, `nr_hands.py` brings them in. The files in `Web/` are as they were. In Unreal: `SM_Gun_Sparrow`, `_Courier`, `_Doorman`, `_Canal` whole (up to 4,500 triangles, for a table or a shop), and `SM_H_<gun>_<piece>` for the hands.
+
+| Gun | Five pieces that can be changed | Moves by itself | Right hand at (mm) | Left hand at (mm) |
+|---|---|---|---|---|
+| Sparrow, 7 | barrel, sight, magazine, grip, action | body, trigger, shell | (-57, -23, 0) | free |
+| Courier, 8 | barrel, sight, magazine, grip, action | body, trigger, hammer, shell | (-68, -37, 0) | free |
+| Doorman, 2 | barrel, sight, magazine (two shells), grip, action (hammers) | body, trigger, lever, loader | (-88, -38, 0) | (128, -37, 0), goes with the barrels |
+| Canal, 15 | barrel, sight, magazine, stock, action | body, trigger, shell | (-113, -17, 3) | (222, -39, 0) |
+
+The number behind the name is how many rounds the model was drawn for, not a rule. Places are x forward, y up, z right, from the middle of each gun.
+
+| Gun | How it is loaded | Time | Time when empty |
+|---|---|---|---|
+| Sparrow | the box drops, the left hand pushes a new one in; empty: the slide stays open and the thumb lets it go | 1.5 s | 1.85 s |
+| Courier | the same, with a heavier gun | 1.75 s | 2.1 s |
+| Doorman | the lever, the barrels fall open, two shells fly out, two new ones go in together, shut | 2.4 s | 2.4 s |
+| Canal | the left hand changes the box; empty: the right hand pulls the handle | 2.1 s | 2.75 s |
+
+The clip follows the clock of the rules, so another time may be chosen. Every gun also has `fire`, `dry` and all the moves the first four have (run, vault, knock down, bag and so on). These were made but not looked at one by one.
+
+**For the testers:** `nr.Gun courier` puts that gun into the hands, `nr.Gun courier reload .6` holds a move still at that part, `nr.Gun` alone gives the hands back to the rules. Not in the finished game. The number at the bottom still belongs to the gun of the rules.
+
+Looked at in the garage at 20:00, from the hip, aimed, and at moments of loading. Weakest things, repaired and seen again: while he loaded the Doorman his arm covered a third of the picture (it comes up from below now); the carbine's strap was too wide and too light; his fingertips hid its front sight (both sights are 7 mm higher, the eye nearer). Shot and loaded with the keys: only Sparrow and Courier, before these repairs, in the street. The four old guns were looked at again from the hip and aimed: as before. **Not judged:** the speed of the moves in real play and the sounds; they have none of their own yet. `NRHandsCheck.cpp` knows the new numbers (8 guns, 125 nodes, 145 clips) but there is no compiler for it here: please let it run.
+
+Pictures: `pc_pictures/phase4/s15_gun_<name>_hip.jpg` and `_aim.jpg`, and `s15_gun_doorman_load.jpg`. Tests after it (14:19): 13 clean, the known warning, 0 failed.
+
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
