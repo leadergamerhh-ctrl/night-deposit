@@ -196,6 +196,22 @@ Repair 5 (`38aead6`) and repair 6 (`77f6326`): each built, each time 14 tests: 1
 | Over the sill of the Comet cafe | **Right.** Five runs from the wall with Shift, W and Space again and again: four times he got in through the window. The eye never came nearer than 25 cm to a post |
 | Running and sliding into a wall | **Right.** From 5.7 to 6 m a second he stands still at the wall at once |
 
+## 11. His car left in the lane in front of the shop (2026-12-31, 1:43 to 1:54)
+
+Version `77f6326`, medium, 1920 x 1080. The car stood at (-8.53, -8.63) in the lane going west, just behind the crossing of Canal Street and Union Avenue. He stood on the pavement without a mask at (-5.0, -2.6). Every car was written down twice a second for 600 s.
+
+| Question | First ten minutes |
+|---|---|
+| Does a driver stand longer than two minutes? | **Yes, one: 564 s, until the end.** It came at 33 s, stopped at (-1.75, -8.2), 1.5 m behind his car, and never got out. It only rolled a few centimetres at 244, 267 and 507 s and half a metre at 359 s. Everybody else stood 36 s at most |
+| Do the others find their way out? | **Yes.** 14 passages through this piece of street of longer than 25 s, all of them got through, round both cars or turned back |
+| Do two cars slide into each other? | **No**, no overlap deeper than 5 cm in 1,177 looks |
+| Does the picture stay smooth? | **Yes.** 30.9 ms on average, 99 of 100 pictures under 47 ms, none slower while a driver looks for his way. About once a minute one picture takes 110 to 140 ms, always 61 s apart: that is the engine clearing its memory, not the traffic |
+| Seen as well | Parked cars are pushed in the course of it: the one at (21.6, -14.9) ended 3 m further on and turned by 55 degrees at 32 to 44 s, by whoever drove out behind it |
+
+**So this is not passed yet.** Picture `r7_car_left_in_lane.jpg`.
+
+**The second ten minutes (1:55 to 2:06), now with the kind of each car.** While pulling out he crashed, was wanted for a moment, and his car ended at the other kerb, so this run says nothing about his car in the lane. It shows the fault itself: **a police car came for him, stopped at the edge of the lane at (-3.4, -11.1) and stood there for 524 s, until the end** (picture `r7_police_car_stays.jpg`). All other drivers stood 36 s at most. In the first run the kind of the stuck car was not written down; it behaved the same way.
+
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
@@ -204,6 +220,7 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 
 **From the shift of 2026-12-31:**
 
+- **First, because phase 3 waits for it: a police car that has been after him never gets out of a jam again.** Read in the code, not tried: `Dispatch()` turns a patrol car into `EDriver::Police` (`NRDrive.h` 909). When nobody is wanted any more its role is `None` and it does `Cruise(C, 9.f, false)` (878), but passing, turning back, shunting, backing up and `Think` in `Cruise` all ask for `By == EDriver::Traffic`. It also goes away only beyond 40 m and out of his sight (907). Idea: once `Heat == 0` and its officers are back in, make it `EDriver::Traffic` again. A test for it: his car in the lane, a short chase, then ten minutes.
 - **An officer who has caught him shoves him along the pavement.** In both runs he stood still and was pushed 2.6 m in 3 s (from 35.21, -3.44 to 33.39, -1.53) before "Arrested" came, without a key. The officer keeps running to his very spot (`Stroll(P, Past(P, Goal), 4.7)` in `NRDrive.h`) and `World::Past` moves him out of the way. Better: the officer stops about 0.9 m before him. That would also repair the next point.
 - The officer's face then fills a third of the picture, from about half a metre.
 - **Both officers come round the same end of the car**, one behind the other. If they are meant to take one side each, the second one needs the other way.
