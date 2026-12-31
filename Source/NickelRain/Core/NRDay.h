@@ -1,0 +1,44 @@
+// Night Deposit core: the clock of the city. A whole day takes 24 minutes, 8 of daylight and 16 of night, because the night is the heart of the game.
+//   CityClock C;  each step: C.Step(Dt, bHeld);   bHeld in a job, a hunt or a cinematic sequence: then the clock stands and the morning cuts nothing off
+#pragma once
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+
+namespace nr {
+
+enum class EDayPart : uint8_t { Night, Morning, Day, Dusk, Count };
+constexpr const char* PartNames[] = {"Night", "Morning", "Day", "Dusk"};
+enum class EStore : uint8_t { Moreau, Cafe, Hotel, Newsstand, Count };
+struct Hours { float Open, Shut; const char* Name; }; // hours of the day, Shut may be after midnight. While a store is open nobody robs it
+constexpr Hours StoreHours[] = {{8.f, 20.f, "Moreau's pawnshop"}, {6.f, 23.f, "Comet cafe"}, {0.f, 24.f, "the hotel"}, {6.f, 20.f, "the newsstand"}};
+static_assert(sizeof(StoreHours) / sizeof(StoreHours[0]) == size_t(EStore::Count) && sizeof(PartNames) / sizeof(PartNames[0]) == size_t(EDayPart::Count));
+
+struct DayShow { // for screen, sky and lamps, all float
+	float Hour = 22.f, Days = 1.f, Part = 0.f;       // 0 to 24; which day; EDayPart
+	float Sun = 0.f, Lamps = 1.f, Signs = 1.f;       // 0..1: daylight, street lamps, shop signs. Sun and Lamps never change by more than 0.1 in a second of play
+	float Open = 0.f, MayRob = 1.f;                  // Moreau's: 1 open to customers; 1 a job may begin
+	float Next = 0.f, Held = 1.f, Folk = 1.f;        // seconds of play until the next EDayPart, 0 while it stands; 1 the clock stands; how full the streets are, 1 the most
+};
+
+struct CityClock {
+	static constexpr float DayFrom = 7.f, DayTo = 19.f, DaySeconds = 480.f, NightSeconds = 960.f, RobFrom = 20.f, RobTo = 5.f, Evening = 20.f, Morning = 7.f;
+	float Hour = 22.f; int Days = 1; bool bHeld = true;
+	static float Wrap(float H) { H = std::fmod(H, 24.f); return H < 0.f ? H + 24.f : H; }
+	static bool Within(float H, float A, float B) { return A <= B ? H >= A && H < B : H >= A || H < B; }
+	static float Rate(float H) { return Within(H, DayFrom, DayTo) ? (DayTo - DayFrom) / DaySeconds : (24.f - DayTo + DayFrom) / NightSeconds; } // hours of the city in a second of play
+	static float Up(float K) { K = std::clamp(K, 0.f, 1.f); return K * K * (3.f - 2.f * K); }
+	EDayPart Part() const { return Hour >= 6.f && Hour < 8.f ? EDayPart::Morning : Hour >= 8.f && Hour < 18.f ? EDayPart::Day : Hour >= 18.f && Hour < 20.f ? EDayPart::Dusk : EDayPart::Night; }
+	bool Open(EStore S) const { const Hours& Q = StoreHours[size_t(S)]; return Q.Shut - Q.Open >= 24.f || Within(Hour, Q.Open, Q.Shut); }
+	bool MayRob(EStore S) const { return Within(Hour, RobFrom, RobTo) && (S == EStore::Hotel || !Open(S)); }
+	void Set(float H, int Day = 1) { Hour = Wrap(H); Days = std::max(1, Day); }
+	void Sleep(bool bToEvening) { const float To = bToEvening ? Evening : Morning; if (Hour >= To) ++Days; Hour = To; } // in the hideout: nobody ever waits for the dark
+	void Step(float Dt, bool bHold) { bHeld = bHold; if (bHold || !(Dt > 0.f)) return; for (float Left = Dt; Left > 0.f;) { const float D = std::min(Left, 0.25f); Left -= D; Hour += Rate(Hour) * D; if (Hour >= 24.f) { Hour -= 24.f; ++Days; } } }
+	DayShow Show() const {
+		DayShow S; S.Hour = Hour; S.Days = float(Days); S.Part = float(int(Part())); S.Sun = Up((Hour - 5.5f) / 2.5f) * (1.f - Up((Hour - 17.5f) / 2.5f)); S.Lamps = Hour < 12.f ? 1.f - Up((Hour - 6.5f) / 1.f) : Up((Hour - 18.f) / 1.f); S.Signs = Hour < 2.f || Hour >= 17.5f ? 1.f : 0.f;
+		S.Open = Open(EStore::Moreau); S.MayRob = MayRob(EStore::Moreau); S.Held = bHeld; const bool bLight = Hour >= 7.f && Hour < 20.f; S.Folk = bLight ? 1.f : Hour >= 20.f ? 0.7f : 0.4f; if (bHeld) return S;
+		const float To = Hour < 6.f ? 6.f : Hour < 8.f ? 8.f : Hour < 18.f ? 18.f : Hour < 20.f ? 20.f : 30.f; float H = Hour; while (H < To && S.Next < 1000.f) { H += Rate(Wrap(H)); S.Next += 1.f; } return S;
+	}
+};
+
+} // namespace nr

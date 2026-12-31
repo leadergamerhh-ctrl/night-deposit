@@ -130,6 +130,7 @@ inline Job::Job(const JobSetup& S) : Setup(S), T(JobTune::For(S.Level)), H(S.See
 	if (bOpen) for (int I = 0; I < T.CivInside && I < 5; ++I) { Person(Places_[I], true); Civs.back().bClerk = I == 0; }
 	if (!S.bKeepStreetEmpty) for (int I = 0; I < T.CivStreet; ++I) Person(Pt{Rng.In(-24.f, 30.f), I % 2 ? -17.6f : -2.4f}, false);
 	if (S.Counters.count(ECounter::Sergeant)) { Cop& C = AddCop(EKind::Sergeant, W.Nearest(Pt{-6.5f, -2.2f}), 0); C.Task = ECop::Search; C.Goal = C.At; }
+	Twist.Begin(*this);
 }
 
 inline void Job::Tick(float Dt) {
@@ -150,7 +151,7 @@ inline void Job::Tick(float Dt) {
 		if (H.bSafeOpened && Bit.State != EDrill::Done) OpenSafe();
 		Hinged(D); StepPeople(D); StepClock(D); StepDrill(D); StepCar(D); StepBags(D);
 		for (int I = 0; I < 3; ++I) StepMate(I, D);
-		StepPolice(D); StepGas(D); Apart(D); Rescue(D); for (size_t K = 0; K < 3; ++K) { const bool b = H.Map.Doors[K].bOpen; if (b && !WasOpen[K]) OpenedAt[K] = Clock; WasOpen[K] = b; }
+		StepPolice(D); StepGas(D); Twist.Step(*this, D); Siege.Step(*this, D); Apart(D); Rescue(D); for (size_t K = 0; K < 3; ++K) { const bool b = H.Map.Doors[K].bOpen; if (b && !WasOpen[K]) OpenedAt[K] = Clock; WasOpen[K] = b; }
 		if (Stage != EJobStage::Paid && Stage != EJobStage::Lost && !Standing()) Lose();
 	}
 }

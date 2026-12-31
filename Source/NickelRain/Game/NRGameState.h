@@ -20,17 +20,18 @@ struct Numbers {
 	float InCar, Key, CarIn, Punches, LoudFor, Page, CrewIn, OurClock, Tools, Tool[4], Took[4], Shelf[5], Bell, Called, ReloadTime, MeleeIn, Gun2, Downs, ShopOpen, LineCut, Watchman, Light;
 	float Roam, Foot, Entering, Armoured, Skylight, Grate, Loud;
 	Crewman Crew[3]; // Dot, Sal, Augie
-	float EyeH, Floor, VelX, VelY, Slide, Climb, ClimbH, Lean, Air, Rise, Wet, Gray, Corner, AimIn, Stride, Landing, Breath, LookUp, Leaf[8], Wait; // Leaf: door_office door_stock door_connecting back_door street_door_l street_door_r fusebox_door safe_door, radians
+	float EyeH, Floor, VelX, VelY, Slide, Climb, ClimbH, Lean, Air, Rise, Wet, Gray, Corner, AimIn, Stride, Landing, Breath, LookUp, Leaf[8], Wait; nr::HeistShow Plan; nr::FrontShow Front; // phase 4: what differs tonight and the small steps, NRJobPlan.h; the police as he reads them, NRJobFront.h. Leaf: door_office door_stock door_connecting back_door street_door_l street_door_r fusebox_door safe_door, radians
 };
 struct ScoreShow { float State = 0.f, T = 0.f, Got = 0.f, Need = 6.f, Eyes = 1.f, X = 0.f, Y = 0.f, Paid = 0.f; }; // the four small robberies of the town: café till, hotel desk, newsstand, delivery truck
 struct Road { // nj_drive, same rule. For the car he drives, the chase and the way home
 	float In, Speed, Rpm, Gear, Shift, Slip, Health, Heat, Known, Seen, Unseen, Getaway, HomeX, HomeY, Boxed, Entering, Leaving, EyeX, EyeY, EyeZ, LookX, LookY, LookZ, Fov, Roll, Shake, Near, Bags, Surface, Impact; // Near: number of the car he could take, or -1
 	float AtHome, Pursuers, Block, BlockX, BlockY, LoseAfter, Lost, CanLeave, Throttle, Id, X, Y, ChaseFor, LastX, LastY, ForceOut, Steer, Booth, Indoors;
 	ScoreShow Scores[4];
+	nr::HuntShow Hunt; // phase 4: NRHunt.h
 };
-constexpr size_t NumbersCount = 164, RoadCount = 81; // floats in each block
+constexpr size_t NumbersCount = 188, RoadCount = 97; // floats in each block
 static_assert(sizeof(Numbers) == NumbersCount * sizeof(float) && sizeof(Road) == RoadCount * sizeof(float), "the blocks must stay as long as the browser's");
-static_assert(offsetof(Numbers, Crew) == 119 * sizeof(float) && offsetof(Numbers, EyeH) == 137 * sizeof(float) && offsetof(Road, Scores) == 49 * sizeof(float), "a number is missing or too many");
+static_assert(offsetof(Numbers, Crew) == 119 * sizeof(float) && offsetof(Numbers, EyeH) == 137 * sizeof(float) && offsetof(Road, Scores) == 49 * sizeof(float) && offsetof(Numbers, Plan) == 164 * sizeof(float) && offsetof(Numbers, Front) == 179 * sizeof(float) && offsetof(Road, Hunt) == 81 * sizeof(float), "a number is missing or too many");
 
 struct Person { // everybody but the player: watchmen, police, crew, people in the shop and on the street
 	int Id = 0;                    // 1 to 99 watchmen, 100 Dot, 101 Sal, 102 Augie, 200 and up police, 400 and up people, 600 and up those of the street (bWalker)
@@ -94,6 +95,12 @@ enum class EOwn : int {
 	Horn,       // the horn key went down
 	PadReady,   // a controller was plugged in while he plays
 	HomePlace,  // another place of the garage comes into reach. Value: its number in World.Town()->Places(), -1 none
+	SceneStarts, // a cinematic sequence begins. Value: nr::EScene
+	SceneEnds,  // and is over, played out or skipped. Value: nr::EScene
+	DayPart,    // morning, day, dusk or night begins. Value: nr::EDayPart
+	StoreOpens, // a store opens or shuts. Who: nr::EStore, Value: 1 open, 0 shut
+	Slept,      // he slept in the hideout. Value: the hour it is now
+	NotNow,     // the shop cannot be robbed at this hour. Value: the hour it can
 	Count };
 struct Event { // To: the other end, where there is one
 	EFrom From = EFrom::Own; int What = 0, Who = 0; float X = 0.f, Y = 0.f, Z = 0.f, ToX = 0.f, ToY = 0.f, ToZ = 0.f, Value = 0.f;

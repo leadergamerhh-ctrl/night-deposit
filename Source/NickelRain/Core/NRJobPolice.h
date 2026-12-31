@@ -67,7 +67,7 @@ inline void Job::Spawn(float Dt) {
 	const int Side = Wave > 2 && Rng.Unit() < 0.3f ? 1 - SquadSide : SquadSide; const Pt At = W.Spawns().empty() ? Pt{-28.f, -3.f} : W.Spawns()[size_t(SpawnSpot(Side))].At; int First = -1, Live = 0; for (const Cop& C : Cops) Live += Fights(C) && Special(C.Kind); const int Cap = T.Specials + (Wave > 3);
 	for (int K = 0; K < 2 && !Queue.empty() && PoliceAlive() < Most; ++K) {
 		if (Special(Queue.back()) && Live >= Cap) { size_t J = Queue.size(); while (J > 0 && Special(Queue[J - 1])) --J; if (J == 0) return; std::swap(Queue[J - 1], Queue.back()); } // too many specialists at once: the next plain man goes first
-		const EKind Kind = Queue.back(); Queue.pop_back(); Live += Special(Kind); const auto Tell = [&](Cop& C) { if (Special(Kind)) { Say(EJobCue::SpecialComes, C.Id, C.At, C.Z + 1.5f, float(int(Kind))); Line(0, Kind == EKind::Gasser ? ELine::SeeGasser : Kind == EKind::Lineman ? ELine::SeeLineman : Kind == EKind::Marksman ? ELine::SeeMarksman : ELine::SeeBulldog, 0.f); bBulldogSeen |= Kind == EKind::Bulldog; } };
+		const EKind Kind = Queue.back(); Queue.pop_back(); Live += Special(Kind); const auto Tell = [&](Cop& C) { if (Special(Kind)) { Say(EJobCue::SpecialComes, C.Id, C.At, C.Z + 1.5f, float(int(Kind))); Line(0, Kind == EKind::Gasser ? ELine::SeeGasser : Kind == EKind::Lineman ? ELine::SeeLineman : Kind == EKind::Marksman ? ELine::SeeMarksman : ELine::SeeBulldog, 0.f); bBulldogSeen |= Kind == EKind::Bulldog; Siege.Arrives(*this, C); } };
 		if (Kind == EKind::Marksman) { const std::vector<Spot>& P = W.Posts(); int Slot = -1; for (size_t J = 0; J < P.size(); ++J) { const size_t I = (J + size_t(Setup.Seed) + size_t(Wave)) % P.size(); bool bOpenSpot = true; for (const Cop& C : Cops) bOpenSpot &= !(Fights(C) && C.Kind == EKind::Marksman && C.Spot == int(I)); if (bOpenSpot) { Slot = int(I); break; } }
 			if (Slot >= 0) { Cop& C = AddCop(EKind::Marksman, P[size_t(Slot)].At, 0); C.Z = P[size_t(Slot)].Z; C.Face = P[size_t(Slot)].Face; C.Spot = Slot; C.Task = ECop::Hold; C.FireIn = 3.f; C.Pose = EPose::CrouchAim; Tell(C); } continue; }
 		Cop& C = AddCop(Kind, W.Nearest(At + Pt{0.8f * float(K), 0.8f * float(K)}), Side); C.Task = ECop::Advance; const int Id = C.Id; Tell(C); if (First < 0) First = Id; else { C.Pair = First; for (Cop& O : Cops) if (O.Id == First) O.Pair = Id; }
@@ -273,6 +273,14 @@ inline void Job::StepGas(float Dt) {
 		if (ThiefUp(0) && P.At.Dist(Me.At) < P.Radius && W.Walls(P.At, Me.At) == 0) { Me.Tear = 1.f; if (bPulse) { Say(EJobCue::Coughing, 0, Me.At); Me.HurtAgo = 0.f; if ((Me.Health -= T.GasHurt * 0.5f * T.CopDamage * 2.f) <= 0.f) { Me.Health = 0.f; DropMe(); } } }
 		if (bPulse) for (int I = 0; I < 3; ++I) if (Crew[I].Up() && P.At.Dist(Crew[I].At) < P.Radius && W.Walls(P.At, Crew[I].At) == 0) HurtMate(I, T.GasHurt * 0.6f, -1);
 		++K; }
+}
+
+// ---- what the player reads of them, NRJobFront.h ----
+inline void Front::Arrives(Job&, const Cop& C) { New = C.Kind; NewWho = C.Id; NewIn = Tell; }
+inline void Front::Step(Job&, float D) { NewIn = std::max(0.f, NewIn - D); }
+inline FrontShow Front::Show(const Job& J) const {
+	FrontShow S; S.Nerve = J.Nerve(); S.Side = float(J.SquadSide); S.SideLeft = SideLeft; S.More = float(J.Queue.size()); if (!NewWho) return S;
+	for (const Cop& C : J.Cops) if (C.Id == NewWho && Job::Fights(C)) { S.New = float(int(New)); S.NewWho = float(NewWho); S.NewX = C.At.X; S.NewY = C.At.Y; S.NewIn = NewIn; } return S;
 }
 
 } // namespace nr

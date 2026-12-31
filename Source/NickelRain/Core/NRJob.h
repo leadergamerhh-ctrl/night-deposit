@@ -6,6 +6,8 @@
 //
 // Ids: 0 the player, 1 to 99 watchmen, 100 Dot, 101 Sal, 102 Augie, 200 and up police, 400 and up people, 600 and up things.
 #pragma once
+#include "NRJobFront.h"
+#include "NRJobPlan.h"
 #include "NRJobTypes.h"
 #include "NRWorld.h"
 #include <functional>
@@ -40,6 +42,8 @@ public:
 	std::vector<Kit> Kits;
 	std::vector<JobCue> Cues;     // the view reads and clears these; never more than 400
 	Drill Bit;
+	JobPlan Twist;                // what differs from night to night, and the small steps between the big ones: NRJobPlan.h
+	Front Siege;                  // the police of the job as the player reads them: NRJobFront.h
 	float Clock = 0.f, LoudAt = -1.f;
 	EWave Phase = EWave::None;
 	int Wave = 0;                 // 0 before the first wave
@@ -132,6 +136,7 @@ public:
 	bool HomeOnFoot(Pt Hideout, bool bQuiet, float Dt) { AtHome = Stage == EJobStage::Getaway && !Me.bDown && bQuiet && Me.At.Dist(Hideout) < 6.f ? AtHome + Dt : 0.f; return AtHome >= 1.f; } // who lost the car can still walk in with what he carries, once nobody is after him
 
 private:
+	friend struct JobPlan; friend struct Front;
 	JobInput In; uint32_t Was = 0;
 	Dice Rng;
 	bool bDialling = false, bClosing = false, bStaff = false, bBattery = false, bCivHurt = false, bHalf = false, bNear = false, bAsked = false, bLeverUsed = false, bOffered = false, bWind = false, bLineman = false, bBulldogSeen = false, bTradedMe = false, bFirstCall = false;

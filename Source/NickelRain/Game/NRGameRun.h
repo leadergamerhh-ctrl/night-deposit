@@ -122,7 +122,7 @@ private:
 	void Put(nr::Pt P, float Yaw) { nr::Hero& M = J->Me; const float High = J->W.bGray ? J->W.Floor(P, 9.f) : 0.f; M.At = M.Last = J->W.bGray && J->W.Fits(P, High, 1.15f) ? P : J->W.Nearest(P); M.Z = J->W.Floor(M.At, High); M.V = {}; M.Up = 0.f; M.Yaw = In.Yaw = Yaw; }
 	void Walk(float Dt) {
 		using namespace nr; Hero& M = J->Me; if (D->Leaving > 0.f) { M.At = M.Last = D->Me.At; M.Z = J->W.Floor(M.At, 0.3f); }
-		const bool bWas = M.bMasked; M.bInCar = false; const size_t Old = J->Cues.size(); J->Input(In); J->OnFoot(Dt); if (M.bMasked != bWas) D->MaskChanged(M.bMasked);
+		const bool bWas = M.bMasked; M.bInCar = false; const size_t Old = J->Cues.size(); if (D->Trail.Hidden()) { In.MoveX = In.MoveY = 0.f; In.Buttons &= BtnUse; } J->Input(In); J->OnFoot(Dt); if (M.bMasked != bWas) D->MaskChanged(M.bMasked);
 		for (size_t K = Old; K < J->Cues.size(); ++K) if (const JobCue& C = J->Cues[K]; C.What == EJobCue::Shot && C.Who == 0) { const Pt L = C.To - C.At; D->ShootAt(C.At, Norm(L), Len(L), J->Gun().Body, true); if (BangIn <= 0.f) { D->Gunshot(C.At, true); BangIn = 0.1f; } }
 		const bool bUse = (In.Buttons & BtnUse) != 0; D->SetFoot(M.At, Heading(M.Yaw), M.Speed, M.bMasked, M.bMasked, bUse);
 		if (bUse && M.Busy.Do == EDo::None && J->Nearby().Do == EDo::None && D->CarNear(M.At) >= 0) D->Enter(Dt); else D->Entering = 0.f;
@@ -169,13 +169,13 @@ private:
 		S.Roam = F(bRoam); S.Foot = F(bFoot); S.Entering = D->Entering; S.Armoured = F(M.Armour > 0.f || J->T.Armour <= 0.f); S.Skylight = F(H.WayOpened[1]); S.Grate = F(H.WayOpened[2]); S.Loud = F(J->Result.bLoud);
 		for (size_t K = 0; K < 3; ++K) { const Mate& C = J->Crew[K]; S.Crew[K] = {std::max(0.f, C.Health / J->T.MateHealth), C.Armour / J->T.MateArmour, F(int(C.Task)), C.DownLeft, F(C.Bag != 0), F(int(C.Order))}; }
 		S.EyeH = J->EyeOfMe() - M.Z; S.Floor = M.Z; S.VelX = M.V.X; S.VelY = M.V.Y; S.Slide = M.Slide; S.Climb = M.Climb; S.ClimbH = M.ClimbH; S.Lean = M.Lean; S.Air = F(M.bAir); S.Rise = M.Up;
-		S.Wet = F(J->W.Wet(M.At)); S.Gray = F(J->W.bGray); S.Corner = F(J->W.Corner(M.At, Heading(M.Yaw), M.Z)); S.AimIn = M.Go.Aim; S.Stride = M.Go.Stride; S.Landing = M.Go.Land; S.Breath = F(M.Go.bWinded); S.LookUp = M.Pitch; for (size_t K = 0; K < 8; ++K) S.Leaf[K] = H.Map.Ajar[K]; S.Wait = F(M.Go.FireSoon > 0.f && M.Go.Ready > 0.f);
+		S.Wet = F(J->W.Wet(M.At)); S.Gray = F(J->W.bGray); S.Corner = F(J->W.Corner(M.At, Heading(M.Yaw), M.Z)); S.AimIn = M.Go.Aim; S.Stride = M.Go.Stride; S.Landing = M.Go.Land; S.Breath = F(M.Go.bWinded); S.LookUp = M.Pitch; for (size_t K = 0; K < 8; ++K) S.Leaf[K] = H.Map.Ajar[K]; S.Wait = F(M.Go.FireSoon > 0.f && M.Go.Ready > 0.f); S.Plan = J->Twist.Show(*J); S.Front = J->Siege.Show(*J);
 
 		Road& R = S.Drive; const bool bIn = D->Mine >= 0; static const Auto None; const Auto& C = bIn ? D->Cars[size_t(D->Mine)] : None; const ChaseCam& V = D->Cam;
 		R.In = F(bIn); R.Speed = C.Speed(); R.Rpm = C.Rpm; R.Gear = F(C.Gear); R.Shift = C.Shift; R.Slip = C.Slip; R.Health = C.Health; R.Heat = F(D->Heat); R.Known = F(D->Known); R.Seen = F(D->bSeen); R.Unseen = D->Unseen; R.Getaway = F(int(D->Getaway)); R.HomeX = D->Hideout.X; R.HomeY = D->Hideout.Y; R.Boxed = D->Boxed; R.Entering = D->Entering; R.Leaving = D->Leaving;
 		R.EyeX = V.Eye.X; R.EyeY = V.Eye.Y; R.EyeZ = V.EyeZ; R.LookX = V.Look.X; R.LookY = V.Look.Y; R.LookZ = V.LookZ; R.Fov = V.Fov; R.Roll = V.Roll; R.Shake = V.Shake; R.Near = F(D->CarNear(M.At)); R.Bags = F(C.Bags); R.Surface = F(C.Surface); R.Impact = C.Impact;
 		R.AtHome = D->AtHome; R.Pursuers = F(D->Pursuers()); R.Block = F(D->Block.bUp); R.BlockX = D->Block.At.X; R.BlockY = D->Block.At.Y; R.LoseAfter = D->T.LoseAfter; R.Lost = F(D->LostBags); R.CanLeave = F(D->CanLeave()); R.Throttle = C.Throttle; R.Id = F(C.Id); const Pt At = D->Spot(); R.X = At.X; R.Y = At.Y; R.ChaseFor = D->ChaseFor; R.LastX = D->LastSeen.X; R.LastY = D->LastSeen.Y; R.ForceOut = D->T.ForceOut; R.Steer = C.Steer; R.Booth = F(D->BoothRings); R.Indoors = D->Indoors;
-		for (size_t K = 0; K < 4; ++K) { const Score& Q = D->Scores[K]; R.Scores[K] = {F(int(Q.State)), Q.T, Q.Got, Q.Need, F(Q.bEyes), Q.At.X, Q.At.Y, F(Q.Paid)}; }
+		for (size_t K = 0; K < 4; ++K) { const Score& Q = D->Scores[K]; R.Scores[K] = {F(int(Q.State)), Q.T, Q.Got, Q.Need, F(Q.bEyes), Q.At.X, Q.At.Y, F(Q.Paid)}; } R.Hunt = D->Trail.Show(*D);
 	}
 	// ----
 

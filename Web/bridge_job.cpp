@@ -12,7 +12,7 @@ using namespace nr;
 
 static std::unique_ptr<Job> J; static std::unique_ptr<Drive> D;
 static GossipNet City; static int Night = 0; static constexpr int Shop = 0, OwnerId = 90, Line = 1;
-static float State[192], Folk[4 + 12 * 96], Goods[4 + 7 * 192], Heard[4 + 9 * 420], Road[96], Autos[4 + Drive::CarFields * Drive::MostCars], Strollers[4 + 12 * Drive::MostWalkers], DriveHeard[4 + 5 * 320], Way[2 + 2 * 96];
+static float State[256], Folk[4 + 12 * 96], Goods[4 + 7 * 192], Heard[4 + 9 * 420], Road[128], Autos[4 + Drive::CarFields * Drive::MostCars], Strollers[4 + 12 * Drive::MostWalkers], DriveHeard[4 + 5 * 320], Way[2 + 2 * 96];
 static JobInput In; static uint32_t Was = 0; static Controls Wheel; static std::string Text;
 static bool bRoam = false, bChase = false; static float BangIn = 0.f, HeldFor = 0.f; static uint32_t SeedNow = 1;
 
@@ -58,7 +58,7 @@ API int nj_path(float X, float Y, float Z, float W, float* Out, int Max) { const
 
 static void Walk(float Dt) { // on foot without a job: the player's own body from NRJobPlayer.h, and Drive gets the noise
 	Hero& M = J->Me; if (D->Leaving > 0.f) { M.At = M.Last = D->Me.At; M.Z = J->W.Floor(M.At, 0.3f); }
-	const bool bWas = M.bMasked; M.bInCar = false; const size_t Old = J->Cues.size(); J->Input(In); J->OnFoot(Dt); if (M.bMasked != bWas) D->MaskChanged(M.bMasked);
+	const bool bWas = M.bMasked; M.bInCar = false; const size_t Old = J->Cues.size(); if (D->Trail.Hidden()) { In.MoveX = In.MoveY = 0.f; In.Buttons &= BtnUse; } J->Input(In); J->OnFoot(Dt); if (M.bMasked != bWas) D->MaskChanged(M.bMasked);
 	for (size_t K = Old; K < J->Cues.size(); ++K) if (const JobCue& C = J->Cues[K]; C.What == EJobCue::Shot && C.Who == 0) { const Pt L = C.To - C.At; D->ShootAt(C.At, Norm(L), Len(L), J->Gun().Body, true); if (BangIn <= 0.f) { D->Gunshot(C.At, true); BangIn = 0.1f; } }
 	const bool bUse = (In.Buttons & BtnUse) != 0; D->SetFoot(M.At, Heading(M.Yaw), M.Speed, M.bMasked, M.bMasked, bUse);
 	if (bUse && M.Busy.Do == EDo::None && J->Nearby().Do == EDo::None && D->CarNear(M.At) >= 0) D->Enter(Dt); else D->Entering = 0.f;
@@ -83,7 +83,7 @@ API void nj_tick(float Dt) {
 	if (BangIn <= 0.f) for (const JobCue& C : J->Cues) if (C.What == EJobCue::Shot) { D->Gunshot(C.At, C.Who == 0); BangIn = 0.4f; break; }
 }
 API float* nj_state() {
-	float* P = State; const auto Put = [&](float V) { *P++ = V; }; const Hero& M = J->Me; const Heist& H = J->H; const bool bWalk = OnFoot() || bRoam; const JobOffer O = bWalk && !J->W.bGray ? JobOffer{} : J->Nearby(); Pt G; const EGoal Goal = bRoam ? EGoal::None : J->Goal(G); const int S = M.Slot & 1;
+	float* P = State; const auto Put = [&](float V) { *P++ = V; }; const auto PutAll = [&](const auto& B) { std::memcpy(P, &B, sizeof(B)); P += sizeof(B) / sizeof(float); }; const Hero& M = J->Me; const Heist& H = J->H; const bool bWalk = OnFoot() || bRoam; const JobOffer O = bWalk && !J->W.bGray ? JobOffer{} : J->Nearby(); Pt G; const EGoal Goal = bRoam ? EGoal::None : J->Goal(G); const int S = M.Slot & 1;
 	Put(float(int(J->Stage))); Put(J->Clock); Put(M.At.X); Put(M.At.Y); Put(M.Yaw); Put(M.Health); Put(M.Armour); Put(M.bDown ? std::max(0.001f, M.DownLeft / J->T.DownTime) : 0.f); Put(M.bMasked); Put(float(int(M.Gun[S]))); // 0
 	Put(float(M.Mag[S])); Put(float(M.Reserve[S])); Put(M.Spread); Put(M.RecoilPitch); Put(M.RecoilYaw); Put(float(int(M.Busy.Do))); Put(J->Busy()); Put(float(int(O.Do))); Put(float(O.With)); int Kind = 0; for (const LootBag& B : J->Bags) if (B.Id == M.Bag && M.Bag) Kind = int(B.Kind); Put(float(Kind)); // 10
 	Put(float(J->Wave)); Put(float(int(J->Phase))); Put(J->PhaseLeft); Put(float(J->PoliceAlive())); Put(float(J->Hostages())); Put(float(M.Ropes)); Put(J->Bit.Done); Put(float(int(J->Bit.State))); Put(H.Map.Power[1]); Put(float(J->BagsLoaded())); // 20
@@ -99,7 +99,7 @@ API float* nj_state() {
 	for (int K = 0; K < 3; ++K) { const Mate& C = J->Crew[K]; Put(std::max(0.f, C.Health / J->T.MateHealth)); Put(C.Armour / J->T.MateArmour); Put(float(int(C.Task))); Put(C.DownLeft); Put(C.Bag != 0); Put(float(int(C.Order))); } // 119, 6 numbers each
 	Put(J->EyeOfMe() - M.Z); Put(M.Z); Put(M.V.X); Put(M.V.Y); Put(M.Slide); Put(M.Climb); Put(M.ClimbH); Put(M.Lean); Put(M.bAir); Put(M.Up); // 137
 	Put(J->W.Wet(M.At)); Put(J->W.bGray); Put(float(J->W.Corner(M.At, Heading(M.Yaw), M.Z))); Put(M.Go.Aim); Put(M.Go.Stride); Put(M.Go.Land); Put(M.Go.bWinded); Put(M.Pitch); // 147..154
-	for (float A : H.Map.Ajar) Put(A); Put(M.Go.FireSoon > 0.f && M.Go.Ready > 0.f); // 155..161. The last: he wants to fire and the gun is still on its way up from a run
+	for (float A : H.Map.Ajar) Put(A); Put(M.Go.FireSoon > 0.f && M.Go.Ready > 0.f); PutAll(J->Twist.Show(*J)); PutAll(J->Siege.Show(*J)); // 164..187 for Unreal, phase 4. 155..161. The last: he wants to fire and the gun is still on its way up from a run
 	return State;
 }
 API float* nj_people() {
@@ -110,13 +110,13 @@ API float* nj_things() { int N = 0; const auto Put = [&](int Id, EThing K, Pt At
 API float* nj_cues() { int N = 0; for (const JobCue& C : J->Cues) { if (N >= 420) break; float* P = Heard + 1 + 9 * N++; P[0] = float(int(C.What)); P[1] = float(C.Who); P[2] = C.At.X; P[3] = C.At.Y; P[4] = C.Z; P[5] = C.To.X; P[6] = C.To.Y; P[7] = C.ZTo; P[8] = C.Value; } J->Cues.clear(); Heard[0] = float(N); return Heard; }
 // ---- the drive ----
 API float* nj_drive() {
-	float* P = Road; const auto Put = [&](float V) { *P++ = V; }; const bool bIn = D->Mine >= 0; static const Auto None; const Auto& C = bIn ? D->Cars[size_t(D->Mine)] : None; const ChaseCam& V = D->Cam;
+	float* P = Road; const auto Put = [&](float V) { *P++ = V; }; const auto PutAll = [&](const auto& B) { std::memcpy(P, &B, sizeof(B)); P += sizeof(B) / sizeof(float); }; const bool bIn = D->Mine >= 0; static const Auto None; const Auto& C = bIn ? D->Cars[size_t(D->Mine)] : None; const ChaseCam& V = D->Cam;
 	Put(bIn); Put(C.Speed()); Put(C.Rpm); Put(float(C.Gear)); Put(C.Shift); Put(C.Slip); Put(C.Health); Put(float(D->Heat)); Put(D->Known); Put(D->bSeen); // 0
 	Put(D->Unseen); Put(float(int(D->Getaway))); Put(D->Hideout.X); Put(D->Hideout.Y); Put(D->Boxed); Put(D->Entering); Put(D->Leaving); Put(V.Eye.X); Put(V.Eye.Y); Put(V.EyeZ); // 10
 	Put(V.Look.X); Put(V.Look.Y); Put(V.LookZ); Put(V.Fov); Put(V.Roll); Put(V.Shake); Put(float(D->CarNear(J->Me.At))); Put(float(C.Bags)); Put(float(C.Surface)); Put(C.Impact); // 20
 	Put(D->AtHome); Put(float(D->Pursuers())); Put(D->Block.bUp); Put(D->Block.At.X); Put(D->Block.At.Y); Put(D->T.LoseAfter); Put(float(D->LostBags)); Put(D->CanLeave()); Put(C.Throttle); Put(float(C.Id)); // 30
 	Put(D->Spot().X); Put(D->Spot().Y); Put(D->ChaseFor); Put(D->LastSeen.X); Put(D->LastSeen.Y); Put(D->T.ForceOut); Put(C.Steer); Put(D->BoothRings); Put(D->Indoors); // 40..48
-	for (const Score& S : D->Scores) { Put(float(int(S.State))); Put(S.T); Put(S.Got); Put(S.Need); Put(S.bEyes); Put(S.At.X); Put(S.At.Y); Put(float(S.Paid)); } // 48, 8 numbers each
+	for (const Score& S : D->Scores) { Put(float(int(S.State))); Put(S.T); Put(S.Got); Put(S.Need); Put(S.bEyes); Put(S.At.X); Put(S.At.Y); Put(float(S.Paid)); } PutAll(D->Trail.Show(*D)); // 48, 8 numbers each, then 81..96 for Unreal, phase 4
 	return Road;
 }
 API float* nj_cars() { Autos[0] = float(D->PutCars(Autos + 1, int(Drive::MostCars))); return Autos; }

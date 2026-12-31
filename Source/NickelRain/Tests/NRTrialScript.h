@@ -62,7 +62,7 @@ struct Script {
 	static bool Close(const std::vector<PathPoint>& A, const std::vector<PathPoint>& B) { const Apart E = Compare(Until(A, Strict), Until(B, Strict)), L = Compare(A, B); return E.bSame && L.bSame && std::max(E.Foot, E.Car) < 0.02f && std::max(L.Foot, L.Car) < 0.5f; }
 	// a stamp of the text of the rules, the same with either kind of line ends
 	struct Stamper { uint32_t H = 2166136261u; void Add(const char* P, size_t N) { for (size_t K = 0; K < N; ++K) if (P[K] != '\r') { H ^= uint8_t(P[K]); H *= 16777619u; } } std::string Text() const { char B[16]; std::snprintf(B, sizeof B, "%08x", H); return B; } };
-	static constexpr const char* RuleFiles[] = {"NRDistrictMap.h", "NRDrive.h", "NRGuns.h", "NRJob.h", "NRJobPlayer.h", "NRJobTypes.h", "NRPawnshopMap.h", "NRRoom.h", "NRWorld.h"}; // what a walk and a drive without a job depend on
+	static constexpr const char* RuleFiles[] = {"NRDistrictMap.h", "NRDrive.h", "NRDriveLaw.h", "NRDriveTune.h", "NRGuns.h", "NRHunt.h", "NRJob.h", "NRJobPlayer.h", "NRJobTune.h", "NRJobTypes.h", "NRPawnshopMap.h", "NRRoom.h", "NRWorld.h"}; // what a walk and a drive without a job depend on
 };
 
 } // namespace nrt

@@ -12,6 +12,8 @@
 #define YawOf YawOfDrive
 #include "Core/NRDrive.h"
 #undef YawOf
+#include "Core/NRDay.h"
+#include "Core/NRScenes.h"
 #if defined(_MSC_VER)
 #pragma float_control(pop)
 #pragma warning(pop)

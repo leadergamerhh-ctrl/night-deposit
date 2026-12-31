@@ -13,6 +13,11 @@ CXX="${CXX:-g++}"; Core=../Source/NickelRain/Core; Only="${1:-}"; N="${RUNS:-1}"
 Strict="-std=c++20 -Wall -Wextra -Wshadow -Werror -Wno-misleading-indentation -I$Core"; Safe="-fsanitize=address,undefined -g"; Deep=""; [ -z "${SAFE:-}" ] || Deep="$Safe"
 #     name          how it is built   what it is given (one program for each line)
 List="core_tests    |$Safe|
+day_tests     |$Safe|
+scene_tests   |$Safe|
+plan_tests    |$Deep -O1|
+front_tests   |-O2|
+hunt_tests    |-O2|
 heist_tests   |$Deep -O1|
 player_tests  |$Deep -O1|
 drive_tests   |-O2|
@@ -28,6 +33,7 @@ job_sim       |-O2|$N 1
 job_sim       |-O2|$N 2
 drive_sim     |-O2|$((N * 2))
 drive_sim     |-O2|1 0 0 0 24
+hunt_sim      |-O2|$((N * 3)) 1
 route_tests   |-O2|space
 route_tests   |-O2|jobs $N
 route_tests   |-O2|drives $((N * 20))"

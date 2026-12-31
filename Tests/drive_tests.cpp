@@ -147,7 +147,7 @@ static void Gray() { // the plain test room: no lanes, no traffic, no people
 	T(D->Cars.size() == 1); D->SeatIn(I); Auto& C = D->Cars[size_t(I)]; const Pt A = C.At; T(D->KindOf(A) == 1); for (int K = 0; K < 60 * 2; ++K) { D->Wheel = {0.6f, 0.f, false, false}; D->Step(); D->Cues.clear(); T(D->Fits(C, C.At, C.Yaw, 0.12f)); } T(C.At.Dist(A) > 5.f); T(std::fabs(C.Heave) < 0.05f);
 	float Way[2]; int N = 0; for (Pt P : {Pt{86.f, 54.f}, Pt{86.f, 43.f}}) { C.At = C.Was = P; C.Yaw = C.YawWas = -1.5708f; C.V = {11.f, 0.f}; C.Spin = 0.f; const Pt S = P; for (int K = 0; K < 200 && C.Speed() > 0.1f; ++K) { D->Wheel = {-1.f, 0.f, false, false}; D->Step(); } Way[N++] = S.Dist(C.At); } std::printf("gray room: stops from 11 m/s in %.1f m dry, %.1f m on the wet patch\n", double(Way[0]), double(Way[1])); T(Way[1] > Way[0] * 1.1f);
 }
-static void Nook() { // a driver of the rules, squad cars too, with his nose in the narrow yard at the edge of town: he must back out, not push for ever
+static void NookTest() { // a driver of the rules, squad cars too, with his nose in the narrow yard at the edge of town: he must back out, not push for ever
 	Bench B(false, true); const Pt P{-81.63f, -86.82f}; int Held = 0, Tries = 0; for (float Yaw = -3.1f; Yaw < 3.1f; Yaw += 0.2f) { Auto& C = B.Sit(EAuto::Getaway, true, P, Yaw); float Best = 0.f, Sum = 0.f, Gas = 0.f, Side = 0.f; for (int K = 0; K < 60 * 40 && Best < 2.f; ++K) { if (K % 2 == 0) { const Controls O = B.D->Pilot(C, B.D->Home, 21.5f, 8.f, 1.f / 30.f); Gas = O.Throttle > 0.15f ? 1.f : O.Throttle < -0.15f ? -1.f : 0.f; Sum += O.Steer; Side = Sum > 0.5f ? 1.f : Sum < -0.5f ? -1.f : 0.f; Sum -= Side; } B.Go(Gas, Side); Best = std::max(Best, C.At.Dist(P)); } ++Tries; Held += Best < 2.f; }
 	std::printf("nose in the narrow yard: %d of %d drivers stay there\n", Held, Tries); T(Held == 0);
 }
@@ -181,6 +181,6 @@ static void Boxed_() { // held by a squad car: whoever hops out and in again is 
 }
 int main(int Argc, char** Argv) {
 	Bench Field(true); Table(Field); if (Argc > 1 && !std::strcmp(Argv[1], "--table")) return 0; std::printf("\n");
-	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Wedged(); Blind(); Touching(); Standing(); Gray(); Corner(); Nook(); Penned(); Halfway(); Doors(); Boxed_();
+	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Wedged(); Blind(); Touching(); Standing(); Gray(); Corner(); NookTest(); Penned(); Halfway(); Doors(); Boxed_();
 	std::printf("drive_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }

@@ -170,4 +170,12 @@ inline std::string Job::NamesJson() {
 	S += ",\"trickPrice\":["; for (size_t K = 0; K < std::size(TrickPrices); ++K) S += (K ? "," : "") + std::to_string(TrickPrices[K]); S += "],\"gunPrice\":["; for (size_t K = 0; K < std::size(GunPrices); ++K) S += (K ? "," : "") + std::to_string(GunPrices[K]); return S + "]}";
 }
 
+// ---- what differs from night to night, NRJobPlan.h ----
+inline void JobPlan::Begin(Job&) {}
+inline void JobPlan::Step(Job&, float) {}
+inline HeistShow JobPlan::Show(const Job& J) const {
+	HeistShow S; S.Task = float(int(Task)); S.TaskX = TaskAt.X; S.TaskY = TaskAt.Y; S.TaskLeft = TaskLeft; S.Staff = J.bStaff && J.bOpen && !J.Me.bMasked; S.StaffLeft = StaffLeft; S.Warned = float(Warned); S.Bar = float(int(Bar)); S.BarX = BarAt.X; S.BarY = BarAt.Y; S.BarDone = BarDone;
+	S.Alley = J.Loud() ? float(J.bCarInAlley) : float(J.Setup.Seed % 3 != 0); S.Furs = float(Furs); S.Lever = float(Lever); S.FirstSide = J.Setup.Seed / 3 % 2 ? 0.f : 1.f; return S;
+}
+
 } // namespace nr
