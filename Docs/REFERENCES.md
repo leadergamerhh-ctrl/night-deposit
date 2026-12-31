@@ -206,7 +206,7 @@ Chosen on the owner's wish ("from the different games that match, each plan that
 | Money can be lost and shared | [Mafia III](https://www.youtube.com/watch?v=78uy45uHXJA) | cash is only safe in here |
 | Buyers, bribes and businesses | [Mafia II](https://www.youtube.com/watch?v=2kMo5VClQF8) | settling it with the police, face to face |
 | Buy guns, ten new ones | [Mafia II](https://store.steampowered.com/app/1030830/) | guns that fit the time |
-| Buy attachments, fit them at the workbench | [PAYDAY 2](https://store.steampowered.com/app/218620/) | a gun part up close |
+| Buy attachments, fit them at the workbench | [The Last of Us Part II](https://www.youtube.com/watch?v=pCqMXNQSxo0) | working on the gun yourself, tools all around |
 | Three places to buy upgrades | [Red Dead Redemption 2](https://www.youtube.com/watch?v=U8i-aPcnNYs) | the buyer is a person, not a menu |
 | The upgrades | [Thief Simulator 3](https://store.steampowered.com/app/3223070/) | your own garage with the car on the lift |
 | Progression in everything you do | [Grand Theft Auto V](https://www.youtube.com/watch?v=zcoNmuCAy4g) | the planning board with the crew |
@@ -214,3 +214,5 @@ Chosen on the owner's wish ("from the different games that match, each plan that
 | Exploring helps your heists | [Thief Simulator 3](https://store.steampowered.com/app/3223070/) | watching from the dark before you move |
 | First the bank, then the hotel | [PAYDAY 3](https://store.steampowered.com/app/1272080/) | the bank at the corner, a hotel behind it |
 | Where the ideas come from | [Mafia II](https://store.steampowered.com/app/1030830/) | cars and streets of the early 1950s |
+
+For phase 4 step 2 also look at the upgrade menu at that workbench ([video](https://www.youtube.com/watch?v=ZrrIuZsiM6k)): the gun lies on the mat, the hands rest beside it, and a small panel says in one line what the part does and costs. Ours also shows the minus.
