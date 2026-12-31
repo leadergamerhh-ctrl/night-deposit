@@ -219,7 +219,7 @@ for names in [[n] for n in PARTS] + [list(PARTS)]:
     tell(sorted(failed ^ set(names)) + sorted(set(r) - known - OWN), "broken_" + (names[0] if len(names) == 1 else "everywhere"), "told under the name setup.ps1 knows: " + (", it stops" if failed & stop else "it notes it and goes on").strip(", "))
 lens = E.assets["/Game/NickelRain/Models/SM_TrafficSignal"]._v["static_materials"]; one = next(s for s in lens if s._v["imported_material_slot_name"] == "M_PR_NSRed")
 one._v["imported_material_slot_name"] = "M_PR_NSRed_1"; r = again(); one._v["imported_material_slot_name"] = "M_PR_NSRed"
-say({k for k, c in r.items() if not c["ok"]} == {"street_signals", "model_materials"} and [(a["label"], a["at"], a["yaw"]) for a in picture(E)] == [(a["label"], a["at"], a["yaw"]) for a in first], "lost_lens_costs_only_the_lens", r["street_signals"]["detail"])
+say({k for k, c in r.items() if not c["ok"]} == {"street_signals"} and [(a["label"], a["at"], a["yaw"]) for a in picture(E)] == [(a["label"], a["at"], a["yaw"]) for a in first], "lost_lens_costs_only_the_lens", r["street_signals"]["detail"])
 say(all(c["ok"] for c in again().values()) and picture(E) == first, "and_whole_again", "the street is as it was at first")
 if "--save" in sys.argv: json.dump(first, open(sys.argv[sys.argv.index("--save") + 1], "w"))
 if "--touched" in sys.argv: json.dump(sorted(E.touched), open(sys.argv[sys.argv.index("--touched") + 1], "w"))

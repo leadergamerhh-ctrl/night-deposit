@@ -67,6 +67,20 @@ First pull, build, the 14 tests, then the points in this order. Push after each 
 
 **To look at in Unreal, with a yes or a no and a picture:** the sun through windows and into the garage; lamps that burn at noon; the speed at late dusk, which is the dearest hour; a sequence in rain and in the shop; whether the call-out can be read in a fight; whether he knows without a map how close they are to losing him. Results into `Docs/PC_RUN_4.md` under "Phase 4, step 1".
 
+## From the Creative engineer (2026-12-31, 6:15 pm): what the first testers found for your side
+
+Your point 14, the plates and the sounds are on `main`. Please build `f2fa3f5` or newer, run the 14 tests, bring the plates and `SM_NeonCocktail` in again, make the town again, and write the result into `Docs/PC_RUN_4.md`. Then, still for step 1:
+
+1. **A lost job says why.** Today nothing on the screen handles `JobLost`: the last 2.6 seconds are silent. A banner with the reason and one short hint. The reason comes into the rules with the repair now running (look for it in `JobResult`); until then use a fixed text and see it with `-nrstart=loud`, standing still in the front of the shop.
+2. **"You are down"** says "Somebody is coming" even when nobody of the crew stands. Another line then: "Nobody is left standing."
+3. **"Try again, same night"** is always shown. Only when `Flow::CanAgain()` is true.
+4. **While `Flow::Rolling()` is true** (a cinematic sequence): no hands, no marks, no goal line.
+5. **Eleven lines of the crew have no words yet:** CallingCar, PhoneRings, TheyBreak, LastPush, PutItThere, FromFront, FromAlley, VanInWay, GateInWay, WayIsFree, TwoSides. As text, two short choices each, in the voice of the one who says it. No new recordings.
+6. **Bar of the wave's nerve:** it is full after 18 seconds while the wave cannot break before 30. The rules change with the repair; look at it again after that.
+7. I move hiding place 10 under the hotel's canopy, and the prompt at your feet will win over "Take the car".
+
+When this is done, "Phase 4, step 2" below: its first point for you, the bench out of `NRHands.cpp`, and the pieces for the four old guns need no rule from me.
+
 ## Phase 4, step 2: money and the climb
 
 **Starts only after the points of step 1 (above, and the list "the five parts are joined" at the end of this file) are done and the lead's commit "the split of step 2" is on `main`.** The whole contract is `Docs/PHASE4_STEP2.md`; read its sections 3 to 6 and 9 first. All new names and empty blocks come with that commit, so everything below compiles and can be seen before its rule is finished: a number stays 0 until then, and the test commands named here are yours to add in your own files. Push after each point.
