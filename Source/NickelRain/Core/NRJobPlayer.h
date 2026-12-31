@@ -139,7 +139,7 @@ inline void Job::Tick(float Dt) {
 		Around(D); StepMe(D);
 		// the quiet half sees the player only where it can matter: masked, after closing time, or behind the counter
 		const bool bIn = W.Inside(Me.At) && !Me.bDown; bStaff = bIn && Me.At.Y > 6.9f;
-		H.Stage = bIn && (Me.bMasked || !bOpen || bStaff) ? EStage::Inside : EStage::Outside;
+		Guest = Me.bMasked ? 0.f : std::max(0.f, Guest - D); H.Stage = bIn && (Me.bMasked || (!bOpen && Guest <= 0.f) || bStaff) ? EStage::Inside : EStage::Outside;
 		H.bLoud = Loud(); H.Wren.At = Me.At; H.Wren.Face = Heading(Me.Yaw); H.Wren.Speed = Me.Speed * (Setup.Tricks & SoftSoles ? 0.67f : 1.f); H.Wren.bCrouched = Me.bCrouched; H.Wren.bSprinting = Me.bSprinting; H.Wren.Health = 50; H.Wren.Stamina = std::max(0.3f, H.Wren.Stamina);
 		H.Tick(D);
 		for (const Cue& C : H.Cues) if (C.What != ECue::Escaped && C.What != ECue::Caught) Say(EJobCue(int(C.What)), C.Who, C.At);
@@ -276,7 +276,7 @@ inline JobOffer Job::Nearby() const {
 		if (const float S = D / Reach * 0.5f - 0.6f * Look - Extra; S < Low) { Low = S; Best = JobOffer{Do, With, Seconds, At}; } };
 	const bool bIn = W.Inside(Me.At), bQuiet = Quietly();
 	for (size_t K = 0; K < H.Map.Doors.size(); ++K) if (bIn) Try(H.Map.Doors[K].At, 1.15f, EDo::OpenDoor, int(K), 0.f, -0.2f);
-	if (!Me.bMasked) return Best;
+	if (!Me.bMasked) { if (bIn && !bOpen) Try(FrontDoor, 1.45f, EDo::OpenDoor, 3, 0.f, -0.2f); return Best; } // locked in at closing time he can let himself out
 	if (H.WayOpened[0] || W.bBackOpen || bIn) Try(BackDoor, 1.5f, EDo::OpenDoor, 4, 0.f, -0.2f); else Try(BackDoor, 1.5f, EDo::PryBack, 0, T.PryTime + (Setup.Counters.count(ECounter::GuardedDoors) ? T.CounterExtra : 0.f));
 	if (W.bShutterOpen || bIn) Try(FrontDoor, 1.45f, EDo::OpenDoor, 3, 0.f, -0.2f); else if (Setup.Counters.count(ECounter::SteelShutter)) Try(FrontDoor, 1.5f, EDo::CrankShutter, 0, T.CrankTime); else Try(FrontDoor, 1.5f, EDo::SmashFront, 0, T.FrontTime);
 	if (bQuiet && !bIn) { Try(SkyOut, 1.4f, EDo::Skylight, 0, T.SkylightTime + (Setup.Counters.count(ECounter::LockedSkylights) ? T.CounterExtra : 0.f)); Try(GrateOut, 1.3f, EDo::Grate, 0, T.GrateTime + (Setup.Counters.count(ECounter::WeldedGrates) ? T.CounterExtra : 0.f)); }

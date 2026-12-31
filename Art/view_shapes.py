@@ -1,5 +1,6 @@
 """What hangs out of the fronts of the houses, as a few boxes, for the eye behind the car in Unreal: the rules know only walls, but awnings, canopies, bays and stairs are drawn before them, and the boards that show the way hang over the pavements.
-Run after district.py and Web/export_district.py models:  python3 Art/view_shapes.py          (needs no Blender; writes Source/NickelRain/Trial/NRViewShapes.h)"""
+Run after every change of a model on a front, of a board or of the plan:  python3 Art/view_shapes.py          (needs no Blender; reads the .fbx files that Unreal gets, writes Source/NickelRain/Trial/NRViewShapes.h)
+With the word check behind it nothing is written: it fails when the file is older than the models. Tools/check_solid.py asks for that every time."""
 import json
 import os
 import sys
@@ -9,9 +10,12 @@ import check_solid as drawn
 CX, CZ, CY, Z0, Z1, LEAST = .5, .25, .2, .8, 6.6, .12       # cells along the front, up and out; heights an eye can have; what sticks out less than LEAST is wall
 
 
+def model(n): return drawn.triangles(f"{ROOT}/{MAN['meshes'][n]['folder']}/{n}.fbx")     # as Unreal gets it
+
+
 def front(name, out=None):
     """How far the model comes out in front of its wall, cell by cell."""
-    d = np.load(f"{ROOT}/Web/build/district/{name}.0.npz"); T = d["P"].reshape(-1, 3, 3); T = T[(T[:, :, 1].min(1) < -LEAST) & (T[:, :, 2].max(1) > Z0) & (T[:, :, 2].min(1) < Z1)]
+    T = model(name); T = T[(T[:, :, 1].min(1) < -LEAST) & (T[:, :, 2].max(1) > Z0) & (T[:, :, 2].min(1) < Z1)]
     if out is None: out = np.zeros((44, int((Z1 - Z0) / CZ) + 1))
     for t in T:
         n = int(max(np.linalg.norm(t[1] - t[0]), np.linalg.norm(t[2] - t[0]), np.linalg.norm(t[2] - t[1])) / .1) + 2; u, v = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, n)); k = u + v <= 1.0001; p = t[0] + u[k][:, None] * (t[1] - t[0]) + v[k][:, None] * (t[2] - t[0])
@@ -52,7 +56,7 @@ def cells(a, e): return [(x, y, z) for x in range(a[0], e[0] + 1) for y in range
 
 def boards():
     """The signs of the way as Unreal gets them (SM_Way_*): what hangs together is one board. And what the rules leave out of the things on the street, from the height on where they stop knowing them."""
-    man = drawn.plan.made(); b = P0["bounds"]; out = []; model = lambda n: drawn.triangles(f"{ROOT}/{man['meshes'][n]['folder']}/{n}.fbx")
+    man = MAN; b = P0["bounds"]; out = []
     for t in drawn.plan.signs(P0, man):
         if t["move"] or t["n"] in ("SM_Way_Corners", "SM_Way_Chalk"): continue     # far roofs, and chalk flat on a wall
         T = model(t["n"]) + np.array([t["x"], t["y"], t["z"]], np.float32); G = []
@@ -71,13 +75,25 @@ def boards():
 
 
 ABOVE = {"SM_StreetLamp": 3.3, "SM_TrafficSignal": 3.6, "SM_StreetClock": 4.1, "SM_Elevated_Bay": 4.0, "SM_WaterTower": Z0}
-P0 = json.load(open(HERE + "/kit_data/district.json"))
+
+
+def posts(name, z=1.45):
+    """The posts of an open front at the height of the eye: from where to where along it each goes, and how deep they stand in the room."""
+    T = model(name); T = T[(T[:, :, 2].min(1) < z) & (T[:, :, 2].max(1) > z) & (np.abs(T[:, :, 0]).max(1) < 5.01)]; P = [(q[:, 0].min(), q[:, 0].max(), q[:, 1].max()) for q in T if .2 < q[:, 1].max() < .5 and np.ptp(q[:, 1]) < .001]; deep = max(p[2] for p in P); out = []
+    for a, b, _ in sorted(p for p in P if p[2] > deep - .01):
+        if out and a < out[-1][1] + .02: out[-1][1] = max(out[-1][1], b)
+        else: out.append([a, b])
+    return out, deep
+
+
+P0 = json.load(open(HERE + "/kit_data/district.json")); MAN = drawn.plan.made()
 B = json.load(open(HERE + "/kit_data/district.json"))["buildings"]; name = lambda b: "Hideout" if b.get("id") == "hideout" else b["kind"]; kinds = sorted({name(b) for b in B}); rows, first = [], [0]
 for k in kinds:
     o = front("SM_Bld_" + k) if k != "Hideout" else np.zeros((44, 24))     # he drives in there
-    for i in range(3 if k in ("Cafe", "Hotel", "VelvetHour") else 0): front(f"SM_Name_{k}_{i}", o)
+    if k != "Hideout" and "SM_House_" + k in MAN["meshes"]: front("SM_House_" + k, o)     # the one with its doors taken out
+    for i in range(3): front(f"SM_Name_{k}_{i}", o) if f"SM_Name_{k}_{i}" in MAN["meshes"] else 0
     rows += boxes(o); first.append(len(rows)); print(k, first[-1] - first[-2], "boxes")
-rows.append((-7, 7, .1, 0, 5)); first.append(len(rows)); kinds.append("Room"); H = [(b, name(b)) for b in B] + [(b, "Room") for b in B if b.get("room") and name(b) != "Hideout"]     # no car goes in, so the eye does not look in through the open front either
+rows.append((-7, 7, .1, 0, 5)); first.append(len(rows)); kinds.append("Room"); POST = posts("SM_House_Cafe"); H = [(b, name(b)) for b in B] + [(b, "Room") for b in B if b.get("room") and name(b) != "Hideout"]     # no car goes in, so the eye does not look in through the open front either
 N0, BOARDS = len(rows), boards(); kinds_, spots = [], []
 for x, y, a, q in BOARDS:
     key = [tuple(round(v, 2) for v in r) for r in q]
@@ -85,7 +101,7 @@ for x, y, a, q in BOARDS:
     spots.append((x, y, a, len(kinds) + kinds_.index(key)))
 print(len(BOARDS), "boards of", len(kinds_), "shapes,", len(rows) - N0, "boxes")
 f = lambda v: f"{v:.2f}".rstrip("0").rstrip(".") + ("f" if "." in f"{v:.2f}".rstrip("0").rstrip(".") else ".f"); wrap = lambda L, n: ",\n\t".join(", ".join(L[i:i + n]) for i in range(0, len(L), n))
-open(ROOT + "/Source/NickelRain/Trial/NRViewShapes.h", "w").write(f"""// Made by Art/view_shapes.py, do not edit: what hangs out of the fronts of the houses, for the eye behind the car. The rules know only the walls.
+TEXT = f"""// Made by Art/view_shapes.py, do not edit: what hangs out of the fronts of the houses, for the eye behind the car. The rules know only the walls.
 #pragma once
 #include "Trial/NRTrialMath.h"
 namespace nrt {{
@@ -95,6 +111,7 @@ constexpr Hang Hangs[] = {{\n\t{wrap(["{" + ", ".join(map(f, r)) + "}" for r in 
 constexpr int HangFrom[] = {{{", ".join(map(str, first))}}}; // {", ".join(kinds)}, then the boards
 constexpr Front Fronts[] = {{\n\t{wrap(["{" + ", ".join((f(b["x"]), f(b["y"]), f(b["yaw"]), str(kinds.index(k)))) + "}" for b, k in H], 8)}}};
 constexpr Front Boards[] = {{\n\t{wrap(["{" + ", ".join((f(x), f(y), f(a), str(k))) + "}" for x, y, a, k in spots], 8)}}};
+constexpr float CafePosts[][2] = {{{", ".join("{" + f(a) + ", " + f(b) + "}" for a, b in POST[0])}}};
 // How far of the way from A to B nothing hangs, 0..1. What A itself stands in does not count.
 inline float Hanging(nr::Pt A, float ZA, nr::Pt B, float ZB) {{
 	float Best = 1.f; const auto Try = [&](const Front& H) {{ const float X = A.X - H.X, Y = A.Y - H.Y; if (X * X + Y * Y > 26.f * 26.f) return;
@@ -102,9 +119,14 @@ inline float Hanging(nr::Pt A, float ZA, nr::Pt B, float ZB) {{
 		for (int I = HangFrom[H.Kind]; I < HangFrom[H.Kind + 1]; ++I) {{ const Hang& G = Hangs[I]; const float Lo[3] = {{G.X0, -G.Out, G.Z0}}, Hi[3] = {{G.X1, -G.In, G.Z1}}; float T0 = -1.f, T1 = Best; for (int K = 0; K < 3 && T0 < T1; ++K) {{ if (std::fabs(D[K]) < 1e-6f) {{ if (O[K] < Lo[K] || O[K] > Hi[K]) T1 = -2.f; continue; }} const float U = (Lo[K] - O[K]) / D[K], V = (Hi[K] - O[K]) / D[K]; T0 = std::max(T0, std::min(U, V)); T1 = std::min(T1, std::max(U, V)); }} if (T0 < T1 && T0 > 0.f) Best = T0; }} }};
 	for (const Front& H : Fronts) Try(H); for (const Front& H : Boards) Try(H); return Best;
 }}
-// Metres to the handrails of a stoop, never more than Most: they stand higher than the rules have the stoop. For the eye on foot.
+// Metres to what stands inside or before a front and is not in the rules, never more than Most: the handrails of a stoop, higher than the rules have the stoop, and the posts between the windows of a cafe, 18 cm deeper than its wall. For the eye on foot.
 inline float RailGap(float X, float Y, float Z, float Most) {{
-	float D = Most; if (Z < 1.6f + Most) for (const Front& H : Fronts) if (H.Kind == {kinds.index("Tenement")}) {{ const float A = X - H.X, B = Y - H.Y; if (A * A + B * B > 9.f) continue; const float C = std::cos(H.Yaw * 0.01745329f), S = std::sin(H.Yaw * 0.01745329f), U = std::fabs(A * C + B * S), V = B * C - A * S; D = std::min(D, std::hypot(std::max({{1.09f - U, 0.f, U - 1.15f}}), std::max({{-1.14f - V, 0.f, V}}), std::max(0.f, Z - 1.46f))); }} return D;
+	float D = Most; if (Z < 3.35f + Most) for (const Front& H : Fronts) if (H.Kind == {kinds.index("Tenement")} || H.Kind == {kinds.index("Cafe")}) {{ const bool bCafe = H.Kind == {kinds.index("Cafe")}; const float A = X - H.X, B = Y - H.Y; if (A * A + B * B > (bCafe ? 36.f : 9.f)) continue; const float C = std::cos(H.Yaw * 0.01745329f), S = std::sin(H.Yaw * 0.01745329f), U = A * C + B * S, V = B * C - A * S;
+		if (!bCafe) D = std::min(D, std::hypot(std::max({{1.09f - std::fabs(U), 0.f, std::fabs(U) - 1.15f}}), std::max({{-1.14f - V, 0.f, V}}), std::max(0.f, Z - 1.46f)));
+		else for (const auto& P : CafePosts) D = std::min(D, std::hypot(std::max({{P[0] - U, 0.f, U - P[1]}}), std::max({{-V, 0.f, V - {POST[1]:.2f}f}}), std::max(0.f, Z - 3.35f))); }} return D;
 }}
 }} // namespace nrt
-""")
+"""
+FILE = ROOT + "/Source/NickelRain/Trial/NRViewShapes.h"
+if "check" in sys.argv: same = open(FILE).read() == TEXT; print("the eye's list of what hangs from the fronts is as the models are" if same else "FAIL Source/NickelRain/Trial/NRViewShapes.h is older than the models or the plan of the town: run  python3 Art/view_shapes.py"); sys.exit(not same)
+open(FILE, "w").write(TEXT)

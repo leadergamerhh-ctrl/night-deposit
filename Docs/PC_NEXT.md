@@ -45,6 +45,17 @@ The rest of repair 4 is on `main` too (rules only, no model or material changed)
 - In the shop in opening hours, mask off, wait until it closes. Do the customers leave one after the other, and does the shutter come down behind the last one?
 - Stand between two cars that wait at the light, shut in on all sides: after a second he squeezes past them sideways. Does an arm or the eye go into a car?
 
+## From the Creative engineer (2026-12-30, 7:45 pm Eastern): the last repairs, please build and look
+
+On `main` since `4be2ca7` and `38aead6` (rules, the camera, the list of shapes; no model or material changed). First the 14 tests, then with your keys script:
+
+- Loud, on foot, stand behind a parked car with two officers on the other side. Do they come round, one from each side, and does it look like people running?
+- Leave your car in Canal Street and wait at the shop door for five minutes. Do drivers pass it or turn round, and do two cars ever slide into each other?
+- Get out beside a parked van and in again, view on the van: is it ever cut open?
+- Stand in the shop's doorway at closing time, mask off. Moreau should show you out and shut the door. Then once locked in inside, mask off: E at the front door lets you out within 25 seconds.
+- Run up and climb the sill of the Comet cafe: does the view go into a post between the windows?
+- Run and slide into a wall: he stops at once.
+
 ## After that: phase 4
 
 The plan is `Docs/PHASE4.md`; it begins with step 1, the heist and the hunt, with cinematic sequences. The Creative engineer writes the contract and puts your part of it here as a new list. If phase 3 is closed and the new list is not here yet, look every 30 minutes and start nothing else.

@@ -174,7 +174,26 @@ static void Bags() { // eight bags in the car: paid, and named in the paper, is 
 		std::printf("bags home, way %d: %d came home, %d lost, $%d of $%d\n", How, R.Bags, R.Lost, R.Gross, Full); T(Got == (How == 5 ? 8 : Want) && R.Bags == Got && R.Lost == 8 - Got && std::abs(R.Gross - Full * Got / 8) <= 1); }
 	{ JobSetup S; Job J(S); LootBag L; L.Id = 900; L.bLoaded = true; J.Bags.push_back(L); J.Stage = EJobStage::Getaway; J.GetawayLost(); T(J.Result.Bags == 1 && J.Result.Lost == 1 && J.Result.Share == 0); } // caught: the paper names what was in the car
 }
-int main() { Bags(); Dragged();
+static void RoundCars() { // his car stands between him and two officers on foot: they run round it, from both sides, and no faster than before. Whoever runs away in time still gets away
+	int N_ = 0, Taken = 0, Both = 0, Away_ = 0, Runs = 0; float Most = 0.f, Fast = 0.f; const Pt Spots[] = {{-29.8f, 8.f}, {-26.f, 30.f}, {0.f, -10.f}, {20.f, -10.f}, {-94.f, -30.f}, {51.f, -40.f}, {80.f, -10.f}, {-60.f, 58.f}, {109.f, 20.f}, {30.f, -78.f}};
+	for (int S = 0; S < 10; ++S) for (int K = 0; K < 4; ++K) for (const bool bFlees : {false, true}) {
+		if (bFlees && K) continue; Room Rm; World W(Rm); auto O = std::make_unique<Drive>(W, uint32_t(900 + S * 10 + K), EHardness::Normal); Drive& D = *O; D.T.Traffic = D.T.People = D.T.Beat = 0; D.bDispatch = false; Dice R(uint32_t(77 + S * 10 + K)); const float Yaw = R.In(-3.1f, 3.1f); const Pt F = Ahead(Yaw), L = LeftOf(F), At = Spots[S]; Pt Me = At - L * 1.45f + F * R.In(-1.2f, 1.2f);
+		if (D.Flat.At(Me) < 0.6f || D.Flat.At(At) < 2.6f) continue; for (Auto& C : D.Cars) if (C.By == EDriver::Traffic || C.At.Dist(At) < 8.f) C.bGhost = true; D.People.clear(); D.AddCar(EAuto(K % 4), At, Yaw, EDriver::None); D.SetFoot(Me, F, 0.f, true, false); D.Step(); 
+		for (int Q = 0; Q < 2; ++Q) { Walker P; P.Id = 900 + Q; P.Kind = 1; P.At = P.Was = P.Last = At + L * (4.5f + float(Q)) + F * (float(Q) - 0.5f); P.Want = EWant::Hunt; D.People.push_back(P); } D.Heat = 3; D.LastSeen = Me; D.Unseen = 0.f; D.Getaway = EGetaway::OnFoot; float T_ = 0.f, Hand[2] = {};
+		std::vector<Pt> Way = bFlees ? W.Path(Me, D.Hideout.Dist(Me) > 60.f ? D.Hideout : Pt{100.f, 0.f}) : std::vector<Pt>{}; const float End = bFlees ? 6.f : 60.f;
+		for (; T_ < End && D.Getaway != EGetaway::Arrested; T_ += Drive::H) { float Go = 0.f; if (T_ > 0.5f) while (!Way.empty()) { const Pt To = Way[0] - Me; const float G = Len(To); if (G < 0.12f) { Way.erase(Way.begin()); continue; } Me = Me + To * (std::min(G, 5.6f * Drive::H) / G); Go = 5.6f; break; }
+			D.SetFoot(Me, F, Go, true, false); D.Heat = 3; Pt Was[2]; for (int Q = 0; Q < 2; ++Q) Was[Q] = D.People[size_t(Q)].At; D.Step(); D.Cues.clear(); D.Meets.clear(); for (int Q = 0; Q < 2; ++Q) { const Walker& P = D.People[size_t(Q)]; Fast = std::max(Fast, Len(P.V)); if (std::fabs(Dot(P.At - At, L)) < 1.2f && !Hand[Q]) Hand[Q] = Dot(P.At - At, F); } }
+		if (bFlees) { ++Runs; Away_ += D.Getaway != EGetaway::Arrested; continue; } ++N_; Taken += D.Getaway == EGetaway::Arrested; Most = std::max(Most, T_); Both += Hand[0] * Hand[1] < 0.f;
+	}
+	std::printf("a car between him and two officers: %d of %d times taken, after %.1f s at most, %d times from both sides, top speed %.1f m/s; he runs: %d of %d times free after 6 s\n", Taken, N_, double(Most), Both, double(Fast), Away_, Runs); T(N_ > 25); T(Taken == N_); T(Most < 15.f); T(Both * 2 > N_); T(Fast < 4.9f); T(Away_ == Runs);
+}
+static void Ring() { // four cars stand so close round him that nobody gets in or out: he gives up, and the chase does not go on for ever
+	for (const bool bOpen : {false, true}) { Room Rm; World W(Rm); auto O = std::make_unique<Drive>(W, 31u, EHardness::Normal); Drive& D = *O; D.T.Traffic = D.T.People = D.T.Beat = 0; D.bDispatch = false; const Pt At{20.f, -10.f}; for (Auto& C : D.Cars) if (C.By == EDriver::Traffic || C.At.Dist(At) < 12.f) C.bGhost = true; D.People.clear(); D.SetFoot(At, {0.f, 1.f}, 0.f, true, false);
+		for (int K = 0; K < (bOpen ? 3 : 4); ++K) { const Pt F = Ahead(float(K) * 1.5708f); D.AddCar(EAuto::Sedan, At + F * 1.9f + LeftOf(F) * 1.75f, float(K) * 1.5708f + 1.5708f, EDriver::None); } D.Step(); for (int Q = 0; Q < 2; ++Q) { Walker P; P.Id = 900 + Q; P.Kind = 1; P.At = P.Was = P.Last = At + Pt{float(Q) - 0.5f, 7.f}; P.Want = EWant::Hunt; D.People.push_back(P); }
+		D.LastSeen = At; D.Unseen = 0.f; D.Getaway = EGetaway::OnFoot; float T_ = 0.f; for (; T_ < 60.f && D.Getaway != EGetaway::Arrested; T_ += Drive::H) { D.SetFoot(At, {0.f, 1.f}, 0.f, true, false); D.Heat = 3; D.Step(); D.Cues.clear(); }
+		std::printf("a ring of cars round him%s: %s after %.1f s\n", bOpen ? ", open on one side" : "", D.Getaway == EGetaway::Arrested ? "arrested" : "still going on", double(T_)); T(D.Getaway == EGetaway::Arrested); T(T_ < 20.f); }
+}
+int main() { Bags(); Dragged(); RoundCars(); Ring();
 	OneTown(); Standers(); BackAgain(); LetGo(); Traffic(); Crossing(); Arrivals(); BackDoor(); People(); Friends(); Taps(); Shells(); Slides(); Fronts(); Pockets(); Openings(); DrillShown(); Besieged();
 	std::printf("foot_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }
