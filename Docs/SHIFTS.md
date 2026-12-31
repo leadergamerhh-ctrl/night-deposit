@@ -43,6 +43,15 @@ Start with the bar of the current phase (ten blocks and a percentage) and what c
 
 ## Where it stopped
 
+**2026-12-30, 8:00 pm Eastern (01:00 UTC).** Phase 3 stands at 80 %. `main` holds everything that is finished and nothing else; no agent runs.
+
+- Finished in this shift, on `main`: traffic (`30f861e`), bags that come home (`93a8c00`), repair 4 (`bbd9938`), the slide at a wall (`1a13163`), police on foot and cars left in the road (`38aead6`), the eye beside vans, the list of shapes and the shop door (`4be2ca7`), and all of the PC's work up to `c3b11b1`.
+- Test round 5: Unreal nothing left to repair, on foot and by car smaller faults, repaired. Last test after that: on foot nothing left; **by car one fault: his car left in the lane in front of the shop locks the crossing** (14 of 60 tries over 120 s).
+- **Take up here:** branch `shift-wip-2026-12-30b`, `Docs/WIP_CROSSING.md` (half repaired, 8 of 60; not tested with `run.sh`), tools under `wip/` there. Then all checks, one tester by car, close phase 3, phase 4 step 1 (`night-deposit-phase4-step1.js`).
+- On the PC: `32f88b9` with the last repairs is fetched, not built. Its list stands in `Docs/PC_NEXT.md`.
+- For phase 4, from the testers: loud jobs by keys on normal are harder (19 of 50 paid, 31 before); circling a car at a jog keeps every officer off; quiet jobs on hard are lost by the test player; three officers arrest in 0.7 s.
+- Open with the owner: one whole loud job by a person; the references for the gameplay (reminder 9:00 pm).
+
 **2026-12-30, afternoon: both chats build** (`CLAUDE.md` rule 17). The run named below is resumed at 3:00 pm; the part of the PC stands in `Docs/PC_NEXT.md`.
 
 **2026-12-30, 10:00 Eastern (15:00 UTC).** Phase 3 stands at 80 %. Nothing is unfinished in the repo: repairs 2 (a868f9a) and 3 (9b44f8c) are on `main`, all checks that work without Unreal passed.
