@@ -405,15 +405,44 @@ The screen is ready: a small moon with the name within 12 m while they hunt him,
 
 Free places at a wall without a car, seen the same way: (-72.2, -49.1), (-3.9, -49.1), (-44.6, -36.3), (92.9, -32.8), (-13.2, -36.4), (-9.9, -52.6). The crates that stand in the town are too low to hide a man, so I will build a piece for each kind (`ENook`) that stands against the wall, as soon as the places are settled. They need a box in the rules, or people walk through them.
 
-### Points 9 to 12 and 14
+### Point 9: the way for the car and the shop that changes
 
-In work or not begun; what is done gets its own part here.
+New models in `Art/unreal/make_town.py`, set `night` (`blender -b -P Art/unreal/make_town.py -- night`): two gate leaves with a sign, posts, a chain with a padlock and the same chain on the ground, a mink and a fox coat with a price tag, a slate board with a knife switch, a card "Out of order". `ANRTown::ShowNight` in `NRTownShop.cpp` sets them by `S.Plan`: gate at x 8.4 (y 12.05 and 16.35, open to 88 degrees by `BarDone`), both coats at the pair of `Furs`, gone when `S.Shelf[3]` or `[4]` is 2, second switch with the card on the old fuse box when `Lever` is 1. The van is drawn by the game part, nothing of it here.
+
+- Step before the goal: `StepTexts[Task]` stands in the place of the goal with "First" above it, the mark goes to `TaskX`, `TaskY`, seconds from `TaskLeft`. New steps need only their words in `StepTexts`.
+- Seen in the real shop with numbers set by hand (`nr.Night furs lever bar done`, `nr.Plan task x y left staff left warned bar done`, only for testers): gate shut, half open and open; all five fur places; switch and card; the step words for van, gate and "sent out". **Not seen:** any of it moved by the rules, because they are not on this branch yet; the knife going down when the lever is pulled.
+- Three weakest things, first look: the coats looked like checked shirts (now tufts of fur, seen again: good); the gate is dark at night, only the red of the car lights shows the chain (left so, the mark points to it); the chain on the ground is hardly visible.
+- Pictures: `s9_gate_chain.jpg`, `s9_fur_and_switch.jpg`, `s9_fur_on_shelf.jpg`.
+
+### Point 10: staff only
+
+"Staff only. Go back to the shop" with the seconds, only while it is quiet. The clerk (400) looks at him and shows the back door with the arm on that side. The words were seen by walking in with the shop open, from the rules' own `Staff`. The gesture was seen only with a test switch, now out again: from the back room the open door hides the clerk. `StaffLeft` was seen only set by hand. Picture: `s10_clerk_shows_door.jpg` (test switch, so the goal there is still the old one).
+
+### Point 11: same night again, and the bed
+
+Buttons "Try again, same night" and "A new night" in the paper, "Try again, same night" and "Start a new night" on the pause page. Sleeping: dark, a clock whose hands run to the new hour, then light again, 4.2 seconds (`nr.Sleep 1` for the evening). Buttons and clock seen; **the buttons were not pressed in the real game**, and the prompt at the bed was not seen: nothing sets `ENear::Bed` yet, and the use key does not call `Flow::Sleep` there.
+
+### Point 12: words for the new events
+
+StaffAlarm, WayBlocked, WayClear, CarFar, SquadTurns, NotByDay, NotNow, Slept and StoreOpens (only for Moreau's, within 30 m). Without words on purpose: SpecialActs (the ring closes at that moment and there is a sound), SceneStarts, SceneEnds, DayPart. `EGoal` and `EFact` did not grow. Only Slept was seen; the others are not sent yet or were not met.
+
+### Point 14, the part that is possible now
+
+Hour in the lower right corner on foot and on the map (`s14_map_hour.jpg`), prompts for `Bed` and `Store`. Waiting for the rules: `BedTo`, `Shut`, `CanAgain`, `Visiting`, `MarksOf`, `Rolling`, the row `films`.
+
+Tests after points 9 to 12: new build, 13 clean, 1 known warning (`EndPlay` in Metrics), 0 failed.
 
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
 
 ## For the Creative engineer
+
+**Phase 4, from point 9:**
+
+- **The second switch at (3.3, 6.0) is exactly before the stock room door**, so it cannot hang on a wall there. It hangs now on the glass wall right of that door, at (3.86, 6.70), 1.42 m high. Please let `Fuse()` for `Lever` 1 be (3.4, 6.1) or leave it: he can reach it from there. The way from the fuse box to the shop does not cross it.
+- A fur in the window place hangs before the small radio with the lamp at (3.65, 1.15), one on a shelf before the goods. Stand places 0.6 m in front of them are free.
+- The bed needs `ENear::Bed` and the use key to call `Flow::Sleep`.
 
 **Phase 4, from point 3:**
 

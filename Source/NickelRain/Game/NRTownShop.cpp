@@ -4,6 +4,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "HAL/IConsoleManager.h"
 
 void ANRTown::BeginShop()
 {
@@ -108,6 +109,71 @@ void ANRTown::ShowCard(const nrg::Moment& M, bool bAtOnce)
 	W->CardAt = bAtOnce ? To : FMath::FInterpConstantTo(W->CardAt, To, M.WorldDt, 1.1f);
 	const float K = W->CardAt * W->CardAt * (3.f - 2.f * W->CardAt);
 	Card->SetRelativeLocationAndRotation(FVector(33., -1.6, 172.), FRotator(0., K * 180., 0.));
+}
+
+#if !UE_BUILD_SHIPPING
+// For testers. nr.Night 2 1 2 0.5: furs in place 2, the switch in place 1, a gate (2) half open. -1 leaves a number as the rules have it. The rules hear nothing of it
+static float TryNight[4] = {-1.f, -1.f, -1.f, -1.f};
+static FAutoConsoleCommand SetNight(TEXT("nr.Night"), TEXT("furs lever bar done"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { for (int32 K = 0; K < 4; ++K) TryNight[K] = A.IsValidIndex(K) ? FCString::Atof(*A[K]) : -1.f; }));
+#endif
+
+/** What the seed of the night has chosen: the gate across the alley with its chain, where the two furs hang, on which wall the main switch is. */
+void ANRTown::ShowNight(const nrg::Moment& M, bool bAtOnce)
+{
+	enum { PostA, PostB, LeafA, LeafB, Chain, Fallen, Mink, Fox, Board, Knife, Note, Count };
+	struct FHook { float X, Y, Z, Yaw; }; // Yaw in degrees as the rules count: 0 looks towards -y, 90 towards +x
+	static constexpr FHook Rack{3.33f, 3.15f, 1.36f, -90.f}, Wardrobe{3.62f, 5.35f, 1.80f, -90.f}, Window{3.68f, 1.15f, 1.50f, -90.f}, Front{-3.62f, 1.7f, 1.80f, 90.f}, Rear{-3.62f, 4.6f, 1.80f, 90.f};
+	static constexpr FHook Furs[4][2] = {{Rack, Wardrobe}, {Window, Wardrobe}, {Front, Rack}, {Rear, Window}}; // the pairs of jobmap::Furs
+	static constexpr FHook Hinge[2] = {{8.4f, 12.05f, 0.f, 90.f}, {8.4f, 16.35f, 0.f, -90.f}}, Switch{3.86f, 6.70f, 1.42f, 0.f};
+	float F = M.S.Plan.Furs, L = M.S.Plan.Lever, Bar = M.S.Plan.Bar, Done = M.S.Plan.BarDone;
+#if !UE_BUILD_SHIPPING
+	if (TryNight[0] >= 0.f) F = TryNight[0];
+	if (TryNight[1] >= 0.f) L = TryNight[1];
+	if (TryNight[2] >= 0.f) Bar = TryNight[2];
+	if (TryNight[3] >= 0.f) Done = TryNight[3];
+#endif
+	const auto At = [](const FHook& H, float Turn = 0.f) { return FTransform(FRotator(0., -(H.Yaw + Turn), 0.), NRPlace::At(H.X, H.Y, H.Z)); };
+	if (NightParts.IsEmpty())
+	{
+		static const TCHAR* const Names[Count] = {TEXT("SM_Gate_Post"), TEXT("SM_Gate_Post"), TEXT("SM_Gate_Leaf"), TEXT("SM_Gate_Leaf"), TEXT("SM_Gate_Chain"), TEXT("SM_Gate_ChainDown"), TEXT("SM_Fur_Mink"), TEXT("SM_Fur_Fox"), TEXT("SM_Switch_Board"), TEXT("SM_Switch_Knife"), TEXT("SM_Switch_Card")};
+		for (const TCHAR* Name : Names) NightParts.Add(Piece(Name, TEXT("Town")));
+		NightParts[PostA]->SetWorldTransform(At(Hinge[0]));
+		NightParts[PostB]->SetWorldTransform(At(Hinge[1]));
+		NightParts[Chain]->SetWorldTransform(At({8.4f, 14.2f, 0.f, 90.f}));
+		NightParts[Fallen]->SetWorldTransform(At({8.4f, 14.2f, .01f, 90.f}));
+		NightParts[Board]->SetWorldTransform(At(Switch));
+		for (int32 K = 0; K < MoverMeshes.Num(); ++K)
+			if (W->Movers[K].Move.Id == "fusebox_door")
+			{
+				const FBoxSphereBounds B = MoverMeshes[K]->Bounds; // it hangs on the front of the closed door, which looks towards -x
+				NightParts[Note]->SetWorldTransform(FTransform(FRotator(0., 90., 0.), FVector(B.Origin.X - B.BoxExtent.X - .4, B.Origin.Y, B.Origin.Z + B.BoxExtent.Z * .55)));
+				NightParts[Note]->AttachToComponent(MoverMeshes[K], FAttachmentTransformRules::KeepWorldTransform);
+			}
+	}
+	const auto See = [this](int32 K, bool bOn) { if (NightParts[K]->IsVisible() != bOn) NightParts[K]->SetVisibility(bOn); };
+	const bool bGate = int32(Bar) == int32(nr::EBar::Gate);
+	for (int32 K : {PostA, PostB, LeafA, LeafB}) See(K, bGate);
+	See(Chain, bGate && Done <= 0.f);
+	See(Fallen, bGate && Done > 0.f);
+	if (bGate)
+	{
+		const float Turn = 88.f * nrw::Soft(Done);
+		NightParts[LeafA]->SetWorldTransform(At(Hinge[0], Turn));
+		NightParts[LeafB]->SetWorldTransform(At(Hinge[1], -Turn));
+	}
+	const int32 Pair = FMath::Clamp(int32(F), 0, 3);
+	for (int32 I = 0; I < 2; ++I)
+	{
+		See(Mink + I, M.S.Shelf[3 + I] < 2.f || M.Game.Screen == nrg::EScreen::Roam);
+		NightParts[Mink + I]->SetWorldTransform(At(Furs[Pair][I]));
+	}
+	const bool bWall = L >= .5f;
+	See(Board, bWall);
+	See(Knife, bWall);
+	See(Note, bWall);
+	const float To = M.S.Power < 1.f || M.S.PowerBack < 1.f ? 1.f : 0.f;
+	W->KnifeAt = bAtOnce ? To : FMath::FInterpTo(W->KnifeAt, To, M.WorldDt, 9.f);
+	NightParts[Knife]->SetWorldTransform(FTransform(NRTownTo::Turned('X', W->KnifeAt * 120.f / nrw::Deg), NRPlace::At(Switch.X, Switch.Y - .046f, Switch.Z)));
 }
 
 /** The shop hangs up a steel shutter when it has learned that somebody comes through the front. */

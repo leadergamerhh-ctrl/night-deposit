@@ -368,6 +368,8 @@ static FString GoTo;
 static FAutoConsoleCommand GoAt(TEXT("nr.At"), TEXT("x y: stand there"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("at ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoNook(TEXT("nr.Nook"), TEXT("number [1: inside]"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("nook ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoSpot(TEXT("nr.Spot"), TEXT("x y [1: inside]"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("spot ") + FString::Join(A, TEXT(" ")); }));
+static FAutoConsoleCommand GoPlan(TEXT("nr.Plan"), TEXT("task x y left staff left warned bar done: the small step on the screen, nothing in the rules. Without numbers: off"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("plan ") + FString::Join(A, TEXT(" ")); }));
+static FAutoConsoleCommand GoSleep(TEXT("nr.Sleep"), TEXT("[1: until evening] as in the bed of the hideout"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("sleep ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoWanted(TEXT("nr.Wanted"), TEXT("the hunt begins"), FConsoleCommandDelegate::CreateLambda([] { GoTo = TEXT("wanted"); }));
 #endif
 
@@ -406,7 +408,13 @@ void ANRScreen::Show(const nrg::Moment& M)
 			UE_LOG(LogNRScreen, Display, TEXT("NR_NOOK %d %s at %.1f %.1f: wall %.2f m away, free %.1f m"), bNook ? int32(N(1)) : -1, bNook ? UTF8_TO_TCHAR(Q.Name) : TEXT("a new place"), Is.X, Is.Y, D.Flat.At(Is), Best);
 			To = Is; if (N(bNook ? 2 : 3) > 0.f) std::swap(At, To); // from inside, looking out
 		}
-		if (L[0] == TEXT("wanted")) { nr::Drive& X = const_cast<nr::Drive&>(D); X.Crime(nr::ECrime::RamPolice, X.Spot()); X.Heat = FMath::Max(X.Heat, 2); X.Known = 1.f; X.Unseen = X.Cool = 0.f; X.bSeen = true; X.LastSeen = X.Spot(); } // also when nobody was near
+		if (L[0] == TEXT("sleep")) G.Sleep(N(1) > 0.f);
+		else if (L[0] == TEXT("plan"))
+		{
+			static nr::HeistShow Try; Try = nr::HeistShow(); W.Hud.TryPlan = L.Num() > 1 ? &Try : nullptr;
+			Try.Task = N(1); Try.TaskX = N(2); Try.TaskY = N(3); Try.TaskLeft = N(4); Try.Staff = N(5); Try.StaffLeft = N(6); Try.Warned = N(7); Try.Bar = N(8); Try.BarDone = N(9);
+		}
+		else if (L[0] == TEXT("wanted")) { nr::Drive& X = const_cast<nr::Drive&>(D); X.Crime(nr::ECrime::RamPolice, X.Spot()); X.Heat = FMath::Max(X.Heat, 2); X.Known = 1.f; X.Unseen = X.Cool = 0.f; X.bSeen = true; X.LastSeen = X.Spot(); } // also when nobody was near
 		else { const float Yaw = FMath::Atan2(-(To.X - At.X), To.Y - At.Y); G.World.Place(At.X, At.Y, Yaw); G.View.Face(Yaw); }
 	}
 #endif

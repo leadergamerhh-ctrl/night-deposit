@@ -47,7 +47,7 @@ struct FNRTownWork
 	nrw::Smoke Smoke;
 	nrw::Shutter Shutter;
 	bool bShutter = false;
-	float CardAt = 1.f; // 0 "Open" to the street, 1 "Closed"
+	float CardAt = 1.f; float KnifeAt = 0.f; // 0 "Open" to the street, 1 "Closed"
 	// the hour of the city
 	struct FDusk { float Full = 0.f, When = 0.f; bool bSign = false, bOn = true; };
 	TArray<FDusk> Dusk;

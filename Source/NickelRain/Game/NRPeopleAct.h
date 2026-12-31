@@ -44,7 +44,7 @@ public:
 	void Hit(float DirX, float DirY, float K) { const V L = Rz(-Face) * V{DirX, DirY, 0.f}; const float N = std::hypot(L.X, L.Y); if (N < 1e-4f) return; PushX = L.X / N; PushY = L.Y / N; Fx.S += PushX * K * 7.f; Fy.S += PushY * K * 7.f; Fx.S = Clamp(Fx.S, -9.f, 9.f); Fy.S = Clamp(Fy.S, -9.f, 9.f); } // Dir: the way the shot flies, in the frame of the rules
 
 	// Tick is nrg::Person as it is in this picture. EyeX, EyeY: the player, whom people near him look at. bHat: his hat can fall off
-	static constexpr int Himself = 990, PutsMaskOn = 128; // the player as a person, seen only in cinematic sequences and in the opening; and the flag while he lifts the mask to his face
+	static constexpr int Himself = 990, PutsMaskOn = 128, ShowsDoor = 256; static constexpr float OutX = 3.1f, OutY = 6.75f; /* the way out of the back room */ // the player as a person, seen only in cinematic sequences and in the opening; and the flag while he lifts the mask to his face
 	float MaskK = 1.f;                                    // 0 the mask is still in his hands before the chest, 1 on his face
 	V MaskFrom() const { return V{0.f, -.17f - .06f * MaskK, -.40f} * (1.f - MaskK); } // how far it is from its place
 	void Step(const nrg::Person& P, float Dt, float EyeX, float EyeY, bool bHat = true) {
@@ -82,7 +82,7 @@ public:
 private:
 	static float Drop(float Ducked) { return .985f - .45f * Ducked; } // from the eyes of somebody in a car down to its floor
 	enum class EMain : uint8_t { Up, Struck, Punch, Knees, Tied, Kneel, Wounded, Fallen, Cower, Drive }; // bodies that do not share their legs. Up: everything on two feet
-	enum class ECarry : uint8_t { Free, Gun, HandsUp, Phone, Use, Throw, Behind, Neck, Help, Wound, Shield, Rest, Mask }; // what the arms are for
+	enum class ECarry : uint8_t { Free, Gun, HandsUp, Phone, Use, Throw, Behind, Neck, Help, Wound, Shield, Rest, Mask, Point }; // what the arms are for
 	EMain Main = EMain::Up; ECarry Arms_ = ECarry::Free;
 	Pose FromC, LastC; Grip FromG[2], LastG[2]; Spot FromGun, LastGun; Coat Tails;
 	struct Off { V At; float Yaw = 0.f, Pitch = 0.f, Toe = 0.f, Free = 0.f; V Knee; } Away[2], Began[2]; float LockX[2] = {}, LockY[2] = {}, LockYaw[2] = {}, StepT[2] = {-1.f, -1.f}, StepFor[2] = {.3f, .3f}; bool Was[2] = {}, bPlaced = false;
@@ -96,6 +96,7 @@ private:
 	}
 	static ECarry CarryOf(const nrg::Person& P) {
 		if (P.Flags & PutsMaskOn) return ECarry::Mask;
+		if (P.Flags & ShowsDoor && P.Gun < 0 && (P.Pose == nr::EPose::Stand || P.Pose == nr::EPose::Walk)) return ECarry::Point; // the clerk sends somebody out
 		using enum nr::EPose; switch (P.Pose) { case nr::EPose::HandsUp: return ECarry::HandsUp; case nr::EPose::Phone: return ECarry::Phone; case nr::EPose::Use: return ECarry::Use; case nr::EPose::Throw: return ECarry::Throw; case nr::EPose::Tied: return ECarry::Behind; case nr::EPose::Knees: return ECarry::Neck; case Revive: return ECarry::Help; case Downed: return P.Crew() ? ECarry::Wound : ECarry::Free; case nr::EPose::Cower: return ECarry::Shield; case nr::EPose::Drive: return ECarry::Rest;
 			case Dead: case nr::EPose::Punch: return ECarry::Free; default: return P.Gun >= 0 ? ECarry::Gun : ECarry::Free; }
 	}
@@ -197,6 +198,7 @@ private:
 		}
 		switch (Arms_) {
 		case ECarry::HandsUp: { const float Tr = .006f * std::sin(Clock * 21.f); for (int S = 0; S < 2; ++S) { const float K = S ? -1.f : 1.f; G[S] = HandAt(S, (S ? ShR : ShL) + V{K * .135f, -.11f, .335f + Tr + .012f * Swing(Clock * .4f)}, {-K * .10f, -.06f, 1.f}, {K * .12f, 1.f, .1f}, {K, .15f, -.55f}); C.A[S].Curl = 8.f; C.A[S].Thumb = 0.f; } break; }
+		case ECarry::Point: { V D = Rz(-Face) * V{OutX - X, OutY - Y, 0.f}; D = Unit(V{Clamp(D.X, -9.f, 9.f), std::min(D.Y, .15f * std::fabs(D.X)), .02f}); const float Jab = .035f * std::max(0.f, Swing(Clock * 1.1f)); const int Q = D.X > 0.f ? 0 : 1; const float K = Q ? -1.f : 1.f; G[Q] = HandAt(Q, (Q ? ShR : ShL) + D * (.50f + Jab) + V{0.f, 0.f, -.02f}, D, {0.f, -.2f, -1.f}, {K * .5f, .3f, -.8f}); C.A[Q].Curl = 14.f; C.A[Q].Thumb = 10.f; break; } // with the arm on the side of the door
 		case ECarry::Neck: for (int S = 0; S < 2; ++S) { const float K = S ? -1.f : 1.f; G[S] = HandAt(S, B.On(Head, {K * .105f, .075f, 1.665f}), {-K * .82f, .42f, .22f}, {K * .35f, .9f, .1f}, {K, .05f, -.05f}); C.A[S].Curl = 34.f; } break;
 		case ECarry::Behind: for (int S = 0; S < 2; ++S) { const float K = S ? -1.f : 1.f; G[S] = HandAt(S, B.On(Spine1, {K * .055f, .185f, 1.03f - (S ? .03f : 0.f)}), {-K * .75f, .10f, -.66f}, {K * .1f, -.95f, 0.f}, {K * .75f, .8f, -.2f}); C.A[S].Curl = 38.f; } break;
 		case ECarry::Phone: { const Spot Ph{B.On(Head, {-.112f, -.030f, 1.640f}), B.D[Head] * Upright({0.f, .38f, 1.f}, {1.f, -.10f, 0.f})}; G[1] = GripOn(1, {Ph.At + Ph.Turn * V{0.f, .012f, 0.f}, Ph.Turn}, {-.75f, -.45f, -.8f}); Give(EHeld::Phone, Ph); C.A[1].Curl = 62.f; C.A[1].Thumb = 34.f; C.HeadRoll -= 4.f; if (P.bWalker) { G[0] = HandAt(0, B.On(Spine3, {.10f, -.36f, 1.30f + .02f * Swing(Clock * .7f)}), {-.55f, -.62f, .35f}, {.45f, .2f, .8f}, OutL, .9f); C.A[0].Curl = 20.f; } break; }

@@ -85,6 +85,7 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> ShutterFoot;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> ShutterFrame;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Card;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> NightParts; // what differs from night to night: gate, furs, second switch
 	UPROPERTY() TArray<TObjectPtr<USceneComponent>> RoomParts;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> RoomCones;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> RoomTargets;
@@ -108,6 +109,7 @@ private:
 	void Break(int32 K, const FVector& At, const FVector& Way);
 	void ShowShutter(const nrg::Moment& M, bool bAtOnce);
 	void ShowCard(const nrg::Moment& M, bool bAtOnce);
+	void ShowNight(const nrg::Moment& M, bool bAtOnce);
 
 	// NRTownCars.cpp
 	void BeginCars();
