@@ -394,7 +394,7 @@ private:
 		if (BellIn > 0.f && !bLoud) {
 			const Guard* G = Find(BellBy);
 			if (!G || !G->Up()) BellIn = 0.f; // stopped in time
-			else if (G->Stagger > 0.3f) return; // delayed, no more than that
+			else if (G->Stagger > 0.3f || (bJob && (G->WindUp > 0.f || G->Recover > 0.f) && !G->bAiming)) return; // delayed, no more than that. In a job he cannot strike and press the button with the same hand
 			else if ((BellIn -= Dt) <= 0.f && Map.Power[1]) {
 				bBell = bBellUsed = true; BellFor = T.BellRinging; Say(ECue::BellRings, G->Id, G->At);
 				CallPolice(bLineCut ? T.PoliceAfter * 2.2f : T.PoliceAfter);

@@ -208,7 +208,7 @@ private:
 	Pt FollowSpot(int I) const;
 	bool Doorway(Pt P) const;
 	void DropMate(int I);
-	bool Standing() const;
+	bool Standing() const; bool LastOne(float Dt); float LastFor = 0.f; bool bLastOne = false; // all four on the ground: once in a job one of them gets up again by himself
 	// people, clock, drill, car, NRJobPeople.h
 	void StepPeople(float Dt);
 	void StepClock(float Dt);

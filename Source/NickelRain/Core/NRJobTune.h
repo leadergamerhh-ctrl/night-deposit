@@ -41,6 +41,7 @@ struct JobTune {
 	float TellLeast = 0.35f, FarHit = 1.f, BreachTime = 2.6f, GasEvery = 16.f, GasRadius = 2.6f, GasTime = 11.f, GasHurt = 5.f, CampRadius = 3.f, CampTime = 22.f, PowerCutTime = 6.f;
 	float ShareDelay = 0.8f, VoiceFar = 16.f, Forget = 14.f, PressAfter = 3.f, GiveUpHealth = 0.35f;
 	float DownBreath = 3.f, DownNear = 16.f;                     // when one of the crew falls, the policemen round him do not fire for so long
+	float LastWait = 2.6f, LastBreath = 3.f;                    // all four on the ground: so long until one of them, once in a job, gets up again by himself, and so long the policemen near him hold their fire
 	int LiveShooters = 4;                                       // how many may fire at the player in the same moment
 	// crew
 	float MateHealth = 122.f, MateArmour = 60.f, MateReact = 0.55f, MateError = 0.065f, MateDamage = 0.38f, MateBurst = 1.2f, MateTaken = 0.55f, MateDownTime = 45.f; int MateDowns = 4;

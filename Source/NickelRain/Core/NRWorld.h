@@ -1,7 +1,7 @@
 // Night Deposit core: the open district and the shop as one place to walk, look, hide and drive in.
 #pragma once
 #include "NRDistrictMap.h"
-#include "NRHunt.h"
+#include "NRNooks.h"
 #include "NRRoom.h"
 #include <cstring>
 #include <functional>

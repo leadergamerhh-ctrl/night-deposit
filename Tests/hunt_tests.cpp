@@ -27,6 +27,12 @@ struct Scene : Town { // an empty town: he and those who are put into it
 	int Heard(EDriveCue C) const { return Said[int(C)]; } bool Taken() const { return D->Getaway == EGetaway::Arrested; }
 };
 static const Pt Yard{-40.f, 31.f}, Lane{20.f, -10.f};
+static void Fury() { // whoever shoots at them is shot at: more often, and it hurts more. Whoever does not attack is left as he was
+	float Hurt[2] = {}; int Fires[2] = {}; for (int K = 0; K < 2; ++K) for (uint32_t Seed = 60; Seed < 72; ++Seed) { Scene Q(Seed); Drive& D = *Q.D; D.bDispatch = false; Q.Officer(Lane + Pt{14.f, 0.f}); Q.Wanted(2, Lane); for (int I = 0; I < 60 * 6 && !Q.Taken(); ++I) { D.People.back().At = Lane + Pt{14.f, 0.f}; if (K && I % 120 == 0) D.Trail.Attack(); T(D.Trail.Furious() == (K == 1)); D.SetFoot(Lane, {1.f, 0.f}, 0.f, true, true); Q.Go(); Hurt[K] += D.Me.Hurt; D.Me.Hurt = 0.f; } Fires[K] += Q.Heard(EDriveCue::OfficerFires); }
+	std::printf("an officer 14 m away, 72 s: %d shots and %.0f points at one with a gun in his hand, %d and %.0f at one who attacks\n", Fires[0], double(Hurt[0]), Fires[1], double(Hurt[1])); T(Fires[1] > Fires[0]); T(Hurt[1] > Hurt[0] * 2.f);
+	Scene Q(73); Q.D->Heat = 2; Q.D->Trail.Attack(); for (int I = 0; I < 60 * 11; ++I) { Q.D->Heat = 2; Q.D->Unseen = 0.f; Q.Foot(Lane); Q.Go(); } T(!Q.D->Trail.Furious()); // it passes
+	Scene S(74); Drive& D = *S.D; S.Officer(Lane + Pt{8.f, 0.f}); S.Wanted(2, Lane); S.Foot(Lane); D.ShootAt(Lane, {1.f, 0.f}, 34.f, 30.f); T(D.People.back().Want != EWant::Down); D.ShootAt(Lane, {1.f, 0.f}, 34.f, 30.f); T(D.People.back().Want == EWant::Down); // two hits for a policeman
+}
 static void Bar() { // how long it lasts: one bar, longer with the level and with the heat
 	const float Want[3] = {26.f, 34.f, 44.f}; for (int L = 0; L < 3; ++L) for (int Heat = 1; Heat < 4; ++Heat) {
 		Scene Q(3, EHardness(L)); Q.Foot(Lane); Q.Wanted(Heat, Lane); int Old = Heat, Falls = 0; bool bStep = true; while (Q.D->Heat > 0 && Q.Clock_ < 90.f) { Q.Go(); if (Q.D->Heat != Old) { bStep &= Q.D->Heat == Old - 1; ++Falls; Old = Q.D->Heat; } }
@@ -98,4 +104,4 @@ static void Eye() { // the camera behind the car goes over a van that stands the
 	for (int K = 0; K < 600; ++K) { auto& C = D.Cars[size_t(V)]; C.At = C.Was = At + Pt{20.f - 0.04f * float(std::min(K, 340)), 0.f}; D.Cars[size_t(D.Mine)].At = At; D.Cars[size_t(D.Mine)].V = {}; D.Wheel = {}; Was = D.Cam.EyeZ; Q.Go(); if (K > 60) Jump = std::max(Jump, std::fabs(D.Cam.EyeZ - Was)); if (D.Gap(C, D.Cam.Eye) < 0.05f) { bOver = true; Low = std::min(Low, D.Cam.EyeZ); } }
 	T(bOver); T(Low > 2.7f); T(Jump < 0.06f);
 }
-int main() { Words(); Hiding(); Unseen(); Bar(); Glimpse(); Weary(); Stands(); ThrownOut(); Grip(); Shots(); Nook_(); OtherCar(); Dark(); Searching(); Tear(); Bullets(); Theft(); Eye(); std::printf("hunt_tests: %d passed, %d failed\n", Pass, Fail); return Fail != 0; }
+int main() { Words(); Hiding(); Unseen(); Bar(); Glimpse(); Weary(); Stands(); ThrownOut(); Grip(); Shots(); Nook_(); OtherCar(); Dark(); Searching(); Tear(); Bullets(); Fury(); Theft(); Eye(); std::printf("hunt_tests: %d passed, %d failed\n", Pass, Fail); return Fail != 0; }

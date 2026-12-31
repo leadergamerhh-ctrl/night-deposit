@@ -7,6 +7,11 @@ inline void Job::Line(int I, ELine L, float Gap) { // one voice at a time; if th
 	if (SayIn > 0.f && Gap > 0.f) return; if (!Crew[I].Up()) { for (int K = 0; K < 3; ++K) if (Crew[K].Up()) { I = K; break; } if (!Crew[I].Up()) return; }
 	SayIn = std::max(1.6f, Gap); Crew[I].NextSay = 1.6f; Say(EJobCue::CrewSays, Crew[I].Id, Crew[I].At, 1.6f, float(int(L)));
 }
+inline bool Job::LastOne(float Dt) { // true while it is not over yet
+	if (bLastOne || !Loud() || !Me.bDown || Me.DownLeft <= 0.f) return false; int Who = -1; for (int I = 0; I < 3; ++I) if (Crew[I].Down() && Crew[I].DownLeft > 0.f && (Who < 0 || Crew[I].DownLeft > Crew[Who].DownLeft)) Who = I; if (Who < 0) return false;
+	if ((LastFor += Dt) < T.LastWait) return true; bLastOne = true; Mate& M = Crew[Who]; M.Health = T.MateHealth * 0.5f; M.Armour = T.MateArmour; M.HurtAgo = 0.f; M.Task = EMate::Follow; M.NextThink = 0.f;
+	for (Cop& C : Cops) if (Fights(C) && C.At.Dist(M.At) < 12.f) { C.Tell = 0.f; C.Shots = 0; C.FireIn = std::max(C.FireIn, T.LastBreath * Rng.In(0.7f, 1.3f)); } Say(EJobCue::MateUp, M.Id, M.At); Line(Who, ELine::BackAgain, 0.f); return true;
+}
 inline bool Job::Standing() const { // is anybody left who can go on, or will the police trade?
 	if (!Me.bDown && !Me.bTaken) return true; for (int I = 0; I < 3; ++I) if (Crew[I].Up() && (!Me.bTaken || HomeIn > 0.f || (!bTradedMe && (TakenFor < T.TakenAlone || (Hostages() > 0 && !bCivHurt))))) return true;
 	return (Me.bDown && Setup.Tricks & SecondWind && !bWind) || (Me.bTaken && HomeIn > 0.f);

@@ -152,7 +152,7 @@ inline void Job::Tick(float Dt) {
 		Hinged(D); StepPeople(D); StepClock(D); StepDrill(D); StepCar(D); StepBags(D);
 		for (int I = 0; I < 3; ++I) StepMate(I, D);
 		StepPolice(D); StepGas(D); Twist.Step(*this, D); Siege.Step(*this, D); Apart(D); Rescue(D); for (size_t K = 0; K < 3; ++K) { const bool b = H.Map.Doors[K].bOpen; if (b && !WasOpen[K]) OpenedAt[K] = Clock; WasOpen[K] = b; }
-		if (Stage != EJobStage::Paid && Stage != EJobStage::Lost && !Standing()) Lose();
+		if (Stage != EJobStage::Paid && Stage != EJobStage::Lost && !Standing() && !LastOne(D)) Lose();
 	}
 }
 
