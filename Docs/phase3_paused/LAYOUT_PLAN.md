@@ -1,8 +1,0 @@
-# LAYOUT: what changes in the district (first export in about an hour; watch Core/NRDistrictMap.h)
-Unchanged on purpose: the shop, the walkway, Canal Street between x -20 and 7, the alley behind the shop between x -10 and 13, all street and junction positions.
-Names: Canal Street (y -10.1), Chandler Street (y 58.3), Cannery Street (y -78.5); Quay Road (x -96.2, home), Union Avenue (x -27.7), Railway Avenue (x 52.7, under the tracks), Foundry Road (x 109.2).
-1. THE CUT: the diner across from the shop (x 7.5 to 17.5, y -32 to -20) goes away. A passage for cars and feet leads from Canal Street to the lane behind (y -34.3). Newsstand moves beside it (x about 21), two parked cars and two marksman posts move with it.
-2. BELL'S COURT: an opening in the row on Canal Street at x -60 to -50 leads north into the alley and the yard behind the hideout. The yard gets free room for cars and leads to a second, wide gate in the BACK wall of the hideout.
-3. MERIDIAN BANK (new, tall, stepped, the big landmark) on Lantern Square, x 80 to 99, south side of Canal Street. A place in the graph only.
-4. LANDMARKS at the ends of the streets, outside the bounds: Ferry House clock tower (west end of Canal Street), Sorrow Electric chimneys (east end), Sorrow Radio mast (north end of Union Avenue), harbour crane (south end of Union Avenue). Written into Web/data/district.json as "landmarks" [id, name, x, y, height], street names as "streets", junctions as "junctions".
-5. Alley lanes turn into the avenues properly and back out of them. World::Lane gets a last field From (the street lane an alley lane leaves, -1 none). World gets Linked(P) (is this place joined to the rest of the town on foot) and Home(P) (nearest joined place, for out-of-bounds recovery).

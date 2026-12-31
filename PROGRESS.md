@@ -339,6 +339,8 @@ Found by the Game designer in Unreal (`Docs/PC_RUN_4.md` 10 and 11), repaired in
 - **Repair 8, small things from these reports:** who is wedged on the pavement no longer revs for minutes but looks for a way out, stays parked if there is none, and drives off when he does not look; a walker or officer who gets nowhere for 12 to 15 s because a car waits for him turns back.
 - **Seen on the PC in repair 7 and repaired with 8:** the two officers of an arrest stood inside each other. The second one now steps round to his side (`Guard()`); in 40 arrests by two officers they never stood closer than 60 cm two seconds later, and nobody came nearer to him than 72 cm.
 
+**Fresh copy, 2026-12-31, 3:16 am Eastern:** the version of repair 8 copied new from the project store: all 19 test lines pass. The notes of the paused phase 3 (`Docs/phase3_paused`) are removed; everything in them is built, and the branch `phase3-paused` still holds them.
+
 ### Still weak
 - Nobody has played it: feel, a real controller and a real graphics card are unchecked.
 - On this build the whole loud job was played once with keys and once with the controller, on easy with the same seed: both got home at the first try, after chases of about four and two minutes. The run over 12 seeds (12 finished, 9 got home) is from before the last repairs.
