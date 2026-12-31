@@ -183,6 +183,22 @@ With the sharpness free, as in the game, every hour, Railway Avenue, the square 
 
 **Weak, and to do then:** lamp globes and lit windows look warm even at noon, because their paint is warm; windows need a second paint for the day. Rain falls at every hour, a dry grey morning was not tried. The shop and the cars' insides by day, low and high, and a hunt by day were not looked at. The sun's shadows end after 120 m.
 
+### Sky and sun in numbers (2026-12-31, 4:07 to 4:11)
+
+Same place, 1920 x 1080, medium, sharpness fixed at 75 percent, 7 seconds each, every hour measured two to five times in changing order. The rounds of one hour differ by at most 0.9 ms, those of night and dusk by at most 0.3.
+
+| | Per picture | Against night |
+|---|---|---|
+| Night, 0:00 | 33.2 ms | |
+| Dusk, 18:12, a third of the lamps on | 31.1 ms | 2.1 less |
+| **Dusk, 19:00, nearly all lamps on, last bit of sun** | **35.1 ms** | **1.9 more** |
+| Noon | 28.1 ms | 5.1 less |
+| Noon without the sun's shadows | 26.0 ms | |
+| Noon without the sky dome | 28.1 ms | |
+
+- The sky itself costs nothing that can be measured. The sun costs about 2 ms, all of it for its shadows.
+- **The dearest minute of the day is not the night but the end of dusk**, when lamps and sun are on together.
+
 ## 10. The last list of phase 3 (2026-12-31, from 1:00)
 
 Repair 5 (`38aead6`) and repair 6 (`77f6326`): each built, each time 14 tests: 13 clean, 1 with the known warning, 0 failed. A script pressed the keys; the places of the eye, the cars and the people were written down while it ran.
