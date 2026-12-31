@@ -208,6 +208,24 @@ def helm(m, tex):
     MEL.set_material_usage(m, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
 
 
+def plate(m, tex):
+    """Digits of a number plate. The model carries 0 to 9 in each of the four places (which digit and which place is in its picture point); the car says its number, everything else is cut away."""
+    put(m, blend_mode=unreal.BlendMode.BLEND_MASKED)
+    feed(node(m, "VectorParameter", parameter_name="Color", default_value=unreal.LinearColor(.006, .007, .010, 1)), "BASE_COLOR")
+    feed(scalar(m, "Roughness", .3), "ROUGHNESS")
+    feed(scalar(m, "Metallic", 0.0), "METALLIC")
+    ins = []
+    for n in ("P", "N"):
+        i = unreal.CustomInput()
+        i.set_editor_property("input_name", n)
+        ins.append(i)
+    shows = node(m, "Custom", inputs=ins, description="plate", output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT1,
+                 code="float k = floor(1.0 - P.y), w = k < .5 ? 1.0 : k < 1.5 ? 10.0 : k < 2.5 ? 100.0 : 1000.0; return abs(fmod(floor((floor(N + .5) + .5) / w), 10.0) - floor(P.x)) < .5 ? 1.0 : 0.0;")
+    wire(node(m, "TextureCoordinate"), shows, "P")
+    wire(scalar(m, "Number", 4471.0, use_custom_primitive_data=True, primitive_data_index=4), shows, "N")
+    feed(shows, "OPACITY_MASK")
+
+
 def rain(m, tex):
     """Falling streaks for upright sheets of 8 x 8 m."""
     put(m, blend_mode=unreal.BlendMode.BLEND_ADDITIVE, shading_model=unreal.MaterialShadingModel.MSM_UNLIT, two_sided=True)
@@ -245,12 +263,13 @@ def materials(spec, tex, twins=True, ground=()):
     soaked = parent("M_NR_Wet", wet, tex) if ground else None
     solid, clear = parent("M_NR_Surface", surface, tex), parent("M_NR_Glass", glass, tex)
     still = parent("M_NR_Helm", helm, tex) if "M_VhHelm" in spec else None
+    digits = parent("M_NR_Plate", plate, tex) if "M_VhPlateNo" in spec else None
     out, wrong = {"rain": parent("M_NR_Rain", rain, tex), "sky": parent("M_NR_Sky", sky, tex)}, []
     todo = [(n, v, False) for n, v in spec.items()] + [(n + "_Lamp", v, True) for n, v in spec.items() if twins and v["glow"] and "alpha" not in v]
     for name, v, lamp in todo:
         try:
             i = asset(name, f"{GAME}/Materials", unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-            base = still if name == "M_VhHelm" else clear if "alpha" in v else soaked if soaked and name.startswith(tuple(ground)) else solid
+            base = still if name == "M_VhHelm" else digits if name == "M_VhPlateNo" else clear if "alpha" in v else soaked if soaked and name.startswith(tuple(ground)) else solid
             mark = RECIPE + str(base.get_name()) + json.dumps(v)
             if not signed(i, mark):
                 MEL.set_material_instance_parent(i, base)
@@ -286,12 +305,14 @@ def fbx(skeletal, skeleton=None, collision=True, nanite=False):
     return o
 
 
-def dress(a, mats, prop, missing):
-    """Gives every slot the material of the same name."""
+def dress(a, mats, prop, missing, own=None):
+    """Gives every slot the material of the same name. own: the materials the model has now; Unreal keeps a slot of an older version of it, empty."""
     slots, changed = a.get_editor_property(prop), False
     for i, s in enumerate(slots):
         slot = str(s.get_editor_property("imported_material_slot_name"))
         want, have = mats.get(slot), s.get_editor_property("material_interface")
+        if not want and own and slot not in own:
+            continue
         if not want:
             missing.append(f"{a.get_name()}:{slot}")
         elif not have or have.get_path_name() != want.get_path_name():
@@ -325,7 +346,7 @@ def fitted(out, man, mats):
     """Dresses the models that came in and compares them with what left Blender."""
     missing, wrong = [], []
     for n, a in out.items():
-        dress(a, mats, "static_materials", missing)
+        dress(a, mats, "static_materials", missing, man[n].get("materials"))
         box = a.get_bounding_box()
         off = misplaced(man[n], box.min, box.max, .6)
         if off:

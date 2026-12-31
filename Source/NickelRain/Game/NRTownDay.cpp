@@ -2,6 +2,7 @@
 #include "Game/NRTownWork.h"
 #include "Game/NRTownGroup.h"
 #include "Components/DirectionalLightComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/LightComponent.h"
 #include "Components/SkyLightComponent.h"
@@ -36,6 +37,7 @@ void ANRTown::BeginDay()
 				if (Paint->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("Glow")), Full) && Full > .01f)
 				{
 					New = UMaterialInstanceDynamic::Create(Paint, this);
+					if (Paint->GetName().Contains(TEXT("DayPane"))) { DayPanes.Add(New); New->SetScalarParameterValue(TEXT("Glow"), .01f); C->SetMaterial(K, New); Made.Add(Paint, New); continue; } // a window seen from inside: the day behind it
 					Glows.Add(New);
 					W->GlowFull.Add(Full);
 					C->SetMaterial(K, New);
@@ -58,6 +60,8 @@ void ANRTown::BeginDay()
 	if (Mist) W->MistNight = Mist->FogDensity;
 	UE_LOG(LogNRTown, Display, TEXT("NR_GAME day: %d lamps that go out, %d glowing paints, sun ready"), DuskLights.Num(), Glows.Num());
 }
+
+constexpr float PaneMost = 1.05f, PaneCandela = 26.f;
 
 void ANRTown::ShowDay(const nrg::Moment& M)
 {
@@ -82,6 +86,14 @@ void ANRTown::ShowDay(const nrg::Moment& M)
 	const float S = D.Sun;
 	if (S == W->DayShown && (S <= 0.f || D.Hour == W->HourShown)) return;
 	W->DayShown = S;
+	for (UMaterialInstanceDynamic* P : DayPanes) P->SetScalarParameterValue(TEXT("Glow"), FMath::Max(.01f, PaneMost * S));
+	if (!PaneLight)
+	{
+		PaneLight = Bulb(FLinearColor(.80f, .90f, 1.f), 0.f, 900.f); // what falls through the big window of the garage
+		PaneLight->SetWorldLocation(NRPlace::At(-83.5f, 19.7f, 2.3f));
+	}
+	PaneLight->SetVisibility(S > .02f);
+	PaneLight->SetIntensity(PaneCandela * S);
 	W->HourShown = D.Hour;
 	const bool bMorning = D.Hour < 12.f;
 	const float Half = 4.f * S * (1.f - S), Noon = S * FMath::Max(0.f, FMath::Sin((D.Hour - 6.f) / 12.f * PI)), Warm = Half * (bMorning ? .75f : .85f);

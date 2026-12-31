@@ -168,6 +168,8 @@ void ANRTown::Show(const nrg::Moment& M)
 	Light();
 	ShowDay(M); // before the neon, which asks how far the signs are on
 	ShowCars(M); // first, because rain asks where the own car is
+	for (ANRTrialCar* A : Cars)
+		if (A && A->Id) A->Shell->SetCustomPrimitiveDataFloat(4, float(1000 + (uint32(A->Id) * 2654435761u >> 8) % 9000u)); // the number on its plates, always the same for the same car
 	ShowCarLamps(M);
 	ShowSmoke(M);
 	ShowHorses(M);

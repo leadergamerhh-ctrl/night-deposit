@@ -70,7 +70,7 @@ public:
 		case C::WaveWarning: { static constexpr const char* Use[] = {"wave_1", "wave_2", "wave_3", "wave_4", "wave_5"}; const Spot Horn{0.f, -8.f, 1.5f}; Fx(ESound::Click, &Horn); Mix.Speak("sergeant", Use[std::min(4, std::max(0, E.Who - 1))], &Horn); Squad.clear(); return true; }
 		case C::Glint: Fx(ESound::Click, P); return true; case C::GasThrown: Fx(ESound::BagThrow, P); return true; case C::GasBurst: Fx(ESound::GasPop, P); return true; case C::Coughing: Fx(ESound::Cough, nullptr); return true;
 		case C::PowerCut: case C::LightsGone: case C::Blackout: if (PowerWait <= 0.f) Fx(ESound::PowerOff, C(E.What) == C::Blackout ? nullptr : P); PowerWait = 0.4f; if (C(E.What) == C::LightsGone) Guard_("dark", E); return true;
-		case C::LightsBack: Fx(ESound::PowerOn, P); Guard_("light", E); return true; case C::LeverPulled: Fx(ESound::Lever, P); return true; case C::Breach: Fx(E.Value > 0.f ? ESound::DoorKick : ESound::Knock, P); return true;
+		case C::LightsBack: Fx(ESound::PowerOn, P); Guard_("light", E); return true; case C::LeverPulled: Fx(ESound::Lever, P); return true; case C::Breach: Fx(E.Z > 2.5f ? ESound::WindowSmash : E.Value > 0.f ? ESound::DoorKick : ESound::Knock, P); return true; // high up it is the skylight
 		// drill, glass, bags, car
 		case C::DrillPlaced: Fx(ESound::DrillPlace, P); return true; case C::DrillFixed: Fx(ESound::DrillFix, P); return true; case C::DrillDone: Sting_(ESting::Drill); Fx(ESound::DrillThrough, P); return true; case C::SafeOpen: Fx(ESound::SafeOpen, P); return true;
 		case C::GlassSmash: Fx(ESound::CounterSmash, P); Mix.Hush(0.7f, 0.6f, 1.f, 0.3f); return true; case C::FrontSmashed: Fx(ESound::DoorKick, P); Fx(ESound::WindowSmash, P); Mix.Hush(0.7f, 0.6f, 1.f, 0.3f); return true;
@@ -98,25 +98,28 @@ public:
 		// the specialists: each comes with a sound of his own, and for a moment everything else steps back
 		case C::SpecialComes: Comes_(nr::EKind(int(E.Value)), At, E.Who); return true;
 		case C::SpecialActs: Acts_(nr::EKind(int(E.Value)), At); return true;
-		case C::SquadTurns: Mix.Play(ESound::PoliceWhistle, P, {0.7f, 0.94f, 0.f, 25.f}); return true;
+		case C::SquadTurns: { static constexpr Spot Front{2.2f, -4.f, 1.6f}, Rear{0.f, 13.f, 1.6f}; const bool bBoth = E.Value >= 1.5f; Mix.Play(ESound::PoliceWhistle, bBoth ? &Front : P, {0.7f, 0.94f, 0.f, 25.f}); if (bBoth) Mix.Play(ESound::PoliceWhistle, &Rear, {0.7f, 1.06f, 0.45f, 25.f}); if (E.Value >= .5f) Mix.Speak("cop", "flank", bBoth ? &Rear : P); return true; } // one whistle, or one answers the other from behind the house
+		case C::PoliceCalled: if (E.Who < 200) return true; if (E.Value < .5f) { Fx(ESound::PhoneUp, P); Mix.Play(ESound::Dialphone, P, {1.3f, 1.f, 0.35f}); } else { Fx(ESound::Click, P); Mix.Play(ESound::SirenBlip, P, {0.9f, 0.9f, 0.8f, 40.f}); } return true; // an officer at the call box: he begins, he is through
+		case C::MateUp: if (LastOne(S, E.Who)) { Sting_(ESting::Rise); Fx(ESound::Revive, P, 1.5f); } return true; // else they say it themselves
 		case C::StaffAlarm: Mix.Play(ESound::Gate, P, {1.2f, 1.7f}); Mix.Play(ESound::Gate, P, {1.2f, 1.7f, 0.16f}); return true; // the bell on the counter, struck twice
-		case C::WayBlocked: Fx(ESound::CarHorn, P); return true; case C::CarFar: Fx(ESound::CarHorn, P); Mix.Play(ESound::CarHorn, P, {0.8f, 1.f, 0.5f}); return true; // Augie at the wheel
-		case C::WayClear: Fx(ESound::Snap, P); return true; case C::NotByDay: Fx(ESound::Deny, nullptr); return true;
+		case C::WayBlocked: if (int(E.Value) == 3) { Fx(ESound::SirenBlip, P); Mix.Play(ESound::PoliceWhistle, P, {0.8f, 1.f, 0.5f}); } else Fx(ESound::CarHorn, P); return true; case C::CarFar: Fx(ESound::CarHorn, P); Mix.Play(ESound::CarHorn, P, {0.8f, 1.f, 0.5f}); return true; // Augie at the wheel
+		case C::WayClear: if (int(E.Value) == 3) Mix.Play(ESound::CarHorn, P, {0.8f, 1.05f}); else if (int(E.Value) == int(nr::EBar::Van)) Fx(ESound::Bump, P); else Fx(ESound::Snap, P); return true; case C::NotByDay: Fx(ESound::Deny, nullptr); return true;
 		default: return Quiet_(C(E.What));
 		}
 	}
+	static bool LastOne(const nrg::State& S, int Who) { if (S.Down <= 0.f) return false; for (int K = 0; K < 3; ++K) if (100 + K != Who && S.Crew[K].Health > 0.f && nr::EMate(int(S.Crew[K].Task)) != nr::EMate::Arrested) return false; return true; } // everybody lay, he is the one who got up
 	// Cues that nobody hears, each for a reason.
 	static bool Quiet_(nr::EJobCue C_) {
 		using C = nr::EJobCue; switch (C_) {
 		case C::GunShot: return true;                                                                      // Shot says it better
 		case C::NearMiss: return true;                                                                     // the bullet that passes is made in Gun
-		case C::PoliceCalled: case C::PoliceHere: case C::StreetSees: case C::StreetAlarm: case C::StaffOnly: case C::PatrolmanSent: case C::ClockSoon: case C::ClockMissed: case C::EnoughBags: case C::AllBags: case C::CarComing: case C::CarCalled: case C::BoxCar: return true; // words on the screen, or somebody of the crew says it
+		case C::PoliceHere: case C::StreetSees: case C::StreetAlarm: case C::StaffOnly: case C::PatrolmanSent: case C::ClockSoon: case C::ClockMissed: case C::EnoughBags: case C::AllBags: case C::CarComing: case C::CarCalled: case C::BoxCar: return true; // words on the screen, or somebody of the crew says it
 		case C::SmokeUp: case C::GasUp: return true;                                                       // GadgetFired hisses, the cloud goes on as a loop
 		case C::RainStops: case C::RainBack: case C::TrainGone: return true;                               // follows the state
 		case C::DrillJams: case C::DrillStops: case C::DrillRuns: return true;                             // the drill changes its own voice
 		case C::WaveStart: case C::WaveEnd: case C::WaveBroken: case C::PushStarts: case C::PushLull: case C::JobPaid: case C::JobLost: case C::Escaped: case C::Caught: return true; // the band
 		case C::CopTell: return true;                                                                      // a tell for the eye only, as in the browser
-		case C::MateUp: case C::MateBack: case C::Traded: case C::Courage: case C::StoodUp: return true;  // they say it themselves, or steps follow
+		case C::MateBack: case C::Traded: case C::Courage: case C::StoodUp: return true;  // they say it themselves, or steps follow
 		case C::CivDown: case C::CivRuns: case C::CivTells: return true;                                   // no voices recorded yet
 		default: return false; }
 	}
@@ -130,7 +133,7 @@ public:
 		case C::HuntStage: case C::NearlyFree: case C::CarForgotten: return true; // the band and the words on the screen
 		case C::HuntOver: Mix.Play(ESound::Objective, nullptr); return true; case C::HideIn: Mix.Play(ESound::Door, nullptr, {0.5f, 0.8f}); return true; case C::HideOut: Mix.Play(ESound::Door, nullptr, {0.5f, 0.95f}); return true;
 		case C::HideChecked: Fx(ESound::BootStone, 2.f); Mix.Play(ESound::BootStone, P, {2.f, 1.f, 0.5f}); return true; case C::HideFound: Fx(ESound::PoliceWhistle); return true;
-		case C::CarKnown: Fx(ESound::SirenBlip); return true; case C::Surrounded: Fx(ESound::PoliceWhistle); Mix.Play(ESound::CarDoor, P, {1.f, 1.f, 0.35f}); return true;
+		case C::CarKnown: Fx(ESound::SirenBlip); return true; case C::Surrounded: if (E.Value < 3.f) { Fx(ESound::Rope, 1.6f); Mix.Play(ESound::Hurt, nullptr, {0.7f}); } else { Fx(ESound::PoliceWhistle); Mix.Play(ESound::CarDoor, P, {1.f, 1.f, 0.35f}); } return true; // a hand on his coat, or a ring of them round him
 		case C::PhoneRings: Fx(ESound::Ring); return true; case C::PhoneAnswered: Fx(ESound::PhoneUp); return true; case C::SawhorseBreaks: Fx(ESound::HitWood); Fx(ESound::Drop); return true; case C::TwoKnocks: Fx(ESound::Knock); return true; case C::ClockChimes: Fx(ESound::Gate); return true; case C::SignalChange: Fx(ESound::Click); return true;
 		case C::CrashWall: case C::CrashCar: if (D < 40.f) { Fx(ESound::Crash, Clip(E.Value / 10.f, 0.2f, 1.2f)); if (D < 12.f) Mix.Hush(0.7f, 0.6f, 1.f, 0.3f); } return true; case C::CarHit: if (D < 25.f) Mix.Impact(ESound::HitSteel, P); return true; case C::CarDead: Fx(ESound::PowerOff, 0.6f); return true; case C::SquadWrecked: Fx(ESound::Crash, 0.7f); return true; case C::CarSmokes: Fx(ESound::Smoke, 0.7f); return true;
 		case C::OfficerFires: case C::CrewFires: { const Spot Q{E.X, E.Y, 1.3f}, To = Mix.Ear; Mix.Gun(0, &Q, &To, false, C(E.What) == C::OfficerFires, 3000 + E.Who); return true; }

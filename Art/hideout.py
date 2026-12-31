@@ -101,7 +101,7 @@ def models(P):
         s = M("in"); B.wall(s, a, b, 1.3, ROOF, holes, wal); B.wall(s, a, b, 0, 1.3, holes, low); xs = sorted([a, b] + [v for h in holes if h[2] < 1.34 for v in h[:2]])
         for p, q in zip(xs[::2], xs[1::2]): s.box(p, q, -.02, 0, 1.28, 1.34, "BldOak", "b")
         put(m, s, at)
-    s = M("in"); B.reveal(s, -win[1], -win[0], win[2], win[3], .2, wal); [s.box(-win[1] + k * .56, -win[1] + k * .56 + .54, .19, .2, win[2] + j * .567, win[2] + j * .567 + .55, "GlassDark", "b") for k in range(5) for j in range(3)]; s.box(-win[1], -win[0], .2, .21, win[2], win[3], "Iron", "blrtd"); put(m, s, T(0, F, 0, 180))
+    s = M("in"); B.reveal(s, -win[1], -win[0], win[2], win[3], .2, wal); [s.box(-win[1] + k * .56, -win[1] + k * .56 + .54, .19, .2, win[2] + j * .567, win[2] + j * .567 + .55, "BldDayPane", "b") for k in range(5) for j in range(3)]; s.box(-win[1], -win[0], .2, .21, win[2], win[3], "Iron", "blrtd"); put(m, s, T(0, F, 0, 180))
     line(m, -IN, IN, 0, 12, "GndConcreteDark", Z); m.face([(-IN, F, ROOF), (-IN, 11.7, ROOF), (IN, 11.7, ROOF), (IN, F, ROOF)], "BldOak")
     for x0, x1 in ((-5.4, -.6),): line(m, x0, x1, 0, 12, "GndConcreteDark", Z)
     for k in range(4): y = 1.6 + k * 2.9; m.box(-IN, IN, y, y + .14, 4.42, ROOF, "Iron", "lr"); m.bar((-IN, y + .07, 3.7), (-5.7, y + .07, 4.42), .08, "Iron"); m.bar((IN, y + .07, 3.7), (5.7, y + .07, 4.42), .08, "Iron")
