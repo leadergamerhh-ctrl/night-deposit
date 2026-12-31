@@ -13,8 +13,8 @@ import numpy as np
 NAMES = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 CARS = ("SM_Sedan_Body", "SM_Sedan_Maroon", "SM_Taxi_Body", "SM_PoliceCar_Body", "SM_DeliveryTruck_Body", "SM_Wheel_Sedan", "SM_Wheel_Truck", "SM_Wheel_TruckDual")
 ALONE = bool(NAMES) and set(NAMES) <= set(CARS)
-if ALONE: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # no car paints a picture
-else: import export_district as city  # the browser builds the same district; its corners, side streets and house names are made there
+if NAMES: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # no model paints a picture
+if not ALONE: import export_district as city  # the browser builds the same district; its corners, side streets and house names are made there
 import nr_plan
 from nr_mesh import MATS
 

@@ -4,6 +4,7 @@ city   houses whose windows can be dark one by one, the hollow pawnshop, the hid
 extra  what the browser makes in code: sawhorses, steering wheel, shutter, rain, splashes, steam, dust, light cones, things of the test room
 ways   landmarks and signs that lead the way, from Web/src/ways.js. First:  node Art/unreal/dump_ways.mjs DIR OUT, then --ways OUT
 room   the inside of the hideout alone, after a change of Art/hideout.py or Art/workshop.py
+velvet the picture house alone, after a change of velvet_hour() in Art/kit/buildings.py
 signs  the card in the door of the pawnshop, "Open" on one side and "Closed" on the other
 boards more of the same boards where Unreal needs them, cut out of the finished models of "ways": after ways, always run boards too
 --tree names a checkout with another version of the town; its sources are only read. Without one everything comes from here.
@@ -22,7 +23,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -174,6 +175,11 @@ def city():
             q = bare(src[n]); floor = -.3 if "Alley" in n else -9; export(clear(q, lambda f: f.calc_center_median().z < floor), n + "_New", "city_New")  # sewers under the grates
         for n in ("SM_Bld_Bank", "SM_Bld_Ferry", "SM_Bld_Power", "SM_Bld_Radio", "SM_Bld_Pier"): export(windows(bare(src[n])), n, "city_New")
         for n in ("SM_Hideout_Room", "SM_Hideout_Lane", "SM_RugRack"): export(bare(src[n]), n, "city_New")
+
+
+def velvet():
+    import export_district as town
+    info_ = windows(bare(town.sources()["SM_Bld_VelvetHour"])); export(info_, "SM_House_VelvetHour", "city")
 
 
 def room():
@@ -408,7 +414,7 @@ def signs():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs}[s]()
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

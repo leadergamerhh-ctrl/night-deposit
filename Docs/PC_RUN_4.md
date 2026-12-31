@@ -357,7 +357,17 @@ Pictures: `pc_pictures/phase4/s3_mask_going_on.jpg`, `s3_mask_on.jpg`, `s3_polic
 
 Pictures: `pc_pictures/phase4/s4_gasser_called_out.jpg`, `s6_specialists_10_and_25_m.jpg`.
 
-### Points 7 to 14
+### Point 13: the Velvet is a movie theater
+
+- Same body, no night club any more: "VELVET THEATER" in red neon, a lit canopy with the films of the week, a ticket window with brass bars and somebody behind frosted glass, three cases with posters and bulbs. A reel of film with "PICTURES" hangs where the cocktail was. The second house of this kind in the city is now the "Marine Theater".
+- The films are ours, their posters were already in the art files: The Long Wet Night, A Nickel for a Ghost, She Lied Twice.
+- File names stay as they were (`VelvetHour`, `NeonCocktail`), because the map asks for them. `Web/export_district.py` got the new names, nothing else there changed.
+- Found and repaired: thin layers of print sank into each other, because Unreal keeps the corners of a big house on a coarse grid. Black letters were lacquer and mirrored the street lamps, now matt.
+- Seen by day and at night: **yes**. The second theater: **not seen**.
+
+Pictures: `pc_pictures/phase4/s13_velvet_night.jpg`, `s13_velvet_day.jpg`, `s13_velvet_posters.jpg`. To make it anew: `make_town.py -- velvet` and `make_pieces.py -- SM_Bld_VelvetHour SM_Name_VelvetHour_0 SM_Name_VelvetHour_1 SM_NeonCocktail`.
+
+### Points 7 to 12 and 14
 
 In work or not begun; what is done gets its own part here.
 

@@ -1408,7 +1408,7 @@
   },
   "SM_House_VelvetHour": {
    "set": "city",
-   "tris": 26303,
+   "tris": 28819,
    "lo": [
     -7.05,
     -3.039,
@@ -1443,15 +1443,25 @@
     "M_BldVitro",
     "M_NeonAmber",
     "M_BldBlock",
-    "M_BldVelvet",
-    "M_BldTube",
     "M_BldVitroRed",
+    "M_BldBoard",
+    "M_PR_Ink",
+    "M_BldVelvet",
     "M_BldDoorBrass",
+    "M_BldTube",
     "M_BldGalv",
     "M_BldClay",
-    "M_BldPrismDim"
+    "M_BldPrismDim",
+    "M_PR_PrBlue",
+    "M_PR_NewsEdge",
+    "M_PR_PrSea",
+    "M_PR_PrAmber",
+    "M_PR_PrCream",
+    "M_PR_PrRed",
+    "M_PR_PrSkin",
+    "M_PR_Half"
    ],
-   "bytes": 667148
+   "bytes": 733164
   },
   "SM_Lamp_Banker": {
    "set": "shop",
@@ -3206,6 +3216,17 @@
    "metallic": 0,
    "glow": 0.55
   },
+  "M_BldBoard": {
+   "texture": null,
+   "color": [
+    1,
+    0.78,
+    0.5
+   ],
+   "roughness": 0.4,
+   "metallic": 0,
+   "glow": 1.6
+  },
   "M_BldBrickNew": {
    "texture": "Brick",
    "color": [
@@ -3931,6 +3952,105 @@
    "roughness": 0.3,
    "metallic": 0,
    "glow": 9
+  },
+  "M_PR_Half": {
+   "texture": null,
+   "color": [
+    0.125,
+    0.118,
+    0.1
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_Ink": {
+   "texture": null,
+   "color": [
+    0.012,
+    0.012,
+    0.014
+   ],
+   "roughness": 0.8,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_NewsEdge": {
+   "texture": "Plaster",
+   "color": [
+    2.9,
+    3.1,
+    3.4
+   ],
+   "roughness": 1,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_PrAmber": {
+   "texture": null,
+   "color": [
+    0.46,
+    0.2,
+    0.035
+   ],
+   "roughness": 0.8,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_PrBlue": {
+   "texture": null,
+   "color": [
+    0.014,
+    0.03,
+    0.058
+   ],
+   "roughness": 0.8,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_PrCream": {
+   "texture": null,
+   "color": [
+    0.46,
+    0.4,
+    0.28
+   ],
+   "roughness": 0.85,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_PrRed": {
+   "texture": null,
+   "color": [
+    0.27,
+    0.014,
+    0.01
+   ],
+   "roughness": 0.8,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_PrSea": {
+   "texture": null,
+   "color": [
+    0.035,
+    0.115,
+    0.115
+   ],
+   "roughness": 0.8,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_PrSkin": {
+   "texture": null,
+   "color": [
+    0.36,
+    0.19,
+    0.1
+   ],
+   "roughness": 0.8,
+   "metallic": 0,
+   "glow": 0
   },
   "M_PaintGreen": {
    "texture": null,
