@@ -9,7 +9,8 @@
   "id": "crossing",
   "part": "Your car left in front of the shop",
   "status": "working",
-  "now": "I left a car in the lane in front of the pawnshop and watch the crossing for ten minutes. This is the last check phase 3 waits for from me."
+  "now": "Normal drivers now find their way round your car. But a police car that has chased you stops and stays there for minutes. I found the place in the code and gave it to the other chat. Phase 3 stays open until this is repaired and tested again.",
+  "url": "/_blob/035e54f6e910fa7d8881c984ab94a5ec"
  },
  {
   "id": "officers",
