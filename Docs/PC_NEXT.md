@@ -37,6 +37,18 @@ First pull, build, the 14 tests, then the points in this order. Push after each 
 
 13. **The Velvet Hour is not a night club.** The owner's rule: no night club in the game. Its front beside the shop has a canopy and a cocktail in neon. Make it a picture house (movie theater) of 1952 with the same body: a ticket window, two frames for posters of made-up films, "Velvet" as its name, and instead of the cocktail a sign that fits. Name in the files unchanged. After point 6, one picture by day and one at night.
 
+14. **What the clock and the sequences need on the screen (built in the cloud, 2026-12-31).** Without these lines he does not see that he can go in by day or sleep.
+    - **The code for this point is not on `main` yet.** It comes when the five parts are joined. To read the names already now, look at the branch `shift-wip-2026-12-31` (`git show origin/shift-wip-2026-12-31:Source/NickelRain/Game/NRGameMarks.h`); do not merge that branch, it is unfinished. Points 3 to 13 come first.
+    - Prompt, in `NRScreenHud.h` where `ENear::Shop` says "Look Moreau's over": `Store` "Go in, as a customer"; `Bed` "Sleep until evening" when `M.Game.BedTo` is 20, else "Sleep until morning"; `Shut` with `ShutTill` -1 "Not while the police look for you"; otherwise he stands at the shop: before eight in the morning "Shut. Moreau's opens at eight", else "Closing. Come back after eight".
+    - The event `EOwn::NotNow` (Value: the hour, or -1): the same words as a note, and a short dull sound.
+    - The hour in a corner of the walk and of the map, from `M.Game.Day.Hour`.
+    - Settings, page Play: a row `films`, "Cinematic sequences", with "Never", "Only the first time", "Always".
+    - "Try again, same night": show it when `Flow::CanAgain()`, press calls `Flow::Again()`.
+    - The map: draw what `nrg::MarksOf(M.Game, List)` in `Game/NRGameMarks.h` gives (shop by day and night, bed, his car, search circle, hiding places, van or gate in the way).
+    - While `M.Game.Rolling()`: no prompt, no goal, no marks. While `M.Game.Visiting()`: no job card, "Use the door to leave".
+    - The van that blocks the way is drawn already (car 10600). The chained gate, the bare switch on the shop wall and the new places of the furs are not: gate at (8.4, 14.2), two halves of 1.5 m, 2.2 m high, hinged at (8.4, 12.05) and (8.4, 16.35), `Plan.BarDone` 0 to 1 turns them along the walls; switch at (3.3, 6.0); furs as in `S.Plan.Furs`.
+    - `NRSoundCheck.cpp`: "one side with two voices" counts wrongly. Lines `p_...` stand in the table under "sergeant" but are said by an ordinary policeman, with a mouth of his own. Count a line whose `Also` begins with "cop:" as the law, not as the horn.
+
 **Your question on point 2, the shutter:** yes, as you plan it. At night outside a job only the light out and the sign turned; the shutter only where the rules put one (`M.S.Shutter`).
 
 **Day and night: very good work.** Headlights at noon belong to the Creative engineer (`NRTownCars.cpp`) and get done when the five parts are joined.
