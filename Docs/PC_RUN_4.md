@@ -218,6 +218,15 @@ Result of the three runs: the repair works for normal drivers (none over 50 s in
 
 **The hitch once a minute.** Tried in two runs of 36 s in which Unreal was told to clear its memory every 8 s: every 8 s one picture takes 93 or 94 ms, all others at most 62. So that is what it is. In small steps (`gc.AllowIncrementalReachability`, `gc.AllowIncrementalGather`, 2 ms each) it still takes 78 to 94 ms, so **no setting was changed**. The game runs here inside the editor program, which keeps far more in memory than a finished game; to be measured again when the game is packed for the first time.
 
+## 12. Repair 7: after a hunt (2026-12-31, from 2:47)
+
+Version `90f734f` (with `Settled()`): built, 14 tests: 12 clean, 2 with a warning, 0 failed. The warnings: the known one, and `NickelRain.Trial.SameKeys` did not compare its path, because the rules have changed since `trial_path.txt` was written.
+
+| Question | Result |
+|---|---|
+| One arrest on foot | **Right.** Cafe till robbed, he stands behind the parked sedan. He is not moved at all, the first officer stops 1.14 m before him, the second 1.12 m. The face takes about 1 % of the picture instead of a third. **New:** both officers stop at the same spot, 13 cm apart, and stand inside each other like one man with two heads. Picture `r8_arrest.jpg` |
+| E held for three seconds in the car | **Right.** He gets out once and stays out, 6 s watched. A new press of 1.6 s puts him in again and he stays in |
+
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
@@ -226,6 +235,8 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 
 **From the shift of 2026-12-31:**
 
+- **After repair 7:** the two officers of an arrest stand inside each other (36.24, -3.96 and 36.16, -4.06). The second should stop beside the first, or on his other side.
+- `trial_path.txt` wants `trial_check --write` again, `SameKeys` did not compare.
 - **First, because phase 3 waits for it: a police car that has been after him never gets out of a jam again.** Seen in 3 of 3 runs. The cause is read in the code, not tried: `Dispatch()` turns a patrol car into `EDriver::Police` (`NRDrive.h` 909). When nobody is wanted any more its role is `None` and it does `Cruise(C, 9.f, false)` (878), but passing, turning back, shunting, backing up and `Think` in `Cruise` all ask for `By == EDriver::Traffic`. It also goes away only beyond 40 m and out of his sight (907). Idea: once `Heat == 0` and its officers are back in, make it `EDriver::Traffic` again. A test for it: his car in the lane, a short chase, then ten minutes.
 - **An officer who has caught him shoves him along the pavement.** In both runs he stood still and was pushed 2.6 m in 3 s (from 35.21, -3.44 to 33.39, -1.53) before "Arrested" came, without a key. The officer keeps running to his very spot (`Stroll(P, Past(P, Goal), 4.7)` in `NRDrive.h`) and `World::Past` moves him out of the way. Better: the officer stops about 0.9 m before him. That would also repair the next point.
 - The officer's face then fills a third of the picture, from about half a metre.
