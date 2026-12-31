@@ -120,7 +120,7 @@ Rules and AI 2 ms, animation 2 ms, physics and cars 1 ms, drawing 10 ms, spare 1
 The plan is visible before it is needed. Every obstacle has a quiet and a loud answer. Loud pressure comes in waves with room to breathe between them. Objectives pull the crew apart, threats push it together. Greed is the player's own choice: the minimum is easy, the last bag is dangerous. Escape is part of the job.
 
 ## Scope (number = pillar served)
-- **Areas:** first district blocks (3), pawnshop job (1, 2), hideout garage Bell and Son, a place to walk around in, upgrade and plan (2, 3). Later: jazz club, museum, police evidence room, Meridian Bank
+- **Areas:** first district blocks (3), pawnshop job (1, 2), hideout garage Bell and Son, a place to walk around in, upgrade and plan (2, 3). Later: museum, police evidence room, Meridian Bank
 - **Opponents:** watchmen (1, 3), six kinds of police (1, 2), squad cars in pursuit (1)
 - **Abilities:** four guns (1), eight gadgets (1), safe by hand or by drill (1), shouting, tying and trading hostages (1), crew orders (2), driving (1)
 - **Items:** loot bags (1), ledger page (3), newspapers (3), one currency, cash in 1952 dollars (2, 3), parts for four guns, upgrades for car, drill, vest and crew, tricks to buy (1, 2)

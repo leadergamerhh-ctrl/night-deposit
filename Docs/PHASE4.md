@@ -28,6 +28,8 @@ Phase 4 is too large for one swarm, so it has six steps. Each step is played by 
 - A decent driver gets home on normal in about 50 to 56 % of the loud chases, hard 36 to 44 %.
 - Policemen at arm's length fill the picture in the alley. Swinging leaves do not push anybody.
 
+**References of the owner** (2026-12-30), sorted by these six steps: `Docs/REFERENCES.md`. Read it before writing the contract of a step.
+
 **For the owner to decide, with what is done until then**
 - The ten general ideas (the city remembers you, photographs become the plan, inside man, talk your way out, rival crew, chance events, police radio, hiding places, own style, a grand finale at Meridian Bank): those that already stand in section 16 are built, the others wait for a yes.
 - Which big building comes first: the bank, as proposed.

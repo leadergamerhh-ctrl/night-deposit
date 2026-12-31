@@ -209,7 +209,7 @@ The owner asked on 2026-12-28 for a currency and for upgrading guns and other th
   4. **Buyers with tastes.** Jewels, furs, watches and papers have different buyers; the same goods again and again lower the price, other jobs bring it back.
   5. **Bribes.** A guard looks away, an officer cools the streets, a waiter sells a tip. Always a choice next to a free way.
   6. **Costs after a bad job.** Doctor, wrecked car, new plates. Never more than the player has, never into debt, so nobody can get stuck without money.
-  7. **Buy a business.** Cafe or nightclub: a little clean money after each job and a new hiding place. Paid per job, not per hour.
+  7. **Buy a business.** A cafe, or a car wash beside Bell and Son: a little clean money after each job and a new hiding place. Paid per job, not per hour. No nightclub, the owner's rule of 2026-12-30 (`Docs/REFERENCES.md`).
 - **Pace:** something small is affordable after the first job, a gun fully fitted after about five, everything after about twenty. The first run must be winnable without buying anything. Bots play with nothing, half and everything: upgrades help, but no level becomes a sure win, and no single purchase is right for every plan.
 - **Feel:** the shop shows what changes in numbers and in plain words before paying, with old and new side by side, and the part can be tried on the range first.
 
