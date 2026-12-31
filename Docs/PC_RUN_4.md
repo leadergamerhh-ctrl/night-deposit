@@ -279,6 +279,7 @@ Version `90f734f` (with `Settled()`): built, 14 tests: 12 clean, 2 with a warnin
 | `76440d6`, the contract with its hooks | 13 clean, 1 with the known warning about `EndPlay`, 0 failed |
 | `16c3746`, with day and night | the same: 13, 1, 0 |
 | the commit after it, bulbs out by day | the same: 13, 1, 0 |
+| `cde4caf` pulled at 11:01, and with point 2 on top | the same: 13, 1, 0, both times |
 
 ### Point 1: day and night (`NRTownDay.cpp`, `nr_town_looks.py`)
 
@@ -309,9 +310,19 @@ The whole dusk with the clock running (`-nrhour=17.3 -nrday`), six pieces of 14 
 
 Pictures: `pc_pictures/phase4/d1_morning.jpg`, `d2_noon.jpg`, `d3_evening.jpg`, `d4_night.jpg`, `d5_hideout_noon.jpg`.
 
-### Points 2 to 12
+### Point 2: Moreau's by day (`NRTownShop.cpp`, `NRTown.cpp`, model `SM_Shop_Card`)
 
-Not begun. To settle first in point 2: the list wants the shutter down whenever the shop is shut, but a job at 22:00 starts at a door without a shutter unless the rules put one there (`M.S.Shutter`). In the city at night it would be down and gone again at the start of the job. My plan: at night outside a job only the light out and the sign turned, the shutter only where the rules have one.
+- By `Day.Open`: a card hangs behind the glass of the left door leaf, "Open" on green to the street or "Closed" on red. It turns round in a second and moves with the leaf. Made by `Art/unreal/make_town.py signs`, which runs in plain Blender.
+- Shut and outside a job, the shop has only its night light: 12 % in front, 45 % behind. In a job the light is as before; the change is hidden by the black picture at its start.
+- The steel shutter stays with the rules (`SteelShutter`), and is also up while the shop is open. That last part is **not seen yet**: it needs a city that has learned.
+- Seen with `-nrhour=7.12 -nrday`: at 8 o'clock the light goes on and the card turns. Seen at 5.9 to 6.9 and at 22: "Closed", dim. **Not seen:** the evening at 20 with the clock running (the same line of code).
+- Tests in Unreal: 13 clean, 1 with the known warning, 0 failed.
+
+Pictures: `pc_pictures/phase4/s1_shop_open.jpg`, `s2_shop_night.jpg`, `s3_shop_card.jpg`.
+
+### Points 3 to 13
+
+In work or not begun; what is done gets its own part here.
 
 ## Real pictures
 

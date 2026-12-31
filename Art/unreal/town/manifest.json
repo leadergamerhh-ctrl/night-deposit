@@ -2442,6 +2442,27 @@
    ],
    "bytes": 1249916
   },
+  "SM_Shop_Card": {
+   "set": "signs",
+   "tris": 1500,
+   "lo": [
+    -0.19,
+    -0.0136,
+    -0.315
+   ],
+   "hi": [
+    0.19,
+    0.0136,
+    0.008
+   ],
+   "materials": [
+    "M_TwnCardOpen",
+    "M_TwnBrass",
+    "M_TwnCardPaint",
+    "M_TwnCardShut"
+   ],
+   "bytes": 60764
+  },
   "SM_Shutter_Foot": {
    "set": "extra",
    "tris": 36,
@@ -4662,6 +4683,39 @@
    ],
    "roughness": 0.35,
    "metallic": 1,
+   "glow": 0
+  },
+  "M_TwnCardOpen": {
+   "texture": null,
+   "color": [
+    0.012,
+    0.075,
+    0.045
+   ],
+   "roughness": 0.3,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnCardPaint": {
+   "texture": null,
+   "color": [
+    0.72,
+    0.64,
+    0.46
+   ],
+   "roughness": 0.45,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnCardShut": {
+   "texture": null,
+   "color": [
+    0.16,
+    0.014,
+    0.012
+   ],
+   "roughness": 0.3,
+   "metallic": 0,
    "glow": 0
   },
   "M_TwnChrome": {
