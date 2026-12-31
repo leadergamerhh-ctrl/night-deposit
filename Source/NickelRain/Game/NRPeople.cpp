@@ -315,7 +315,9 @@ void ANRPeople::Carry(int32 K)
 			const nrp::EPiece P = O.Dress.Worn[I];
 			const bool bMask = P >= nrp::EPiece::Heron && P <= nrp::EPiece::Clock;
 			if (bMask && O.D > nrp::MaskOff) continue;
-			Put(I, int32(P), O.Move.B.Worn(nrp::BoneOf(P)), 1.f);
+			nrp::Spot At = O.Move.B.Worn(nrp::BoneOf(P));
+			if (bMask) At.At += O.Move.MaskFrom();
+			Put(I, int32(P), At, 1.f);
 		}
 		if (O.Move.bGun && O.Move.GunKind >= 0 && O.Move.GunKind < 4) Put(3, int32(nrp::EPiece::Alderman) + O.Move.GunKind, O.Move.Gun, Own);
 		for (int32 I = 0; I < O.Move.HoldCount; ++I)

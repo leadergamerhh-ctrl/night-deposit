@@ -247,9 +247,12 @@ void ANRHands::ShowHands(const nrg::Moment& M)
 {
 	const nrh::Rig& R = W->Now.R;
 	W->bGun = R.bVisible && R.Holds() && R.A.bGun && !R.bCar;
-	const bool bSeen = R.bVisible && M.View.bHands && !M.View.bScoped;
+	// into a cinematic sequence and out of it the hands sink out of the picture, they do not vanish
+	const float Gone = M.Game.Scene.Id > 0.f ? M.Game.Scene.Blend * 2.5f : 0.f;
+	const bool bSeen = R.bVisible && (M.View.bHands || (Gone > 0.f && Gone < 1.f)) && !M.View.bScoped;
 	const nrt::Sight& E = M.View.Eye;
-	Eye->SetWorldLocationAndRotation(NRPlace::At(E.X, E.Y, E.Z), NRPlace::Turned(E.Pitch, E.Yaw, E.Roll));
+	const FRotator Way = NRPlace::Turned(E.Pitch, E.Yaw, E.Roll);
+	Eye->SetWorldLocationAndRotation(NRPlace::At(E.X, E.Y, E.Z) - Way.RotateVector(FVector(0, 0, 45. * Gone)), Way);
 	for (int32 K = 0; K < ViewMeshes.Num(); ++K)
 	{
 		const bool bNow = bSeen && R.A.Sees(K);

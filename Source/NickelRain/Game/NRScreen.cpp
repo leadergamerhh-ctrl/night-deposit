@@ -253,6 +253,7 @@ void ANRScreen::Begin(const FNRParts& All)
 	Lens->bAlwaysPersistRenderingState = true;
 	Lens->CaptureSource = SCS_FinalColorLDR;
 	Lens->RegisterComponent();
+	BeginFilm();
 
 	nrs::Whole& W = In->All;
 	W.Open.bFilm = Film != nullptr;
@@ -434,6 +435,7 @@ void ANRScreen::Show(const nrg::Moment& M)
 		Film->SetVectorParameterValue(TEXT("Spin"), FLinearColor(F.Spin[0], F.Spin[1], F.Spin[2], 0.f));
 	}
 	Feel();
+	ShowFilm(M);
 }
 
 void ANRScreen::Say(const FString& Who, const FString& Text, float Seconds)

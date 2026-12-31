@@ -8,6 +8,7 @@ class SNRSheet;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class USceneCaptureComponent2D;
+class USpotLightComponent;
 class UTexture2D;
 class UTextureRenderTarget2D;
 struct FNRScreenInside;
@@ -46,6 +47,8 @@ private:
 	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> ShopShot;
 	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> NewsShot;
 	UPROPERTY() TObjectPtr<USceneCaptureComponent2D> Lens;
+	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> FilmLights;
+	bool bFilmOn = false;
 	int32 Quality = -1;
 	int32 ShopShots = 0;
 	int32 MoodAt = -1;
@@ -55,4 +58,7 @@ private:
 	void Shoot(UTextureRenderTarget2D* On, const nrg::Moment& M, bool bShop);
 	void Feel();
 	void Choose(int32 To);
+	// NRScreenFilm.cpp: cinematic sequences
+	void BeginFilm();
+	void ShowFilm(const nrg::Moment& M);
 };

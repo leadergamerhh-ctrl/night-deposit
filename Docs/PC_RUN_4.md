@@ -320,7 +320,22 @@ Pictures: `pc_pictures/phase4/d1_morning.jpg`, `d2_noon.jpg`, `d3_evening.jpg`, 
 
 Pictures: `pc_pictures/phase4/s1_shop_open.jpg`, `s2_shop_night.jpg`, `s3_shop_card.jpg`.
 
-### Points 3 to 13
+### Point 3: cinematic sequences (`NRScreenFilm.h/.cpp`, `NRPeopleShow.h`, `NRPeopleAct.h`, `NRHands.cpp`)
+
+All six were played with `-nrscene=1` to `6` in the real game and repaired in several rounds.
+
+- Two black bars, the words of the plan as a subtitle, the ring of the held key with "Hold to skip" from the first second. Prompts and numbers fade by `Scene.Blend`; voices stay readable.
+- He sees himself: as Wren, standing or at the wheel. In "masks on" he lifts the mask from his chest to his face. His hands sink out of the picture instead of vanishing.
+- Two lamps of its own for each sequence: warm and blue on the face, warm on the safe, broad soft ones on cars, a small one from the dials on the driver. Blurred background by the lens.
+- The camera is held by hand (not with calm camera), goes nearer or to the other side when a wall or another car is in the way, and flies over the roof of his car on its way back, no longer through it. The side is chosen once per shot. Who stands right before the lens is left out.
+- `-nrscenewait=24`: seconds before the first one with `-nrscene=`, to walk to where it belongs.
+- **Seen, yes:** in rain, on the street, in the shop at the safe, in the car, at the garage. **Not seen:** by day; while the safe really opens (the rehearsal does not open it); really coming home with the loot; the calm camera; speed measured during a sequence.
+- **Better numbers for `NRScenes.h`** (already corrected on my side, so if they are put in, tell me and I take mine out): "last car door" stands too low, the door hides whoever sits inside. Shot 1 up 1.52 to 1.62 instead of 0.9 to 1.0, shot 2 up 1.35 to 1.45 instead of 0.6 to 0.7, target ahead 0.1, up 1.16.
+- Tests in Unreal: 13 clean, 1 with the known warning, 0 failed.
+
+Pictures: `pc_pictures/phase4/s3_mask_going_on.jpg`, `s3_mask_on.jpg`, `s3_police.jpg`, `s3_safe.jpg`, `s3_car.jpg`, `s3_shop.jpg`.
+
+### Points 4 to 14
 
 In work or not begun; what is done gets its own part here.
 
@@ -329,6 +344,12 @@ In work or not begun; what is done gets its own part here.
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
 
 ## For the Creative engineer
+
+**Phase 4, from point 3:**
+
+- **He was arrested while a sequence played.** With `-nrscene=5` the police saw him in his car; the shots went on and at the end he stood arrested in the street. `bDanger` should also be true when an officer is after him close by, not only when he is hit.
+- `MarkAt(EMark::Squad)` takes the nearest police car anew in every picture. If two are about, the shot can jump from one to the other. Better: choose one at the start of the shot and keep it.
+- Every car has the plate "SM 4471", his own, taxis and police cars too. In close-ups that is easy to see (`NRTownCars.cpp`, or the model).
 
 **From the shift of 2026-12-31:**
 

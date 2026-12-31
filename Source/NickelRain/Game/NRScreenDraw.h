@@ -34,6 +34,7 @@ struct Draw {
 class Sheet {
 public:
 	// ---- one picture ----
+	float Veil = 1.f;                                           // 0..1 on everything that is drawn from now on, but pictures
 	float W = 1280.f, H = 720.f, K = 1.f, T = 1.f;             // W H: the sheet in the browser's pixels, K: dots for each of them, T: size of texts
 	float Side = 26.f;                                         // free room at the sides
 	bool bPad = false, bStrong = false; int Family = 0; const nrg::Options* Opt = nullptr; // whose keys the texts show; strong contrast
@@ -41,7 +42,7 @@ public:
 	std::function<float(EFont, int, const std::string&)> Measure; // how wide a text is, in dots. From Slate in the game
 
 	void Begin(int DotsX, int DotsY, const nrg::Options& O, bool bPad_) {
-		List.clear(); Corners.clear(); Index.clear(); Turns.clear(); Cuts.clear(); TurnNow = CutNow = -1; Opt = &O; bPad = bPad_; Family = O.PadFamily; T = O.Text; bStrong = O.bContrast;
+		List.clear(); Corners.clear(); Index.clear(); Turns.clear(); Cuts.clear(); TurnNow = CutNow = -1; Veil = 1.f; Opt = &O; bPad = bPad_; Family = O.PadFamily; T = O.Text; bStrong = O.bContrast;
 		// the browser shows 18 pixels at any size of the window. On a television far away that is small, so the signs grow, but slower than the picture
 		const float DX = float(std::max(DotsX, 320)), DY = float(std::max(DotsY, 240)); K = std::max(.4f, std::min(.9f + (DY - 720.f) / 1440.f, DX / 1240.f)); if (DY < 720.f) K = std::min(K, .9f * DY / 720.f); W = DX / K; H = DY / K; Side = DX / DY >= 21.f / 9.f - .02f ? W * .05f : 26.f;
 		if (Widths.size() > 6000) Widths.clear();
@@ -149,10 +150,10 @@ private:
 	int Dots(float Size) const { return std::max(6, int(Size * K + .5f)); }
 	std::string Both(const char* A, const char* B, const char* C = "", const char* D = "") const { std::string S; for (const char* I : {A, B, C, D}) if (*I) { const std::string N = Print(KeyFor(I), Family); S += (S.empty() ? "" : " ") + N; } return S; }
 	void Open() { if (List.empty() || List.back().What != EDraw::Shape || List.back().Turned != TurnNow || List.back().Cut != CutNow) { Draw D; D.Turned = TurnNow; D.Cut = CutNow; D.First = Index.size(); List.push_back(std::move(D)); } }
-	uint32_t Put(float X, float Y, Colour C) { Corners.push_back({X * K, Y * K, C}); return uint32_t(Corners.size()) - 1; }
+	uint32_t Put(float X, float Y, Colour C) { C.A *= Veil; Corners.push_back({X * K, Y * K, C}); return uint32_t(Corners.size()) - 1; }
 	void Tri(uint32_t A, uint32_t B, uint32_t C) { Index.push_back(A); Index.push_back(B); Index.push_back(C); List.back().Count = Index.size() - List.back().First; }
-	void Quad(float X, float Y, float BW, float BH, Colour A, Colour B, Colour C, Colour D) { if (BW <= 0.f || BH <= 0.f) return; Open(); const float L = std::round(X * K), Up = std::round(Y * K), R = std::max(L + 1.f, std::round((X + BW) * K)), Lo = std::max(Up + 1.f, std::round((Y + BH) * K)); const uint32_t F = uint32_t(Corners.size()); Corners.push_back({L, Up, A}); Corners.push_back({R, Up, B}); Corners.push_back({R, Lo, C}); Corners.push_back({L, Lo, D}); Tri(F, F + 1, F + 2); Tri(F, F + 2, F + 3); }
-	void Write(EFont F, float Size, float X, float Y, Colour C, const std::string& S) { Draw D; D.What = EDraw::Word; D.Turned = TurnNow; D.Cut = CutNow; D.Text = S; D.Font = F; D.Size = Dots(Size); D.X = std::round(X * K); D.Y = std::round(Y * K); D.C = C; List.push_back(std::move(D)); }
+	void Quad(float X, float Y, float BW, float BH, Colour A, Colour B, Colour C, Colour D) { if (BW <= 0.f || BH <= 0.f) return; Open(); const float L = std::round(X * K), Up = std::round(Y * K), R = std::max(L + 1.f, std::round((X + BW) * K)), Lo = std::max(Up + 1.f, std::round((Y + BH) * K)); const uint32_t F = uint32_t(Corners.size()); for (Colour* Q : {&A, &B, &C, &D}) Q->A *= Veil; Corners.push_back({L, Up, A}); Corners.push_back({R, Up, B}); Corners.push_back({R, Lo, C}); Corners.push_back({L, Lo, D}); Tri(F, F + 1, F + 2); Tri(F, F + 2, F + 3); }
+	void Write(EFont F, float Size, float X, float Y, Colour C, const std::string& S) { Draw D; D.What = EDraw::Word; D.Turned = TurnNow; D.Cut = CutNow; D.Text = S; D.Font = F; D.Size = Dots(Size); D.X = std::round(X * K); D.Y = std::round(Y * K); D.C = Fade(C, Veil); List.push_back(std::move(D)); }
 	static Point Side_(Point A, Point B) { const float L = std::max(std::hypot(B.X - A.X, B.Y - A.Y), 1e-4f); return {(B.Y - A.Y) / L, -(B.X - A.X) / L}; }
 	static Point Outward(const std::vector<Point>& P, size_t I, float S) { const size_t N = P.size(); const Point A = Side_(P[(I + N - 1) % N], P[I]), B = Side_(P[I], P[(I + 1) % N]); Point D{A.X + B.X, A.Y + B.Y}; const float L = std::max(D.X * D.X + D.Y * D.Y, .5f); return {D.X * 2.f / L * S, D.Y * 2.f / L * S}; }
 	static float Cross(Point A, Point B, Point C) { return (B.X - A.X) * (C.Y - A.Y) - (B.Y - A.Y) * (C.X - A.X); }

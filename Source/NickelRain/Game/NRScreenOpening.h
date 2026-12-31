@@ -1,6 +1,7 @@
 // The screen, the part without Unreal in it: the first shot with the nickel, what he feels as numbers for the picture, and everything flat in the right order.
 // A copy of Web/src/title.js and of the moods in Web/src/job.js. NRScreen.cpp gives it the keys and paints its list; NRScreenCheck.cpp paints the same list into files.
 #pragma once
+#include "Game/NRScreenFilm.h"
 #include "Game/NRScreenHud.h"
 #include "Game/NRScreenMenu.h"
 
@@ -49,7 +50,7 @@ public:
 	void Frame(nrg::Flow& G, const Moment& M, Hands H, int DotsX, int DotsY, float Dt, float Pictures) { // H: the mouse in dots; Dt: time of the picture, also while the game is paused
 		if (M.World.World() != World) NewJob(M); P.Begin(DotsX, DotsY, G.Opt, G.Keys.bPad); H.X /= P.K; H.Y /= P.K; Mood.Feel(M); const bool bPlay = G.Screen == EScreen::Job || G.Screen == EScreen::Roam; if (bPlay) Hud.Hear(M); if (G.Screen != EScreen::Opening) Open.Now.bOn = false;
 		Menu.Step(G, H, Dt); if (G.World.World() != World) { P.Rect(0.f, 0.f, P.W, P.H, Black); return; } // the menu began another night: the other parts hear of it in the next picture
-		if (G.Screen == EScreen::Opening) { Open.Draw(P, G.Time, M.Dt, G.Opt.bMotion); Hud.DrawSpeech(P, M); return; } if (G.Fade > 0.f && G.Screen != EScreen::Board && G.Screen != EScreen::News) P.Rect(0.f, 0.f, P.W, P.H, Fade(Black, std::min(1.f, G.Fade))); if (G.Playing()) Hud.Draw(P, M, Pictures); Menu.Draw(P, G, H, Dt); if (G.Screen == EScreen::Title) Hud.DrawSpeech(P, M);
+		if (G.Screen == EScreen::Opening) { Open.Draw(P, G.Time, M.Dt, G.Opt.bMotion); Hud.DrawSpeech(P, M); return; } if (G.Fade > 0.f && G.Screen != EScreen::Board && G.Screen != EScreen::News) P.Rect(0.f, 0.f, P.W, P.H, Fade(Black, std::min(1.f, G.Fade))); if (G.Playing()) { const bool bFilm = Cinema::On(G); if (bFilm) { Cinema::Draw(P, M); P.Veil = 1.f - std::min(1.f, G.Scene.Blend * 1.6f); } Hud.Draw(P, M, Pictures); P.Veil = 1.f; } Menu.Draw(P, G, H, Dt); if (G.Screen == EScreen::Title) Hud.DrawSpeech(P, M);
 	}
 private:
 	int World = -1;

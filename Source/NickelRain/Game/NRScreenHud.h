@@ -51,7 +51,7 @@ public:
 		for (float& V : Show) V = std::max(0.f, V - Dt); if (S.HurtAgo < 6.f || S.Health < 60.f || S.Down > 0.f) Wake(ShowMe, .4f); if (bUp && (bLoud || S.Aiming > 0.f)) Wake(ShowGun, .4f); if (bLoud) Wake(ShowMe, .2f); if (G.Keys.bPad && !bPadKnown) { bPadKnown = true; Tell("Controller ready", 1); } if (S.Driving()) Leaving = Age + 1.5f;
 		Offer(M, bRoam); Aimed(P, M, !bCar && !bDial && S.Aiming <= 0.f && S.Down <= 0.f && bUp && S.Stage < 4.f); Hits(P, M);
 		Goal(P, M, bRoam, bLoud); Alarms(P, M, bLoud); Crew(P, M, bLoud, bCar); if (!M.bStill) for (Note& N : Notes) N.Age += Dt; Papers(P); Drills(P, M); Me(P, M, bCar); Gun(P, M, bCar, bDial); Bags(P, M, bLoud, bCar); Dash(P, M, bCar); Keys(P, M, bRoam);
-		Prompt(P, Dt); if (M.Opt.bMarks && S.Stage < 4.f) Marks(P, M, bRoam); Eye(P, S, Dt, bCar); Down(P, S, Dt); Dial(P, S, Dt); Wheel(P, G, Dt); Spoken(P, M); Head(P, Dt); Map(P, M, bRoam);
+		Prompt(P, Dt); if (M.Opt.bMarks && S.Stage < 4.f) Marks(P, M, bRoam); Eye(P, S, Dt, bCar); Down(P, S, Dt); Dial(P, S, Dt); Wheel(P, G, Dt); const float Veil = P.Veil; P.Veil = 1.f; Spoken(P, M); P.Veil = Veil; Head(P, Dt); Map(P, M, bRoam);
 		if (M.Opt.bPictures) P.Word(EFont::Strong, 15.f, P.W - 8.f, 18.f, Cream, std::to_string(int(Pictures + .5f)), EAt::Right, .9f);
 	}
 	void DrawSpeech(Sheet& P, const Moment& M) { for (Line& L : Subs) L.Left -= std::max(M.Dt, 0.f); Lines(P, M.Opt, P.H * .885f); } // where only voices are heard: the opening and the title
