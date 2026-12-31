@@ -45,10 +45,10 @@ struct Bench {
 		for (int K = 0; K < SlotCount; ++K) { Shift[G][K] = {}; if (Own[G][K]) continue; const V3 M = Bits[K].Mid, H = Bits[K].Half, F = Fast[K], Z = NewSize[K]; Shift[G][K] = {(M.X + H.X * F.X) * (1 - Z.X), (M.Y + H.Y * F.Y) * (1 - Z.Y), (M.Z + H.Z * F.Z) * (1 - Z.Z)}; }
 		const double Far = Gun.P.Z - High.Y, Close = Gun.P.Z - Low.Y; // the edges of the gun, towards the wall and towards him
 		const auto Row = [&](std::initializer_list<int> L, double Edge, double Way, double From) { double All = -.045; for (int K : L) All += News[K].Half.Z * 2 + .045; double X = From - All / 2; for (int K : L) { const double W = News[K].Half.Z, H = News[K].Half.Y; Loose[K] = Laid(News[K], X + W, Edge + Way * (.030 + H)); X += W * 2 + .045; } };
-		if (bLong) { Row({SlotAction, SlotBarrel, SlotMagazine}, Far, -1, 0); Row({SlotSight}, Close, 1, -.30); Row({SlotGrip}, Close, 1, .22); } else { Row({SlotAction, SlotBarrel, SlotSight}, Far, -1, 0); Row({SlotMagazine, SlotGrip}, Close - .045, 1, -.13); }
+		if (bLong) { Row({SlotAction, SlotBarrel, SlotMagazine}, Far, -1, 0); Row({SlotSight}, Close, 1, -.30); Row({SlotGrip}, Close, 1, .22); } else { Row({SlotAction, SlotBarrel, SlotSight}, Far, -1, 0); Row({SlotGrip, SlotMagazine}, Close - .075, 1, Wide * .5 + .085); } // on the side of the hand that takes them
 		const V3 Ways[SlotCount] = {{0, 0, -1}, {0, 1, 0}, {0, -1, 0}, bLong ? V3{0, -.35, 1} : V3{0, -1, .2}, OneHanded(G) ? V3{0, 0, -1} : V3{0, 1, 0}}; const double Less[SlotCount] = {Bits[0].Half.Z * 1.1 + .03, .07, Bits[2].Half.Y * 1.7 + .03, .09, OneHanded(G) ? Bits[4].Half.Z + .04 : .08};
 		for (int K = 0; K < SlotCount; ++K) Pull[K] = Ways[K] * Less[K]; }
-	void Drop(int Slot) { Gone = Laid(Bits[Slot], OneHanded(G) ? .055 : .02, Gun.P.Z + (OneHanded(G) ? .175 : .17)); }
+	void Drop(int Slot) { Gone = Laid(Bits[Slot], OneHanded(G) ? -.02 : .02, Gun.P.Z + (OneHanded(G) ? .175 : .17)); }
 
 	static double Part(double T, double A, double B) { return Smooth(std::clamp((T - A) / (B - A), 0.0, 1.0)); }
 	static V3 Arc(const V3& A, const V3& B, double U, double High) { V3 P = Mix(A, B, U); P.Y += High * 4 * U * (1 - U); return P; }
@@ -62,7 +62,7 @@ struct Bench {
 	bool LeftWorks(int Slot) const { return Slot == SlotBarrel || Slot == SlotSight; }
 	/** Both hands at the moment T. Slot -1: they only rest beside the gun. */
 	void Hands(int Slot, double T, double Clock, Pose (&At)[2], Curl (&C)[2]) const { // 0 right, 1 left
-		const double Out = std::min(.33, .16 + Wide * .30);
+		const double Out = std::min(.33, (OneHanded(G) ? .215 : .16) + Wide * .30);
 		for (int S = 0; S < 2; ++S) { const double E = S ? -1 : 1, B = std::sin(Clock * 1.3 + S) * .0012; At[S] = Hand({E * Out, .050 + B, .215}, {-E * .34, -.16, -1}, {E * .10, -1, .1}); C[S] = {.20, .15}; }
 		if (Slot < 0) return; const int W = LeftWorks(Slot) ? 1 : 0, H = 1 - W; const double E = W ? -1 : 1;
 		const auto Grab = [&](const V3& M) { return Hand(M + V3{E * .030, .078, .118}, {-E * .22, -.42, -1}, {0, -1, .35}); };
@@ -72,7 +72,7 @@ struct Bench {
 		else if (T > Aside) { const Pose N = Grab(Middle(New(Slot, T), News[Slot])); if (T < There) { P = Blend(P, N, Part(T, Aside, There), .05); Hold = 1 - Part(T, Aside, Aside + .09) + Part(T, There - .09, There); } else { P = N; if (T > On) { const double U = Part(T, On, Pressed); P.P.Y -= std::sin(U * Pi) * .006; } if (T > Pressed) { P = Blend(P, Rest_, Part(T, Pressed, Long), .03); Hold = 1 - Part(T, Pressed, Pressed + .12); } } }
 		At[W] = P; C[W] = {.20 + .42 * Hold, .15 + .75 * Hold};
 		const double Still = Part(T, .05, .32) * (1 - Part(T, Pressed, Long)); // the other hand keeps the gun where it lies
-		const Pose K = Hand(Gun.P + Gun.Q * V3{0, OneHanded(G) ? -.035 : -.01, 0} + V3{-E * std::min(.16, Wide * .40), .066, .132}, {E * .25, -.38, -1}, {0, -1, .3}); At[H] = Blend(At[H], K, Still, .015); C[H] = {.20 + .25 * Still, .15 + .4 * Still}; }
+		const Pose K = Hand(Gun.P + Gun.Q * V3{0, OneHanded(G) ? -.035 : -.01, 0} + V3{-E * std::clamp(Wide * .40, .085, .16), .066, .132}, {E * .25, -.38, -1}, {0, -1, .3}); At[H] = Blend(At[H], K, Still, .015); C[H] = {.20 + .25 * Still, .15 + .4 * Still}; }
 };
 
 } // namespace nrh

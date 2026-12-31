@@ -8,7 +8,7 @@ from kit.arsenal import AX, FING, Clip, Gun, Holder, OUT_L, REST, cartridge, cur
 from kit.gadgets import GUN, RX, RY, RZ, SC, T, TAU, ball, box, circ, cr, ext, fil, flute, lathe, loft, rect, sweep, torus
 from nr_mesh import MATS
 
-MATS.update({"G_Bone": (None, (.50, .43, .30), .34, 0, 0), "G_BoneInk": (None, (.055, .035, .020), .6, 0, 0), "G_BrownHorn": (None, (.105, .038, .014), .30, 0, 0), "G_RedWood": (None, (.062, .013, .006), .40, 0, 0), "G_RedWoodInk": (None, (.014, .004, .002), .6, 0, 0), "G_Satin": (None, (.25, .245, .235), .40, .80, 0), "G_SatinShade": (None, (.035, .034, .032), .5, .5, 0)})
+MATS.update({"G_Bone": (None, (.50, .43, .30), .34, 0, 0), "G_BoneInk": (None, (.055, .035, .020), .6, 0, 0), "G_BrownHorn": (None, (.105, .038, .014), .30, 0, 0), "G_BlackHorn": (None, (.016, .014, .013), .28, 0, 0), "G_RedWood": (None, (.062, .013, .006), .40, 0, 0), "G_RedWoodInk": (None, (.014, .004, .002), .6, 0, 0), "G_Satin": (None, (.25, .245, .235), .40, .80, 0), "G_SatinShade": (None, (.035, .034, .032), .5, .5, 0)})
 PIECES = {"sparrow": ("barrel", "sight", "magazine", "grip", "action"), "courier": ("barrel", "sight", "magazine", "grip", "action"), "doorman": ("barrel", "sight", "magazine", "grip", "action"), "canal": ("barrel", "sight", "magazine", "stock", "action")}
 Z = (0,) * 6; LOST = T(0, -3000, 0); GONE = (-3000, 0, 0, 0, 0, 0)
 flip = lambda s: RY(180) if s < 0 else T()                                  # noqa: E731  what is put on the left side looks to the left
@@ -127,7 +127,31 @@ def courier_new():
     return G.build()
 
 
-NEW = {"courier": courier_new}  # make_guns.py hangs each new piece on the node of the old one
+def sparrow_new():
+    """The same five for the Sparrow. It is dressed for a gentleman: black steel and brass on nickel."""
+    G = Gun("SparrowNew"); N, W, D = "G_Nickel", "G_NickelBright", "G_SteelDark"; ax = V((-14, -62)).normalized()
+    # barrel: longer, a thread at the end with a knurled cap over it
+    r = G.part("barrel"); tube(r, -30, 92, 5.9, 5.3, 3.2, D, W, deep=26); r.add(lathe(fil([(5.2, 0), (6.6, 0), (6.6, 3), (5.2, 3)], .5, 1), 26, True), W, AX(55.6)); r.add(lathe(fil([(5.2, 0), (7.6, 0), (7.6, 15), (5.2, 15)], .8, 2), 30, True), "G_Brass", AX(74)); r.add(torus(7.6, .4, 30, 5), W, AX(76))
+    for i in range(24): r.add(box(9, .8, .7, 0, 0, 0), "G_BrassOld", AX(81.5) @ RZ(i * 15) @ T(7.6, 0, 0) @ RY(90))
+    # sight: a broad white bar in front, a wide notch behind, quick to find in the dark
+    s = G.part("sight", (0, 9, 0)); s.add(ext(fil([(42, 7), (55, 7), (53, 12.6), (47, 12.6)], .5, 1), 3.4, -1.7), D, None, .3, 1); s.add(ext(rect(2.0, 4.2, .4, 1), .5, -.25), "G_White", T(47.6, 10.4, 0) @ RZ(-22) @ RY(90)); notch = (box(8, 3.4, 6, 0, 0, 0), T(-56, 10.4, 0) @ RX(-90))
+    s.add(hull([(-62, 11, 12.6, 7, .8, .5), (-51, 11, 12.0, 7, .8, .5)], 2), D, None, .4, 1, cuts=[notch], cutmat="G_Void"); [s.add(ball(.9, 10, 6), "G_White", T(-61.8, 10.6, t * 3.9)) for t in (-1, 1)]
+    # magazine: two rounds more, a foot of brass for the little finger
+    m = G.part("magazine", (-49, -82, 0)); q = [(V((-36, -14)) + ax * d) for d in (0, 34, 66, 84)]; m.add(loft([[(p.x + u, p.y - u * .16, z) for u, z in fil([(-11.6, -4.6), (11.6, -4.6), (11.6, 4.6), (-11.6, 4.6)], 1.6, 3)] for p in q]), "G_NickelShade", None, .4, 1, N)
+    h = [(V((-36, -14)) + ax * d) for d in (72, 73.2, 83, 84)]; m.add(loft([[(p.x + u, p.y - u * .16, z) for u, z in fil([(-15 + e, -7.4 + e), (14 - e, -7.4 + e), (14 - e, 7.4 - e), (-15 + e, 7.4 - e)], 2, 3)] for p, e in zip(h, (1, 0, 0, 1))]), D, None, .5, 1)
+    p = V((-36, -14)) + ax * 84; m.add(ext(fil([(p.x - 17, p.y + 3), (p.x + 15, p.y - 2), (p.x + 27, p.y + 1, 2), (p.x + 29, p.y - 3, 2), (p.x + 14, p.y - 7.5, 3), (p.x - 18, p.y - 2, 2)], 1, 3), 14, -7), "G_Brass", None, .8, 2, "G_Brass"); cartridge(m, AX(-46, -12), 4.1, 15, 6)
+    # grip: broader plates of black horn with a ring of brass
+    g_ = G.part("grip"); pan = fil([(-19, -24, 4), (-52, -24, 4), (-55, -42, 12), (-66, -76, 4), (-65, -80, 3), (-33.5, -82, 4), (-24, -48, 16)], 3, 4); panel(g_, pan, 8.1, "G_BlackHorn", 6.2, [(-37.5 - i * 1.6, -47 - i * 4.4, 12.5, 10) for i in range(7)], "G_BoneInk")
+    for t in (-1, 1): g_.screw(2.0, T(-35.5, -30.5, t * 13.4) @ flip(t), "G_Brass"); g_.add(lathe(fil([(0, 0), (3.8, 0), (3.8, .7), (0, 1.1)], .3, 1), 22), "G_Brass", T(-38.0, -38.6, t * 14.0) @ flip(t))
+    # action: blackened, two long cuts that lighten it
+    k = G.part("action"); hollow = (lathe([(0, -4), (6.4, -4), (6.4, 200), (0, 200)], 22), AX(-34)); port = (hull([(-4, 14, 14, .8, 2, 2), (22, 14, 14, .8, 2, 2)], 3), T(0, 0, 7)); wins = [(hull([(26.5, 30, 4.8, -2.6, 3, 3), (49, 30, 4.8, -2.6, 3, 3)], 3), None)]
+    k.add(hull([(-66, 15, 6.5, -7, 5, .8), (-62, 18.6, 9.4, -7, 5.5, .8), (36, 18.6, 9.4, -7, 5.5, .8), (38, 17, 8.4, -6.8, 5.5, .8), (54, 17, 8.4, -6.8, 5.5, .8), (57, 14, 6.6, -5.4, 5, .8)], 5), "G_Blued", None, .4, 1, "G_BluedWorn", cuts=[hollow, port] + wins, cutmat="G_Void", sharp=34, limit=44)
+    grooves(k, [-59 + i * 4.2 for i in range(6)], -5.4, 5.2, 9.25, "G_BluedWorn", 3.2, 1.3); k.text("SPARROW", 3.4, "G_Brass", T(-3, 1.6, -9.28) @ RY(180), .2, sx=.95)
+    for t in (-1, 1): k.add(sweep([(-34, -5.6, t * 9.4), (24, -5.6, t * 9.4)], .35, 5), "G_Brass")
+    return G.build()
+
+
+NEW = {"sparrow": sparrow_new, "courier": courier_new}  # make_guns.py hangs each new piece on the node of the old one
 
 
 # ------------------------------------------------------------------------------------------------ the Doorman

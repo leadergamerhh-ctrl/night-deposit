@@ -577,7 +577,7 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 
 	// the eye goes down to the mat
 	const nrt::Sight& E = M.View.Eye;
-	const double Off = nrh::OneHanded(Q.Gun) ? .56 : .76;
+	const double Off = nrh::OneHanded(Q.Gun) ? FMath::Clamp(.345 + .95 * Q.B.Wide, .44, .62) : .76; // a small gun from closer by
 	const FTransform Down = InView(nrh::Pose{{0, Off * .80, Off * .66}, nrh::Quat::About({1, 0, 0}, -.90)}) * Mat, Up(NRPlace::Turned(E.Pitch, E.Yaw, E.Roll), NRPlace::At(E.X, E.Y, E.Z));
 	FTransform Now;
 	Now.Blend(Up, Down, float(In));
