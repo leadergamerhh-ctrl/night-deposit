@@ -414,6 +414,24 @@ New models in `Art/unreal/make_town.py`, set `night` (`blender -b -P Art/unreal/
 - Three weakest things, first look: the coats looked like checked shirts (now tufts of fur, seen again: good); the gate is dark at night, only the red of the car lights shows the chain (left so, the mark points to it); the chain on the ground is hardly visible.
 - Pictures: `s9_gate_chain.jpg`, `s9_fur_and_switch.jpg`, `s9_fur_on_shelf.jpg`.
 
+**Second round (point 15, 13:55):** a bow over the gate with a caged lamp that is out by day (`Lamps` under 0.5), pale signs on both sides, and a pale plate "NO ENTRY" on the chain. Seen at 22:00 from 10 m, 3 m and from the shop's side: the lamp and the bow show the gate from afar. Picture `s15_gate_lamp.jpg`.
+
+### Point 15: a piece for each kind of hiding place
+
+`Art/kit/nooks.py`, written by `make_town.py -- nooks`: `SM_Nook_Doorway`, `_Bins`, `_Crates`, `_Yard`, `_Awning`. **Same box for all:** x -1.1 to 1.1, y -1.2 to 0, the wall at y 0, open end at the right (x 1.1; doorway: right half of the front, x 0.05 to 0.8).
+
+| Piece | Height | He stands at | Way in | Looks out through |
+|---|---|---|---|---|
+| Doorway | 2.62 m | (-0.42, -0.38) | front, right half | slats in the storm door, 1.45 to 1.90 m |
+| Bins | 2.1 m | (-0.35, -0.32) | right end, 0.5 m deep | gap between two boards |
+| Crates | 1.95 m | (-0.40, -0.32) | right end, 0.6 m deep, past a low crate | gap between the upper crates |
+| Yard | 2.3 m | (-0.40, -0.45) | front, right, 0.62 m wide, gate folded in | missing stone, 1.52 to 1.70 m |
+| Awning | 2.6 m | (-0.35, -0.50) | right half of the front | slit between two cloths |
+
+Boxes for the rules (solid): Doorway x -1.1..0.05, y -1.18..-1.0 and both sides 0.2 thick; Bins x -1.1..0.56, y -1.2..-0.58, and one can at (0.84, -0.90); Crates x -1.1..0.52, y -1.18..-0.66, and x 0.58..1.09; Yard x -1.1..0.22, y -1.16..-0.9, side x -1.1..-0.88, pier x 0.86..1.1; Awning nothing hard but the table x 0.46..1.02, y -1.0..-0.6.
+
+Looked at in Canal Street at 12:30 and 22:00 with `nr.Stand model x y yaw` (new, only for testers: puts any model of the town anywhere), from the street and from inside. Three weakest things, repaired and seen again: nothing could be seen from inside, so each has a gap now; letters broke over the joints of the boards; red and bright green looked like a fair. **Not done:** they stand nowhere in the game yet. As soon as the places and the direction of each wall are settled I put them there. Pictures `s15_nooks_day.jpg`, `s15_nook_from_inside.jpg`.
+
 ### Point 10: staff only
 
 "Staff only. Go back to the shop" with the seconds, only while it is quiet. The clerk (400) looks at him and shows the back door with the arm on that side. The words were seen by walking in with the shop open, from the rules' own `Staff`. The gesture was seen only with a test switch, now out again: from the back room the open door hides the clerk. `StaffLeft` was seen only set by hand. Picture: `s10_clerk_shows_door.jpg` (test switch, so the goal there is still the old one).

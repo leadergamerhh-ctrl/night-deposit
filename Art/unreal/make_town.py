@@ -7,6 +7,7 @@ room   the inside of the hideout alone, after a change of Art/hideout.py or Art/
 velvet the picture house alone, after a change of velvet_hour() in Art/kit/buildings.py
 signs  the card in the door of the pawnshop, "Open" on one side and "Closed" on the other
 night  what differs from night to night at the pawnshop: the alley gate with its chain, two fur coats, the second switch and the card on the dead fuse box
+nooks  one piece for each kind of hiding place, Art/kit/nooks.py
 boards more of the same boards where Unreal needs them, cut out of the finished models of "ways": after ways, always run boards too
 --tree names a checkout with another version of the town; its sources are only read. Without one everything comes from here.
 A set replaces only its own models. Art/unreal/town/manifest.json carries the facts that are checked after the import."""
@@ -24,7 +25,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs", "velvet", "night"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -35,7 +36,7 @@ WINDOW = {"M_BldBlindLit", "M_BldRoom", "M_BldDrapeLit", "M_BldWallLit", "M_BldS
 OWN = {"M_TwnCardOpen": (None, (.012, .075, .045), .3, 0, 0), "M_TwnCardShut": (None, (.16, .014, .012), .3, 0, 0), "M_TwnCardPaint": (None, (.72, .64, .46), .45, 0, 0), "M_TwnSaw": (None, (.42, .40, .34), .7, 0, 0), "M_TwnSawRed": (None, (.30, .026, .018), .7, 0, 0), "M_TwnCrate": (None, (.12, .085, .045), .85, 0, 0), "M_TwnZinc": ("Metal", (.42, .44, .46), .75, .75, 0), "M_TwnBox": (None, (.045, .05, .055), .5, .6, 0), "M_TwnBrass": (None, (.42, .28, .10), .35, 1, 0),
        "M_TwnWheel": (None, (.012, .012, .013), .35, 0, 0), "M_TwnChrome": (None, (.62, .64, .66), .18, 1, 0), "M_TwnCone": (None, (.82, .20, .03), .55, 0, 0), "M_TwnBand": (None, (.72, .72, .70), .5, 0, 0), "M_TwnRubber": (None, (.02, .02, .021), .85, 0, 0), "M_TwnTarget": (None, (.52, .10, .06), .6, 0, 0)}
 OWN.update({"M_TwnIron": (None, (.020, .021, .023), .55, .5, 0), "M_TwnRust": (None, (.085, .034, .014), .85, .1, 0), "M_TwnLink": (None, (.23, .235, .24), .38, 1, 0), "M_TwnMink": (None, (.052, .021, .009), 1, 0, 0), "M_TwnMinkDark": (None, (.024, .010, .005), 1, 0, 0), "M_TwnFox": (None, (.088, .085, .083), 1, 0, 0),
-            "M_TwnFoxDark": (None, (.030, .031, .034), 1, 0, 0), "M_TwnSlate": (None, (.030, .032, .036), .42, 0, 0), "M_TwnTag": (None, (.52, .43, .26), .8, 0, 0), "M_TwnTagInk": (None, (.30, .012, .010), .6, 0, 0)})
+            "M_TwnFoxDark": (None, (.030, .031, .034), 1, 0, 0), "M_TwnSlate": (None, (.030, .032, .036), .42, 0, 0), "M_TwnTag": (None, (.52, .43, .26), .8, 0, 0), "M_TwnTagInk": (None, (.30, .012, .010), .6, 0, 0), "M_TwnGateLamp": (None, (1, .62, .28), .3, 0, 14), "M_TwnGateSign": (None, (.55, .52, .44), .45, 0, 0)})
 info, mats_used = {}, set()
 
 
@@ -433,6 +434,11 @@ def rod(s, a, b, r, mat, n=8, r1=None):
     if r1 > 1e-4: s.face([q(b, k, r1) for k in range(n)], mat)
 
 
+def nooks():
+    from kit import nooks as n
+    for o in n.all_of_them(): export(bare(o), o.name, "nooks")
+
+
 def night():
     ex = lambda o: export(o, o.name, "night")
     # half of the alley gate: hinged at x 0, it reaches to x 1.5, 2.2 m high; its sign looks towards -y
@@ -445,9 +451,20 @@ def night():
     rod(s, (.05, .022, .12), (W - .05, .022, 1.02), .013, "M_TwnIron", 6)
     for z in (.32, H - .34): s.box(-.055, .035, -.038, .038, z - .045, z + .045, "M_TwnRust")
     s.box(W - .075, W + .012, -.045, .045, 1.00, 1.16, "M_TwnRust")
-    s.box(.36, 1.14, -.032, -.024, 1.28, 1.66, "M_TwnCardPaint"); s.box(.375, 1.125, -.0335, -.0319, 1.295, 1.645, "M_TwnCardShut"); words(s, "PRIVATE ALLEY", (.75, -.036, 1.555), .085, "M_TwnCardPaint", .66); words(s, "LOCKED AT NIGHT", (.75, -.036, 1.43), .06, "M_TwnCardPaint", .62); words(s, "DELIVERIES 8 TO 5", (.75, -.036, 1.345), .042, "M_TwnCardPaint", .56)
+    for y, e in ((-.028, -1), (.028, 1)):  # the sign can be read from both sides
+        s.box(.36, 1.14, y - .004, y + .004, 1.28, 1.66, "M_TwnTagInk"); s.box(.375, 1.125, y + e * .0055 - .002, y + e * .0055 + .002, 1.295, 1.645, "M_TwnGateSign")
+        t = Shape("t"); words(t, "PRIVATE ALLEY", (0, 0, 1.555), .085, "M_TwnTagInk", .66); words(t, "LOCKED AT NIGHT", (0, 0, 1.43), .06, "M_TwnTagInk", .62); words(t, "DELIVERIES 8 TO 5", (0, 0, 1.345), .042, "M_TwnTagInk", .56)
+        for f in t.f: s.face([(.75 + (t.v[i][0] if e < 0 else -t.v[i][0]), y + e * .0095, t.v[i][2]) for i in f], "M_TwnTagInk")
     ex(s.done())
     s = Shape("SM_Gate_Post"); s.box(-.06, .06, -.06, .06, 0, 2.42, "M_TwnIron"); s.box(-.08, .08, -.08, .08, 0, .10, "M_TwnRust"); s.turn([(.055, 2.42), (.075, 2.47), (.055, 2.53), (.02, 2.57), (0, 2.575)], "M_TwnIron", 12); ex(s.done())
+    # an iron bow from post to post, 4.3 m, with a caged lamp in the middle; the bulb by itself, so that it can be out by day
+    s = Shape("SM_Gate_Arch"); P = [(-2.15 + 4.3 * k / 16, 0, 2.44 + .52 * math.sin(math.pi * k / 16)) for k in range(17)]; Q = [(x, 0, z - .16) if 0 < k < 16 else (x, 0, z) for k, (x, _, z) in enumerate(P)]
+    for L in (P, Q):
+        for a, b in zip(L, L[1:]): rod(s, a, b, .018, "M_TwnIron", 8)
+    for k in range(2, 15, 2): rod(s, P[k], Q[k], .010, "M_TwnIron", 6)
+    s.turn([(.012, 2.80), (.012, 2.74), (.05, 2.73), (.17, 2.65), (.175, 2.635), (.04, 2.68)], "M_TwnIron", 24)
+    for k in range(6): a = k / 6 * TAU; q = lambda r, z: (r * math.cos(a), r * math.sin(a), z); rod(s, q(.085, 2.67), q(.085, 2.54), .004, "M_TwnIron", 5); rod(s, q(.085, 2.54), q(.0, 2.49), .004, "M_TwnIron", 5)
+    ex(s.done()); s = Shape("SM_Gate_Bulb"); s.turn([(.028, 2.68), (.035, 2.64), (.055, 2.60), (.055, 2.56), (.035, 2.525), (0, 2.515)][::-1], "M_TwnGateLamp", 18); ex(s.done())
     # the chain between the two halves: links in turn flat and upright, a padlock in the middle. x runs from one half to the other
     def links(s, P, r=.0085, l=.062, w=.020):
         for k, (a, b) in enumerate(zip(P, P[1:])):
@@ -459,6 +476,11 @@ def night():
     s.box(-.055, .055, -.03, .028, .74, .86, "M_TwnBrass"); s.box(-.040, .040, -.034, -.0295, .755, .845, "M_TwnLink"); s.box(-.008, .008, -.036, -.033, .775, .815, "M_TwnIron")
     for x in (-.034, .034): rod(s, (x, 0, .86), (x, 0, .915), .009, "M_TwnLink", 8)
     for k in range(8): a, b = k / 8 * math.pi, (k + 1) / 8 * math.pi; rod(s, (.034 * math.cos(a), 0, .915 + .034 * math.sin(a)), (.034 * math.cos(b), 0, .915 + .034 * math.sin(b)), .009, "M_TwnLink", 8)
+    s.box(-.24, .24, -.006, .006, .50, .72, "M_TwnTagInk"); s.box(-.225, .225, -.009, .009, .515, .705, "M_TwnGateSign")  # a pale plate: it shows from ten metres that something hangs there
+    for e in (-1, 1):
+        t = Shape("t"); words(t, "NO ENTRY", (0, 0, .61), .095, "M_TwnTagInk", .40)
+        for f in t.f: s.face([(-e * t.v[i][0], e * .0125, t.v[i][2]) for i in f], "M_TwnTagInk")
+    for x in (-.19, .19): rod(s, (x, 0, .72), (x, .015, .84), .004, "M_TwnLink", 5)
     ex(s.done(60))
     s, r = Shape("SM_Gate_ChainDown"), np.random.default_rng(5); P, a, p = [], 0., np.array((-.5, 0., .012))
     for k in range(48): P.append(tuple(p)); a += r.uniform(-.5, .62); p = p + np.array((math.cos(a) * .052, math.sin(a) * .052, 0)); p[2] = .012 + .012 * r.random()
@@ -513,7 +535,7 @@ def night():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night}[s]()
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

@@ -2,6 +2,7 @@
 #include "Game/NRTownWork.h"
 #include "Game/NRFx.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "HAL/IConsoleManager.h"
@@ -115,18 +116,31 @@ void ANRTown::ShowCard(const nrg::Moment& M, bool bAtOnce)
 // For testers. nr.Night 2 1 2 0.5: furs in place 2, the switch in place 1, a gate (2) half open. -1 leaves a number as the rules have it. The rules hear nothing of it
 static float TryNight[4] = {-1.f, -1.f, -1.f, -1.f};
 static FAutoConsoleCommand SetNight(TEXT("nr.Night"), TEXT("furs lever bar done"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { for (int32 K = 0; K < 4; ++K) TryNight[K] = A.IsValidIndex(K) ? FCString::Atof(*A[K]) : -1.f; }));
+// nr.Stand SM_Nook_Yard 72 17 90: puts a model of the town there to look at it, 0 looks towards -y. Without a name they are all gone
+static TArray<FString> StandHere;
+static FAutoConsoleCommand SetStand(TEXT("nr.Stand"), TEXT("model x y yaw"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { StandHere = A; if (A.IsEmpty()) StandHere.Add(TEXT("-")); }));
 #endif
 
 /** What the seed of the night has chosen: the gate across the alley with its chain, where the two furs hang, on which wall the main switch is. */
 void ANRTown::ShowNight(const nrg::Moment& M, bool bAtOnce)
 {
-	enum { PostA, PostB, LeafA, LeafB, Chain, Fallen, Mink, Fox, Board, Knife, Note, Count };
+	enum { PostA, PostB, LeafA, LeafB, Chain, Fallen, Mink, Fox, Board, Knife, Note, Arch, Glow, Count };
 	struct FHook { float X, Y, Z, Yaw; }; // Yaw in degrees as the rules count: 0 looks towards -y, 90 towards +x
 	static constexpr FHook Rack{3.33f, 3.15f, 1.36f, -90.f}, Wardrobe{3.62f, 5.35f, 1.80f, -90.f}, Window{3.68f, 1.15f, 1.50f, -90.f}, Front{-3.62f, 1.7f, 1.80f, 90.f}, Rear{-3.62f, 4.6f, 1.80f, 90.f};
 	static constexpr FHook Furs[4][2] = {{Rack, Wardrobe}, {Window, Wardrobe}, {Front, Rack}, {Rear, Window}}; // the pairs of jobmap::Furs
 	static constexpr FHook Hinge[2] = {{8.4f, 12.05f, 0.f, 90.f}, {8.4f, 16.35f, 0.f, -90.f}}, Switch{3.86f, 6.70f, 1.42f, 0.f};
 	float F = M.S.Plan.Furs, L = M.S.Plan.Lever, Bar = M.S.Plan.Bar, Done = M.S.Plan.BarDone;
 #if !UE_BUILD_SHIPPING
+	static TArray<TWeakObjectPtr<UStaticMeshComponent>> Standing;
+	if (StandHere.Num() == 1) { for (const auto& C : Standing) if (C.IsValid()) C->DestroyComponent(); Standing.Reset(); }
+	else if (StandHere.Num() >= 3)
+	{
+		const float X = FCString::Atof(*StandHere[1]), Y = FCString::Atof(*StandHere[2]);
+		UStaticMeshComponent* C = Piece(*StandHere[0], TEXT("Town"));
+		C->SetWorldTransform(FTransform(FRotator(0., -(StandHere.IsValidIndex(3) ? FCString::Atof(*StandHere[3]) : 0.f), 0.), NRPlace::At(X, Y, M.World.Ground(X, Y))));
+		Standing.Add(C);
+	}
+	StandHere.Reset();
 	if (TryNight[0] >= 0.f) F = TryNight[0];
 	if (TryNight[1] >= 0.f) L = TryNight[1];
 	if (TryNight[2] >= 0.f) Bar = TryNight[2];
@@ -135,13 +149,17 @@ void ANRTown::ShowNight(const nrg::Moment& M, bool bAtOnce)
 	const auto At = [](const FHook& H, float Turn = 0.f) { return FTransform(FRotator(0., -(H.Yaw + Turn), 0.), NRPlace::At(H.X, H.Y, H.Z)); };
 	if (NightParts.IsEmpty())
 	{
-		static const TCHAR* const Names[Count] = {TEXT("SM_Gate_Post"), TEXT("SM_Gate_Post"), TEXT("SM_Gate_Leaf"), TEXT("SM_Gate_Leaf"), TEXT("SM_Gate_Chain"), TEXT("SM_Gate_ChainDown"), TEXT("SM_Fur_Mink"), TEXT("SM_Fur_Fox"), TEXT("SM_Switch_Board"), TEXT("SM_Switch_Knife"), TEXT("SM_Switch_Card")};
+		static const TCHAR* const Names[Count] = {TEXT("SM_Gate_Post"), TEXT("SM_Gate_Post"), TEXT("SM_Gate_Leaf"), TEXT("SM_Gate_Leaf"), TEXT("SM_Gate_Chain"), TEXT("SM_Gate_ChainDown"), TEXT("SM_Fur_Mink"), TEXT("SM_Fur_Fox"), TEXT("SM_Switch_Board"), TEXT("SM_Switch_Knife"), TEXT("SM_Switch_Card"), TEXT("SM_Gate_Arch"), TEXT("SM_Gate_Bulb")};
 		for (const TCHAR* Name : Names) NightParts.Add(Piece(Name, TEXT("Town")));
 		NightParts[PostA]->SetWorldTransform(At(Hinge[0]));
 		NightParts[PostB]->SetWorldTransform(At(Hinge[1]));
 		NightParts[Chain]->SetWorldTransform(At({8.4f, 14.2f, 0.f, 90.f}));
 		NightParts[Fallen]->SetWorldTransform(At({8.4f, 14.2f, .01f, 90.f}));
 		NightParts[Board]->SetWorldTransform(At(Switch));
+		NightParts[Arch]->SetWorldTransform(At({8.4f, 14.2f, 0.f, 90.f}));
+		NightParts[Glow]->SetWorldTransform(At({8.4f, 14.2f, 0.f, 90.f}));
+		GateLamp = Bulb(FLinearColor(1.f, .70f, .40f), 34.f, 650.f); // he has to see the chain from ten metres
+		GateLamp->SetWorldLocation(NRPlace::At(8.4f, 14.2f, 2.46f));
 		for (int32 K = 0; K < MoverMeshes.Num(); ++K)
 			if (W->Movers[K].Move.Id == "fusebox_door")
 			{
@@ -152,7 +170,10 @@ void ANRTown::ShowNight(const nrg::Moment& M, bool bAtOnce)
 	}
 	const auto See = [this](int32 K, bool bOn) { if (NightParts[K]->IsVisible() != bOn) NightParts[K]->SetVisibility(bOn); };
 	const bool bGate = int32(Bar) == int32(nr::EBar::Gate);
-	for (int32 K : {PostA, PostB, LeafA, LeafB}) See(K, bGate);
+	for (int32 K : {PostA, PostB, LeafA, LeafB, Arch}) See(K, bGate);
+	const bool bLit = bGate && M.Game.Day.Lamps > .5f;
+	See(Glow, bLit);
+	if (GateLamp->IsVisible() != bLit) GateLamp->SetVisibility(bLit);
 	See(Chain, bGate && Done <= 0.f);
 	See(Fallen, bGate && Done > 0.f);
 	if (bGate)

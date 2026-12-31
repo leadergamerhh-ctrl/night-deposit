@@ -85,6 +85,7 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> ShutterFoot;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> ShutterFrame;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Card;
+	UPROPERTY() TObjectPtr<UPointLightComponent> GateLamp;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> NightParts; // what differs from night to night: gate, furs, second switch
 	UPROPERTY() TArray<TObjectPtr<USceneComponent>> RoomParts;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> RoomCones;
