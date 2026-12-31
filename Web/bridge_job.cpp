@@ -58,10 +58,11 @@ API int nj_path(float X, float Y, float Z, float W, float* Out, int Max) { const
 
 static void Walk(float Dt) { // on foot without a job: the player's own body from NRJobPlayer.h, and Drive gets the noise
 	Hero& M = J->Me; if (D->Leaving > 0.f) { M.At = M.Last = D->Me.At; M.Z = J->W.Floor(M.At, 0.3f); }
-	const bool bWas = M.bMasked; M.bInCar = false; const size_t Old = J->Cues.size(); if (D->Trail.Hidden()) { In.MoveX = In.MoveY = 0.f; In.Buttons &= BtnUse; } J->Input(In); J->OnFoot(Dt); if (M.bMasked != bWas) D->MaskChanged(M.bMasked);
+	const bool bWas = M.bMasked; M.bInCar = false; const size_t Old = J->Cues.size(); if (D->Trail.Hidden()) { In.MoveX = In.MoveY = 0.f; In.Buttons &= BtnUse; } J->Input(In); J->OnFoot(Dt); if (D->Trail.Hidden()) M.At = M.Last = D->Me.At; if (M.bMasked != bWas) D->MaskChanged(M.bMasked);
 	for (size_t K = Old; K < J->Cues.size(); ++K) if (const JobCue& C = J->Cues[K]; C.What == EJobCue::Shot && C.Who == 0) { const Pt L = C.To - C.At; D->ShootAt(C.At, Norm(L), Len(L), J->Gun().Body, true); if (BangIn <= 0.f) { D->Gunshot(C.At, true); BangIn = 0.1f; } }
 	const bool bUse = (In.Buttons & BtnUse) != 0; D->SetFoot(M.At, Heading(M.Yaw), M.Speed, M.bMasked, M.bMasked, bUse);
 	if (bUse && M.Busy.Do == EDo::None && J->Nearby().Do == EDo::None && D->CarNear(M.At) >= 0) D->Enter(Dt); else D->Entering = 0.f;
+	J->StreetShots(*D);
 }
 static void Held(float Dt) { // under arrest in the free walk: the town goes on, and after a moment he is let go in front of the hideout
 	Hero& M = J->Me; if (HeldFor == 0.f) { M.bMasked = false; M.Mask = 0.f; D->MaskChanged(false); } In.MoveX = In.MoveY = 0.f; In.Buttons = 0;
@@ -69,7 +70,7 @@ static void Held(float Dt) { // under arrest in the free walk: the town goes on,
 }
 API void nj_tick(float Dt) {
 	if (!J || !D) return; BangIn -= Dt; const bool bWay = J->Stage == EJobStage::Getaway; D->bRain = J->H.bRaining; D->bTrain = J->H.bTrain; J->W.bRain = J->H.bRaining;
-	if (bWay && !bChase) { bChase = true; D->bDispatch = true; D->bCrewAboard = true; D->StartGetaway(J->CarAt, J->CarYaw, J->BagsLoaded(), J->Result.bLoud ? 3 : 0); }
+	if (bWay && !bChase) { bChase = true; D->bDispatch = true; D->bCrewAboard = true; D->StartGetaway(J->CarAt, J->CarYaw, J->BagsLoaded(), J->ChaseHeat()); }
 	if (bRoam || bWay) {
 		if (bRoam && !bWay && D->Getaway == EGetaway::Arrested) Held(Dt);
 		D->Wheel = Wheel; if (D->Mine < 0) Walk(Dt); else { D->Me.bUse = (In.Buttons & BtnUse) != 0; if ((In.Buttons & ~Was & BtnUse) && D->Settled() && D->CanLeave()) D->Leave(); } D->Tick(Dt);

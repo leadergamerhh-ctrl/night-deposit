@@ -34,6 +34,8 @@ public:
 	std::vector<Cloud> Smoke;
 	std::array<float, size_t(Hangs)> Ajar{}; std::array<int8_t, size_t(Hangs)> Swings{}; // for every leaf: its angle now, 0 shut, positive toward OpenLeaf; and which way it is opening
 	std::array<bool, 3> Power{{true, true, true}}; // index 1 shop, 2 back rooms
+	int Lever = 0;                                 // where the fuse lever is tonight: 0 the box by the back door, 1 a bare switch on the wall of the shop, left of the stock room door
+	Pt Fuse() const { return Lever ? Pt{3.3f, 6.f} : ToPt(pawnshop::FuseStand); } // where one stands to throw it: everybody asks here
 
 	Room() {
 		for (const auto& D : pawnshop::Doors) Doors.push_back(Door{ToPt(D.At), D.bAlongY});

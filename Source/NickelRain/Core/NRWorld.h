@@ -1,6 +1,7 @@
 // Night Deposit core: the open district and the shop as one place to walk, look, hide and drive in.
 #pragma once
 #include "NRDistrictMap.h"
+#include "NRNooks.h"
 #include "NRRoom.h"
 #include <cstring>
 #include <functional>
@@ -158,7 +159,7 @@ public:
 		return From;
 	}
 	int OpenDoors() const { int B = 0; for (int K = 3; K < 6; ++K) if (Wants(K)) B |= 1 << (Shop.Ajar[size_t(K)] < 0.f ? K + 6 : K); for (int K = 6; K < Hangs; ++K) if (Wants(K)) B |= 1 << (K + 6); return B | (bGrateOpen ? 1 << 14 : 0); } // bits of OpenLeaf that Room does not know by itself
-	bool Wants(int K) const { return K < 3 ? Shop.Doors[size_t(K)].bOpen : K == 3 ? bBackOpen : K < 6 ? bShutterOpen : K == 6 ? !Shop.Power[1] || !Shop.Power[2] : bSafeOpen; }
+	bool Wants(int K) const { return K < 3 ? Shop.Doors[size_t(K)].bOpen : K == 3 ? bBackOpen : K < 6 ? bShutterOpen : K == 6 ? Shop.Lever == 0 && (!Shop.Power[1] || !Shop.Power[2]) : bSafeOpen; }
 	// Turns every leaf toward open or shut. It swings away from the player, waits when he stands in its way and gives way when he walks into it, so it never passes through him. P: where he is; nullptr when nobody is there.
 	void Swing(float Dt, const Pt* P) {
 		if (bGray) return;
@@ -311,6 +312,8 @@ public:
 		size_t K = Planned; while (K < CarList.size() && CarList[K].bHere) ++K;
 		if (K >= CarList.size()) CarList.resize(K + 1); CarList[K] = Car{At, Norm(Face), Model, true, Who}; Stamp(CarList[K], 1); Hide(); return int(K);
 	}
+	struct Bar { Pt At, Dir; float Long, High; }; // half of a gate: middle, direction, half its length
+	void Fence(std::vector<Bar> L) { for (const Slab& Q : Bars_) Stamp(Q, -1); Bars_.clear(); for (const Bar& B : L) { Bars_.push_back(Slab{B.At, Norm(B.Dir), B.Long, 0.05f, 0.f, B.High, B.Long + 0.1f, 1, -3, true, false}); Stamp(Bars_.back(), 1); } Hide(); } // the gate in the alley: nobody walks or drives through its bars, but one sees and shoots between them
 	void Own(int Id, int Who) { if (Id >= 0 && size_t(Id) < CarList.size()) CarList[size_t(Id)].Who = Who; }
 	// What moves and still stops the player: cars that drive (0 from the job, 1 from the streets) and people on their feet. Only his own body and eye ask for them; everybody else has his own way round.
 	void Rolls(int Who, const std::vector<Car>& L) { auto& R = Rolling[size_t(Who)]; R.clear(); for (const Car& C : L) for (bool bCab : {false, true}) R.push_back(CarSlab(C, -2, bCab)); Told[size_t(Who)] = L; }
@@ -358,7 +361,7 @@ private:
 		std::array<std::vector<float>, 2> Indoor; std::vector<uint8_t> Old; std::shared_ptr<const std::vector<uint8_t>> Main; // Old: sectors whose Far is not true any more. Main: cells joined to the street before the shop
 		std::vector<Spot> Spawns, Posts, Cover; std::vector<Lane> Lanes; std::vector<Place> Places;
 	};
-	std::shared_ptr<const Data> Map; size_t Planned = 0; std::vector<Car> CarList; std::vector<Slab> CarSlabs; std::vector<Spot> CoverList; std::array<std::vector<Slab>, 2> Rolling; std::array<std::vector<Pt>, 2> Folk; std::array<std::vector<Car>, 2> Told;
+	std::shared_ptr<const Data> Map; size_t Planned = 0; std::vector<Car> CarList; std::vector<Slab> CarSlabs, Bars_; std::vector<Spot> CoverList; std::array<std::vector<Slab>, 2> Rolling; std::array<std::vector<Pt>, 2> Folk; std::array<std::vector<Car>, 2> Told;
 	mutable std::vector<float> G; mutable std::vector<int> Came; mutable std::vector<uint32_t> Mark; mutable uint32_t Now = 0; mutable float T0_ = 0.f, T1_ = 0.f;
 
 	static Pt Mix(Pt A, Pt B, float T) { return Pt{A.X + (B.X - A.X) * T, A.Y + (B.Y - A.Y) * T}; }
@@ -440,7 +443,7 @@ private:
 	}
 	float First(Pt A, float ZA, Pt B, float ZB, bool bAny) const {
 		float T = 2.f; Along(A, B, 0.f, [&](int I) { const Slab& Q = Map->Slabs[size_t(I)]; if (Q.bOpaque) T = std::min(T, Hit(Q, A, ZA, B, ZB)); return !bAny || T >= 1.f; });
-		for (const Slab& Q : CarSlabs) { if (bAny && T < 1.f) break; if (SegmentDistance(Q.At, A, B) < Q.R) T = std::min(T, Hit(Q, A, ZA, B, ZB)); }
+		for (const Slab& Q : CarSlabs) { if (bAny && T < 1.f) break; if (Q.bOpaque && SegmentDistance(Q.At, A, B) < Q.R) T = std::min(T, Hit(Q, A, ZA, B, ZB)); }
 		return T;
 	}
 	float Shut(Pt A, float ZA, Pt B, float ZB) const { return std::min(bShutterOpen ? 2.f : Hit(Leaf(0), A, ZA, B, ZB), bBackOpen ? 2.f : Hit(Leaf(1), A, ZA, B, ZB)); }
@@ -539,8 +542,9 @@ private:
 	// ---- standing cars
 	static Slab CarSlab(const Car& C, int Id, bool bCab) { const Pt H = CarSize(C.Model); const bool bVan = C.Model == 4;
 		return bCab ? Slab{C.At + C.Face * (bVan ? -0.4f : -0.25f), C.Face, bVan ? 2.6f : 1.25f, bVan ? 1.0f : 0.72f, 0.9f, bVan ? 2.45f : 1.52f, bVan ? 2.8f : 1.45f, 4, Id, false, true} : Slab{C.At, C.Face, H.X, H.Y, 0.f, bVan ? 1.2f : 1.0f, Len(H), 4, Id, true, true}; }
-	void Stamp(const Car& C, int By) {
-		auto M = Map.use_count() == 1 ? std::const_pointer_cast<Data>(Map) : std::make_shared<Data>(*Map); const Slab Q = CarSlab(C, 0, false); Paint(*M, Q, By);
+	void Stamp(const Car& C, int By) { Stamp(CarSlab(C, 0, false), By); }
+	void Stamp(const Slab& Q, int By) {
+		auto M = Map.use_count() == 1 ? std::const_pointer_cast<Data>(Map) : std::make_shared<Data>(*Map); Paint(*M, Q, By);
 		const int X0 = std::max(0, int((Q.At.X - Q.R - 0.6f - district::MinX) / (Fine * Side)) - 1), X1 = std::min(M->SX - 1, int((Q.At.X + Q.R + 0.6f - district::MinX) / (Fine * Side))), Y0 = std::max(0, int((Q.At.Y - Q.R - 0.6f - district::MinY) / (Fine * Side)) - 1), Y1 = std::min(M->SY - 1, int((Q.At.Y + Q.R + 0.6f - district::MinY) / (Fine * Side)));
 		for (int Y = Y0; Y <= Y1; ++Y) for (int X = X0; X <= X1; ++X) for (int D = 0; D < 2; ++D) Doors(*M, X, Y, D);
 		for (int Y = Y0; Y <= std::min(M->SY - 1, Y1 + 1); ++Y) for (int X = X0; X <= std::min(M->SX - 1, X1 + 1); ++X) M->Old[size_t(Y * M->SX + X)] = 1; // surveyed when somebody walks there
@@ -548,6 +552,7 @@ private:
 	}
 	void Hide() { // walls of cars, and the cover that goes with them
 		CarSlabs.clear(); for (size_t K = 0; K < CarList.size(); ++K) if (CarList[K].bHere) { CarSlabs.push_back(CarSlab(CarList[K], int(K), false)); CarSlabs.push_back(CarSlab(CarList[K], int(K), true)); }
+		for (const Slab& Q : Bars_) { CarSlabs.push_back(Q); CarSlabs.push_back(Q); }
 		CoverList.clear(); for (const Spot& S : Map->Cover) if (Inside(S.At) || Free(S.At)) CoverList.push_back(S);
 		for (const Car& C : CarList) if (C.bHere) { const Pt H = CarSize(C.Model), N{-C.Face.Y, C.Face.X}; for (int S = -1; S <= 1; S += 2) for (float L : {-0.62f, 0.62f}) { const Pt P = C.At + C.Face * (H.X * L) + N * (float(S) * (H.Y + 0.42f)); if (Free(P)) CoverList.push_back(Spot{P, N * float(-S), 0.f, 1}); } }
 	}
@@ -568,7 +573,7 @@ private:
 			const float Rx = Q.HX * std::fabs(Q.Dir.X) + Q.HY * std::fabs(Q.Dir.Y), Ry = Q.HX * std::fabs(Q.Dir.Y) + Q.HY * std::fabs(Q.Dir.X);
 			for (int Y = std::max(0, int((B.Y - Ry - district::MinY + Wide) / Wide)); Y <= std::min(M.BY - 1, int((B.Y + Ry - district::MinY + Wide) / Wide)); ++Y) for (int X = std::max(0, int((B.X - Rx - district::MinX + Wide) / Wide)); X <= std::min(M.BX - 1, int((B.X + Rx - district::MinX + Wide) / Wide)); ++X) M.Bucket[size_t(Y * M.BX + X)].push_back(I);
 		};
-		if (bGray) for (const auto& B : graymap::Boxes) Build(B); else for (const auto& B : district::Boxes) Build(B);
+		if (bGray) for (const auto& B : graymap::Boxes) Build(B); else { for (const auto& B : district::Boxes) Build(B); for (const Nook& N : Nooks) if (N.bPiece) Build({NookBox::X(N), NookBox::Y(N), N.OutX != 0.f ? 90.f : 0.f, NookBox::Long, NookBox::Deep, 0.f, NookBox::High, 1, 0}); } // what he hides behind is solid
 		Paint(M, Slab{{0.f, 5.4f}, {1.f, 0.f}, 4.4f, 5.75f, 0.f, 4.f, 7.3f, 3, -1, true, true}, 1); // the shop itself belongs to Room
 		const auto Stand = [&](const district::CarDef& C) { Paint(M, CarSlab(Car{ToPt(C.At), ToPt(C.Face), C.Model, true}, 0, false), 1); };
 		if (bGray) for (const auto& C : graymap::Cars) Stand(C); else for (const auto& C : district::Cars) Stand(C);

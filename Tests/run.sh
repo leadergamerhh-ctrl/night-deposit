@@ -5,6 +5,7 @@
 #   CORES=1 bash Tests/run.sh     one at a time, when others need the machine
 #   SAFE=1 bash Tests/run.sh      the big tests also look for memory errors (minutes to build)
 #   SPEED=1 bash Tests/run.sh     only what one step of a car chase costs
+#   LIMITS=1 bash Tests/run.sh    only the aims of the balance: 60 jobs of each plan on each level, 100 hunts on normal (about three minutes)
 #   RUNS=10 bash Tests/run.sh     ten times as many simulated heists, jobs and chases
 # What each program printed is in Tests/build/<name>.txt
 set -uo pipefail
@@ -31,13 +32,21 @@ heist_sim     |-O2|$((N * 6)) 2
 job_sim       |-O2|$N 0
 job_sim       |-O2|$N 1
 job_sim       |-O2|$N 2
+job_sim       |-O2|--visit 36
 drive_sim     |-O2|$((N * 2))
 drive_sim     |-O2|1 0 0 0 24
 hunt_sim      |-O2|$((N * 3)) 1
+hunt_sim      |-O2|--stand
 route_tests   |-O2|space
 route_tests   |-O2|jobs $N
 route_tests   |-O2|drives $((N * 20))"
 [ -z "${SPEED:-}" ] || List="drive_sim     |-O2|--speed" # what a step of a chase costs: only true on a quiet machine, so it is not part of the usual run
+[ -z "${LIMITS:-}" ] || List="job_sim       |-O2|--limits 0 60 80000
+job_sim       |-O2|--limits 1 60 80000
+job_sim       |-O2|--limits 2 60 80000
+hunt_sim      |-O2|--limits 20 3000
+hunt_sim      |-O2|--turn
+hunt_sim      |-O2|--thrown" # numbers of the balance: small changes of the rules move them by a few points, so they are not part of the usual run
 Side() { # name of the job, command: runs it in the background as soon as a core is free
 	while [ "$(jobs -rp | wc -l)" -ge "$Cores" ]; do wait -n 2>/dev/null || true; done
 	{ local S=$SECONDS; if eval "$2" > "build/$1.txt" 2>&1; then echo ok; else echo "FAILED"; fi > "build/$1.end"; echo $((SECONDS - S)) >> "build/$1.end"; } &
@@ -50,5 +59,5 @@ wait; Built=$((SECONDS - Start))
 while IFS='|' read -r P _ A; do P=${P// /}; [ "$(Done "make_$P")" = ok ] && Side "$P${A:+_${A// /_}}" "./build/$P $A"; done <<< "$List"
 wait
 for E in build/make_*.end; do B=$(basename "$E" .end); [ "$(Done "$B")" = ok ] || { Bad=1; echo "NOT BUILT  ${B#make_}"; grep -m 6 -E "error|missing" "build/$B.txt" | cut -c1-300; }; done
-for E in $(ls build/*.end | grep -v "/make_"); do B=$(basename "$E" .end); printf '%-7s %3ss  %-22s %s\n' "$(Done "$B")" "$(sed -n 2p "$E")" "$B" "$( { grep -E "passed,.*failed" "build/$B.txt" || tail -n 1 "build/$B.txt"; } | tail -n 1 | cut -c1-120)"; [ "$(Done "$B")" = ok ] || { Bad=1; grep -m 8 -E "FAIL|DEAD|BROKEN|WALL|ERROR|runtime error" "build/$B.txt" | cut -c1-240 | sed 's/^/          /'; }; done
+for E in $(ls build/*.end | grep -v "/make_"); do B=$(basename "$E" .end); printf '%-7s %3ss  %-22s %s\n' "$(Done "$B")" "$(sed -n 2p "$E")" "$B" "$( { grep -E "passed,.*failed" "build/$B.txt" || tail -n 1 "build/$B.txt"; } | tail -n 1 | cut -c1-120)"; [ "$(Done "$B")" = ok ] || { Bad=1; grep -m 8 -E "FAIL|OFF |WRONG|TOO LONG|DEAD|BROKEN|WALL|ERROR|runtime error" "build/$B.txt" | cut -c1-240 | sed 's/^/          /'; }; done
 echo "built in ${Built}s, all done in $((SECONDS - Start))s"; exit $Bad

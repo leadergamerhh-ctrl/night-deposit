@@ -10,8 +10,8 @@ namespace nr {
 enum class EDayPart : uint8_t { Night, Morning, Day, Dusk, Count };
 constexpr const char* PartNames[] = {"Night", "Morning", "Day", "Dusk"};
 enum class EStore : uint8_t { Moreau, Cafe, Hotel, Newsstand, Count };
-struct Hours { float Open, Shut; const char* Name; }; // hours of the day, Shut may be after midnight. While a store is open nobody robs it
-constexpr Hours StoreHours[] = {{8.f, 20.f, "Moreau's pawnshop"}, {6.f, 23.f, "Comet cafe"}, {0.f, 24.f, "the hotel"}, {6.f, 20.f, "the newsstand"}};
+struct Hours { float Open, Shut; const char* Name; bool bLate; }; // hours of the day, Shut may be after midnight. bLate: still serves somebody when it is dark, and is robbed all the same. Everything else is robbed only when it is shut
+constexpr Hours StoreHours[] = {{8.f, 20.f, "Moreau's pawnshop", false}, {6.f, 23.f, "Comet cafe", true}, {0.f, 24.f, "the hotel", true}, {6.f, 20.f, "the newsstand", false}}; // one rule for all of them: eight in the evening to five in the morning
 static_assert(sizeof(StoreHours) / sizeof(StoreHours[0]) == size_t(EStore::Count) && sizeof(PartNames) / sizeof(PartNames[0]) == size_t(EDayPart::Count));
 
 struct DayShow { // for screen, sky and lamps, all float
@@ -23,20 +23,32 @@ struct DayShow { // for screen, sky and lamps, all float
 
 struct CityClock {
 	static constexpr float DayFrom = 7.f, DayTo = 19.f, DaySeconds = 480.f, NightSeconds = 960.f, RobFrom = 20.f, RobTo = 5.f, Evening = 20.f, Morning = 7.f;
-	float Hour = 22.f; int Days = 1; bool bHeld = true;
+	float Hour = 22.f; int Days = 1; bool bHeld = true; // Days: which day it is, it changes at midnight
+	static constexpr float Closing = 0.4f, LastGuests = 45.f; // for so long after eight the last customers are still inside: Moreau's shuts so many seconds after such a job began
+	static constexpr float FewestLeft = 15.f;                 // who comes in so many seconds before eight is told to come back
 	static float Wrap(float H) { H = std::fmod(H, 24.f); return H < 0.f ? H + 24.f : H; }
 	static bool Within(float H, float A, float B) { return A <= B ? H >= A && H < B : H >= A || H < B; }
 	static float Rate(float H) { return Within(H, DayFrom, DayTo) ? (DayTo - DayFrom) / DaySeconds : (24.f - DayTo + DayFrom) / NightSeconds; } // hours of the city in a second of play
 	static float Up(float K) { K = std::clamp(K, 0.f, 1.f); return K * K * (3.f - 2.f * K); }
 	EDayPart Part() const { return Hour >= 6.f && Hour < 8.f ? EDayPart::Morning : Hour >= 8.f && Hour < 18.f ? EDayPart::Day : Hour >= 18.f && Hour < 20.f ? EDayPart::Dusk : EDayPart::Night; }
 	bool Open(EStore S) const { const Hours& Q = StoreHours[size_t(S)]; return Q.Shut - Q.Open >= 24.f || Within(Hour, Q.Open, Q.Shut); }
-	bool MayRob(EStore S) const { return Within(Hour, RobFrom, RobTo) && (S == EStore::Hotel || !Open(S)); }
+	bool MayRob(EStore S) const { return Within(Hour, RobFrom, RobTo) && (StoreHours[size_t(S)].bLate || !Open(S)); }
+	float Until(float To) const { float S = 0.f, H = Hour, Far = Wrap(To - Hour); while (Far > 1e-4f) { const float Edge = H < DayFrom ? DayFrom - H : H < DayTo ? DayTo - H : 24.f - H, D = std::min(Far, std::max(Edge, 1e-3f)); S += D / Rate(H); Far -= D; H = Wrap(H + D); } return S; } // seconds of play until it is To o'clock
+	bool Visits() const { return Open(EStore::Moreau) && Until(StoreHours[0].Shut) > FewestLeft; } // he may go in as a customer
+	bool Bright() const { return Within(Hour, RobTo, RobFrom); } // the bed offers the evening, else the morning
+	float Bed() const { return Bright() ? Evening : Morning; }   // when he wakes up
+	// A job begins. bNow: from the street in front of the shop. From a table or a menu it is planned: by day for tonight at eight, and who wants to look first comes while the last customers are inside, tonight or tomorrow. Returns the seconds until the shop shuts, 0 when it has
+	float Begin(bool bLook, bool bNow) { const bool bLast = Within(Hour, Evening, Evening + Closing); if (Bright() || (bLook && !bNow && !bLast)) { if (Hour >= Evening) ++Days; Hour = Evening; } return bLook && Within(Hour, Evening, Evening + Closing) ? LastGuests : 0.f; }
+	void Over() { Sleep(false); }                               // a job takes what is left of the night: the newspaper comes in the morning, and no shop is robbed twice in one night
+	// Rain by three hours at a time: seldom dry in the morning, often at night, always in the first night. The same day always has the same weather
+	static bool Rains(int Day, float H) { const int B = int(Wrap(H) / 3.f); if (Day <= 1 && B >= 6) return true; uint32_t X = uint32_t(Day * 8 + B) * 2654435761u; X ^= X >> 15; X *= 2246822519u; X ^= X >> 13; constexpr uint32_t Of100[8] = {75, 75, 85, 70, 45, 45, 60, 70}; return X % 100u < Of100[B]; }
+	bool Rains() const { return Rains(Days, Hour); }
 	void Set(float H, int Day = 1) { Hour = Wrap(H); Days = std::max(1, Day); }
 	void Sleep(bool bToEvening) { const float To = bToEvening ? Evening : Morning; if (Hour >= To) ++Days; Hour = To; } // in the hideout: nobody ever waits for the dark
 	void Step(float Dt, bool bHold) { bHeld = bHold; if (bHold || !(Dt > 0.f)) return; for (float Left = Dt; Left > 0.f;) { const float D = std::min(Left, 0.25f); Left -= D; Hour += Rate(Hour) * D; if (Hour >= 24.f) { Hour -= 24.f; ++Days; } } }
 	DayShow Show() const {
 		DayShow S; S.Hour = Hour; S.Days = float(Days); S.Part = float(int(Part())); S.Sun = Up((Hour - 5.5f) / 2.5f) * (1.f - Up((Hour - 17.5f) / 2.5f)); S.Lamps = Hour < 12.f ? 1.f - Up((Hour - 6.5f) / 1.f) : Up((Hour - 18.f) / 1.f); S.Signs = Hour < 2.f || Hour >= 17.5f ? 1.f : 0.f;
-		S.Open = Open(EStore::Moreau); S.MayRob = MayRob(EStore::Moreau); S.Held = bHeld; const bool bLight = Hour >= 7.f && Hour < 20.f; S.Folk = bLight ? 1.f : Hour >= 20.f ? 0.7f : 0.4f; if (bHeld) return S;
+		S.Open = Open(EStore::Moreau); S.MayRob = MayRob(EStore::Moreau); S.Held = bHeld; const bool bLight = Hour >= 7.f && Hour < 20.f; S.Folk = bLight ? 1.f : Hour >= 20.f ? 0.75f : 0.5f; if (bHeld) return S;
 		const float To = Hour < 6.f ? 6.f : Hour < 8.f ? 8.f : Hour < 18.f ? 18.f : Hour < 20.f ? 20.f : 30.f; float H = Hour; while (H < To && S.Next < 1000.f) { H += Rate(Wrap(H)); S.Next += 1.f; } return S;
 	}
 };

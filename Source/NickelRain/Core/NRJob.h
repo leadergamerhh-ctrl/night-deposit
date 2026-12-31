@@ -19,6 +19,8 @@ constexpr Pt BackOut{2.75f, 12.05f}, BackIn{2.75f, 10.1f}, BackDoor{2.75f, 11.1f
 constexpr Pt SkyOut{5.6f, 7.0f}, GrateOut{-3.3f, -1.0f}, ClockStand{1.2f, 10.15f}, Battery{-3.65f, 6.0f};
 constexpr Pt PileBack{2.3f, 9.6f}, PileFront{2.3f, 1.5f}, CarAlley{4.9f, 14.8f}, CarStreet{0.4f, -8.0f}, ShopMiddle{1.6f, 3.0f}, ClerkAt{-2.5f, 3.4f};
 struct Goods { Pt At, Stand; EBag Kind; };
+constexpr Goods Rack{{3.72f, 3.15f}, {3.05f, 3.1f}, EBag::Furs}, Wardrobe{{3.945f, 5.35f}, {3.05f, 5.3f}, EBag::Furs}, Window{{3.65f, 1.15f}, {3.05f, 1.15f}, EBag::Furs}, ShelfFront{{-3.85f, 1.7f}, {-3.3f, 1.7f}, EBag::Furs}, ShelfRear{{-3.85f, 4.6f}, {-3.3f, 4.6f}, EBag::Furs};
+constexpr Goods Furs[4][2] = {{Rack, Wardrobe}, {Window, Wardrobe}, {ShelfFront, Rack}, {ShelfRear, Window}}; // where the two bags of furs hang: one pair a night
 constexpr Goods Shelf[] = {{{-1.7f, 2.2f}, {-0.95f, 2.2f}, EBag::Jewels}, {{-1.7f, 4.04f}, {-0.95f, 3.9f}, EBag::Jewels}, {{1.15f, 4.75f}, {1.15f, 4.05f}, EBag::Jewels}, {{3.72f, 3.15f}, {3.05f, 3.1f}, EBag::Furs}, {{3.945f, 5.35f}, {3.05f, 5.3f}, EBag::Furs}};
 }
 
@@ -90,6 +92,7 @@ public:
 	// ---- for NRDrive.h and the bridge while Stage is Getaway ----
 	void SetGetaway(Pt CarNow, float Yaw) { CarAt = CarNow; CarYaw = Yaw; if (Me.bInCar) Me.At = CarNow; for (Mate& M : Crew) if (M.Task == EMate::InCar) M.At = CarNow; }
 	void ReachHideout(float LootKept = 1.f);      // pays out
+	int ChaseHeat() const { return !Result.bLoud ? 0 : Result.Broken > 0 ? 2 : 3; } // how hot the way home begins: who has beaten back a wave has fewer of them behind him
 	void GetawayLost() { if (Stage == EJobStage::Getaway) Lose(); } // caught on the way
 
 	// ---- for the view ----
@@ -126,6 +129,7 @@ public:
 	float ThiefTall(int I) const { return I == 0 ? (Me.bDown ? 0.5f : Me.EyeH > 0.f ? Me.EyeH + 0.16f : Me.bCrouched ? 1.15f : 1.78f) : Crew[I - 1].Tall(); }
 	void GoLoud(int Why = 0);     // 0 seen, 1 a shot, 2 the clock, 3 the front door, 4 the street
 	void HurtMe(float Damage, int By, Pt From);
+	template <class Streets> void StreetShots(Streets& D);        // on foot in the city: what the police there hit costs health and armour as in the job. Without health he is not down but taken
 	void HurtMate(int I, float Damage, int By);
 	void HurtCop(Cop& C, float Damage, EPart Part, Pt From, int By);
 	Cop& AddCop(EKind K, Pt At, int Side);
@@ -205,7 +209,7 @@ private:
 	Pt FollowSpot(int I) const;
 	bool Doorway(Pt P) const;
 	void DropMate(int I);
-	bool Standing() const;
+	bool Standing() const; bool LastOne(float Dt); float LastFor = 0.f; bool bLastOne = false; // all four on the ground: once in a job one of them gets up again by himself
 	// people, clock, drill, car, NRJobPeople.h
 	void StepPeople(float Dt);
 	void StepClock(float Dt);

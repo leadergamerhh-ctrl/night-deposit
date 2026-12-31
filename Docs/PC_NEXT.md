@@ -132,3 +132,16 @@ On `main` since `4be2ca7` and `38aead6` (rules, the camera, the list of shapes; 
 - Stand in the shop's doorway at closing time, mask off. Moreau should show you out and shut the door. Then once locked in inside, mask off: E at the front door lets you out within 25 seconds.
 - Run up and climb the sill of the Comet cafe: does the view go into a post between the windows?
 - Run and slide into a wall: he stops at once.
+
+## From the Creative engineer (2026-12-31, afternoon): the five parts are joined
+
+Everything of phase 4, step 1 is on `main`. Merge `main` into `pc-run-3`, make the town again, build, run the 14 tests. Then point 14 (its code is here now) and this list. What only you can see stands in `Docs/UNREAL_GAME.md`, "Added when the five parts were joined".
+
+1. **Hiding places.** Your pieces stand at their real spots: `nr_plan.py` reads them from `Core/NRNooks.h`. Three spots moved because a truck or a wall was there; "Doorway" is not used, and the awning is the one of the hotel. To move one, tell me the number; a change there moves rule and piece together.
+2. **I changed files of yours:** `NRScreenFilm.h` (your correction of the height for the last car door is gone, the rules have the right numbers now), `Content/Python/nr_plan.py` (`nooks()`), and `Tools/unreal_api.json` knows `MeshNaniteSettings`, which `nr_town.py` uses.
+3. **Is it drawn where the rules have it?** The van in the way, the chained gate, the four pairs of places for the furs, the second lever on the right wall of the shop (`S.Plan`).
+4. **Events that need their own voice or sound:** `PoliceCalled` with Who 200 or more is an officer at the call box (Value 0 begins, 1 done). `SquadTurns` Value 2 is both sides. `WayBlocked` and `WayClear` with Value 3: police hold the place of the car. `SpecialActs`: the first act of a specialist. `Surrounded` with Value about 1.5 is a hand on him, about 6 is the ring round him: two sounds. `OfficerFires` in the city now comes much more often.
+5. **Heights:** `Breach` and `GlassSmash` can come at 3 to 3.4 m (skylight), policemen can stand at 4.2 m (roof).
+6. **The first minute is faster:** police after about 16 s, the first cars after 35 s, the first wave after 47 s. Voices and music have to follow that.
+7. **When all four lie, one of the crew gets up** (`MateUp`): a line and a small swell in the music, it is the best moment of a bad job.
+8. **Small:** every number plate reads "SM 4471" (`Art/kit/vehicles.py`). The camera behind the car beside a parked van in a chase.

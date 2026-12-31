@@ -86,5 +86,9 @@ inline RayHit HitPerson(const Ray& R, Pt At, float Floor, float Tall, float Wide
 	if (Side < Wide && Z > 0.05f && Z < Tall - 0.24f) return {EPart::Body, Along};
 	return {};
 }
+// The two bottles on the back of a gasser reach up to 1.66 m, beside and behind his neck: only asked for a shot from behind.
+inline RayHit HitTank(const Ray& R, Pt At, float Floor) {
+	const Pt D = At - R.From; const float Along = D.X * R.Dir.X + D.Y * R.Dir.Y, Side = std::fabs(D.X * R.Dir.Y - D.Y * R.Dir.X), Z = R.Z + R.Rise * Along - Floor; return Along > 0.15f && Side < 0.2f && Z > 1.f && Z < 1.66f ? RayHit{EPart::Tank, Along} : RayHit{};
+}
 
 } // namespace nr

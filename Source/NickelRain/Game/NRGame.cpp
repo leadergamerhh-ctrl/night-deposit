@@ -153,10 +153,13 @@ void ANRPlayController::BeginPlay()
 	Flow->bOnlyGray = W->GetMapName().Contains(TEXT("L_TestRoom"));
 	Flow->BootSafe(Options, Profile, FNRSaveFile::ProfileBefore(), std::string(TCHAR_TO_UTF8(*Start)), Seed);
 	if (Flow->bDamaged) UE_LOG(LogNRGame, Warning, TEXT("NR_GAME the save file is damaged, %s"), Flow->bLost ? TEXT("and there is no good copy") : TEXT("the copy before it is read"));
-	// To see the day and the cinematic sequences before the rules start them by themselves: -nrhour=12.5 sets the clock, -nrday lets it run, -nrscene=2 plays one again and again (nr::EScene)
+	// To see any hour and any cinematic sequence at once: -nrhour=12.5 sets the clock and stops it there, with -nrday it goes on from there as it does in the game, -nrscene=2 plays one again and again (nr::EScene)
 	float Hour = 0.f;
-	if (FParse::Value(FCommandLine::Get(), TEXT("nrhour="), Hour)) Flow->Clock.Set(Hour);
-	if (FParse::Param(FCommandLine::Get(), TEXT("nrday"))) Flow->bClockRuns = true;
+	if (FParse::Value(FCommandLine::Get(), TEXT("nrhour="), Hour))
+	{
+		Flow->Clock.Set(Hour);
+		Flow->bClockRuns = FParse::Param(FCommandLine::Get(), TEXT("nrday"));
+	}
 	FParse::Value(FCommandLine::Get(), TEXT("nrscene="), Flow->Rehearse);
 	if (GEngine) LimitBefore = GEngine->GetMaxFPS();
 	// The user in this message is not to be trusted when a controller goes, so only the change itself counts

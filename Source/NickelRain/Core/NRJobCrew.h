@@ -7,6 +7,11 @@ inline void Job::Line(int I, ELine L, float Gap) { // one voice at a time; if th
 	if (SayIn > 0.f && Gap > 0.f) return; if (!Crew[I].Up()) { for (int K = 0; K < 3; ++K) if (Crew[K].Up()) { I = K; break; } if (!Crew[I].Up()) return; }
 	SayIn = std::max(1.6f, Gap); Crew[I].NextSay = 1.6f; Say(EJobCue::CrewSays, Crew[I].Id, Crew[I].At, 1.6f, float(int(L)));
 }
+inline bool Job::LastOne(float Dt) { // true while it is not over yet
+	if (bLastOne || T.LastWait <= 0.f || Bit.State == EDrill::None || !Loud() || !Me.bDown || Me.DownLeft <= 0.f) return false; int Who = -1; for (int I = 0; I < 3; ++I) if (Crew[I].Down() && Crew[I].DownLeft > 0.f && (Who < 0 || Crew[I].DownLeft > Crew[Who].DownLeft)) Who = I; if (Who < 0) return false;
+	if ((LastFor += Dt) < T.LastWait) return true; bLastOne = true; Mate& M = Crew[Who]; M.Health = T.MateHealth * 0.5f; M.Armour = T.MateArmour; M.HurtAgo = 0.f; M.Task = EMate::Follow; M.NextThink = 0.f;
+	for (Cop& C : Cops) if (Fights(C) && C.At.Dist(M.At) < 12.f) { C.Tell = 0.f; C.Shots = 0; C.FireIn = std::max(C.FireIn, T.LastBreath * Rng.In(0.7f, 1.3f)); } Say(EJobCue::MateUp, M.Id, M.At); Line(Who, ELine::BackAgain, 0.f); return true;
+}
 inline bool Job::Standing() const { // is anybody left who can go on, or will the police trade?
 	if (!Me.bDown && !Me.bTaken) return true; for (int I = 0; I < 3; ++I) if (Crew[I].Up() && (!Me.bTaken || HomeIn > 0.f || (!bTradedMe && (TakenFor < T.TakenAlone || (Hostages() > 0 && !bCivHurt))))) return true;
 	return (Me.bDown && Setup.Tricks & SecondWind && !bWind) || (Me.bTaken && HomeIn > 0.f);
@@ -42,9 +47,9 @@ inline Pt Job::FollowSpot(int I) const { // near the player, out of his line of 
 inline void Job::ThinkMate(int I) {
 	Mate& M = Crew[I]; const GunDef& G = Guns[M.Gun]; const bool bLoud_ = Loud();
 	// eyes
-	int Best = -1; float Low = 1e9f; if (bLoud_) for (Cop& C : Cops) if (Fights(C)) { const float D = C.At.Dist(M.At); if (D > (I == 0 ? 60.f : G.Far)) continue;
+	int Best = -1; float Low = 1e9f; if (bLoud_) for (Cop& C : Cops) if (Fights(C) && !Siege.Truce(*this, C, I + 1)) { const float D = C.At.Dist(M.At); if (D > (I == 0 ? 60.f : G.Far)) continue;
 		float V = D - (C.Id == M.Helps ? 3.f : 0.f) - 2.f * float(CopDefs[int(C.Kind)].Threat) + (C.Kind == EKind::Marksman ? (I == 0 ? -40.f : 20.f) : Special(C.Kind) && D < 25.f ? -20.f : 0.f) - (C.Tell > 0.f && C.Target == 0 ? 3.f : 0.f); if (V >= Low || !W.Sees(M.At, 1.6f, C.At, C.Z + C.Tall() - 0.2f)) continue; Low = V; Best = C.Id; C.Flags |= FlagSeen; }
-	if (Best != M.Helps) { if (M.Helps < 0 || M.React > 0.3f) M.React = T.MateReact * Rng.In(0.7f, 1.4f); else M.React = 0.25f; M.Helps = Best; if (Best >= 0) for (const Cop& C : Cops) if (C.Id == Best) { const ELine L = C.Kind == EKind::Riot ? ELine::SeeRiot : C.Kind == EKind::Bulldog ? ELine::SeeBulldog : C.Kind == EKind::Gasser ? ELine::SeeGasser : C.Kind == EKind::Lineman ? ELine::SeeLineman : C.Kind == EKind::Marksman ? ELine::SeeMarksman : ELine::Count; if (L != ELine::Count) Line(I, L, 5.f); } }
+	if (Best != M.Helps) { if (M.Helps < 0 || M.React > 0.3f) M.React = T.MateReact * Rng.In(0.7f, 1.4f) * (Twist.Ready(*this) ? 0.6f : 1.f); else M.React = 0.25f; M.Helps = Best; if (Best >= 0) for (const Cop& C : Cops) if (C.Id == Best) { const ELine L = C.Kind == EKind::Riot ? ELine::SeeRiot : C.Kind == EKind::Bulldog ? ELine::SeeBulldog : C.Kind == EKind::Gasser ? ELine::SeeGasser : C.Kind == EKind::Lineman ? ELine::SeeLineman : C.Kind == EKind::Marksman ? ELine::SeeMarksman : ELine::Count; if (L != ELine::Count) Line(I, L, 5.f); } }
 	// hands
 	const auto Free_ = [&](int K) { const Mate& Q = Crew[K]; return Q.Up() && Q.Task != EMate::InCar && !(Q.Task == EMate::Revive && Q.Stuck > 3.f); };
 	const auto Mine = [&](Pt At, int Not) { for (int K = 0; K < 3; ++K) if (K != I && K != Not && Free_(K) && Crew[K].At.Dist(At) + (Crew[K].Bag ? 3.f : 0.f) + 0.01f * float(K) < M.At.Dist(At) + (M.Bag ? 3.f : 0.f) + 0.01f * float(I)) return false; return true; };
@@ -55,7 +60,8 @@ inline void Job::ThinkMate(int I) {
 	if (M.Task == EMate::Revive) { M.Task = EMate::Follow; M.ReviveFor = 0.f; M.NextPath = 0.f; }
 	if (Car == ECarState::Here && (Me.bInCar || M.Order == EOrder::Car)) { Go(EMate::ToCar, CarAt + Norm(M.At - CarAt) * 1.9f); return; }
 	if (I == 2 && Bit.State == EDrill::Jammed) { Go(EMate::Fix, ToPt(pawnshop::SafeStand)); return; }
-	if (I == 2 && !H.Map.Power[2] && bLoud_ && !H.bSafeOpened && Bit.State == EDrill::NoPower && Bit.Fixed < -7.f) { Go(EMate::Fix, ToPt(pawnshop::FuseStand)); return; }
+	if (I == 2 && !H.Map.Power[2] && bLoud_ && !H.bSafeOpened && Bit.State == EDrill::NoPower && Bit.Fixed < -7.f) { Go(EMate::Fix, H.Map.Fuse()); return; }
+	if (Twist.Helper == I) { Go(EMate::Fix, W.Nearest(Twist.Hand(M.At) + Norm(M.At - Twist.Hand(M.At)) * 0.5f)); return; }
 	if (M.Bag) { if (Car == ECarState::Here) { Go(EMate::Load, CarAt + Norm(M.At - CarAt) * 1.8f); return; } if (Loud()) { Go(EMate::Load, W.Nearest(Pile() + Pt{0.5f * float(I - 1), 0.f})); return; } }
 	else if (M.Order == EOrder::TakeBag) { const LootBag* B = FindBag(M.Target); if (B && B->By == -2 && !B->bLoaded) { Go(EMate::Fetch, B->At); return; } M.Order = EOrder::Follow; }
 	else if (Loud() && I > 0 && M.Order == EOrder::Follow && M.Helps < 0 && !Me.bInCar) { bool bNear_ = false; for (const Cop& C : Cops) bNear_ |= Fights(C) && C.Z < 1.f && C.At.Dist(M.At) < 15.f && (C.Flags & FlagSeen || C.At.Dist(M.At) < 6.f); // a quiet moment: move the bags without being told
@@ -71,7 +77,7 @@ inline void Job::MateFire(int I, float Dt) {
 	Mate& M = Crew[I]; const GunDef& G = Guns[M.Gun]; M.FireIn -= Dt; M.React -= Dt; M.AimPitch = 0.f;
 	if (M.Reload > 0.f) { if ((M.Reload -= Dt) <= 0.f) M.Mag = G.Magazine; return; }
 	if (M.Mag <= 0) { M.Reload = 2.4f; SetPose(M, EPose::Reload); return; }
-	if (M.Helps < 0 || M.Task == EMate::Revive || M.Task == EMate::Fix || M.Task == EMate::ToCar) { if (M.Mag < G.Magazine / 2 && M.Helps < 0) M.Reload = 2.4f; return; }
+	if (M.Helps < 0 || M.Task == EMate::Revive || M.Task == EMate::Fix || M.Task == EMate::ToCar) { if (M.Helps < 0 && M.Mag < (M.FireIn < -0.4f ? G.Magazine : G.Magazine / 2)) M.Reload = 2.4f; return; } // a moment of quiet is enough to fill the gun
 	Cop* C = nullptr; for (Cop& Q : Cops) if (Q.Id == M.Helps && Fights(Q)) C = &Q; if (!C) { M.Helps = -1; return; }
 	const Pt To = C->At - M.At; const float L = std::max(0.6f, Len(To)); const Pt N = To * (1.f / L); TurnTo(M, To, Dt * 7.f); M.AimPitch = std::atan2(C->Z - 0.3f, L); if (M.React > 0.f || M.FireIn > 0.f || N.X * M.Face.X + N.Y * M.Face.Y < 0.97f) return;
 	if (SegmentDistance(Me.At, M.At, C->At) < 0.5f && !Me.bCrouched && Me.At.Dist(M.At) < L) { M.FireIn = 0.2f; if (!Me.bInCar) { M.Aside = 0.4f; M.AsideTo = M.At + Pt{N.Y, -N.X} * (I % 2 ? 1.f : -1.f); } return; } // never through the player
@@ -95,8 +101,10 @@ inline void Job::StepMate(int I, float Dt) {
 			M.Path.clear(); M.Goal = M.At; TurnTo(M, At - M.At, Dt * 8.f); SetPose(M, EPose::Revive); if (M.ReviveFor <= 0.f) Say(EJobCue::Reviving, M.Id, M.At, 0.6f, float(bMe ? 0 : M.Target)); M.ReviveFor += Dt; if (bMe) Me.ReviveFor = M.ReviveFor; else Crew[M.Target - 100].DownLeft += Dt;
 			if (M.ReviveFor >= T.ReviveTime) { M.ReviveFor = 0.f; M.Task = EMate::Follow; M.NextThink = 0.f; if (bMe) { RaiseMe(T.ReviveHealth); Line(I, ELine::YouAreUp, 0.f); } else { Mate& Q = Crew[M.Target - 100]; Q.Health = T.MateHealth * 0.6f; Q.HurtAgo = 0.f; Q.Task = EMate::Follow; Q.NextThink = 0.f; Say(EJobCue::MateUp, Q.Id, Q.At); } } return; }
 		if (bMe && M.ReviveFor > 0.f) Me.ReviveFor = 0.f; M.ReviveFor = 0.f; if (M.Goal.Dist(At) > 0.8f) { M.Goal = At; M.NextPath = 0.f; M.Path.clear(); }
+	} else if (M.Task == EMate::Fix && Twist.Helper == I && M.At.Dist(Twist.Hand(M.At)) < 1.4f) {
+		SetPose(M, EPose::Use); M.Path.clear(); TurnTo(M, Twist.Hand(M.At) - M.At, Dt * 8.f); if ((Twist.HelpFor += Dt) >= Twist.Work()) { Twist.Clear(*this, M.Id); M.Task = EMate::Follow; M.NextThink = 0.f; } return;
 	} else if (M.Task == EMate::Fix && Away < 0.8f) {
-		SetPose(M, EPose::Use); M.Path.clear(); M.UseFor += Dt; if (M.UseFor > (Bit.State == EDrill::Jammed ? T.FixTime : 0.8f)) { M.UseFor = 0.f; if (Bit.State == EDrill::Jammed && M.At.Dist(ToPt(pawnshop::SafeStand)) < 1.4f) { Bit.State = EDrill::Running; Say(EJobCue::DrillFixed, M.Id, M.At); Line(I, ELine::DrillFixed, 0.f); } else if (!H.Map.Power[2] && M.At.Dist(ToPt(pawnshop::FuseStand)) < 1.4f) { H.Finish(EAct::Lever, 0); } M.Task = EMate::Follow; M.NextThink = 0.f; } return;
+		SetPose(M, EPose::Use); M.Path.clear(); M.UseFor += Dt; if (M.UseFor > (Bit.State == EDrill::Jammed ? T.FixTime : 0.8f)) { M.UseFor = 0.f; if (Bit.State == EDrill::Jammed && M.At.Dist(ToPt(pawnshop::SafeStand)) < 1.4f) { Bit.State = EDrill::Running; Say(EJobCue::DrillFixed, M.Id, M.At); Line(I, ELine::DrillFixed, 0.f); } else if (!H.Map.Power[2] && M.At.Dist(H.Map.Fuse()) < 1.4f) { H.Finish(EAct::Lever, 0); } M.Task = EMate::Follow; M.NextThink = 0.f; } return;
 	} else if (M.Task == EMate::Fetch && !M.Bag) { if (LootBag* B = FindBag(M.Target)) if (B->By == -2 && !B->bLoaded && B->At.Dist(M.At) < 1.25f) { B->By = I; M.Bag = B->Id; M.NextThink = 0.f; Say(EJobCue::BagUp, M.Id, B->At, 0.4f, float(int(B->Kind))); }
 	} else if (M.Task == EMate::Load && M.Bag) { if (Car != ECarState::Here && M.At.Dist(Pile()) < 1.4f) { if (LootBag* B = FindBag(M.Bag)) { B->By = -2; B->At = W.Nearest(Pile() + Pt{Rng.In(-0.7f, 0.7f), Rng.In(-0.5f, 0.5f)}); Say(EJobCue::BagLands, B->Id, B->At, 0.1f, float(int(B->Kind))); } M.Bag = 0; if (M.Order == EOrder::TakeBag) M.Order = EOrder::Follow; M.NextThink = 0.f; Line(I, ELine::PutItThere, 6.f); } else if (Car == ECarState::Here && M.At.Dist(CarAt) < T.LoadReach) if (LootBag* B = FindBag(M.Bag)) { B->By = -2; B->bLoaded = true; B->At = CarAt; M.Bag = 0; if (M.Order == EOrder::TakeBag) M.Order = EOrder::Follow; M.NextThink = 0.f; Say(EJobCue::BagLoaded, M.Id, CarAt, 0.8f, float(BagsLoaded())); if (BagsLoaded() == T.BagsNeeded) Line(I, ELine::EnoughToGo, 0.f); else Line(I, ELine::BagIn, 3.f); }
 	} else if (M.Task == EMate::ToCar && Me.bInCar && Car == ECarState::Here && M.At.Dist(CarAt) < 3.3f) { if (M.Bag) if (LootBag* B = FindBag(M.Bag)) { B->By = -2; B->bLoaded = true; B->At = CarAt; M.Bag = 0; Say(EJobCue::BagLoaded, M.Id, CarAt, 0.8f, float(BagsLoaded())); } M.Task = EMate::InCar; M.At = CarAt; return; }
@@ -121,6 +129,7 @@ inline void Job::HurtMate(int I, float D, int By) {
 }
 inline void Job::DropMate(int I) {
 	Mate& M = Crew[I]; M.Health = 0.f; ++M.Downs; M.DownLeft = M.Downs > T.MateDowns ? 0.01f : T.MateDownTime; M.Path.clear(); M.Helps = -1; M.ReviveFor = 0.f; if (LootBag* B = M.Bag ? FindBag(M.Bag) : nullptr) { B->By = -2; B->At = M.At; } M.Bag = 0; if (M.Order == EOrder::TakeBag) M.Order = EOrder::Follow;
+	if (T.DownBreath > 0.f) for (Cop& C : Cops) if (Fights(C) && C.At.Dist(M.At) < T.DownNear) { C.Tell = 0.f; C.Shots = 0; C.FireIn = std::max(C.FireIn, T.DownBreath * Rng.In(0.7f, 1.3f)); } // they look who is still standing: a moment to get him up or to get away
 	Say(EJobCue::MateDown, M.Id, M.At); SayIn = 0.f; Say(EJobCue::CrewSays, M.Id, M.At, 0.5f, float(int(ELine::NeedHelp)));
 }
 
