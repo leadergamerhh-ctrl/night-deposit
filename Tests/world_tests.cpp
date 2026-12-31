@@ -142,7 +142,7 @@ static void Speed(const World& W, int N) {
 static void Looking(World& W, int N) { // against the plainest possible check: walk along the line and ask every box
 	struct Q { float X, Y, C, S, HX, HY, Z0, Z1; }; std::vector<Q> All; const auto Add = [&](Pt P, float Yaw, float HX, float HY, float Z0, float Z1) { All.push_back({P.X, P.Y, std::cos(Yaw), std::sin(Yaw), HX, HY, Z0, Z1}); };
 	for (const auto& B : district::Boxes) if (!B.See) Add({B.X, B.Y}, B.Yaw * 0.0174533f, B.HX, B.HY, B.Z0, B.Z1);
-	for (const Nook& Q : Nooks) if (Q.bPiece) Add({NookFront::X(Q), NookFront::Y(Q)}, Q.OutX != 0.f ? 1.5708f : 0.f, NookFront::Long, NookFront::Deep, 0.f, NookFront::High);
+	for (const Nook& Q : Nooks) if (Q.bPiece) Add({NookBox::X(Q), NookBox::Y(Q)}, Q.OutX != 0.f ? 1.5708f : 0.f, NookBox::Long, NookBox::Deep, 0.f, NookBox::High);
 	for (const auto& C : W.Cars()) if (C.bHere) { const Pt H = World::CarSize(C.Model); const float Y = std::atan2(C.Face.Y, C.Face.X); const bool V = C.Model == 4; Add(C.At, Y, H.X, H.Y, 0.f, V ? 1.2f : 1.f); Add(C.At - C.Face * (V ? 0.4f : 0.25f), Y, V ? 2.6f : 1.25f, V ? 1.f : 0.72f, 0.9f, V ? 2.45f : 1.52f); }
 	const auto Blocked = [&](Pt A, float ZA, Pt B, float ZB, float Fat) { const float L = A.Dist(B); const int M = int(L / 0.02f) + 2; for (const Q& C : All) { if (SegmentDistance({C.X, C.Y}, A, B) > std::hypot(C.HX, C.HY) + 0.2f) continue; for (int K = 0; K <= M; ++K) { const float U = float(K) / float(M), X = A.X + (B.X - A.X) * U - C.X, Y = A.Y + (B.Y - A.Y) * U - C.Y, Z = ZA + (ZB - ZA) * U; if (std::fabs(X * C.C + Y * C.S) < C.HX + Fat && std::fabs(Y * C.C - X * C.S) < C.HY + Fat && Z > C.Z0 - Fat && Z < C.Z1 + Fat) return true; } } return false; };
 	Dice D(3); int Same = 0, Thin = 0, Wrong = 0, Clear = 0, Shots = 0;

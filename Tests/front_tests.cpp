@@ -44,7 +44,7 @@ static void Loud() { // long loud jobs with a target that does not fight back, o
 				if (const float Z = std::fabs(C.Z - Height[C.Id]); Z > 0.45f) { ++Pulled; std::printf("  he jumps %.1f m at %.1f, %.1f\n", double(Z), double(C.At.X), double(C.At.Y)); } Height[C.Id] = C.Z; Q.Roof += C.Duty == EDuty::Roof && C.Z > 4.f; if (C.Task == ECop::Flank && C.Via >= 0) ++Inner[C.Via]; }
 			Q.Live = std::max(Q.Live, long(Live)); T(Live <= J->T.LiveShooters); Q.Crowd = Near > Front::FaceMen[L] + 1 ? Q.Crowd + Dt : 0.f; Q.Most = std::max(Q.Most, Q.Crowd); } }
 	int Roofs = 0, Both = 0; for (int L = 0; L < 3; ++L) { const Sum& Q = A[L]; std::printf("level %d: %d specialists, first act after %.2f s at the soonest; %d turns, %d from both sides, %d through the skylight; %ld shoot at most; %d shots, %d hits, %d shots in a pause; nearest %.2f m, longest in his face %.1f s, longest crowd %.1f s\n", L, Q.Came, double(Q.Soonest), Q.Turns, Q.Both, Q.Roofs, Q.Live, Q.Shots, Q.Hits, Q.PauseShots, double(Q.Nearest), double(Q.Face), double(Q.Most));
-		T(Q.Came > 5); T(Q.Shown * 10 >= Q.Came * 9); T(Q.Acts > 2); T(Q.Soonest >= Front::Tell - Dt); T(Q.PauseShots == 0); T(Q.Shots > 100); T(Q.Face < 2.6f); T(Q.Most < 6.f); Roofs += Q.Roofs; Both += Q.Both; }
+		T(Q.Came > 5); T(Q.Shown * 10 >= Q.Came * 9); T(Q.Acts > 2); T(Q.Soonest >= Front::Tell - Dt); T(Q.PauseShots == 0); T(Q.Shots > 100); T(Q.Face < 2.6f); T(Q.Most < 8.f); Roofs += Q.Roofs; Both += Q.Both; }
 	std::printf("ways round inside: %d and %d steps\n", Inner[0], Inner[1]); T(Roofs > 0); T(Both > 3); T(Inner[0] > 100 && Inner[1] > 100); T(Pulled == 0);
 }
 

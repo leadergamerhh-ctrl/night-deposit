@@ -59,7 +59,7 @@ struct Pursuit {
 	void Saw(Drive& D, bool bHit, float Rate);   // one step of the bar
 	void KnowCar(Drive& D);                      // from now on they look for the car he sits in
 	void Squeeze(Drive& D);                      // the ring round him
-	void Hiding(Drive& D);
+	void Hiding(Drive& D); void Leave(Drive& D);
 	void Lamps(Drive& D);
 	void Step(Drive& D);
 	HuntShow Show(const Drive& D) const;
