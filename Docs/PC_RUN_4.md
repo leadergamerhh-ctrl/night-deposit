@@ -495,11 +495,34 @@ Looked at in the garage at 20:00, from the hip, aimed, and at moments of loading
 
 Pictures: `pc_pictures/phase4/s15_gun_<name>_hip.jpg` and `_aim.jpg`, and `s15_gun_doorman_load.jpg`. Tests after it (14:19): 13 clean, the known warning, 0 failed.
 
+### Point 16: the workbench from close by (2026-12-31, 14:55 to 15:14)
+
+**The bench** (`Art/hideout.py`, `Art/workshop.py`, part of `SM_Hideout_Room`): oil stains and rings on the wood, painted outlines behind the tools on the board, a lamp on an arm, a chest of 18 small drawers, a green mat with a leather edge, an oil can, a tin of screws, a brush. The vise was there already. The lamp really lights the mat, only when he is within 12 m.
+
+**From above** (`NRHandsBench.h`, `ANRHands::ShowBench` in `NRHands.cpp`): the eye goes down to the mat in half a second. The gun lies there with its five loose pieces, his hands rest beside it. One move of 2.9 s: old piece off, laid aside, new one taken, put on, pressed. The left hand does barrel and sight, the right one magazine, grip or stock, and action. The other hand keeps the gun still. A slip of paper beside the new piece has one plus and one minus (`Fitting` in `NRScreenHud.h`; the words are examples).
+
+**For testers:** `nr.Bench courier barrel` (sparrow, courier, doorman, canal; barrel, sight, magazine, grip or stock, action). `nr.Bench courier barrel .4` holds the move still there. `nr.Bench courier` shows only the view. `nr.Bench` goes back. E or the left button makes it faster, once more leaves, walking away leaves too. Then he holds that gun with the new pieces on it; `nr.Gun` gives the guns of the rules back.
+
+Looked at four times. Repaired and seen again: the lamp was so bright that the mat went white; the hand that keeps the gun still covered it; the old piece lay under a hand; a longer barrel stuck out at both ends; bits of old shadows stayed on the mat (Unreal keeps shadows of what has moved; the lamp now draws them anew while he works); one press of E did two steps; a piece fitted before was gone from the gun at the next one.
+
+**Not done or not seen:**
+- **The new pieces have no models of their own.** They are the old ones, longer, taller or broader. That is enough to see that something changed, not to like it. Their own models are my next step here.
+- The first four guns cannot lie there: they are not made of five pieces.
+- With the Doorman the move for the barrel takes the fore wood along, and its magazine is two loose shells.
+- No sound yet. Not judged in motion, only in pictures from the running move.
+- For the ordinary keys the rules do not know the bench: whether the left button also fires the gun there was not tried.
+
+Pictures: `s16_bench_walk_up.jpg`, `s16_bench_piece_on.jpg`, `s16_bench_canal.jpg`.
+
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
 
 ## For the Creative engineer
+
+**Phase 4, from point 16:**
+
+- The view of the bench needs from the rules: a place and a key to start it, which gun and which piece, and that nothing else happens with E and the left button while it is on. What is fitted I would like as one number for each gun and piece (0 is the old one). The names, the plus and the minus come from you; the card has room for about 24 letters a line.
 
 **Phase 4, from point 9:**
 
@@ -532,9 +555,9 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 - The guns do not fire while he strolls through the city, so police could only be called by a car theft that somebody sees. If that is meant so, nothing is to do.
 - Another shot at speed, if wanted: fewer lamps that shine into the shop from the street. Without the street lamps it saves about 4 ms, without the light of signs and doors about 3.
 
-## Where I stopped (2026-12-31, 14:25 Eastern)
+## Where I stopped (2026-12-31, 15:14 Eastern)
 
-Phase 4, step 1. Points 1 to 13 and 15 are made and pushed. Point 14 waits for the joined rules, and with it: the hiding places at their real spots, the gate, furs, switch and bed moved by the rules, and one look at all of it in real play. No Unreal is running. Tests last run at 14:19: 13 clean, the known warning, 0 failed.
+Phase 4, step 1. Points 1 to 13, 15 and 16 are made and pushed. Point 14 waits for the joined rules, and with it: the hiding places at their real spots, the gate, furs, switch and bed moved by the rules, and one look at all of it in real play. Still mine in point 16: own models for the new pieces. No Unreal is running. Tests last run at 15:13: 13 clean, the known warning, 0 failed.
 
 ## Still open
 

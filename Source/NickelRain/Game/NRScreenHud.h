@@ -1,6 +1,7 @@
 // The screen, the part without Unreal in it: everything flat while he plays. A copy of Web/src/hud.js and of what job.js tells it.
 // It is made of things this city is made of: enamel street signs, punched time cards, brass tags. Each part stays away until it matters, then steps back again.
 #pragma once
+#include "Game/NRHandsBench.h"
 #include "Game/NRScreenWords.h"
 
 namespace nrs {
@@ -49,6 +50,7 @@ public:
 	// ---- one picture ----
 	void Draw(Sheet& P, const Moment& M, float Pictures) {
 		const nrg::State& S = M.S; const nrg::Flow& G = M.Game; const float Dt = M.Dt; Taken = Spoken_; if (Shouted.W > 0.f) Taken.push_back(Shouted); Placed.clear(); Age += Dt; const bool bRoam = G.Screen == EScreen::Roam, bCar = S.Driving(), bLoud = S.StageOf() == EJobStage::Loud, bDial = S.Dial > 0.f, bUp = S.Masked > 0.f; bMotion = !M.Opt.bMotion;
+		if (nrh::Card_.On > .3f) { if (nrh::Card_.A > 0.f) Fitting(P, nrh::Card_); return; }
 		if (M.Opt.bFlash) Blink = std::fmod(Blink + Dt, .8f); else Blink = 0.f; if (M.View.bScoped) Scope(P); Hiding(P, M);
 		for (float& V : Show) V = std::max(0.f, V - Dt); if (S.HurtAgo < 6.f || S.Health < 60.f || S.Down > 0.f) Wake(ShowMe, .4f); if (bUp && (bLoud || S.Aiming > 0.f)) Wake(ShowGun, .4f); if (bLoud) Wake(ShowMe, .2f); if (G.Keys.bPad && !bPadKnown) { bPadKnown = true; Tell("Controller ready", 1); } if (S.Driving()) Leaving = Age + 1.5f;
 		Offer(M, bRoam); Aimed(P, M, !bCar && !bDial && S.Aiming <= 0.f && S.Down <= 0.f && bUp && S.Stage < 4.f); Hits(P, M);
@@ -169,6 +171,12 @@ private:
 		const nrg::State& S = M.S; const float A = SCrew.Go((bLoud || Show[ShowCrew] > 0.f) && !bCar && M.Game.Screen == EScreen::Job, M.Dt); if (A <= 0.f) return; const float F = P.Em(.94f), N = 17.f * P.T, BH = F * 1.5f + 13.f; float Y = 22.f + (SGoal.V > 0.f ? GoalHigh + 12.f : 0.f), BW = 176.f; std::string T[3]; for (int I = 0; I < 3; ++I) { const nrg::Crewman& C = S.Crew[I]; const int K = std::clamp(int(C.Task), 0, 9); T[I] = C.Health <= 0.f && K != 9 ? "down " + std::to_string(int(std::ceil(C.DownLeft))) + " s" : C.Bag > 0.f ? "carries a bag" : *Tasks[K] ? Tasks[K] : CrewJobs[I]; BW = std::max(BW, P.Width(EFont::Head, N, CrewNames[I]) + P.Width(EFont::Body, F, T[I]) + 38.f); }
 		const float X = P.Side; for (int I = 0; I < 3; ++I, Y += BH + 6.f) { const nrg::Crewman& C = S.Crew[I]; const bool bGone = int(C.Task) == 9, bLow = !bGone && C.Health <= 0.f, bHurt = !bLow && C.Health < .4f; const float Q = bGone ? A * .6f : A; Shadow(P, {X, Y, BW, BH}, Q, 6.f); P.Rect(X, Y, BW, BH, Fade(bLow ? Rgb(0xb3262e) : bGone ? Rgb(0xc9c5bb) : Card, Q)); P.Rect(X, Y, 7.f, BH, Fade(bLow ? Warm : bGone ? Rgb(0x55585e) : Rgb(0x23508a), Q)); const Colour T1 = Fade(bLow ? Rgb(0xfff3e2) : Dark, Q); const float Base = Y + 4.f + F * .75f + N * .34f; P.Word(EFont::Head, N, X + 17.f, Base, T1, CrewNames[I]); P.Word(EFont::Body, F, X + 24.f + P.Width(EFont::Head, N, CrewNames[I]), Base, T1, T[I]); Bar(P, X + 17.f, Y + BH - 8.f, BW - 27.f, 4.f, C.Health, bLow ? Rgb(0x6d0f15) : Rgb(0xa89a76), bHurt ? Rgb(0xb36b12) : Rgb(0x2d6b46), Q); }
 		Taken.push_back({X, Y - 3.f * (BH + 6.f), BW, 3.f * (BH + 6.f)});
+	}
+	void Fitting(Sheet& P, const nrh::BenchCard& C) { // the workbench: a slip of paper beside the new piece, what it does and what it costs him
+		const nrh::BenchWords& W = nrh::BenchSays[std::clamp(C.Slot, 0, int(nrh::SlotCount) - 1)]; const float F = P.Em(1.05f), N = 25.f * P.T, BW = 236.f * std::max(1.f, P.T), BH = N * 1.5f + F * 3.5f, X = std::clamp(C.Y > .5f ? C.X * P.W - BW - 80.f : C.X * P.W + 34.f, 20.f, P.W - BW - 20.f), Y = std::clamp(C.Y * P.H - BH - 26.f, 20.f, P.H - BH - 20.f), A = C.A;
+		Shadow(P, {X, Y, BW, BH}, A, 9.f); P.Rect(X, Y, BW, BH, Fade(Card, A)); P.Rect(X, Y, BW, 4.f, Fade(Rgb(0x23508a), A)); P.Word(EFont::Head, N, X + 15.f, Y + N * 1.12f, Fade(Dark, A), W.Name);
+		const auto Line = [&](float At, bool bGood, const char* T) { const Colour K = Fade(bGood ? Rgb(0x2d6b46) : Rgb(0xa3141f), A); const float M = At - F * .32f; P.Rect(X + 16.f, M - 1.5f, 12.f, 3.f, K); if (bGood) P.Rect(X + 20.5f, M - 6.f, 3.f, 12.f, K); P.Word(EFont::Body, F, X + 38.f, At, Fade(Dark, A), T); }; Line(Y + N * 1.5f + F * 1.05f, true, W.Plus); Line(Y + N * 1.5f + F * 2.45f, false, W.Minus);
+		Sheet::Style Q = P.Plain(P.Em(), Fade(Cream, A), 1.35f, .8f); P.Say(0.f, P.H - 52.f, P.W, C.bDone ? "{use} Done" : "{use} Faster", Q, EAt::Middle);
 	}
 	void Papers(Sheet& P) { // small notes at the right
 		for (size_t I = 0; I < Notes.size();) if (Notes[I].Age > 4.8f) Notes.erase(Notes.begin() + long(I)); else ++I; float Y = 22.f; const float Most = std::min(360.f * std::max(1.f, P.T), P.W * .33f) - 29.f; for (const Note& N : Notes) { const float In = std::min(1.f, N.Age / .25f), A = std::min(In, N.Age > 4.2f ? std::max(0.f, (4.8f - N.Age) / .5f) : 1.f), Slide = bMotion ? (1.f - In) * (1.f - In) * 30.f : 0.f; Sheet::Style Q = P.Plain(P.Em(), Fade(Cream, A)); float Wide = 0.f; const float H = P.Say(0, 0, Most, N.Text, Q, EAt::Left, false, &Wide), BW = Wide + 29.f, BH = H + 10.f, X = P.W - P.Side - BW + Slide;

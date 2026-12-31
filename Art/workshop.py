@@ -63,6 +63,74 @@ def vice(B, m, x, y, z):
     for a, b in ((-.105, .050), (.095, .118)): B.ball(m, .0115, (x + a, y + .026, z + b), "Chrome", 10, 6)
 
 
+def outline(B, m, tool, at, y, gap=.008, wide=.0045, cell=.004):
+    """The painted line around a tool on its board, so that one sees which is missing. at: where the tool hangs; y: just before the board."""
+    import numpy as np
+    P = [at @ B.Vector(p) for p in tool.v]; x0, z0 = min(p.x for p in P) - .03, min(p.z for p in P) - .03; nx, nz = (int((max(q) + .03 - o) / cell) + 1 for q, o in (([p.x for p in P], x0), ([p.z for p in P], z0)))
+    gx, gz = np.meshgrid(x0 + np.arange(nx) * cell, z0 + np.arange(nz) * cell, indexing="ij"); far = np.full((nx, nz), 9.)
+    for f in tool.f:                                                      # how far each point of the board is from the tool, seen from the front
+        q = [(P[i].x, P[i].z) for i in f]; inside = np.zeros((nx, nz), bool)
+        for (ax, az), (bx, bz) in zip(q, q[1:] + q[:1]):
+            L = (bx - ax) ** 2 + (bz - az) ** 2; t = np.clip(((gx - ax) * (bx - ax) + (gz - az) * (bz - az)) / max(L, 1e-12), 0, 1); far = np.minimum(far, np.hypot(gx - ax - t * (bx - ax), gz - az - t * (bz - az)))
+            if abs(bz - az) > 1e-9: inside ^= ((az > gz) != (bz > gz)) & (gx < (bx - ax) * (gz - az) / (bz - az) + ax)
+        far[inside] = 0
+    d = far - gap; s = B.Mesh("line")
+    for i in range(nx - 1):
+        for k in range(nz - 1):
+            c = [(i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1)]; v = [d[p] for p in c]; cut = []
+            for a in range(4):
+                b = (a + 1) % 4
+                if (v[a] < 0) != (v[b] < 0): u = v[a] / (v[a] - v[b]); cut.append((x0 + (c[a][0] + u * (c[b][0] - c[a][0])) * cell, z0 + (c[a][1] + u * (c[b][1] - c[a][1])) * cell))
+            for (ax, az), (bx, bz) in zip(cut[::2], cut[1::2]):
+                L = math.hypot(bx - ax, bz - az)
+                if L < 1e-5: continue
+                ux, uz = (bx - ax) / L * wide / 2, (bz - az) / L * wide / 2; ax, az, bx, bz = ax - ux * .4, az - uz * .4, bx + ux * .4, bz + uz * .4
+                s.face([(ax + uz, y, az - ux), (bx + uz, y, bz - ux), (bx - uz, y, bz + ux), (ax - uz, y, az + ux)], "BldSashCream")
+    B.put(m, s, B.T())
+
+
+def mat(B, m, x0, x1, y0, y1, z):
+    """The mat the guns are taken apart on: green cloth with a sewn leather edge."""
+    B.rbox(m, x0, x1, y0, y1, z, z + .005, .002, "BldHide"); m.box(x0 + .016, x1 - .016, y0 + .016, y1 - .016, z + .003, z + .0062, "BldFelt", "d")
+    n = 46
+    for k in range(n):
+        x = x0 + .02 + (x1 - x0 - .04) * k / n
+        for y in (y0 + .008, y1 - .008): m.box(x, x + .012, y - .0009, y + .0009, z + .0048, z + .0058, "BldSashCream", "d")
+
+
+def desk(B, m, h):
+    """What lies and stands around the mat: oil that ran out over the years, a chest of small drawers, the lamp on its arm, an oil can, screws in a tin, a brush."""
+    T = B.T; import random; r = random.Random(11)
+    def blot(x, y, R, mat="BldSash", z=.0009, n=40, wild=.22):
+        a = [r.uniform(0, math.tau) for _ in range(4)]; m.face([(x + R * (1 + wild * sum(math.sin((j + 2) * t + a[j]) for j in range(4)) / 2) * math.cos(t), y + R * .8 * (1 + wild * sum(math.cos((j + 2) * t + a[j]) for j in range(4)) / 2) * math.sin(t), h + z) for t in [math.tau * k / n for k in range(n)]], mat)
+    for x, y, R in ((2.10, 11.10, .062), (2.02, 11.24, .026), (2.16, 11.27, .014), (3.44, 11.08, .045), (3.52, 10.99, .018), (3.47, 11.22, .010), (1.36, 11.05, .05), (2.62, 10.915, .012), (4.42, 11.05, .055), (3.95, 11.02, .03)): blot(x, y, R * 1.25, "BldBake", .0006, wild=.10); blot(x, y, R, wild=.12)
+    for x, y, R in ((3.60, 11.12, .034), (1.98, 11.02, .038)):            # rings of a cup and of the can
+        for k in range(26): a, b = math.tau * k / 30, math.tau * (k + 1) / 30; m.face([(x + q * math.cos(t), y + q * math.sin(t), h + .0011) for q, t in ((R, a), (R + .003, a), (R + .003, b), (R, b))], "BldBake")
+    # chest of eighteen small drawers
+    x0, x1, y0, y1, H = 2.12, 3.30, 11.49, 11.65, .235; B.rbox(m, x0, x1, y0 + .01, y1, h, h + H, .004, "BldWalnut"); m.box(x0 - .008, x1 + .008, y0, y1, h + H, h + H + .012, "BldWalnut"); m.box(x0 - .006, x1 + .006, y0 + .002, y1, h, h + .014, "BldWalnut")
+    for i in range(6):
+        for k in range(3):
+            w, g = (x1 - x0 - .02) / 6, (H - .03) / 3; a, b = x0 + .01 + i * w + .005, h + .02 + k * g; out = .012 if (i, k) == (4, 1) else 0; B.rbox(m, a, a + w - .010, y0 + .001 - out, y0 + .02, b, b + g - .008, .002, "BldOak")
+            B.turn(m, [(.004, 0), (.004, .006), (.0085, .010), (.0085, .015), (0, .018)], "Brass", n=10, M=T(a + w / 2 - .005, y0 + .001 - out, b + g * .36, 0, 90)); m.box(a + w * .22, a + w * .72, y0 - .0005 - out, y0 + .002, b + g * .56, b + g * .78, "Paper", "b"); m.box(a + w * .30, a + w * (.5 + .16 * r.random()), y0 - .001 - out, y0, b + g * .64, b + g * .68, "BldInk", "b")
+    # lamp: a foot at the back edge, two arms with springs, a green shade over the mat
+    foot, elbow, head = (3.42, 11.56), (3.60, 11.50, h + .46), (3.02, 11.30, h + .60)
+    B.turn(m, [(.07, 0), (.07, .012), (.055, .022), (.02, .030), (.014, .06), (0, .06)], "BldCast", (*foot, h), 24)
+    for d in (-.011, .011): m.tube([(foot[0] + d, foot[1] - d, h + .055), (elbow[0] + d, elbow[1] - d, elbow[2])], .0052, "Chrome", 8); m.tube([(elbow[0], elbow[1] + d, elbow[2] + d), (head[0], head[1] + d, head[2] + d + .03)], .0052, "Chrome", 8)
+    B.ball(m, .021, elbow, "BldCast", 14, 8); B.ball(m, .017, (head[0], head[1], head[2] + .03), "BldCast", 14, 8); B.turn(m, [(.006, 0), (.016, .003), (.016, .012), (0, .014)], "Brass", n=12, M=T(elbow[0], elbow[1] - .02, elbow[2], 0, 90))
+    for k in range(2):
+        a, b = B.Vector((foot[0], foot[1], h + .09 + k * .02)), B.Vector((foot[0] + .07, foot[1] - .024, h + .23)); m.tube([tuple(a + (b - a) * (i / 40) + B.Vector((math.cos(i * 1.9) * .006, math.sin(i * 1.9) * .006, 0))) for i in range(41)], .0013, "BldGalv", 4)
+    s = B.Mesh("shade"); B.turn(s, [(.096, 0), (.099, .004), (.093, .018), (.070, .062), (.036, .094), (.026, .122), (.022, .130), (0, .131)], "BldCast", n=30, top=False); B.turn(s, [(.030, .088), (.066, .058), (.090, .014), (.095, .001)], "BldChina", n=30, top=False); B.ball(s, .026, (0, 0, .038), "BldBulb", 14, 8); B.put(m, s, T(head[0], head[1], head[2] - .10, 0, 14, 0))
+    m.tube([(foot[0], foot[1] + .06, h + .012), (foot[0] + .05, 11.66, h + .006), (foot[0] + .30, 11.67, h + .006), (foot[0] + .32, 11.69, h + .25)], .003, "BldVitro", 6)
+    # oil can with a long spout, a tin of screws, a brass brush, a rag
+    x, y = 2.07, 11.20; B.turn(m, [(.036, 0), (.037, .003), (.037, .040), (.030, .054), (.012, .062), (.010, .072), (.0065, .075), (0, .075)], "BldTin", (x, y, h), 24); m.tube([(x, y, h + .070), (x + .012, y - .012, h + .105), (x + .050, y - .050, h + .165)], .0032, "Brass", 8)
+    x, y = 3.46, 11.33; B.turn(m, [(.040, 0), (.041, .002), (.041, .018), (.039, .018), (.038, .004), (0, .004)], "BldGalv", (x, y, h), 26)
+    for k in range(17): a, R = r.uniform(0, math.tau), .031 * r.random() ** .5; q = B.Mesh("screw"); B.turn(q, [(.0038, 0), (.0038, .002), (.0016, .0024), (.0014, .013), (0, .014)], "Brass" if k % 3 else "Chrome", n=8); B.put(m, q, T(x + R * math.cos(a), y + R * math.sin(a), h + .006 + .003 * (k % 3), r.uniform(0, 360), r.choice((78, 90, 102))))
+    q = B.Mesh("brush"); B.rbox(q, -.085, .02, -.007, .007, 0, .010, .003, "BldOak"); B.rbox(q, .02, .085, -.0085, .0085, .002, .012, .003, "BldOak")
+    for i in range(12):
+        for k in (-1, 0, 1): q.tube([(.025 + i * .005, k * .005, .003), (.026 + i * .005, k * .0058, -.010)], .0014, "Brass", 4)
+    B.put(m, q, T(3.52, 11.17, h + .011, 68))
+
+
 def toolbox(B, m, x0, x1, y0, y1, z):
     """Red steel box with a sloping lid, 22 cm high and its handle above."""
     P = "PaintRed"; xm = (x0 + x1) / 2; yl = y1 - y0

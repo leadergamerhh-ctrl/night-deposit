@@ -3,7 +3,7 @@
   "id": "shift",
   "part": "Shift of December 31, 11 am to 4 pm",
   "status": "working",
-  "now": "Fourteen of the fifteen points on my list are made. The last one, and trying everything in real play, wait for rules from the other chat."
+  "now": "Fifteen of the sixteen points on my list are made. The last one, and trying everything in real play, wait for rules from the other chat."
  },
  {
   "id": "guns2",
@@ -13,18 +13,18 @@
   "url": "/_blob/3ddef8ed958b56b1a80afbd65a17b5df"
  },
  {
-  "id": "hunt",
-  "part": "The hunt",
-  "status": "done",
-  "now": "When the police look for you, one sign says how it stands: they see you, out of sight, they search. The bar shows how close you are to losing them. I was hunted and arrested in the real game with it.",
-  "url": "/_blob/c0063b4e6c37ec817b5d48bd00d61249"
+  "id": "bench",
+  "part": "The workbench from close by",
+  "status": "working",
+  "now": "You look down on the bench, your hands take the old piece off the gun and put a new one on. A paper card says what it does and what it costs you. Only testers can start it, and the new pieces are still longer or broader copies of the old ones.",
+  "url": "/_blob/aded523034e52f121ad73cdbbdefca97"
  },
  {
-  "id": "huntmap",
-  "part": "Where to hide",
+  "id": "hunt",
+  "part": "The hunt",
   "status": "working",
-  "now": "Five hiding places have their own look now: a doorway, trash cans, crates, a small yard and a market tent. You can look out from inside. I put them on the street only to try them. Their real spots come with the rules.",
-  "url": "/_blob/3ea837acdeddd843a8938d7464d997e8"
+  "now": "When the police look for you, one sign says how it stands: they see you, out of sight, they search. The bar shows how close you are to losing them. I was hunted and arrested in the real game with it. Five hiding places are made too, but their real spots come with the rules.",
+  "url": "/_blob/c0063b4e6c37ec817b5d48bd00d61249"
  },
  {
   "id": "gate",

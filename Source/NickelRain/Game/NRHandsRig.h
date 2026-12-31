@@ -114,6 +114,12 @@ public:
 			const V3 B = V3(D.HipP) + (V3(D.AimP) - V3(D.HipP)) * K; const Quat Q = Between(Hip.Q, {D.AimQ[0], D.AimQ[1], D.AimQ[2], D.AimQ[3]}, K); W = {Q * R.P + B, Q * R.Q}; }
 		const V3 E = SwayQ * (W.P * SwayEye); W.P = W.P * (1 - SwayEye) + E + SwayP; W.Q = SwayQ * W.Q; Gun_ = W; Bend(false); Bend(true); Chain(); }
 	V3 World(const double* P) const { return Gun_ * V3(P); }
+	/** Both hands at a place of their own, without a clip: right and left wrist under the eye, and how far fingers and thumb are bent, 0..1. For the workbench. */
+	void Lay(const Pose (&Wrist)[2], const double (&Bent)[2][2]) {
+		Gun_ = {}; for (int K = 0; K < NodeCount; ++K) M.At[K] = {V3(Nodes[K].P), {Nodes[K].Q[0], Nodes[K].Q[1], Nodes[K].Q[2], Nodes[K].Q[3]}}; M.At[HandR] = Wrist[0]; M.At[HandL] = Wrist[1];
+		for (int K = 0; K < NodeCount; ++K) { const char* N = Nodes[K].Name; const size_t L = std::strlen(N); if (L < 9 || N[L - 2] != '_' || N[L - 4] != '_' || (N[L - 1] != 'r' && N[L - 1] != 'l')) continue; const int J = N[L - 3] - '1', S = N[L - 1] == 'l'; if (J < 0 || J > 2) continue; const bool bThumb = !std::strncmp(N, "thumb", 5); if (!bThumb && std::strncmp(N, "index", 5) && std::strncmp(N, "middle", 6) && std::strncmp(N, "ring", 4) && std::strncmp(N, "pinky", 5)) continue;
+			static constexpr double Far[2][3] = {{.95, 1.05, .70}, {.35, .55, .50}}; M.At[K].Q = M.At[K].Q * Quat::About({0, 1, 0}, Far[bThumb][J] * Bent[S][bThumb]); }
+		Aim = 0; Bend(false); Bend(true); Chain(); }
 	const Pose& GunPose() const { return Gun_; }
 	const Pose& Bone(int K) const { // where a bone of SK_Arms is. The arm itself is bent, not played: its nodes of the same name only hold the rest
 		const char* N = Bones[K].Name; const int S = N[std::strlen(N) - 1] == 'l'; for (int L = 0; L < 3; ++L) if (!std::strncmp(N, L == 0 ? "upperarm" : L == 1 ? "lowerarm" : "twist", L == 2 ? 5 : 8)) return Limb[S][L]; return Out[NodeOf(N)]; }

@@ -9,6 +9,7 @@ class UInstancedStaticMeshComponent;
 class UMaterialInterface;
 class UPointLightComponent;
 class UPoseableMeshComponent;
+class USpotLightComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
 struct FNRHandsWork;
@@ -44,6 +45,11 @@ private:
 	UPROPERTY() TObjectPtr<UPointLightComponent> Shine;
 	UPROPERTY() TObjectPtr<UCameraComponent> Camera;
 	/** Things in the world. A component is used again for the next thing. */
+	/** On the mat: the gun piece by piece, then the loose new pieces. */
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> BenchMeshes;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> BenchIdle;
+	UPROPERTY() TObjectPtr<USpotLightComponent> BenchLamp;
+	TSharedPtr<struct FNRBenchWork> Bench;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Things;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Cord;
 	UPROPERTY() TMap<FName, TObjectPtr<UStaticMesh>> Meshes;
@@ -52,6 +58,9 @@ private:
 	UStaticMeshComponent* Near(const char* Name);
 	void ShowHands(const nrg::Moment& M);
 	void ShowArms();
+	void PutArms(const struct FNRArmsAt& At);
+	/** The workbench from close by (NRHandsBench.cpp). True: he works there and the hands belong to it. */
+	bool ShowBench(const nrg::Moment& M);
 	void ShowLens(const nrg::Moment& M);
 	void ShowThings(const nrg::Moment& M);
 	void ShowCord(const nrg::Moment& M);
