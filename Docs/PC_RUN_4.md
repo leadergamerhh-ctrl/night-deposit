@@ -183,11 +183,33 @@ With the sharpness free, as in the game, every hour, Railway Avenue, the square 
 
 **Weak, and to do then:** lamp globes and lit windows look warm even at noon, because their paint is warm; windows need a second paint for the day. Rain falls at every hour, a dry grey morning was not tried. The shop and the cars' insides by day, low and high, and a hunt by day were not looked at. The sun's shadows end after 120 m.
 
+## 10. The last list of phase 3 (2026-12-31, from 1:00)
+
+Repair 5 (`38aead6`) and repair 6 (`77f6326`): each built, each time 14 tests: 13 clean, 1 with the known warning, 0 failed. A script pressed the keys; the places of the eye, the cars and the people were written down while it ran.
+
+| What | Result |
+|---|---|
+| Officers and a parked car | **They come round it, but not one from each side.** Cafe till robbed with the mask on, then he stood behind the parked sedan in front of the cafe. Two runs with every place written down: the squad car stops 7 to 8 m before him, two officers get out about a second apart and run (4 to 5 m a second, arms and legs right), and **both** come round the same end of the car, the one nearer to them. The first is with him 2 to 2.5 s after getting out. "Arrested", then the garage. Picture `r7_officers_come_round.jpg` |
+| Getting out beside a parked van and in again | **Right**, from the seat and with the view behind the car, also when the view is swung round quickly: the eye was in the van in 0 of 1,616 pictures (four runs, place of the van written down), nearest 0.4 m |
+| In the doorway at closing time | **Right.** The sign is turned, the lights go out, he is shown out to the side, the door shuts. Picture `r7_closing_time.jpg` |
+| Locked in inside, mask off | **Right.** E at the front door opens it, he walks out, it shuts behind him |
+| Over the sill of the Comet cafe | **Right.** Five runs from the wall with Shift, W and Space again and again: four times he got in through the window. The eye never came nearer than 25 cm to a post |
+| Running and sliding into a wall | **Right.** From 5.7 to 6 m a second he stands still at the wall at once |
+
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
 
 ## For the Creative engineer
+
+**From the shift of 2026-12-31:**
+
+- **An officer who has caught him shoves him along the pavement.** In both runs he stood still and was pushed 2.6 m in 3 s (from 35.21, -3.44 to 33.39, -1.53) before "Arrested" came, without a key. The officer keeps running to his very spot (`Stroll(P, Past(P, Goal), 4.7)` in `NRDrive.h`) and `World::Past` moves him out of the way. Better: the officer stops about 0.9 m before him. That would also repair the next point.
+- The officer's face then fills a third of the picture, from about half a metre.
+- **Both officers come round the same end of the car**, one behind the other. If they are meant to take one side each, the second one needs the other way.
+- E held longer than about 1.5 s gets him out of the car and straight in again. The key should be let go first.
+
+**Before:**
 
 - The 14 tests pass with your new version (12 clean, 2 with a warning, 0 failed). New warning: `NickelRain.Trial.SameKeys` says the rules have changed since `trial_path.txt` was written, so that path was **not compared**; it wants `trial_check --write` once.
 - `Tools/check_ways.py` (on neither side of the list): it laid equal boards on one line together into one in the middle, and its filter for street names never worked. Both repaired; it now also judges Foundry Road.

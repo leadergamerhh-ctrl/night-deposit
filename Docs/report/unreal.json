@@ -1,9 +1,35 @@
 [
  {
   "id": "shift",
-  "part": "Shift of December 30, 3 pm to 8 pm",
+  "part": "Shift of December 31, 1 am to 6 am",
+  "status": "working",
+  "now": "The newest version is built on your PC and all 14 tests ran without a failure. Now I look at the last things of phase 3 in the real game."
+ },
+ {
+  "id": "crossing",
+  "part": "Your car left in front of the shop",
+  "status": "working",
+  "now": "I left a car in the lane in front of the pawnshop and watch the crossing for ten minutes. This is the last check phase 3 waits for from me."
+ },
+ {
+  "id": "officers",
+  "part": "Police come round your car",
+  "status": "open",
+  "now": "Hiding behind a parked car does not help any more. Two officers get out, run round it and arrest you. One thing is still wrong: the officer pushes you along the pavement while he arrests you. The other chat has the note.",
+  "url": "/_blob/ff62c013a1fd425c001618d3377bc64d"
+ },
+ {
+  "id": "closing",
+  "part": "Closing time at the shop",
   "status": "done",
-  "now": "My list for phase 3 is done and saved. New repairs and a new list came from the other chat just before the end of my shift. I build them and look at them when I start again at 1 am."
+  "now": "If you stand in the doorway when the shop closes, the lights go out and you are shown outside. If you get locked in, you can let yourself out at the front door.",
+  "url": "/_blob/3027feb528f1acf5569376a77b4e5534"
+ },
+ {
+  "id": "small",
+  "part": "Three small repairs",
+  "status": "done",
+  "now": "The view no longer goes into a parked van. You can climb through the cafe window without looking into a post. Sliding into a wall stops you at once."
  },
  {
   "id": "job",
@@ -24,33 +50,5 @@
   "status": "next",
   "now": "This is how Port Sorrow could look at half past seven. The street lamps and signs go out one by one. It is planned for phase 4.",
   "url": "/_blob/bc2d6b161d2a19a97fac40ffe78322f7"
- },
- {
-  "id": "traffic",
-  "part": "Traffic without jams",
-  "status": "done",
-  "now": "I watched the crossing for 14 minutes. No car stood longer than half a minute. And when you lose bags on the way home, the morning paper now says how many.",
-  "url": "/_blob/6cfb1b6757f74d27a11e2da54451ffae"
- },
- {
-  "id": "hands",
-  "part": "New gloves",
-  "status": "done",
-  "now": "The fingers now close round the wheel and go with it when you turn. The leather has seams, creases, a strap and a brass stud. The game is as fast as before.",
-  "url": "/_blob/f56591829ef99bab2308261d5adf6b69"
- },
- {
-  "id": "boards",
-  "part": "Boards that show the way",
-  "status": "done",
-  "now": "Foundry Road now has boards to Moreau's too. Nine of its twelve corners were looked at in the game, and you can read where to go from each one.",
-  "url": "/_blob/1a8f924fdaad8de225fe0daa9e991251"
- },
- {
-  "id": "speed",
-  "part": "Speed in full HD",
-  "status": "done",
-  "now": "On medium the game makes more than 30 pictures per second everywhere I measured, also in the loud job. Low makes 43 to 60. High makes only 15, it needs a stronger graphics card, so stay on medium.",
-  "url": "/_blob/25601aa04b51e440e88f432789af9338"
  }
 ]
