@@ -16,7 +16,8 @@ import numpy as np
 from mathutils import Matrix, Vector as V
 from mathutils.bvhtree import BVHTree
 NAMES = {a for a in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]) if not a.startswith("-")}
-if NAMES and NAMES <= {"SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # figures alone paint no picture, so Blender itself is enough:  blender -b -P Art/unreal/people/make_people.py -- SK_P_Trench
+PLAIN = {"SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman", "SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case"}
+if NAMES and NAMES <= PLAIN: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # figures alone paint no picture, so Blender itself is enough:  blender -b -P Art/unreal/people/make_people.py -- SK_P_Trench
 import characters as kit
 import gadgets, pawnshop, props  # noqa: E401  they enter their colours into MATS
 from nr_mesh import MATS
@@ -30,7 +31,8 @@ STEPS = (("", 1.0), ("_L1", 6500), ("_L2", 1900))  # triangles from 7 m, from 22
 OWN = {  # colour, roughness, metal
     "P_Walnut": ((.085, .036, .016), .42, 0), "P_Helmet": ((.020, .026, .040), .42, .2), "P_HelmetEdge": ((.010, .012, .016), .5, .2), "P_Plate": ((.15, .155, .165), .36, 1), "P_PlateEdge": ((.045, .046, .05), .42, 1),
     "P_Strap": ((.040, .020, .010), .62, 0), "P_Tank": ((.10, .125, .055), .40, .1), "P_TankBand": ((.36, .24, .03), .45, 0), "P_Rubber": ((.012, .012, .013), .72, 0), "P_Glass": ((.05, .065, .07), .08, .3), "P_Can": ((.075, .085, .05), .5, .2),
-    "P_Cable": ((.018, .018, .02), .55, 0), "P_Copper": ((.50, .20, .09), .34, 1), "P_Steel": ((.30, .31, .33), .32, 1), "P_Grip": ((.17, .018, .014), .5, 0), "P_Stripe": ((.42, .29, .07), .6, 0), "P_Bakelite": ((.012, .010, .010), .22, 0), "P_White": ((.55, .53, .48), .6, 0)}
+    "P_Cable": ((.018, .018, .02), .55, 0), "P_Copper": ((.50, .20, .09), .34, 1), "P_Steel": ((.30, .31, .33), .32, 1), "P_Grip": ((.17, .018, .014), .5, 0), "P_Stripe": ((.42, .29, .07), .6, 0), "P_Bakelite": ((.012, .010, .010), .22, 0), "P_White": ((.55, .53, .48), .6, 0),
+    "P_Hood": ((.20, .175, .095), .8, 0), "P_HoodSeam": ((.085, .072, .038), .8, 0), "P_Pole": ((.27, .16, .055), .5, 0), "P_Brim": ((.115, .080, .045), .75, 0), "P_BrimBand": ((.030, .018, .010), .6, 0), "P_Case": ((.085, .036, .014), .48, 0)}
 CLOTH = ("Ch_Trench", "Ch_Overcoat", "Ch_Uniform", "Ch_Suit", "Ch_Woman", "Ch_Trouser", "Ch_Shirt", "Ch_Felt", "Ch_Lining", "A_Canvas", "PR_Umbrella")
 
 
@@ -231,7 +233,7 @@ def pieces(want):
         for s in (-1, 1): c.pipe("P_Grip", [(s * .055 - .055, 0, -.13), (s * .06 - .055, 0, 0)], .013, 10); c.pipe("P_Steel", [(s * .06 - .055, 0, 0), (s * .045 - .055, 0, .20), (s * .012 - .055, 0, .30)], .009, 8); c.box("P_Steel", (s * .013 - .055, 0, .335), (.022, .018, .07), Matrix.Rotation(-s * .16, 3, "Y"))
         c.tube("P_PlateEdge", (-.055, -.014, .30), (-.055, .014, .30), .014, None, 12); piece("SM_P_Cutters", *c.done("p"))
     if go("SM_P_Spanner"): c = Clay(); c.box("P_Steel", (0, 0, .04), (.026, .009, .24)); [c.tube("P_Steel", (0, -.006, z), (0, .006, z), .027, None, 14) for z in (-.09, .17)]; c.box("P_PlateEdge", (0, 0, .19), (.020, .014, .035)); piece("SM_P_Spanner", *c.done("p"))
-    if any(go(n) for n in ("SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask")): worn(go)
+    if any(go(n) for n in ("SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case")): worn(go)
 
 
 def worn(go):
@@ -257,16 +259,26 @@ def worn(go):
         for s in (-1, 1):
             c.pipe("P_Strap", [shell(tree, 1.40, s * D(42), .035), (s * .118, -.085, 1.485), (s * .120, .012, 1.522), (s * .116, .10, 1.485), shell(tree, 1.39, math.pi - s * D(40), .033)], .013, 7)
             for z in (1.22, 1.06): c.pipe("P_Strap", [shell(tree, z, s * D(q), .026) for q in (58, 80, 102, 128)], .011, 6)
+        # a steel collar up to the jaw and plates that make him a third wider: at 25 m he is a block, not a man in a coat
+        ring = lambda z, k: [V((math.sin(a) * .128 * k, .018 - math.cos(a) * .128 * k, z + .030 * (1 - math.cos(a)) / 2)) for a in np.linspace(D(38), D(322), 21)]
+        c.sheet("P_Plate", [ring(1.485, 1.12), ring(1.53, 1.04), ring(1.575, 1.04), ring(1.612, 1.12)][::-1], .006); c.pipe("P_PlateEdge", ring(1.614, 1.12), .0075, 6)
+        for s in (-1, 1):
+            for lift, x0, x1, half in ((0, .100, .262, .125), (-.050, .180, .292, .118)):
+                g = []
+                for t in np.linspace(0, 1, 6): x = x0 + (x1 - x0) * t; top = 1.545 + lift - .085 * t ** 2; g.append([V((s * x, .010 + math.sin(b) * half, top - (1 - math.cos(b)) * .085)) for b in np.linspace(-1.45, 1.45, 11)])
+                c.sheet("P_Plate", g if s > 0 else g[::-1], .006); c.pipe("P_PlateEdge", g[-1], .0075, 6)
         piece("SM_P_Plate", *c.done("p"))
     if go("SM_P_Tank"):  # tear gas on the back, a hose over the shoulder
-        c = Clay(); y = shell(tree, 1.25, math.pi, .0).y + .082
-        for s in (-1, 1): c.tube("P_Tank", (s * .074, y, 1.04), (s * .074, y, 1.40), .068, None, 20); c.ball("P_Tank", (s * .074, y, 1.40), (.068, .068, .045), 20); c.ball("P_Tank", (s * .074, y, 1.04), (.068, .068, .035), 20); [c.tube("P_TankBand", (s * .074, y, z), (s * .074, y, z + .022), .0695, None, 20) for z in (1.12, 1.32)]; c.tube("P_PlateEdge", (s * .074, y, 1.43), (s * .074, y, 1.475), .014, None, 12)
-        c.pipe("P_PlateEdge", [(-.074, y, 1.47), (-.03, y, 1.495), (.03, y, 1.495), (.074, y, 1.47)], .009, 8); c.tube("P_Copper", (0, y, 1.49), (0, y, 1.53), .016, None, 12); c.tube("P_Grip", (0, y - .005, 1.53), (0, y + .005, 1.545), .030, None, 14); c.box("P_PlateEdge", (0, y - .055, 1.22), (.20, .02, .30))
-        c.pipe("P_Rubber", [(-.03, y, 1.495), (-.10, y - .03, 1.53), (-.155, .06, 1.515), (-.150, -.05, 1.48), shell(tree, 1.38, D(-46), .025), shell(tree, 1.24, D(-40), .025)], .010, 8)
+        c = Clay(); y = shell(tree, 1.25, math.pi, .0).y + .092; X, R, lo, hi = .122, .082, 1.00, 1.66  # the necks stand up on both sides of his head: two horns against the light
+        for s in (-1, 1): c.tube("P_Tank", (s * X, y, lo), (s * X, y, hi), R, None, 20); c.ball("P_Tank", (s * X, y, hi), (R, R, .055), 20); c.ball("P_Tank", (s * X, y, lo), (R, R, .035), 20); [c.tube("P_TankBand", (s * X, y, z), (s * X, y, z + .045), R + .0015, None, 20) for z in (1.10, 1.50)]; c.tube("P_PlateEdge", (s * X, y, hi + .04), (s * X, y, hi + .10), .018, None, 12); c.tube("P_Grip", (s * X, y, hi + .10), (s * X, y, hi + .115), .034, None, 14)
+        c.pipe("P_PlateEdge", [(-X, y, hi + .075), (-.05, y, hi + .095), (.05, y, hi + .095), (X, y, hi + .075)], .010, 8); c.box("P_PlateEdge", (0, y - .062, 1.22), (.24, .02, .34))
+        c.pipe("P_Rubber", [(-X, y, hi + .075), (-.20, y - .03, 1.66), (-.205, .06, 1.575), (-.165, -.05, 1.50), shell(tree, 1.38, D(-46), .025), shell(tree, 1.24, D(-40), .025)], .013, 8)
         for s in (-1, 1): c.pipe("P_Strap", [(s * .10, y - .055, 1.34), (s * .115, .11, 1.475), (s * .118, .012, 1.522), (s * .114, -.08, 1.475), shell(tree, 1.36, s * D(40), .014), shell(tree, 1.20, s * D(52), .014), shell(tree, 1.12, s * D(88), .016), shell(tree, 1.10, s * D(130), .016)], .010, 6)
         piece("SM_P_Tank", *c.done("p"))
     if go("SM_P_GasMask"):
-        c = Clay(); g = []; at = V((0, .012, 0))
+        c = Clay(); H = [(1.475, .150, .135), (1.52, .118, .118), (1.57, .100, .112), (1.63, .104, .122), (1.70, .108, .128), (1.76, .100, .120), (1.80, .074, .092), (1.825, .036, .045)]  # an oilcloth hood down to the shoulders instead of the cap
+        c.sheet("P_Hood", [[V((math.sin(a) * rx, .016 - math.cos(a) * ry * (.80 if abs(a) < .55 and z < 1.75 and z > 1.55 else 1), z)) for a in np.linspace(-math.pi, math.pi, 25)] for z, rx, ry in H][::-1], .004); c.ball("P_Hood", (0, .016, 1.815), (.045, .055, .018), 14); c.pipe("P_HoodSeam", [(0, .016 + ry * 1.0, z) for z, rx, ry in H], .004, 5)
+        g = []; at = V((0, .012, 0))
         for z in np.linspace(1.742, 1.560, 9): g.append([shell(tree, z, a, .010, .16) if abs(a) > .5 or z > 1.70 else at + V((math.sin(a), -math.cos(a), 0)) * max((shell(tree, z, a, .010, .16) - at).xy.length, 0) + V((0, 0, z)) for a in np.linspace(D(-78), D(78), 15)])
         c.sheet("P_Rubber", smooth(g, 3)[::-1], .004)
         for s in (-1, 1): c.tube("P_PlateEdge", (s * .034, -.078, 1.684), (s * .041, -.115, 1.684), .030, None, 18); c.tube("P_Glass", (s * .040, -.112, 1.684), (s * .0412, -.1165, 1.684), .025, None, 18); c.pipe("P_Strap", [(s * .078, -.045, 1.68), (s * .094, .01, 1.69), (s * .082, .075, 1.69), (0, .112, 1.69)], .006, 6)
@@ -278,9 +290,23 @@ def worn(go):
             for t in np.linspace(0, 2 * math.pi, 40, endpoint=False):
                 h, s = math.cos(t), math.sin(t); x = -.155 + (.155 - h * .155) + o * .7; z = 1.285 + h * .235; z = min(z, 1.53); a = math.atan2(x, 1); w = shell(tree, min(z, 1.46), 0 if s > 0 else math.pi, 0); front = tree.ray_cast(V((x, -.6 if s > 0 else .6, min(z, 1.455))), V((0, 1 if s > 0 else -1, 0)))[0]; y = (front.y if front else 0) * (1 if abs(s) > .35 else abs(s) / .35) + (-1 if s > 0 else 1) * .020 * min(1, abs(s) * 3); pts.append((x + rng.normal(0, .002), y + o * .4, z + o * .5))
             c.pipe("P_Cable" if k % 2 else "P_Rubber", pts, .0085, 7, True)
+        for k in range(7):  # the rest of the cable hangs from his shoulder as a big ring, further out than his arm
+            w = .012 * (k - 3); c.pipe("P_Cable" if k % 2 else "P_Rubber", [(-.10 + w * .4 - .275 * math.sin(t), .175 + w, 1.16 + .275 * math.cos(t) + rng.normal(0, .003)) for t in np.linspace(0, 2 * math.pi, 40, endpoint=False)], .0095, 7, True)
+        for t in (.6, 2.4, 4.4): c.pipe("P_Copper", [(-.10 - .275 * math.sin(t) + .024 * math.cos(q) * math.sin(t), .175 + .055 * math.sin(q), 1.16 + .275 * math.cos(t) - .024 * math.cos(q) * math.cos(t)) for q in np.linspace(0, 2 * math.pi, 12, endpoint=False)], .005, 5, True)
+        A, B = V((-.10, .150, .62)), V((.235, .150, 2.26)); c.tube("P_Pole", A, B, .017, .015, 12); u = (B - A).normalized(); [c.tube("P_PlateEdge", A + u * q, A + u * (q + .05), .021, None, 12) for q in (.02, .85, 1.58)]  # the pole with which he pulls a line down: more than a head above him
+        c.pipe("P_Steel", [B, B + u * .10, B + u * .17 + V((.05, 0, .01)), B + u * .16 + V((.12, 0, 0)), B + u * .09 + V((.155, 0, -.01)), B + u * .03 + V((.135, 0, -.015))], .010, 8); c.pipe("P_Steel", [B + u * .10, B + u * .23], .008, 8)
         c.pipe("P_Strap", [shell(tree, 1.02, t, .014) for t in np.linspace(0, 2 * math.pi, 28, endpoint=False)], .017, 6, True)
         for t, l, n in ((62, .16, "P_Grip"), (84, .13, "P_Steel"), (-66, .15, "P_Walnut")): p = shell(tree, 1.0, D(t), .036); c.box("P_Strap", p + V((0, 0, -.02)), (.045, .045, .10), Matrix.Rotation(D(t), 3, "Z")); c.tube(n, p + V((0, 0, .02)), p + V((0, 0, l * .6)), .011, .009, 10)
         piece("SM_P_Coil", *c.done("p"))
+    if go("SM_P_Brim"):  # the marksman: a broad stiff hat with four dents, such as the mounted police wore
+        c = Clay(); at = V((0, .012, 0)); L = [(1.728, .102, .124), (1.77, .099, .121), (1.82, .092, .112), (1.87, .078, .094), (1.902, .048, .058), (1.915, .012, .015)]
+        c.sheet("P_Brim", [[at + V((math.sin(a) * rx * (1 - .10 * (z > 1.79) * max(0, math.cos(4 * a + math.pi)) ** 2), -math.cos(a) * ry * (1 - .10 * (z > 1.79) * max(0, math.cos(4 * a + math.pi)) ** 2), z)) for a in np.linspace(-math.pi, math.pi, 33)] for z, rx, ry in L][::-1], .004); c.ball("P_Brim", (0, .012, 1.909), (.022, .026, .008), 12)
+        c.sheet("P_Brim", [[at + V((math.sin(a) * rx, -math.cos(a) * ry, z + (rx > .13) * ((rx - .10) * .20 * math.sin(a) ** 2 - (ry - .12) * .16 * math.cos(a) ** 2))) for a in np.linspace(-math.pi, math.pi, 41)] for z, rx, ry in ((1.734, .098, .120), (1.727, .150, .172), (1.728, .205, .225), (1.733, .245, .258))][::-1], .013); c.pipe("P_BrimBand", [at + V((math.sin(a) * .245, -math.cos(a) * .258, 1.727 + .029 * math.sin(a) ** 2 - .022 * math.cos(a) ** 2)) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)], .009, 6, True)  # curled up at the sides and thick at its edge: seen from the front a flat one is a line
+        c.sheet("P_BrimBand", [[at + V((math.sin(a) * .1035, -math.cos(a) * .1255, z)) for a in np.linspace(-math.pi, math.pi, 33)] for z in (1.756, 1.732)], .003); c.pipe("P_Strap", [(.088, .0, 1.73), (.078, -.028, 1.64), (.044, -.062, 1.566), (0, -.074, 1.552), (-.044, -.062, 1.566), (-.078, -.028, 1.64), (-.088, 0, 1.73)], .004, 6); piece("SM_P_Brim", *c.done("p"))
+    if go("SM_P_Case"):  # and the long leather case of his rifle across the back, from the hip to above the other shoulder
+        c = Clay(); y = shell(tree, 1.25, math.pi, .0).y + .060; A, B = V((-.30, y, .74)), V((.30, y, 1.80)); u = (B - A).normalized(); q = u.to_track_quat("Z", "Y").to_matrix(); L = (B - A).length
+        c.tube("P_Case", A, A + u * L * .42, .072, .066, 16); c.tube("P_Case", A + u * L * .42, B, .066, .042, 16); c.ball("P_Case", A, .072, 16); c.ball("P_Case", B, .042, 14); [c.tube("P_BrimBand", A + u * L * k, A + u * (L * k + .03), .074 - .024 * max(0, k - .3), None, 16) for k in (.06, .40, .78)]
+        c.pipe("P_Strap", [A + u * L * .30, shell(tree, 1.10, D(-120), .014), shell(tree, 1.12, D(-60), .014), shell(tree, 1.26, D(-8), .014), shell(tree, 1.40, D(38), .014), (.112, -.07, 1.485), (.116, .012, 1.522), (.112, .10, 1.48), A + u * L * .72], .010, 6); piece("SM_P_Case", *c.done("p"))
     for s, name in ((1, "SM_P_Stripes_L"), (-1, "SM_P_Stripes_R")):  # three chevrons on each upper arm, in the rest pose
         if not go(name): continue
         c = Clay(); a, b = V(kit.JOINTS["upperarm_l"][1]), V(kit.JOINTS["lowerarm_l"][1]); d = (b - a).normalized(); out = V((d.z, 0, -d.x)) * -1; out = out if out.z > 0 else -out; side = d.cross(out); tree = body_hull(True)

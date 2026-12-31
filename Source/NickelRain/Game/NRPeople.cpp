@@ -1,6 +1,8 @@
 // Everybody but the player. Who is shown, how he moves and what he wears is decided in NRPeopleShow.h, NRPeopleAct.h and NRPeopleLook.h; here bones, models and lamps only get their places.
 #include "Game/NRPeople.h"
 #include "Game/NRPeopleShow.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Components/SceneComponent.h"
@@ -113,6 +115,7 @@ void ANRPeople::Begin(const FNRParts& All)
 		L->RegisterComponent();
 		Torches.Add(L);
 	}
+	FParse::Value(FCommandLine::Get(), TEXT("nrlineup="), W->Now.LineUp);
 	UMaterialInterface* Dark = LoadObject<UMaterialInterface>(nullptr, ShadeName);
 	UStaticMesh* Sheet = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
 	if (!Dark) UE_LOG(LogNRPeople, Warning, TEXT("NR_GAME material missing: People/M_PeopleShade"));

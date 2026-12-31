@@ -329,16 +329,16 @@
    "rigged": false
   },
   "SM_P_Plate": {
-   "tris": 3828,
+   "tris": 5960,
    "lo": [
-    -0.2348,
+    -0.2995,
     -0.2141,
     0.7744
    ],
    "hi": [
-    0.2709,
-    0.1738,
-    1.5347
+    0.2995,
+    0.1739,
+    1.6505
    ],
    "materials": [
     "M_People"
@@ -346,16 +346,16 @@
    "rigged": false
   },
   "SM_P_Tank": {
-   "tris": 2588,
+   "tris": 2596,
    "lo": [
-    -0.2164,
-    -0.1478,
-    1.005
+    -0.2179,
+    -0.1508,
+    0.965
    ],
    "hi": [
     0.2156,
-    0.2971,
-    1.5616
+    0.3214,
+    1.775
    ],
    "materials": [
     "M_People"
@@ -363,16 +363,16 @@
    "rigged": false
   },
   "SM_P_GasMask": {
-   "tris": 1092,
+   "tris": 2160,
    "lo": [
-    -0.1,
+    -0.15,
     -0.2006,
-    1.5378
+    1.4727
    ],
    "hi": [
-    0.1,
-    0.1175,
-    1.7429
+    0.15,
+    0.1546,
+    1.833
    ],
    "materials": [
     "M_People"
@@ -380,16 +380,16 @@
    "rigged": false
   },
   "SM_P_Coil": {
-   "tris": 3280,
+   "tris": 7856,
    "lo": [
-    -0.2265,
+    -0.3989,
     -0.1716,
-    0.93
+    0.6166
    ],
    "hi": [
-    0.2832,
-    0.1843,
-    1.5383
+    0.418,
+    0.235,
+    2.4869
    ],
    "materials": [
     "M_People"
@@ -1389,6 +1389,40 @@
     "M_People"
    ],
    "rigged": false
+  },
+  "SM_P_Brim": {
+   "tris": 2404,
+   "lo": [
+    -0.254,
+    -0.255,
+    1.5485
+   ],
+   "hi": [
+    0.254,
+    0.279,
+    1.917
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Case": {
+   "tris": 856,
+   "lo": [
+    -0.3709,
+    -0.1598,
+    0.668
+   ],
+   "hi": [
+    0.3409,
+    0.2799,
+    1.842
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
   }
  },
  "columns": [
@@ -1499,7 +1533,13 @@
   "Ch_WomanCoat",
   "Ch_WomanTrim",
   "Ch_Glove",
-  "Ch_Stocking"
+  "Ch_Stocking",
+  "P_Hood",
+  "P_HoodSeam",
+  "P_Pole",
+  "P_Brim",
+  "P_BrimBand",
+  "P_Case"
  ],
  "rows": [
   [

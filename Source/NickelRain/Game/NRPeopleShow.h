@@ -26,6 +26,7 @@ public:
 	One* Find(int Key) { for (One& O : All) if (O.bUsed && O.Key == Key) return &O; return nullptr; }
 	const One* Find(int Key) const { return const_cast<Bodies*>(this)->Find(Key); }
 
+	float LineUp = 0.f, LineX = 0.f, LineY = 0.f, LineYaw = 0.f, LineAge = 0.f;
 	void Step(const nrg::Moment& M) {
 		Gather(M); Choose(M); Hear(M); const float Dt = M.WorldDt; int Turn = 0;
 		for (One& O : All) { O.bMoved = false; if (!O.bUsed) continue; ++Turn; const Wish* W = nullptr; for (const Wish& X : Wishes) if (X.Key() == O.Key) { W = &X; break; } if (!W) continue; O.P = W->P; O.D = W->D; O.Rest += Dt; const float Every = O.D < 14.f ? 0.f : O.D < 35.f ? 1.f / 30.f : 1.f / 12.f;
@@ -49,6 +50,9 @@ private:
 		const auto Far = [&](float X, float Y) { const float D = std::hypot(X - E.X, Y - E.Y); return D < 3.f ? D : D / Zoom * ((X - E.X) * Look.X + (Y - E.Y) * Look.Y < -.2f * D ? 1.6f : 1.f); };
 		const auto Add = [&](const nrg::Person& P) { if (P.Pose == nr::EPose::Drive) return; const float D = Far(P.X, P.Y); if (D < FarOff) { Wish W; W.P = P; W.D = D; Wishes.push_back(W); } };
 		if (!M.Extras.empty()) { for (const nrg::Person& P : M.Extras) Add(P); return; }
+		if (LineUp > 0.f) { // -nrlineup=10: only to look at. Everybody of the police stands so many metres before him, side by side
+			static constexpr nr::EKind Ks[] = {nr::EKind::Patrolman, nr::EKind::Riot, nr::EKind::Gasser, nr::EKind::Lineman, nr::EKind::Marksman, nr::EKind::Bulldog}; LineX = M.S.X; LineY = M.S.Y; LineYaw = M.S.Yaw; const nr::Pt F = nr::Heading(LineYaw);
+			for (int I = 0; I < 6; ++I) { nrg::Person P; P.Id = 970 + I; P.Kind = Ks[I]; const float Off = (float(I) - 2.5f) * .95f; P.X = LineX + F.X * LineUp + F.Y * Off; P.Y = LineY + F.Y * LineUp - F.X * Off; P.Z = M.World.Ground(P.X, P.Y); P.Yaw = LineYaw + 3.1416f + (std::fmod(LineAge, 12.f) < 6.f ? .25f : 1.5f); P.PoseTime = LineAge; Add(P); } LineAge += M.WorldDt; return; }
 		for (const nrg::Person& P : M.S.People) Add(P); // between two jobs the rules have the crew at home, Job::CrewHome()
 		if (M.Game.Scene.Id > 0.f) { // in a cinematic sequence he sees himself
 			const nr::EScene Q = nr::EScene(int(M.Game.Scene.Id)); const int Mask = M.S.Masked > 0.f || Q == nr::EScene::MasksOn ? nr::FlagMasked : 0; if (const nrg::CarPic* C = M.S.Car()) Sit(M, *C, nr::EKind::Dot, Mover::Himself, Mask, 0, std::max(Far(C->X, C->Y), .8f));
