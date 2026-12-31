@@ -14,7 +14,20 @@ The owner's order of 2026-12-29: five hours of work, then five hours of pause, a
 | 2026-12-30, 5:00 to 10:00 | works (start set by the owner) |
 | 2026-12-30, 10:00 to 15:00 | pauses |
 | 2026-12-30, 15:00 to 20:00 | works |
-| 2026-12-30, 20:00 to 2026-12-31, 1:00 | pauses |
+| 2026-12-30, 20:00 to 2026-12-31, 0:50 | pauses |
+| 2026-12-31, 0:50 to 6:00 | works (the owner started it ten minutes early) |
+| 2026-12-31, 6:00 to 11:00 | pauses |
+| 2026-12-31, 11:00 to 16:00 | works |
+| 2026-12-31, 16:00 to 21:00 | pauses |
+| 2026-12-31, 21:00 to 2027-01-01, 2:00 | works |
+| 2027-01-01, 2:00 to 7:00 | pauses |
+| 2027-01-01, 7:00 to 12:00 | works |
+| 2027-01-01, 12:00 to 17:00 | pauses |
+| 2027-01-01, 17:00 to 22:00 | works |
+| 2027-01-01, 22:00 to 2027-01-02, 3:00 | pauses |
+| 2027-01-02, 3:00 to 8:00 | works |
+
+**Both chats keep this same table** (owner, 2026-12-31: "Your shift should match the game designer as well"): the Creative engineer in the cloud and the Game designer on the PC start and stop at the same minute.
 
 It goes on like this, five hours each. Timers are set to the exact minute of the plan (`at`, never "300 minutes from now"), so that delays do not add up.
 
