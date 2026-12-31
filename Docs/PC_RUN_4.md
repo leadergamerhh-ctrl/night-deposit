@@ -244,6 +244,11 @@ Version `90f734f` (with `Settled()`): built, 14 tests: 12 clean, 2 with a warnin
 
 **Two shots at the crossing (3:46).** Two officers on foot were 25 and 26 m away from him, a police car came 8 s after the first shot. He ran 27 m and took his mask off in their sight: arrested 16 s after the shot. So this run says nothing about officers going back to their car either.
 
+**Cafe till robbed, then watched from 23 m (3:54), and one more arrest (3:59), same version.**
+
+- A police car came 6 s after the robbery, its two officers found him behind the parked cars and arrested him after about 40 s; one of them walked round the cars for 17 s first. **Officers going back to their car I have now not seen in five tries**, always for another reason (nobody came, he was too far away, or they arrested him). I leave it at that: a police car driving off again is seen, and the officers getting in is held by `AfterTheHunt` in the tests.
+- **Arrest: right.** The first officer stops 1.10 m from him, the second 0.97 m, 1.03 m between them; on his way round he comes as near as 0.75 m. He is not moved. "Nobody is looking" no longer stands there.
+
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
