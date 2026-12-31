@@ -27,6 +27,8 @@ public:
 	virtual void End() override;
 	/** Where the shot leaves the player's gun as it is seen, in Unreal's frame. False: no gun is up. */
 	bool Muzzle(FVector& Out) const;
+	/** Whether a silencer is on the gun in his hands. */
+	bool Hushed() const;
 	/** Where the empty case comes out, and which way. */
 	bool Port(FVector& Out, FVector& Way) const;
 

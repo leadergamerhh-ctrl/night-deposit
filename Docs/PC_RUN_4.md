@@ -600,6 +600,17 @@ For testers: `nr.Safe` nobody of the crew is hurt, `nr.Frail` every hit fells on
 
 **Step 2, point 1:** the bench is in `NRHandsBench.cpp`, what it shares with the hands in `NRHandsWork.h`. The tests are as before. `NRScreenShop.h` comes with its first page.
 
+**Step 2, point 4, pieces that have their models** (all in the pictures of the bench and in the hands; `nr.Bench courier barrel 2` puts the second kind on, `nr.Fit courier 1 0 2 0 1` puts five on at once):
+
+| Gun | Kind 1 | Kind 2 |
+|---|---|---|
+| 4 Sparrow | all five | all five: silencer, fine sight, quick magazine, slim grip, heavy action |
+| 5 Courier | all five | all five, the same |
+| 6 Doorman | all five | all five: short barrels, fine sight, two shells on a plate, slim grip, heavy hammers |
+| 7 Canal | all five | all five: silencer, fine sight, quick magazine, slim stock, heavy action |
+
+For the lead: these forty may get their bit in `PartReady`. Fitted pieces are numbers 0 to 2 in `nrh::Fitted` now, as `S.Fit` will be. With a silencer the flash is small and hardly lights the wall; the quiet shot itself needs its sound from your side.
+
 ## Where I stopped (2026-12-31, 18:55 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made. Tests at 18:03: 13 clean, the known warning, 0 failed.

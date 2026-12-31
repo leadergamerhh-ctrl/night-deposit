@@ -10,23 +10,28 @@ namespace nrh {
 enum ESlot { SlotBarrel, SlotSight, SlotMagazine, SlotGrip, SlotAction, SlotCount };
 constexpr const char* SlotNames[SlotCount] = {"barrel", "sight", "magazine", "grip", "action"};
 struct BenchWords { const char* Name, * Plus, * Minus; };
-constexpr BenchWords BenchSays[SlotCount] = {{"Long barrel", "Hits farther away", "Slower to raise"}, {"Tall sight", "Faster on the mark", "Hard to hide"}, {"Long magazine", "Four more rounds", "Slower to load"}, {"Broad grip", "Kicks less", "Hard to hide"}, {"Light action", "Fires faster", "Kicks more"}}; // examples; the real words come with the contract of step 2
-struct BenchCard { float On = 0, A = 0, X = .5f, Y = .5f; int Slot = 0; bool bDone = false; }; // On: he works at the bench, nothing else is told meanwhile. A: how much of it is seen. X Y: where in the picture, 0..1
+constexpr BenchWords BenchSays[2][SlotCount] = {{{"Long barrel", "Hits farther away", "Slower to raise"}, {"Tall sight", "Faster on the mark", "Wide from the hip"}, {"Long magazine", "More rounds", "Slower to load"}, {"Broad grip", "Kicks less", "Slower to draw"}, {"Light action", "Fires faster", "Kicks more"}},
+	{{"Silencer", "Hardly heard", "Hits less hard"}, {"Fine sight", "Steady far away", "Slower to aim"}, {"Quick magazine", "Loads faster", "Fewer rounds"}, {"Slim grip", "Steady on the run", "Kicks more"}, {"Heavy action", "Hits harder", "Fires slower"}}}; // the words of Docs/PHASE4_STEP2.md section 4, until Core/NRParts.h has them
+constexpr BenchWords ShortBarrel = {"Short barrel", "Quick in the hand", "Hits less far"}, HardShells = {"Strong shells", "Hits harder", "Fewer spare rounds"};
+inline const BenchWords& Says(int Gun, int Slot, int Kind) { if (Slot == SlotBarrel && Kind == 2 && Gun != 4 && Gun != 5 && Gun != 7) return ShortBarrel; if (Slot == SlotMagazine && Kind == 1 && (Gun == 0 || Gun == 6)) return HardShells; return BenchSays[std::clamp(Kind, 1, 2) - 1][std::clamp(Slot, 0, int(SlotCount) - 1)]; }
+struct BenchCard { float On = 0, A = 0, X = .5f, Y = .5f; int Slot = 0, Gun = 0, Kind = 1; bool bDone = false; }; // On: he works at the bench, nothing else is told meanwhile. A: how much of it is seen. X Y: where in the picture, 0..1
 inline BenchCard Card_; // NRScreenHud.h draws it
 
-/** Which of the five a model of the view is, or -1. The stock of a long gun is its grip. */
-inline int SlotOf(const char* View, int Gun) {
-	const size_t L = std::strlen(GunNames[Gun]); if (std::strncmp(View, GunNames[Gun], L) || View[L] != '_') return -1; const char* T = View + L + 1;
-	for (int K = 0; K < SlotCount; ++K) if (!std::strcmp(T, SlotNames[K])) return K; return !std::strcmp(T, "stock") ? int(SlotGrip) : -1; }
-/** Which of the five a new piece belongs to (courier_new_barrel), or -1. */
-inline int NewOf(const char* View, int Gun) { const size_t L = std::strlen(GunNames[Gun]); if (std::strncmp(View, GunNames[Gun], L) || std::strncmp(View + L, "_new_", 5)) return -1; for (int K = 0; K < SlotCount; ++K) if (!std::strcmp(View + L + 5, SlotNames[K])) return K; return !std::strcmp(View + L + 5, "stock") ? int(SlotGrip) : -1; }
-/** Where the new piece has no model of its own yet it is the old one, longer or broader. In the frame of the gun. */
-constexpr V3 NewSize[SlotCount] = {{1, 1, 1.28}, {1, 1.5, 1}, {1, 1.25, 1}, {1.3, 1.06, 1.04}, {1.04, 1.04, 1}};
-inline bool Fitted[8][SlotCount] = {}; // what a tester has put on
-constexpr double Longer[8] = {0, 0, 0, 0, .032, .045, .080, .060}; // metres that the new barrel reaches further than the old one: there the flash and the smoke come out
-inline bool Own[8][SlotCount] = {};     // its new piece has a model of its own
-inline V3 Shift[8][SlotCount];          // and how far it moves so that it still sits where the old one was fastened: a barrel at its rear, a sight at its foot, a magazine at its top
-constexpr V3 Fast[SlotCount] = {{0, 0, 1}, {0, -1, 0}, {0, 1, 0}, {0, 0, 0}, {0, 0, 0}};
+/** What a model of the view is: which of the five places, and 0 for the old piece, 1 and 2 for those to buy (courier_new_barrel, courier_two_barrel). Slot -1: none of them. */
+struct Piece { int Slot = -1, Kind = 0; bool bFront = false; };
+inline Piece PieceOf(const char* View, int Gun) {
+	const size_t L = std::strlen(GunNames[Gun]); if (std::strncmp(View, GunNames[Gun], L) || View[L] != '_') return {}; const char* T = View + L + 1; Piece P;
+	if (!std::strncmp(T, "new_", 4)) { P.Kind = 1; T += 4; } else if (!std::strncmp(T, "two_", 4)) { P.Kind = 2; T += 4; }
+	for (int K = 0; K < SlotCount; ++K) if (!std::strcmp(T, SlotNames[K])) P.Slot = K; if (!std::strcmp(T, "stock")) P.Slot = SlotGrip; if (!std::strcmp(T, "front")) { P.Slot = SlotSight; P.bFront = true; } // the stock of a long gun is its grip, the bead at the muzzle belongs to the sight
+	return P; }
+inline int Fitted[8][SlotCount] = {}; // what is on each gun, 0 to 2. So far only testers change it (nr.Bench, nr.Fit); the rules will say it with S.Fit
+/** Whether there is a model of this kind. */
+inline bool Made(int Gun, int Slot, int Kind) { static int All[8][SlotCount] = {}; static bool bKnown = false; if (!bKnown) { bKnown = true; for (int G = 0; G < 8; ++G) for (const char* V : Views) if (const Piece P = PieceOf(V, G); P.Slot >= 0) All[G][P.Slot] |= 1 << P.Kind; } return Gun >= 0 && Gun < 8 && Slot >= 0 && Slot < SlotCount && (All[Gun][Slot] >> Kind & 1); }
+inline int Worn(int Gun, int Slot) { const int K = Fitted[Gun][Slot]; return K && Made(Gun, Slot, K) ? K : 0; }
+/** Metres that the end of the barrel lies further ahead than that of the old one: there the flash and the smoke come out, and there a bead at the muzzle stands. */
+constexpr double Reaches[8][3] = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, .032, .097}, {0, .045, .136}, {0, .080, -.074}, {0, .060, .164}};
+inline double Reach(int Gun) { return Reaches[Gun][Worn(Gun, SlotBarrel)]; }
+inline bool Silenced(int Gun) { return (Gun == 4 || Gun == 5 || Gun == 7) && Worn(Gun, SlotBarrel) == 2; }
 
 struct Curl { double Fingers = .2, Thumb = .2; };
 struct Bench {
@@ -37,13 +42,10 @@ struct Bench {
 	static Quat Lying() { return Quat::Axes({0, -1, 0}, {0, 0, -1}, {1, 0, 0}); }
 	static V3 Flat(const V3& V) { return {V.Z, -V.X, -V.Y}; } // Lying() * V
 	static Pose Laid(const Bit& B, double X, double Z) { const V3 F = Flat(B.Mid); return {{X - F.X, Ground + B.Half.X - F.Y, Z - F.Z}, Lying()}; }
-	static V3 Times(const V3& A, const V3& B) { return {A.X * B.X, A.Y * B.Y, A.Z * B.Z}; }
-	V3 Size(int Slot) const { return Own[G][Slot] ? V3{1, 1, 1} : NewSize[Slot]; }
 
-	void Lay(int Gun_, const V3& Low, const V3& High, const Bit (&B)[SlotCount], const Bit (&N)[SlotCount]) { // N: of the new pieces that have a model. Low, High: the whole gun
-		G = Gun_; for (int K = 0; K < SlotCount; ++K) { Bits[K] = B[K]; News[K] = Own[G][K] ? N[K] : Bit{Times(B[K].Mid, NewSize[K]), Times(B[K].Half, NewSize[K])}; } Wide = High.Z - Low.Z; Deep = High.Y - Low.Y; const bool bLong = !OneHanded(G);
+	void Lay(int Gun_, const V3& Low, const V3& High, const Bit (&B)[SlotCount], const Bit (&N)[SlotCount]) { // B: what is on the gun, N: what lies there to be put on. Low, High: the whole gun
+		G = Gun_; for (int K = 0; K < SlotCount; ++K) { Bits[K] = B[K]; News[K] = N[K]; } Wide = High.Z - Low.Z; Deep = High.Y - Low.Y; const bool bLong = !OneHanded(G);
 		Gun = {{-(High.Z + Low.Z) / 2, Ground + High.X, (High.Y + Low.Y) / 2 - .01}, Lying()};
-		for (int K = 0; K < SlotCount; ++K) { Shift[G][K] = {}; if (Own[G][K]) continue; const V3 M = Bits[K].Mid, H = Bits[K].Half, F = Fast[K], Z = NewSize[K]; Shift[G][K] = {(M.X + H.X * F.X) * (1 - Z.X), (M.Y + H.Y * F.Y) * (1 - Z.Y), (M.Z + H.Z * F.Z) * (1 - Z.Z)}; }
 		const double Far = Gun.P.Z - High.Y, Close = Gun.P.Z - Low.Y; // the edges of the gun, towards the wall and towards him
 		const auto Row = [&](std::initializer_list<int> L, double Edge, double Way, double From) { double All = -.045; for (int K : L) All += News[K].Half.Z * 2 + .045; double X = From - All / 2; for (int K : L) { const double W = News[K].Half.Z, H = News[K].Half.Y; Loose[K] = Laid(News[K], X + W, Edge + Way * (.030 + H)); X += W * 2 + .045; } };
 		if (bLong) { Row({SlotBarrel, SlotAction, SlotMagazine}, Far, -1, 0); /* the right hand takes the action: from the far left its sleeve would tear */ bBig = News[SlotGrip].Half.Z > .25; Row({SlotSight}, bBig ? Close + .20 : Close, 1, bBig ? 0 : -.30); Row({SlotGrip}, Close, 1, bBig ? .02 : .22); } else { bBig = false; Row({SlotAction, SlotBarrel, SlotSight}, Far, -1, 0); Row({SlotGrip, SlotMagazine}, Close - .075, 1, Wide * .5 + .085); } // on the side of the hand that takes them
@@ -56,7 +58,7 @@ struct Bench {
 	Pose Off(int Slot, double U, double Turn_) const { return {Gun.Q * (Pull[Slot] * U) + Gun.P + V3{0, .012 * U, 0}, Gun.Q * Quat::About({0, 0, 1}, Turn_ * U)}; } // U: 0 on the gun, 1 off it
 	double Turns(int Slot) const { return Slot == SlotBarrel ? -1.2 : 0; }
 	Pose Old(int Slot, double T) const { if (T < Aside) { const Pose A = Off(Slot, Part(T, Reach, Pulled), Turns(Slot)); if (T <= Pulled) return A; const double U = Part(T, Pulled, Aside); return {Arc(A.P, Gone.P, U, .05), Between(A.Q, Gone.Q, U)}; } return Gone; }
-	Pose New(int Slot, double T) const { if (T <= There) return Loose[Slot]; Pose A = Off(Slot, 1 - Part(T, Before, On), Turns(Slot)); A.P = A.P + A.Q * Shift[G][Slot]; if (T >= Before) return A; const double U = Part(T, There, Before); return {Arc(Loose[Slot].P, A.P, U, .05), Between(Loose[Slot].Q, A.Q, U)}; }
+	Pose New(int Slot, double T) const { if (T <= There) return Loose[Slot]; Pose A = Off(Slot, 1 - Part(T, Before, On), Turns(Slot)); if (T >= Before) return A; const double U = Part(T, There, Before); return {Arc(Loose[Slot].P, A.P, U, .05), Between(Loose[Slot].Q, A.Q, U)}; }
 
 	static Pose Hand(const V3& Wrist, V3 Along, V3 Palm) { const V3 X = Along.Unit(), Z = ((Palm - X * Palm.Dot(X)) * -1.0).Unit(); return {Wrist, Quat::Axes(X, Z.Cross(X), Z)}; }
 	V3 Middle(const Pose& P, const Bit& B) const { return P * B.Mid; }

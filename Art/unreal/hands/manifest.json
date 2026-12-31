@@ -358,7 +358,7 @@
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 209212,
+   "bytes": 209228,
    "muzzle": [
     0.494,
     0.0,
@@ -423,7 +423,7 @@
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 213100,
+   "bytes": 213132,
    "muzzle": [
     0.292,
     0.0,
@@ -901,7 +901,7 @@
     "Hands_Hard",
     "Hands_Leather"
    ],
-   "bytes": 389724
+   "bytes": 389708
   },
   "SM_H_canal_shell": {
    "kind": "view",
@@ -976,6 +976,98 @@
     "Hands_Hard"
    ],
    "bytes": 31020
+  },
+  "SM_H_canal_two_action": {
+   "kind": "view",
+   "tris": 1372,
+   "lo": [
+    -0.028,
+    -0.044,
+    -0.01
+   ],
+   "hi": [
+    0.124,
+    0.0084,
+    0.0084
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 74124
+  },
+  "SM_H_canal_two_barrel": {
+   "kind": "view",
+   "tris": 7050,
+   "lo": [
+    0.112,
+    -0.0192,
+    -0.021
+   ],
+   "hi": [
+    0.662,
+    0.0192,
+    0.0192
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 287020
+  },
+  "SM_H_canal_two_magazine": {
+   "kind": "view",
+   "tris": 1792,
+   "lo": [
+    -0.02,
+    -0.0106,
+    -0.0923
+   ],
+   "hi": [
+    0.025,
+    0.0106,
+    0.0305
+   ],
+   "materials": [
+    "Hands_Hard",
+    "Hands_Leather"
+   ],
+   "bytes": 93580
+  },
+  "SM_H_canal_two_sight": {
+   "kind": "view",
+   "tris": 1492,
+   "lo": [
+    -0.088,
+    -0.0143,
+    0.005
+   ],
+   "hi": [
+    0.455,
+    0.0143,
+    0.0422
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 79164
+  },
+  "SM_H_canal_two_stock": {
+   "kind": "view",
+   "tris": 8651,
+   "lo": [
+    -0.411,
+    -0.0216,
+    -0.1367
+   ],
+   "hi": [
+    0.334,
+    0.0216,
+    0.0154
+   ],
+   "materials": [
+    "Hands_Hard",
+    "Hands_Leather"
+   ],
+   "bytes": 342892
   },
   "SM_H_courier_action": {
    "kind": "view",
@@ -1137,7 +1229,7 @@
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 170908
+   "bytes": 170924
   },
   "SM_H_courier_new_magazine": {
    "kind": "view",
@@ -1229,6 +1321,97 @@
    ],
    "bytes": 31100
   },
+  "SM_H_courier_two_action": {
+   "kind": "view",
+   "tris": 1866,
+   "lo": [
+    -0.0862,
+    -0.0159,
+    -0.012
+   ],
+   "hi": [
+    0.13,
+    0.0159,
+    0.0144
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 91036
+  },
+  "SM_H_courier_two_barrel": {
+   "kind": "view",
+   "tris": 5970,
+   "lo": [
+    -0.036,
+    -0.017,
+    -0.017
+   ],
+   "hi": [
+    0.2779,
+    0.017,
+    0.017
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 249836
+  },
+  "SM_H_courier_two_grip": {
+   "kind": "view",
+   "tris": 2348,
+   "lo": [
+    -0.077,
+    -0.0136,
+    -0.1056
+   ],
+   "hi": [
+    -0.0308,
+    0.0136,
+    -0.038
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 102892
+  },
+  "SM_H_courier_two_magazine": {
+   "kind": "view",
+   "tris": 1632,
+   "lo": [
+    -0.0196,
+    -0.0087,
+    -0.0293
+   ],
+   "hi": [
+    0.0365,
+    0.0087,
+    0.1007
+   ],
+   "materials": [
+    "Hands_Hard",
+    "Hands_Leather"
+   ],
+   "bytes": 85292
+  },
+  "SM_H_courier_two_sight": {
+   "kind": "view",
+   "tris": 960,
+   "lo": [
+    -0.076,
+    -0.0107,
+    -0.005
+   ],
+   "hi": [
+    0.1248,
+    0.0107,
+    0.0092
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 57340
+  },
   "SM_H_doorman_action": {
    "kind": "view",
    "tris": 1040,
@@ -1283,6 +1466,24 @@
     "Hands_Hard"
    ],
    "bytes": 231788
+  },
+  "SM_H_doorman_front": {
+   "kind": "view",
+   "tris": 280,
+   "lo": [
+    0.2814,
+    -0.0025,
+    -0.001
+   ],
+   "hi": [
+    0.2866,
+    0.0025,
+    0.0038
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 26684
   },
   "SM_H_doorman_grip": {
    "kind": "view",
@@ -1394,6 +1595,24 @@
    ],
    "bytes": 221996
   },
+  "SM_H_doorman_new_front": {
+   "kind": "view",
+   "tris": 296,
+   "lo": [
+    0.2626,
+    -0.0026,
+    -0.003
+   ],
+   "hi": [
+    0.2897,
+    0.0026,
+    0.0039
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 27532
+  },
   "SM_H_doorman_new_grip": {
    "kind": "view",
    "tris": 6416,
@@ -1432,39 +1651,39 @@
   },
   "SM_H_doorman_new_sight": {
    "kind": "view",
-   "tris": 444,
+   "tris": 148,
    "lo": [
     0.047,
     -0.011,
-    -0.003
+    -0.0006
    ],
    "hi": [
-    0.2897,
+    0.061,
     0.011,
     0.0044
    ],
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 35260
+   "bytes": 23804
   },
   "SM_H_doorman_sight": {
    "kind": "view",
-   "tris": 428,
+   "tris": 148,
    "lo": [
     0.049,
     -0.0065,
-    -0.001
+    -0.0006
    ],
    "hi": [
-    0.2866,
+    0.059,
     0.0065,
-    0.0038
+    0.0036
    ],
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 34700
+   "bytes": 24060
   },
   "SM_H_doorman_trigger": {
    "kind": "view",
@@ -1483,6 +1702,114 @@
     "Hands_Hard"
    ],
    "bytes": 31068
+  },
+  "SM_H_doorman_two_action": {
+   "kind": "view",
+   "tris": 2432,
+   "lo": [
+    -0.0254,
+    -0.0192,
+    -0.012
+   ],
+   "hi": [
+    0.0055,
+    0.0192,
+    0.0264
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 113660
+  },
+  "SM_H_doorman_two_barrel": {
+   "kind": "view",
+   "tris": 7314,
+   "lo": [
+    0.0034,
+    -0.0284,
+    -0.0073
+   ],
+   "hi": [
+    0.183,
+    0.0284,
+    0.046
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 308028
+  },
+  "SM_H_doorman_two_front": {
+   "kind": "view",
+   "tris": 108,
+   "lo": [
+    0.2764,
+    -0.0022,
+    -0.003
+   ],
+   "hi": [
+    0.2898,
+    0.0022,
+    0.0035
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 21692
+  },
+  "SM_H_doorman_two_grip": {
+   "kind": "view",
+   "tris": 4494,
+   "lo": [
+    -0.121,
+    -0.0148,
+    -0.1236
+   ],
+   "hi": [
+    -0.029,
+    0.0142,
+    0.008
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 186204
+  },
+  "SM_H_doorman_two_magazine": {
+   "kind": "view",
+   "tris": 2900,
+   "lo": [
+    -0.0019,
+    -0.0237,
+    -0.0112
+   ],
+   "hi": [
+    0.0592,
+    0.0238,
+    0.0112
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 119244
+  },
+  "SM_H_doorman_two_sight": {
+   "kind": "view",
+   "tris": 632,
+   "lo": [
+    0.048,
+    -0.0099,
+    -0.0013
+   ],
+   "hi": [
+    0.06,
+    0.0099,
+    0.0076
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 43884
   },
   "SM_H_harbor_body": {
    "kind": "view",
@@ -2212,6 +2539,97 @@
    ],
    "bytes": 31164
   },
+  "SM_H_sparrow_two_action": {
+   "kind": "view",
+   "tris": 1710,
+   "lo": [
+    -0.066,
+    -0.0121,
+    -0.007
+   ],
+   "hi": [
+    0.06,
+    0.0121,
+    0.0096
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 86604
+  },
+  "SM_H_sparrow_two_barrel": {
+   "kind": "view",
+   "tris": 5106,
+   "lo": [
+    -0.03,
+    -0.0122,
+    -0.0122
+   ],
+   "hi": [
+    0.1591,
+    0.0122,
+    0.0122
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 211516
+  },
+  "SM_H_sparrow_two_grip": {
+   "kind": "view",
+   "tris": 2180,
+   "lo": [
+    -0.0588,
+    -0.0108,
+    -0.0767
+   ],
+   "hi": [
+    -0.0236,
+    0.0108,
+    -0.026
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 94748
+  },
+  "SM_H_sparrow_two_magazine": {
+   "kind": "view",
+   "tris": 1228,
+   "lo": [
+    -0.0147,
+    -0.0067,
+    -0.0232
+   ],
+   "hi": [
+    0.0245,
+    0.0067,
+    0.074
+   ],
+   "materials": [
+    "Hands_Hard",
+    "Hands_Leather"
+   ],
+   "bytes": 67996
+  },
+  "SM_H_sparrow_two_sight": {
+   "kind": "view",
+   "tris": 944,
+   "lo": [
+    -0.063,
+    -0.0083,
+    -0.0025
+   ],
+   "hi": [
+    0.0538,
+    0.0083,
+    0.0063
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 55676
+  },
   "SM_Mask_Clock": {
    "kind": "mask",
    "tris": 6000,
@@ -2820,6 +3238,8 @@
   "G_RedWoodInk",
   "G_Satin",
   "G_SatinShade",
-  "G_ShellGreen"
+  "G_ShellGreen",
+  "G_PaleWood",
+  "G_PaleWoodInk"
  ]
 }

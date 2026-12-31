@@ -140,6 +140,7 @@ void ANRFx::Begin(const FNRParts& All)
 	}
 	W->Lent.Muzzle = [this](nrfx::P3& P) { FVector V; if (!Parts || !Parts->Hands || !Parts->Hands->Muzzle(V)) return false; P = Back(V); return true; };
 	W->Lent.Port = [this](nrfx::P3& P) { FVector V, D; if (!Parts || !Parts->Hands || !Parts->Hands->Port(V, D)) return false; P = Back(V); return true; };
+	W->Lent.Hushed = [this] { return Parts && Parts->Hands && Parts->Hands->Hushed(); };
 	W->Lent.Gun = [this](int Who, nrfx::P3& P) { FVector V; if (!Parts || !Parts->People || !Parts->People->Muzzle(Who, V)) return false; P = Back(V); return true; };
 	W->Lent.Head = [this](int Who, nrfx::P3& P) { FVector V; if (!Parts || !Parts->People || !Parts->People->Head(Who, V)) return false; P = Back(V); return true; };
 }
