@@ -8,5 +8,5 @@
 {"id": "m_check", "part": "Joining and checking", "status": "done", "now": "Reviewed and repaired. The rain on the car's windows, the pause for an unplugged controller and a guard against low speed were added."},
 {"id": "unreal", "part": "Repairs after your first run", "status": "done", "now": "Your light is in and you kept it. People now come in at the right size."},
 {"id": "phase3", "part": "Phase 3: map and world", "status": "done", "now": "Finished. The city, the hideout and the traffic run in Unreal on your PC."},
-{"id": "p4s1", "part": "Phase 4, step 1: the heist and the hunt", "status": "working", "now": "Built: the heist, the police, the hunt and the city. One agent finishes the test players and the difficulty. After that all five parts are joined and tested by three testers."}
+{"id": "p4s1", "part": "Phase 4, step 1: the heist and the hunt", "status": "working", "now": "All five parts are built. One agent joins them into one game and plays it as a critic. Then three testers try to break it."}
 ]
