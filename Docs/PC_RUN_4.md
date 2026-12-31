@@ -506,17 +506,19 @@ Pictures: `pc_pictures/phase4/s15_gun_<name>_hip.jpg` and `_aim.jpg`, and `s15_g
 Looked at four times. Repaired and seen again: the lamp was so bright that the mat went white; the hand that keeps the gun still covered it; the old piece lay under a hand; a longer barrel stuck out at both ends; bits of old shadows stayed on the mat (Unreal keeps shadows of what has moved; the lamp now draws them anew while he works); one press of E did two steps; a piece fitted before was gone from the gun at the next one.
 
 **Not done or not seen:**
-- **The new pieces of the Doorman and the Canal have no models of their own.** They are the old ones, longer, taller or broader.
+- **The new pieces of the Canal have no models of their own.** They are the old ones, longer, taller or broader. With this gun the old magazine is laid into the loose stock, and that stock is so long that it leaves the picture.
 - The first four guns cannot lie there: they are not made of five pieces.
 - With the Doorman the move for the barrel takes the fore wood along, and its magazine is two loose shells.
 - No sound yet. Not judged in motion, only in pictures from the running move.
 - For the ordinary keys the rules do not know the bench: whether the left button also fires the gun there was not tried.
 
-**The five new pieces of the Courier** (`courier_new` in `Art/kit/arsenal2.py`, models `SM_H_courier_new_*`, 15:15 to 15:27): a longer barrel with a brake at the muzzle, a white bead in a ring with a leaf between two ears behind, a longer magazine with a sleeve of horn, broad plates of red wood, a light action of dull steel with long windows. Each hangs on the node of the old piece, so all moves of the hands fit without a change. Looked at three times: the red wood looked like orange plastic, the action first like the old one, then white; both repaired and seen again. Seen on the gun from the hip, aimed and at three moments of loading. The flash of a shot still comes from the end of the old barrel, 45 mm too far back. `NRHandsCheck.cpp` now expects 135 nodes (with the Sparrow); it cannot run on this PC.
+**The five new pieces of the Courier** (`courier_new` in `Art/kit/arsenal2.py`, models `SM_H_courier_new_*`, 15:15 to 15:27): a longer barrel with a brake at the muzzle, a white bead in a ring with a leaf between two ears behind, a longer magazine with a sleeve of horn, broad plates of red wood, a light action of dull steel with long windows. Each hangs on the node of the old piece, so all moves of the hands fit without a change. Looked at three times: the red wood looked like orange plastic, the action first like the old one, then white; both repaired and seen again. Seen on the gun from the hip, aimed and at three moments of loading. The flash of a shot still comes from the end of the old barrel, 45 mm too far back. `NRHandsCheck.cpp` now expects 140 nodes (with the Sparrow and the Doorman); it cannot run on this PC.
 
-**The five new pieces of the Sparrow** (`sparrow_new`, 15:28 to 15:37): a longer barrel with a brass cap, a broad white bar in front and a wide notch behind, two rounds more with a foot of brass, black horn plates, a blackened action. Weakest, repaired and seen again: the eye was too far from so small a gun; the right hand reached across the left for magazine and grip, so these two now lie on the right with both pistols; the paper card covered the gun. Not repaired: his sight is too small to be told from the old one while it lies on the mat.
+**The five new pieces of the Sparrow** (`sparrow_new`, 15:28 to 15:37): a longer barrel with a brass cap, a broad white bar in front and a wide notch behind, two rounds more with a foot of brass, black horn plates, a blackened action. Weakest, repaired and seen again: the eye was too far from so small a gun; the right hand reached across the left for magazine and grip, so these two now lie on the right with both pistols; the paper card covered the gun. Not repaired: its sight is too small to be told from the old one while it lies on the mat.
 
-Pictures: `s16_bench_walk_up.jpg`, `s16_bench_piece_on.jpg`, `s16_bench_canal.jpg`, `s16_courier_pieces.jpg`, `s16_courier_all_new.jpg`, `s16_sparrow_magazine.jpg`, `s16_sparrow_all_new.jpg`.
+**The five new pieces of the Doorman** (`doorman_new`, 15:38 to 15:43): barrels 8 cm longer with bands of brass and black fore wood, a white bead on a ramp, green shells with a tall foot of brass, hammers with a wide thumb rest, a black grip wound with brass wire. Repaired and seen again: reaching far to the left for the hammers tore the right sleeve; the action now lies on the right with both long guns. Not repaired: aimed, his right hand covers much of the view (that was so before), and while he loads, the fresh shells are still the red ones.
+
+Pictures: `s16_bench_walk_up.jpg`, `s16_bench_piece_on.jpg`, `s16_bench_canal.jpg`, `s16_courier_pieces.jpg`, `s16_courier_all_new.jpg`, `s16_sparrow_magazine.jpg`, `s16_sparrow_all_new.jpg`, `s16_doorman_all_new.jpg`.
 
 ## Real pictures
 
@@ -559,9 +561,21 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 - The guns do not fire while he strolls through the city, so police could only be called by a car theft that somebody sees. If that is meant so, nothing is to do.
 - Another shot at speed, if wanted: fewer lamps that shine into the shop from the street. Without the street lamps it saves about 4 ms, without the light of signs and doors about 3.
 
-## Where I stopped (2026-12-31, 15:38 Eastern)
+## Where I stopped (2026-12-31, 15:50 Eastern)
 
-Phase 4, step 1. Points 1 to 13, 15 and 16 are made and pushed. Point 14 waits for the joined rules, and with it: the hiding places at their real spots, the gate, furs, switch and bed moved by the rules, and one look at all of it in real play. Still mine in point 16: own models for the new pieces of the Doorman and the Canal. No Unreal is running. Tests last run at 15:36: 13 clean, the known warning, 0 failed.
+End of the shift from 11:00 to 16:00; the next one starts at 21:00. Phase 4, step 1. Points 1 to 13, 15 and 16 are made and pushed.
+
+**The joined rules came at 15:43.** Taken in, built without an error, the 14 tests at 15:46: 13 clean, the known warning, 0 failed. The town was made again and the game starts with it; one of its checks failed: `SM_NeonCocktail` lacks the material `M_PR_NeonGreen` (55 of 56 are there), to repair next. Nothing else of them has been seen or tried yet.
+
+**Next, in this order:**
+
+1. The hiding places at their real spots. `nr.Nook` still uses my own old way of standing before them: at 2 and 11 it looks at a bare wall, at 5 down the alley. It must take `OutX`, `OutY` and the place of the piece from `Core/NRNooks.h`. Then look at each one from outside and from inside.
+2. Point 14: the prompts, the settings row for the sequences, "Try again, same night", the marks on the map.
+3. The list "From the Creative engineer (2026-12-31, afternoon)" in `PC_NEXT.md`, points 3 to 8.
+4. One look at everything in real play.
+5. Left from point 16: own models for the new pieces of the Canal, and room on the mat for its long stock.
+
+No Unreal is running.
 
 ## Still open
 
