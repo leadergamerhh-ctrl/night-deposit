@@ -109,17 +109,18 @@ def join(file):
             if "mesh" in n: n["mesh"] += nm
         else:
             old = NODES[num[i]]
-            if not m["guns"] and "mesh" in n: old["mesh"] = n["mesh"] + nm; old["scale"] = n["scale"]
+            if not m["guns"] and "mesh" in n and n["name"].startswith(tuple(g + "_" for g in GUNS[:4])): old["mesh"] = n["mesh"] + nm; old["scale"] = n["scale"]
             new = [c for c in kids if NODES[c]["name"] in fresh and NODES[c]["name"] not in m["guns"] and n["name"] != "fp"]
             if new: old["children"] = old.get("children", []) + new; OVER.update({c: num[i] for c in new})
     root = NODES[AT["gun"]]["children"]; at = root.index(AT["longshore"]) + 1; root[at:at] = [AT[n] for n in m["guns"]]; OVER.update({AT[n]: AT["gun"] for n in m["guns"]})
     for k in ("accessors", "bufferViews", "meshes", "materials"): glb[k] += g[k]
+    mine = [k for k in m["clips"] if k.startswith(tuple(m["guns"])) or not m["guns"]]; glb["animations"] = [q for q in glb["animations"] if q["name"] not in mine]
     for a in g.get("animations", []):
-        if not a["name"].startswith(tuple(m["guns"])): continue
+        if a["name"] not in mine: continue
         for s in a["samplers"]: s["input"] += na; s["output"] += na
         for c in a["channels"]: c["target"]["node"] = num[c["target"]["node"]]
         glb["animations"].append(a)
-    meta["guns"].update(m["guns"]); meta["clips"].update({k: v for k, v in m["clips"].items() if k.startswith(tuple(m["guns"]))}); GUNS.extend(m["guns"])
+    meta["guns"].update(m["guns"]); meta["clips"].update({k: m["clips"][k] for k in mine}); GUNS.extend(m["guns"])
 
 
 for file in ("guns2", "guns3"):

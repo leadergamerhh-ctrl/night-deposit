@@ -10,9 +10,10 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 import bpy  # noqa: E402
 t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True)
 import export_arsenal as x  # noqa: E402
-from kit import arsenal4 as d  # noqa: E402
+from kit import arsenal as a, arsenal4 as d  # noqa: E402
 from nr_mesh import MATS  # noqa: E402
-pal = x.Palette(MATS); B = x.Glb(MATS, pal); I = x.Matrix.Identity(4); B.node("fp"); B.node("gun", "fp")
+pal = x.Palette(MATS); B = x.Glb(MATS, pal); I = x.Matrix.Identity(4); AGAIN = [n for n in ("alderman",) if n not in sys.argv]
+a.GUNS = [(n, d.BASE[n]) for n in AGAIN]; a.free_clips = lambda *k: {}; moves = x.first_person(B)["clips"]  # the revolver loads in another way than in Web/data/arsenal.glb: there his sleeve hid it
 
 
 def put(name, over, G, k, tree):
@@ -20,11 +21,11 @@ def put(name, over, G, k, tree):
 
 
 for g, draw in d.BASE.items():
-    G = draw(); B.node(g, "gun"); whole = x.tree([o for k, o in G.obj.items() if k not in ("shell", "spent", "loader")])
-    for k in sorted(d.OLD[g], key=lambda k: d.OLD[g][k] is not None): B.node(f"{g}_{k}", f"{g}_{d.OLD[g][k]}" if d.OLD[g][k] else g)  # only names to hang the new ones on
-    for k in d.FRESH[g]: put(f"{g}_{k}", g, G, k, whole)
+    G = draw(); g in AGAIN or B.node(g, "gun"); whole = x.tree([o for k, o in G.obj.items() if k not in ("shell", "spent", "loader")])
+    for k in sorted(d.OLD[g], key=lambda k: d.OLD[g][k] is not None) if g not in AGAIN else (): B.node(f"{g}_{k}", f"{g}_{d.OLD[g][k]}" if d.OLD[g][k] else g)  # only names to hang the new ones on
+    for k in d.FRESH[g] if g not in AGAIN else (): put(f"{g}_{k}", g, G, k, whole)
     for kind, f in (("new", d.NEW[g]), ("two", d.TWO[g])):
         N = f()
         for k in N.obj: put(f"{g}_{kind}_{k}", f"{g}_{d.HOME[g].get(k, k)}", N, k, x.tree([N.obj[k]]))
     print(g, round(time.time() - t), "s", flush=True)
-print("GUNS3 OK", B.save(HERE + "/guns3.glb"), "MB", round(time.time() - t), "s"); json.dump({"palette": pal.meta(), "guns": {}, "clips": {}}, open(HERE + "/guns3.json", "w"), separators=(",", ":"))
+print("GUNS3 OK", B.save(HERE + "/guns3.glb"), "MB", round(time.time() - t), "s"); json.dump({"palette": pal.meta(), "guns": {}, "clips": {k: v for k, v in moves.items() if "reload" in k}}, open(HERE + "/guns3.json", "w"), separators=(",", ":"))

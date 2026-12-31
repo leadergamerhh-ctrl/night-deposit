@@ -647,7 +647,7 @@
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 125932
+   "bytes": 126060
   },
   "SM_H_alderman_ejector": {
    "kind": "view",
@@ -738,7 +738,7 @@
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 139516
+   "bytes": 139564
   },
   "SM_H_alderman_new_action": {
    "kind": "view",
@@ -882,7 +882,7 @@
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 119036
+   "bytes": 119084
   },
   "SM_H_alderman_shell": {
    "kind": "view",
@@ -900,7 +900,7 @@
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 26300
+   "bytes": 26316
   },
   "SM_H_alderman_sight": {
    "kind": "view",
@@ -936,7 +936,7 @@
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 31052
+   "bytes": 31068
   },
   "SM_H_alderman_two_action": {
    "kind": "view",
@@ -2568,7 +2568,7 @@
     "Hands_Hard",
     "Hands_Leather"
    ],
-   "bytes": 231404
+   "bytes": 231420
   },
   "SM_H_item_bag_body": {
    "kind": "view",
@@ -3081,7 +3081,7 @@
     "Hands_Hard",
     "Hands_Wood"
    ],
-   "bytes": 206524
+   "bytes": 206508
   },
   "SM_H_riveter_body": {
    "kind": "view",
@@ -3463,7 +3463,7 @@
     "Hands_Hard",
     "Hands_Leather"
    ],
-   "bytes": 208204
+   "bytes": 208236
   },
   "SM_H_sparrow_action": {
    "kind": "view",
