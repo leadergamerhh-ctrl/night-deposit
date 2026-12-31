@@ -391,7 +391,7 @@ Five parts (heist, police, hunt, city, bots) and the Game designer's work are on
 | Never drill, share of the pay of a loud job | 18 % | 26 % | 29 % (over 300) |
 | Longest with nothing to do, aim 20 s | 16.2 s (40) | 17.8 s (68) | 17.8 s (54) |
 
-A run on seeds nobody had used follows.
+**The same on seeds from 200000, which nobody had used** (once, nothing changed after it): 85.8, 70.8 and 56.7 % leave with the minimum; crew 39, 37 and 36 %; never drill pays 17, 22 and 32 %; nothing to do for 17.9 s at most. **One limit is missed:** on easy, whoever never drills gets away in 96.7 % (limit 90), for a sixth of the pay.
 
 Hunts, normal, 100 without an attack: none over 6 minutes (longest 321 s, before 1,324), none without an end, 10.9 s at most in the squeeze (27), 3.1 s at most standing beside police. Being thrown out of the car, walking round a car: 0 of 48 rows too long.
 

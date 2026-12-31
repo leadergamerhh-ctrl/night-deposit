@@ -29,7 +29,7 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 | 20 | Doctor's bag gives back a down | done | `UseDoctor` JobPlayer:351 |
 
 ## 2. Numbers after the join (test players)
-**Jobs**, `LIMITS=1 bash Tests/run.sh`: 60 of each plan, seeds from 80000. **The balance was set by looking at these seeds,** so they flatter it; A run on seeds nobody had used follows. In brackets: before this step.
+**Jobs**, `LIMITS=1 bash Tests/run.sh`: 60 of each plan, seeds from 80000. **The balance was set by looking at these seeds,** so they flatter it; on seeds from 200000, which nobody had used, he leaves with the minimum in 85.8, 70.8 and 56.7 %, the crew does 39, 37 and 36 % of the damage, and never drilling pays 17, 22 and 32 %. **One limit is missed there:** on easy, never drilling gets away in 96.7 % (limit 90); it still pays only a sixth. In brackets: before this step.
 
 | | easy, clumsy | normal, decent | hard, expert |
 |---|---|---|---|
