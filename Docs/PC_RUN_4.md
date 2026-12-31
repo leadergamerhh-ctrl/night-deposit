@@ -196,6 +196,20 @@ Repair 5 (`38aead6`) and repair 6 (`77f6326`): each built, each time 14 tests: 1
 | Over the sill of the Comet cafe | **Right.** Five runs from the wall with Shift, W and Space again and again: four times he got in through the window. The eye never came nearer than 25 cm to a post |
 | Running and sliding into a wall | **Right.** From 5.7 to 6 m a second he stands still at the wall at once |
 
+## 11. His car left in the lane in front of the shop (2026-12-31, 1:43 to 1:54)
+
+Version `77f6326`, medium, 1920 x 1080. The car stood at (-8.53, -8.63) in the lane going west, just behind the crossing of Canal Street and Union Avenue. He stood on the pavement without a mask at (-5.0, -2.6). Every car was written down twice a second for 600 s.
+
+| Question | First ten minutes |
+|---|---|
+| Does a driver stand longer than two minutes? | **Yes, one: 564 s, until the end.** It came at 33 s, stopped at (-1.75, -8.2), 1.5 m behind his car, and never got out. It only rolled a few centimetres at 244, 267 and 507 s and half a metre at 359 s. Everybody else stood 36 s at most |
+| Do the others find their way out? | **Yes.** 14 passages through this piece of street of longer than 25 s, all of them got through, round both cars or turned back |
+| Do two cars slide into each other? | **No**, no overlap deeper than 5 cm in 1,177 looks |
+| Does the picture stay smooth? | **Yes.** 30.9 ms on average, 99 of 100 pictures under 47 ms, none slower while a driver looks for his way. About once a minute one picture takes 110 to 140 ms, always 61 s apart: that is the engine clearing its memory, not the traffic |
+| Seen as well | Parked cars are pushed in the course of it: the one at (21.6, -14.9) ended 3 m further on and turned by 55 degrees at 32 to 44 s, by whoever drove out behind it |
+
+**So this is not passed yet.** A second run with the kind of each car follows at once.
+
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
