@@ -14,7 +14,13 @@ Owner's order (2026-12-30): "Both chats build" (`CLAUDE.md` rule 17). This list 
 
 A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "For the Creative engineer", with what you saw and where, and push. Small and urgent, because the game does not start without it: repair it yourself and write that down too.
 
-## First, 2026-12-31, 2:25 am
+## First, 2026-12-31, 3:15 am
+
+**Repair 8 is on `pc-run-3`** (your two officers in one place, `PROGRESS.md`; the recorded path is written again, so `SameKeys` compares). Finish the ten minutes at the crossing first, with whatever version you have; then pull, build, 14 tests, and one more arrest: the second officer steps to his side and stands at least 60 cm from the first. One picture. Push after each of the two.
+
+**After that phase 3 is closed and phase 4, step 1 begins.** Its contract writes your part into this file under "Phase 4, step 1": pull every half hour until it is there. Until then, without building anything new for the game: read `Docs/PHASE4.md`, `Docs/JOB_SPEC.md` section 16 and `Docs/REFERENCES.md`, and measure what the sky and the sun cost at noon, at dusk and at night at 1920 x 1080 in a copy of the map that is not pushed, so that day and night start from numbers.
+
+## Before that, 2:25 am
 
 **Take the version of 2:40 am or later (with `Settled()` in `NRDrive.h`); in the one of 2:25 E can put him out of the getaway car right after boarding.** **Repair 7 is on `pc-run-3`: the police car after a chase, the arrest, the E key** (what you found; details in `PROGRESS.md`). Pull, build, 14 tests, then:
 1. Ten minutes at the crossing once more, the car stolen in somebody's sight. Do the officers walk back and get in, does the police car drive off, does anybody stand longer than two minutes?

@@ -337,6 +337,7 @@ Found by the Game designer in Unreal (`Docs/PC_RUN_4.md` 10 and 11), repaired in
 - **By car** (own seeds, ten minutes a case; a stand over two minutes): his car in the lane at the shop 5 of 150 (before 35), in other lanes near a crossing 18 of 240 (76), tidy at the kerb 0 of 120, **inside a crossing 55 of 120** (112). No car vanished in his sight, deepest overlap 4 cm, chases as hard as before, a step costs 0.60 ms at most (0.80).
 - **Accepted:** whoever leaves a car in the middle of a crossing holds the traffic up for some minutes, as in life; the traffic frees itself in most cases. An idea for phase 4: he can use that against the police, and a tow truck comes for such a car.
 - **Repair 8, small things from these reports:** who is wedged on the pavement no longer revs for minutes but looks for a way out, stays parked if there is none, and drives off when he does not look; a walker or officer who gets nowhere for 12 to 15 s because a car waits for him turns back.
+- **Seen on the PC in repair 7 and repaired with 8:** the two officers of an arrest stood inside each other. The second one now steps round to his side (`Guard()`); in 40 arrests by two officers they never stood closer than 60 cm two seconds later, and nobody came nearer to him than 72 cm.
 
 ### Still weak
 - Nobody has played it: feel, a real controller and a real graphics card are unchecked.
