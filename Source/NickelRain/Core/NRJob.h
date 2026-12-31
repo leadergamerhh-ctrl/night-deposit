@@ -137,7 +137,7 @@ private:
 	bool bDialling = false, bClosing = false, bStaff = false, bBattery = false, bCivHurt = false, bHalf = false, bNear = false, bAsked = false, bLeverUsed = false, bOffered = false, bWind = false, bLineman = false, bBulldogSeen = false, bTradedMe = false, bFirstCall = false;
 	int GadgetSlot = 0, NextId = 600, NextCop = 200, PathsLeft = 2, SafeTaken = 0, Misses = 0, SideTurn = 0, SquadLeft = 0, SquadSide = 0, Turn = 0, LateSpawns = 0;
 	size_t ToolsRead = 0;
-	float MissLeft = -1.f, SpawnIn = 0.f, StepNoise = 0.f, DrillNoise = 0.f, HomeIn = -1.f, GasIn = 0.f, SayIn = 0.f, WhistleIn = 0.f, SirenAt = -1.f, PhoneIn = -1.f, TakenFor = 0.f, CourageIn = 0.f, Planned = 0.f, Fallen = 0.f, WaveFor = 0.f, PauseLong = 0.f, FirstMore = 0.f, JamFor = 0.f;
+	float MissLeft = -1.f, SpawnIn = 0.f, StepNoise = 0.f, DrillNoise = 0.f, HomeIn = -1.f, GasIn = 0.f, SayIn = 0.f, WhistleIn = 0.f, SirenAt = -1.f, PhoneIn = -1.f, TakenFor = 0.f, InDoor = 0.f, Guest = 0.f, CourageIn = 0.f, Planned = 0.f, Fallen = 0.f, WaveFor = 0.f, PauseLong = 0.f, FirstMore = 0.f, JamFor = 0.f;
 	Pt CampAt, Rush; int CarSlot = -1;
 	std::vector<float> WayIn[2];  // metres on foot from each arrival point to the street door and the alley door
 	std::vector<EKind> Queue;     // still to come in this wave

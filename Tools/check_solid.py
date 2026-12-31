@@ -1,6 +1,6 @@
 """Is what stops the player where it is drawn?   python3 Tools/check_solid.py [folder for the working files]
 Reads every model that Unreal gets (the .fbx files), stands them as Content/Python/nr_plan.py does, and lets Source/NickelRain/Tests/solid_check.cpp walk the town of the rules against the triangles:
-the eye pressed against everything, the middle of the body in nothing, and nobody stopped where nothing is drawn."""
+the eye pressed against everything, the middle of the body in nothing, and nobody stopped where nothing is drawn. It also fails when the list of what the eye must not pass (Art/view_shapes.py) is older than the models."""
 import math
 import os
 import struct
@@ -59,6 +59,7 @@ def write(folder):
 
 
 if __name__ == "__main__":
+    old = subprocess.run([sys.executable, ROOT + "/Art/view_shapes.py", "check"], capture_output=True, text=True); print((old.stdout.strip() or old.stderr.strip()).splitlines()[-1])     # new art does not slip past the eye
     own = tempfile.mkdtemp(prefix="nr_solid_") if len(sys.argv) < 2 else sys.argv[1]; os.makedirs(own, exist_ok=True); bad = write(own); src = ROOT + "/Source/NickelRain"
     subprocess.run([os.environ.get("CXX", "g++"), "-std=c++20", "-O2", "-Wall", "-Wextra", "-Wno-misleading-indentation", "-DNR_SOLID_CHECK", f"-I{src}", f"{src}/Tests/solid_check.cpp", "-o", own + "/solid_check"], check=True)
-    end = subprocess.run([own + "/solid_check", own]).returncode; os.remove(own + "/town.bin"); sys.exit(bool(bad or end))
+    end = subprocess.run([own + "/solid_check", own]).returncode; os.remove(own + "/town.bin"); sys.exit(bool(bad or end or old.returncode))

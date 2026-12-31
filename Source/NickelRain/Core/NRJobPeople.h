@@ -7,8 +7,13 @@ inline void Job::StepPeople(float Dt) {
 	StreetHeat = 0.f; const bool bQuiet = Quietly(), bPosters = Setup.Counters.count(ECounter::WantedPosters) > 0;
 	if (bOpen && bQuiet && Clock > Setup.OpenFor) { // closing time
 		if (!bClosing) { bClosing = true; Say(EJobCue::ShopCloses, 0, jobmap::ShopMiddle); for (Civ& C : Civs) if (C.bInside && (C.Task == ECiv::Browse || C.Task == ECiv::Frozen)) { C.Task = ECiv::Stroll; C.Path.clear(); C.Goal = C.At; } }
-		bool bAny = false; for (const Civ& C : Civs) bAny |= C.Task == ECiv::Stroll && (C.bInside || C.At.Dist(jobmap::FrontDoor) < 0.9f); /* nor in the doorway */ if (!bAny) { bOpen = false; bool bHeld = false; for (const Civ& C : Civs) bHeld |= W.Inside(C.At) && C.Task != ECiv::Gone; if (!bHeld || Stage == EJobStage::Look) W.bShutterOpen = false; Say(EJobCue::DoorShut, 0, jobmap::FrontDoor); }
+		bool bAny = false; for (const Civ& C : Civs) bAny |= C.Task == ECiv::Stroll && (C.bInside || (Clock < Setup.OpenFor + 25.f && C.At.Dist(jobmap::FrontDoor) < 0.9f)); /* nor in the doorway, unless somebody is held there for ever */
+		if (const bool bShown = InDoor >= T.DoorWait; !Me.bMasked && !Me.bDown && !Me.bInCar && std::fabs(Me.At.X - jobmap::FrontDoor.X) < (bShown ? 1.f : 0.75f) && Me.At.Y > (bShown ? -1.5f : -1.f) && Me.At.Y < 0.75f) { // he stands in the door: asked once more, then he is shown out, and to the side
+			const float Was_ = InDoor; InDoor += Dt; bAny |= InDoor < T.DoorWait + 6.f; if (Was_ < T.DoorWait && InDoor >= T.DoorWait) Say(EJobCue::ShopCloses, 0, jobmap::FrontDoor);
+			if (InDoor >= T.DoorWait) Me.At = W.Walk(Me.At, Norm((Me.At.Y > -0.55f ? Pt{jobmap::FrontDoor.X, -1.2f} : Pt{0.9f, -1.5f}) - Me.At) * (1.4f * Dt), Me.Z, 1.15f); }
+		if (!bAny) { bOpen = false; Guest = W.Inside(Me.At) && !Me.bMasked ? T.GuestTime : 0.f; bool bHeld = false; for (const Civ& C : Civs) bHeld |= W.Inside(C.At) && C.Task != ECiv::Gone; if (!bHeld || Stage == EJobStage::Look) W.bShutterOpen = false; Say(EJobCue::DoorShut, 0, jobmap::FrontDoor); }
 	}
+	else if (!bOpen && Stage == EJobStage::Look && W.bShutterOpen && !W.Inside(Me.At) && Me.At.Dist(jobmap::FrontDoor) > 1.3f) { bool bAny = false; for (const Civ& C : Civs) bAny |= C.Task != ECiv::Gone && (W.Inside(C.At) || C.At.Dist(jobmap::FrontDoor) < 0.9f); if (!bAny) { W.bShutterOpen = false; Say(EJobCue::DoorShut, 0, jobmap::FrontDoor); } } // who was let out late has the door shut behind him
 	for (Civ& C : Civs) {
 		if (C.Task == ECiv::Gone) continue;
 		C.PoseTime += Dt; const float Got = C.At.Dist(C.Last); C.Last = C.At; C.Speed = 0.f; C.Left -= Dt; C.bInside = W.Inside(C.At); if (C.Health <= 0.f) { SetPose(C, EPose::Dead); continue; }

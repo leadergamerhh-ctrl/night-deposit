@@ -6,6 +6,7 @@
 #include "Game/NRGameRun.h"
 #include "Game/NRShopBoxes.h"
 #include "Trial/NRTrialView.h"
+#include <span>
 
 namespace nrg {
 
@@ -22,6 +23,18 @@ inline nrt::CarShow ShowOf(const CarPic& C) { nrt::CarShow Q; Q.Id = C.Id; Q.Mod
 template <class SolidT> void HeadTo(nrt::Sight& E, float ToX, float ToY, float ToZ, const SolidT& Solid) {
 	const float DX = ToX - E.X, DY = ToY - E.Y, DZ = ToZ - E.Z, Room = std::clamp(Solid(E.X, E.Y, E.Z) - .002f, .03f, .21f); const int N = std::max(1, int(std::ceil(std::sqrt(DX * DX + DY * DY + DZ * DZ) / .05f))); const auto Fits = [&](float K) { return Solid(E.X + DX * K, E.Y + DY * K, E.Z + DZ * K) >= Room; };
 	float Good = 0.f, Bad = -1.f; for (int I = 1; I <= N; ++I) { const float K = float(I) / float(N); if (!Fits(K)) { Bad = K; break; } Good = K; } if (Bad > 0.f) for (int I = 0; I < 5; ++I) { const float K = (Good + Bad) * .5f; (Fits(K) ? Good : Bad) = K; } E.X += DX * Good; E.Y += DY * Good; E.Z += DZ * Good;
+}
+
+// The cars as they are drawn, his own too, for the way in and out and for the view behind the car. While he drives the rules keep only those that have a place of their own among the standing cars; one that was pushed or has only just stopped is not there, and a van is as high as the eye.
+struct CarBox { float X0, X1, Y, Z; }; constexpr CarBox VanBoxes[] = {{-3.2f, 2.85f, 1.08f, 1.45f}, {-3.1f, 0.f, 1.06f, 2.53f}, {0.f, 0.8f, 0.72f, 2.15f}}, SedanBoxes[] = {{-2.7f, 2.65f, 0.97f, 1.0f}, {-2.3f, 1.25f, 0.8f, 1.3f}, {-2.f, 1.2f, 0.7f, 1.73f}, {-0.5f, 0.2f, 0.4f, 2.02f}}; // from the back to the front, to the side, up
+inline std::span<const CarBox> BoxesOf(const CarPic& C) { return C.Model == nr::EAuto::Truck ? std::span<const CarBox>(VanBoxes) : std::span<const CarBox>(SedanBoxes).first(C.Model == nr::EAuto::Taxi || C.Model == nr::EAuto::Squad ? 4 : 3); } // the last one: the lamp on the roof
+inline float CarGap(const State& S, float X, float Y, float Z, float Most) { // metres to the nearest of them, 0 inside one
+	float D = Most; for (const CarPic& C : S.Cars) { const float DX = X - C.X, DY = Y - C.Y; if (std::fabs(DX) > 3.4f + Most || std::fabs(DY) > 3.4f + Most) continue; const nr::Pt F = nr::Heading(C.Yaw); const float A = DX * F.X + DY * F.Y, B = std::fabs(DY * F.X - DX * F.Y); for (const CarBox& Q : BoxesOf(C)) D = std::min(D, std::hypot(std::max({Q.X0 - A, 0.f, A - Q.X1}), std::max(0.f, B - Q.Y), std::max(0.f, Z - C.Heave - Q.Z))); } return D;
+}
+inline float PastVans(const State& S, nr::Pt P, float ZP, nr::Pt E, float ZE) { // how far of the way from P to E no standing van is, 0..1
+	float Best = 1.f; for (const CarPic& C : S.Cars) { if (C.Model != nr::EAuto::Truck || C.By != nr::EDriver::None || C.Has(CarMine) || std::fabs(P.X - C.X) > 14.f || std::fabs(P.Y - C.Y) > 14.f) continue; const nr::Pt F = nr::Heading(C.Yaw), D = E - P, O = P - nr::Pt{C.X, C.Y}; const float From[3] = {O.X * F.X + O.Y * F.Y, O.Y * F.X - O.X * F.Y, ZP - C.Heave}, Go[3] = {D.X * F.X + D.Y * F.Y, D.Y * F.X - D.X * F.Y, ZE - ZP};
+		for (const CarBox& Q : VanBoxes) { const float Lo[3] = {Q.X0, -Q.Y, 0.f}, Hi[3] = {Q.X1, Q.Y, Q.Z}; float T0 = 0.f, T1 = Best; for (int K = 0; K < 3 && T0 < T1; ++K) { if (std::fabs(Go[K]) < 1e-6f) { if (From[K] < Lo[K] || From[K] > Hi[K]) T1 = -1.f; continue; } const float U = (Lo[K] - From[K]) / Go[K], V = (Hi[K] - From[K]) / Go[K]; T0 = std::max(T0, std::min(U, V)); T1 = std::min(T1, std::max(U, V)); } if (T0 < T1 && T0 > 0.f) Best = T0; } }
+	return Best;
 }
 
 enum class EEye : uint8_t { None, Foot, Dial, Seat, Drive };
@@ -88,23 +101,23 @@ public:
 private:
 	static bool Fine(const nrt::Sight& E) { return std::isfinite(E.X + E.Y + E.Z + E.Yaw + E.Pitch + E.Roll + E.Up); }
 	Sees Out; nrt::Sight From, Now, Good; float Bend[3]{}, Goal[3]{}; nrt::Viewer Car; EEye Mode = EEye::None; float K_ = 1.f, T_ = 0.f, Time = 0.f; bool bDoor = false, bPlaced = false, bFloor = false; float X = 0.f, Y = 0.f, SideIn = 1.f, SeatX = 0.f, SeatY = 0.f, SeatYaw = 0.f; bool bTruck = false;
-	float SlipX = 0.f, SlipY = 0.f, Rise = 0.f, Floor_ = 0.f, Amp = 0.f, Roll = 0.f, Add = 0.f, Scope = 0.f, Trauma = 0.f, Train = 0.f, Side = 0.f, Up = 0.f, Back = 0.f, Tilt = 0.f, KickP = 0.f, KickY = 0.f, PullP = 0.f, PullY = 0.f; float Tight = 0.f, Wide_[8] = {1.6f, 1.6f, 1.6f, 1.6f, 1.6f, 1.6f, 1.6f, 1.6f}; int Turn_ = 0; Spring Kx{230.f, 22.f}, Ky{130.f, 16.f}, Kz{260.f, 24.f}, Kr{190.f, 18.f}; Rumble Rumble_; uint32_t Dice = 77;
+	float Near_ = 0.f, SlipX = 0.f, SlipY = 0.f, Rise = 0.f, Floor_ = 0.f, Amp = 0.f, Roll = 0.f, Add = 0.f, Scope = 0.f, Trauma = 0.f, Train = 0.f, Side = 0.f, Up = 0.f, Back = 0.f, Tilt = 0.f, KickP = 0.f, KickY = 0.f, PullP = 0.f, PullY = 0.f; float Tight = 0.f, Wide_[8] = {1.6f, 1.6f, 1.6f, 1.6f, 1.6f, 1.6f, 1.6f, 1.6f}; int Turn_ = 0; Spring Kx{230.f, 22.f}, Ky{130.f, 16.f}, Kz{260.f, 24.f}, Kr{190.f, 18.f}; Rumble Rumble_; uint32_t Dice = 77;
 	float Any() { Dice = Dice * 1664525u + 1013904223u; return float(Dice >> 16) / 32768.f - 1.f; }
 	void Feel(Rumble R) { if (R.Strong + R.Weak >= Rumble_.Strong + Rumble_.Weak) Rumble_ = R; }
 	bool Go(EEye To, float T) { if (To == Mode) return false; if (Mode != EEye::None && T > 0.f) { From = Now; K_ = 0.f; T_ = T; } else { K_ = 1.f; Out.bSwitch = true; } Mode = To; bDoor = false; return true; }
 	void Settle(const State& S) { const auto One = [](float Was, float To, float& Pull) { const float Fell = std::fabs(To) < std::fabs(Was) ? Was - To : 0.f; if (Pull == 0.f || Pull * Was >= 0.f) { Pull = 0.f; return 0.f; } const float B = (Fell > 0.f ? 1.f : -1.f) * std::min(std::fabs(Fell), std::fabs(Pull)); Pull = std::fabs(To) < 1e-4f ? 0.f : Pull + B; return B; }; Pitch = std::clamp(Pitch + One(KickP, S.KickP, PullP), -1.36f, 1.36f); Yaw = nr::Turned(Yaw + One(KickY, S.KickY, PullY)); KickP = S.KickP; KickY = S.KickY; }
 	// Between the car and his feet the eye flies free, past lamps, posts and signs: a straight line where nothing stands in it, otherwise bent to the side or up. Room: metres to the nearest thing on what is left of the way.
 	void Spot(const nrt::Sight& To, const float* B, float K, float* P) const { const float W = 4.f * K * (1.f - K); P[0] = From.X + (To.X - From.X) * K + B[0] * W; P[1] = From.Y + (To.Y - From.Y) * K + B[1] * W; P[2] = From.Z + (To.Z - From.Z) * K + B[2] * W; }
-	float Room(const Run& R, const nrt::Sight& To, const float* B, float K0, float Want) const {
+	float Room(const Run& R, const nrt::Sight& To, const float* B, float K0, float Want, bool bWhole = false) const { // bWhole: the least of the whole way, to compare ways of which none is clear
 		const int N = std::max(4, int(std::ceil(((1.f - K0) * std::hypot(To.X - From.X, To.Y - From.Y, To.Z - From.Z) + std::hypot(B[0], B[1], B[2]) * 2.f) / .09f))); float P[3], Q[3], G = .15f; const bool bTown = R.Latest().Gray <= 0.f; Spot(To, B, K0, Q);
-		for (int I = 1; I <= N; ++I) { Spot(To, B, K0 + (1.f - K0) * float(I) / float(N), P); G = std::min(G, Solid(R, P[0], P[1], P[2])); if (G < Want) return G; if ((I % 3 == 0 || I == N) && bTown) { if (nrt::Hanging({Q[0], Q[1]}, Q[2], {P[0], P[1]}, P[2]) < 1.f) return 0.f; std::copy(P, P + 3, Q); } } return G;
+		for (int I = 1; I <= N; ++I) { Spot(To, B, K0 + (1.f - K0) * float(I) / float(N), P); G = std::min(G, Clear(R, P[0], P[1], P[2])); if (G < (bWhole ? .001f : Want)) return G; if ((I % 3 == 0 || I == N) && bTown) { if (nrt::Hanging({Q[0], Q[1]}, Q[2], {P[0], P[1]}, P[2]) < 1.f) return 0.f; std::copy(P, P + 3, Q); } } return G;
 	}
 	void Fly(const Run& R, const nrt::Sight& To, float K, float Dt) {
-		const float Want = std::min({.12f, Solid(R, From.X, From.Y, From.Z) - .01f, Solid(R, To.X, To.Y, To.Z) - .01f}); const bool bFirst = K_ - Dt / T_ <= 0.f; if (bFirst) for (int I = 0; I < 3; ++I) Bend[I] = Goal[I] = 0.f;
+		Near_ = std::max(0.f, .13f - std::min(CarGap(R.Shown(), From.X, From.Y, From.Z, .13f), CarGap(R.Shown(), To.X, To.Y, To.Z, .13f))); const float Want = std::min({.12f, Clear(R, From.X, From.Y, From.Z) - .01f, Clear(R, To.X, To.Y, To.Z) - .01f}); const bool bFirst = K_ - Dt / T_ <= 0.f; if (bFirst) for (int I = 0; I < 3; ++I) Bend[I] = Goal[I] = 0.f;
 		if (Room(R, To, Goal, K, Want) < Want) { const float DX = To.X - From.X, DY = To.Y - From.Y, L = std::max(.01f, std::hypot(DX, DY)); float Best = -1.f, Pick[3]{}; // the smallest bend that goes clear, or the clearest
-			for (const float By : {0.f, .25f, .5f, .9f, 1.4f}) for (int I = 0; I < 5 && Best < Want; ++I) { constexpr float A[5] = {1.f, -1.f, 0.f, .7f, -.7f}, U[5] = {0.f, 0.f, 1.f, .7f, .7f}; const float B[3] = {-DY / L * A[I] * By, DX / L * A[I] * By, U[I] * By}; if (const float G = Room(R, To, B, K, Want); G > Best) { Best = G; std::copy(B, B + 3, Pick); } if (By == 0.f) break; } std::copy(Pick, Pick + 3, Goal); }
+			for (const float By : {0.f, .25f, .5f, .9f, 1.4f}) for (int I = 0; I < 5 && Best < Want; ++I) { constexpr float A[5] = {1.f, -1.f, 0.f, .7f, -.7f}, U[5] = {0.f, 0.f, 1.f, .7f, .7f}; const float B[3] = {-DY / L * A[I] * By, DX / L * A[I] * By, U[I] * By}; if (const float G = Room(R, To, B, K, Want, true); G > Best) { Best = G; std::copy(B, B + 3, Pick); } if (By == 0.f) break; } std::copy(Pick, Pick + 3, Goal); }
 		for (int I = 0; I < 3; ++I) Bend[I] += (Goal[I] - Bend[I]) * (bFirst ? 1.f : Ease(14.f, Dt)); float P[3]; Spot(To, Bend, K, P);
-		for (int N = 0; N < 3; ++N) { const float G = Solid(R, P[0], P[1], P[2]); if (G >= std::min(.09f, Want)) break; float D[3]; for (int I = 0; I < 3; ++I) { float A[3] = {P[0], P[1], P[2]}, C[3] = {P[0], P[1], P[2]}; A[I] += .02f; C[I] -= .02f; D[I] = Solid(R, A[0], A[1], A[2]) - Solid(R, C[0], C[1], C[2]); } const float L = std::hypot(D[0], D[1], D[2]); if (L < 1e-5f) break; for (int I = 0; I < 3; ++I) P[I] += D[I] / L * (std::min(.09f, Want) - G + .003f); } // something came into the way: aside
+		for (int N = 0; N < 3; ++N) { const float G = Clear(R, P[0], P[1], P[2]); if (G >= std::min(.09f, Want)) break; float D[3]; for (int I = 0; I < 3; ++I) { float A[3] = {P[0], P[1], P[2]}, C[3] = {P[0], P[1], P[2]}; A[I] += .02f; C[I] -= .02f; D[I] = Clear(R, A[0], A[1], A[2]) - Clear(R, C[0], C[1], C[2]); } const float L = std::hypot(D[0], D[1], D[2]); if (L < 1e-5f) break; for (int I = 0; I < 3; ++I) P[I] += D[I] / L * (std::min(.09f, Want) - G + .003f); } // something came into the way: aside
 		Now.X = P[0]; Now.Y = P[1]; Now.Z = P[2];
 	}
 	void Put(const nrt::Sight& To, float Dt, const Run* R = nullptr) { // the last step for everybody: mix with where the eye came from. R: the way there must go clear of everything
@@ -127,7 +140,10 @@ private:
 		const float C = std::cos(Now.Pitch); const nr::Pt L = nr::Heading(Now.Yaw); const float Free = R.Free({Now.X, Now.Y}, Now.Z, {Now.X + L.X * C * 1.4f, Now.Y + L.Y * C * 1.4f}, Now.Z + std::sin(Now.Pitch) * 1.4f); Out.Ahead = Free < .999f ? Free * 1.4f : 9.f; Narrow(R, Dt);
 	}
 	static float Solid(const Run& R, float PX, float PY, float PZ) { constexpr float Far = .3f; const float G = R.Gap(PX, PY, PZ, Far); return R.Latest().Gray > 0.f ? G : std::min({G, nrfx::ShopGap(PX, PY, PZ, Far), nrt::RailGap(PX, PY, PZ, Far)}); } // the rules know walls, doors where they stand, furniture and cars; the boxes of the models know the rims and tops the rules have made plain
-	static void Guard(const Run& R, nrt::Sight& E, float ToX, float ToY, float ToZ) { HeadTo(E, ToX, ToY, ToZ, [&R](float PX, float PY, float PZ) { return Solid(R, PX, PY, PZ); }); }
+	float Clear(const Run& R, float PX, float PY, float PZ) const { return std::min(Solid(R, PX, PY, PZ), CarGap(R.Shown(), PX, PY, PZ, .3f) + Near_); } // the eye that flies also asks for the cars as they are drawn. Near_: how much closer it may come to them, because it begins or ends that close
+	static void Guard(const Run& R, nrt::Sight& E, float ToX, float ToY, float ToZ) {
+		if (R.Latest().Gray <= 0.f) for (int N = 0; N < 2; ++N) { constexpr float Off = .12f, H = .01f; const float G = nrt::RailGap(E.X, E.Y, E.Z, Off); if (G >= Off - .001f) break; const float DX = nrt::RailGap(E.X + H, E.Y, E.Z, Off) - nrt::RailGap(E.X - H, E.Y, E.Z, Off), DY = nrt::RailGap(E.X, E.Y + H, E.Z, Off) - nrt::RailGap(E.X, E.Y - H, E.Z, Off), L = std::hypot(DX, DY); if (L < 1e-5f) break; const float K = (Off - G) / L; if (Solid(R, E.X + DX * K, E.Y + DY * K, E.Z) < G) break; E.X += DX * K; ToX += DX * K; E.Y += DY * K; ToY += DY * K; } // the rules let his body closer to what they do not know: the head keeps away
+		HeadTo(E, ToX, ToY, ToZ, [&R](float PX, float PY, float PZ) { return Solid(R, PX, PY, PZ); }); }
 	void Narrow(const Run& R, float Dt) { // how close the walls stand around him: one look in each picture, eight make a round. In narrow places the head swings less
 		const int I = Turn_ = (Turn_ + 1) % 8; const float A = float(I) * .7854f; Wide_[I] = 1.6f * R.Free({Now.X, Now.Y}, std::max(Now.Z - .35f, .3f), {Now.X + std::sin(A) * 1.6f, Now.Y + std::cos(A) * 1.6f}, std::max(Now.Z - .35f, .3f)); float M = 0.f; for (const float W : Wide_) M += W; Tight += (1.f - Soft((M / 8.f - .55f) / .75f) - Tight) * Ease(3.f, Dt);
 	}
@@ -136,7 +152,7 @@ private:
 		SeatX = S.CarX; SeatY = S.CarY; SeatYaw = S.CarYaw; bTruck = false; if (Go(EEye::Seat, .75f)) { bDoor = true; SideIn = SideOf(From.X, From.Y); Yaw = S.CarYaw; Pitch = -.04f; } const nr::Pt F = nr::Heading(SeatYaw), L = nr::Heading(Yaw); constexpr float A = -.08f, B = .36f, H = 1.28f, Neck = .05f;
 		nrt::Sight E; E.X = SeatX + F.X * A - F.Y * B + L.X * Neck; E.Y = SeatY + F.Y * A + F.X * B + L.Y * Neck; E.Z = -.13f + H + std::sin(Time * 23.f) * .0006f * M + Up; E.Yaw = nr::Turned(Yaw + S.KickY); E.Pitch = std::clamp(Pitch + S.KickP, -.9f, .7f); E.Roll = -Tilt; E.Up = std::min(O.Fov, 70.f); bFloor = false; Put(E, Dt);
 	}
-	struct Lend { nrt::Picture P; const Run& R; const nrt::Picture& Shown() const { return P; } float Free(nr::Pt A, float ZA, nr::Pt B, float ZB) const { return R.Free(A, ZA, B, ZB); } }; // the view from the car wants a picture of the small test
+	struct Lend { nrt::Picture P; const Run& R; const nrt::Picture& Shown() const { return P; } float Free(nr::Pt A, float ZA, nr::Pt B, float ZB) const { return std::min(R.Free(A, ZA, B, ZB), PastVans(R.Shown(), A, ZA, B, ZB)); } }; // the view from the car wants a picture of the small test
 	void Wheel(const Run& R, const Options& O, const Input& I, float Dt) {
 		const State& S = R.Shown(); const CarPic* C = S.Car(); if (!C) return; SeatX = C->X; SeatY = C->Y; SeatYaw = C->Yaw; bTruck = C->Model == nr::EAuto::Truck; const EEye Old = Mode; if (Go(EEye::Drive, Old == EEye::Foot ? (O.bSeat ? .75f : .6f) : Old == EEye::Seat && O.bSeat ? .3f : 0.f)) { Car = nrt::Viewer(); bDoor = Old == EEye::Foot && O.bSeat; if (bDoor) SideIn = SideOf(From.X, From.Y); }
 		if (Car.bSeat != O.bSeat) Out.bSwitch = true; Car.bSeat = O.bSeat; Lend L{{}, R}; L.P.Cars.push_back(ShowOf(*C)); L.P.Mine = 0;

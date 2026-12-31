@@ -147,7 +147,7 @@ struct JobTune {
 	// crew
 	float MateHealth = 130.f, MateArmour = 60.f, MateReact = 0.55f, MateError = 0.065f, MateDamage = 0.5f, MateBurst = 1.2f, MateTaken = 0.55f, MateDownTime = 45.f; int MateDowns = 4;
 	// people
-	float CivStay[2] = {20.f, 40.f}; int CivInside = 3, CivStreet = 4;
+	float CivStay[2] = {20.f, 40.f}; int CivInside = 3, CivStreet = 4; float DoorWait = 4.f, GuestTime = 25.f; // closing time: how long he may stand in the door, and how long somebody inside without a mask is only a late customer
 
 	static JobTune For(EHardness H) {
 		JobTune T;
