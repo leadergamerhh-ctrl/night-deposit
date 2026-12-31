@@ -864,13 +864,49 @@
    ],
    "bytes": 25452
   },
+  "SM_Gate_Arch": {
+   "set": "night",
+   "tris": 1468,
+   "lo": [
+    -2.1564,
+    -0.175,
+    2.3639
+   ],
+   "hi": [
+    2.1564,
+    0.175,
+    2.978
+   ],
+   "materials": [
+    "M_TwnIron"
+   ],
+   "bytes": 43724
+  },
+  "SM_Gate_Bulb": {
+   "set": "night",
+   "tris": 162,
+   "lo": [
+    -0.055,
+    -0.0542,
+    2.515
+   ],
+   "hi": [
+    0.055,
+    0.0542,
+    2.68
+   ],
+   "materials": [
+    "M_TwnGateLamp"
+   ],
+   "bytes": 18764
+  },
   "SM_Gate_Chain": {
    "set": "night",
-   "tris": 10684,
+   "tris": 11580,
    "lo": [
     -0.7159,
     -0.036,
-    0.74
+    0.5
    ],
    "hi": [
     0.7159,
@@ -880,9 +916,11 @@
    "materials": [
     "M_TwnLink",
     "M_TwnBrass",
-    "M_TwnIron"
+    "M_TwnIron",
+    "M_TwnTagInk",
+    "M_TwnGateSign"
    ],
-   "bytes": 296972
+   "bytes": 326124
   },
   "SM_Gate_ChainDown": {
    "set": "night",
@@ -905,7 +943,7 @@
   },
   "SM_Gate_Leaf": {
    "set": "night",
-   "tris": 2881,
+   "tris": 5166,
    "lo": [
     -0.055,
     -0.045,
@@ -919,10 +957,10 @@
    "materials": [
     "M_TwnIron",
     "M_TwnRust",
-    "M_TwnCardPaint",
-    "M_TwnCardShut"
+    "M_TwnTagInk",
+    "M_TwnGateSign"
    ],
-   "bytes": 96316
+   "bytes": 160876
   },
   "SM_Gate_Post": {
    "set": "night",
@@ -1691,6 +1729,134 @@
     "M_PawnEmerald"
    ],
    "bytes": 141724
+  },
+  "SM_Nook_Awning": {
+   "set": "nooks",
+   "tris": 9032,
+   "lo": [
+    -1.1,
+    -1.1438,
+    0.0
+   ],
+   "hi": [
+    1.1,
+    0.0,
+    2.6
+   ],
+   "materials": [
+    "M_PR_Cast",
+    "M_PR_WoodGreen",
+    "M_PR_CanvasGreen",
+    "M_PR_CanvasCream",
+    "M_PR_Steel",
+    "M_PR_WoodGrey",
+    "M_PR_Pine",
+    "M_PR_Ink",
+    "M_PR_PrCream"
+   ],
+   "bytes": 269724
+  },
+  "SM_Nook_Bins": {
+   "set": "nooks",
+   "tris": 13700,
+   "lo": [
+    -1.105,
+    -1.2275,
+    -0.0005
+   ],
+   "hi": [
+    1.1048,
+    -0.51,
+    2.1099
+   ],
+   "materials": [
+    "M_PR_WoodDark",
+    "M_PR_WoodGrey",
+    "M_PR_Rust",
+    "M_PR_Pine",
+    "M_PR_Galv",
+    "M_PR_Steel",
+    "M_PR_Concrete",
+    "M_PR_NewsEdge",
+    "M_PR_PrCream",
+    "M_PR_Ink",
+    "M_PR_PrRed"
+   ],
+   "bytes": 384860
+  },
+  "SM_Nook_Crates": {
+   "set": "nooks",
+   "tris": 12318,
+   "lo": [
+    -1.0986,
+    -1.1936,
+    -0.0003
+   ],
+   "hi": [
+    1.0988,
+    -0.5879,
+    2.1002
+   ],
+   "materials": [
+    "M_PR_Void",
+    "M_PR_Pine",
+    "M_PR_Steel",
+    "M_PR_Ink",
+    "M_PR_PrRed",
+    "M_PR_WoodDark",
+    "M_PR_Twine",
+    "M_PR_Rust"
+   ],
+   "bytes": 358796
+  },
+  "SM_Nook_Doorway": {
+   "set": "nooks",
+   "tris": 2706,
+   "lo": [
+    -1.1,
+    -1.2,
+    0.0
+   ],
+   "hi": [
+    1.1,
+    0.0,
+    2.62
+   ],
+   "materials": [
+    "M_PR_WoodGreen",
+    "M_PR_WoodDark",
+    "M_PR_Void",
+    "M_Stone",
+    "M_PR_RedDeep",
+    "M_GlassDark",
+    "M_PR_Brass",
+    "M_PR_Rust",
+    "M_PR_Ink"
+   ],
+   "bytes": 92028
+  },
+  "SM_Nook_Yard": {
+   "set": "nooks",
+   "tris": 1166,
+   "lo": [
+    -1.1,
+    -1.1985,
+    0.0
+   ],
+   "hi": [
+    1.1,
+    0.0,
+    2.31
+   ],
+   "materials": [
+    "M_BrickDark",
+    "M_Stone",
+    "M_PR_Cast",
+    "M_PR_Umbrella",
+    "M_PR_Cream",
+    "M_PR_Rust"
+   ],
+   "bytes": 51404
   },
   "SM_Pane_Counter_Glass_0": {
    "set": "shop",
@@ -4139,6 +4305,83 @@
    "metallic": 0,
    "glow": 9
   },
+  "M_PR_Brass": {
+   "texture": null,
+   "color": [
+    0.42,
+    0.25,
+    0.085
+   ],
+   "roughness": 0.34,
+   "metallic": 1,
+   "glow": 0
+  },
+  "M_PR_CanvasCream": {
+   "texture": null,
+   "color": [
+    0.27,
+    0.235,
+    0.165
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_CanvasGreen": {
+   "texture": null,
+   "color": [
+    0.014,
+    0.048,
+    0.036
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_Cast": {
+   "texture": "Metal",
+   "color": [
+    1.7,
+    2.5,
+    3.0
+   ],
+   "roughness": 1,
+   "metallic": 0.55,
+   "glow": 0
+  },
+  "M_PR_Concrete": {
+   "texture": "Plaster",
+   "color": [
+    1.0,
+    1.15,
+    1.5
+   ],
+   "roughness": 1,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_Cream": {
+   "texture": null,
+   "color": [
+    0.4,
+    0.34,
+    0.23
+   ],
+   "roughness": 0.5,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_Galv": {
+   "texture": "Plaster",
+   "color": [
+    1.5,
+    1.8,
+    2.45
+   ],
+   "roughness": 1,
+   "metallic": 0.7,
+   "glow": 0
+  },
   "M_PR_Half": {
    "texture": null,
    "color": [
@@ -4167,6 +4410,17 @@
     2.9,
     3.1,
     3.4
+   ],
+   "roughness": 1,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_Pine": {
+   "texture": "Wood",
+   "color": [
+    4.4,
+    9.0,
+    13
    ],
    "roughness": 1,
    "metallic": 0,
@@ -4235,6 +4489,105 @@
     0.1
    ],
    "roughness": 0.8,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_RedDeep": {
+   "texture": null,
+   "color": [
+    0.075,
+    0.006,
+    0.006
+   ],
+   "roughness": 0.45,
+   "metallic": 0.05,
+   "glow": 0
+  },
+  "M_PR_Rust": {
+   "texture": "Metal",
+   "color": [
+    2.1,
+    2.2,
+    2.1
+   ],
+   "roughness": 1,
+   "metallic": 0.4,
+   "glow": 0
+  },
+  "M_PR_Steel": {
+   "texture": null,
+   "color": [
+    0.3,
+    0.31,
+    0.33
+   ],
+   "roughness": 0.3,
+   "metallic": 1,
+   "glow": 0
+  },
+  "M_PR_Twine": {
+   "texture": null,
+   "color": [
+    0.17,
+    0.12,
+    0.065
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_Umbrella": {
+   "texture": null,
+   "color": [
+    0.007,
+    0.0075,
+    0.01
+   ],
+   "roughness": 0.55,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_Void": {
+   "texture": null,
+   "color": [
+    0.003,
+    0.003,
+    0.004
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_WoodDark": {
+   "texture": "Wood",
+   "color": [
+    0.95,
+    1.1,
+    1.3
+   ],
+   "roughness": 1,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_WoodGreen": {
+   "texture": "Wood",
+   "color": [
+    0.45,
+    4.6,
+    8.5
+   ],
+   "roughness": 1,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_WoodGrey": {
+   "texture": "Wood",
+   "color": [
+    2.4,
+    7.4,
+    17
+   ],
+   "roughness": 1,
    "metallic": 0,
    "glow": 0
   },
@@ -5079,6 +5432,28 @@
     0.034
    ],
    "roughness": 1,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnGateLamp": {
+   "texture": null,
+   "color": [
+    1,
+    0.62,
+    0.28
+   ],
+   "roughness": 0.3,
+   "metallic": 0,
+   "glow": 14
+  },
+  "M_TwnGateSign": {
+   "texture": null,
+   "color": [
+    0.55,
+    0.52,
+    0.44
+   ],
+   "roughness": 0.45,
    "metallic": 0,
    "glow": 0
   },
