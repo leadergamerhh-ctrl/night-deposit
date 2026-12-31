@@ -59,3 +59,41 @@ No real shop, casino or brand from the pictures appears in the game.
 
 ## Still thin, says the owner
 Dirty and clean money in one game, losing cash, bribes, changing over inside a prison, opening hours in a 1950s city. Here the game goes its own way, with the rules in `Docs/JOB_SPEC.md` sections 13 and 16.
+
+## Research by the Creative engineer, for the owner (2026-12-30, 10 pm Eastern)
+
+The owner asked for it: "do research on these 4 as well". **Found** comes from the source beside it, mostly read as the summary of a search, not page by page; "(read)" marks the two pages that were opened. **For the game** is the lead's proposal. Prices, sizes and hours in the game are settled by play, not by history.
+
+### 1. Fitting parts by hand at a workbench (step 2)
+Found:
+- The Last of Us Part II: weapon parts are found on the way and can be used only at a workbench; no tool levels any more ([Shacknews](https://shacknews.com/article/118726/how-to-upgrade-weapons-ndash-the-last-of-us-part-2)). 25 workbenches ([GameSpot](https://gamespot.com/articles/the-last-of-us-part-2-workbench-locations-where-to/1100-6478615/)), 35 upgrades on 12 weapons, two weapons have none ([PowerPyx](https://www.powerpyx.com/?p=79608)).
+- She is seen cleaning and working on the gun while the upgrade is made, and the short clip of it was enough for the press to talk about the animation ([GamesRadar](https://www.gamesradar.com/the-last-of-us-2-workbench-and-weapon-upgrades-spotted-in-naughty-dog-dev-diary)). Upgrades are seen on the weapon, also in the cinematic scenes ([Shacknews](https://shacknews.com/article/118312/the-last-of-us-part-2-has-a-new-upgrade-workbench-system-for-gear-customization)).
+- Not found: how long one takes, what the makers say about it.
+
+For the game: the gun lies on a cloth under one lamp, near and large. Each of the five places has its own small act of two or three movements (barrel: unscrew, wipe, screw in; sight: loosen, set, tighten; magazine, stock, action the same way), 3 to 6 seconds, the player starts each movement, and holding the key makes the rest quick for the fifth time. At the end he works the action once, with its sound, and puts it down. The new part is on the gun in every later scene. One difference on purpose: ours can be taken off again.
+
+### 2. A bank in 1952 (step 5)
+Found:
+- Older halls: marble counters, tellers behind bronze or barred cages, a wide floor in front, tables for writing cheques in the middle, tall windows, sometimes a gallery above ([search over Detroit, Los Angeles, New York and St. Paul examples](https://digitalcollections.detroitpubliclibrary.org/islandora/object/islandora%3A148140), [landmark report, New York](https://s-media.nyc.gov/agencies/lpc/lp/1909.pdf)). A bank of 1927 in Illinois: stairs into the middle of the lobby, cages by department, a space for the officers, safe deposit vaults in the basement ([Wilmette Life](https://history.wilmettelibrary.info/2667650/page/38)).
+- New ones of the early 1950s threw the bars out for open wooden counters; one in Manhattan put its vault behind glass on the street side ([American Banker](https://www.americanbanker.com/news/50-years-ago-a-revolution-in-what-a-bank-looks-like)). A steel vault door of about 1954: 7 inches thick, 3 tons, triple time lock ([Fort Collins](https://history.fcgov.com/banks/poudrebank5)).
+- Vault ([Wikipedia](https://en.wikipedia.org/wiki/Bank_vault), read): early strongrooms lay in the basement; walls of reinforced concrete at least a foot thick; round doors fashionable early in the century; one door of about 1900 with 24 bolts and 22.5 tons; behind it a day gate of mesh or glass; two dials, and no one person knows both numbers.
+- Time lock ([Wikipedia](https://en.wikipedia.org/wiki/Time_lock), read): sits inside the door, usually three of them, the first to run out sets it free. Until then even the right numbers do not open it. It was made so that nobody gains from kidnapping the cashier.
+
+For the game: Meridian Bank is an old hall of about 1910 with cages and marble, so it looks grand. Three layers by height: gallery and offices above, hall, vault in the basement. The time lock is a clock the player can read, and it fits day and night: **by night the vault will not open by its numbers, so quiet and loud part here.** Quiet: be hidden inside when the clock runs out in the early morning, with both numbers from two people. Loud: by night through door or wall with the drill and the waves. By day a customer rents a box and is led down past the day gate: the best way to spy.
+
+### 3. The prison in the harbour (step 6)
+Found, for Alcatraz ([Wikipedia](https://en.wikipedia.org/wiki/Alcatraz_Federal_Penitentiary), read in part, years of these facts mostly not given; [dining hall](https://en.wikipedia.org/wiki/Alcatraz_Dining_Hall)):
+- A day: 6:30 awake, 6:55 breakfast, 7:30 work by whistle, about 11:20 lunch, work until about 4:15, dinner 4:25, locked in 4:50, lights out 9:30. About 13 counts a day. Weekends: up to five hours in the yard, films.
+- Cells about 5 by 9 feet, 7 high: bed, small table, basin, toilet at the back wall, a vent. No cell has an outside wall. Three tiers, four blocks A to D; the corridors carried street names from home. D is the hard block, with six dark cells.
+- A gallery with armed guards at each end of the cell house, separated from the prisoners; towers at four places at first; workshops down by the water; a dock where everybody arrives. Blue shirt, grey trousers.
+- The daily rules of 1956 stand word for word in the report of the park service, appendix B ([PDF](https://www.nps.gov/parkhistory/online_books/goga/alcatraz_hfr.pdf)): not readable from here yet.
+
+For the game: the fixed day is the puzzle, so it has to be readable: whistle, count, walk in line. One prison day about 12 minutes, with every part that is not needed skipped on wish. The count is the danger: whoever is missing starts the hunt. The vent, the workshop, the laundry and the dock are the four places where a way can begin. Port Sorrow keeps its own fort, its own name and its own people; nothing from the real island is copied, and no real escape is retold.
+
+### 4. The three shops (step 2, the shops themselves in step 3)
+Found:
+- **Hardware shop:** a wall of small drawers with one piece of the goods fixed on each front, open shelves to the ceiling, a long counter, a clock ([Staten Island](https://statenisland.pastperfectonline.com/photo/A1265740-3A66-4648-9696-503618401559), [Nebraska](https://memories.nebraska.gov/cdm/singleitem/collection/chsm/id/42)). Photographs from 1950 ([Korber's, Albuquerque](https://www.cabq.gov/artsculture/albuquerque-museum/images/72Fabulous82-180-736a.jpg/view)) and about 1958 ([Elmhurst](https://hub.catalogit.app/elmhurst-history-museum/folder/entry/ace-hardware-store-2)). The rolling ladder and nail kegs everybody expects were not proven for the 1950s.
+- **Scrapyard:** smell of old oil, petrol and rotting seats, mud, disorder, stacks to climb, a big dog that is sometimes not chained ([memories](https://www.jalopyjournal.com/?p=18027), [forum](https://forums.edmunds.com/discussion/comment/4117441)). Photographs of 1954 ([Decatur Auto Wrecking](https://omeka.decaturlibrary.org/items/show/7771)).
+- **Gun seller:** glass showcases and open racks behind the counter ([American Rifleman](https://www.americanrifleman.org/content/a-great-gun-store)); a gun room in Decatur in the 1950s ([photograph](https://omeka.decaturlibrary.org/items/show/8086)); an old gunsmith at work, 1954 ([Burbank](https://calisphere.org/item/81fc3861e3906156a767cdb198661605/)).
+
+For the game: each shop has one thing the hand does. Hardware: the wall of drawers, the keeper pulls the right one without looking. Scrapyard: take the part off the wreck yourself, with a dog that hears steps (and likes sausages). Gun seller: a back room behind a harmless shop; he unrolls a cloth on the table, and what lies on it grows with the player's rank.
