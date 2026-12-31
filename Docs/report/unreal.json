@@ -1,9 +1,37 @@
 [
  {
   "id": "shift",
-  "part": "Shift of December 31, 1 am to 6 am",
+  "part": "Shift of December 31, 11 am to 4 pm",
+  "status": "working",
+  "now": "I am on phase 4, one point after the other. Three of fourteen are done. Now I show on the screen how close a police wave is to breaking, and which special policeman has just come."
+ },
+ {
+  "id": "films",
+  "part": "Short film scenes",
   "status": "done",
-  "now": "Phase 3 is finished except for your loud job. Phase 4 has begun: day and night work in the real city. The newest version is on your PC and none of the 14 tests failed. I pause until 11 am. Then comes the pawnshop by day, open and with its shutter up."
+  "now": "The game has six short film scenes now, with black bars, their own light and a blurred background. You see yourself for the first time, lifting the mask to your face. Hold E to skip. They start by themselves when the other chat switches them on.",
+  "url": "/_blob/b69ab2e2090a54ef3070f58a660b9c38"
+ },
+ {
+  "id": "filmpolice",
+  "part": "The first police car",
+  "status": "done",
+  "now": "The scene for the first police car. The camera keeps out of walls and other cars. The scenes by day, and the moment when the safe really opens, I have not seen yet.",
+  "url": "/_blob/d3a90a924169bc6a6ab5ad4cf01b3ca2"
+ },
+ {
+  "id": "filmsafe",
+  "part": "The safe",
+  "status": "done",
+  "now": "The scene at the safe, filmed in the pawnshop.",
+  "url": "/_blob/4529d467f96b45c10c25a836aa2365e0"
+ },
+ {
+  "id": "shopday",
+  "part": "The pawnshop by day",
+  "status": "done",
+  "now": "Moreau opens at eight in the morning. The light goes on and the card in the door turns to Open. At night the shop is nearly dark.",
+  "url": "/_blob/f5992f73745ada29e79ff5942a9eb1ad"
  },
  {
   "id": "day",
@@ -13,43 +41,15 @@
   "url": "/_blob/8d7a03162ce87c2c719df8c0db5b9328"
  },
  {
-  "id": "evening",
-  "part": "Evening, half past six",
-  "status": "done",
-  "now": "The same corner when the signs and lamps are on again. The night after it is as dark as the one you said yes to.",
-  "url": "/_blob/3f5243f5d60646cf5e5a4ab5724adfc8"
- },
- {
-  "id": "shopday",
-  "part": "Phase 4: the shop by day, short film scenes, the new hunt",
+  "id": "nextup",
+  "part": "Next: special police, hiding places, a new hunt",
   "status": "next",
-  "now": "Eleven more points are on my list. The pawnshop opens in the morning, then come short film scenes, special police you can tell apart, and hiding places."
+  "now": "Special policemen you can tell apart from far away, their sounds, a new screen for the hunt, hiding places, and the house next to the shop becomes a movie theater."
  },
  {
   "id": "job",
   "part": "Please play one loud job",
   "status": "open",
   "now": "A script cannot hear or fight. Play one loud job from the start until you are home, and say how it sounds and feels. This is the last big check of phase 3 on your PC."
- },
- {
-  "id": "crossing",
-  "part": "Your car waits for you",
-  "status": "done",
-  "now": "Park in the street, walk to the cafe, rob it, come back: your car is still there. Before, it vanished. Other drivers get past it, and a police car that came after a robbery drove off again. I did not see the officers get back into their car myself, only the automatic tests check that.",
-  "url": "/_blob/281bd7ec3ecaeaf627710e7738121ee4"
- },
- {
-  "id": "officers",
-  "part": "An arrest looks right now",
-  "status": "done",
-  "now": "Two officers walk up and stop about a metre away, one in front and one at your side. They no longer push you or stand inside each other.",
-  "url": "/_blob/4e804bcd3497652e6ac55de6fe582461"
- },
- {
-  "id": "closing",
-  "part": "Closing time at the shop",
-  "status": "done",
-  "now": "If you stand in the doorway when the shop closes, the lights go out and you are shown outside. If you get locked in, you can let yourself out at the front door.",
-  "url": "/_blob/3027feb528f1acf5569376a77b4e5534"
  }
 ]
