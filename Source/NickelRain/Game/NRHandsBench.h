@@ -23,6 +23,7 @@ inline int NewOf(const char* View, int Gun) { const size_t L = std::strlen(GunNa
 /** Where the new piece has no model of its own yet it is the old one, longer or broader. In the frame of the gun. */
 constexpr V3 NewSize[SlotCount] = {{1, 1, 1.28}, {1, 1.5, 1}, {1, 1.25, 1}, {1.3, 1.06, 1.04}, {1.04, 1.04, 1}};
 inline bool Fitted[8][SlotCount] = {}; // what a tester has put on
+constexpr double Longer[8] = {0, 0, 0, 0, .032, .045, .080, .060}; // metres that the new barrel reaches further than the old one: there the flash and the smoke come out
 inline bool Own[8][SlotCount] = {};     // its new piece has a model of its own
 inline V3 Shift[8][SlotCount];          // and how far it moves so that it still sits where the old one was fastened: a barrel at its rear, a sight at its foot, a magazine at its top
 constexpr V3 Fast[SlotCount] = {{0, 0, 1}, {0, -1, 0}, {0, 1, 0}, {0, 0, 0}, {0, 0, 0}};
@@ -32,7 +33,7 @@ struct Bench {
 	static constexpr double Reach = .30, Pulled = .72, Aside = 1.10, There = 1.38, Before = 1.80, On = 2.22, Pressed = 2.42, Long = 2.9; // seconds
 	static constexpr double Ground = .001;
 	struct Bit { V3 Mid, Half; }; // of a piece as it was made, in the frame of the gun, metres
-	Pose Gun, Loose[SlotCount], Gone; V3 Pull[SlotCount]; Bit Bits[SlotCount], News[SlotCount]; double Wide = .3, Deep = .1; int G = 0;
+	Pose Gun, Loose[SlotCount], Gone; V3 Pull[SlotCount]; Bit Bits[SlotCount], News[SlotCount]; double Wide = .3, Deep = .1; int G = 0; bool bBig = false; /* its new stock is as long as the mat: it lies there only while he works on it, and the old one leaves the picture */
 	static Quat Lying() { return Quat::Axes({0, -1, 0}, {0, 0, -1}, {1, 0, 0}); }
 	static V3 Flat(const V3& V) { return {V.Z, -V.X, -V.Y}; } // Lying() * V
 	static Pose Laid(const Bit& B, double X, double Z) { const V3 F = Flat(B.Mid); return {{X - F.X, Ground + B.Half.X - F.Y, Z - F.Z}, Lying()}; }
@@ -45,10 +46,10 @@ struct Bench {
 		for (int K = 0; K < SlotCount; ++K) { Shift[G][K] = {}; if (Own[G][K]) continue; const V3 M = Bits[K].Mid, H = Bits[K].Half, F = Fast[K], Z = NewSize[K]; Shift[G][K] = {(M.X + H.X * F.X) * (1 - Z.X), (M.Y + H.Y * F.Y) * (1 - Z.Y), (M.Z + H.Z * F.Z) * (1 - Z.Z)}; }
 		const double Far = Gun.P.Z - High.Y, Close = Gun.P.Z - Low.Y; // the edges of the gun, towards the wall and towards him
 		const auto Row = [&](std::initializer_list<int> L, double Edge, double Way, double From) { double All = -.045; for (int K : L) All += News[K].Half.Z * 2 + .045; double X = From - All / 2; for (int K : L) { const double W = News[K].Half.Z, H = News[K].Half.Y; Loose[K] = Laid(News[K], X + W, Edge + Way * (.030 + H)); X += W * 2 + .045; } };
-		if (bLong) { Row({SlotBarrel, SlotAction, SlotMagazine}, Far, -1, 0); /* the right hand takes the action: from the far left its sleeve would tear */ Row({SlotSight}, Close, 1, -.30); Row({SlotGrip}, Close, 1, .22); } else { Row({SlotAction, SlotBarrel, SlotSight}, Far, -1, 0); Row({SlotGrip, SlotMagazine}, Close - .075, 1, Wide * .5 + .085); } // on the side of the hand that takes them
+		if (bLong) { Row({SlotBarrel, SlotAction, SlotMagazine}, Far, -1, 0); /* the right hand takes the action: from the far left its sleeve would tear */ bBig = News[SlotGrip].Half.Z > .25; Row({SlotSight}, bBig ? Close + .20 : Close, 1, bBig ? 0 : -.30); Row({SlotGrip}, Close, 1, bBig ? .02 : .22); } else { bBig = false; Row({SlotAction, SlotBarrel, SlotSight}, Far, -1, 0); Row({SlotGrip, SlotMagazine}, Close - .075, 1, Wide * .5 + .085); } // on the side of the hand that takes them
 		const V3 Ways[SlotCount] = {{0, 0, -1}, {0, 1, 0}, {0, -1, 0}, bLong ? V3{0, -.35, 1} : V3{0, -1, .2}, OneHanded(G) ? V3{0, 0, -1} : V3{0, 1, 0}}; const double Less[SlotCount] = {Bits[0].Half.Z * 1.1 + .03, .07, Bits[2].Half.Y * 1.7 + .03, .09, OneHanded(G) ? Bits[4].Half.Z + .04 : .08};
 		for (int K = 0; K < SlotCount; ++K) Pull[K] = Ways[K] * Less[K]; }
-	void Drop(int Slot) { Gone = Laid(Bits[Slot], OneHanded(G) ? -.02 : .02, Gun.P.Z + (OneHanded(G) ? .175 : .17)); }
+	void Drop(int Slot) { if (bBig && Slot == SlotGrip) { Gone = Laid(Bits[Slot], .10, Gun.P.Z + .50); return; } Gone = Laid(Bits[Slot], OneHanded(G) ? -.02 : .02, Gun.P.Z + (OneHanded(G) ? .175 : .17)); }
 
 	static double Part(double T, double A, double B) { return Smooth(std::clamp((T - A) / (B - A), 0.0, 1.0)); }
 	static V3 Arc(const V3& A, const V3& B, double U, double High) { V3 P = Mix(A, B, U); P.Y += High * 4 * U * (1 - U); return P; }

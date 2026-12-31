@@ -358,7 +358,7 @@
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 209228,
+   "bytes": 209212,
    "muzzle": [
     0.494,
     0.0,
@@ -393,7 +393,7 @@
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 209404,
+   "bytes": 209420,
    "muzzle": [
     0.139,
     0.0,
@@ -812,6 +812,97 @@
    ],
    "bytes": 69324
   },
+  "SM_H_canal_new_action": {
+   "kind": "view",
+   "tris": 3102,
+   "lo": [
+    -0.028,
+    -0.05,
+    -0.009
+   ],
+   "hi": [
+    0.12,
+    0.0088,
+    0.0113
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 132428
+  },
+  "SM_H_canal_new_barrel": {
+   "kind": "view",
+   "tris": 7799,
+   "lo": [
+    0.112,
+    -0.0155,
+    -0.021
+   ],
+   "hi": [
+    0.554,
+    0.0156,
+    0.0156
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 311900
+  },
+  "SM_H_canal_new_magazine": {
+   "kind": "view",
+   "tris": 2628,
+   "lo": [
+    -0.02,
+    -0.0108,
+    -0.156
+   ],
+   "hi": [
+    0.0512,
+    0.0108,
+    0.0305
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 123148
+  },
+  "SM_H_canal_new_sight": {
+   "kind": "view",
+   "tris": 1928,
+   "lo": [
+    -0.088,
+    -0.0129,
+    0.005
+   ],
+   "hi": [
+    0.456,
+    0.0129,
+    0.0478
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 97116
+  },
+  "SM_H_canal_new_stock": {
+   "kind": "view",
+   "tris": 10356,
+   "lo": [
+    -0.4192,
+    -0.0233,
+    -0.147
+   ],
+   "hi": [
+    0.334,
+    0.0233,
+    0.0154
+   ],
+   "materials": [
+    "Hands_Hard",
+    "Hands_Leather"
+   ],
+   "bytes": 389724
+  },
   "SM_H_canal_shell": {
    "kind": "view",
    "tris": 292,
@@ -1211,7 +1302,7 @@
     "Hands_Hard",
     "Hands_Leather"
    ],
-   "bytes": 242572
+   "bytes": 242620
   },
   "SM_H_doorman_lever": {
    "kind": "view",

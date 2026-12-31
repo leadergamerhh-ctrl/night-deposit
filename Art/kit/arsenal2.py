@@ -174,7 +174,48 @@ def doorman_new():
     return G.build()
 
 
-NEW = {"sparrow": sparrow_new, "courier": courier_new, "doorman": doorman_new}  # make_guns.py hangs each new piece on the node of the old one
+CANAL_WOOD = [(-392, -30, -146, 18.6), (-360, -27, -140, 19.8), (-290, -24, -121, 20.6), (-225, -22, -101, 20.2), (-188, -20, -89, 19), (-165, -20, -85, 17.8), (-150, -21, -86, 16.8), (-134, -22, -86, 16.2), (-116, -19, -77, 16), (-98, -15, -64, 16.4), (-80, -9, -52, 17.6), (-55, -7, -48, 19.6), (-20, -7.5, -48, 21.4), (60, -8, -49, 22.4), (120, -6, -46, 22), (190, -3, -41, 20.6), (270, 0, -35, 18.8), (324, 1, -30, 17), (334, -2, -26, 14)]
+
+
+def canal_new():
+    """The five for the Canal: red wood with a pad and a rest for the cheek, thirty in the box, a cone at the muzzle. The hands find everything where it was."""
+    G = Gun("CanalNew"); P, W, D = "G_Blued", "G_BluedWorn", "G_SteelDark"
+    # barrel: cooling rings behind the band, a slotted cone at the end that hides the flash
+    r = G.part("barrel"); tube(r, 112, 506, 10.2, 7.9, 3.9, P, W, deep=60); r.add(lathe(fil([(7.6, 0), (11.4, 0), (11.4, 26), (10, 28), (7.6, 28)], 1, 2), 28, True), P, AX(462), .4, 1, W)
+    for i in range(9): r.add(lathe(fil([(7.4, 0), (12.2 - i * .18, 0), (12.2 - i * .18, 2.6), (7.4, 2.6)], .5, 1), 30, True), P, AX(410 + i * 5.4), sharp=40)
+    r.add(lathe([(0, 0), (5.8, 0), (5.8, 74), (4.6, 78), (0, 78)], 20), P, AX(330, -13.5), .3, 1, W); r.add(hull([(390, 15, 6, -21, 4, 5), (404, 15, 6, -21, 4, 5)], 4), P, None, .8, 1, W)
+    slots = [(hull([(516, 3.4, 60, 0, 1.2, 1.2), (548, 3.4, 60, 0, 1.2, 1.2)], 2), RX(60 * i + 30)) for i in range(6)]
+    r.add(lathe(fil([(4.4, 0), (10.4, 0), (10.4, 12), (15.6, 52), (15.6, 56), (12.6, 56), (5.4, 14)], .6, 1), 36, True), P, AX(498), .4, 1, W, cuts=slots, cutmat=D, limit=44); r.add(torus(10.6, .8, 32, 6), "G_Brass", AX(501))
+    # sight: a white bead in a hood in front, a broad disc with a small hole behind
+    s = G.part("sight"); s.add(hull([(437, 15, 13, 5, 2, 2), (455, 15, 13, 5, 2, 2)], 3), P, None, .5, 1, W); s.add(hull([(-88, 20, 18, 11, 1, 1), (-68, 20, 18, 11, 1, 1)], 2), P, None, .5, 1, W)
+    s.add(lathe(fil([(9.6, 0), (11.2, 0), (11.2, 20), (9.6, 20)], .5, 1), 36, True), P, AX(436, 36.6), sharp=40); s.add(ext(fil([(-4, 10), (4, 10), (2.6, 28), (-2.6, 28)], .5, 1), 3, -1.5), P, T(446, 0, 0), .3, 1, W); s.add(lathe([(0, 0), (1.3, 0), (.9, 22.6), (0, 23)], 10), "G_Steel", T(446, 13, 0) @ RX(-90)); s.add(ball(1.9, 12, 8), "G_White", T(446, 36.6, 0))
+    for t in (-1, 1): s.add(ext(fil([(-7, 10), (7, 10), (5, 25, 3), (-5, 25, 3)], 1, 3), 2.0, -1.0), P, T(-78, 0, t * 9.4), .4, 1, W); s.add(lathe(fil([(0, 0), (3.2, 0), (3.2, 2.2), (0, 2.6)], .5, 1), 18), "G_Brass", T(-78, 18.5, t * 10.4) @ flip(t))
+    s.add(lathe(fil([(6.4, 0), (7.9, 0), (7.9, 2.6), (6.4, 2.6)], .4, 1), 40, True), P, AX(-79.3, 36.6), sharp=40); s.add(ext(rect(3.4, 12, .8, 2), 2.4, -1.2), P, T(-78, 24, 0) @ RY(90))
+    # action: a bright bolt and rod, a big round knob of brass
+    k = G.part("action"); k.add(lathe(fil([(0, 0), (8.4, 0), (8.4, 84), (6, 88), (0, 88)], .6, 1), 26), "G_NickelBright", AX(-28), .3, 1); [k.add(torus(8.3, .5, 26, 5), D, AX(-14 + i * 5)) for i in range(5)]; k.add(hull([(30, 5, 6, -6, 1.5, 1.5), (120, 4, 3, -6, 1.5, 1.5)], 2), "G_Satin", T(0, -3, 16.4), .5, 1, "G_NickelBright")
+    k.add(sweep(cr([(44, 0, 14), (43, 0, 22), (39, 1, 31), (34, 2, 37)], 5), 4.6, 12, scale=lambda t: 1.1 - .2 * t), "G_NickelBright"); k.add(lathe(fil([(0, 0), (5, 0), (9.4, 4, 2), (10, 9, 3), (7, 15, 3), (0, 16)], 1, 3), 26), "G_Brass", T(35.6, 1.6, 34) @ RY(-24), sharp=60)
+    # magazine: thirty rounds, curved like a banana
+    m = G.part("magazine", (66, -48, 0)); path = curve([(66, -26), (66.6, -58), (71, -104), (80.5, -150), (95, -193)], 5)
+    def ring(x, y, a, X, Z_, f): c, n = math.cos(a), math.sin(a); return [(x + u * c, y + u * n, z) for u, z in fil([(-X, -Z_), (X, -Z_), (X, Z_), (-X, Z_)], f, 3)]  # noqa: E306, E704
+    tilt = lambda i: math.atan2(path[min(i + 1, len(path) - 1)][0] - path[max(i - 1, 0)][0], -(path[min(i + 1, len(path) - 1)][1] - path[max(i - 1, 0)][1]))  # noqa: E731
+    m.add(loft([ring(x, y, tilt(i), 20, 9, 3) for i, (x, y) in enumerate(path)]), P, None, .5, 1, W, sharp=40); e = V(path[-1]); a_ = tilt(len(path) - 1); d = V((math.sin(a_), -math.cos(a_)))
+    m.add(loft([ring(*(e + d * q), a_, 22.4, 10.8, 3) for q in (-3, 4)]), "G_Brass", None, .8, 1, "G_Brass"); cartridge(m, AX(50, -22, 3), 4.6, 32, 9)
+    for t in (-1, 1): [m.add(sweep([(x + u * math.cos(tilt(i)), y + u * math.sin(tilt(i)), t * 9) for i, (x, y) in enumerate(path) if i > 5], 1.4, 6), W) for u in (-9, 0, 9)]
+    # stock: red wood, a rest for the cheek, a pad of rubber behind a line of brass
+    w = G.part("stock"); wood = stock(CANAL_WOOD)
+    ch = (hull([(-104, 30.4, 60, -17.6, 1, 6), (116, 30.4, 60, -17.6, 1, 6)], 4), None); ch2 = (hull([(100, 23, 60, -9, 1, 10), (420, 23, 60, -9, 1, 10)], 5), None); hole = (hull([(44, 20.6, -20, -90, 2, 2), (88, 20.6, -20, -90, 2, 2)], 2), None)
+    w.add(wood, "G_RedWood", None, cuts=[ch, ch2, hole], cutmat="G_RedWood", sharp=40); w.add(loft([oval(x, y, h, z, 30, 2.5) for x, y, h, z in curve([(-352, -40, 14, 15), (-340, -34, 22, 18.4), (-290, -29, 25, 19.6), (-236, -29, 23, 19.2), (-216, -34, 15, 16)], 4)]), "G_BlackHorn", None, sharp=60)
+    for t in (-1, 1): [w.screw(2.6, T(x, -36, t * 19.2) @ flip(t), "G_Brass") for x in (-316, -254)]; [w.add(sweep([(x, y0 + (x + 150) * .5, t * (17.6 - abs(x + 148) * .006)) for x in range(-164, -131, 4)], .55, 5), "G_RedWoodInk") for y0 in range(-66, -36, 5)]
+    w.add(loft([[(x, .5 + 13.4 * math.sin(t) * k_, 16.4 * math.cos(t) * k_) for t in [math.pi * i / 16 for i in range(17)]] + [(x, .5, 11.6 * math.cos(t) * k_) for t in (math.pi, 0)] for x, k_ in curve([(120, .90), (124, 1), (220, .98), (318, .90), (324, .82)], 2)]), "G_RedWood", None, sharp=50)
+    for t in (-1, 1): [w.add(sweep([(x, -13 - i * 4.4, t * (22.9 - i * .4 - max(0, x - 110) * .016)) for x in range(140, 291, 10)], .9, 5), "G_RedWoodInk") for i in range(5)]
+    w.add(loft([oval(x, -88, h, z, 30, 2.35) for x, h, z in ((-389, 58.6, 19.0), (-393, 58.8, 19.2))]), "G_Brass", None, .4, 1, sharp=45); w.add(loft([oval(x, -88, h, z, 30, 2.35) for x, h, z in ((-393, 58.4, 19.0), (-396, 59, 19.6), (-414, 58, 19.4), (-419, 54, 16.6))]), "G_Rubber", None, .6, 1, sharp=60)
+    for y in range(-128, -47, 9): w.add(box(1.2, 30, 2.6, 0, 0, 0), D, T(-419.2, y, 0) @ RY(90), .2)
+    w.add(hull([(318, 38, 15.4, -32, 14, 14), (330, 37, 15.0, -31, 14, 14)], 6), "G_Brass", None, .8, 1, "G_Brass", sharp=50)
+    w.add(sweep(cr([(322, -36, 0), (270, -58, -8), (170, -92, -14), (40, -122, -15), (-90, -132, -13), (-200, -122, -10), (-292, -84, -6)], 6), fil([(-1.2, -8), (1.2, -8), (1.2, 8), (-1.2, 8)], .5, 1), up=(0, 0, 1)), "G_LeatherEdge", None, sharp=50)
+    return G.build()
+
+
+NEW = {"sparrow": sparrow_new, "courier": courier_new, "doorman": doorman_new, "canal": canal_new}  # make_guns.py hangs each new piece on the node of the old one
 
 
 # ------------------------------------------------------------------------------------------------ the Doorman
@@ -232,7 +273,7 @@ def canal():
     m = G.part("magazine", (66, -48, 0)); q = curve([(66, -26), (66.4, -52), (67.6, -88), (69.6, -124)], 3); m.add(loft([[(x + u, y + u * .04, z) for u, z in fil([(-20, -9), (20, -9), (20, 9), (-20, 9)], 3, 3)] for x, y in q]), P, None, .5, 1, W, sharp=40)
     m.add(loft([[(x + u, y + u * .04, z) for u, z in fil([(-22, -10.6), (22, -10.6), (22, 10.6), (-22, 10.6)], 3, 3)] for x, y in ((69.5, -122), (69.9, -128))]), P, None, .8, 1, W); cartridge(m, AX(50, -22, 3), 4.6, 32, 9)
     for t in (-1, 1): [m.add(sweep([(66 + u + .00022 * (y + 40) ** 2, y, t * 9) for y in (-64, -78, -92, -106, -116)], 1.4, 6), W) for u in (-9, 9)]
-    w = G.part("stock"); wood = stock([(-392, -30, -146, 18.6), (-360, -27, -140, 19.8), (-290, -24, -121, 20.6), (-225, -22, -101, 20.2), (-188, -20, -89, 19), (-165, -20, -85, 17.8), (-150, -21, -86, 16.8), (-134, -22, -86, 16.2), (-116, -19, -77, 16), (-98, -15, -64, 16.4), (-80, -9, -52, 17.6), (-55, -7, -48, 19.6), (-20, -7.5, -48, 21.4), (60, -8, -49, 22.4), (120, -6, -46, 22), (190, -3, -41, 20.6), (270, 0, -35, 18.8), (324, 1, -30, 17), (334, -2, -26, 14)])
+    w = G.part("stock"); wood = stock(CANAL_WOOD)
     ch = (hull([(-104, 30.4, 60, -17.6, 1, 6), (116, 30.4, 60, -17.6, 1, 6)], 4), None); ch2 = (hull([(100, 23, 60, -9, 1, 10), (420, 23, 60, -9, 1, 10)], 5), None); hole = (hull([(44, 20.6, -20, -90, 2, 2), (88, 20.6, -20, -90, 2, 2)], 2), None); slit = (hull([(-318, 90, -72, -84, 5, 5), (-268, 90, -70, -82, 5, 5)], 3), None)
     w.add(wood, "G_Walnut", None, cuts=[ch, ch2, hole, slit], cutmat="G_Walnut", sharp=40)
     w.add(loft([[(x, .5 + 13.4 * math.sin(t) * k, 16.4 * math.cos(t) * k) for t in [math.pi * i / 16 for i in range(17)]] + [(x, .5, 11.6 * math.cos(t) * k) for t in (math.pi, 0)] for x, k in curve([(120, .90), (124, 1), (220, .98), (318, .90), (324, .82)], 2)]), "G_Walnut", None, sharp=50)
