@@ -2,14 +2,14 @@
 
 Night Deposit is built through the ten phases of `Docs/WORLDFORGE.md`, in order. A phase starts only when the gate before it is passed. Status rests on evidence, not intent. Phases 1 and 2 were judged on the browser version. From phase 3 on every phase is made and judged in Unreal, by the owner's order of 2026-12-29: here in the rules, the browser bench and the Unreal code, and at last on the owner's PC. Everything in Unreal stays **unverified** until it has run there. Record of version 1: `Docs/PROGRESS_V1.md`.
 
-**Current step (2026-12-31):** phase 3 is passed. Phase 4, step 1, the heist and the hunt, has begun (`Docs/PHASE4.md`).
+**Current step (2026-12-31):** phase 3 is passed. Phase 4, step 1, the heist and the hunt, is **in progress**: all parts are joined and pass their checks here; it has not run in Unreal, and no tester has judged it yet (last section of this page, `Docs/PHASE4_STEP1.md`).
 
 | Phase | Gate for version 2 | Evidence | Missing |
 |---|---|---|---|
 | 1 Vision | **Passed** 2026-12-28 | `GAME_CARD.md` version 2 written from the owner's answers. `DESIGN.md`: hook, loop at three scales, three pillars, world, palette, sound, 16.7 ms budget; every scope item names its pillar | Nothing |
 | 2 Movement, camera, controls | **Passed** 2026-12-29 (browser, `f46d832`) | Two testers who built nothing passed both halves: 0 bad of about 136,000 pictures while driving and 85,000 at doors, lids and gates; 0 cars stuck or in one another in 12 h of blind driving; loud job home with keys and with a make-believe controller. Checks: player rules 171 of 171, world rules 3954 of 3954, car rules 619 of 619, rules on foot 289 of 289, browser checks 538 of 538 (`Web/tests/phase2/run.sh`): metrics below; camera never in or behind anything that is drawn, and no longer left hanging high for long; a stuck car comes free by itself; every car that is drawn is solid and every solid one is drawn; every input answered in the next picture, also while his hands are busy; no car drives into another; whole loud job to the hideout with keys and with a make-believe controller | A person has to play it: feel is judged from pictures and numbers only. A real controller and a real graphics card were not available. See "Still weak" below. Unreal **unverified** |
 | 3 Map and world | **Passed** 2026-12-31 (rules, Unreal code, and in Unreal on the owner's PC) | **Graph** (`DESIGN.md`): 10 areas; 18 links measured, 15 with a second way round (the other three are single front doors: shop, cafe, hotel); `world_tests` 26,221 passed, 6,000 random walks, 0 stuck; 24 spots among furniture need a climb to leave, all can be left. All 61 places from one another with a heavy bag: 3,658 walks, 0 failed; 150 blind walks and 40 blind drives, 0 stuck; put outside the town 40 times on foot and 30 by car, 0 lost. **Distances:** car home from the street 138, 130 or 118 m, from the alley 157 or 101 m; with the gate or the back gate shut 12 of 12 drives still arrive; shop to square 78 m; police start 21 to 75 m away; cover 6.5 m at most. **Jobs:** 13 ways in and out, 78 whole jobs by the rules, 0 stuck. **By real keys:** loud job to the garage with the car in the alley (keys, controller) and in the street, home on foot, six starts home by car, 17 places of the garage and out at the back; phase 2 suite all passed (two of its checks moved to another place: one stood against a closed door, one picked a car that was driving past). **Junctions:** a readable goal from 44 places, 84 of 84 checks. **Unreal code (2026-12-30, 00:00 UTC):** `game_check` 3,267, trial 10,435, screen 13,315, sound 1,268, effects 59,164, hands 176,781, people 9, town plan, `nr_town_check.py`, `check_street.py`, `check_game.py`: all passed. Compiled against pretended headers and played there: a quiet job paid ($707), a loud one paid ($333), one arrest, a walk with the garage: every check passed. Rain: 0 drops inside garage, shop or car, 1.03 million outside, in 373 looks. Models of the four landmarks exported, town exported again. **Critic's walk, five weakest, mended:** a car in the gate shut it for people; a truck closed a lane; both crossings on Cannery Street and the end of the Cut showed no goal; the loading yard hid its ways out; street names covered one another | A person has to play one whole loud job in Unreal: sound, feel, difficulty. Officers getting back into their car after a hunt: held by `AfterTheHunt()`, not seen on the PC in five tries. A car left in the middle of a crossing blocks it for minutes (accepted). See "Phase 3, the gate" below |
-| 4 Gameplay and AI | Not started | Quiet half from version 1: 224 rule checks passed, 720 simulated heists without a dead end | |
+| 4 Gameplay and AI | **In progress**, step 1 joined 2026-12-31 (rules and Unreal code; not run in Unreal) | Last section of this page and `Docs/PHASE4_STEP1.md` | The run on the PC, testers who built nothing, steps 2 and on (`Docs/PHASE4.md`) |
 | 5 Graphics | Not started | Seven asset families finished in Blender | |
 | 6 Animation and game feel, 7 Audio and music, 8 Interface, saving, accessibility, 9 Wow layer, 10 Performance, testing, release | Not started | | |
 
@@ -377,3 +377,33 @@ Handed on to phase 4: loud by keys on normal is hard for the test player; runnin
 - Phase 6: a swinging inner door can come within 3 cm of the middle of his body at 30 pictures a second; the revolver's loading arm and sleeve hide it for about a fifth of the time; long guns float in a climb; the submachine gun's drum fills the lower picture when aiming; no arms are seen in an empty-handed slide; the hand is bare and pale in a climb although he wears gloves.
 - Phase 8: text is small at 1920x1080 unless the text size is raised; after an arrest the drill card stays on the screen.
 - Unreal: the shop needs a fresh export (front door, drill, new leaves).
+
+## Phase 4, step 1: the heist and the hunt (2026-12-31), in progress
+
+Five parts (heist, police, hunt, city, bots) and the Game designer's work are one game now. **Nothing of the joined version has run in Unreal;** what only the PC can show stands in `Docs/UNREAL_GAME.md`. What is there, change by change: `Docs/PHASE4_STEP1.md`.
+
+**Numbers from test players** (60 jobs of each plan and level, seeds from 80000, the ones the balance was set by; before this step in brackets):
+
+| | easy, clumsy | normal, decent | hard, expert |
+|---|---|---|---|
+| Leaves with the minimum | 85.4 % (100), aim 70 to 90 | 69.6 % (86), aim 55 to 75 | 56.2 % (18), aim 35 to 60 |
+| Share of the crew in the damage | 41 % (60) | 36.5 % (53), aim about 40 | 36 % (41) |
+| Never drill, share of the pay of a loud job | 18 % | 26 % | 29 % (over 300) |
+| Longest with nothing to do, aim 20 s | 16.2 s (40) | 17.8 s (68) | 17.8 s (54) |
+
+A run on seeds nobody had used follows.
+
+Hunts, normal, 100 without an attack: none over 6 minutes (longest 321 s, before 1,324), none without an end, 10.9 s at most in the squeeze (27), 3.1 s at most standing beside police. Being thrown out of the car, walking round a car: 0 of 48 rows too long.
+
+**Checks, all run here on the joined files:** `Tests/run.sh` 27 lines, all pass; with `LIMITS=1` the six long lines pass too. `game_check` 27,292 passed, 0 failed, 0 differences to `bridge_job.cpp`, 3 of 3 nights played through the keys paid ($619, $348, $148). `trial_check` 10,447. `check_game.py`, `check_street.py`, `check_ways.py`, `check_doors.py`, `check_solid.py` pass. Hands 179,395 right, screen 12,688, effects 59,037, none wrong. Sound (1,237) and people (9) passed before the hiding places became solid, not again since. The changed C++ was compiled only by these checks and against pretended headers, where six files fail for calls the headers do not know.
+
+**Three checks were changed because their limit was chance or a slip, not a fault of the game:** the crowd in front of him may last 8 s instead of 6 (over 25 seeds the code before the join reached 7.6 s, now 6.9 s); a single test ride of a whole night may also end with a lost job, not only an arrest (the same way with 12 seeds: 11 home); two men are now sent over the roof on purpose instead of waiting for chance (16 of 16 get down).
+
+**The five weakest moments, found by playing the joined version with test players, and what was done:**
+1. A shoot-out was the safest way home, because police in the city hardly fired. They answer now for ten seconds after each shot; one of them falls after two hits.
+2. The first fist fight always ended a quiet job: the watchman struck and pressed the alarm at once. He cannot do both now. Decent quiet jobs that turn loud: 67 % before, 13 % after.
+3. All four on the ground was the end on the spot. Once in a job one of the crew gets up by himself (not on hard).
+4. Hiding places lay in trucks and before doors that do not exist. All thirteen are settled, eight have a solid piece of their own.
+5. The way home ate half of the loud nights. Who beat back a wave has fewer cars behind him: ride 351 s before, 274 s after.
+
+**Weak:** staying in the back of the shop through every wave works in 8 % on normal and 2 % on hard. About 45 % of whole loud nights on normal end without the money at home (40 nights, measured before the last repair of the hiding places). Test players are not people: feel, fairness and the first minute are unjudged. The balance was tuned by the same people who built it; testers come next.

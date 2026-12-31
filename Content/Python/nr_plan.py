@@ -3,6 +3,7 @@ Everything comes from Art/kit_data/district.json, which also makes the collision
 import json
 import math
 import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORE = (-40, -36, 72, 72)            # the block of the shop and the streets around it, in full detail
@@ -146,6 +147,17 @@ def seed(b):
     return round((b["x"] * .137 + b["y"] * .311 + b["v"] * .27) % 1, 4)
 
 
+def nooks():
+    """The pieces he can hide behind. Where they stand is a rule of the game: Core/NRNooks.h, the lines that end with true. The foot of the middle at the wall, the open end along +x."""
+    with open(os.path.join(ROOT, "Source", "NickelRain", "Core", "NRNooks.h"), encoding="utf-8") as f:
+        rows = re.findall(r'\{(-?[\d.]+)f, (-?[\d.]+)f, ENook::(\w+), "[^"]*", (-?[\d.]+)f, (-?[\d.]+)f, true\}', f.read())
+    out = []
+    for x, y, kind, a, b in rows:
+        x, y, a, b = float(x), float(y), float(a), float(b)
+        out.append(put("SM_Nook_" + kind, round(x - b * .38 - a * .51, 3), round(y + a * .38 - b * .51, 3), 0, round(math.degrees(math.atan2(a, -b)), 1)))
+    return out
+
+
 def town(d, meshes):
     """Every thing of the whole town: name of the model, place, turn, and the seed of a house. j: a traffic light of that junction. No cars: the code shows them."""
     new = lambda n: n + "_New" if grown(d) and n + "_New" in meshes else n
@@ -164,6 +176,7 @@ def town(d, meshes):
             out.append(put("SM_Shut_" + b["kind"], b["x"], b["y"], 0, b["yaw"]))
     for p in d["props"]:
         out.append(put(new(p["n"]), p["x"], p["y"], p["z"], p["yaw"], p.get("sx", 1), **({"j": p["j"]} if "j" in p else {})))
+    out += [n for n in nooks() if n["n"] in meshes]
     return out
 
 

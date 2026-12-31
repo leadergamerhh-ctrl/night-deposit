@@ -54,6 +54,7 @@ struct CarPic { // one car, driven, parked or of the job; the numbers of Drive::
 	float Slip = 0.f, FrontSlip = 0.f, Throttle = 0.f, Rpm = 0.f, Impact = 0.f, FromX = 0.f, FromY = 0.f, Braking = 0.f, Health = 1.f, VX = 0.f, VY = 0.f, Spin = 0.f;
 	int Gear = 1, Surface = 0, Bags = 0, Flags = 0; bool bHand = false; // Surface: 0 road, 1 pavement, 2 alley or yard
 	bool Has(ECarFlag F) const { return (Flags & F) != 0; }
+	bool Lit(float Lamps) const { return Has(CarLamps) && !Has(CarDead) && Lamps > .15f + .5f * float(((Id % 97) * 37 + 11) % 97) / 97.f; } // are its headlamps on at this hour? Lamps: DayShow::Lamps. At dusk one driver after the other switches them on, by day none
 };
 struct Thing { int Id = 0; nr::EThing Kind = nr::EThing::Bag; float X = 0.f, Y = 0.f, Z = 0.f, Yaw = 0.f, State = 0.f; }; // as Job::EachThing says it, Z with the ground added. Gas and Smoke: Yaw is the radius, State the seconds left. SquadCar and GetawayCar are in Cars instead
 struct Horse { float X = 0.f, Y = 0.f, Yaw = 0.f; bool bBroken = false; }; // a sawhorse of a roadblock

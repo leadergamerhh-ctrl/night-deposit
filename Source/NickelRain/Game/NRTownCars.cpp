@@ -160,9 +160,9 @@ void ANRTown::ShowCars(const nrg::Moment& M)
 		if (!Id) continue;
 		const nrg::CarPic& C = M.S.Cars[size_t(I)];
 		A->Show(nrg::ShowOf(C));
-		const bool bDead = C.Has(nrg::CarDead);
-		A->Shell->SetCustomPrimitiveDataFloat(0, C.Has(nrg::CarLamps) && !bDead ? 1.f : 0.f);
-		A->Shell->SetCustomPrimitiveDataFloat(1, bDead ? 0.f : (C.Has(nrg::CarLamps) ? .35f : 0.f) + FMath::Clamp(C.Braking, 0.f, 1.f));
+		const bool bDead = C.Has(nrg::CarDead), bLit = C.Lit(M.Game.Day.Lamps); // no headlamps by day
+		A->Shell->SetCustomPrimitiveDataFloat(0, bLit ? 1.f : 0.f);
+		A->Shell->SetCustomPrimitiveDataFloat(1, bDead ? 0.f : (bLit ? .35f : 0.f) + FMath::Clamp(C.Braking, 0.f, 1.f));
 		A->Shell->SetCustomPrimitiveDataFloat(2, C.Has(nrg::CarSiren) && !bDead ? nrw::Beacon(W->Time, C.Id, M.Opt.bFlash) : 0.f);
 		if (M.View.bCabin && (C.Has(nrg::CarMine) || Waits(M, C))) Inside = A;
 		if (!C.Has(nrg::CarMine) || C.Model == nr::EAuto::Truck) continue;
@@ -186,8 +186,9 @@ void ANRTown::ShowCarLamps(const nrg::Moment& M)
 		const nrg::CarPic& C = M.S.Cars[size_t(K)];
 		if (!C.Id || C.Tip != 0.f || C.Has(nrg::CarDead)) continue;
 		const float D = C.Has(nrg::CarMine) ? -1.f : float(std::hypot(C.X - E.X, C.Y - E.Y));
-		if (C.Has(nrg::CarLamps) && D < 70.f) Lit.push_back({D, K});
-		if ((C.Has(nrg::CarLamps) || C.Braking > .1f) && D < 30.f) Stops.push_back({D, K});
+		const bool bLit = C.Lit(M.Game.Day.Lamps);
+		if (bLit && D < 70.f) Lit.push_back({D, K});
+		if ((bLit || C.Braking > .1f) && D < 30.f) Stops.push_back({D, K});
 		if (C.Has(nrg::CarSiren) && D < 60.f) Red.push_back({D, K});
 	}
 	nrw::Nearest(Lit, size_t(M.Opt.Quality <= 0 ? 2 : HeadLamps));
@@ -208,7 +209,7 @@ void ANRTown::ShowCarLamps(const nrg::Moment& M)
 		if (!bOn) continue;
 		const nrg::CarPic& C = M.S.Cars[size_t(Stops[size_t(K)].I)];
 		Tails[K]->SetWorldLocation(NRTownTo::At(On(C, -2.95f, 0.f, .7f)));
-		Tails[K]->SetIntensity((C.Has(nrg::CarLamps) ? 1.5f : 0.f) + 5.f * FMath::Clamp(C.Braking, 0.f, 1.f));
+		Tails[K]->SetIntensity((C.Lit(M.Game.Day.Lamps) ? 1.5f : 0.f) + 5.f * FMath::Clamp(C.Braking, 0.f, 1.f));
 	}
 	for (int32 K = 0; K < Beacons.Num(); ++K)
 	{

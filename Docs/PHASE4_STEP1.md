@@ -1,56 +1,47 @@
-# Phase 4, step 1: the heist and the hunt (contract)
+# Phase 4, step 1: the heist and the hunt
 
-Written 2026-12-31 from the code as it is. The plan is `Docs/PHASE4.md`, the wishes stand in `Docs/JOB_SPEC.md` 11 and 16, the reasons in `Docs/HEIST_LESSONS.md` and `Docs/REFERENCES.md`. Five builders (HEIST, POLICE, HUNT, CITY, BOTS) work side by side here, the Game designer (GD) on the PC. **Nobody changes a file of somebody else;** what you need from it goes into your report.
+Written 2026-12-31 as the contract of five builders, corrected the same day after their parts were joined: sections 1 and 2 say what is there now, section 4 stays the design, section 6 names what the join changed in it. Nothing of this step has run in Unreal yet except what the Game designer built (`Docs/PC_RUN_4.md`). The plan is `Docs/PHASE4.md`, the wishes stand in `Docs/JOB_SPEC.md` 11 and 16, the reasons in `Docs/HEIST_LESSONS.md` and `Docs/REFERENCES.md`. Five builders (HEIST, POLICE, HUNT, CITY, BOTS) work side by side here, the Game designer (GD) on the PC. **Nobody changes a file of somebody else;** what you need from it goes into your report.
 
 ## 1. The twenty changes, checked in the code
 Core files without the `NR` and `.h`. "Done" means: the rule is there. How well it plays is for the testers.
 
 | # | Change | State | Proof, and what is missing |
 |---|---|---|---|
-| 1 | Drill never the goal while there is work | done | `Goal`, JobPeople:126. The 20 s rule has no test: HEIST |
-| 2 | Break the wave by fighting | changed | `EndWave` JobPolice:81, `Fell` :77. The longer pause is 8 s, not 10. The number for the screen was missing, now `Front.Nerve` |
+| 1 | Drill never the goal while there is work | done | `Goal` JobPeople, small steps `EStep` JobPlan. Longest time with nothing to do in the limits of `job_sim`: section 2 |
+| 2 | Break the wave by fighting | changed | `EndWave`, `Fell` JobPolice. The longer pause is 8 s, not 10. On the screen: `Front.Nerve` |
 | 3 | One new problem in each wave, lineman | done | `Compose` JobPolice:45: riot, gasser, marksman, Bulldog. Lineman after 20 s :100 |
 | 4 | Hits stop people | done | `HurtCop` JobPolice:256 |
-| 5 | Crew helps by itself | done | `ThinkMate` JobCrew:42. Not proven: Bulldog down in 12 s |
+| 5 | Crew helps by itself | done | `ThinkMate` JobCrew. Bulldog down in 10.3 s on average, 13.3 s at most (24 fights, before the last balance) |
 | 6 | The captain telephones | done | `Trade` JobPolice:87, phone :118 |
 | 7 | Last push | done | JobPolice:114 to 117 |
 | 8 | Car called at half the drill | done | JobPeople:64, `CallCar` JobPolice:95 |
 | 9 | Slide, climb, lean | done | `StepLegs` JobPlayer:11 |
 | 10 | Ammunition and courage | done | JobPlayer:266, JobPolice:79 |
-| 11 | Arrest is not the end alone | done | `Standing` JobCrew:10, JobPolice:119 |
-| 12 | Specialists announce themselves | partly | Cue and crew line in `Spawn` JobPolice:70, throw 1.2 s :194, power cut 6 s :241. Missing: 1.5 s from the call-out to the first act (POLICE), own sounds and the dip of the music (GD) |
+| 11 | Arrest is not the end alone | done | `Standing` JobCrew. New: when all four lie, one of the crew gets up by himself, once in a job, not on hard (`Job::LastOne`) |
+| 12 | Specialists announce themselves | rules done | `Siege.MayAct` JobPolice: 1.5 s from the call-out to the first act, `SpecialActs`. Own sounds and the dip of the music: GD, to be heard on the PC |
 | 13 | Loud pays | done | JobPeople:114: 5 % for each wave survived, up to 20 % |
-| 14 | Five things change with the seed | partly | Car side and first attack JobPolice:29, marksman's post :72. Missing: furs in 4 places, fuse lever in 2 (HEIST). "Try again" keeps the seed: new, `Flow::Again` |
-| 15 | Clear the way for the car | **missing** | HEIST |
-| 16 | Squads from one side | changed | JobPolice:66: four men from one side, then the other. Missing: 20 s from one side, two sides only from wave 3 and announced (POLICE) |
-| 17 | Quiet work counts | partly | Line JobPolice:97, watchman as hostage :19 to :28. Missing: proof that crew, drill and full ammunition are inside within 8 s (HEIST) |
-| 18 | First trespass: walked out | **missing** | `bStaff` JobPlayer:142 only lets the watchman see him; the cue `StaffOnly` is never sent (HEIST) |
+| 14 | Five things change with the seed | done | `JobPlan::Begin`: furs in 4 pairs of places, lever in 2, side of the car, first attack, marksman. `Flow::Again` keeps the seed |
+| 15 | Clear the way for the car | done | `Twist.Bar` JobPlan: a van to roll (3 s), a chained gate to cut (4 s), or nothing. After 25 s the crew does it |
+| 16 | Squads from one side | done | Side for 20 s, `SquadTurns` 3 s ahead, two sides only from wave 3: `front_tests` |
+| 17 | Quiet work counts | done | Crew inside at most 1.7 s after the alarm, guns full at most 6.7 s: `plan_tests` |
+| 18 | First trespass: walked out | done | `Plan.Staff` JobPlan: 6 s warning, then alarm and a known face |
 | 19 | Recoil you can learn | done | `KickPath` Guns:40 |
 | 20 | Doctor's bag gives back a down | done | `UseDoctor` JobPlayer:351 |
 
-## 2. Today's numbers (test players, 2026-12-31, before any change)
-**Jobs**, `job_sim 60 L S`, 60 of each style. "Three styles" are quiet, loud and mixed: 180 jobs.
+## 2. Numbers after the join (test players)
+**Jobs**, `LIMITS=1 bash Tests/run.sh`: 60 of each plan, seeds from 80000. **The balance was set by looking at these seeds,** so they flatter it; A run on seeds nobody had used follows. In brackets: before this step.
 
 | | easy, clumsy | normal, decent | hard, expert |
 |---|---|---|---|
-| Three styles leave with the minimum | **100 %** (aim 70 to 90) | **86 %** (aim 55 to 75) | **18 %** (aim 35 to 60) |
-| Share of the crew in the damage | 60 % | **53 %** (aim about 40) | 41 % |
-| Pay: loud / camping / never drill / run at once | 523 / 530 / 114 / 82 $ | 839 / 385 / 203 / 123 $ | **89 / 0 / 303 / 183 $** |
-| Longest gap with nothing to do | 40 s | **68 s** (aim 20) | 54 s |
+| Leaves with the minimum | 85.4 % (100; aim 70 to 90) | 69.6 % (86; aim 55 to 75) | 56.2 % (18; aim 35 to 60) |
+| Share of the crew in the damage | 41 % (60) | 36.5 % (53; aim about 40) | 36 % (41) |
+| Best plan against the next, in pay (at most 2) | 1.7 | 1.1 | 1.6 |
+| Never drill, share of the pay of a loud job | 18 % | 26 % | 29 % |
+| Longest with nothing to do (aim 20 s) | 16.2 s | 17.8 s | 17.8 s |
 
-So easy is too easy and hard too hard. **On hard whoever never drills earns three times as much and always gets away:** the drill has to pay there too. Never drilling and running at once succeed in 100 % everywhere, probably because the first patrolmen are too few to matter (a guess, not measured).
-
-**Way home**, `drive_sim 60 L S`, cut at 300 s, street and alley: easy, new driver 75 and 77 %; normal, decent 60 and 57 %; hard, expert 48 and 53 %.
-**Whole hunts**, `hunt_sim 60 L 1` (new), decent driver, 30 minutes at most, thrown out he runs on:
-
-| | easy | normal | hard |
-|---|---|---|---|
-| Middle / 9 of 10 / longest | 116 / 239 / 768 s | 197 / 432 / **1,324 s** | 280 / 1,504 / **over 1,800 s** |
-| Over 6 minutes | 3 of 60 | **8 of 60** | **22 of 60** (4 without an end) |
-| Longest in the squeeze (`Boxed` above 0) | 21 s | **27 s** | 21 s |
-| Standing beside police while wanted | 6 s | 8 s | 6 s |
-
-**Standing still**, `hunt_sim --stand`: 8 places, 3 levels, 4 seeds each: always arrested, at most 14 s beside police. At (-70, 68) it took 4 to 6 s, so the 880 s of the phase 3 tester did **not** come back this way; he was thrown out of the car there with three police cars near, and that start is still to be tried (HUNT). **Walking round a car**, `--turn`: up to 73 s at (89, 36), 63 s at (-70, 68), 27 s at (4, -20). That is the hole.
+**Hunts** without an attack, normal, decent, 100 of them (`hunt_sim --limits 20 3000`): none over 6 minutes, longest 321 s (before: 8 of 60, longest 1,324 s), none without an end, longest in the squeeze 10.9 s (27), longest standing beside police 3.1 s. Arrested: keeps driving 5 %, runs 10 %, changes the car 20 %, hides 0 %, clever 5 % (20 each, so rough).
+**Whole nights**, job and way home, 40 each, before the hiding places became solid: out of the shop with the minimum / home / dollars a night, loud: easy 72 % / 68 % / 276, normal 72 % / 55 % / 335, hard 55 % / 35 % / 190. Quiet: 92 / 88 / 374, 88 / 88 / 590, 60 / 40 / 428. Never drill: 90 / 78 / 98, 70 / 55 / 106, 70 / 42 / 124.
+**Weak:** staying in the back of the shop through every wave succeeds in 55, 8 and 2 % (easy, normal, hard), so it is a bad plan on normal and hard. Test players are not people: how it feels nobody has judged yet.
 
 ## 3. What is ready for everybody
 - **New numbers**, only at the end, all real already where the rules know them, else 0. In `S` (188 numbers): `S.Plan` 164 to 178 (`HeistShow`, NRJobPlan.h), `S.Front` 179 to 187 (`FrontShow`, NRJobFront.h). In `S.Drive` (97): `S.Drive.Hunt` 81 to 96 (`HuntShow`, NRHunt.h). `Web/bridge_job.cpp` copies the same blocks for `game_check`, so nobody needs to touch it: fill your `Show()`. The meaning of each number stands beside it. No new number without the lead.
@@ -117,3 +108,10 @@ So easy is too easy and hard too hard. **On hard whoever never drills earns thre
 | BOTS | `Core/` NRJobTune, NRDriveTune; `Tests/` job_bot, job_sim, heist_bot, heist_sim, drive_bot, drive_sim, hunt_sim, run.sh |
 | Lead, who joins | `Web/bridge_job.cpp`, `trial_path.txt`, NRDistrictMap, `Game/` NRTownCars and NRShopBoxes, `Player/`, `Tools/`, the rest of `Docs/` |
 | GD, on the PC | `Game/` NRScreen*, NRHands*, NRFx*, and for this step also NRPeople*, NRSound* and NRTown* without NRTownCars; `Art/`, `Content/Python/`, `Config/`, `Docs/` PC_RUN_4, pc_pictures, report/unreal.json |
+
+## 6. What the join changed in the design
+- **Who shoots at the police in the city has furious police.** For 10 s after a shot at them (25 m) their officers fire every 0.4 to 0.9 s, cars every 0.9 to 1.7 s, and hit harder (`HuntTune` Fury...). One of them falls after two hits. Before, a shoot-out was the safest way home, because they hardly ever fired.
+- **A watchman who is striking does not press the alarm.** Before, the first fist fight always ended a quiet job.
+- **Who has beaten back a wave has fewer cars behind him** on the way home (`Job::ChaseHeat`).
+- **Hiding places** (`Core/NRNooks.h`): thirteen, eight of them with a piece of its own (`SM_Nook_...`). A piece is solid all through; the rules put him in and he comes out at its open end. `nr_plan.py` reads the same lines and stands the pieces there, so a place moves in one file only.
+- **Balance:** `CopDamage` 1.65 and `MateDamage` 0.43 on normal.

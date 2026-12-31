@@ -214,7 +214,7 @@ class Engine:
                 a = self.new_asset("SkeletalMesh", path); a._v["_rig"] = r = rig(file)
                 if r["seconds"]: self.new_asset("AnimSequence", path + "_Anim")
             else:
-                s = shape(file); a = self.new_asset("StaticMesh", path); a._v.update(_lo=s["lo"], _hi=s["hi"]); a._v["static_materials"] = [self.slot(n) for n in s["slots"]]
+                s = shape(file); a = self.new_asset("StaticMesh", path); a._v.update(_lo=s["lo"], _hi=s["hi"]); a._v["nanite_settings"] = self.cls("MeshNaniteSettings")(); a._v["static_materials"] = [self.slot(n) for n in s["slots"]]
                 a._v["_nanite"] = bool(o.get_editor_property("static_mesh_import_data")._v.get("build_nanite"))
             t._v["imported_object_paths"] = [path]; t._v["_objects"] = [a]
     def do_AssetImportTask_get_objects(self, me): return me._v.get("_objects", [])
