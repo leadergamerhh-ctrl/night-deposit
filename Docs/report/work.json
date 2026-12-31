@@ -7,5 +7,5 @@
 {"id": "m_sound", "part": "Sound and music", "status": "done", "now": "160 sounds, 48 spoken lines and the band. Nobody has listened to them in Unreal yet."},
 {"id": "m_check", "part": "Joining and checking", "status": "done", "now": "Reviewed and repaired. The rain on the car's windows, the pause for an unplugged controller and a guard against low speed were added."},
 {"id": "unreal", "part": "Repairs after your first run", "status": "done", "now": "Your light is in and you kept it. People now come in at the right size."},
-{"id": "phase3", "part": "Phase 3: map and world", "status": "working", "now": "The last tester walks the whole city again. After that the stuck traffic gets repaired. The Game designer works in Unreal at the same time."}
+{"id": "phase3", "part": "Phase 3: map and world", "status": "working", "now": "The blocked crossing is repaired. Two testers try to break the city once more, by car and on foot. On your PC the Game designer builds the new version next."}
 ]
