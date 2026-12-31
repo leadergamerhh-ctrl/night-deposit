@@ -314,7 +314,9 @@ bool ANRHands::Muzzle(FVector& Out) const
 {
 	if (!W || !W->bGun) return false;
 	const nrh::Rig& R = W->Now.R;
-	const nrh::V3 P = nrh::Through(R.Root * R.A.World(nrh::Guns[R.A.G].Muzzle), std::tan(HandsUp / 2 * nrh::Pi / 180), std::tan(W->Sight.Up / 2 * nrh::Pi / 180), nrh::OneHanded(R.A.G) ? .62 : .85);
+	const double* const M = nrh::Guns[R.A.G].Muzzle;
+	const double End[3] = {M[0], M[1], M[2] - (nrh::Fitted[R.A.G][nrh::SlotBarrel] ? nrh::Longer[R.A.G] : 0.)};
+	const nrh::V3 P = nrh::Through(R.Root * R.A.World(End), std::tan(HandsUp / 2 * nrh::Pi / 180), std::tan(W->Sight.Up / 2 * nrh::Pi / 180), nrh::OneHanded(R.A.G) ? .62 : .85);
 	Out = NRPlace::At(W->Sight.X, W->Sight.Y, W->Sight.Z) + NRPlace::Turned(W->Sight.Pitch, W->Sight.Yaw, W->Sight.Roll).Quaternion().RotateVector(InView(P));
 	return true;
 }
@@ -594,7 +596,7 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 		const int32 New = nrh::NewOf(nrh::Views[B.View], Q.Gun), Old = nrh::SlotOf(nrh::Views[B.View], Q.Gun);
 		int32 Moving = -1, Had = -1;                      // Had: a new piece from before that is still on the gun
 		for (int32 O = 0; O < int32(std::size(nrh::Views)) && B.Set < 0; ++O) { const int32 S = nrh::SlotOf(nrh::Views[O], Q.Gun); if (S >= 0 && S != Q.Slot && nrh::Fitted[Q.Gun][S] && !nrh::Own[Q.Gun][S] && Under(B.View, O)) Had = S; }
-		const bool bThere = B.Set >= 0 ? B.Set == Q.Slot || !nrh::Fitted[Q.Gun][B.Set] : New >= 0 ? New != Q.Slot && nrh::Fitted[Q.Gun][New] : !(Old >= 0 && Old != Q.Slot && nrh::Own[Q.Gun][Old] && nrh::Fitted[Q.Gun][Old]);
+		const bool bThere = B.Set >= 0 ? B.Set == Q.Slot || (!nrh::Fitted[Q.Gun][B.Set] && !(Q.B.bBig && B.Set == nrh::SlotGrip && Q.Slot >= 0)) : New >= 0 ? New != Q.Slot && nrh::Fitted[Q.Gun][New] : !(Old >= 0 && Old != Q.Slot && nrh::Own[Q.Gun][Old] && nrh::Fitted[Q.Gun][Old]);
 		if (BenchMeshes[K]->IsVisible() != bThere) BenchMeshes[K]->SetVisibility(bThere);
 		for (int32 O = 0; O < int32(std::size(nrh::Views)) && B.Set < 0 && Q.Slot >= 0; ++O) if (nrh::SlotOf(nrh::Views[O], Q.Gun) == Q.Slot && Under(B.View, O)) Moving = Q.Slot;
 		nrh::Pose At = B.Set >= 0 ? (B.Set == Q.Slot ? Q.B.New(B.Set, Q.T) : Q.B.Loose[B.Set]) : Moving >= 0 ? Q.B.Old(Moving, Q.T) : Q.B.Gun;
