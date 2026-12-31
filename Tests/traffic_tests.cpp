@@ -63,7 +63,20 @@ static void Left(int Worlds) { // he leaves a car in the road, straight or askew
 	}
 	std::printf("a car left in the road, %d times for seven minutes: the longest stand %.0f s, %d times over 75 s, %.0f km driven, %d changed places in his sight\n", N_, double(Most), Long_, double(Way / 1000.f), Jumps); T(N_ >= Worlds * 3 / 4); T(Long_ * 4 <= N_); T(Way / 1000.f > 18.f * float(N_)); T(Jumps == 0);
 }
+static void AtTheShop() { // his car stands in the lane in front of the shop, just behind the crossing: in these twelve towns the crossing used to lock up for minutes
+	int Long_ = 0, Jumps = 0; float Most = 0.f;
+	for (const int Q : {4, 10, 26, 32, 34, 35, 37, 40, 49, 52, 53, 56}) {
+		Dice R(uint32_t(703001 * 31 + Q * 7)); Room Rm; World W(Rm); auto O = std::make_unique<Drive>(W, uint32_t(703001 + Q), EHardness::Normal); Drive& D = *O; const auto Step = [&] { D.Step(); D.Cues.clear(); D.Meets.clear(); }; D.SetFoot({2.f, -2.f}, {0.f, -1.f}, 0.f, false, false); for (int K = 0; K < 900; ++K) Step();
+		const bool bNear = R.Unit() < 0.6f; const Pt At{R.In(-14.f, 16.f), bNear ? R.In(-8.6f, -7.8f) : R.In(-12.2f, -11.4f)}; const float Yaw = (bNear ? 1.5708f : -1.5708f) + R.In(-0.06f, 0.06f); Auto Try; Try.Model = EAuto(Q % 3); T(D.Fits(Try, At, Yaw));
+		for (Auto& C : D.Cars) if (!C.bGhost && C.By == EDriver::Traffic && C.At.Dist(At) < 9.f) C.bGhost = true; T(D.AddCar(Try.Model, At, Yaw, EDriver::None) >= 0); const Pt Me = W.Nearest({R.In(-6.f, 8.f), -2.5f});
+		std::map<int, std::pair<Pt, float>> Since; std::vector<std::pair<int, Pt>> Was(Drive::MostCars); const auto Seen = [&](Pt P) { return P.Dist(Me) < 120.f && W.Sees(Me, 1.6f, P, 1.2f); }; float Top = 0.f;
+		for (int F = 0; F < 10 * 3600; ++F) { D.SetFoot(Me, Norm(At - Me), 0.f, false, false); Step(); for (size_t K = 0; K < D.Cars.size(); ++K) { const auto& C = D.Cars[K]; const int Id = C.bGhost ? 0 : C.Id; if (F && (Id != Was[K].first || (Id && C.At.Dist(Was[K].second) > 1.2f)) && ((Was[K].first && Seen(Was[K].second)) || (Id && Seen(C.At)))) ++Jumps; Was[K] = {Id, C.At}; }
+			if (F % 60) continue; for (const Auto& C : D.Cars) { if (C.bGhost || C.By != EDriver::Traffic) { Since.erase(C.Id); continue; } auto& Z = Since[C.Id]; if (Z.second <= 0.f || Z.first.Dist(C.At) > 3.f) Z = {C.At, 1.f}; else Z.second += 1.f; Top = std::max(Top, Z.second); } }
+		Most = std::max(Most, Top); Long_ += Top > 120.f;
+	}
+	std::printf("his car in the lane in front of the shop, 12 towns, ten minutes each: the longest stand %.0f s, %d times over two minutes, %d changed places in his sight\n", double(Most), Long_, Jumps); T(Long_ <= 1); T(Most < 300.f); T(Jumps == 0);
+}
 int main(int C, char** V) {
-	Round(); Caught(); Left(C > 1 ? std::atoi(V[1]) * 3 : 16); Flows(C > 1 ? std::atoi(V[1]) : 5, C > 2 ? std::atoi(V[2]) : 12);
+	Round(); Caught(); Left(C > 1 ? std::atoi(V[1]) * 3 : 16); AtTheShop(); Flows(C > 1 ? std::atoi(V[1]) : 5, C > 2 ? std::atoi(V[2]) : 12);
 	std::printf("traffic_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }

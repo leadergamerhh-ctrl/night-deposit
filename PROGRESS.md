@@ -312,6 +312,15 @@ Rules only (`NRDrive.h`). Proven outside the engine; **nothing of it has run in 
 
 **Still open:** where a car stands askew between parked cars and leaves no gap at all, single cars still stand up to about three minutes until they have turned.
 
+### Phase 3, repair 6: his car in front of the shop (2026-12-31)
+
+Rules only (`NRDrive.h`). Proven outside the engine; not yet run in Unreal.
+
+**Fault (test round 5, by car):** his car left in the lane in front of the shop, just behind the crossing of Canal Street and Union Avenue, locked the crossing: in 14 of 60 towns a driver stood longer than two minutes, at worst 584 s.
+**Causes:** cars in the crossing and cars at its edge waited for each other; a driver standing at the way out never tried to pass; the fixed tricks (pass, shunt, turn) failed between a leg of the elevated railway and a parked car, and were tried again for ever; drivers behind left no room.
+**Repair:** who waits for him no longer holds him back; at the way out he counts as out; whose way is blocked takes another one; who has stood for 28 s looks for any row of pulls that leads out (`Think`, `Thought`: one driver at a time, 40 places a step, then once more in small steps, where he may nudge a parked car); who has stood behind him for 32 s backs up.
+**Measured:** 2 of 178 towns over two minutes (three sets of seeds, two of them never tuned for), at worst 211 s; nobody vanishes in his sight. Test: `traffic_tests` AtTheShop(), the twelve worst towns. `Tests/run.sh` all 19 lines, `trial_check` 10,443, `game_check` 3,233 and all other checks for Unreal passed.
+
 ### Still weak
 - Nobody has played it: feel, a real controller and a real graphics card are unchecked.
 - On this build the whole loud job was played once with keys and once with the controller, on easy with the same seed: both got home at the first try, after chases of about four and two minutes. The run over 12 seeds (12 finished, 9 got home) is from before the last repairs.
