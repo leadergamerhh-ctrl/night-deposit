@@ -35,6 +35,12 @@ First pull, build, the 14 tests, then the points in this order. Push after each 
 11. **Try again and the bed.** A button "Try again, same night" beside "Try again" after a lost job: `Flow::Again()`, `Flow::bSameNight` says that it is possible. The bed in the hideout, when CITY has it (`ENear::Bed`): "Sleep until evening" and "Sleep until morning", a slow dark and the clock.
 12. **Words for the new events.** The full list is in section 3 of the contract. Each needs an answer: a word, a sound or a picture. `NRScreenWords.h` counts `EGoal` and `EFact`; neither has grown.
 
+13. **The Velvet Hour is not a night club.** The owner's rule: no night club in the game. Its front beside the shop has a canopy and a cocktail in neon. Make it a picture house (movie theater) of 1952 with the same body: a ticket window, two frames for posters of made-up films, "Velvet" as its name, and instead of the cocktail a sign that fits. Name in the files unchanged. After point 6, one picture by day and one at night.
+
+**Your question on point 2, the shutter:** yes, as you plan it. At night outside a job only the light out and the sign turned; the shutter only where the rules put one (`M.S.Shutter`).
+
+**Day and night: very good work.** Headlights at noon belong to the Creative engineer (`NRTownCars.cpp`) and get done when the five parts are joined.
+
 **To look at in Unreal, with a yes or a no and a picture:** the sun through windows and into the garage; lamps that burn at noon; the speed at late dusk, which is the dearest hour; a sequence in rain and in the shop; whether the call-out can be read in a fight; whether he knows without a map how close they are to losing him. Results into `Docs/PC_RUN_4.md` under "Phase 4, step 1".
 
 ## Before that, 4:00 am (done)
