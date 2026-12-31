@@ -70,7 +70,7 @@ static void Held(float Dt) { // under arrest in the free walk: the town goes on,
 }
 API void nj_tick(float Dt) {
 	if (!J || !D) return; BangIn -= Dt; const bool bWay = J->Stage == EJobStage::Getaway; D->bRain = J->H.bRaining; D->bTrain = J->H.bTrain; J->W.bRain = J->H.bRaining;
-	if (bWay && !bChase) { bChase = true; D->bDispatch = true; D->bCrewAboard = true; D->StartGetaway(J->CarAt, J->CarYaw, J->BagsLoaded(), J->Result.bLoud ? 3 : 0); }
+	if (bWay && !bChase) { bChase = true; D->bDispatch = true; D->bCrewAboard = true; D->StartGetaway(J->CarAt, J->CarYaw, J->BagsLoaded(), J->ChaseHeat()); }
 	if (bRoam || bWay) {
 		if (bRoam && !bWay && D->Getaway == EGetaway::Arrested) Held(Dt);
 		D->Wheel = Wheel; if (D->Mine < 0) Walk(Dt); else { D->Me.bUse = (In.Buttons & BtnUse) != 0; if ((In.Buttons & ~Was & BtnUse) && D->Settled() && D->CanLeave()) D->Leave(); } D->Tick(Dt);

@@ -80,7 +80,7 @@ static int Limits(int L, int N, int First) {
 // ---- the whole night ----
 static void Ride(Job& J, int L, uint32_t Seed, float& Time) {
 	Drive D(J.W, Seed + 7u, EHardness(L)); D.bCrewAboard = true; D.bDispatch = false; D.SetFoot(J.CarAt + Pt{0.f, 3.f}, {1.f, 0.f}, 0.f, false, false); for (int K = 0; K < 60 * 6; ++K) { D.Step(); D.Cues.clear(); D.Meets.clear(); }
-	const int All = std::max(1, J.BagsLoaded()); D.bDispatch = true; D.StartGetaway(J.CarAt, J.CarYaw, All, J.Result.bLoud ? 3 : 0); Fugitive Me(D, J.W, EFlee::Clever, L, Seed); for (Time = 0.f; Time < 900.f && !Me.Done(); Time += Drive::H) { Me.Step(); D.Cues.clear(); D.Meets.clear(); }
+	const int All = std::max(1, J.BagsLoaded()); D.bDispatch = true; D.StartGetaway(J.CarAt, J.CarYaw, All, J.ChaseHeat()); Fugitive Me(D, J.W, EFlee::Clever, L, Seed); for (Time = 0.f; Time < 900.f && !Me.Done(); Time += Drive::H) { Me.Step(); D.Cues.clear(); D.Meets.clear(); }
 	if (Me.bHome) J.ReachHideout(float(std::min(D.BagsHome(), All)) / float(All)); else J.GetawayLost();
 }
 static int Night(int N, int L0, int First) {

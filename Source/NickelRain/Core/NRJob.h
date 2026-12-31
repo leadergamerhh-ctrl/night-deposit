@@ -92,6 +92,7 @@ public:
 	// ---- for NRDrive.h and the bridge while Stage is Getaway ----
 	void SetGetaway(Pt CarNow, float Yaw) { CarAt = CarNow; CarYaw = Yaw; if (Me.bInCar) Me.At = CarNow; for (Mate& M : Crew) if (M.Task == EMate::InCar) M.At = CarNow; }
 	void ReachHideout(float LootKept = 1.f);      // pays out
+	int ChaseHeat() const { return !Result.bLoud ? 0 : Result.Broken > 0 ? 2 : 3; } // how hot the way home begins: who has beaten back a wave has fewer of them behind him
 	void GetawayLost() { if (Stage == EJobStage::Getaway) Lose(); } // caught on the way
 
 	// ---- for the view ----
