@@ -393,7 +393,7 @@
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 209420,
+   "bytes": 209404,
    "muzzle": [
     0.139,
     0.0,
@@ -956,7 +956,7 @@
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 143708
+   "bytes": 143724
   },
   "SM_H_courier_hammer": {
    "kind": "view",
@@ -1046,7 +1046,7 @@
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 170924
+   "bytes": 170908
   },
   "SM_H_courier_new_magazine": {
    "kind": "view",
@@ -1191,7 +1191,7 @@
    "materials": [
     "Hands_Hard"
    ],
-   "bytes": 231772
+   "bytes": 231788
   },
   "SM_H_doorman_grip": {
    "kind": "view",
@@ -1266,6 +1266,96 @@
     "Hands_Hard"
    ],
    "bytes": 100300
+  },
+  "SM_H_doorman_new_action": {
+   "kind": "view",
+   "tris": 1288,
+   "lo": [
+    -0.031,
+    -0.0191,
+    -0.012
+   ],
+   "hi": [
+    0.0045,
+    0.0191,
+    0.0302
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 64444
+  },
+  "SM_H_doorman_new_barrel": {
+   "kind": "view",
+   "tris": 5516,
+   "lo": [
+    0.0034,
+    -0.0274,
+    -0.0073
+   ],
+   "hi": [
+    0.3366,
+    0.0274,
+    0.046
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 221996
+  },
+  "SM_H_doorman_new_grip": {
+   "kind": "view",
+   "tris": 6416,
+   "lo": [
+    -0.137,
+    -0.0215,
+    -0.1391
+   ],
+   "hi": [
+    -0.029,
+    0.0215,
+    0.008
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 263548
+  },
+  "SM_H_doorman_new_magazine": {
+   "kind": "view",
+   "tris": 2264,
+   "lo": [
+    -0.0019,
+    -0.0237,
+    -0.0112
+   ],
+   "hi": [
+    0.0612,
+    0.0238,
+    0.0112
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 94236
+  },
+  "SM_H_doorman_new_sight": {
+   "kind": "view",
+   "tris": 444,
+   "lo": [
+    0.047,
+    -0.011,
+    -0.003
+   ],
+   "hi": [
+    0.2897,
+    0.011,
+    0.0044
+   ],
+   "materials": [
+    "Hands_Hard"
+   ],
+   "bytes": 35260
   },
   "SM_H_doorman_sight": {
    "kind": "view",
@@ -2638,6 +2728,7 @@
   "G_RedWood",
   "G_RedWoodInk",
   "G_Satin",
-  "G_SatinShade"
+  "G_SatinShade",
+  "G_ShellGreen"
  ]
 }
