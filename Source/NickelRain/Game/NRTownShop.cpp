@@ -143,6 +143,8 @@ void ANRTown::ShowNight(const nrg::Moment& M, bool bAtOnce)
 		Standing.Add(C);
 	}
 	StandHere.Reset();
+	static FString NightWas;
+	if (const FString Now = FString::Printf(TEXT("furs %d lever %d bar %d alley %d"), int32(F), int32(L), int32(Bar), int32(M.S.Plan.Alley)); M.Game.Screen == nrg::EScreen::Job && Now != NightWas) { NightWas = Now; UE_LOG(LogTemp, Display, TEXT("NR NIGHT %s"), *Now); }
 	if (TryNight[0] >= 0.f) F = TryNight[0];
 	if (TryNight[1] >= 0.f) L = TryNight[1];
 	if (TryNight[2] >= 0.f) Bar = TryNight[2];

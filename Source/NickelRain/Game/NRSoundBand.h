@@ -14,7 +14,7 @@
 namespace nra
 {
 enum class EMusic : int { None = -1, Title, Calm, Tense, Warning, Assault, Pause, Chase, Paid, Lost, Count };
-enum class ESting : int { Mask, Loud, Bag, Down, Up, Page, Drill };
+enum class ESting : int { Mask, Loud, Bag, Down, Up, Page, Drill, Rise };
 
 struct Dice { // the dice of the browser
 	uint32_t Seed = 1952u;
@@ -54,6 +54,7 @@ public:
 		case ESting::Bag: { int I = 0; for (const int M : {69, 74, 77}) N(P::Vibe, M, I++ * 0.33, 3, 0.75); break; }
 		case ESting::Down: { int I = 0; for (const int M : {57, 56, 55}) { N(P::Tbn, M, I * 0.67, I > 1 ? 3 : 0.6, 0.85, I > 1); ++I; } N(P::Floor, 0, 0, 1, 0.9); break; }
 		case ESting::Up: { int I = 0; for (const int M : {62, 65, 69, 74}) { N(I > 2 ? P::Tpt : P::TbnS, M, I * 0.33, I > 2 ? 1.6 : 0.3, 0.7); ++I; } break; }
+		case ESting::Rise: { int I = 0; for (const int M : {50, 57, 62, 65, 69, 74}) { N(I > 2 ? P::Tpt : P::Tbn, M, I * 0.33, 4.6 - I * 0.33, 0.55 + I * 0.08); ++I; } N(P::Floor, 0, 0, 1, 0.6); N(P::Crash, 0, 2, 6, 0.75); N(P::Bari, 38, 2, 3, 0.9); break; } // all lie, and one gets up: voice over voice, then the cymbal
 		case ESting::Page: { int I = 0; for (const int M : {64, 67, 71, 74, 78}) N(P::Vibe, M, I++ * 0.5, 6, 0.55); N(P::Mute, 73, 1, 4, 0.8); break; }
 		case ESting::Drill: { for (int I = 0; I < 6; ++I) N(I < 3 ? P::TbnS : P::TptS, Chords[Dm].Wide[I], 0, 0.3, 0.9); for (int I = 0; I < 6; ++I) N(I < 3 ? P::Tbn : P::Tpt, Chords[Dm].Wide[I], 0.64, 1.6, 0.9); N(P::Crash, 0, 0.64, 5, 0.7); break; }
 		}

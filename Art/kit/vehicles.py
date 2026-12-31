@@ -16,6 +16,7 @@ MATS.update({
     "VhBlack": (None, (0.006, 0.007, 0.010), 0.16, 0.0, 0), "VhMaroon": (None, (0.070, 0.006, 0.009), 0.17, 0.0, 0),
     "VhCream": (None, (0.42, 0.37, 0.27), 0.28, 0.0, 0), "VhAmber": (None, (0.46, 0.19, 0.018), 0.24, 0.0, 0),
     "VhHelm": (None, (0.035, 0.035, 0.038), 0.25, 0.4, 0),   # the still steering wheel: Unreal does not draw it for an eye right before it, there the hands hold a wheel that turns
+    "VhPlateNo": (None, (0.006, 0.007, 0.010), 0.30, 0.0, 0),   # the digits of the number plate: all ten lie in every place, Unreal shows the one each car needs
     "VhGreen": (None, (0.012, 0.034, 0.030), 0.30, 0.0, 0), "VhWheel": (None, (0.014, 0.014, 0.017), 0.3, 0.0, 0),
     "VhChrome": (None, (0.58, 0.60, 0.62), 0.13, 1.0, 0), "VhSteel": (None, (0.16, 0.165, 0.17), 0.42, 0.9, 0),
     "VhGap": (None, (0.0025, 0.0025, 0.003), 0.95, 0.0, 0), "VhRubber": (None, (0.011, 0.011, 0.012), 0.72, 0.0, 0),
@@ -37,7 +38,7 @@ MATS.update({
 class VMesh(Mesh):
     def __init__(self, name):
         super().__init__(name)
-        self.nm = {}
+        self.nm, self.uvs = {}, {}   # by face: normals of its corners; one fixed point of the picture instead of the projection
 
     def add(self, P, N, F, mat, smooth=True):
         """Points, normals and faces; each face is wound to agree with its normals."""
@@ -69,6 +70,8 @@ class VMesh(Mesh):
                 f = f[::-1]
             if n is not None:
                 self.nm[len(self.f)] = [R(q) for q in (n[::-1] if mirror else n)]
+            if i in getattr(o, "uvs", {}):
+                self.uvs[len(self.f)] = o.uvs[i]
             self._f(f, (remap or {}).get(mat, mat), o.s[i])
         return self
 
@@ -109,6 +112,8 @@ class VMesh(Mesh):
         tile = np.repeat(np.array([TILE.get(MATS[self.mats[k]][0], 1.0) for k in self.m], np.float32), tot)
         c = co[li]
         U = np.where(ax == 0, c[:, 1], c[:, 0]) / tile; W = np.where(ax == 2, c[:, 1], c[:, 2]) / tile
+        for i, p in self.uvs.items():
+            U[st[i]:st[i] + tot[i]], W[st[i]:st[i] + tot[i]] = p
         me.uv_layers.new(name="UVMap").data.foreach_set("uv", np.stack([U, W], 1).ravel())
         me.normals_split_custom_set([tuple(map(float, n)) for n in cn])
         o = bpy.data.objects.new(self.name, me)
@@ -800,7 +805,11 @@ def plate(m, at, s):
     x, y, z = at
     m.rbox(x - .004, x + .004, y - .155, y + .155, z - .072, z + .072, "VhSteel", .003); f = x + s * .0046
     m.rbox(f - .001, f + .001, y - .147, y + .147, z - .064, z + .064, "VhCream", .001)
-    text(m, "SM 4471", (f + s * .0016, y, z - .028), .078, "VhBlack", (s, 0, 0), .245)
+    text(m, "SM", (f + s * .0016, y - s * .084, z - .028), .078, "VhBlack", (s, 0, 0), .078)
+    for k in range(4):   # k: 0 the ones .. 3 the thousands
+        for d in range(10):
+            a = len(m.f); text(m, str(d), (f + s * .0016, y + s * (.104 - .037 * k), z - .028), .078, "VhPlateNo", (s, 0, 0), .0085 if d == 1 else .030)
+            m.uvs.update({i: (d + .5, k + .5) for i in range(a, len(m.f))})
     if s < 0:
         m.rbox(x - .02, x + .045, -.05, .05, z + .075, z + .098, "VhChrome", .008); m.rbox(x + .001, x + .10, -.03, .03, z - .02, z + .02, "VhChassis", .004)   # the holder ends behind the plate
 

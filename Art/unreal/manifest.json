@@ -624,7 +624,7 @@
    "bytes": 195084
   },
   "SM_DeliveryTruck_Body": {
-   "tris": 25733,
+   "tris": 26669,
    "lo": [
     -3.19,
     -1.082,
@@ -656,9 +656,10 @@
     "M_VhDial",
     "M_VhCream",
     "M_VhHelm",
-    "M_VhSteel"
+    "M_VhSteel",
+    "M_VhPlateNo"
    ],
-   "bytes": 866668
+   "bytes": 887308
   },
   "SM_Dumpster_Period": {
    "tris": 12039,
@@ -1161,7 +1162,7 @@
    "bytes": 154620
   },
   "SM_PoliceCar_Body": {
-   "tris": 40676,
+   "tris": 42548,
    "lo": [
     -2.6948,
     -0.9678,
@@ -1188,6 +1189,7 @@
     "M_VhPark",
     "M_VhTail",
     "M_VhSteel",
+    "M_VhPlateNo",
     "M_VhRail",
     "M_VhDial",
     "M_VhHelm",
@@ -1196,7 +1198,7 @@
     "M_VhBrass",
     "M_VhBeacon"
    ],
-   "bytes": 1393916
+   "bytes": 1437612
   },
   "SM_PosterSet": {
    "tris": 6400,
@@ -1266,7 +1268,7 @@
    "bytes": 32236
   },
   "SM_Sedan_Body": {
-   "tris": 38210,
+   "tris": 40082,
    "lo": [
     -2.6948,
     -0.9678,
@@ -1293,14 +1295,15 @@
     "M_VhTail",
     "M_VhSteel",
     "M_VhCream",
+    "M_VhPlateNo",
     "M_VhRail",
     "M_VhDial",
     "M_VhHelm"
    ],
-   "bytes": 1310540
+   "bytes": 1354108
   },
   "SM_Sedan_Maroon": {
-   "tris": 46738,
+   "tris": 48610,
    "lo": [
     -2.6948,
     -0.9678,
@@ -1327,13 +1330,14 @@
     "M_VhSteel",
     "M_VhCream",
     "M_VhBlack",
+    "M_VhPlateNo",
     "M_VhRail",
     "M_VhDial",
     "M_VhHelm",
     "M_VhWall",
     "M_VhWheel"
    ],
-   "bytes": 1531020
+   "bytes": 1574748
   },
   "SM_Shut_Cafe": {
    "tris": 238,
@@ -1499,7 +1503,7 @@
    "bytes": 303420
   },
   "SM_Taxi_Body": {
-   "tris": 40740,
+   "tris": 42612,
    "lo": [
     -2.6948,
     -0.9678,
@@ -1527,13 +1531,14 @@
     "M_VhTail",
     "M_VhSteel",
     "M_VhCream",
+    "M_VhPlateNo",
     "M_VhRail",
     "M_VhDial",
     "M_VhHelm",
     "M_VhSign",
     "M_VhBeacon"
    ],
-   "bytes": 1406220
+   "bytes": 1449884
   },
   "SM_TrafficSignal": {
    "tris": 10026,
@@ -3472,6 +3477,17 @@
    "roughness": 0.2,
    "metallic": 0.0,
    "glow": 1.5
+  },
+  "M_VhPlateNo": {
+   "texture": null,
+   "color": [
+    0.006,
+    0.007,
+    0.01
+   ],
+   "roughness": 0.3,
+   "metallic": 0.0,
+   "glow": 0
   },
   "M_VhRail": {
    "texture": null,
