@@ -371,6 +371,10 @@ static FAutoConsoleCommand GoSpot(TEXT("nr.Spot"), TEXT("x y [1: inside]"), FCon
 static FAutoConsoleCommand GoPlan(TEXT("nr.Plan"), TEXT("task x y left staff left warned bar done: the small step on the screen, nothing in the rules. Without numbers: off"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("plan ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoSleep(TEXT("nr.Sleep"), TEXT("[1: until evening] as in the bed of the hideout"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("sleep ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoWanted(TEXT("nr.Wanted"), TEXT("the hunt begins"), FConsoleCommandDelegate::CreateLambda([] { GoTo = TEXT("wanted"); }));
+static FAutoConsoleCommand GoRoof(TEXT("nr.Roof"), TEXT("the two nearest officers climb to the skylight now"), FConsoleCommandDelegate::CreateLambda([] { GoTo = TEXT("roof"); }));
+static bool bUnhurt = false, bFrail = false; // nr.Safe: he and his crew keep their health, to look at something in peace. nr.Frail: every hit fells one of them, to see a job lost
+static FAutoConsoleCommand GoSafe(TEXT("nr.Safe"), TEXT("on or off: nobody of the crew is hurt"), FConsoleCommandDelegate::CreateLambda([] { bUnhurt = !bUnhurt; bFrail = false; }));
+static FAutoConsoleCommand GoFrail(TEXT("nr.Frail"), TEXT("on or off: every hit fells one of the crew"), FConsoleCommandDelegate::CreateLambda([] { bFrail = !bFrail; bUnhurt = false; }));
 static FString PressIt; // nr.Press options: as if this line or button of the menu had been clicked (options, tab.Play, main, again ...), nr.Press pause: the pause
 static FAutoConsoleCommand GoPress(TEXT("nr.Press"), TEXT("name of a button of the menu, or pause"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { PressIt = FString::Join(A, TEXT(" ")); }));
 #endif
@@ -445,6 +449,17 @@ void ANRScreen::Show(const nrg::Moment& M)
 			UE_LOG(LogNRScreen, Display, TEXT("NR_NOOK %d %s at %.1f %.1f, piece %d: wall %.2f m away, free %.1f m"), bNook ? int32(N(1)) : -1, bNook ? UTF8_TO_TCHAR(Q.Name) : TEXT("a new place"), Is.X, Is.Y, bNook && Q.bPiece ? 1 : 0, D.Flat.At(Is), Best);
 		}
 		if (L[0] == TEXT("sleep")) G.Sleep(N(1) > 0.f);
+		else if (L[0] == TEXT("roof"))
+		{
+			if (nr::Job* J = G.World.Rules()) for (int32 K = 0; K < 2; ++K)
+			{
+				nr::Cop* Who = nullptr;
+				for (nr::Cop& C : J->Cops) if (C.bUp && C.Health > 0.f && C.Kind == nr::EKind::Patrolman && C.Duty != nr::EDuty::Roof && (!Who || C.At.Dist(nr::jobmap::SkyOut) < Who->At.Dist(nr::jobmap::SkyOut))) Who = &C;
+				if (!Who) break;
+				Who->Duty = nr::EDuty::Roof; Who->Task = nr::ECop::Errand; Who->At = nr::jobmap::SkyOut; Who->Work = Who->Recover = 0.f; Who->Target = -1; Who->Path.clear();
+				UE_LOG(LogNRScreen, Display, TEXT("NR_ROOF officer %d"), Who->Id);
+			}
+		}
 		else if (L[0] == TEXT("plan"))
 		{
 			static nr::HeistShow Try; Try = nr::HeistShow(); W.Hud.TryPlan = L.Num() > 1 ? &Try : nullptr;
@@ -453,6 +468,8 @@ void ANRScreen::Show(const nrg::Moment& M)
 		else if (L[0] == TEXT("wanted")) { nr::Drive& X = const_cast<nr::Drive&>(D); X.Crime(nr::ECrime::RamPolice, X.Spot()); X.Heat = FMath::Max(X.Heat, 2); X.Known = 1.f; X.Unseen = X.Cool = 0.f; X.bSeen = true; X.LastSeen = X.Spot(); } // also when nobody was near
 		else { const float Yaw = FMath::Atan2(-(To.X - At.X), To.Y - At.Y); G.World.Place(At.X, At.Y, Yaw); G.View.Face(Yaw); }
 	}
+	if (nr::Job* J = bUnhurt ? G.World.Rules() : nullptr) { J->Me.Health = J->T.Health; for (auto& C : J->Crew) if (C.Health > 0.f) C.Health = FMath::Max(C.Health, 60.f); }
+	if (nr::Job* J = bFrail ? G.World.Rules() : nullptr) { J->Me.Armour = 0.f; J->Me.Health = FMath::Min(J->Me.Health, 2.f); for (auto& C : J->Crew) C.Health = FMath::Min(C.Health, 2.f); }
 #endif
 	int32 X = 0, Y = 0;
 	PC->GetViewportSize(X, Y);

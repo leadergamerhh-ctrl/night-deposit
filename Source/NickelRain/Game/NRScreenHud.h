@@ -92,6 +92,7 @@ private:
 
 	void Job(const nrg::Event& E, const nrg::State& S, bool bRoam) {
 		using C = EJobCue; const C K = C(E.What); if (bAlone) { for (const Shouts& Q : AllShouts()) if (Q.On == K) { const bool bCop = std::string(Q.Who) == "Officer"; if (bCop && K != C::CopGivesUp && Age < CopT) break; if (bCop) CopT = Age + 3.f + float(Roll() % 300u) * .01f; Say(Q.Who, Q.Words[Roll() % Q.Words.size()]); break; } if (K == C::CrewSays) Say(Mate(E.Who), LineWords(nr::ELine(int(E.Value)))); }
+		if (K == C::CrewSays) if (const char* T = UnspokenWords(nr::ELine(int(E.Value)), Roll()); *T) Say(Mate(E.Who), T);
 		switch (K) {
 		case C::HitBody: if (E.bMine) Hit(0); break; case C::HitHead: if (E.bMine) Hit(1); break; case C::HitPlate: if (E.bMine) Hit(2); break;
 		case C::HitMe: { Wound* W = &Wounds[0]; for (Wound& Q : Wounds) if (Q.Left < W->Left) W = &Q; const bool bFrom = std::hypot(E.ToX, E.ToY) > .01f; *W = {bFrom ? E.ToX : E.X, bFrom ? E.ToY : E.Y, 1.5f}; break; }
@@ -101,6 +102,7 @@ private:
 		case C::PoliceCalled: if (E.Who >= 200) Tell(E.Value < .5f ? "An officer calls for more men. Stop him" : "More men are on the way", 2); break;
 		case C::MateTaken: Tell(E.Who ? std::string(Mate(E.Who)) + " is arrested. Trade a hostage for them" : "They have you", 2); break; case C::MateBack: Tell(E.Who ? std::string(Mate(E.Who)) + " is back" : "You are back", 1); break;
 		case C::CopGivesUp: Tell("He gives up. Tie his hands for a hostage", 1); break; case C::Glint: Glint = E; GlintFor = .5f; break; case C::PlateGone: Tell("His steel is gone", 1); break; case C::PoliceHere: bCame = true; Tell("Patrolmen in the street", 2); break;
+		case C::JobLost: { const bool bRoad = S.Driving() || S.InCar > 0.f; if (bRoad) Banner("They stopped the car", "Lose them before you turn in", 4.f); else if (S.Taken > 0.f) Banner("They have you", "Shake an officer off before he holds you", 4.f); else Banner("Nobody is left standing", "Keep one of you behind cover to help the others up", 4.f); break; }
 		case C::WaveWarning: Wake(ShowGoal, 6.f); break; case C::WaveStart: Banner("Wave " + std::to_string(E.Who), E.Who >= 1 && E.Who < int(std::size(WaveNotes)) ? WaveNotes[E.Who] : "They have learned"); break; case C::WaveEnd: Banner("They fall back", "Patch up, load up, move the bags"); break;
 		case C::GasBurst: Tell("Gas! Move", 2); break; case C::PowerCut: Tell("They cut the power", 2); break; case C::DrillPlaced: Wake(ShowCrew, 5.f); break; case C::DrillJams: Tell("The drill is stuck", 2); break; case C::DrillFixed: Tell("It turns again", 1); break; case C::DrillDone: Banner("The safe is open", "Take what is inside"); break;
 		case C::BagReady: Wake(ShowBags, 6.f); break; case C::BagUp: if (E.Who == 0) Tip(ETip::Bag); break; case C::BagLoaded: Wake(ShowBags, 7.f); break; case C::PageFound: Banner("The ledger page", "This is what you came for"); break; case C::EnoughBags: Tell("Enough to leave. Or stay for more", 1); break; case C::AllBags: Tell("That is everything", 1); break;
@@ -270,7 +272,7 @@ private:
 		const float F = P.Em(.98f); P.Word(EFont::Strong, F, At.X, At.Y + R + 6.f + F * .8f, Fade(Cream, A), std::string(Name) + ", " + std::to_string(int(std::lround(At.Far))) + " m", EAt::Middle, .9f);
 	}
 	void Down(Sheet& P, const nrg::State& S, float Dt) {
-		const float A = SDown.Go(S.Down > 0.f && S.StageOf() != EJobStage::Lost, Dt); if (S.Down > 0.f) { DownK = S.Down; bHelp = S.ReviveFor > 0.f; } if (A <= 0.f) return; const float BW = 380.f, X = (P.W - BW) * .5f, F = 32.f * std::min(P.T, 1.3f); float Y = P.H * .62f; P.Word(EFont::Head, F, P.W * .5f, Y + F * .9f, Fade(Cream, A), "You are down", EAt::Middle, .85f); Y += F * 1.35f; Bar(P, X, Y, BW, 9.f, DownK, Rgb(0x1c222c), Red, A); P.Say(X - 60.f, Y + 14.f, BW + 120.f, bHelp ? "Hold on, they have you" : "Your revolver still works. Somebody is coming.", P.Plain(P.Em(), Fade(Cream, A), 1.3f, .85f), EAt::Middle);
+		const float A = SDown.Go(S.Down > 0.f && S.StageOf() != EJobStage::Lost, Dt); if (S.Down > 0.f) { DownK = S.Down; bHelp = S.ReviveFor > 0.f; bNobody = true; for (const auto& C : S.Crew) bNobody &= C.Health <= 0.f; } if (A <= 0.f) return; const float BW = 380.f, X = (P.W - BW) * .5f, F = 32.f * std::min(P.T, 1.3f); float Y = P.H * .62f; P.Word(EFont::Head, F, P.W * .5f, Y + F * .9f, Fade(Cream, A), "You are down", EAt::Middle, .85f); Y += F * 1.35f; Bar(P, X, Y, BW, 9.f, DownK, Rgb(0x1c222c), Red, A); P.Say(X - 60.f, Y + 14.f, BW + 120.f, bHelp ? "Hold on, they have you" : bNobody ? "Nobody is left standing. Your revolver still works." : "Your revolver still works. Somebody is coming.", P.Plain(P.Em(), Fade(Cream, A), 1.3f, .85f), EAt::Middle);
 	}
 	void Dial(Sheet& P, const nrg::State& S, float Dt) {
 		const float A = SDial.Go(S.Dial > 0.f, Dt); if (A <= 0.f) return; const float BW = std::min(460.f * std::max(1.f, P.T), P.W * .88f), F = P.Em(2.2f); const Sheet::Style Q = P.Plain(P.Em(), Fade(Rgb(0xe9e0c9), A)); const std::string T = std::string(P.bPad ? "{steer} turns the wheel." : "{left} and {right} turn the wheel.") + " {use} pulls the handle. {crouch} steps back. The needle rises when the wheel is close. " + std::to_string(int(S.DialDone)) + " of 3"; const float H = P.Tall(BW - 36.f, T, Q), BH = 4.f + 12.f + 10.f + F * 1.1f + H + 14.f, X = (P.W - BW) * .5f, Y = P.H * .96f - BH; DialTop = Y;
@@ -340,7 +342,7 @@ private:
 	}
 
 	std::string HuntHead, HuntText; float HuntK = 0.f, HuntFor = 0.f; int HuntIs = 1; nr::ENook HideKind = nr::ENook::Yard;
-	std::string AlarmText, DrillText, Shown, ShownKey; std::array<std::string, 3> Last; EWave AlarmIs = EWave::None; float SpecialWho = 0.f, SpecialFor = 0.f, SpecialAge = 0.f, NameAge = 0.f, AlarmK = 0.f, GoalX = 0.f, GoalY = 0.f, DownK = 0.f, DialTop = 0.f, ShownBusy = 0.f; bool bStep = false, bFront = false, bHelp = false, bShownHeld = false; int WheelIs = -1;
+	std::string AlarmText, DrillText, Shown, ShownKey; std::array<std::string, 3> Last; EWave AlarmIs = EWave::None; float SpecialWho = 0.f, SpecialFor = 0.f, SpecialAge = 0.f, NameAge = 0.f, AlarmK = 0.f, GoalX = 0.f, GoalY = 0.f, DownK = 0.f, DialTop = 0.f, ShownBusy = 0.f; bool bStep = false, bFront = false, bHelp = false, bNobody = false, bShownHeld = false; int WheelIs = -1;
 };
 
 } // namespace nrs

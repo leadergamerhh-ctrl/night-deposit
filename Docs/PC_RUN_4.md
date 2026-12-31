@@ -574,7 +574,7 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 |---|---|---|
 | 3 Drawn where the rules have it | Four nights in a row, the choice of the rules written into the log (`NR NIGHT furs lever bar alley`): the laundry van in the way on 3 of them and gone on the fourth, there the gate with its chain; the furs in the pairs 2 and 0; the second switch on the right wall each time | Right. Pairs 1 and 3 and lever 0: only with `nr.Night`, earlier |
 | 4 Own sounds | Officer at the call box begins, is through; both sides at once (one whistle answers the other); police at the place of the car; a hand on him against the ring round him; van, gate and police each clear the way with a sound of their own. Words on the screen for each | Built in, the check of all cues passes. Seen in play: call box and turns. **Not heard by anybody yet** |
-| 5 Heights | The skylight: he knocks, then the panes come down from up there. Before, the break threw splinters of wood at the floor | Written, see below whether seen |
+| 5 Heights | The skylight: he knocks, then the panes come down from up there. Before, the break threw splinters of wood at the floor | Seen: dust while he hammers, the panes fall, the first officer comes down inside |
 | 6 First minute | Patrolmen in the street, first wave from about 45 s, voices in time | Seen |
 | 7 When all lie | "Sal gets up. It is not over", a rising chord and a cymbal | Built in, not met in play |
 | 8 Small | Number plates: see above. The camera behind the car beside a van: not looked at yet | |
@@ -583,13 +583,30 @@ Also repaired: when somebody else fired near him, the light of the flash burned 
 
 The Canal has its five pieces of its own (`canal_new` in `Art/kit/arsenal2.py`), its long stock has its own place on the mat, and the flash of all guns comes from the end of a longer barrel.
 
-## Where I stopped (2026-12-31, 18:20 Eastern)
+## Your list of 6:15 pm (2026-12-31)
+
+Built with `f2fa3f5` and newer. 14 tests: 13 clean, the known warning, 0 failed. Plates and `SM_NeonCocktail` were brought in again with the look of the town: 14 checks, none bad.
+
+| Point | What I did and saw | |
+|---|---|---|
+| 1 A lost job says why | Banner for 2.6 s with a hint: "Nobody is left standing", "They have you", "They stopped the car", chosen from the state. Your reason can replace that | First one seen, the two others not |
+| 2 "You are down" | "Nobody is left standing. Your revolver still works." when all three lie | Built, not met: the job was lost in the same moment |
+| 3 "Try again, same night" | Only when `Flow::CanAgain()`, newspaper and pause | Seen where there is one |
+| 4 While a sequence runs | Was already so: hands, marks and all of the screen go out with `Scene.Blend` | Nothing changed |
+| 5 The eleven lines | Two choices each in `NRScreenWords.h`, as text | "It rings. You or me?" and "Front door. Watch it." seen |
+| 6 The wave's nerve | Waits for your repair | Open |
+
+For testers: `nr.Safe` nobody of the crew is hurt, `nr.Frail` every hit fells one of them, `nr.Roof` the two nearest officers climb to the skylight now.
+
+**Step 2, point 1:** the bench is in `NRHandsBench.cpp`, what it shares with the hands in `NRHandsWork.h`. The tests are as before. `NRScreenShop.h` comes with its first page.
+
+## Where I stopped (2026-12-31, 18:55 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made. Tests at 18:03: 13 clean, the known warning, 0 failed.
 
 **Next, in this order:**
 
-1. The skylight and "all four lie" in real play.
+1. The four old guns made of five pieces, with both kinds of new ones: step 2, point 4.
 2. The camera behind the car beside a parked van in a chase.
 3. The small prompts not seen yet: "Shut. Moreau's opens at eight", "Closing", and that "Port Sorrow" does not appear again after a visit.
 4. The speed at night with the new small lights (`Tools/measure.ps1`).
