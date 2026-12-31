@@ -214,7 +214,9 @@ Version `77f6326`, medium, 1920 x 1080. The car stood at (-8.53, -8.63) in the l
 
 **The third ten minutes (2:09 to 2:19), clean start.** His car in the lane at (-9.0, -8.3), he on the pavement at (-5.0, -2.6). Somebody saw him take the car: "The police are looking for you", then "You lost them" before he reached the pavement. **The police car that came stood behind his car at (-2.0, -9.7) for 414 s, until the end.** All normal drivers got through, the longest stand was 50 s, and no two cars slid into each other. 30.9 ms a picture on average, 99 of 100 under 47 ms.
 
-Result of the three runs: the repair works for normal drivers (none over 50 s in 30 minutes, more than 40 passages), **not for a police car after a chase (3 of 3: 564, 524 and 414 s; in the first run the kind of car was not written down)**.
+Result of the three runs: the repair works for normal drivers (none over 50 s in 30 minutes, 67 passages counted in front of the shop), **not for a police car after a chase (3 of 3: 564, 524 and 414 s; in the first run the kind of car was not written down)**.
+
+**The hitch once a minute.** Tried in two runs of 36 s in which Unreal was told to clear its memory every 8 s: every 8 s one picture takes 93 or 94 ms, all others at most 62. So that is what it is. In small steps (`gc.AllowIncrementalReachability`, `gc.AllowIncrementalGather`, 2 ms each) it still takes 78 to 94 ms, so **no setting was changed**. The game runs here inside the editor program, which keeps far more in memory than a finished game; to be measured again when the game is packed for the first time.
 
 ## Real pictures
 
@@ -239,9 +241,9 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 - The guns do not fire while he strolls through the city, so police could only be called by a car theft that somebody sees. If that is meant so, nothing is to do.
 - Another shot at speed, if wanted: fewer lamps that shine into the shop from the street. Without the street lamps it saves about 4 ms, without the light of signs and doors about 3.
 
-## Where I stopped (2026-12-30, 19:50 Eastern)
+## Where I stopped (2026-12-31, 2:30 Eastern)
 
-Everything on the list in `Docs/PC_NEXT.md` is done except what needs the owner (points 5 and 15 of run 3). Built and tested last: `d62aa44`. At 19:06 and 19:34 there was nothing new. `32f88b9` with a new list came just before the end: **taken in, not built and not tested here yet**. Next shift from 01:00: build it, run the 14 tests, then the new list.
+Everything on the list in `Docs/PC_NEXT.md` up to "First, 2026-12-31, 1:15 am" is done. Built and tested last: `77f6326` (repair 6). **Phase 3 is not closed: a police car after a chase stays standing** (first point under "For the Creative engineer"). When its repair is on `pc-run-3`: build, 14 tests, ten minutes at the crossing once more, with the car stolen in somebody's sight. Until then I look for something new every 30 minutes and start nothing else.
 
 ## Still open
 
