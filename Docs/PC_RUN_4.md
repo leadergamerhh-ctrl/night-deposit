@@ -195,6 +195,10 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 - The guns do not fire while he strolls through the city, so police could only be called by a car theft that somebody sees. If that is meant so, nothing is to do.
 - Another shot at speed, if wanted: fewer lamps that shine into the shop from the street. Without the street lamps it saves about 4 ms, without the light of signs and doors about 3.
 
+## Where I stopped (2026-12-30, 19:50 Eastern)
+
+Everything on the list in `Docs/PC_NEXT.md` is done except what needs the owner (points 5 and 15 of run 3). Built and tested last: `d62aa44`. At 19:06 and 19:34 there was nothing new. `32f88b9` with a new list came just before the end: **taken in, not built and not tested here yet**. Next shift from 01:00: build it, run the 14 tests, then the new list.
+
 ## Still open
 
 - By the owner: one whole loud job, with the way home, and the sound (points 5, 10, 15).
