@@ -97,3 +97,19 @@ Found:
 - **Gun seller:** glass showcases and open racks behind the counter ([American Rifleman](https://www.americanrifleman.org/content/a-great-gun-store)); a gun room in Decatur in the 1950s ([photograph](https://omeka.decaturlibrary.org/items/show/8086)); an old gunsmith at work, 1954 ([Burbank](https://calisphere.org/item/81fc3861e3906156a767cdb198661605/)).
 
 For the game: each shop has one thing the hand does. Hardware: the wall of drawers, the keeper pulls the right one without looking. Scrapyard: take the part off the wreck yourself, with a dog that hears steps (and likes sausages). Gun seller: a back room behind a harmless shop; he unrolls a cloth on the table, and what lies on it grows with the player's rank.
+
+### Photographs (looked at, saved in `Docs/references/research/`)
+All from the Library of Congress. For looking only: none of them, and no brand seen on them, goes into the game. The hardware shop photograph may have limits on publishing.
+
+| File | What it shows, and what to take from it | Source |
+|---|---|---|
+| `bank_hall_1946`, `bank_tables_1946` | tall hall, long hanging lamps, rows of iron writing tables with lamp and waste basket, marble counter with glass on one long side, clock over the door. **The look for Meridian Bank** | [1](https://www.loc.gov/item/2018745385/), [2](https://www.loc.gov/item/2018745387/) |
+| `bank_new_1953` | low wooden counter, small glass sides, tube lamps, tiles in a pattern: a small later bank | [link](https://www.loc.gov/item/2018726124/) |
+| `vault_gate_1941` | stairs down, bars in a curve, checkered floor, a desk, the vault door behind | [link](https://www.loc.gov/item/2018738998/) |
+| `vault_door_1954` | round door on a heavy hinge, bolts all round, a barred gate inside the ring, a small ramp over the sill | [link](https://www.loc.gov/item/2018726905/) |
+| `vault_square_1944` | square stepped door, bolt work seen from behind, boxes along the walls inside | [link](https://www.loc.gov/item/2018743968/) |
+| `prison_*` (nine) | building survey of 1986, after closing: corridor with tiers and skylight, cell, box of door levers at the end of a row, armed guard's view on the third level, solid doors of the hard block, visitor windows, dining room with thick pillars, yard on the cliff, corner post | [link](https://www.loc.gov/item/ca1498/) |
+| `hardware_shop` | boxes to the ceiling, hammers on the wall, glass counter, **a tall ladder** (so the ladder is proven, between 1920 and 1950) | [link](https://www.loc.gov/item/2019680237/) |
+| `scrapyard_a`, `scrapyard_b` | about 1938: heaps of axles and frames, half cars, a man taking a wheel off by hand, a billboard for new cars above it | [1](https://www.loc.gov/item/2017868554/), [2](https://www.loc.gov/item/2017868540/) |
+
+Still missing: a 1950s gun shop from the inside, the prison rules of 1956 word for word, a look at the workbench in motion.
