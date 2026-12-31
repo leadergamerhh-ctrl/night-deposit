@@ -136,7 +136,9 @@ private:
 			case nr::EJobCue::HelmetOff: Bits(At, 3.f, {0.f, 0.f, 1.f}, {.1f, .1f, .12f}, .05f); break;
 			case nr::EJobCue::TankBurst: { Smoky O; O.Speed = 2.6f; O.C = {.5f, .55f, .35f}; Smoke(At, 40.f, 1.f, 2.4f, O); Light(At, {9.f, 8.f, 5.f}, .12f, 9.f); break; }
 			case nr::EJobCue::GasBurst: { Smoky O; O.Speed = 1.6f; O.C = {.42f, .46f, .28f}; Smoke({E.X, E.Y, FloorAt(At) + .3f}, 22.f, .8f, 2.f, O); break; }
-			case nr::EJobCue::Breach: if (E.Value > 0.f) { const P3 P{E.X, E.Y, FloorAt(At) + 1.2f}; Bits(P, 26.f, {0.f, E.Y > 5.f ? -1.f : 1.f, .3f}, {.12f, .07f, .035f}, .05f); Smoky O; O.C = {.2f, .18f, .15f}; Smoke(P, 16.f, .7f, 1.2f, O); } break;
+			case nr::EJobCue::Breach: if (E.Z > 2.5f) { // the skylight: dust while he hammers, then the panes come down
+				const P3 P{E.X, E.Y, E.Z - .1f}; Smoky O; O.C = {.2f, .19f, .17f}; O.Rise = -.4f; if (E.Value <= 0.f) { Smoke(P, 6.f, .4f, 1.4f, O); break; } for (int I = 0; I < 4; ++I) Bits(P + P3{Any(-.35f, .35f), Any(-.35f, .35f), 0.f}, 9.f, {0.f, 0.f, -1.f}, {}, .03f, true, 1.6f); Smoke(P, 12.f, .6f, 1.4f, O); break; }
+				if (E.Value > 0.f) { const P3 P{E.X, E.Y, FloorAt(At) + 1.2f}; Bits(P, 26.f, {0.f, E.Y > 5.f ? -1.f : 1.f, .3f}, {.12f, .07f, .035f}, .05f); Smoky O; O.C = {.2f, .18f, .15f}; Smoke(P, 16.f, .7f, 1.2f, O); } break;
 			default: break; } }
 	void Foot(P3 P, float Hard, float Speed, nr::Pt F) { P.Z = FloorAt(P) + .015f; const P3 W{F.X * .4f * std::min(1.f, Speed / 4.f), F.Y * .4f * std::min(1.f, Speed / 4.f), .7f}; Drops(P, 2.f + 4.f * Hard, W, .9f + 1.1f * Hard, .004f, Water, .45f); if (Hard > .5f) { Smoky O; O.C = Water; O.A = .10f; O.Speed = .3f; O.Rise = .3f; O.Spread = .06f; Smoke(P, 1.f, .05f, .35f, O); } }
 	void Eject(const nrg::Moment& M, const Lent& L, int G) { P3 P; if (!L.Port || !L.Port(P)) return; const nrt::Sight& V = M.View.Eye; P3 F, R, U; Frame(V, F, R, U); Case(P, (R + U * .7f - F * .15f) * Any(1.5f, 2.3f), G == 1); }

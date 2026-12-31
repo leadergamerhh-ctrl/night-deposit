@@ -547,7 +547,7 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 
 - **He was arrested while a sequence played.** With `-nrscene=5` the police saw him in his car; the shots went on and at the end he stood arrested in the street. `bDanger` should also be true when an officer is after him close by, not only when he is hit.
 - `MarkAt(EMark::Squad)` takes the nearest police car anew in every picture. If two are about, the shot can jump from one to the other. Better: choose one at the start of the shot and keep it.
-- Every car has the plate "SM 4471", his own, taxis and police cars too. In close-ups that is easy to see (`NRTownCars.cpp`, or the model).
+- *Done (evening):* every car has a number of its own on its plates now, made from its `Id` in `NRTown.cpp`; the digits are in the model.
 
 **From the shift of 2026-12-31:**
 
@@ -568,21 +568,32 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 - The guns do not fire while he strolls through the city, so police could only be called by a car theft that somebody sees. If that is meant so, nothing is to do.
 - Another shot at speed, if wanted: fewer lamps that shine into the shop from the street. Without the street lamps it saves about 4 ms, without the light of signs and doors about 3.
 
-## Where I stopped (2026-12-31, 15:50 Eastern)
+## Your list of the afternoon, points 3 to 8 (looked at on 2026-12-31, 17:30 to 18:20)
 
-End of the shift from 11:00 to 16:00; the next one starts at 21:00. Phase 4, step 1. Points 1 to 13, 15 and 16 are made and pushed.
+| Point | What I saw or did | |
+|---|---|---|
+| 3 Drawn where the rules have it | Four nights in a row, the choice of the rules written into the log (`NR NIGHT furs lever bar alley`): the laundry van in the way on 3 of them and gone on the fourth, there the gate with its chain; the furs in the pairs 2 and 0; the second switch on the right wall each time | Right. Pairs 1 and 3 and lever 0: only with `nr.Night`, earlier |
+| 4 Own sounds | Officer at the call box begins, is through; both sides at once (one whistle answers the other); police at the place of the car; a hand on him against the ring round him; van, gate and police each clear the way with a sound of their own. Words on the screen for each | Built in, the check of all cues passes. Seen in play: call box and turns. **Not heard by anybody yet** |
+| 5 Heights | The skylight: he knocks, then the panes come down from up there. Before, the break threw splinters of wood at the floor | Written, see below whether seen |
+| 6 First minute | Patrolmen in the street, first wave from about 45 s, voices in time | Seen |
+| 7 When all lie | "Sal gets up. It is not over", a rising chord and a cymbal | Built in, not met in play |
+| 8 Small | Number plates: see above. The camera behind the car beside a van: not looked at yet | |
 
-**The joined rules came at 15:43.** Taken in, built without an error, the 14 tests at 15:46: 13 clean, the known warning, 0 failed. The town was made again and the game starts with it; one of its checks failed: `SM_NeonCocktail` lacks the material `M_PR_NeonGreen` (55 of 56 are there), to repair next. Nothing else of them has been seen or tried yet.
+Also repaired: when somebody else fired near him, the light of the flash burned his whole picture white. "Put the mask on" stood in the middle of the picture for the whole look round; now nine seconds.
+
+The Canal has its five pieces of its own (`canal_new` in `Art/kit/arsenal2.py`), its long stock has its own place on the mat, and the flash of all guns comes from the end of a longer barrel.
+
+## Where I stopped (2026-12-31, 18:20 Eastern)
+
+No more shifts. All points of phase 4, step 1, that are mine are made. Tests at 18:03: 13 clean, the known warning, 0 failed.
 
 **Next, in this order:**
 
-1. The hiding places at their real spots. `nr.Nook` still uses my own old way of standing before them: at 2 and 11 it looks at a bare wall, at 5 down the alley. It must take `OutX`, `OutY` and the place of the piece from `Core/NRNooks.h`. Then look at each one from outside and from inside.
-2. Point 14: the prompts, the settings row for the sequences, "Try again, same night", the marks on the map.
-3. The list "From the Creative engineer (2026-12-31, afternoon)" in `PC_NEXT.md`, points 3 to 8.
-4. One look at everything in real play.
-5. Left from point 16: own models for the new pieces of the Canal, and room on the mat for its long stock.
-
-No Unreal is running.
+1. The skylight and "all four lie" in real play.
+2. The camera behind the car beside a parked van in a chase.
+3. The small prompts not seen yet: "Shut. Moreau's opens at eight", "Closing", and that "Port Sorrow" does not appear again after a visit.
+4. The speed at night with the new small lights (`Tools/measure.ps1`).
+5. A new list in `PC_NEXT.md`.
 
 ## Still open
 
