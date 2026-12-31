@@ -428,7 +428,7 @@ inline void Job::Shoot() {
 inline float Job::FireRay(const Ray& R, int Who, float Damage, float HeadDamage, const GunDef& G) {
 	const float Max = G.Far * 1.4f; const bool bThief = Who < 1 || (Who >= 100 && Who < 200); RayHit Best; Cop* C = nullptr; Civ* V = nullptr; int Thief = -1;
 	if (bThief) {
-		for (Cop& Q : Cops) if (Q.bUp && !Q.bLeft && !Q.bTied) { RayHit K = HitPerson(R, Q.At, Q.Z, Q.Tall()); if (Q.Kind == EKind::Gasser && K.Part == EPart::Body && (R.Dir.X * Q.Face.X + R.Dir.Y * Q.Face.Y) > 0.2f) K.Part = EPart::Tank; if (K.Part != EPart::None && K.Along < Best.Along && K.Along < Max) { Best = K; C = &Q; } }
+		for (Cop& Q : Cops) if (Q.bUp && !Q.bLeft && !Q.bTied) { RayHit K = HitPerson(R, Q.At, Q.Z, Q.Tall()); if (Q.Kind == EKind::Gasser && (R.Dir.X * Q.Face.X + R.Dir.Y * Q.Face.Y) > 0.2f) { if (K.Part == EPart::Body) K.Part = EPart::Tank; else if (const RayHit B = HitTank(R, Q.At, Q.Z); B.Part != EPart::None) K = B; } if (K.Part != EPart::None && K.Along < Best.Along && K.Along < Max) { Best = K; C = &Q; } }
 		if (Who == 0) for (Civ& Q : Civs) if (Q.Task != ECiv::Gone && Q.Health > 0.f) { const RayHit K = HitPerson(R, Q.At, 0.f, Q.Tall()); if (K.Part != EPart::None && K.Along < Best.Along && K.Along < Max) { Best = K; V = &Q; C = nullptr; } }
 	} else {
 		for (int I = 0; I < CrewSize; ++I) if (ThiefUp(I)) { const RayHit K = HitPerson(R, ThiefAt(I), I == 0 ? Me.Z : 0.f, ThiefTall(I)); if (K.Part != EPart::None && K.Along < Best.Along && K.Along < Max) { Best = K; Thief = I; } }

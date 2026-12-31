@@ -62,6 +62,7 @@ static void Walk(float Dt) { // on foot without a job: the player's own body fro
 	for (size_t K = Old; K < J->Cues.size(); ++K) if (const JobCue& C = J->Cues[K]; C.What == EJobCue::Shot && C.Who == 0) { const Pt L = C.To - C.At; D->ShootAt(C.At, Norm(L), Len(L), J->Gun().Body, true); if (BangIn <= 0.f) { D->Gunshot(C.At, true); BangIn = 0.1f; } }
 	const bool bUse = (In.Buttons & BtnUse) != 0; D->SetFoot(M.At, Heading(M.Yaw), M.Speed, M.bMasked, M.bMasked, bUse);
 	if (bUse && M.Busy.Do == EDo::None && J->Nearby().Do == EDo::None && D->CarNear(M.At) >= 0) D->Enter(Dt); else D->Entering = 0.f;
+	J->StreetShots(*D);
 }
 static void Held(float Dt) { // under arrest in the free walk: the town goes on, and after a moment he is let go in front of the hideout
 	Hero& M = J->Me; if (HeldFor == 0.f) { M.bMasked = false; M.Mask = 0.f; D->MaskChanged(false); } In.MoveX = In.MoveY = 0.f; In.Buttons = 0;

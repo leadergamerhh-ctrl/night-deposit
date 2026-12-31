@@ -6,6 +6,7 @@ ways   landmarks and signs that lead the way, from Web/src/ways.js. First:  node
 room   the inside of the hideout alone, after a change of Art/hideout.py or Art/workshop.py
 velvet the picture house alone, after a change of velvet_hour() in Art/kit/buildings.py
 signs  the card in the door of the pawnshop, "Open" on one side and "Closed" on the other
+night  what differs from night to night at the pawnshop: the alley gate with its chain, two fur coats, the second switch and the card on the dead fuse box
 boards more of the same boards where Unreal needs them, cut out of the finished models of "ways": after ways, always run boards too
 --tree names a checkout with another version of the town; its sources are only read. Without one everything comes from here.
 A set replaces only its own models. Art/unreal/town/manifest.json carries the facts that are checked after the import."""
@@ -23,7 +24,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs", "velvet"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet", "night"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -33,6 +34,8 @@ WINDOW = {"M_BldBlindLit", "M_BldRoom", "M_BldDrapeLit", "M_BldWallLit", "M_BldS
 # texture, colour, roughness, metal, glow
 OWN = {"M_TwnCardOpen": (None, (.012, .075, .045), .3, 0, 0), "M_TwnCardShut": (None, (.16, .014, .012), .3, 0, 0), "M_TwnCardPaint": (None, (.72, .64, .46), .45, 0, 0), "M_TwnSaw": (None, (.42, .40, .34), .7, 0, 0), "M_TwnSawRed": (None, (.30, .026, .018), .7, 0, 0), "M_TwnCrate": (None, (.12, .085, .045), .85, 0, 0), "M_TwnZinc": ("Metal", (.42, .44, .46), .75, .75, 0), "M_TwnBox": (None, (.045, .05, .055), .5, .6, 0), "M_TwnBrass": (None, (.42, .28, .10), .35, 1, 0),
        "M_TwnWheel": (None, (.012, .012, .013), .35, 0, 0), "M_TwnChrome": (None, (.62, .64, .66), .18, 1, 0), "M_TwnCone": (None, (.82, .20, .03), .55, 0, 0), "M_TwnBand": (None, (.72, .72, .70), .5, 0, 0), "M_TwnRubber": (None, (.02, .02, .021), .85, 0, 0), "M_TwnTarget": (None, (.52, .10, .06), .6, 0, 0)}
+OWN.update({"M_TwnIron": (None, (.020, .021, .023), .55, .5, 0), "M_TwnRust": (None, (.085, .034, .014), .85, .1, 0), "M_TwnLink": (None, (.23, .235, .24), .38, 1, 0), "M_TwnMink": (None, (.052, .021, .009), 1, 0, 0), "M_TwnMinkDark": (None, (.024, .010, .005), 1, 0, 0), "M_TwnFox": (None, (.088, .085, .083), 1, 0, 0),
+            "M_TwnFoxDark": (None, (.030, .031, .034), 1, 0, 0), "M_TwnSlate": (None, (.030, .032, .036), .42, 0, 0), "M_TwnTag": (None, (.52, .43, .26), .8, 0, 0), "M_TwnTagInk": (None, (.30, .012, .010), .6, 0, 0)})
 info, mats_used = {}, set()
 
 
@@ -412,9 +415,105 @@ def signs():
     bm.to_mesh(q.data); bm.free(); export(q, "SM_Shop_Card", "signs")
 
 
+def words(s, text, mid, high, mat, wide=9., font="BarlowCondensed-Bold"):
+    """Letters that lie on the plane y = mid[1] and look towards -y."""
+    files = [f for f in sorted(os.listdir(ROOT + "/Content/Slate/Fonts")) if font.lower() in f.lower() and f.endswith(".ttf")] or ["OldStandardTT-Bold.ttf"]
+    c = bpy.data.curves.new("t", "FONT"); c.body, c.font, c.size, c.resolution_u = text, bpy.data.fonts.load(ROOT + "/Content/Slate/Fonts/" + files[0], check_existing=True), 1, 3
+    o = bpy.data.objects.new("t", c); me = bpy.data.meshes.new_from_object(o); v = np.array([q.co[:2] for q in me.vertices]); lo, hi = v.min(0), v.max(0); k = min(high / (hi - lo)[1], wide / (hi - lo)[0]); v = (v - (lo + hi) / 2) * k
+    for q in me.polygons:
+        P = [(mid[0] + v[i][0], mid[1], mid[2] + v[i][1]) for i in q.vertices]; n = np.cross(np.subtract(P[1], P[0]), np.subtract(P[2], P[0])); s.face(P if n[1] < 0 else P[::-1], mat)
+    bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
+
+
+def rod(s, a, b, r, mat, n=8, r1=None):
+    a, b = np.array(a, float), np.array(b, float); d = (b - a) / np.linalg.norm(b - a); u = np.cross(d, (0, 0, 1) if abs(d[2]) < .9 else (1, 0, 0)); u /= np.linalg.norm(u); w = np.cross(d, u); r1 = r if r1 is None else r1
+    q = lambda p, k, R: tuple(p + (u * math.cos(k / n * TAU) + w * math.sin(k / n * TAU)) * R)
+    for k in range(n): s.face([q(a, k, r), q(a, k + 1, r), q(b, k + 1, r1), q(b, k, r1)], mat)
+    s.face([q(a, k, r) for k in range(n)][::-1], mat)
+    if r1 > 1e-4: s.face([q(b, k, r1) for k in range(n)], mat)
+
+
+def night():
+    ex = lambda o: export(o, o.name, "night")
+    # half of the alley gate: hinged at x 0, it reaches to x 1.5, 2.2 m high; its sign looks towards -y
+    s, W, H = Shape("SM_Gate_Leaf"), 1.5, 2.2
+    for x in (.03, W - .03): s.box(x - .03, x + .03, -.03, .03, .06, H - .12, "M_TwnIron")
+    for z, h in ((.09, .035), (1.05, .03), (H - .16, .035)): s.box(.06, W - .06, -.018, .018, z - h, z + h, "M_TwnIron")
+    for k in range(1, 11):
+        x = .03 + (W - .06) * k / 11; rod(s, (x, 0, .09), (x, 0, H - .09), .0105, "M_TwnIron", 8); rod(s, (x, 0, H - .09), (x, 0, H - .01), .019, "M_TwnIron", 6, .0)
+        if k % 2: rod(s, (x - .035, 0, 1.05 + .16), (x + .035, 0, 1.05 + .16), .008, "M_TwnIron", 6)
+    rod(s, (.05, .022, .12), (W - .05, .022, 1.02), .013, "M_TwnIron", 6)
+    for z in (.32, H - .34): s.box(-.055, .035, -.038, .038, z - .045, z + .045, "M_TwnRust")
+    s.box(W - .075, W + .012, -.045, .045, 1.00, 1.16, "M_TwnRust")
+    s.box(.36, 1.14, -.032, -.024, 1.28, 1.66, "M_TwnCardPaint"); s.box(.375, 1.125, -.0335, -.0319, 1.295, 1.645, "M_TwnCardShut"); words(s, "PRIVATE ALLEY", (.75, -.036, 1.555), .085, "M_TwnCardPaint", .66); words(s, "LOCKED AT NIGHT", (.75, -.036, 1.43), .06, "M_TwnCardPaint", .62); words(s, "DELIVERIES 8 TO 5", (.75, -.036, 1.345), .042, "M_TwnCardPaint", .56)
+    ex(s.done())
+    s = Shape("SM_Gate_Post"); s.box(-.06, .06, -.06, .06, 0, 2.42, "M_TwnIron"); s.box(-.08, .08, -.08, .08, 0, .10, "M_TwnRust"); s.turn([(.055, 2.42), (.075, 2.47), (.055, 2.53), (.02, 2.57), (0, 2.575)], "M_TwnIron", 12); ex(s.done())
+    # the chain between the two halves: links in turn flat and upright, a padlock in the middle. x runs from one half to the other
+    def links(s, P, r=.0085, l=.062, w=.020):
+        for k, (a, b) in enumerate(zip(P, P[1:])):
+            a, b = np.array(a, float), np.array(b, float); m, d = (a + b) / 2, (b - a) / np.linalg.norm(b - a); u = np.cross(d, (0, 1, 0)); u /= np.linalg.norm(u); u = u if k % 2 else np.cross(d, u); L = []
+            for i in range(12): t = i / 12 * TAU; L.append(m + d * (math.cos(t) * l * .62) + u * (math.sin(t) * w))
+            for i in range(12): rod(s, L[i], L[(i + 1) % 12], r, "M_TwnLink", 5)
+    s = Shape("SM_Gate_Chain"); n = 27; hang = lambda t, low: (-.70 + 1.40 * t, 0, 1.08 - low * (1 - (2 * t - 1) ** 2))
+    links(s, [hang(k / n, .16) for k in range(n + 1)]); links(s, [np.add(hang(k / n, .30), (0, .03, 0)) for k in range(n + 1)])
+    s.box(-.055, .055, -.03, .028, .74, .86, "M_TwnBrass"); s.box(-.040, .040, -.034, -.0295, .755, .845, "M_TwnLink"); s.box(-.008, .008, -.036, -.033, .775, .815, "M_TwnIron")
+    for x in (-.034, .034): rod(s, (x, 0, .86), (x, 0, .915), .009, "M_TwnLink", 8)
+    for k in range(8): a, b = k / 8 * math.pi, (k + 1) / 8 * math.pi; rod(s, (.034 * math.cos(a), 0, .915 + .034 * math.sin(a)), (.034 * math.cos(b), 0, .915 + .034 * math.sin(b)), .009, "M_TwnLink", 8)
+    ex(s.done(60))
+    s, r = Shape("SM_Gate_ChainDown"), np.random.default_rng(5); P, a, p = [], 0., np.array((-.5, 0., .012))
+    for k in range(48): P.append(tuple(p)); a += r.uniform(-.5, .62); p = p + np.array((math.cos(a) * .052, math.sin(a) * .052, 0)); p[2] = .012 + .012 * r.random()
+    links(s, P); s.box(.05, .16, -.10, .02, .0, .05, "M_TwnBrass"); ex(s.done(60))
+    # a fur coat on its hanger: the hook is at 0, the front looks towards -y
+    for name, main, dark, long, pelts in (("SM_Fur_Mink", "M_TwnMink", "M_TwnMinkDark", 1.08, 14), ("SM_Fur_Fox", "M_TwnFox", "M_TwnFoxDark", .84, 9)):
+        s, r, N, R = Shape(name), np.random.default_rng(pelts), pelts * 4, 20; fox = name.endswith("Fox")
+        def out(P, n, mat): s.face(P if np.dot(np.cross(np.subtract(P[1], P[0]), np.subtract(P[2], P[0])), n) > 0 else P[::-1], mat)
+        def hair(p, n, many, long_):  # tufts that lie down over the skin and stand off a little, so that the edge of the coat is soft
+            for _ in range(many):
+                n1 = n / max(np.linalg.norm(n), 1e-6); side = np.cross(n1, (0, 0, 1)); side = side / max(np.linalg.norm(side), 1e-6); d = np.array((0, 0, -1.)) + n1 * r.uniform(.18, .55) + side * r.uniform(-.35, .35); d /= np.linalg.norm(d); l, w = long_ * r.uniform(.6, 1.3), long_ * r.uniform(.12, .22); b = p + side * r.uniform(-.014, .014) + np.array((0, 0, r.uniform(-.014, .014)))
+                out([tuple(b - side * w), tuple(b + side * w), tuple(b + d * l * .6 + side * w * .7 + n1 * .003), tuple(b + d * l)], n1, dark if r.random() < .42 else main)
+        def skin(form, n, rows, stripes, rough):
+            G = [[np.array(form(k / n * TAU, i / rows)) for k in range(n)] for i in range(rows + 1)]; noise = r.normal(0, rough, (rows + 1, n)); C = [sum(g) / n for g in G]
+            V = [[tuple(G[i][k] + (G[i][k] - C[i]) * np.array((1, 1, 0)) / max(np.linalg.norm((G[i][k] - C[i])[:2]), .01) * (noise[i][k] + .006 * abs(math.cos(k / n * stripes * math.pi)) - .004 * (i % 4 == 0)) - np.array((0, 0, abs(noise[i][k]) * 1.4))) for k in range(n)] for i in range(rows + 1)]
+            for i in range(rows):
+                for k in range(n):
+                    j = (k + 1) % n; m = (np.array(V[i][k]) + V[i + 1][j]) / 2; o = m - (C[i] + C[i + 1]) / 2; o[2] = 0; out([V[i][k], V[i + 1][k], V[i + 1][j], V[i][j]], o, dark)
+                    hair(m, o, 5 if fox else 4, .052 if fox else .030)
+        def body(t, v):
+            z = -.10 - v * (long - .10); w = np.interp(v, (0, .05, .11, .3, .6, 1), (.060, .125, .205, .215, .245, .300)); d = np.interp(v, (0, .1, .4, 1), (.045, .066, .080, .098)); c, q = math.cos(t), math.sin(t)
+            return (w * math.copysign(abs(c) ** .8, c), d * math.copysign(abs(q) ** .8, q) - (.012 if q < 0 and abs(c) < .16 else 0), z - .05 * abs(c) * (1 - min(1, v * 6)))
+        skin(body, N, R, pelts, .002)
+        for e in (-1, 1):
+            def sleeve(t, v): z = -.17 - v * .56; w = np.interp(v, (0, .15, .9, 1), (.058, .068, .064, .078)); return (e * (.205 + .055 * math.sin(v * 1.4)) + w * math.cos(t), -.006 - .02 * v + w * .95 * math.sin(t), z)
+            skin(sleeve, 16, 12, 6, .002)
+        def collar(t, v):  # a shawl from the neck down both sides of the front
+            a = (t / TAU - .5) * 2; side = math.copysign(1, a); a = abs(a); x = np.interp(a, (0, .25, .5, 1), (0, .085, .10, .025)); y = np.interp(a, (0, .25, .45, 1), (.055, .02, -.068, -.092)); z = np.interp(a, (0, .25, .5, 1), (-.10, -.105, -.16, -.46)); b = v * TAU; g = np.interp(a, (0, .5, .9, 1), (.040, .058, .046, .014)); return (side * (x + g * math.cos(b) * .9), y + g * .55 * math.sin(b), z + g * math.cos(b) * .7)
+        cr = 40; ring = 12
+        for i in range(cr):
+            for k in range(ring):
+                q = lambda a, b: tuple(collar(a / cr * TAU * .9999, (b % ring) / ring)); m = np.array(collar((i + .5) / cr * TAU * .9999, (k + .5) / ring)); a = np.array(collar((i + .5) / cr * TAU * .9999, 0)); b = np.array(collar((i + .5) / cr * TAU * .9999, .5)); out([q(i, k), q(i + 1, k), q(i + 1, k + 1), q(i, k + 1)], m - (a + b) / 2, dark)
+                if k % 2 == 0: m = np.array(collar((i + .5) / cr * TAU * .9999, (k + .5) / ring)); a = np.array(collar((i + .5) / cr * TAU * .9999, 0)); b = np.array(collar((i + .5) / cr * TAU * .9999, .5)); hair(m, m - (a + b) / 2, 4, .058 if fox else .036)
+        rod(s, (-.19, 0, -.155), (0, 0, -.085), .009, "M_TwnCrate", 6); rod(s, (0, 0, -.085), (.19, 0, -.155), .009, "M_TwnCrate", 6); rod(s, (0, 0, -.09), (0, 0, -.022), .0028, "M_TwnLink", 6)
+        for k in range(9): a, b = [-.5 * math.pi + j / 9 * 4.1 for j in (k, k + 1)]; rod(s, (.022 * math.cos(a), 0, .0 + .022 * math.sin(a)), (.022 * math.cos(b), 0, .0 + .022 * math.sin(b)), .0028, "M_TwnLink", 6)
+        rod(s, (.10, -.09, -.40), (.112, -.105, -.47), .0012, "M_TwnTag", 4); s.box(.082, .142, -.108, -.1055, -.575, -.47, "M_TwnTag"); words(s, "$ 390" if name.endswith("Mink") else "$ 210", (.112, -.1088, -.52), .020, "M_TwnTagInk", .05)
+        q = s.done(180)
+        ex(q)
+    # the second place of the main switch: a slate board with a knife switch, a pipe up to the ceiling. The wall is at y 0, everything looks towards -y; the knife turns round x at height 0
+    s = Shape("SM_Switch_Board"); s.box(-.13, .13, -.022, 0, -.19, .25, "M_TwnCrate"); s.box(-.112, .112, -.034, -.022, -.172, .232, "M_TwnSlate")
+    for x in (-.045, .045):
+        for z in (0, .13): s.box(x - .014, x + .014, -.040, -.034, z - .022, z + .022, "M_TwnBrass"); s.box(x - .009, x - .005, -.068, -.040, z - .014, z + .014, "M_TwnBrass"); s.box(x + .005, x + .009, -.068, -.040, z - .014, z + .014, "M_TwnBrass")
+        rod(s, (x, -.046, -.06), (x, -.046, -.135), .011, "M_TwnTag", 10); s.box(x - .015, x + .015, -.044, -.034, -.15, -.045, "M_TwnBrass")
+    for x in (-.095, .095):
+        for z in (-.155, .215): rod(s, (x, -.034, z), (x, -.039, z), .007, "M_TwnBrass", 10)
+    words(s, "MAIN", (0, -.0348, .197), .026, "M_TwnCardPaint", .12); rod(s, (0, -.018, .25), (0, -.018, 2.2), .014, "M_TwnBox", 10); s.box(-.03, .03, -.040, -.002, .245, .285, "M_TwnBox"); [s.box(-.026, .026, -.036, 0, z, z + .02, "M_TwnBox") for z in (.8, 1.5)]; ex(s.done())
+    s = Shape("SM_Switch_Knife")
+    for x in (-.045, .045): s.box(x - .005, x + .005, -.012, .006, -.012, .150, "M_TwnBrass")
+    s.box(-.062, .062, -.016, -.004, .150, .172, "M_TwnWheel"); rod(s, (0, -.01, .172), (0, -.01, .182), .010, "M_TwnBrass", 10); rod(s, (0, -.01, .182), (0, -.01, .262), .015, "M_TwnWheel", 12, .018); ex(s.done())
+    s = Shape("SM_Switch_Card"); s.box(-.085, .085, -.003, 0, -.15, -.04, "M_TwnTag"); words(s, "OUT OF ORDER", (0, -.0036, -.075), .022, "M_TwnTagInk", .15); words(s, "USE THE SWITCH IN THE SHOP", (0, -.0036, -.113), .012, "M_TwnTagInk", .15); [rod(s, (0, -.001, 0), (x, -.001, -.045), .0012, "M_TwnTag", 4) for x in (-.07, .07)]; ex(s.done())
+
+
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet}[s]()
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

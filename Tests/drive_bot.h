@@ -35,7 +35,7 @@ enum class EFlee : uint8_t { Drives, Runs, Swaps, Hides, Fights, Clever, Count }
 constexpr const char* FleeNames[] = {"keeps driving", "runs on foot", "changes the car", "hides", "fights", "clever"};
 class Fugitive {
 public:
-	Drive& D; World& W; EFlee How; int Skill; Dice R; Driver Hands; bool bHome = false, bTaken = false, bWalks = false; float Health = 100.f, Armour = 60.f, HurtAgo = 9.f; int Outs = 0, Shot = 0, Swaps = 0, Hidden = 0, Found = 0, Shots = 0; const char* Doing = "";
+	Drive& D; World& W; EFlee How; int Skill; Dice R; Driver Hands; bool bHome = false, bTaken = false, bWalks = false; float Health = 100.f, Armour = 60.f, HurtAgo = 9.f; float Bled = 0.f; int Outs = 0, Shot = 0, Swaps = 0, Hidden = 0, Found = 0, Shots = 0; const char* Doing = "";
 	Fugitive(Drive& In, World& InW, EFlee InHow, int InSkill, uint32_t Seed) : D(In), W(InW), How(InHow), Skill(InSkill), R(Seed * 13u + 1u), Hands(In, InSkill, Seed) { At0 = D.Spot(); }
 	bool Done() const { return bHome || bTaken; }
 	void Step() { // before it: nothing. It steps the streets too; the caller reads and clears the cues
@@ -44,7 +44,7 @@ public:
 	}
 private:
 	void Bleed() { // the health of the player in the streets, as the game takes it from the rules
-		HurtAgo += Drive::H; if (const float Q = D.Me.Hurt; Q > 0.f) { D.Me.Hurt = 0.f; HurtAgo = 0.f; const float A = std::min(Armour, Q); Armour -= A; Health -= (Q - A) * 0.5f; if (Health <= 0.f) { ++Shot; Health = 1.f; D.ShotDown(); } }
+		HurtAgo += Drive::H; if (const float Q = D.Me.Hurt; Q > 0.f) { D.Me.Hurt = 0.f; HurtAgo = 0.f; Bled += Q; const float A = std::min(Armour, Q); Health -= (Q - A) * (Armour > 0.f ? 0.5f : 1.f); Armour -= A; if (Health <= 0.f) { ++Shot; Health = 1.f; D.ShotDown(); } }
 		if (HurtAgo > 3.f) Armour = std::min(60.f, Armour + 30.f * Drive::H); if (HurtAgo > 7.f && Health < 40.f) Health = std::min(40.f, Health + 3.f * Drive::H);
 	}
 	Pt At0, To, Slow; std::vector<Pt> Path; float Think = 0.f, Held = 0.f, Pick = 0.f, Trigger = 0.f, Rest = 0.f, Brave = 0.f, Breath = 1.f; bool Winded_ = false; int Want = -1, Hole = -1; bool bWas = false; float Barred[16] = {};
@@ -88,7 +88,7 @@ private:
 		if (D.Heat == 0) for (size_t K = 0; K < D.Cars.size(); ++K) if (const Auto& C = D.Cars[K]; !C.bGhost && C.Id != Lost && C.Bags > 0 && C.By == EDriver::None && C.Health > 0.f && !W.Home(C.At)) { Want = int(K); break; } // back to the car with the bags
 		if (Hole >= 0) { To = {Nooks[Hole].X, Nooks[Hole].Y}; Doing = "to a hiding place"; } else if (Want >= 0) { To = Beside(Want); Doing = "to a car"; } else if (Out > 3.f) { To = D.Hideout; Doing = "home on foot"; } else {
 			Doing = "running"; float Top = -1e9f; for (int K = 0; K < 10 + 4 * Skill; ++K) { const Pt P = W.Nearest(At + Ahead(R.In(-3.14f, 3.14f)) * R.In(16.f, 45.f)); float Near = 60.f; for (const Auto& C : D.Cars) if (!C.bGhost && C.By == EDriver::Police && C.Health > 0.f) Near = std::min(Near, C.At.Dist(P)); for (const Walker& O : D.People) if (O.bUsed && O.Police() && O.Want == EWant::Hunt) Near = std::min(Near, O.At.Dist(P)); const float V = Near + (D.KindOf(P) == 2 ? 14.f : 0.f) + (Eye(P) ? 0.f : 10.f) - P.Dist(D.Hideout) * 0.08f + R.In(0.f, 12.f); if (V > Top) { Top = V; To = P; } } }
-		Path = W.Path(At, To); if (Path.empty() && Want >= 0) Want = -1;
+		Path = W.Path(W.Nearest(At), To); if (Path.empty() && Want >= 0) Want = -1;
 	}
 	void Shoot() {
 		static constexpr float Off[3] = {0.09f, 0.045f, 0.02f}; Pt B; float Far = 24.f; for (const Walker& O : D.People) if (O.bUsed && O.Police() && O.Want != EWant::Down && O.At.Dist(D.Me.At) < Far && Eye(O.At)) { Far = O.At.Dist(D.Me.At); B = O.At; } if (Far > 23.f) for (const Auto& C : D.Cars) if (!C.bGhost && C.By == EDriver::Police && C.Health > 0.f && C.At.Dist(D.Me.At) < Far && Eye(C.At)) { Far = C.At.Dist(D.Me.At); B = C.At; } Trigger = 0.5f; if (Far > 23.f) return;

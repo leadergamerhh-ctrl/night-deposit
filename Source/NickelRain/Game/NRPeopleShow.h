@@ -53,7 +53,10 @@ private:
 		if (LineUp > 0.f) { // -nrlineup=10: only to look at. Everybody of the police stands so many metres before him, side by side
 			static constexpr nr::EKind Ks[] = {nr::EKind::Patrolman, nr::EKind::Riot, nr::EKind::Gasser, nr::EKind::Lineman, nr::EKind::Marksman, nr::EKind::Bulldog}; LineX = M.S.X; LineY = M.S.Y; LineYaw = M.S.Yaw; const nr::Pt F = nr::Heading(LineYaw);
 			for (int I = 0; I < 6; ++I) { nrg::Person P; P.Id = 970 + I; P.Kind = Ks[I]; const float Off = (float(I) - 2.5f) * .95f; P.X = LineX + F.X * LineUp + F.Y * Off; P.Y = LineY + F.Y * LineUp - F.X * Off; P.Z = M.World.Ground(P.X, P.Y); P.Yaw = LineYaw + 3.1416f + (std::fmod(LineAge, 12.f) < 6.f ? .25f : 1.5f); P.PoseTime = LineAge; Add(P); } LineAge += M.WorldDt; return; }
-		for (const nrg::Person& P : M.S.People) Add(P); // between two jobs the rules have the crew at home, Job::CrewHome()
+		for (const nrg::Person& P : M.S.People) {
+			if (M.S.Plan.Staff > 0.f && P.Id == 400 && !P.bWalker && std::hypot(P.X - M.S.X, P.Y - M.S.Y) < 9.f) { nrg::Person Q = P; Q.Flags |= Mover::ShowsDoor; if (Q.Pose == nr::EPose::Stand) Q.Yaw = std::atan2(-(M.S.X - P.X), M.S.Y - P.Y); Add(Q); continue; } // "staff only": he looks at him and shows him the door
+			Add(P);
+		} // between two jobs the rules have the crew at home, Job::CrewHome()
 		if (M.Game.Scene.Id > 0.f) { // in a cinematic sequence he sees himself
 			const nr::EScene Q = nr::EScene(int(M.Game.Scene.Id)); const int Mask = M.S.Masked > 0.f || Q == nr::EScene::MasksOn ? nr::FlagMasked : 0; if (const nrg::CarPic* C = M.S.Car()) Sit(M, *C, nr::EKind::Dot, Mover::Himself, Mask, 0, std::max(Far(C->X, C->Y), .8f));
 			else { nrg::Person P; P.Id = Mover::Himself; P.Kind = nr::EKind::Dot; P.X = M.S.X; P.Y = M.S.Y; P.Z = M.S.Floor; P.Yaw = M.Game.View.Yaw; P.PoseTime = M.Game.Scene.Time; P.Flags = Mask | (Q == nr::EScene::MasksOn && M.Game.Scene.Shot <= 0.f && M.Game.Scene.Time < 1.4f ? Mover::PutsMaskOn : 0); Wish W; W.P = P; W.D = std::min(Far(P.X, P.Y), 1.f); Wishes.push_back(W); }

@@ -1,6 +1,7 @@
 // Night Deposit core: the open district and the shop as one place to walk, look, hide and drive in.
 #pragma once
 #include "NRDistrictMap.h"
+#include "NRHunt.h"
 #include "NRRoom.h"
 #include <cstring>
 #include <functional>
@@ -572,7 +573,7 @@ private:
 			const float Rx = Q.HX * std::fabs(Q.Dir.X) + Q.HY * std::fabs(Q.Dir.Y), Ry = Q.HX * std::fabs(Q.Dir.Y) + Q.HY * std::fabs(Q.Dir.X);
 			for (int Y = std::max(0, int((B.Y - Ry - district::MinY + Wide) / Wide)); Y <= std::min(M.BY - 1, int((B.Y + Ry - district::MinY + Wide) / Wide)); ++Y) for (int X = std::max(0, int((B.X - Rx - district::MinX + Wide) / Wide)); X <= std::min(M.BX - 1, int((B.X + Rx - district::MinX + Wide) / Wide)); ++X) M.Bucket[size_t(Y * M.BX + X)].push_back(I);
 		};
-		if (bGray) for (const auto& B : graymap::Boxes) Build(B); else for (const auto& B : district::Boxes) Build(B);
+		if (bGray) for (const auto& B : graymap::Boxes) Build(B); else { for (const auto& B : district::Boxes) Build(B); for (const Nook& N : Nooks) if (N.bScreen) Build({N.X + N.OutX * NookScreen::Off, N.Y + N.OutY * NookScreen::Off, N.OutX != 0.f ? 90.f : 0.f, NookScreen::Long, NookScreen::Deep, 0.f, NookScreen::High, 1, 0}); } // what he hides behind is solid
 		Paint(M, Slab{{0.f, 5.4f}, {1.f, 0.f}, 4.4f, 5.75f, 0.f, 4.f, 7.3f, 3, -1, true, true}, 1); // the shop itself belongs to Room
 		const auto Stand = [&](const district::CarDef& C) { Paint(M, CarSlab(Car{ToPt(C.At), ToPt(C.Face), C.Model, true}, 0, false), 1); };
 		if (bGray) for (const auto& C : graymap::Cars) Stand(C); else for (const auto& C : district::Cars) Stand(C);

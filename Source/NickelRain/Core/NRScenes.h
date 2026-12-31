@@ -23,7 +23,7 @@ constexpr ScenePlan ScenePlans[] = {
 	{"masks on", "", {{2.5f, {EMark::Me, 0.55f, 1.4f, 1.5f}, {EMark::Me, 0.35f, 1.2f, 1.55f}, {EMark::Me, 0.f, 0.f, 1.6f}, 36.f, true}, {2.5f, {EMark::Me, -1.6f, -2.6f, 1.7f}, {EMark::Me, -1.1f, -2.1f, 1.7f}, {EMark::Me, 0.f, 0.f, 1.5f}, 48.f}}, 2},
 	{"safe opens", "", {{2.2f, {EMark::Safe, 0.6f, 1.5f, 1.2f}, {EMark::Safe, 0.5f, 1.3f, 1.2f}, {EMark::Safe, 0.f, 0.f, 0.9f}, 34.f, true}, {2.8f, {EMark::Safe, -0.9f, 1.9f, 1.5f}, {EMark::Safe, -0.6f, 1.6f, 1.4f}, {EMark::Safe, 0.f, 0.f, 0.8f}, 40.f}}, 2},
 	{"first police car", "", {{5.f, {EMark::Stop, 2.4f, 6.4f, 0.75f}, {EMark::Stop, 2.f, 5.6f, 0.8f}, {EMark::Squad, 0.f, 0.f, 0.9f}, 40.f, true}}, 1},
-	{"last car door", "", {{2.5f, {EMark::Car, 3.2f, -1.5f, 0.9f}, {EMark::Car, 2.8f, -1.f, 1.f}, {EMark::Car, 0.f, 0.f, 1.1f}, 40.f, true}, {2.5f, {EMark::Car, 0.8f, 5.5f, 0.6f}, {EMark::Car, 0.5f, 6.5f, 0.7f}, {EMark::Car, 0.f, 0.f, 1.f}, 40.f}}, 2},
+	{"last car door", "", {{2.5f, {EMark::Car, 3.2f, -1.5f, 1.52f}, {EMark::Car, 2.8f, -1.f, 1.62f}, {EMark::Car, 0.f, 0.1f, 1.16f}, 40.f, true}, {2.5f, {EMark::Car, 0.8f, 5.5f, 1.35f}, {EMark::Car, 0.5f, 6.5f, 1.45f}, {EMark::Car, 0.f, 0.1f, 1.16f}, 40.f}}, 2},
 	{"home with the loot", "", {{4.f, {EMark::Garage, 3.f, 5.f, 1.4f}, {EMark::Garage, 2.2f, 4.f, 1.5f}, {EMark::Garage, 0.f, 0.f, 1.2f}, 46.f, true}, {5.f, {EMark::Car, -2.4f, -3.8f, 1.6f}, {EMark::Car, -1.6f, -3.2f, 1.4f}, {EMark::Car, 0.f, -1.5f, 0.9f}, 42.f}}, 2}};
 static_assert(sizeof(ScenePlans) / sizeof(ScenePlans[0]) == size_t(EScene::Count));
 

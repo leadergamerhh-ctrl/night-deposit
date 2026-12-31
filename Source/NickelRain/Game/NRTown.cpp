@@ -153,6 +153,7 @@ void ANRTown::NewJob(const nrg::Moment& M)
 	ShowShop(M, true);
 	ShowShutter(M, true);
 	ShowCard(M, true);
+	ShowNight(M, true);
 	if (M.Game.bGray && !W->bRoomMade) BeginRoom();
 	W->Cones.clear();
 	for (const nr::district::XY& C : nr::graymap::Cones) { nrw::Cone Q; Q.X = C.X; Q.Y = C.Y; Q.bMoves = true; W->Cones.push_back(Q); }
@@ -181,6 +182,7 @@ void ANRTown::Show(const nrg::Moment& M)
 	ShowShop(M, false);
 	ShowShutter(M, false);
 	ShowCard(M, false);
+	ShowNight(M, false);
 	ShowGlass(M);
 	ChooseShadows(M);
 	ShowRoom(M);

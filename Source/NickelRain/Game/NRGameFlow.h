@@ -126,7 +126,7 @@ public:
 	void Seen() { World.Clear(); } // after every part has seen it
 
 private:
-	float ThatHour = 22.f, ThatOpen = 0.f, Bed_ = -1.f, HitAgo = 99.f, CityIn = 0.f, MeYaw = 0.f; int ThatDay = 1, SquadCar_ = -1; bool bAlarm = false, bAny = false, bFar = false, bFlyIn = true, bFlyOut = true; nr::FilmSpot Spots[4];
+	float ThatHour = 22.f, ThatOpen = 0.f, Bed_ = -1.f, HitAgo = 99.f, CityIn = 0.f, MeYaw = 0.f; int ThatDay = 1, SquadCar_ = -1, SquadPic_ = -1; bool bAlarm = false, bAny = false, bFar = false, bFlyIn = true, bFlyOut = true; nr::FilmSpot Spots[4];
 	uint32_t Dice = 1; bool bPushed = false, bLoad = false; float SlowFor = 0.f, FastFor = 0.f, Smooth_ = 1.f / 60.f; int Reliefs = 0; float WheelFor = 0.f, DialIn = 0.f, Stop = 0.f, Over = 0.f, Dt_ = 0.f, WorldDt_ = 0.f, Best = -1.f; int DialX = 0, Kills = 0; bool bPhoto_ = false; std::vector<Person> Extras_; std::vector<Foe> Foes; mutable Sees Stage_;
 	uint32_t Roll() { Dice ^= Dice << 13; Dice ^= Dice >> 17; Dice ^= Dice << 5; return Dice; }
 	static bool Lies(nr::EPose P) { return P == nr::EPose::Downed || P == nr::EPose::Dead || P == nr::EPose::Tied; }
@@ -158,8 +158,12 @@ private:
 		const nr::EScene E = Wish.Step(Dt, M); if (E != None && Play(E) && E == BigTarget) { bFar = true; Owned.Prepared = City.Counters(); Keep(); } else if (E == BigTarget) bFar = true;
 	}
 	bool Watch(float Dt) { // one picture of a cinematic sequence. In a job every clock stands, in the free walk the street goes on; whoever shoots at him ends it. False: it is over, he plays on
-		const nr::EScene E = Film.Now; bool bDanger = World.Latest().Drive.Heat > 0.f && Screen == EScreen::Roam; for (const Event& Q : World.Events()) bDanger |= Q.Is(nr::EJobCue::HitMe) || Q.Is(nr::EJobCue::NearMiss); Film.Step(Dt, Keys.Is(EAct::Use), bDanger); Scene = Film.Show(); if (!Film.On()) { Scene = {}; World.Film(false); Wish = {}; World.Own(EOwn::SceneEnds, 0, float(int(E))); if (Screen == EScreen::Job && World.Latest().Stage >= 4.f) { Over = 9.f; Fade = 1.f; } return false; }
+		const nr::EScene E = Film.Now; bool bDanger = Closing(); for (const Event& Q : World.Events()) bDanger |= Q.Is(nr::EJobCue::HitMe) || Q.Is(nr::EJobCue::NearMiss); Film.Step(Dt, Keys.Is(EAct::Use), bDanger); Scene = Film.Show(); if (!Film.On()) { Scene = {}; World.Film(false); Wish = {}; World.Own(EOwn::SceneEnds, 0, float(int(E))); if (Screen == EScreen::Job && World.Latest().Stage >= 4.f) { Over = 9.f; Fade = 1.f; } return false; }
 		if (!(Early() ? bFlyIn : bFlyOut)) Fade = std::max(Fade, 1.f - std::fabs(2.f * Scene.Blend - 1.f)); World.Wheel({}); World.Look(View.Yaw, View.Pitch); World.Hold(0, 0.f, 0.f); World.Advance(Dt); Hear(false); View.See(World, Opt, Keys, Dt); Cast(); return true;
+	}
+	bool Closing() const { // on foot in the city a hunt ends every sequence; in the getaway only police who see him and are close, or who have him surrounded
+		const nr::Drive* D = World.Streets(); if (!D || D->Heat <= 0) return false; if (Screen == EScreen::Roam || D->Trail.Ring > 0.f) return true; if (!D->bSeen) return false; const nr::Pt P = D->Spot();
+		for (const auto& C : D->Cars) if (!C.bGhost && C.By == nr::EDriver::Police && C.Health > 0.f && C.At.Dist(P) < D->Trail.T.Near) return true; for (const nr::Walker& O : D->People) if (O.bUsed && O.Police() && O.Want != nr::EWant::Down && O.At.Dist(P) < D->Trail.T.Near) return true; return false;
 	}
 	bool Early() const { return !Film.bEnding && Film.Time < nr::FilmPlayer::In + .1f; } // on the way in
 	void Cast() { // the four of the crew are people of the rules, he himself is not: in his own film he is seen from outside, masked or not as he is
@@ -175,10 +179,10 @@ private:
 			case Stop: if (World.Rules()) for (const nr::ParkedBox& B : World.Rules()->Boxes) if (B.Id == SquadCar_) { F = {B.At.X, B.At.Y, World.Ground(B.At.X, B.At.Y), B.Yaw}; return true; } if (!bAny) return false; M = Squad; break;
 			default: break;
 		}
-		if (M == Car && S.Car()) return Of(*S.Car()); const CarPic* Next = nullptr; float Least = 1e9f; for (const bool bLoose : {false, true}) if (!Next && (!bLoose || bAny)) for (const CarPic& C : S.Cars) if (bLoose || (M == Squad ? (SquadCar_ >= 0 ? C.Id == 10000 + SquadCar_ : C.Model == nr::EAuto::Squad) : C.Model == nr::EAuto::Getaway)) if (const float D = std::hypot(C.X - S.X, C.Y - S.Y) + (C.By == nr::EDriver::None ? 0.f : 200.f); D < Least) { Least = D; Next = &C; } return Next && Of(*Next);
+		if (M == Car && S.Car()) return Of(*S.Car()); const CarPic* Next = nullptr; float Least = 1e9f; for (const bool bLoose : {false, true}) if (!Next && (!bLoose || bAny)) for (const CarPic& C : S.Cars) if (bLoose || (M == Squad ? (SquadPic_ >= 0 ? C.Id == SquadPic_ : C.Model == nr::EAuto::Squad) : C.Model == nr::EAuto::Getaway)) if (const float D = std::hypot(C.X - S.X, C.Y - S.Y) + (C.By == nr::EDriver::None ? 0.f : 200.f); D < Least) { Least = D; Next = &C; } return Next && Of(*Next);
 	}
 	uint32_t Fit(nr::EScene E) { // a place for the eye in every shot, before the first picture. Bits of the shots that have none
-		MeYaw = View.Yaw; const State& S = World.Shown(); SquadCar_ = -1; float Least = 1e9f; if (World.Rules()) for (const nr::ParkedBox& B : World.Rules()->Boxes) if (const float D = B.At.Dist({S.X, S.Y}); B.Coming > 0.f && D < Least) { Least = D; SquadCar_ = B.Id; }
+		MeYaw = View.Yaw; const State& S = World.Shown(); SquadCar_ = -1; float Least = 1e9f; if (World.Rules()) for (const nr::ParkedBox& B : World.Rules()->Boxes) if (const float D = B.At.Dist({S.X, S.Y}); B.Coming > 0.f && D < Least) { Least = D; SquadCar_ = B.Id; } SquadPic_ = SquadCar_ >= 0 ? 10000 + SquadCar_ : -1; if (SquadPic_ < 0) for (const CarPic& C : S.Cars) if (const float D = std::hypot(C.X - S.X, C.Y - S.Y); C.Id && C.Model == nr::EAuto::Squad && D < Least) { Least = D; SquadPic_ = C.Id; } // one police car for the whole sequence
 		const nr::ScenePlan& P = nr::ScenePlans[size_t(E)]; uint32_t Out_ = 0; const bool bTown = S.Gray <= 0.f; const auto Of = [&](nr::EMark M) { nr::MarkFrame F; MarkOf(M, F); return F; }; const auto Room = [&](const float* A) { const float G = std::min(World.Gap(A[0], A[1], A[2], .3f), CarGap(S, A[0], A[1], A[2], .3f)); return bTown ? std::min({G, nrfx::ShopGap(A[0], A[1], A[2], .3f), nrt::RailGap(A[0], A[1], A[2], .3f)}) : G; };
 		const auto Free = [&](const float* A, const float* B) { const float K = World.Free({A[0], A[1]}, A[2], {B[0], B[1]}, B[2]); return bTown && E != nr::EScene::BigTarget ? std::min(K, nrt::Hanging({A[0], A[1]}, A[2], {B[0], B[1]}, B[2])) : K; };
 		int First = -1, Last = -1; for (int K = 0; K < P.N; ++K) { nr::MarkFrame F; const nr::FilmShot& Q = P.Shots[K]; Spots[K] = {}; if (MarkOf(Q.From.What, F) && MarkOf(Q.To.What, F)) Spots[K] = nr::FitShot(Q, Of, Free, Room); if (!Spots[K].bGood) { Out_ |= 1u << K; continue; } if (First < 0) First = K; Last = K; }
