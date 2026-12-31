@@ -299,6 +299,19 @@ Rules only. Proven outside the engine; **nothing of it has run in Unreal**.
 
 **Run on the finished state, 2026-12-30:** `Tests/run.sh` all 19 lines (world 26,209, drive 624, foot 380, heist 224, player 184, core 63, traffic 34, close 16, routes 11, 15 and 7). For Unreal, outside the engine: `game_check` 3,136, trial 10,443, people 9, effects 59,133, sound 1,268, screen 13,063, hands 176,781, town plan, `check_doors`, `check_closed`, `check_street`, `nr_town_check`, `check_game`, `check_solid`, `check_ways`.
 
+### Phase 3, repair 5: the chase on foot and a car left in the road (2026-12-31)
+Rules only (`NRDrive.h`). Proven outside the engine; **nothing of it has run in Unreal**.
+
+| Fault | Cause | Repair | Test that catches it |
+|---|---|---|---|
+| A chase on foot goes on for ever, officers a few metres away | hunting officers walked straight into a standing car and never round it; a driver who jumped aside gave up the hunt | they look for the way round within 8 m, the second takes the other side, and nobody runs faster (4.7 m/s at most, 5.3 before, when they pushed each other) | `foot_tests` RoundCars(): 40 of 40 taken within 4.0 s, 0 of 40 in a minute with the old rules; he runs: 10 of 10 get away |
+| He stands in a ring of cars, nobody gets in or out | the squad cars and his own car close it | officers who see him from within 7 m take him, as if they stood beside him | `foot_tests` Ring() |
+| A car left in the road shuts the street for minutes | drivers overtook only on one line, only far from the junction, never past the right side; facing queues waited for each other; nobody turned round | they stop further off, pass right or left where there is room, one at a time; nose to nose the one with more room backs off; where there is no room they turn in a few pulls and drive back; nobody new drives into a jammed street | `traffic_tests` Left(): 16 cars left for seven minutes each, 2 streets with a stand over 75 s, 14 before |
+
+**Getaways** (`drive_sim`, 60 each): easy 83 % home before and after; normal 50 and 53; hard 48 and 42 (hard measured just before the ring of cars went in). **Whole loud jobs played by keys**, 24 each, with the rules just before the last small repairs: easy 23 paid before, 21 after; normal 17 and 14; hard 3 and 1. A standing car no longer saves him, so it is a little harder.
+
+**Still open:** where a car stands askew between parked cars and leaves no gap at all, single cars still stand up to about three minutes until they have turned.
+
 ### Still weak
 - Nobody has played it: feel, a real controller and a real graphics card are unchecked.
 - On this build the whole loud job was played once with keys and once with the controller, on easy with the same seed: both got home at the first try, after chases of about four and two minutes. The run over 12 seeds (12 finished, 9 got home) is from before the last repairs.
