@@ -240,6 +240,10 @@ Version `90f734f` (with `Settled()`): built, 14 tests: 12 clean, 2 with a warnin
 - Officers walking back to their car were not seen: my recording only reached 16 m. The next run fires shots at the crossing itself and records officers up to 60 m.
 - **New: his own car was gone when he came back.** Details under "For the Creative engineer".
 
+**The newest version (`ea696e4`, with my small repair of the signs)**: built, 14 tests: 13 clean, 1 with the known warning, 0 failed.
+
+**Two shots at the crossing (3:46).** Two officers on foot were 25 and 26 m away from him, a police car came 8 s after the first shot. He ran 27 m and took his mask off in their sight: arrested 16 s after the shot. So this run says nothing about officers going back to their car either.
+
 ## Real pictures
 
 In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for parts 8 and 9 `r6_`, 1920 x 1080, medium, only saved as .jpg: driver's seat, signs in the garage, garage, shop, shop door, Union and Quay board, café window, car at the railway post, test room.
