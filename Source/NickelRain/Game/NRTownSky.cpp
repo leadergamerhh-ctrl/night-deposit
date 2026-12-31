@@ -115,7 +115,7 @@ void ANRTown::ShowStorm(const nrg::Moment& M)
 		Night->SetCustomPrimitiveDataFloat(1, -W->Storm.Dir);
 	}
 	// the moon has no shadows and would shine through the roof, so somebody in the shop gets only a glimmer
-	if (Moon) Moon->SetIntensity(W->MoonFull + 2.2f * B * (M.S.Inside() ? .10f : 1.f));
+	if (Moon) Moon->SetIntensity(W->MoonFull * W->MoonShare + 2.2f * B * (M.S.Inside() ? .10f : 1.f));
 }
 
 void ANRTown::ShowTrain(const nrg::Moment& M)

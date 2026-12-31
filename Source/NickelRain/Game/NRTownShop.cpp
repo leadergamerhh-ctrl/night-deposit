@@ -89,6 +89,27 @@ void ANRTown::ShowGlass(const nrg::Moment& M)
 				if (W->Panes[K].On == FString::Printf(TEXT("counter_%d"), I)) Break(K, FVector::ZeroVector, FVector(0, 0, 1));
 }
 
+/** The card behind the glass of the left leaf: "Open" to the street while Moreau's is open, else "Closed". It hangs on the leaf and moves with it. */
+void ANRTown::ShowCard(const nrg::Moment& M, bool bAtOnce)
+{
+	if (!Card)
+	{
+		for (int32 K = 0; K < MoverMeshes.Num() && !Card; ++K)
+			if (W->Movers[K].Move.Id == "street_door_l")
+			{
+				Card = Piece(TEXT("SM_Shop_Card"), TEXT("Town"), false);
+				Card->AttachToComponent(MoverMeshes[K], FAttachmentTransformRules::KeepRelativeTransform);
+			}
+		if (!Card) return;
+		bAtOnce = true;
+	}
+	const float To = M.Game.Day.Open > 0.f ? 0.f : 1.f;
+	if (W->CardAt == To && !bAtOnce) return;
+	W->CardAt = bAtOnce ? To : FMath::FInterpConstantTo(W->CardAt, To, M.WorldDt, 1.1f);
+	const float K = W->CardAt * W->CardAt * (3.f - 2.f * W->CardAt);
+	Card->SetRelativeLocationAndRotation(FVector(33., -1.6, 172.), FRotator(0., K * 180., 0.));
+}
+
 /** The shop hangs up a steel shutter when it has learned that somebody comes through the front. */
 void ANRTown::ShowShutter(const nrg::Moment& M, bool bAtOnce)
 {
@@ -110,7 +131,7 @@ void ANRTown::ShowShutter(const nrg::Moment& M, bool bAtOnce)
 		bAtOnce = true;
 	}
 	const float Was = W->Shutter.Up;
-	W->Shutter.Step(M.S.Shutter > 0.f, bAtOnce ? 99.f : M.WorldDt);
+	W->Shutter.Step(M.S.Shutter > 0.f || (M.Game.Screen == nrg::EScreen::Roam && M.Game.Day.Open > 0.f), bAtOnce ? 99.f : M.WorldDt);
 	if (!bAtOnce && Was == W->Shutter.Up) return;
 	TArray<FTransform> L;
 	for (int32 K = 0; K < Shutter::Slats; ++K)

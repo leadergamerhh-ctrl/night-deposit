@@ -2,8 +2,34 @@
  {
   "id": "shift",
   "part": "Shift of December 31, 1 am to 6 am",
-  "status": "working",
-  "now": "My list for phase 3 is done. The newest version is built on your PC and none of the 14 tests failed. What phase 3 still needs is you: one loud job with your own ears. I now look every 30 minutes for the first list of phase 4."
+  "status": "done",
+  "now": "Phase 3 is finished except for your loud job. Phase 4 has begun: day and night work in the real city. The newest version is on your PC and none of the 14 tests failed. I pause until 11 am. Then comes the pawnshop by day, open and with its shutter up."
+ },
+ {
+  "id": "day",
+  "part": "Day and night in the real city",
+  "status": "done",
+  "now": "Port Sorrow can turn grey and bright now. The sun has shadows, and the street lamps go out one by one. Your PC makes about 35 pictures per second at every hour I tried. When you play, it stays 10 at night for now. The other chat switches the clock on when its part is ready.",
+  "url": "/_blob/8d7a03162ce87c2c719df8c0db5b9328"
+ },
+ {
+  "id": "evening",
+  "part": "Evening, half past six",
+  "status": "done",
+  "now": "The same corner when the signs and lamps are on again. The night after it is as dark as the one you said yes to.",
+  "url": "/_blob/3f5243f5d60646cf5e5a4ab5724adfc8"
+ },
+ {
+  "id": "shopday",
+  "part": "Phase 4: the shop by day, short film scenes, the new hunt",
+  "status": "next",
+  "now": "Eleven more points are on my list. The pawnshop opens in the morning, then come short film scenes, special police you can tell apart, and hiding places."
+ },
+ {
+  "id": "job",
+  "part": "Please play one loud job",
+  "status": "open",
+  "now": "A script cannot hear or fight. Play one loud job from the start until you are home, and say how it sounds and feels. This is the last big check of phase 3 on your PC."
  },
  {
   "id": "crossing",
@@ -25,31 +51,5 @@
   "status": "done",
   "now": "If you stand in the doorway when the shop closes, the lights go out and you are shown outside. If you get locked in, you can let yourself out at the front door.",
   "url": "/_blob/3027feb528f1acf5569376a77b4e5534"
- },
- {
-  "id": "small",
-  "part": "Three small repairs",
-  "status": "done",
-  "now": "The view no longer goes into a parked van. You can climb through the cafe window without looking into a post. Sliding into a wall stops you at once."
- },
- {
-  "id": "job",
-  "part": "Please play one loud job",
-  "status": "open",
-  "now": "A script cannot hear or fight. Play one loud job from the start until you are home, and say how it sounds and feels. This is the last big check of phase 3 on your PC."
- },
- {
-  "id": "day",
-  "part": "A first look at day and night",
-  "status": "done",
-  "now": "Only a trial, not in your game yet. Noon is easier for your PC than night. Only around seven in the evening it fell to 28 pictures per second, because lamps and sun are on together. Without the shadows of that last weak sun it is as fast as at night. Your night stays exactly as dark as you wanted it.",
-  "url": "/_blob/97beab660f3acfe11ecfada776ffd396"
- },
- {
-  "id": "morning",
-  "part": "The grey morning",
-  "status": "next",
-  "now": "This is how Port Sorrow could look at half past seven. The street lamps and signs go out one by one. It is planned for phase 4.",
-  "url": "/_blob/bc2d6b161d2a19a97fac40ffe78322f7"
  }
 ]

@@ -23,7 +23,7 @@ struct HuntTune { // every number of the hunt itself; those of the cars are in N
 	float Lose = 34.f, PerHeat = 6.f;            // seconds unseen until it is over, and more for each level of heat above 1
 	float Glimpse = 1.5f;                        // seen for less than this costs a third of what he has, longer costs all of it
 	float Tire = 230.f, Quit = 300.f, Again = 120.f; // no new car and duller eyes; one car stays and the others turn away; an attack sets the clock back to Again
-	float Hold = 10.f, Warn = 4.f, Near = 14.f, Round = 5.f, RoundCar = 7.5f, Grip = 1.55f; // surrounded: this long in one circle of Round metres (RoundCar in a car: creeping along between them is no way out) with police within Near, the call at Warn. Grip: from the first hand on him to the arrest
+	float Hold = 10.f, Warn = 4.f, Near = 14.f, Round = 5.f, RoundCar = 7.5f, Grip = 1.55f, Tear = 3.6f, Slip = 0.2f; // surrounded: this long in one circle of Round metres (RoundCar in a car: creeping along between them is no way out) with police within Near, the call at Warn. Grip: from the first hand on him to the arrest. Tear: only who runs faster than this tears himself away; a walk does not. Slip: how fast their hold on him fades, in a second
 	float Look = 3.4f;                           // an officer looks at a hiding place for 1.4 s to this long; at 3 s he has him
 	int Feet = 3;                                // officers on foot who search
 	static HuntTune For(EHardness H) {

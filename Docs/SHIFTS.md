@@ -56,6 +56,14 @@ Start with the bar of the current phase (ten blocks and a percentage) and what c
 
 ## Where it stopped
 
+**2026-12-31, 6:00 am Eastern (11:00 UTC).** Phase 3 is passed (4:18 am). Phase 4, step 1 is being built. `main` holds only what is tested: the contract (`Docs/PHASE4_STEP1.md`) and day and night from the PC. No agent runs.
+
+- **Run `wf_fd4e1a27-7f7`**, script `night-deposit-phase4-step1.js` in the session's workflow folder. Finished in it: contract, HEIST, POLICE. Stopped halfway: HUNT, CITY, BOTS. Their orders in the script now say that they were interrupted and where their work stands, so resuming keeps the first three and starts these again.
+- **Before resuming:** bring the builders' files back without a commit: `git checkout shift-wip-2026-12-31 -- Source Tests`, then `git reset -q`. That branch is older than day and night from the PC, so take back from `main` what the PC changed: `git checkout main -- Source/NickelRain/Game/NRTown*.cpp Source/NickelRain/Game/NRTown*.h Source/NickelRain/Game/NRSoundHear.h`. Requests of the builders to one another and the two finished reports: `Docs/shift_wip/` on that branch, and in the scratchpad `p4s1/`.
+- **Numbers so far** (test players, not balanced yet): leave with the minimum easy 100 %, normal 85 %, hard 17 %. Aim 70 to 90, 55 to 75, 35 to 60. The drill does not pay enough yet against running at once. Longest hunt in HUNT's last measure 369 s, aim 360.
+- **On the PC:** point 1 of 12 (day and night) is done and seen; next is Moreau's by day. The question on the shutter in `Docs/PC_RUN_4.md` section 13 is answered in `Docs/PC_NEXT.md`.
+- Open with the owner: one whole loud job with sound; bank or hotel first (bank taken); five small changes in `Tools/setup.ps1`.
+
 **2026-12-30, 8:00 pm Eastern (01:00 UTC).** Phase 3 stands at 80 %. `main` holds everything that is finished and nothing else; no agent runs.
 
 - Finished in this shift, on `main`: traffic (`30f861e`), bags that come home (`93a8c00`), repair 4 (`bbd9938`), the slide at a wall (`1a13163`), police on foot and cars left in the road (`38aead6`), the eye beside vans, the list of shapes and the shop door (`4be2ca7`), and all of the PC's work up to `c3b11b1`.

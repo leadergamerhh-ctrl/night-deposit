@@ -109,7 +109,7 @@ private:
 	void PickGoal() {
 		if (bStalking()) { Known Best; float D = 99.f; for (const auto& Q : Guards) if (Knows(Q.second) && Q.second.At.Dist(H.Wren.At) < D) { D = Q.second.At.Dist(H.Wren.At); Best = Q.second; } Goal = Best.At - Best.Face * 0.7f; Doing = "creeping up behind him"; return; }
 		if (bNeedLine && !H.bLineCut) { Goal = H.LineBox(); Doing = "going for the phone line"; return; }
-		if (bNeedDark && H.Map.Power[1]) { Goal = ToPt(pawnshop::FuseStand); Doing = "going for the fuse box"; return; }
+		if (bNeedDark && H.Map.Power[1]) { Goal = H.Map.Fuse(); Doing = "going for the fuse box"; return; }
 		if (!H.bSafeOpened) { Goal = ToPt(pawnshop::SafeStand); Doing = H.AtSafe() ? "cracking the safe" : "crossing to the safe"; LayTrap(); LayGas(); return; }
 		for (size_t K = 0; K < H.Taken.size(); ++K) if (pawnshop::Loot[K].bInSafe && !H.Taken[K]) { Goal = ToPt(pawnshop::SafeStand); Doing = "emptying the safe"; return; }
 		Goal = Exit(); Doing = "slipping away";

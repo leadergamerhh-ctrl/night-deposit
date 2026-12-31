@@ -8,6 +8,8 @@ class ANRTrialCar;
 class UExponentialHeightFogComponent;
 class UInstancedStaticMeshComponent;
 class ULightComponent;
+class UDirectionalLightComponent;
+class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class UPointLightComponent;
 class UPrimitiveComponent;
@@ -56,6 +58,9 @@ private:
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Night;
 	UPROPERTY() TObjectPtr<ULightComponent> Moon;
 	UPROPERTY() TObjectPtr<USkyLightComponent> Sky;
+	UPROPERTY() TObjectPtr<UDirectionalLightComponent> Sun;
+	UPROPERTY() TArray<TObjectPtr<ULightComponent>> DuskLights;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> Glows;
 	UPROPERTY() TObjectPtr<UExponentialHeightFogComponent> Mist;
 
 	// what is made here
@@ -79,6 +84,7 @@ private:
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Slats;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> ShutterFoot;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> ShutterFrame;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Card;
 	UPROPERTY() TArray<TObjectPtr<USceneComponent>> RoomParts;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> RoomCones;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> RoomTargets;
@@ -101,6 +107,7 @@ private:
 	void ShowGlass(const nrg::Moment& M);
 	void Break(int32 K, const FVector& At, const FVector& Way);
 	void ShowShutter(const nrg::Moment& M, bool bAtOnce);
+	void ShowCard(const nrg::Moment& M, bool bAtOnce);
 
 	// NRTownCars.cpp
 	void BeginCars();
@@ -119,6 +126,10 @@ private:
 	void ShowTrain(const nrg::Moment& M);
 	void ShowSteam(const nrg::Moment& M);
 	void ShowSigns(const nrg::Moment& M);
+
+	// NRTownDay.cpp
+	void BeginDay();
+	void ShowDay(const nrg::Moment& M);
 
 	// NRTownRoom.cpp
 	void BeginRoom();

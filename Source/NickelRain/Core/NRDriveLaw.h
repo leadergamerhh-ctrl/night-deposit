@@ -102,7 +102,7 @@ inline void Drive::Report(int L, Pt At) {
 }
 inline void Drive::Crime(ECrime C, Pt At) {
 	const int L = Level_(C); const float Loud = C == ECrime::Gunfire ? 70.f : C == ECrime::RanOver || C == ECrime::RamPolice ? 22.f : 0.f; bool bLaw = C == ECrime::BigJob;
-	for (Auto& O : Cars) if (!O.bGhost && O.Model == EAuto::Squad && O.By != EDriver::None && O.By != EDriver::Player && O.Health > 0.f && (O.At.Dist(At) < Loud * 0.7f || (O.At.Dist(At) < T.Sight * 0.7f && W.Sees(O.At, 1.4f, At, 1.2f)))) { bLaw = true; if (O.By == EDriver::Traffic && bDispatch) { O.By = EDriver::Police; O.Halt = 0.f; Say(EDriveCue::SquadJoins, O.Id, O.At); } }
+	for (Auto& O : Cars) if (!O.bGhost && O.Model == EAuto::Squad && O.By != EDriver::None && O.By != EDriver::Player && O.Health > 0.f && (O.At.Dist(At) < Loud * 0.7f || (O.At.Dist(At) < T.Sight * (Loud > 0.f || Dot(At - O.At, Ahead(O.Yaw)) > 0.f ? 0.6f : 0.25f) && W.Sees(O.At, 1.4f, At, 1.2f)))) { bLaw = true; if (O.By == EDriver::Traffic && bDispatch) { O.By = EDriver::Police; O.Halt = 0.f; Say(EDriveCue::SquadJoins, O.Id, O.At); } }
 	int Seen = 0;
 	for (Walker& P : People) {
 		if (!P.bUsed || P.Want == EWant::Down || P.Want == EWant::Dive) continue; const float D = P.At.Dist(At); if (D > std::max(30.f, Loud)) continue;

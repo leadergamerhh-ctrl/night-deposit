@@ -4,6 +4,7 @@ city   houses whose windows can be dark one by one, the hollow pawnshop, the hid
 extra  what the browser makes in code: sawhorses, steering wheel, shutter, rain, splashes, steam, dust, light cones, things of the test room
 ways   landmarks and signs that lead the way, from Web/src/ways.js. First:  node Art/unreal/dump_ways.mjs DIR OUT, then --ways OUT
 room   the inside of the hideout alone, after a change of Art/hideout.py or Art/workshop.py
+signs  the card in the door of the pawnshop, "Open" on one side and "Closed" on the other
 boards more of the same boards where Unreal needs them, cut out of the finished models of "ways": after ways, always run boards too
 --tree names a checkout with another version of the town; its sources are only read. Without one everything comes from here.
 A set replaces only its own models. Art/unreal/town/manifest.json carries the facts that are checked after the import."""
@@ -21,7 +22,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -29,7 +30,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 TAU = 2 * math.pi
 WINDOW = {"M_BldBlindLit", "M_BldRoom", "M_BldDrapeLit", "M_BldWallLit", "M_BldShadow", "M_BldPrism", "M_BldPrismDim", "M_BldBlock"}
 # texture, colour, roughness, metal, glow
-OWN = {"M_TwnSaw": (None, (.42, .40, .34), .7, 0, 0), "M_TwnSawRed": (None, (.30, .026, .018), .7, 0, 0), "M_TwnCrate": (None, (.12, .085, .045), .85, 0, 0), "M_TwnZinc": ("Metal", (.42, .44, .46), .75, .75, 0), "M_TwnBox": (None, (.045, .05, .055), .5, .6, 0), "M_TwnBrass": (None, (.42, .28, .10), .35, 1, 0),
+OWN = {"M_TwnCardOpen": (None, (.012, .075, .045), .3, 0, 0), "M_TwnCardShut": (None, (.16, .014, .012), .3, 0, 0), "M_TwnCardPaint": (None, (.72, .64, .46), .45, 0, 0), "M_TwnSaw": (None, (.42, .40, .34), .7, 0, 0), "M_TwnSawRed": (None, (.30, .026, .018), .7, 0, 0), "M_TwnCrate": (None, (.12, .085, .045), .85, 0, 0), "M_TwnZinc": ("Metal", (.42, .44, .46), .75, .75, 0), "M_TwnBox": (None, (.045, .05, .055), .5, .6, 0), "M_TwnBrass": (None, (.42, .28, .10), .35, 1, 0),
        "M_TwnWheel": (None, (.012, .012, .013), .35, 0, 0), "M_TwnChrome": (None, (.62, .64, .66), .18, 1, 0), "M_TwnCone": (None, (.82, .20, .03), .55, 0, 0), "M_TwnBand": (None, (.72, .72, .70), .5, 0, 0), "M_TwnRubber": (None, (.02, .02, .021), .85, 0, 0), "M_TwnTarget": (None, (.52, .10, .06), .6, 0, 0)}
 info, mats_used = {}, set()
 
@@ -369,9 +370,45 @@ def boards():
     export(s.done(30), "SM_Way_Boards", "boards")
 
 
+# ---------------------------------------------------------------- the card in the door
+def signs():
+    """An enamel card of 38 by 20 cm with a brass edge on a small chain. x runs along the door, -y looks at the street with "Open"; turned half round it says "Closed". The hook is at height 0."""
+    font, top, W, H, T = bpy.data.fonts.load(ROOT + "/Content/Slate/Fonts/OldStandardTT-Bold.ttf"), -.115, .19, .10, .004
+    s = Shape("SM_Shop_Card"); z0 = top - 2 * H
+    def round_(w, h, r, n=5):
+        return [(sx * (w - r) + r * math.cos(a), sz * (h - r) + r * math.sin(a)) for sx, sz, q in ((1, 1, 0), (-1, 1, 1), (-1, -1, 2), (1, -1, 3)) for a in [(q + k / n) * math.pi / 2 for k in range(n + 1)]]
+    mid, big, small, line = top - H, round_(W, H, .018), round_(W - .008, H - .008, .013), round_(W - .017, H - .017, .009); hair = round_(W - .0195, H - .0195, .008)
+    for side, mat in ((-1, "M_TwnCardOpen"), (1, "M_TwnCardShut")):
+        at = lambda p, y: (p[0] * -side, side * y, mid + p[1])   # seen from its own side the text runs from left to right
+        turn = lambda P: P
+        s.face(turn([at(p, T) for p in small]), mat)
+        for a, b, y0, y1, m in ((big, small, T + .0012, T + .0012, "M_TwnBrass"), (line, hair, T + .0006, T + .0006, "M_TwnCardPaint")):
+            for k in range(len(a)): j = (k + 1) % len(a); s.face(turn([at(a[k], y0), at(a[j], y0), at(b[j], y1), at(b[k], y1)]), m)
+        for k in range(len(small)): j = (k + 1) % len(small); s.face(turn([at(small[k], T + .0012), at(small[j], T + .0012), at(small[j], T), at(small[k], T)]), "M_TwnBrass")
+        c = bpy.data.curves.new("t", "FONT"); c.body, c.font, c.size, c.resolution_u = "OPEN" if side < 0 else "CLOSED", font, 1, 4
+        o = bpy.data.objects.new("t", c); me = bpy.data.meshes.new_from_object(o); v = np.array([q.co[:2] for q in me.vertices]); lo, hi = v.min(0), v.max(0); k = min((2 * W - .075) / (hi - lo)[0], .098 / (hi - lo)[1])
+        v = (v - (lo + hi) / 2) * k
+        for q in me.polygons: s.face(turn([at(v[i], T + .0009) for i in q.vertices]), "M_TwnCardPaint")
+        bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
+    for k in range(len(big)): j = (k + 1) % len(big); s.face([(big[k][0], -T - .0012, mid + big[k][1]), (big[j][0], -T - .0012, mid + big[j][1]), (big[j][0], T + .0012, mid + big[j][1]), (big[k][0], T + .0012, mid + big[k][1])], "M_TwnBrass")
+    for x in (-1, 1):  # the chain: links as small flat rods from the hook to the corners
+        n = 9
+        for k in range(n):
+            a, b = [np.array((x * (.004 + (W - .034) * t), 0, -.004 + (top + .006) * t)) for t in ((k + .06) / n, (k + .94) / n)]; d = b - a; e = np.array((-d[2], 0, d[0])) / np.linalg.norm(d) * .0022; f = np.array((0, .0022, 0))
+            if k % 2: e, f = e * .45, f * 1.3
+            for g, h in ((e, f), (f, -e), (-e, -f), (-f, e)): s.face([tuple(a + g), tuple(b + g), tuple(b + h), tuple(a + h)], "M_TwnBrass")
+    s.turn([(0, -.012), (.011, -.012), (.014, -.004), (.011, .006), (0, .008)], "M_TwnBrass", 14)
+    q = s.done(30); bm = bmesh.new(); bm.from_mesh(q.data)
+    # every face looks away from the middle of the card
+    for f in bm.faces:
+        c = f.calc_center_median()
+        if abs(f.normal.y) > .5 and abs(c.y) > .002 and c.z < top and f.normal.y * c.y < 0: f.normal_flip()
+    bm.to_mesh(q.data); bm.free(); export(q, "SM_Shop_Card", "signs")
+
+
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room}[s]()
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

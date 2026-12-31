@@ -92,7 +92,7 @@ inline void Job::Trade(int With) {
 	if (Me.bTaken) bTradedMe = true; if (bBack && HomeIn < 0.f) HomeIn = 5.f; else if (Phase == EWave::First) FirstMore += T.TradePause; else if (const float More = std::min(T.TradePause, T.PauseMost - PauseLong); More > 0.f) { PauseLong += More; PhaseLeft += More; }
 	for (Kit& K : Kits) if (K.Left < 3) { ++K.Left; break; } if (TradesLeft <= 0) bPhone = false; Line(1, ELine::TakeTheHostage, 0.f);
 }
-inline void Job::CallCar() { if (!Loud() || Car == ECarState::Coming || Car == ECarState::Here) return; CarIn = T.CarAfter; Car = ECarState::Coming; CarAt = bCarInAlley ? jobmap::CarAlley : jobmap::CarStreet; Say(EJobCue::CarComing, 0, CarAt, 1.f, CarIn); Say(EJobCue::CarCalled, 102, CarAt, 1.f, bCarInAlley ? 1.f : 0.f); Line(2, ELine::CallingCar, 0.f); }
+inline void Job::CallCar() { if (!Loud() || Car == ECarState::Coming || Car == ECarState::Here) return; Siege.bEarly = Phase == EWave::First || Phase == EWave::Warning; CarIn = T.CarAfter; Car = ECarState::Coming; CarAt = bCarInAlley ? jobmap::CarAlley : jobmap::CarStreet; Say(EJobCue::CarComing, 0, CarAt, 1.f, CarIn); Say(EJobCue::CarCalled, 102, CarAt, 1.f, bCarInAlley ? 1.f : 0.f); Line(2, ELine::CallingCar, 0.f); }
 inline void Job::StepWaves(float Dt) {
 	const float L = Clock - LoudAt - (H.bLineCut ? T.LineCutDelay : 0.f); PhaseLeft -= Dt; WaveFor += Dt; CourageIn -= Dt; Spawn(Dt);
 	const auto Warn = [&] { Phase = EWave::Warning; PhaseLeft = T.Warning; ++Wave; bPhone = false; PhoneIn = -1.f; Compose(); SpawnIn = Front::Ahead; Say(EJobCue::WaveWarning, Wave, jobmap::FrontOut); Line(1, ELine::TheyCome, 0.f); }; // they set off during the warning and arrive with the assault
@@ -335,7 +335,7 @@ inline void Front::Send(Job& J) {
 	if (bCarKnown && J.Car == ECarState::Here) { int N = 0; for (const Cop& C : J.Cops) N += Job::Fights(C) && C.Duty == EDuty::WatchCar; if (N < CarMen[L]) if (Cop* C = Pick(J.CarAt, 60.f)) C->Duty = EDuty::WatchCar; }
 }
 inline void Front::HoldCar(Job& J, float D) { // nobody drives into a line of guns: whoever wants to leave at once has to clear the way first
-	const bool bWas = bCarHeld; bCarHeld = false; if (J.Car == ECarState::Coming && J.CarIn >= Job::CarRoll && J.CarIn < Job::CarRoll + 0.5f && CarHeld < HoldMost[int(J.Setup.Level)] && (bWas || J.Phase == EWave::First)) {
+	const bool bWas = bCarHeld; bCarHeld = false; if (J.Car == ECarState::Coming && J.CarIn >= Job::CarRoll && J.CarIn < Job::CarRoll + 0.5f && CarHeld < HoldMost[int(J.Setup.Level)] && (bWas || bEarly)) {
 		int N = 0; for (const Cop& C : J.Cops) N += Job::Fights(C) && C.Z < 1.f && !J.W.Inside(C.At) && C.At.Dist(J.CarAt) < HoldNear; if (N >= (bWas ? 1 : HoldMen)) { bCarHeld = true; CarHeld += D; J.CarIn += D; } }
 	if (bCarHeld != bWas && (bCarHeld || J.Car == ECarState::Coming)) J.Say(bCarHeld ? EJobCue::WayBlocked : EJobCue::WayClear, 102, J.CarAt, 1.f, 3.f); if (bCarHeld && !bWas) { Word = int(J.CarAt.Y > 0.f ? ELine::FromAlley : ELine::FromFront); WordFor = 2.6f; }
 }

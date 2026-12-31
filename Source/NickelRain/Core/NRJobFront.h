@@ -20,7 +20,7 @@ struct Front {
 	static constexpr int TwoFrom = 3, RoofFrom[] = {4, 4, 3};           // first wave with two sides at once, first wave over the roof
 	static constexpr int FirstMen[] = {2, 3, 4}, CarCrew[] = {2, 2, 3}, Calls[] = {1, 1, 2}, CallMen[] = {2, 3, 4};    // before the first wave: who comes first, how many in each police car, how often one of them telephones for more, and how many come then
 	static constexpr int Cordons[] = {1, 2, 3};                         // 1: the men of the second car stay outside, 2: also those who were called, 3: everybody after the first two
-	static constexpr float HoldMost[] = {6.f, 14.f, 22.f}, HoldNear = 17.f; static constexpr int HoldMen = 2; // so long Augie waits round the corner while so many of them stand where he has to stop, if he was called before the first wave
+	static constexpr float HoldMost[] = {40.f, 40.f, 40.f}, HoldNear = 17.f; static constexpr int HoldMen = 2; // so long Augie waits round the corner while so many of them stand where he has to stop, if he was called before the first wave
 	static constexpr float CallTime = 4.f, CallAgain = 8.f;
 	static constexpr int CarMen[] = {1, 3, 5}, FaceMen[] = {2, 2, 3};   // how many wait at the car; how many come nearer to him than FaceFar
 	static constexpr float FaceFar = 4.2f, TruceNear = 3.f, TruceOut = 8.f, AngryFor = 4.f;
@@ -30,7 +30,7 @@ struct Front {
 	int Side = 0, Next = -1, Turns = 0; float SideLeft = 0.f;           // Next: the side that has been called out, -1 for none
 	bool bRoofDone = false; int RoofLeft = 0;                           // two men of this wave
 	bool bCarKnown = false, bCallOut = false; int Called = 0, Joined = 0; float NextCall = 0.f, NextDuty = 0.f; // Joined: called for, not yet here
-	float CarHeld = 0.f; bool bCarHeld = false;                         // Augie waits: police at his place
+	float CarHeld = 0.f; bool bCarHeld = false, bEarly = false;         // Augie waits: police at his place. bEarly: he was called before the first wave
 	Pt HeldAt; float HeldFor = 0.f, HeldAge = 99.f;                     // how long they have had him in one place: only what they saw themselves
 	int Word = -1; float WordFor = 0.f;                                 // a line of the crew that waits for its turn
 
