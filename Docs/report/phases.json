@@ -1,7 +1,7 @@
 [
 {"n": 1, "name": "Vision", "needs": "A clear idea, and every feature serves it", "status": "passed", "note": "Game Card and design are written from your answers."},
 {"n": 2, "name": "Movement and camera", "needs": "Everything runs as one game; walking, aiming, climbing and driving feel right", "status": "passed", "note": "Two testers who built nothing passed both halves in the browser game. How it feels to play still needs you."},
-{"n": 3, "name": "Map and world", "needs": "The whole job can be played start to finish, nobody gets stuck, and you can walk around the hideout", "status": "passed", "note": "Built, tested and run in Unreal on your PC. What still needs you: play one whole loud job."},
+{"n": 3, "name": "Map and world", "needs": "The whole job can be played start to finish, nobody gets stuck, and you can walk around the hideout", "status": "passed", "note": "Built, tested and run in Unreal on your PC. The test player has played whole loud jobs there. It would still help if you play one yourself."},
 {"n": 4, "name": "Gameplay and AI", "needs": "The city of GTA, the heist of Payday 3, the spying of Hitman and the handwork of a simulator work together. Progression runs through all of it: you earn cash, rise in rank, upgrade your guns and hideout, and open bigger targets", "status": "working", "note": "Your wishes stand under “The gameplay plan” below. Nothing new is added to the game before this phase."},
 {"n": 5, "name": "Graphics", "needs": "Final 1952 look with no placeholders", "status": "waiting", "note": ""},
 {"n": 6, "name": "Animation and feel", "needs": "Every important action gets at least three reactions, such as movement, sound and light", "status": "waiting", "note": ""},
