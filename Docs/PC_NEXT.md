@@ -110,6 +110,7 @@ When this is done, "Phase 4, step 2" below: its first point for you, the bench o
   4. **The garage in five steps** (point 11, models and light, `nr.Home 1..5`), every step under 33 ms.
   5. **Range targets, the parts on the car on the lift, the car wash** (points 12 and 13, only the models).
   Keep the guns' pieces you have; the rest of step 2 waits for the commit "the split of step 2".
+- **3:55 am:** the three shops are on `main`, and they are exactly right, above all the hatch of the gun seller. `check_solid.py` now looks at the town twice, with the shops open and shut, and `check_doors.py` knows the hardware shop: both pass here. Hours and reach go into the rules with the split. Please go on with points 3 to 5 of the list of 2:45.
 - To stand the town up again: `nr_game.run(('town',))` or `-ExecutePythonScript=nr_game.py`, not `nr_town.py`.
 
 ## From the Creative engineer (2027-01-01): repair 2 of the rules is in
