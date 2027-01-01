@@ -1,4 +1,5 @@
 [
+{"id": "carview", "what": "The view behind your car does not change with speed: it should widen when you drive fast, lean in turns and shake when you crash", "status": "open", "note": "Found by the Game designer. A comment had switched off half of a line. The repair works in a copy and goes in with the others tonight."},
 {"id": "gas", "what": "The second wave warns you about gas, but the officer almost never throws any", "status": "open", "note": "Found by the testers in 189 loud nights. Being repaired."},
 {"id": "fastshot", "what": "Officers shoot too fast when they see you again after losing you", "status": "open", "note": "One line of code was switched off by accident. On normal an officer shot after about 1 second; with the line back it is about 1.7. Being repaired."},
 {"id": "whylost", "what": "When you lose a job, the game never says why", "status": "open", "note": "Your PC already shows a banner with the reason and a hint. The reason in the newspaper is being added."},
