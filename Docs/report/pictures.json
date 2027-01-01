@@ -1,5 +1,8 @@
 [
 {"id": "ue_title", "title": "The title screen in Unreal", "note": "The real game on your PC, not retouched.", "hero": 1, "url": "/_blob/ef91dc4e23e59e829fc97ce964044cca"},
+{"id": "ue_shoppage", "title": "Buying guns and parts", "note": "The page for every shop counter, the gun seller at night, and the closed hardware shop. Real pictures from your PC, January 1. The prices are only examples and nothing can be bought yet.", "url": "/_blob/d6bdd8dc9357b3e042209188ecea2130"},
+{"id": "ue_map2", "title": "The city map with names", "note": "Seven streets, the railway and the bank. In a chase the red circle shows where the police look for you. Real pictures from your PC, January 1.", "url": "/_blob/b2e7365d7b7565aeb52580d74271df84"},
+{"id": "ue_trade", "title": "Trading the watchman", "note": "The watchman kneels tied up, is traded, gets up and walks away. Real pictures from your PC, January 1.", "url": "/_blob/9bb49c0bd7a30a8825e13ad252ffd7c9"},
 {"id": "ue_cells", "title": "The cells of the police station", "note": "Real pictures from your PC, January 1. One brick in the wall is loose: it is there for the breakout later.", "url": "/_blob/5631ceca6452839af930b75c5984d689"},
 {"id": "ue_lantern", "title": "The watchman at night", "note": "His lantern burns now, so you can tell him from a policeman. Real pictures from your PC, January 1.", "url": "/_blob/ee21f1c49f57bf31cd66793e95737512"},
 {"id": "ue_loudjob", "title": "A whole loud job, played in Unreal", "note": "Real pictures from your PC, January 1: the test player robs the pawnshop and drives home with the money.", "url": "/_blob/8100adb3a3161cd8d6f758175b0fa8a8"},
