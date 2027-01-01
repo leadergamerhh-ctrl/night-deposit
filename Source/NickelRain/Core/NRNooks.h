@@ -17,7 +17,7 @@ struct Nook { // where one man on foot can hide, close to a wall
 };
 constexpr Nook Nooks[] = {{-4.65f, -49.1f, ENook::Crates, "behind the crates", 1.f, 0.f, false}, {-73.1f, -49.1f, ENook::Crates, "behind the crates", 1.f, 0.f, false}, {71.f, -51.83f, ENook::Bins, "behind the dustbins", 0.f, -1.f, true}, {29.98f, 21.5f, ENook::Crates, "behind the crates", -1.f, 0.f, true}, {72.f, 17.1f, ENook::Yard, "in the walled corner", 0.f, -1.f, true},
 	{-44.75f, -36.7f, ENook::Crates, "behind the crates", 0.f, 1.f, false}, {-4.98f, 29.f, ENook::Bins, "behind the dustbins", 1.f, 0.f, true}, {-9.f, -37.3f, ENook::Bins, "behind the dustbins", 0.f, 1.f, true}, {92.6f, -32.9f, ENook::Crates, "behind the trunks", 0.f, -1.f, false}, {-41.f, -51.83f, ENook::Yard, "in the walled corner", 0.f, -1.f, true},
-	{34.55f, -19.75f, ENook::Awning, "beside the hotel steps", 0.f, 1.f, false}, {-74.8f, 67.89f, ENook::Yard, "in the walled corner", 0.f, -1.f, true}, {-40.f, 31.13f, ENook::Crates, "behind the crates", 0.f, 1.f, true}};
+	{28.3f, -19.68f, ENook::Doorway, "in the dark doorway", 0.f, 1.f, true}, {-74.8f, 67.89f, ENook::Yard, "in the walled corner", 0.f, -1.f, true}, {-40.f, 31.13f, ENook::Crates, "behind the crates", 0.f, 1.f, true}};
 constexpr int NookCount = int(sizeof(Nooks) / sizeof(Nooks[0]));
 struct NookBox { static constexpr float Off = 0.095f, Side = 0.38f, Long = 1.1f, Deep = 0.605f, High = 2.05f; // a piece as the rules know it, seen from his place: its middle so far out and so far towards its open end, half its length, half its depth
 	static constexpr float X(const Nook& N) { return N.X + N.OutX * Off - N.OutY * Side; } static constexpr float Y(const Nook& N) { return N.Y + N.OutY * Off + N.OutX * Side; } };

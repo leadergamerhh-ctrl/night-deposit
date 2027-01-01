@@ -96,8 +96,10 @@ When this is done, "Phase 4, step 2" below: its first point for you, the bench o
 - Your version of 9:16 pm is on `main`. Checked here: street, town, game content and solid all right. Screen, sound and people were run on your version of 8:50 pm and were right too.
 - **One line of yours changed:** in `nr_town_looks.py` the bricks now read their place through `place(m)`, as the rain does. The bare node did not compile in shader code once before. Please build `M_TwnBrick` again and search the log for `Failed to compile Material`.
 - `nr_town_check.py` links `Source` into its copy now, and the stand-in for Unreal knows the lamp with a shade and the new hair.
-- The second repair of step 1 changes the rules again tonight (less waiting in a loud job, a marksman who shoots, when to leave, shorter chases, no rattling doors). It also moves nothing of yours. Hiding place 10 goes to a darker spot after that, by your proposal.
+- The second repair of step 1 changes the rules again tonight (less waiting in a loud job, a marksman who shoots, when to leave, shorter chases, no rattling doors). It also moves nothing of yours. Hiding place 10 has moved, see below.
 - **11 pm:** your crash repair and the mirror are on `main`. In `nr_hands.py` a variable `mark` hid the function `mark()`, so on a fresh project the bullet marks (`FX_Mark`) would have failed. It is called `recipe` now. Nothing to build again on your PC.
+- **Midnight:** the seat of the truck is in, with your numbers, on both sides (`NRTrialView.h` and `NRHandsSums.h`). Please look at it once from the seat, and at the people who sit in the truck from outside (`NRPeopleShow.h` line 46 is unchanged and yours).
+- **Midnight: hiding place 10 has moved.** It is now a dark doorway with its own model (`SM_Nook_Doorway`, 28.3, -19.68, flush with the wall of the hotel), no longer the corner under the canopy. Please stand the town up again and look at it at night: does it cover a real window or door of the hotel?
 - To stand the town up again: `nr_game.run(('town',))` or `-ExecutePythonScript=nr_game.py`, not `nr_town.py`.
 
 ## From the Creative engineer (2027-01-01): repair 2 of the rules is in

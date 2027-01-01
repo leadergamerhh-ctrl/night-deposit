@@ -60,9 +60,9 @@ private:
 		return {P.X + Side.X * Sway, P.Y + Side.Y * Sway, P.Z + P.Eye + Bob, Yaw, Pitch, W.bMotion ? P.Lean * 0.12f : 0.f, W.FootUp};
 	}
 	Sight Seat(const CarShow& C, float Dt, const ViewWishes& W, bool bBehind) {
-		const bool bTruck = C.Model == int(nr::EAuto::Truck), bTip = C.Tip != 0.f; const float Tall = bTruck ? 0.52f : 0.f, On = bTruck ? 0.42f : 0.f, Turns = bTip ? TipAt : LeanAt;
+		const bool bTruck = C.Model == int(nr::EAuto::Truck), bTip = C.Tip != 0.f; const float Tall = bTruck ? 0.262f : 0.f, On = bTruck ? 0.07f : 0.f, Turns = bTip ? TipAt : LeanAt;
 		Lead += (C.Steer * 0.42f - Lead) * (bCut ? 1.f : 1.f - std::exp(-4.f * Dt)); const float Roll = C.Roll + C.Tip;
-		const float A = -0.12f + On + (bBehind ? 0.06f : 0.f), B = -0.36f + (bBehind ? 0.16f : 0.f), H = 1.30f + Tall - Turns; // ahead, to the right, up from the point the body turns about
+		const float A = -0.12f + On + (bBehind ? 0.06f : 0.f), B = (bTruck ? -0.42f : -0.36f) + (bBehind ? 0.16f : 0.f), H = 1.30f + Tall - Turns; // ahead, to the right, up from the point the body turns about
 		const float B2 = B * std::cos(Roll) + H * std::sin(Roll), H1 = H * std::cos(Roll) - B * std::sin(Roll), A2 = A * std::cos(C.Pitch) - H1 * std::sin(C.Pitch), H2 = H1 * std::cos(C.Pitch) + A * std::sin(C.Pitch); // lean first, then nose up
 		const nr::Pt F = nr::Ahead(C.Yaw), Side{F.Y, -F.X}; const float Z = bTip ? (C.Front + C.Back) * 0.5f + TipLift(C.Tip) : C.Heave + LeanAt, N = W.bMotion ? 0.75f : 0.35f, Fast = std::clamp((std::fabs(C.Speed) - 9.f) / 20.f, 0.f, 1.f);
 		return {C.X + F.X * A2 + Side.X * B2, C.Y + F.Y * A2 + Side.Y * B2, Z + H2, nr::Turned(C.Yaw + (bBehind ? 2.72f : Round + Lead)), C.Pitch * N * (bBehind ? -1.f : 1.f) - 0.045f + Rise, (C.Roll * N + C.Tip) * (bBehind ? -1.f : 1.f), 66.f + 7.f * Fast * (W.bMotion ? 1.f : 0.f)};
