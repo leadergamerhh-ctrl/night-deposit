@@ -7,17 +7,17 @@
  },
  {
   "id": "hunt",
-  "part": "Car on the lift, a car wash, and targets that fall",
+  "part": "Your parts on your own car, and a car wash",
   "status": "working",
-  "now": "The car goes up on the lift, and you see every part on it: rough tires, a big trunk, steel plates over the doors and lamps, two thick pipes. Behind the garage stands a car wash with a neon sign. It will be yours to buy, and it makes dirty money clean. In the shooting lane three steel men fall over and stand up again. All three are still hidden in the normal game.",
-  "url": "/_blob/b05eeb53b091cf8b55edc04a6f20f3a6"
+  "now": "Rough tires, a leather trunk, steel plates and two thick pipes now show on the car you drive, not only on the lift. Nothing blocks your view. Behind the garage stands a car wash with a neon sign. It will be yours to buy, and it makes dirty money clean. In the shooting lane three steel men fall over and stand up again. All of it is still hidden in the normal game.",
+  "url": "/_blob/af2b280e6e684b81df8f73d196d9c774"
  },
  {
   "id": "guns2",
-  "part": "Eighty new pieces for eight guns",
+  "part": "Three more guns: Night Owl, Magistrate, Typist",
   "status": "working",
-  "now": "Silencers, short and long barrels, better sights, bigger and quicker magazines, new grips and stocks. Each one helps with something and costs you something. Each of the four new guns has its own sound now, and a silencer makes the shot a quiet puff. You can not buy them yet.",
-  "url": "/_blob/ab00a3581f092ab8a5a88be6241f2995"
+  "now": "Night Owl is a quiet pistol with an owl on its grip. Magistrate is a heavy revolver that breaks open to load. Typist is small and very fast, and its buttons are typewriter keys. All three can be held, aimed, fired and loaded. You can not buy them yet. The eight guns before them have eighty new pieces: silencers, barrels, sights, magazines and grips.",
+  "url": "/_blob/a8b6f9f8e5dff10a2b1e1abe7abe9e70"
  },
  {
   "id": "bench",
