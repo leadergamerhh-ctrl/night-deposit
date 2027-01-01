@@ -26,7 +26,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -37,7 +37,7 @@ WINDOW = {"M_BldBlindLit", "M_BldRoom", "M_BldDrapeLit", "M_BldWallLit", "M_BldS
 OWN = {"M_TwnCardOpen": (None, (.012, .075, .045), .3, 0, 0), "M_TwnCardShut": (None, (.16, .014, .012), .3, 0, 0), "M_TwnCardPaint": (None, (.72, .64, .46), .45, 0, 0), "M_TwnSaw": (None, (.42, .40, .34), .7, 0, 0), "M_TwnSawRed": (None, (.30, .026, .018), .7, 0, 0), "M_TwnCrate": (None, (.12, .085, .045), .85, 0, 0), "M_TwnZinc": ("Metal", (.42, .44, .46), .75, .75, 0), "M_TwnBox": (None, (.045, .05, .055), .5, .6, 0), "M_TwnBrass": (None, (.42, .28, .10), .35, 1, 0),
        "M_TwnWheel": (None, (.012, .012, .013), .35, 0, 0), "M_TwnChrome": (None, (.62, .64, .66), .18, 1, 0), "M_TwnCone": (None, (.82, .20, .03), .55, 0, 0), "M_TwnBand": (None, (.72, .72, .70), .5, 0, 0), "M_TwnRubber": (None, (.02, .02, .021), .85, 0, 0), "M_TwnTarget": (None, (.52, .10, .06), .6, 0, 0)}
 OWN.update({"M_TwnIron": (None, (.020, .021, .023), .55, .5, 0), "M_TwnRust": (None, (.085, .034, .014), .85, .1, 0), "M_TwnLink": (None, (.23, .235, .24), .38, 1, 0), "M_TwnMink": (None, (.052, .021, .009), 1, 0, 0), "M_TwnMinkDark": (None, (.024, .010, .005), 1, 0, 0), "M_TwnFox": (None, (.088, .085, .083), 1, 0, 0),
-            "M_TwnFoxDark": (None, (.030, .031, .034), 1, 0, 0), "M_TwnSlate": (None, (.030, .032, .036), .42, 0, 0), "M_TwnTag": (None, (.52, .43, .26), .8, 0, 0), "M_TwnTagInk": (None, (.30, .012, .010), .6, 0, 0), "M_TwnGateLamp": (None, (1, .62, .28), .3, 0, 14), "M_TwnGateSign": (None, (.55, .52, .44), .45, 0, 0)})
+            "M_TwnFoxDark": (None, (.030, .031, .034), 1, 0, 0), "M_TwnSlate": (None, (.030, .032, .036), .42, 0, 0), "M_TwnTag": (None, (.52, .43, .26), .8, 0, 0), "M_TwnTagInk": (None, (.30, .012, .010), .6, 0, 0), "M_TwnGateLamp": (None, (1, .62, .28), .3, 0, 14), "M_TwnGateSign": (None, (.55, .52, .44), .45, 0, 0), "M_TwnPit": (None, (.0025, .0025, .003), 1, 0, 0)})
 info, mats_used = {}, set()
 
 
@@ -454,6 +454,34 @@ def perch():
     export(s.done(), "SM_Perch", "perch")
 
 
+def waysin():
+    """What one climbs and lifts to get into the shop: an iron ladder up the wall beside it, and a grate in the pavement before its window."""
+    I, R = "M_TwnIron", "M_TwnRust"
+    # the ladder: 0 is the wall at the ground, he stands at -y. The roof edge is at 15.7
+    s, H, Y = Shape("SM_Way_Ladder"), 16.5, -.17
+    for x in (-.22, .22):
+        s.box(x - .010, x + .010, Y - .030, Y + .030, .32, H, I); rod(s, (x, Y, H), (x, Y + .10, H + .09), .016, I, 8); rod(s, (x, Y + .10, H + .09), (x, .42, H + .09), .016, I, 8); rod(s, (x, .42, H + .09), (x, .42, 15.72), .016, I, 8)
+        for k in range(7): z = .9 + k * 2.35; s.box(x - .022, x + .022, Y, .012, z - .006, z + .006, I); s.box(x - .045, x + .045, -.012, .006, z - .07, z + .07, R)
+    for k in range(int((H - .5) / .30)): rod(s, (-.22, Y, .50 + k * .30), (.22, Y, .50 + k * .30), .0135, "M_TwnZinc", 8)   # worn bright by boots, so that one finds it in the dark
+    export(s.done(), "SM_Way_Ladder", "waysin")
+    # the grate: 0 is the middle of its edge at the wall, on the pavement; it reaches .74 towards -y. Below it is dark
+    s, W, L = Shape("SM_Way_GrateFrame"), .47, .74
+    s.box(-W, W, -L, 0, .001, .004, "M_TwnPit")
+    for x in (-W - .035, W): s.box(x, x + .035, -L - .035, .035, .0, .016, I)
+    for y in (-L - .035, 0): s.box(-W, W, y, y + .035, .0, .016, I)
+    for k in range(5): x = -.36 + k * .18; s.box(x - .012, x + .012, -L, 0, .004, .0055, R)   # the rungs down there, seen dimly
+    export(s.done(), "SM_Way_GrateFrame", "waysin")
+    s = Shape("SM_Way_GrateLid")   # hinged at y 0
+    for x in (-W + .004, W - .034): s.box(x, x + .03, -L + .004, -.004, .006, .026, I)
+    for y in (-L + .004, -.034): s.box(-W + .034, W - .034, y, y + .03, .006, .026, I)
+    for k in range(1, 20): x = -W + .034 + (2 * W - .068) * k / 20; s.box(x - .006, x + .006, -L + .034, -.034, .008, .025, I)
+    for k in range(1, 4): y = -L * k / 4; s.box(-W + .034, W - .034, y - .006, y + .006, .008, .022, I)
+    s.box(-.06, .06, -L + .03, -L + .11, .010, .028, R); s.ring(.030, .005, I, 20, 6)
+    for i in range(len(s.v) - 20 * 6 * 4, len(s.v)): x, y, z = s.v[i]; s.v[i] = (y, z * .9 - L + .075, x + .034)   # the ring to lift it lies flat
+    for x in (-.30, .30): rod(s, (x - .05, 0, .016), (x + .05, 0, .016), .012, R, 8)
+    export(s.done(), "SM_Way_GrateLid", "waysin")
+
+
 def nooks():
     from kit import nooks as n
     for o in n.all_of_them(): export(bare(o), o.name, "nooks")
@@ -555,7 +583,7 @@ def night():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch}[s]()
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

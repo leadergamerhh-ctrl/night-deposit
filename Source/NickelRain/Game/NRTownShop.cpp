@@ -124,6 +124,23 @@ static FAutoConsoleCommand SetStand(TEXT("nr.Stand"), TEXT("model x y yaw"), FCo
 constexpr float SheenMost = 7.f; // candela, at night
 
 /** What the seed of the night has chosen: the gate across the alley with its chain, where the two furs hang, on which wall the main switch is. */
+/** The ways in beside and before the shop: the ladder to the skylight at the wall where he climbs, the grate where he lifts it. Without them he climbed a bare wall and lifted a paving stone. */
+void ANRTown::ShowWays(const nrg::Moment& M)
+{
+	constexpr float GrateX = nr::jobmap::GrateOut.X, GrateY = -.46f, WallX = 4.5f;
+	const float Z = M.World.Ground(GrateX, GrateY - .3f);
+	if (WayParts.IsEmpty())
+	{
+		for (const TCHAR* Name : {TEXT("SM_Way_Ladder"), TEXT("SM_Way_GrateFrame"), TEXT("SM_Way_GrateLid")}) WayParts.Add(Piece(Name, TEXT("Town")));
+		WayParts[0]->SetWorldTransform(FTransform(NRTownTo::Turned('Z', HALF_PI), NRPlace::At(WallX, nr::jobmap::SkyOut.Y, M.World.Ground(WallX + .5f, nr::jobmap::SkyOut.Y))));
+		WayParts[1]->SetWorldLocation(NRPlace::At(GrateX, GrateY, Z));
+	}
+	const bool bLifts = M.S.BusyOf() == nr::EDo::Grate;
+	if (bLifts) LidUp = FMath::Max(LidUp, FMath::SmoothStep(.35f, .95f, M.S.Busy)); // it stays open behind him
+	else if (LidUp < .9f || M.Game.Screen != nrg::EScreen::Job || M.S.StageOf() == nr::EJobStage::Look) LidUp = FMath::Max(0.f, LidUp - M.WorldDt * 2.5f);
+	WayParts[2]->SetWorldTransform(FTransform(NRTownTo::Turned('X', -LidUp * 1.75f), NRPlace::At(GrateX, GrateY, Z)));
+}
+
 void ANRTown::ShowNight(const nrg::Moment& M, bool bAtOnce)
 {
 	enum { PostA, PostB, LeafA, LeafB, Chain, Fallen, Mink, Fox, Board, Knife, Note, Arch, Glow, Count };

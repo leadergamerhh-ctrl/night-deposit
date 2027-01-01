@@ -92,7 +92,7 @@ static_assert(std::size(Guns) == std::size(GunNames), "make_hands.py wrote other
 constexpr bool OneHanded(int G) { return G == 0 || G == 4 || G == 5; }
 class Arms {
 public:
-	Mixer M; int G = -1, Cur = -1, Shown = 0; double Aim = 0; const char* Base = "idle"; const char* Key = ""; V3 SwayP; Quat SwayQ; double SwayEye = 1, Lever = -1, Strain = 0, Wind = -1; bool bGun = false; // Key: the short name of the clip that runs. Shown: EItem. bGun: the gun itself is drawn
+	Mixer M; int G = -1, Cur = -1, Shown = 0; double Aim = 0; const char* Base = "idle"; const char* Key = ""; V3 SwayP; Quat SwayQ; double SwayEye = 1, Lever = -1, Strain = 0, Wind = -1, Rung = -1, Takes = 0; bool bGun = false; // Key: the short name of the clip that runs. Shown: EItem. bGun: the gun itself is drawn
 	Pose Out[NodeCount]; Pose Limb[2][3]; // Out: every node under the eye. Limb: right and left, upper arm, lower arm, wrist
 	static int Find(const char* A, const char* B) { char N[48]; size_t L = 0; for (const char* C = A; *C && L < 40; ++C) N[L++] = *C; if (L) N[L++] = '_'; for (const char* C = B; *C && L < 47; ++C) N[L++] = *C; N[L] = 0; for (int K = 0; K < ClipCount; ++K) if (!std::strcmp(Clips[K].Name, N)) return K; return -1; }
 	int ClipOf(const char* K) const { const int I = G >= 0 ? Find(GunNames[G], K) : -1; return I >= 0 ? I : Find("", K); }
@@ -106,7 +106,7 @@ public:
 		M.Start(I, At_, Speed); if (Old >= 0 && Old != I) { if (Fade > 0) { M.Fade(I, 0, 1, Fade); M.Fade(Old, 1, 0, Fade); } else M.Stop(Old); } Cur = I; Key = K; Then = Next; }
 	void Scrub(const char* K, double T, double Fade = 0.10) { if (!Is(K)) Play(K, Fade); if (Cur < 0) return; M.Acts[Cur].bPaused = true; M.Acts[Cur].Time = std::min(Clips[Cur].Length - 1e-4, std::max(0.0, T)); }
 	void Update(double Dt, double Aim_) {
-		Aim = Aim_; M.At[GunNode] = Raw; M.Step(Dt); Raw = M.At[GunNode]; if (Lever >= 0) Pry(); Lever = Wind = -1; if (Cur >= 0) { const char* N = Clips[Cur].Name; const double At_ = M.Acts[Cur].Time; if (Same(N, "free_drill_place")) Uncross(At_); else if (Same(N, "free_rope")) Bind(At_); else if (Same(N, "free_bag_lift") || Same(N, "free_bag_hold")) Strap(0); else if (Same(N, "free_bag_throw")) Strap(At_); }
+		Aim = Aim_; M.At[GunNode] = Raw; M.Step(Dt); Raw = M.At[GunNode]; if (Lever >= 0) Pry(); Lever = Wind = Rung = -1; if (Cur >= 0) { const char* N = Clips[Cur].Name; const double At_ = M.Acts[Cur].Time; if (Same(N, "free_drill_place")) Uncross(At_); else if (Same(N, "free_rope")) Bind(At_); else if (Same(N, "free_bag_lift") || Same(N, "free_bag_hold")) Strap(0); else if (Same(N, "free_bag_throw")) Strap(At_); }
 		if (Cur >= 0 && !Clips[Cur].bLoop && M.Acts[Cur].Time >= Clips[Cur].Length - 1e-5) { const char* N = Then ? Then : G >= 0 ? Base : Key; Play(N, .12); }
 		Pose W = Raw; const double K = Aim * Aim * (3 - 2 * Aim);
 		if (G >= 0 && K > 0) { // keep the movement of the clip, move its rest pose from hip to eye
@@ -147,7 +147,11 @@ private:
 		if (Wind >= 0) { const double C = std::cos(Wind), E = std::sin(Wind); Tip = {-.06, -.07, -.66}; Z = V3{.20 + .22 * C, -.36 - .22 * E, .89}.Unit(); Y = {C, -E, 0}; } /* the shutter: the same bar as a crank, its end goes round */ Y = (Y - Z * Y.Dot(Z)).Unit(); Pose Bar; Bar.Q = Quat::Axes(Y.Cross(Z), Y, Z); Bar.P = Tip - Bar.Q * V3{0, .07, -.24}; Bar.P.Y += Strain;
 		const V3 Up = V3{0, 1, 0} - Z * Z.Y; const V3 Side = Up.Unit().Cross(Z); const Pose Flat{Bar.P, Quat::Axes(Side, Up.Unit(), Z)}; // the hands lie on it from above, however the claw is turned
 		const Quat Half = Quat::About({0, 1, 0}, Pi), Grip{-.701, -.056, -.126, .700}; const Quat Q = Half * Grip; const auto Turn = [&](double A, double At_) { return Flat * Pose{{0, 0, At_}, Quat::About({0, 0, 1}, A)}; };
+		if (Rung >= 0 && Takes < 1) Bar.P.Y -= .7 * (1 - Smooth(Takes)); // up the ladder first, hand over hand; then the bar comes up
 		M.At[JemmyNode] = Bar; M.At[HandR] = Turn(-.35, .165) * Pose{{.067, .030, -.045}, Q}; M.At[HandL] = Turn(.35, .045) * Pose{{-.067, .030, -.045}, {-Q.Y, -Q.X, Q.W, Q.Z}}; // mirrored across the bar
+		if (Rung >= 0 && Takes < 1) for (const int H : {HandR, HandL}) { const double E = H == HandR ? 1 : -1, U = std::fmod(Rung + (H == HandR ? 0 : .5), 1.0), High = U < .58 ? 1 - U / .58 : Smooth((U - .58) / .42), Off = U < .58 ? 0 : std::sin((U - .58) / .42 * Pi);
+			const V3 Zr{-E, 0, 0}; const Pose Step{{.075 * E, -.33 + .30 * High, -.60 + .08 * Off}, Quat::Axes(V3{0, 1, 0}.Cross(Zr), {0, 1, 0}, Zr)}; const Pose On = H == HandR ? Step * Pose{{.067, .030, -.045}, Q} : Step * Pose{{-.067, .030, -.045}, {-Q.Y, -Q.X, Q.W, Q.Z}};
+			Pose& W = M.At[H]; const double K = Smooth(Takes); W = {Mix(On.P, W.P, K), Between(On.Q, W.Q, K)}; }
 		for (int K = 0; K < NodeCount; ++K) if (const int R = Twin(K); R >= 0) M.At[K].Q = Flip(M.At[R].Q); }
 	void Bend(bool bLeft) { // the same rule as limb() in Art/kit/arsenal.py; while aiming the right elbow hangs lower, so the sleeve stays out of the sights
 		const Pose W = Gun_ * M.At[bLeft ? HandL : HandR]; const V3 H = W.P, HX = W.Q * V3{1, 0, 0}, HY0 = W.Q * V3{0, 1, 0}; const double K = bLeft ? 0 : Aim, Reach = (Upper + Fore) * .975; V3 S(Shoulder[bLeft]); S.Y -= .34 * K; V3 D = H - S; if (D.Length() > Reach) { S = H - D.Unit() * Reach; D = H - S; }
@@ -232,7 +236,7 @@ private:
 		const Job* J = JobOf(S.BusyKind); const double L = A.Length(Id), N = J ? J->How : 0; if (J && Is(J->Clip) && !(Rest > 0 && J != Doing)) { Doing = J; const double Hit = Clips[A.ClipOf(Id)].Hit, U = P * std::floor(N), K = std::min(std::floor(U), std::floor(N) - 1);
 			At = N == 0 ? 0 : N == 1 ? P * L : N < 0 ? Lerp(.25, -N, P) * L : K < 1 ? U * Hit : Hit + Swing(U - K) * L; Rest = N != 0 && N != 1 && P > .4 ? L - At : 0; } else if (Rest > 0) { Rest -= Dt; At += Dt; }
 		if (Doing && Doing->How == 0 && !std::strcmp(Doing->Clip, "smash") && Is("smash")) { // heaves: lean in slowly, hold, let go
-			A.Scrub(Id, .245, 0); At = T - PryAt > .2 ? 0 : PryFor + Dt; PryAt = T; PryFor = At; const double C = 1.15, U = std::fmod(At, C) / C, Pull = U < .5 ? Smooth(U * 2) : U < .68 ? 1 : 1 - Smooth((U - .68) / .32); A.Lever = Pull * (.62 + .38 * P); if (S.BusyKind > 2) bWinds = S.BusyKind == 7; if (bWinds) A.Wind = PryFor * 6.2 + .35 * std::sin(PryFor * 6.2); A.Strain = Pull * std::sin(T * 52) * .0011; return; }
+			A.Scrub(Id, .245, 0); At = T - PryAt > .2 ? 0 : PryFor + Dt; PryAt = T; PryFor = At; const double C = 1.15, U = std::fmod(At, C) / C, Pull = U < .5 ? Smooth(U * 2) : U < .68 ? 1 : 1 - Smooth((U - .68) / .32); A.Lever = Pull * (.62 + .38 * P); if (S.BusyKind > 2) bWinds = S.BusyKind == 7; if (bWinds) A.Wind = PryFor * 6.2 + .35 * std::sin(PryFor * 6.2); if (S.BusyKind == 4) { A.Rung = PryFor / 1.35; A.Takes = std::clamp((P - .62) / .1, 0.0, 1.0); } A.Strain = Pull * std::sin(T * 52) * .0011; return; }
 		if (Doing && Doing->How != 0 && Is(Doing->Clip)) A.Scrub(Id, At, 0); else if (!A.Is(Id)) A.Play(Id, 0); }
 	void Drive(double Dt, const Body& S) { // the eye of the clips is the driver's head at rest, bolted to the car; the real camera leans away from it
 		const double Turn = -S.Steer * 7, Hold = 1.05 * std::tanh(Turn / 1.05); Ads = 0; Helm = Hold; bCar = true; A.Scrub("free_steer", 1 + std::clamp(Hold / 1.2566, -1.0, 1.0) * .995, 0); A.SwayP = {}; A.SwayQ = {}; A.Update(Dt, 0);

@@ -800,7 +800,25 @@ Tests: 16, of them 15 clean, 1 known warning, 0 failed. Picture: `pc_pictures/s2
 - **Seat of the truck:** right, seen at night: dashboard, mirror with the street in it, hands on the wheel. People in the truck have the same numbers now (`NRPeopleShow.h`), but I saw **nobody sitting in one**, so that is not checked.
 - **Hiding place 10:** right. Dark, seen from both sides and from inside at 22:30; it does not touch the hotel's lit windows. It stands before one dark window of the house number 88 next to it, whose top shows above it. That looks like a porch and can stay. "Take the car" still comes first there when a car is parked close by.
 
-## Where I stopped (2027-01-01, 0:26 Eastern)
+## The ways in and the way out (2027-01-01, 0:26 to 0:52)
+
+Places nobody had looked at yet: the skylight, the cellar grate, the film when the last car door shuts. The three weakest things, all repaired and looked at again:
+
+1. **"Climb to the skylight" was a bare wall.** An iron ladder goes up there now (`SM_Way_Ladder`), and his hands go up the rungs before they take the bar (`Arms::Rung` in `NRHandsRig.h`).
+2. **"Lift the cellar grate" was a paving stone.** There is a grate now (`SM_Way_GrateFrame`, `SM_Way_GrateLid`). It opens with the work and stays open.
+3. **The film at the car:** a trash container stood before the doors, nobody sat in the car, and its plates changed when he drove off. Now the eye looks over the container, all four sit inside, and the plates stay `SM 8039` (`NRScreenFilm.h`, `NRPeopleShow.h`, `NRTown.cpp`). Why it was empty: from its second picture on the film hands over `Extras`, and with them the seats were left out.
+
+Models: set `waysin` in `make_town.py`, placed in `ANRTown::ShowWays` from your `SkyOut` and `GrateOut`.
+
+Tests: 16, of them 15 clean, 1 known warning, 0 failed. Picture: `pc_pictures/s26_waysin.jpg`.
+
+**For the Creative engineer:**
+
+- On the ladder only his hands move, the eye stays on the ground. If the eye rose about 2 m during `EDo::Skylight`, it would be a climb. That is in the rules and the view, so yours.
+- The words "Climb to the skylight" and the full ring are still there for a moment when he already stands in the shop.
+- Before the crew is aboard he sits in the car without hands on the wheel, and its mirror is an empty plate. I can do that, if `S.Mine` is set from the moment he gets in, or if you tell me another sign for it.
+
+## Where I stopped (2027-01-01, 0:52 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

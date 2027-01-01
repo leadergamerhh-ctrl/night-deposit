@@ -77,6 +77,7 @@ bool FNRHandsWorkTest::RunTest(const FString&)
 			Was = R.P; bWas = true;
 			if (Kind == 14) continue;
 			Seen += (H.A.Shown & nrh::IJemmy) != 0;
+			if (Kind == 4 && S.Busy < .74) { TestTrue(TEXT("on the ladder no hand goes behind his face"), R.P.Z < -.25 && L.P.Z < -.25); continue; } // up the ladder first, hand over hand
 			for (const nrh::Pose* One : {&R, &L}) { const nrh::V3 At = Bar.Back() * One->P; Off = FMath::Max(Off, FMath::Sqrt(At.X * At.X + At.Y * At.Y)); TestTrue(TEXT("the hand is on the bar, not past its end"), At.Z > -.2 && At.Z < .18); }
 			const double Turned = (Bar.Q * nrh::V3{0, 0, 1}).X; Least = FMath::Min(Least, Turned); Most = FMath::Max(Most, Turned);
 		}

@@ -3273,6 +3273,45 @@
    ],
    "bytes": 47548
   },
+  "SM_Way_GrateFrame": {
+   "set": "waysin",
+   "tris": 120,
+   "lo": [
+    -0.505,
+    -0.775,
+    0.0
+   ],
+   "hi": [
+    0.505,
+    0.035,
+    0.016
+   ],
+   "materials": [
+    "M_TwnPit",
+    "M_TwnIron",
+    "M_TwnRust"
+   ],
+   "bytes": 19020
+  },
+  "SM_Way_GrateLid": {
+   "set": "waysin",
+   "tris": 620,
+   "lo": [
+    -0.466,
+    -0.736,
+    0.004
+   ],
+   "hi": [
+    0.466,
+    0.012,
+    0.0383
+   ],
+   "materials": [
+    "M_TwnIron",
+    "M_TwnRust"
+   ],
+   "bytes": 27900
+  },
   "SM_Way_Hideout": {
    "set": "ways",
    "tris": 458,
@@ -3315,6 +3354,26 @@
     26
    ],
    "move": "Hour"
+  },
+  "SM_Way_Ladder": {
+   "set": "waysin",
+   "tris": 2012,
+   "lo": [
+    -0.265,
+    -0.2,
+    0.32
+   ],
+   "hi": [
+    0.265,
+    0.436,
+    16.606
+   ],
+   "materials": [
+    "M_TwnIron",
+    "M_TwnRust",
+    "M_TwnZinc"
+   ],
+   "bytes": 43580
   },
   "SM_Way_LampLine": {
    "set": "ways",
@@ -5528,6 +5587,17 @@
     0.024,
     0.01,
     0.005
+   ],
+   "roughness": 1,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnPit": {
+   "texture": null,
+   "color": [
+    0.0025,
+    0.0025,
+    0.003
    ],
    "roughness": 1,
    "metallic": 0,
