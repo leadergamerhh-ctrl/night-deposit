@@ -225,6 +225,11 @@ def town_lights(d):
         power, radius = kinds[l["k"]]
         x, y, z = l["at"]
         out.append(dict(x=x, y=y, z=z, color=l["c"], cd=round(power * l["p"], 3), radius=radius, kind=l["k"], far=SEEN[l["k"]]))
+    for l in [o for o in out if o["kind"] == "door" or (o["kind"] == "sign" and o["z"] < 4.5)]:  # the lamps of the alleys, and those over a name there: the bare bulb only reached the wall. Under its shade it throws a pool on the cobbles, down and away from the wall, for it has no shadow and would shine into the houses
+        way = min((dict(d=abs(l["y" if a["axis"] == "x" else "x"] - a["c"]), a=a) for a in d["alleys"] if a["a"] - 1 <= l["x" if a["axis"] == "x" else "y"] <= a["b"] + 1), key=lambda w: w["d"], default=None)
+        if way and way["d"] < (4 if l["kind"] == "door" else 1.5):
+            a, s = way["a"], 1 if way["a"]["c"] > l["y" if way["a"]["axis"] == "x" else "x"] else -1
+            out.append({**l, "cd": 26, "radius": 9, "far": 30, "kind": "door", "down": 90 * s if a["axis"] == "x" else 90 - 90 * s})
     if "home" not in d:  # the strong bulb in the garage, BULBS in Web/src/street.js; phase 3 brings its own lamps
         out.append(dict(x=-77.5, y=23.5, z=3.3, color=(1, .70, .40), cd=80, radius=13, kind="room", far=26))
     else:  # names that have lamps drawn over them and were dark: "Moreau's, at the next corner" three times before Cannery Street, the street lamps stand behind those boards, Meridian Bank, and the four boards on Foundry Road

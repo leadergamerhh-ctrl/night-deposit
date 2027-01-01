@@ -26,7 +26,7 @@ MATS.update({
     "BldLeaf": (None, (.012, .045, .016), .5, 0, 0), "BldAwning": (None, (.27, .235, .165), .9, 0, 0), "BldLinen": (None, (.25, .25, .24), .95, 0, 0), "BldDenim": (None, (.03, .045, .08), .95, 0, 0),
     "BldCurtain": (None, (.075, .062, .05), .95, 0, 0),
     "BldPlasterWarm": ("Plaster", (.95, .74, .48), 1, 0, 0), "BldBronze": (None, (.055, .045, .030), .5, .5, 0), "BldSashWorn": (None, (.055, .07, .062), .8, 0, 0), "BldDoorWorn": (None, (.022, .045, .042), .55, 0, 0),
-    "BldRust": ("Metal", (1.1, .6, .42), 1, .3, 0), "BldTin": ("Metal", (.8, 1.0, .95), 1, .2, 0), "BldInk": (None, (.014, .018, .035), .5, 0, 0), "BldCreamInk": (None, (.46, .40, .28), .6, 0, 0), "BldDoorBrass": (None, (.42, .24, .07), .40, .4, 0),
+    "BldRust": ("Metal", (1.1, .6, .42), 1, .3, 0), "BldTin": ("Metal", (1.9, 2.2, 2.1), 1, .2, 0), "BldInk": (None, (.014, .018, .035), .5, 0, 0), "BldCreamInk": (None, (.46, .40, .28), .6, 0, 0), "BldDoorBrass": (None, (.42, .24, .07), .40, .4, 0),
     # things that glow: fixtures bright, lit cloth and walls only just
     "BldBulb": (None, (1, .62, .30), .3, 0, 60), "BldTube": (None, (1, .66, .34), .3, 0, 30), "BldGlobe": (None, (1, .70, .42), .3, 0, 7), "BldFoot": (None, (1, .60, .28), .3, 0, 9), "BldShadeGlow": (None, (1, .55, .22), .5, 0, 3.2), "BldBlindLit": (None, (.80, .42, .15), .8, 0, .56),
     "BldDrapeLit": (None, (.62, .26, .085), .9, 0, .32), "BldWallLit": (None, (.80, .42, .16), .9, 0, .5), "BldWallCool": (None, (.34, .48, .50), .9, 0, .5),

@@ -44,9 +44,16 @@ float on = UV.y > 0.5 ? 1.0 : step(0.46, r) * (0.55 + 1.1 * frac(r * 17.0));
 float3 warm = frac(r * 53.0) > 0.86 ? float3(0.62, 0.95, 1.25) : lerp(float3(1.12, 0.92, 0.72), float3(0.95, 1.04, 1.12), frac(r * 29.0));
 return on * (UV.y > 0.5 ? float3(1.0, 1.0, 1.0) : warm);"""),
     # No two houses have the same brick
-    "brick": ((("Seed", 1),), 3, """
+    "brick": ((("Seed", 1), ("P", 3)), 3, """
+// weather over several metres, so that the picture of the bricks does not repeat: patches, and runs that come down
+float2 q = float2((P.x + P.y) * 0.0021 + Seed * 31.0, P.z * 0.0016), w = float2((P.x + P.y) * 0.011 + Seed * 17.0, P.z * 0.0012);
+#define H(p) frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453)
+#define S(p) lerp(lerp(H(floor(p)), H(floor(p) + float2(1, 0)), smoothstep(0, 1, frac(p.x))), lerp(H(floor(p) + float2(0, 1)), H(floor(p) + float2(1, 1)), smoothstep(0, 1, frac(p.x))), smoothstep(0, 1, frac(p.y)))
+float a = (0.80 + 0.34 * S(q)) * (0.88 + 0.22 * S(w));
+#undef S
+#undef H
 float k = frac(Seed * 5.7);
-return k < 0.3 ? float3(1.0, 1.0, 1.0) : k < 0.55 ? float3(0.80, 0.86, 0.95) : k < 0.8 ? float3(1.18, 1.0, 0.86) : float3(0.72, 0.66, 0.66);"""),
+return a * (k < 0.3 ? float3(1.0, 1.0, 1.0) : k < 0.55 ? float3(0.80, 0.86, 0.95) : k < 0.8 ? float3(1.18, 1.0, 0.86) : float3(0.72, 0.66, 0.66));"""),
     # A single worn tube blinks. Fl is what the whole town's current does
     "neon": ((("T", 1), ("Seed", 1), ("Fl", 1)), 1, """
 if (Seed < 0.87) return Fl;
@@ -197,7 +204,7 @@ def make(man, tex, stock):
         nanite(m), copies(m)
 
     def brick(m, t):
-        c = times(m, times(m, art.picture(m, "BaseMap", t["T_Brick_C"], "COLOR"), tint(m)), code(m, "brick", Seed=each(m, 0, .37)))
+        c = times(m, times(m, art.picture(m, "BaseMap", t["T_Brick_C"], "COLOR"), tint(m)), code(m, "brick", Seed=each(m, 0, .37), P=node(m, "WorldPosition")))
         feed(c, "BASE_COLOR")
         feed(times(m, art.picture(m, "RoughMap", t["T_Brick_R"], "MASKS"), scalar(m, "Roughness", 1.0), "R"), "ROUGHNESS")
         feed(art.picture(m, "NormalMap", t["T_Brick_N"], "NORMAL"), "NORMAL")

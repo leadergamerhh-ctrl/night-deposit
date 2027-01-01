@@ -48,11 +48,11 @@ def save(out, name, col, h, rough, depth):
 def build(out):
     os.makedirs(out, exist_ok=True)
     big, mid, fine = noise(1, 2.0), noise(2, 1.5, 4), noise(3, 0.7, 20)
-    streak = noise(4, 1.7, 1, (0.12, 1))
+    streak = noise(4, 1.7, 1, (1, 0.12))  # soot runs down a wall
     m, c, r = grid(8, 24, 0.0055, 0.5)
     tone = np.random.default_rng(9).random((24, 8))[r, c]
-    face = mix((0.30, 0.105, 0.07), (0.47, 0.20, 0.13), tone) * (0.75 + 0.5 * fine)[..., None]
-    col = mix((0.27, 0.25, 0.23), face, m) * (0.55 + 0.6 * ss(0.2, 0.8, streak))[..., None]
+    face = mix((0.325, 0.12, 0.08), (0.455, 0.19, 0.125), tone) * (0.75 + 0.5 * fine)[..., None]
+    col = mix((0.27, 0.25, 0.23), face, m) * (0.84 + 0.28 * ss(0.2, 0.8, streak))[..., None]
     save(out, "Brick", col, m * 0.7 + fine * 0.18 + tone * 0.1, 0.62 + 0.25 * fine, 5)
     crack = 1 - ss(0.0, 0.012, np.abs(mid - 0.5))
     puddle = ss(0.56, 0.64, big)
@@ -61,7 +61,7 @@ def build(out):
     m, c, r = grid(2, 4, 0.004, 0.5)
     tone = np.random.default_rng(3).random((4, 2))[r, c]
     col = mix((0.15, 0.145, 0.14), np.array([0.40, 0.38, 0.35]) * (0.8 + 0.25 * tone + 0.25 * mid)[..., None], m)
-    save(out, "Stone", col * (0.55 + 0.6 * streak)[..., None], m * 0.6 + fine * 0.1, 0.55 + 0.3 * mid, 4)
+    save(out, "Stone", col * (0.66 + 0.4 * streak)[..., None], m * 0.6 + fine * 0.1, 0.55 + 0.3 * mid, 4)
     col = np.array([0.42, 0.40, 0.35]) * (0.55 + 0.5 * mid + 0.15 * fine)[..., None]
     save(out, "Plaster", col, mid * 0.3 + fine * 0.1, 0.7 + 0.2 * fine, 3)
     grain = noise(6, 1.3, 2, (0.05, 1))

@@ -210,8 +210,13 @@ class Town:
         check("town_solid", True, f"{len(rows)} things that stop somebody have no model and stand as plain blocks" if rows else "everything that stops somebody has its model")
 
     def lamp(self, l, label, tags=(), far=None):
-        c = self.lv.spawn(unreal.PointLight, l["x"], l["y"], l["z"], label=label, folder="Town/Light", tags=tags).light_component
+        shade = "down" in l  # a lamp under a shade: which way it leans, in degrees to the left
+        a = self.lv.spawn(unreal.SpotLight if shade else unreal.PointLight, l["x"], l["y"], l["z"], label=label, folder="Town/Light", tags=tags)
+        c = a.light_component
         c.set_mobility(unreal.ComponentMobility.MOVABLE)
+        if shade:
+            a.set_actor_rotation(unreal.Rotator(roll=0, pitch=-64, yaw=-l["down"]), False)
+            put(c, inner_cone_angle=18, outer_cone_angle=58)
         far = far or l["far"]
         put(c, intensity_units=unreal.LightUnits.CANDELAS, intensity=l["cd"], attenuation_radius=l["radius"] * 100, source_radius=12.0, cast_shadows=False, max_draw_distance=far * 100.0, max_distance_fade_range=far * 25.0,
             volumetric_scattering_intensity=1.0 if l.get("kind") == "lamp" else 0.0)

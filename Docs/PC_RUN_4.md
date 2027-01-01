@@ -664,7 +664,7 @@ Everything from sounds the game already has, no credits used. `nr.Hear 1` is new
 
 Found on the way and repaired: the shadow behind a prompt had a bright hole in the middle, so words looked doubled; large words were lost in front of the lit signs, now a soft dark band lies behind them and behind "You are down"; "1 shots" in the newspaper; "They have you" could mean friends or police, for an arrest it is now "You are arrested. They must trade for you".
 
-### Shouting, hair and shoes (20:30 to 21:00)
+### Shouting, hair and shoes (20:30 to 20:50)
 
 | What | Before | Now, seen or heard in the game |
 | --- | --- | --- |
@@ -678,7 +678,21 @@ For testers: `-nrlineup=2.2 -nrlinewho=1` puts the crew and people of the city s
 
 14 tests: 13 clean, the known warning, 0 failed. After the tests only the shine of the shoes changed.
 
-## Where I stopped (2026-12-31, 21:00 Eastern)
+### Walls, alley, gate (20:50 to 21:05)
+
+Six places of the street, at 15:00 and 22:30. The three weakest things and what became of them:
+
+| Weak | Why | Now |
+| --- | --- | --- |
+| Large brick walls looked like fur | In `Art/nr_textures.py` the soot was stretched sideways in place of downwards, for brick and limestone | Painted anew (only Brick and Stone). The material also lets the wall vary slowly over several metres, so the tile of 1.8 m does not repeat (`brick` in `nr_town_looks.py`) |
+| The alley behind the shop was black at night | Its lamps have 4 candela and lit only the wall | A shaded lamp at each of the twelve alley lamps and at the two over the name of the cartage house, and the same two on the next street: 26 candela, 9 m, down and away from the wall (`down` in `nr_plan.py`). They throw no shadow; in the back room no light comes through the wall. Between x = -7 and 1 it stays dark on purpose |
+| The gate of the cartage house was a black hole by day | Tin as dark as asphalt | Lighter tin (`BldTin`); the slats can be seen. It stands in the shade and is still dark |
+
+Speed at 1920x1080, medium, loud job: alley 32.8 pictures a second, back room 32.4, shop 31.6 (slowest of a hundred 47 ms), as before. 14 tests: 13 clean, the known warning, 0 failed.
+
+**Not run here:** `Tools/check_street.py` and `nr_town_check.py` need symbolic links, which Windows does not allow here. Please run them; your stand-in for Unreal now also needs `SpotLight`, `inner_cone_angle`, `outer_cone_angle` and `set_actor_rotation`.
+
+## Where I stopped (2026-12-31, 21:05 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

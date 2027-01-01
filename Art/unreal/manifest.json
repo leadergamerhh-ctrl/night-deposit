@@ -2204,9 +2204,9 @@
   "M_BldTin": {
    "texture": "Metal",
    "color": [
-    0.8,
-    1.0,
-    0.95
+    1.9,
+    2.2,
+    2.1
    ],
    "roughness": 1,
    "metallic": 0.2,
