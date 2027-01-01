@@ -7,17 +7,10 @@
  },
  {
   "id": "hunt",
-  "part": "The hunt and the hiding places",
+  "part": "The hunt, and every night a little different",
   "status": "done",
-  "now": "The hiding places stand at their real spots in the town. The map shows them, and it shows the circle where the police search. One spot, beside the hotel steps, is too bright at night, so I asked the other chat to move it.",
+  "now": "The map shows the hiding places and the circle where the police search. One spot, beside the hotel steps, is too bright at night, so I asked the other chat to move it. Each night something changes: a laundry van blocks your car, or a chain hangs on the alley gate. By day you can walk into the pawnshop as a customer.",
   "url": "/_blob/2864b86d25469d550f9a3f71439ceb48"
- },
- {
-  "id": "gate",
-  "part": "Every night a little different",
-  "status": "done",
-  "now": "I checked four nights in a row. Sometimes a laundry van blocks your car, sometimes a chain on the alley gate. The fur coats change places too. When the shop is open you can also walk in as a customer and look around first. It all worked.",
-  "url": "/_blob/51d262612cf27825d28425666e885ad4"
  },
  {
   "id": "guns2",
@@ -32,6 +25,13 @@
   "status": "working",
   "now": "Your hands take the old piece off the gun and put a new one on. It works with all eight guns, and now you hear it too. Here the Riveter gets a drum with fifty rounds. Only testers can start the bench so far.",
   "url": "/_blob/26b225de26c6485db3566a09a72cb14b"
+ },
+ {
+  "id": "walls",
+  "part": "Better walls, and light in the alley",
+  "status": "fixed",
+  "now": "The brick walls looked like fur, now they look like brick. The alley behind the shop was black at night. Now the lamps light the ground there, so you can see where you run. The game is just as fast as before.",
+  "url": "/_blob/93f08ddff9b97edc9c0af169982cf579"
  },
  {
   "id": "crew",
