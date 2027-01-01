@@ -20,6 +20,10 @@ class UStaticMeshComponent;
 class UTextRenderComponent;
 struct FNRTownWork;
 
+/** A tester's own money, name and garage (nr.Purse), in place of those of the rules. Empty as a rule. */
+namespace nrg { struct PurseShow; }
+inline const nrg::PurseShow* NRLentPurse = nullptr;
+
 /** Everything of the city and the shop that moves or can break: cars and their lamps, sawhorses, traffic lights, rain, sky, mist, thunder, neon, the train, doors, safe, glass, light cones. What only stands there is in the map (Content/Python/nr_town.py). */
 UCLASS(NotPlaceable, Transient)
 class NICKELRAIN_API ANRTown : public AActor, public FNRPart

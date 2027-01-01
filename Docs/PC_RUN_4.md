@@ -1342,7 +1342,38 @@ Also repaired: the photo on the board was taken in the first instant; coming fro
 
 **Not seen:** single shots of the four new guns through the rules (flash and case), a gun on the back of a partner.
 
-## Where I stopped (2027-01-01, 12:22 Eastern)
+## Step 2, points 6 to 15 (2027-01-01, 12:22 to 12:47)
+
+Pictures: `s54_page_after_job.jpg`, `s55_garage_five_steps.jpg`, `s56_signs_garage.jpg`, `s57_money_map_lane_safe.jpg`, `s58_pieces_in_picture.jpg`. 16 tests: 15 clean, the known warning, 0 failed; `check_solid` passed; hands check 183480 right, 0 wrong.
+
+**Everything below was seen with the numbers and events of a tester. The rules send none of them yet**, so the whole way from a real job to this page is not proven. New commands: `nr.Purse carried dirty clean name home business` (without numbers: the rules again), `nr.Own RankUp 3` (any event of step 2: name, value, who), `nr.Places 1`, `nr.Desk after|range|safe|lift`.
+
+- **Point 3, more: the small picture of a gun shows its pieces.** Each of the 80 pieces is drawn from its model; the piece one is about to buy is red on the gun. Seen: ten cards, six guns in the hands.
+- **Point 7, signs: seen at all 17 places.** `Hud::Place` has a word for every `ENear`. Doors only show where they lead, without a key. Who of the three stands there comes from `HomeAt`. The gate and the front door say Quay Road, because that is the street in front of them.
+- **Point 8, the page after a job: seen**, with normal and with the biggest text. Left the money, the three ways to share, what is new; right the name with its bar, the goals, the bonds with the marks at 30 and 70. Left and right choose, Enter goes home. The mouse is built, not tried by hand. That it is read in ten seconds only a person can say.
+- **Point 9, money in play: seen.** In the pocket low at the right, only while there is some; what comes counts for three seconds above it, what is lost in red (red not photographed). The five piles in the safe follow `Purse.Dirty` and `Purse.Clean` while `EDesk::Safe` is open.
+- **Point 10: the card of a new rank is seen, the lines for a shop on the map too.** Goal, bond, gift and half rank use the same line; their words were not each photographed. All wait while he is loud, hunted, hurt, in the car, in a film or on a page. The swell of the music is not built: a rank has three notes of its own instead.
+- **Point 11, the garage grows with `Purse.Home`: all five steps seen.** 30.3, 31.0, 31.0, 30.9 and 30.6 ms on average (limit 33); the slowest of a hundred is 47 ms at every step, also at the first. The small film `EScene::HomeGrows` is not built.
+- **Point 12: the slate in the lane and the car on the lift are seen.** A `RangeHit` with `Who` 0 to 2 lets that man fall for 1.6 seconds: built, the fall itself not photographed with an event. The lift takes its parts from `S.Drive.CarParts`; the vest on the body is open.
+- **Point 13: the car wash follows `Purse.Business`** (1 his, lit; dark from rank 6): built, not looked at again with the new number. The photo in the Comet is open.
+- **Point 14, shops on the map: seen**, green and "open until 6 pm" or grey and "shut until 9 pm". Hours from `StoreHours`.
+- **Point 15, sounds: built from what exists, not listened to.** Nobody has heard them yet.
+
+**For the Creative engineer, HOME:**
+- **The page after a job** wants `Desk.Kind = After` and in `Desk.Offers` first the three ways to share in the order of `SplitNames` (fair, generous, greedy), `Price` = his own part; after them, if you like, one Offer for each thing that is new, only its `Name`. With fewer than three Offers it shows no choice. Enter calls `DeskPick(Row)` and then `DeskShut()`. So the page must not pay before `DeskPick`.
+- **The money rows** I add up from `MoneyIn`, `Cleaned`, `MoneyLost`, `TinTaken` and `Costs` between `EOwn::Begin` and the page. Please send them before the page opens, and the share as `MoneyIn` only once. If he shares another way, the first row still shows the old sum: better send his share after `DeskPick`, or give me the sum in an Offer.
+- **The map** knows a shop from `ShopFound`. After loading a save it knows nothing: please send `ShopFound` again at the load, or put the bits into `PurseShow`.
+- `Near` is still only Home and Bed; the other words wait for it.
+
+## The vest on his body (point 12, 2027-01-01, 12:49 to 13:00)
+
+Picture `s59_vests.jpg`. **Seen from the front and from behind:** the coat with a band of cartridges and four pouches, the padded vest of canvas, the steel vest of four strips. Models by `Art/unreal/people/make_people.py` (`SM_P_VestCoat`, `SM_P_VestPadded`, `SM_P_VestSteel`), 3,400, 16,800 and 9,400 triangles; he alone wears one, and only one. They follow `S.Vest`; under borrowed clothes nobody sees them. Tester: `nr.Vest 0..3` with `nr.Suit 0 1.5`, from behind `nr.Suit 0 -1.5`.
+
+First look: the padded one was shiny like an air mattress, the straps cut into the coat, the pouches were green. Repaired, looked at again. **Not seen:** with the mask and a gun in his hands, and while he runs.
+
+**Still open of step 2:** the photograph of the crew in the Comet, the small film when the garage grows, the music of a new rank.
+
+## Where I stopped (2027-01-01, 13:00 Eastern)
 
 Done: the list of "late morning", as far as it goes without the new rules.
 
