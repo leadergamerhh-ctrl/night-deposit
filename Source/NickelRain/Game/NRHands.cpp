@@ -30,6 +30,12 @@ static FAutoConsoleCommand SetTryGun(TEXT("nr.Gun"), TEXT("sparrow, courier, doo
 	if (A.Num() > 2) nrh::TryAt = FCString::Atod(*A[2]);
 	for (int32 K = 0; K < int32(std::size(nrh::GunNames)); ++K) if (A.Num() && A[0] == UTF8_TO_TCHAR(nrh::GunNames[K])) nrh::TryGun = K;
 }));
+// nr.Work 20 .5: the hands at half of job 20 (the number in nr::EDo: 3 pry, 7 crank, 11 clock, 14 drill, 18 smash, 20 pick up, 21 load, 22 tie, 24 revive). Nothing happens in the rules. Without numbers: off
+static FAutoConsoleCommand SetTryWork(TEXT("nr.Work"), TEXT("number of a job, 0 to 1"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A)
+{
+	nrh::TryWork = A.Num() ? FCString::Atoi(*A[0]) : 0;
+	nrh::TryBusy = A.Num() > 1 ? FCString::Atod(*A[1]) : 0.;
+}));
 #endif
 
 namespace

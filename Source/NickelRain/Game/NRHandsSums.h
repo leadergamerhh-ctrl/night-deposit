@@ -11,6 +11,7 @@ inline const char* ToolNames[8] = {"SM_Gadget_Tripwire", "SM_Gadget_NoiseMaker",
 constexpr bool ToolFlies[8] = {false, true, true, true, false, false, true, false}; // thrown, not set down: `k: 'throw'` in Web/src/story.js
 constexpr double ToolStays[8] = {1.5, 5, 11, 9, 1.5, .8, 8, 1.5}; // seconds it is seen after it went off
 
+inline int TryWork = 0; inline double TryBusy = 0; // nr.Work of the tester: he does this job (number in nr::EDo), held still at this part of it
 inline int TryGun = -1; // nr.Gun of the tester: this one is shown in place of the gun of the rules
 inline int HeldGun(int G) { return TryGun >= 0 ? TryGun : std::clamp(G, 0, 3); }
 
@@ -22,6 +23,7 @@ inline Body BodyOf(const nrg::Moment& M, double MaskOver, double LookX, double L
 	if (const nrg::CarPic* C = S.Car()) { // the driver's head at rest, bolted to the car: the point of nrt::Viewer::Seat without its wishes
 		const bool bTruck = C->Model == nr::EAuto::Truck, bTip = C->Tip != 0.f; const double A = bTruck ? .30 : -.12, H = (bTruck ? 1.82 : 1.30) - (bTip ? nrt::TipAt : nrt::LeanAt), Z = bTip ? (C->Front + C->Back) * .5 + nrt::TipLift(C->Tip) : C->Heave + nrt::LeanAt; B.Steer = C->Steer; B.WheelYaw = C->Yaw; B.WheelPitch = C->Pitch; B.WheelRoll = -(double(C->Roll) + C->Tip);
 		const V3 P = Quat::Turned(B.WheelPitch, B.WheelYaw, B.WheelRoll) * V3{-.36, H, -A}; B.WheelX = C->X + P.X; B.WheelY = Z + P.Y; B.WheelZ = -C->Y + P.Z; }
+	if (TryWork > 0) { B.BusyKind = TryWork; B.Busy = TryBusy; B.Masked = 1; B.Roam = B.Mask = B.Entering = B.Aiming = 0; }
 	return B; }
 
 // ---- a gadget on its way, on the floor, at work and gone ----

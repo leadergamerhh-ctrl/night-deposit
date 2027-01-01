@@ -64,7 +64,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNRHandsWorkTest, "NickelRain.Hands.Work", EAut
 
 bool FNRHandsWorkTest::RunTest(const FString&)
 {
-	for (const int32 Kind : {3, 4, 5, 14}) // back door, skylight, grate, drill
+	for (const int32 Kind : {3, 4, 5, 7, 14}) // back door, skylight, grate, shutter, drill
 	{
 		nrh::Rig H; nrh::Body S; S.Masked = 1; S.BusyKind = Kind; double Crossed = 9., Off = 0., Least = 9., Most = 0., Jump = 0.; nrh::V3 Was; bool bWas = false; int32 Seen = 0;
 		for (int32 P = 0; P <= 240; ++P) // four seconds of work, then whatever follows
@@ -88,6 +88,14 @@ bool FNRHandsWorkTest::RunTest(const FString&)
 			TestTrue(FString::Printf(TEXT("job %d: wrist beside the bar, %.3f m"), Kind, Off), Off < .09);
 			TestTrue(FString::Printf(TEXT("job %d: it moves, %.2f to %.2f"), Kind, Least, Most), Most - Least > .15);
 		}
+	}
+	{ // the bag: a hand on the strap points away from him, never at his own chest. The coil of rope lies between both hands
+		nrh::Rig H; nrh::Body S; S.Masked = 1; S.BusyKind = 20; double Back = -9.;
+		for (int32 P = 0; P <= 90; ++P) { S.Busy = FMath::Min(1., P / 90.); H.Update(1. / 60., S); if (P > 30) { Back = FMath::Max(Back, (H.A.Out[nrh::HandR].Q * nrh::V3{1, 0, 0}).Z); TestTrue(TEXT("bag: arms not crossed"), H.A.Out[nrh::HandR].P.X > H.A.Out[nrh::HandL].P.X); } }
+		TestTrue(FString::Printf(TEXT("bag: fingers point ahead, %.2f"), Back), Back < -.5);
+		nrh::Rig R; S.BusyKind = 22; double Gap = 0.;
+		for (int32 P = 0; P <= 90; ++P) { S.Busy = P / 90.; R.Update(1. / 60., S); if (P < 30 || P > 75) continue; for (const int32 One : {nrh::HandR, nrh::HandL}) { const nrh::Pose& W = R.A.Out[One]; const nrh::V3 Grip = W * nrh::V3{.085, 0, -.02} - R.A.Out[nrh::CordNode].P; Gap = FMath::Max(Gap, FMath::Abs(FMath::Sqrt(Grip.X * Grip.X + Grip.Y * Grip.Y) - .057)); } }
+		TestTrue(FString::Printf(TEXT("rope: it lies in the fingers, %.3f m off"), Gap), Gap < .03);
 	}
 	return true;
 }

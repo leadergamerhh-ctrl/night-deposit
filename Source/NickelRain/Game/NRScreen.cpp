@@ -371,6 +371,7 @@ static FAutoConsoleCommand GoSpot(TEXT("nr.Spot"), TEXT("x y [1: inside]"), FCon
 static FAutoConsoleCommand GoPlan(TEXT("nr.Plan"), TEXT("task x y left staff left warned bar done: the small step on the screen, nothing in the rules. Without numbers: off"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("plan ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoSleep(TEXT("nr.Sleep"), TEXT("[1: until evening] as in the bed of the hideout"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("sleep ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoWanted(TEXT("nr.Wanted"), TEXT("the hunt begins"), FConsoleCommandDelegate::CreateLambda([] { GoTo = TEXT("wanted"); }));
+static FAutoConsoleCommand GoTruck(TEXT("nr.Truck"), TEXT("the car he sits in becomes a truck"), FConsoleCommandDelegate::CreateLambda([] { GoTo = TEXT("truck"); }));
 static FAutoConsoleCommand GoRoof(TEXT("nr.Roof"), TEXT("the two nearest officers climb to the skylight now"), FConsoleCommandDelegate::CreateLambda([] { GoTo = TEXT("roof"); }));
 static bool bUnhurt = false, bFrail = false; // nr.Safe: he and his crew keep their health, to look at something in peace. nr.Frail: every hit fells one of them, to see a job lost
 static FAutoConsoleCommand GoSafe(TEXT("nr.Safe"), TEXT("on or off: nobody of the crew is hurt"), FConsoleCommandDelegate::CreateLambda([] { bUnhurt = !bUnhurt; bFrail = false; }));
@@ -467,6 +468,7 @@ void ANRScreen::Show(const nrg::Moment& M)
 			static nr::HeistShow Try; Try = nr::HeistShow(); W.Hud.TryPlan = L.Num() > 1 ? &Try : nullptr;
 			Try.Task = N(1); Try.TaskX = N(2); Try.TaskY = N(3); Try.TaskLeft = N(4); Try.Staff = N(5); Try.StaffLeft = N(6); Try.Warned = N(7); Try.Bar = N(8); Try.BarDone = N(9);
 		}
+		else if (L[0] == TEXT("truck")) { nr::Drive& X = const_cast<nr::Drive&>(D); if (X.Mine >= 0) X.Cars[size_t(X.Mine)].Model = nr::EAuto::Truck; } // to look out of its cab; the rules go on with it as with any other
 		else if (L[0] == TEXT("wanted")) { nr::Drive& X = const_cast<nr::Drive&>(D); X.Crime(nr::ECrime::RamPolice, X.Spot()); X.Heat = FMath::Max(X.Heat, 2); X.Known = 1.f; X.Unseen = X.Cool = 0.f; X.bSeen = true; X.LastSeen = X.Spot(); } // also when nobody was near
 		else { const float Yaw = FMath::Atan2(-(To.X - At.X), To.Y - At.Y); G.World.Place(At.X, At.Y, Yaw); G.View.Face(Yaw); }
 	}

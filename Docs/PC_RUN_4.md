@@ -754,7 +754,29 @@ Tests: 16, of them 15 clean, 1 known warning, 0 failed. New: `NickelRain.Hands.W
 
 Picture: `pc_pictures/s23_work.jpg` (left before, right after).
 
-## Where I stopped (2026-12-31, 23:30 Eastern)
+## More work for the hands, and the seat of the truck (2026-12-31, 23:30 to 23:50)
+
+All moves of the hands that are held for a while, looked at one by one with `nr.Work <job> <0 to 1>` (new for testers: holds the hands at that part of a job, changes nothing in the rules). Weakest three:
+
+| What | Result |
+| --- | --- |
+| Lifting, holding and loading a bag (jobs 20, 21): the fingers of the right hand pointed at his own chest | The hand is turned about its back, the strap stays where it is (`Arms::Strap` in `NRHandsRig.h`). As he throws, it joins the old move again; **the throw itself not looked at again** |
+| Tying (22): the rope stood in the air between two empty fists | The coil lies in both hands and turns with them (`Arms::Bind`) |
+| Shutter (7): nine seconds of empty hands | He turns the pry bar like a crank, with both hands. Seen in held pictures in the shop, **not at the shutter itself** |
+
+`NickelRain.Hands.Work` now covers these three too. Tests: 16, of them 15 clean, 1 known warning, 0 failed. In `NRHandsCheck.cpp` the jobs 7, 20, 21 and 22 now differ from the recordings of the browser as well, and that is meant so.
+
+Before and after: `pc_pictures/s24_hands.jpg`.
+
+**For the Creative engineer: from the seat of the truck one sees no mirror and no dashboard.** Looked at with `nr.Truck` (new for testers: the car he sits in becomes a truck). The eye sits too high and too far ahead: the ceiling fills the upper quarter, the mirror is out of the picture. In the model the inside of the sedan is moved by only (.07, .262), but the eye by (.42, .52). Tried here, looked at by day and at night, then put back, because `NRTrialView.h` is yours:
+
+- `Trial/NRTrialView.h`, `Seat`: `Tall` .52 to **.262**, `On` .42 to **.07**, `B` from -.36 to **-.42** for the truck.
+- `Game/NRHandsSums.h`, line 24 (mine, must change in the same step or the hands leave the wheel): `A` .30 to **-.05**, `H` 1.82 to **1.562**, and -.36 to **-.42** for the truck. Say when yours is in, or change both.
+- `Game/NRPeopleShow.h`, line 46 (mine): people who sit in the truck have the same .42 and .52. I have not looked at them from outside.
+
+With it: dashboard, mirror with the street behind him, and a wide window. Left as it is, right the trial: `pc_pictures/s24_truck.jpg`.
+
+## Where I stopped (2026-12-31, 23:50 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

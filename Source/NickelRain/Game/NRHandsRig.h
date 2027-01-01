@@ -43,8 +43,8 @@ extern const uint64_t Words[]; extern const Track Tracks[];
 
 constexpr bool Same(const char* A, const char* B) { while (*A && *A == *B) { ++A; ++B; } return *A == *B; }
 constexpr int NodeOf(const char* Name) { for (int K = 0; K < NodeCount; ++K) if (Same(Nodes[K].Name, Name)) return K; return -1; }
-constexpr int GunNode = NodeOf("gun"), HandR = NodeOf("hand_r"), HandL = NodeOf("hand_l"), WheelNode = NodeOf("item_wheel"), JemmyNode = NodeOf("item_jemmy");
-static_assert(GunNode >= 0 && HandR >= 0 && HandL >= 0 && WheelNode >= 0 && JemmyNode >= 0, "make_hands.py wrote other nodes");
+constexpr int GunNode = NodeOf("gun"), HandR = NodeOf("hand_r"), HandL = NodeOf("hand_l"), WheelNode = NodeOf("item_wheel"), JemmyNode = NodeOf("item_jemmy"), CordNode = NodeOf("item_cord");
+static_assert(GunNode >= 0 && HandR >= 0 && HandL >= 0 && WheelNode >= 0 && JemmyNode >= 0 && CordNode >= 0, "make_hands.py wrote other nodes");
 enum EItem : int { IMask = 1, IDrill = 2, IJemmy = 4, ICord = 8, IBag = 16, IWheel = 32, IKey = 64, IShell = 128, ILoader = 256, ISpent = 512 };
 constexpr double Pi = 3.141592653589793;
 inline double Smooth(double K) { K = std::clamp(K, 0.0, 1.0); return K * K * (3 - 2 * K); }
@@ -92,7 +92,7 @@ static_assert(std::size(Guns) == std::size(GunNames), "make_hands.py wrote other
 constexpr bool OneHanded(int G) { return G == 0 || G == 4 || G == 5; }
 class Arms {
 public:
-	Mixer M; int G = -1, Cur = -1, Shown = 0; double Aim = 0; const char* Base = "idle"; const char* Key = ""; V3 SwayP; Quat SwayQ; double SwayEye = 1, Lever = -1, Strain = 0; bool bGun = false; // Key: the short name of the clip that runs. Shown: EItem. bGun: the gun itself is drawn
+	Mixer M; int G = -1, Cur = -1, Shown = 0; double Aim = 0; const char* Base = "idle"; const char* Key = ""; V3 SwayP; Quat SwayQ; double SwayEye = 1, Lever = -1, Strain = 0, Wind = -1; bool bGun = false; // Key: the short name of the clip that runs. Shown: EItem. bGun: the gun itself is drawn
 	Pose Out[NodeCount]; Pose Limb[2][3]; // Out: every node under the eye. Limb: right and left, upper arm, lower arm, wrist
 	static int Find(const char* A, const char* B) { char N[48]; size_t L = 0; for (const char* C = A; *C && L < 40; ++C) N[L++] = *C; if (L) N[L++] = '_'; for (const char* C = B; *C && L < 47; ++C) N[L++] = *C; N[L] = 0; for (int K = 0; K < ClipCount; ++K) if (!std::strcmp(Clips[K].Name, N)) return K; return -1; }
 	int ClipOf(const char* K) const { const int I = G >= 0 ? Find(GunNames[G], K) : -1; return I >= 0 ? I : Find("", K); }
@@ -106,7 +106,7 @@ public:
 		M.Start(I, At_, Speed); if (Old >= 0 && Old != I) { if (Fade > 0) { M.Fade(I, 0, 1, Fade); M.Fade(Old, 1, 0, Fade); } else M.Stop(Old); } Cur = I; Key = K; Then = Next; }
 	void Scrub(const char* K, double T, double Fade = 0.10) { if (!Is(K)) Play(K, Fade); if (Cur < 0) return; M.Acts[Cur].bPaused = true; M.Acts[Cur].Time = std::min(Clips[Cur].Length - 1e-4, std::max(0.0, T)); }
 	void Update(double Dt, double Aim_) {
-		Aim = Aim_; M.At[GunNode] = Raw; M.Step(Dt); Raw = M.At[GunNode]; if (Lever >= 0) Pry(); Lever = -1; if (Cur >= 0 && Same(Clips[Cur].Name, "free_drill_place")) Uncross(M.Acts[Cur].Time);
+		Aim = Aim_; M.At[GunNode] = Raw; M.Step(Dt); Raw = M.At[GunNode]; if (Lever >= 0) Pry(); Lever = Wind = -1; if (Cur >= 0) { const char* N = Clips[Cur].Name; const double At_ = M.Acts[Cur].Time; if (Same(N, "free_drill_place")) Uncross(At_); else if (Same(N, "free_rope")) Bind(At_); else if (Same(N, "free_bag_lift") || Same(N, "free_bag_hold")) Strap(0); else if (Same(N, "free_bag_throw")) Strap(At_); }
 		if (Cur >= 0 && !Clips[Cur].bLoop && M.Acts[Cur].Time >= Clips[Cur].Length - 1e-5) { const char* N = Then ? Then : G >= 0 ? Base : Key; Play(N, .12); }
 		Pose W = Raw; const double K = Aim * Aim * (3 - 2 * Aim);
 		if (G >= 0 && K > 0) { // keep the movement of the clip, move its rest pose from hip to eye
@@ -131,12 +131,20 @@ private:
 	void Uncross(double At_) { // the clip of the drill was made with crossed arms: the right hand did the work of the left one and hid everything behind its sleeve. They change places until both let go, 3.35 s in
 		const double K = Smooth((At_ - 3.35) / .3); if (K >= 1) return; const Pose R = M.At[HandR], L = M.At[HandL]; M.At[HandR] = {Mix(L.P, R.P, K), Between(L.Q, R.Q, K)}; M.At[HandL] = {Mix(R.P, L.P, K), Between(R.Q, L.Q, K)};
 		for (int A = 0; A < NodeCount; ++A) if (const int B = Twin(A); B >= 0) { const Quat FR = M.At[B].Q, FL = M.At[A].Q; M.At[B].Q = Between(Flip(FL), FR, K); M.At[A].Q = Between(Flip(FR), FL, K); } }
+	void Strap(double At_) { // the clips of the bag were made for a bag turned round: the right hand held the strap with its fingers toward his own chest. It is turned about its back, so the strap stays where it is; while he throws, it joins the clip again as the bag leaves the hand
+		const double K = Smooth((At_ - .20) / .15); if (K >= 1) return; Pose& R = M.At[HandR]; Pose& L = M.At[HandL]; const Pose Was = R; R.P = Mix(Was.P + Was.Q * V3{.15, 0, 0}, Was.P, K); R.Q = Between(Was.Q * Quat::About({0, 0, 1}, Pi), Let, K); L.P.X = Mix({-.24, 0, 0}, L.P, K).X; } // the left one belongs on the left side
+	static constexpr Quat Let{.251, -.581, -.514, -.579}; // the right hand of that clip at .36 s
+	void Bind(double At_) { // tying: the coil lies between both hands and goes with them. In the clip it stood still in the air between two empty fists
+		const double K = Smooth(At_ / .28) * (1 - Smooth((At_ - 1.27) / .2)); if (K <= 0) return; const double A = .42 * std::sin((At_ - .28) * 2 * Pi / .5) * Smooth((At_ - .2) / .2), Pull = .012 * std::fabs(std::sin((At_ - .28) * 2 * Pi / .5));
+		const Pose Coil{{0, M.At[CordNode].P.Y + .03, -.43 + Pull}, Quat::About({0, 0, 1}, A)}; M.At[CordNode] = Coil * Pose{{}, Quat::Axes({0, 0, 1}, {-1, 0, 0}, {0, -1, 0})};
+		for (const int H : {HandR, HandL}) { Pose& W = M.At[H]; const double Side = H == HandR ? 1 : -1; const Pose On = Coil * Pose{{.116 * Side, .010, .065}, W.Q}; W = {Mix(W.P, On.P, K), Between(W.Q, On.Q, K)}; } }
 	static Quat Flip(const Quat& F) { return {-F.X, F.Y, -F.Z, F.W}; } // a finger of one hand on the other
 	static int Twin(int K) { // the right finger for a left one, else -1
 		static const std::vector<int> Of = [] { std::vector<int> V(NodeCount, -1); for (int A = 0; A < NodeCount; ++A) { const char* N = Nodes[A].Name; const size_t L = std::strlen(N); if (Nodes[A].Over < 0 || L < 9 || N[L - 1] != 'l' || N[L - 2] != '_' || N[L - 4] != '_') continue; for (int B = 0; B < NodeCount; ++B) if (std::strlen(Nodes[B].Name) == L && !std::strncmp(Nodes[B].Name, N, L - 1) && Nodes[B].Name[L - 1] == 'r') V[size_t(A)] = B; } return V; }();
 		return Of[size_t(K)]; }
 	void Pry() { // both hands on the bar, its claw in the crack: no clip does that, so the grip of the blow (right hand) is laid along the bar and mirrored for the left. Lever: 0 the claw sits, 1 pulled as far as it goes. Set anew for every picture
-		const V3 Tip{-.150 + .012 * Lever, -.045, -.64}, Z = (V3{.26, -.36, .89} * (1 - Lever) + V3{.66, -.42, .62} * Lever).Unit(); V3 Y{-.75, .6, 0}; Y = (Y - Z * Y.Dot(Z)).Unit(); Pose Bar; Bar.Q = Quat::Axes(Y.Cross(Z), Y, Z); Bar.P = Tip - Bar.Q * V3{0, .07, -.24}; Bar.P.Y += Strain;
+		V3 Tip{-.150 + .012 * Lever, -.045, -.64}, Z = (V3{.26, -.36, .89} * (1 - Lever) + V3{.66, -.42, .62} * Lever).Unit(), Y{-.75, .6, 0};
+		if (Wind >= 0) { const double C = std::cos(Wind), E = std::sin(Wind); Tip = {-.06, -.07, -.66}; Z = V3{.20 + .22 * C, -.36 - .22 * E, .89}.Unit(); Y = {C, -E, 0}; } /* the shutter: the same bar as a crank, its end goes round */ Y = (Y - Z * Y.Dot(Z)).Unit(); Pose Bar; Bar.Q = Quat::Axes(Y.Cross(Z), Y, Z); Bar.P = Tip - Bar.Q * V3{0, .07, -.24}; Bar.P.Y += Strain;
 		const V3 Up = V3{0, 1, 0} - Z * Z.Y; const V3 Side = Up.Unit().Cross(Z); const Pose Flat{Bar.P, Quat::Axes(Side, Up.Unit(), Z)}; // the hands lie on it from above, however the claw is turned
 		const Quat Half = Quat::About({0, 1, 0}, Pi), Grip{-.701, -.056, -.126, .700}; const Quat Q = Half * Grip; const auto Turn = [&](double A, double At_) { return Flat * Pose{{0, 0, At_}, Quat::About({0, 0, 1}, A)}; };
 		M.At[JemmyNode] = Bar; M.At[HandR] = Turn(-.35, .165) * Pose{{.067, .030, -.045}, Q}; M.At[HandL] = Turn(.35, .045) * Pose{{-.067, .030, -.045}, {-Q.Y, -Q.X, Q.W, Q.Z}}; // mirrored across the bar
@@ -161,8 +169,8 @@ struct Feel { double Kick[3], Weight, Low; }; // Kick: back, up and roll that a 
 constexpr Feel Feels[8] = {{{.020, .060, .05}, .8, .62}, {{.034, .050, .035}, 1.15, .98}, {{.009, .013, .012}, 1.2, .92}, {{.030, .045, .03}, 1.25, 1.0}, {{.012, .030, .03}, .6, .50}, {{.018, .050, .04}, .85, .64}, {{.038, .070, .05}, 1.0, .72}, {{.018, .026, .02}, 1.05, .92}};
 struct Job { const char* Clip; double How, Up; }; // How: 0 the clip repeats, 1 it follows the job from end to end, over 1 that many blows, the last one lands as the job ends, below 0 the job is the part of the clip from a quarter to there. What is left of the clip then plays out by itself. Up: how far up they are held
 inline const Job* JobOf(int Kind) { // by the number of the job (nr::EDo)
-	static constexpr Job Use{"use", 0, .035}, Pry{"smash", 0, 0}, J6{"smash", 4, .01}, J11{"key", -.8, .03}, J12{"revive", 0, .14}, J14{"drill_place", 1, 0}, J18{"smash", 1.01, .01}, J20{"bag_lift", -.7, .10}, J21{"bag_throw", -.45, .01}, J22{"rope", -.84, .07}, J24{"revive", 0, .11};
-	switch (Kind) { case 3: case 4: case 5: return &Pry; /* back door, skylight, grate: the bar. See Arms::Pry */ case 6: return &J6; case 11: return &J11; case 12: case 13: return &J12; case 14: return &J14; case 18: return &J18; case 20: return &J20; case 21: return &J21; case 22: return &J22; case 24: return &J24; default: return Kind >= 3 && Kind <= 29 ? &Use : nullptr; } }
+	static constexpr Job Use{"use", 0, .035}, Pry{"smash", 0, 0}, Crank{"smash", 0, 0}, J6{"smash", 4, .01}, J11{"key", -.8, .03}, J12{"revive", 0, .14}, J14{"drill_place", 1, 0}, J18{"smash", 1.01, .01}, J20{"bag_lift", -.7, .10}, J21{"bag_throw", -.45, .01}, J22{"rope", -.84, .07}, J24{"revive", 0, .11};
+	switch (Kind) { case 3: case 4: case 5: return &Pry; /* back door, skylight, grate: the bar. See Arms::Pry */ case 7: return &Crank; case 6: return &J6; case 11: return &J11; case 12: case 13: return &J12; case 14: return &J14; case 18: return &J18; case 20: return &J20; case 21: return &J21; case 22: return &J22; case 24: return &J24; default: return Kind >= 3 && Kind <= 29 ? &Use : nullptr; } }
 
 class Rig {
 public:
@@ -224,7 +232,7 @@ private:
 		const Job* J = JobOf(S.BusyKind); const double L = A.Length(Id), N = J ? J->How : 0; if (J && Is(J->Clip) && !(Rest > 0 && J != Doing)) { Doing = J; const double Hit = Clips[A.ClipOf(Id)].Hit, U = P * std::floor(N), K = std::min(std::floor(U), std::floor(N) - 1);
 			At = N == 0 ? 0 : N == 1 ? P * L : N < 0 ? Lerp(.25, -N, P) * L : K < 1 ? U * Hit : Hit + Swing(U - K) * L; Rest = N != 0 && N != 1 && P > .4 ? L - At : 0; } else if (Rest > 0) { Rest -= Dt; At += Dt; }
 		if (Doing && Doing->How == 0 && !std::strcmp(Doing->Clip, "smash") && Is("smash")) { // heaves: lean in slowly, hold, let go
-			A.Scrub(Id, .245, 0); At = T - PryAt > .2 ? 0 : PryFor + Dt; PryAt = T; PryFor = At; const double C = 1.15, U = std::fmod(At, C) / C, Pull = U < .5 ? Smooth(U * 2) : U < .68 ? 1 : 1 - Smooth((U - .68) / .32); A.Lever = Pull * (.62 + .38 * P); A.Strain = Pull * std::sin(T * 52) * .0011; return; }
+			A.Scrub(Id, .245, 0); At = T - PryAt > .2 ? 0 : PryFor + Dt; PryAt = T; PryFor = At; const double C = 1.15, U = std::fmod(At, C) / C, Pull = U < .5 ? Smooth(U * 2) : U < .68 ? 1 : 1 - Smooth((U - .68) / .32); A.Lever = Pull * (.62 + .38 * P); if (S.BusyKind > 2) bWinds = S.BusyKind == 7; if (bWinds) A.Wind = PryFor * 6.2 + .35 * std::sin(PryFor * 6.2); A.Strain = Pull * std::sin(T * 52) * .0011; return; }
 		if (Doing && Doing->How != 0 && Is(Doing->Clip)) A.Scrub(Id, At, 0); else if (!A.Is(Id)) A.Play(Id, 0); }
 	void Drive(double Dt, const Body& S) { // the eye of the clips is the driver's head at rest, bolted to the car; the real camera leans away from it
 		const double Turn = -S.Steer * 7, Hold = 1.05 * std::tanh(Turn / 1.05); Ads = 0; Helm = Hold; bCar = true; A.Scrub("free_steer", 1 + std::clamp(Hold / 1.2566, -1.0, 1.0) * .995, 0); A.SwayP = {}; A.SwayQ = {}; A.Update(Dt, 0);
@@ -243,7 +251,7 @@ private:
 		const double U = bRel && I == 0 ? 1 - S.ReloadLeft / std::max(.1, S.ReloadTime) : 0, Tip = Smooth(std::clamp((U - .06) / .10, 0.0, 1.0)) * (1 - Smooth(std::clamp((U - .30) / .09, 0.0, 1.0))); // the revolver: the arm that empties it stays under the crosshair
 		A.SwayEye = K; A.SwayP = {X + Tip * .04, Y - Tip * .125, Z}; A.SwayQ = Quat::Turned(RX, RY, RZ);
 		if (!Holds()) { const double Up = Doing && Is(Doing->Clip) ? Doing->Up : Is("use") ? .035 : 0; A.SwayP = {X * .5, Drop.X * .02 - R * .30 + Up + Door * .05 + Brace * .022, -Door * .13 + Kz.X * .5}; A.SwayQ = Quat::Turned(-R * .3 + Kp.X * .34, 0, 0); A.SwayEye = 0; } }
-	double Dt_ = 0, PryAt = -9, PryFor = 0;
+	double Dt_ = 0, PryAt = -9, PryFor = 0; bool bWinds = false;
 };
 
 // Where a point of the hands' own picture lies in the world: it is drawn with another lens (Fov, tangent of half the height), so the same spot of the screen is looked up through the eye's lens and pushed out to the distance Far.
