@@ -4,6 +4,7 @@
 //   hunt_sim --stand                         put down on foot at bad places with squad cars near, he only stands: when do they have him? Ends with 1 when somebody whom they had found is still free after 60 s (whom nobody passes stays free) or was beside police for over 20 s
 //   hunt_sim --turn                          the same places, but he walks round and round a standing car: he may get away, but not stay beside police for over 20 s
 //   hunt_sim --thrown                        thrown out of the car at the same places with three squad cars round him; he stands, or walks round his car
+//   hunt_sim --circle [runs] [first seed]    on all levels he runs round a circle of 6 or 8 m in an open place, before police he does not strike: ends with 1 when one of these hunts lasts over 360 s (24 runs: about three minutes)
 //   hunt_sim --trace seed level skill way [heat] [1 on foot]    one hunt, a line every two seconds
 #include "drive_bot.h"
 #include <chrono>
@@ -47,9 +48,17 @@ static int Stands(int Do) { // 0 stands, 1 walks round a car, 2 thrown out and s
 		std::printf("%-26s at %4.0f, %4.0f level %d: %d of 4 not taken in a minute though police stood beside him, longest until the arrest %2.0f s, beside police %2.0f s%s\n", Names[Do], double(Where.X), double(Where.Y), L, Free, double(Last), double(Worst), Worst > 20.f ? "  TOO LONG" : ""); std::fflush(stdout); Bad += (Free > 0 && !(Do & 1)) || Worst > 20.f; }
 	std::printf("%s: %d of 24 rows too long\n", Names[Do], Bad); return Bad;
 }
+static int Circles(int N, int First) {
+	int Bad = 0; for (int L = 0; L < 3; ++L) for (const float R : {6.f, 8.f}) { int Taken = 0, Free = 0, Over = 0; float Most = 0.f, Sum = 0.f; uint32_t Worst = 0; for (uint32_t Seed = uint32_t(First); Seed < uint32_t(First + N); ++Seed) { Town Own(Seed, L); Drive& D = *Own.D; Dice G(Seed * 7u + 1u); Pt C; float Top = 0.f; for (int K = 0; K < 60; ++K) { const Pt Q = Own.W.Nearest({G.In(-90.f, 95.f), G.In(-85.f, 75.f)}); if (const float F = std::min(D.Flat.At(Q), 7.f) + G.In(0.f, 3.f); F > Top && !Own.W.Home(Q) && !Own.W.Inside(Q)) { Top = F; C = Q; } }
+			D.SetFoot(Own.W.Nearest(C + Pt{R, 0.f}), {1.f, 0.f}, 0.f, true, false); D.Crime(ECrime::BigJob, D.Me.At); D.Heat = 1 + int(Seed % 4u); D.Known = 1.f; D.Unseen = 0.f; D.LastSeen = D.Me.At; float S = 0.f, Breath = 1.f; bool bTired = false;
+			for (; S < 900.f && D.Heat > 0 && D.Getaway != EGetaway::Arrested; S += Drive::H) { Breath = std::clamp(Breath + Drive::H * (bTired ? 0.15f : -0.12f), 0.f, 1.f); bTired = Breath <= 0.f || (bTired && Breath < 0.25f); const Pt Rel = D.Me.At - C; const Pt To = C + Ahead(YawOf(Rel) + 0.5f) * R, Go = Own.W.Slide(D.Me.At, Norm(To - D.Me.At) * ((bTired ? 3.3f : 5.6f) * Drive::H)); D.SetFoot(Go, Norm(To - D.Me.At), Go.Dist(D.Me.At) / Drive::H, true, false); D.Step(); D.Cues.clear(); D.Meets.clear(); D.Me.Hurt = 0.f; }
+			(D.Getaway == EGetaway::Arrested ? Taken : Free) += 1; Over += S > 360.f; Sum += S; if (S > Most) { Most = S; Worst = Seed; } }
+		std::printf("%-7s in a circle of %.0f m: %d runs, taken %d, away %d, %.0f s on average, longest %.0f s (seed %u), over 6 minutes %d%s\n", Ln[L], double(R), N, Taken, Free, double(Sum / float(N)), double(Most), Worst, Over, Over ? "  TOO LONG" : ""); std::fflush(stdout); Bad += Over; }
+	return Bad;
+}
 int main(int C, char** V) {
 	const auto Arg = [&](int K, int Else) { return C > K ? std::atoi(V[K]) : Else; }; const std::string Do = C > 1 ? V[1] : "";
-	if (Do == "--stand") return Stands(0) != 0; if (Do == "--turn") return Stands(1) != 0; if (Do == "--thrown") return (Stands(2) + Stands(3)) != 0; if (Do == "--limits") return Limits(Arg(2, 60), Arg(3, 1)) != 0; if (Do == "--trace") { Tally T; Play(uint32_t(Arg(2, 1)), Arg(3, 1), Arg(4, 1), EFlee(Arg(5, 5)), T, true, Arg(6, 3), Arg(7, 0) != 0); return 0; }
+	if (Do == "--stand") return Stands(0) != 0; if (Do == "--turn") return Stands(1) != 0; if (Do == "--thrown") return (Stands(2) + Stands(3)) != 0; if (Do == "--circle") return Circles(Arg(2, 24), Arg(3, 1)) != 0; if (Do == "--limits") return Limits(Arg(2, 60), Arg(3, 1)) != 0; if (Do == "--trace") { Tally T; Play(uint32_t(Arg(2, 1)), Arg(3, 1), Arg(4, 1), EFlee(Arg(5, 5)), T, true, Arg(6, 3), Arg(7, 0) != 0); return 0; }
 	const int N = Arg(1, 10), L0 = Arg(2, -1), S0 = Arg(3, 1), First = Arg(4, 1), F0 = Arg(5, -1); Head();
 	for (int L = 0; L < 3; ++L) if (L0 < 0 || L == L0) for (int F = 0; F < int(EFlee::Count); ++F) if (F0 < 0 || F == F0) { Tally T; for (int K = 0; K < N; ++K) Play(uint32_t(First + K), L, S0, EFlee(F), T); Row(T, L, F); }
 	return 0;

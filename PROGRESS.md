@@ -477,3 +477,25 @@ The second testers found dull waiting, a marksman who did nothing, and chases th
 - Never drilling gets away in 65 to 72 %, as often as the better plans or more often, for a tenth to a quarter of the pay of a loud job.
 - Staying in the back of the shop works in 40 % on easy.
 - Test players are not people. How waiting, marksman and push feel nobody has judged.
+
+### Phase 4, step 1, repair 3: the hunt (2027-01-01)
+The third testers found hunts without an end and a corner in which nobody came for him. Both repaired in the shared rules; **nothing of it has run in Unreal.**
+
+| Fault | Cause | Repair | Test that catches it |
+|---|---|---|---|
+| Who runs in a circle and never strikes was followed for ever | when the hunt was spent only men with a car to go back to turned away; a man on his beat had nowhere to go back to and went on. And as long as any policeman saw him, strolling or waiting in a car, the hunt could not end | half a minute after they are spent the hunt is over for everybody (`Pursuit::Over()`): men on their beat go back to their round unless one has him by the sleeve, and who has given up does not look for him | `hunt_tests` Circle, Last; `hunt_sim --circle` |
+| On hard a hunt could last 388 s by its own numbers | spent after 340 s, and 48 s more until the end | spent after 300 s, tired after 260 (280) | `hunt_tests` Circle |
+| In the corner of the hotel's lobby, behind chair and table, no policeman found a way to him | the gap is wide enough for a man, but not for the squares of a quarter metre in which ways are searched | where no way is found, the last metres are searched in steps of a tenth (`World::Narrow`). No model has to change | `hunt_tests` EveryWhere: 24,525 places in the whole town, a way to each |
+| A policeman who found no way stood still where he was | his way was set to where he stood | he goes to the nearest place from which he sees him (`World::Nearby`), walks the last steps when the ground is free, and else takes him from there within 7 m | Corner_, Over_, with a bar before the gap |
+| A police car that got no nearer rocked to and fro with two men in it | they got out only within 13 m | no progress for 3 s within 30 m of him: they get out | Corner_ |
+
+**Before and after on the same seeds:**
+- Circle, pressed keys, 194 hunts on all levels: 6 never ended, now none, the longest 281, 314 and 348 s (easy, normal, hard). 144 more with `--circle`: none over 6 minutes.
+- Standing in the lobby's corner, 24 each: on easy up to 129 s beside police, now 12.7 s at most on any level, longest hunt 78 s.
+- Who gets home, all six ways of `hunt_sim`, 144 hunts each: easy 142 and 142, normal 126 and 125, hard 107 and 104. People who do not fight, normal, 200 hunts: 91.5 and 91 %. In the squeeze 11.2 s at most.
+
+**Proven to catch the fault:** eight repairs taken out one by one, a test failed each time.
+
+**Checks, all run here:** `Tests/run.sh` 28 of 28; `hunt_sim --circle`, `--limits` (three ranges of seeds), `--stand`, `--turn`, `--thrown`; `trial_check` 10,447 (its path was written anew), `game_check` 27,448: none failed.
+
+**Weak:** whoever holds out for five minutes before the eyes of the police gets away; that is the price of an end. The way through the gap costs 2.3 ms each time it is asked for (others 0.06), at most once in a step.

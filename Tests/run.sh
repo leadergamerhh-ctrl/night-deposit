@@ -46,7 +46,8 @@ job_sim       |-O2|--limits 1 60 80000
 job_sim       |-O2|--limits 2 60 80000
 hunt_sim      |-O2|--limits 20 3000
 hunt_sim      |-O2|--turn
-hunt_sim      |-O2|--thrown" # numbers of the balance: small changes of the rules move them by a few points, so they are not part of the usual run
+hunt_sim      |-O2|--thrown
+hunt_sim      |-O2|--circle" # numbers of the balance: small changes of the rules move them by a few points, so they are not part of the usual run
 Side() { # name of the job, command: runs it in the background as soon as a core is free
 	while [ "$(jobs -rp | wc -l)" -ge "$Cores" ]; do wait -n 2>/dev/null || true; done
 	{ local S=$SECONDS; if eval "$2" > "build/$1.txt" 2>&1; then echo ok; else echo "FAILED"; fi > "build/$1.end"; echo $((SECONDS - S)) >> "build/$1.end"; } &

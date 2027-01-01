@@ -23,7 +23,7 @@ struct HuntTune { // every number of the hunt itself; those of the cars are in N
 	int Feet = 3;                                // officers on foot who search
 	float Fury = 10.f, FuryFar = 25.f, FuryHit = 2.1f, FuryTell = 0.5f, FuryHurt = 2.f; // whoever attacks the police on foot is shot at: for so long after his last blow, from so far, by all who see him, with so much of HitChance (half of it while he runs) so little warning and so much harder: they mean it now
 	static HuntTune For(EHardness H) {
-		HuntTune T; if (H == EHardness::Easy) { T.Lose = 26.f; T.Tire = 180.f; T.Quit = 240.f; T.Look = 3.15f; T.Feet = 2; T.Slip = 0.3f; T.RoundCar = 5.f; T.FuryHit = 1.6f; T.FuryTell = 0.7f; T.FuryHurt = 1.2f; } if (H == EHardness::Hard) { T.Lose = 44.f; T.Tire = 280.f; T.Quit = 340.f; T.Look = 3.8f; T.Feet = 4; T.Slip = 0.22f; } return T;
+		HuntTune T; if (H == EHardness::Easy) { T.Lose = 26.f; T.Tire = 180.f; T.Quit = 240.f; T.Look = 3.15f; T.Feet = 2; T.Slip = 0.3f; T.RoundCar = 5.f; T.FuryHit = 1.6f; T.FuryTell = 0.7f; T.FuryHurt = 1.2f; } if (H == EHardness::Hard) { T.Lose = 44.f; T.Tire = 260.f; T.Quit = 300.f; T.Look = 3.8f; T.Feet = 4; T.Slip = 0.22f; } return T;
 	}
 };
 
@@ -52,6 +52,7 @@ struct Pursuit {
 	bool Seeks() const { return Stage == EHunt::Search || Stage == EHunt::GiveUp; }
 	bool Tired() const { return Length > T.Tire; }
 	bool Spent() const { return Length > T.Quit; } // one car stays
+	bool Over() const { return Length > T.Quit + T.LastCar; } // nobody stays: the last car and the men on their beat give him up too, and who has given up does not look for him
 	float Need() const { return T.Lose + T.PerHeat * float(Spent() ? 0 : std::max(1, Top) - 1); } // seconds the bar takes from empty to full
 	float Circle(const Drive& D) const;          // radius in which they look now
 	void Fresh() { const HuntTune Keep = T; *this = Pursuit(); T = Keep; }
