@@ -1342,7 +1342,7 @@ Also repaired: the photo on the board was taken in the first instant; coming fro
 
 **Not seen:** single shots of the four new guns through the rules (flash and case), a gun on the back of a partner.
 
-## Step 2, points 6 to 15 (2027-01-01, 12:22 to 12:55)
+## Step 2, points 6 to 15 (2027-01-01, 12:22 to 12:47)
 
 Pictures: `s54_page_after_job.jpg`, `s55_garage_five_steps.jpg`, `s56_signs_garage.jpg`, `s57_money_map_lane_safe.jpg`, `s58_pieces_in_picture.jpg`. 16 tests: 15 clean, the known warning, 0 failed; `check_solid` passed; hands check 183480 right, 0 wrong.
 
@@ -1365,7 +1365,7 @@ Pictures: `s54_page_after_job.jpg`, `s55_garage_five_steps.jpg`, `s56_signs_gara
 - **The map** knows a shop from `ShopFound`. After loading a save it knows nothing: please send `ShopFound` again at the load, or put the bits into `PurseShow`.
 - `Near` is still only Home and Bed; the other words wait for it.
 
-## Where I stopped (2027-01-01, 12:55 Eastern)
+## Where I stopped (2027-01-01, 12:47 Eastern)
 
 Done: the list of "late morning", as far as it goes without the new rules.
 
