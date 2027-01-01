@@ -1,5 +1,5 @@
 [
-{"id": "creep", "what": "Once the car only crept with full gas after a loud job, with two police cars behind it", "status": "open", "note": "Found on your PC on January 1. Somebody is looking for the cause."},
+{"id": "creep", "what": "Once the car only crept with full gas after a loud job, with two police cars behind it", "status": "fixed", "note": "It pushed two parked cars that kept their handbrake on. In 150 simulated drives with a damaged car it crept 28 times before and never after the repair."},
 {"id": "wayhome", "what": "After a loud job the drive home is too hard, so on normal a quiet night pays 607 dollars and a loud one 271", "status": "fixed", "note": "Repaired and confirmed by the last testers on January 1."},
 {"id": "quiettrade", "what": "When a quiet job turned loud, you could hardly ever trade for a caught partner", "status": "fixed", "note": "Repaired and confirmed by the last testers on January 1."},
 {"id": "helpfirst", "what": "\"Clear the way for the car\" could hide \"Help your partner up\" for up to 47 seconds", "status": "fixed", "note": "Repaired and confirmed by the last testers on January 1."},

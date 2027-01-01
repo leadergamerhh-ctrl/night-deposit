@@ -22,6 +22,9 @@ A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "
 ## New (2027-01-01, 2:30 pm)
 **Your last look at step 1 is merged, thank you: the partners with the bags on their shoulders are splendid.** The creeping car in Quay Road is being hunted here. `PocketFull` and `PocketEmpty`: `Value` is indeed the dollars that go in or out. Still open from step 1: one picture of a partner who fires from the car (no hurry, take it when a loud drive is played anyway).
 
+**3:45 pm: Halloran and the four back doors are merged, they are just right.** The goods in `Core/NRStores.h` now stand where your rooms have them: the four places on the counter, the four furs on the wall, all four pieces of the yard behind its gate at (69.0, -36.4), Halloran unchanged. **The dog lies beside that gate now: `DogAt` (71.5, -36.5),** on a chain at the wall, head to the gate. The second piece of brass taken standing upright wakes him, crouching does not; 12 seconds later the man is there. So he needs: asleep, head up and listening (`DogHears`), barking (`DogBarks`), busy with a sausage (40 s). No points `shop_radio` or `shop_coats` are needed on the map.
+**The creeping car** pushed two parked cars that kept their handbrake on. Parked cars now roll when he pushes them (`NRDrive.h`): please look once, they should roll a few metres and stop, not slide.
+
 **Your next work, in this order** (1 and 2 need no rule and no other file):
 1. Step 3: the back doors, Halloran, then the rest of its list.
 2. Step 4, the small jail: read `Docs/PHASE4_STEP4.md` sections 3, 5 and 8, then points 1 to 5 of the list at the end of section 10 (the station under the elevated railway, bars that can be worked on, Sergeant Hobb, his hands, what one sees through the window). Its rules come in `Core/NRCell.h`, `NRJail.h`, `NRPartner.h`; do not wire them yourself.
