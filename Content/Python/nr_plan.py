@@ -315,7 +315,7 @@ def alley_things(d):
 # The three shops of phase 4, step 2. Name; where its front or its door stands, and how it is turned; the house it belongs to; its lamps in its own frame: x, y, z, candela, radius.
 # Docs/PHASE4_STEP2.md, section 6. The order is that of Game/NRTownStores.h, which knows the hours and who stands behind the counter
 STORES = (("Tools", -68.94, -20.2, 180, ((-2.4, 1.5, 2.5, 13, 6), (.6, 1.3, 2.4, 15, 7), (3.3, 1.3, 2.4, 15, 7), (-4.0, 1.5, 2.3, 6, 5), (-2.4, -.25, 2.7, 4, 4)), (-68.94, -20.2)),
-          ("Guns", -64.94, -56.44, 180, ((.05, .8, 2.02, 10, 4), (0, .05, 1.75, 3.2, 3)), (-67.94, -68.44)),
+          ("Guns", -64.94, -56.44, 180, ((.05, .40, 2.08, 5, 4), (0, .05, 1.75, 2.2, 3)), (-67.94, -68.44)),
           ("Scrap", 62.94, -41.32, -90, ((-1.2, 2.4, 3.05, 26, 8), (1.2, 2.2, 3.05, 26, 8), (.1, 4.2, 2.9, 20, 7)), (62.94, -44.32)))
 
 
@@ -363,7 +363,7 @@ def home_things(man, always=False):
         for k, n in enumerate(("Boot", "Plates", "Pipes")): show(f"SM_Part_{n}", cx, cy, up, 180, f"P{k + 1}")
         show("SM_Wash", *WASH, 0, 0, "W1"); show("SM_Wash_Lit", *WASH, 0, 0, "W2"); show("SM_Wash_Shut", *WASH, 0, 0, "W1", "Only")
         (cx, cy), up = CELL, 1.68
-        show("SM_Cells", cx, cy, 0, 0, "C1"); show("SM_Cell_Brick", cx + 4.767, cy + 5.3, .6805, 0, "C1"); show("SM_Lamp_Banker", cx + 10.95, cy + 2.55, 1.186, -90, "C1")
+        show("SM_Cells", cx, cy, 0, 0, "C1"); show("SM_Cell_Pane", cx, cy, 0, 0, "C1"); show("SM_Cell_Brick", cx + 4.767, cy + 5.3, .6805, 0, "C1"); show("SM_Lamp_Banker", cx + 10.95, cy + 2.55, 1.186, -90, "C1")
         for x, yaw in ((.3, 0), (3.0, 0), (5.7, -76)): show("SM_Cell_Door", cx + x + .55, cy + 2.2, 0, yaw, "C1")
         for x in (-10.3, 2.8, 15.9): show("SM_House_Tenement", cx + x, cy + 16.6, up, 0, "C1")
     return [t for t in out + [put("SM_Home_SafeDoor", *at_home(-.20, 11.01), 0, HOME[2], tags=("NRSafeDoor",))] if t["n"] in man["meshes"] or "Sedan" in t["n"]]
@@ -406,6 +406,7 @@ def town_lights(d):
             out += [dict(x=round(x + u * math.cos(a) - v * math.sin(a), 2), y=round(y + u * math.sin(a) + v * math.cos(a), 2), z=z, color=(1, .74, .45) if k != 1 else (1, .55, .28), cd=cd, radius=r, kind="room", far=70, store=k) for u, v, z, cd, r in lamps]
         for o in out:
             if o["kind"] in ("room", "sign", "neon") and abs(o["x"] - COMET[1]) < 5 and -1.5 < o["y"] - COMET[2] < 4.2 and o["z"] < 4: o["store"] = len(STORES)
+        out.append(dict(x=-66.54, y=-20.30, z=1.98, color=(1, .74, .46), cd=2.6, radius=3, kind="room", far=40, store=0, when="Shut"))  # the globe over the door of the hardware shop, on the card "Closed"
         out += [dict(x=COMET[1] + u, y=COMET[2] + v, z=z, color=(1, .66, .34), cd=cd, radius=r, kind="room", far=40, store=len(STORES), when="Shut") for u, v, z, cd, r in COMET[4]]
         x, y = at_home(.2, 11.12)
         out.append(dict(x=x, y=y, z=1.10, color=(1, .84, .62), cd=1.5, radius=1.6, kind="room", far=12, safe=True))  # burns while the safe stands open

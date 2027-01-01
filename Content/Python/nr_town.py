@@ -11,7 +11,7 @@ from nr_assets import GAME, ROOT, check, put, step, tally
 
 HOME = f"{GAME}/Town"
 GROUP, FACTS = "/Script/NickelRain.NRTownGroup", "/Script/NickelRain.NRTownFacts"
-PLAIN = {"M_TwnRain", "M_TwnSplash", "M_TwnPuff", "M_TwnBeam", "M_TwnDust", "M_TwnWayChalk"}  # Nanite cannot draw these
+PLAIN = {"M_TwnRain", "M_TwnSplash", "M_TwnPuff", "M_TwnBeam", "M_TwnDust", "M_TwnWayChalk", "M_TwnCellPane"}  # Nanite cannot draw these
 LIT = {"cage_lamp": 0, "desk_lamp": 1}  # which circuit a lamp on a table hangs on; the pendants say it themselves
 FAR_IN_SHOP = 60.0  # metres; nobody sees the goods from farther away
 

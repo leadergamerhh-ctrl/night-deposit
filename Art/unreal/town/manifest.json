@@ -946,6 +946,24 @@
    ],
    "bytes": 31356
   },
+  "SM_Cell_Pane": {
+   "set": "cells",
+   "tris": 6,
+   "lo": [
+    1.0,
+    5.6,
+    2.2
+   ],
+   "hi": [
+    7.4,
+    5.6,
+    2.78
+   ],
+   "materials": [
+    "M_TwnCellPane"
+   ],
+   "bytes": 15292
+  },
   "SM_Cells": {
    "set": "cells",
    "tris": 44266,
@@ -2354,7 +2372,7 @@
   },
   "SM_House_Cafe_Guns": {
    "set": "stores",
-   "tris": 42398,
+   "tris": 42512,
    "lo": [
     -5.05,
     -1.3366,
@@ -2413,7 +2431,7 @@
     "M_BldDoorWorn",
     "M_BldRust"
    ],
-   "bytes": 1069244
+   "bytes": 1072476
   },
   "SM_House_Cafe_Tools": {
    "set": "stores",
@@ -4708,7 +4726,7 @@
     "M_BldLinen",
     "M_BldRedSeat"
    ],
-   "bytes": 28060
+   "bytes": 28028
   },
   "SM_Switch_Board": {
    "set": "night",
@@ -7775,6 +7793,9 @@
    "roughness": 0.3,
    "metallic": 0,
    "glow": 0
+  },
+  "M_TwnCellPane": {
+   "own": true
   },
   "M_TwnChrome": {
    "texture": null,

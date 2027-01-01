@@ -140,7 +140,7 @@ def tools_open():
 
 
 def tools_shut():
-    m = M("SM_Store_Tools_Shut"); B.door_leaf(m, -2.98, -1.82, .05, 2.42, .81, "PaintGreen", .8, "Chrome", hand=1); m.box(-2.87, -1.93, .83, .84, .97, 2.30, "BldGhost", ""); card(m, -2.4, .80, 1.55, ["CLOSED", "OPEN 8 TO 6"], .5, .26, "BldLinen", "PaintRed", .065); return m
+    m = M("SM_Store_Tools_Shut"); B.door_leaf(m, -2.98, -1.82, .05, 2.42, .81, "PaintGreen", .8, "Chrome", hand=1); m.box(-2.87, -1.93, .83, .84, .97, 2.30, "BldGhost", ""); card(m, -2.4, .80, 1.55, ["CLOSED", "OPEN 8 TO 6"], .74, .40, "BldLinen", "PaintRed", .10); return m
 
 
 # ---------------------------------------------------------------- the gun seller's back door. Origin: middle of the door on the line of the back wall

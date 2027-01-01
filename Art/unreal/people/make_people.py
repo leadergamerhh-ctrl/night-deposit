@@ -376,12 +376,12 @@ def worn(go):
                 if hit[0]: over[k].z = hit[0].z + .010
             c.sheet("P_Denim", [[p + V((d, 0, 0)) for p in over] for d in (-.017, .017)], .004); c.box("P_Steel", a + V((0, -.006, 0)), (.036, .006, .026))
         piece("SM_P_Bib", *c.done("p"))
-    if go("SM_P_Long"):  # the waiter's long apron, tied in front
+    if go("SM_P_Long"):  # the waiter's long apron, its string tied behind
         t = body_hull(False, "citizen_man"); c = Clay(); zs = np.linspace(1.05, .58, 10); ring = lambda z, gap, n=29: [shell(t, z, 2 * math.pi * k / (n - 1), gap) for k in range(n)]
         g = smooth([[shell(t, max(z, .80), a * 1.45, .014 + .010 * k / 9) + V((0, -.060 * (.80 - z) / .3 if z < .80 else 0, min(0, z - .80))) for a in np.linspace(-1, 1, 19)] for k, z in enumerate(zs)], 3); c.sheet("P_White", g[::-1], .004); c.pipe("P_White", g[-1], .005, 6)
         for z in (1.045, 1.058): c.pipe("P_White", smooth([ring(z, .012)] * 3, 1)[1], .0075, 6, True)
-        b = shell(t, 1.05, .25, .026)
-        for s in (-1, 1): c.pipe("P_White", [b, b + V((s * .035, -.010, .018)), b + V((s * .055, -.006, -.004)), b + V((s * .030, -.008, -.016)), b], .006, 6); c.pipe("P_White", [b, b + V((s * .012, -.010, -.06)), b + V((s * .022, -.012, -.13))], .006, 6)
+        b = shell(t, 1.05, math.pi, .026)
+        for s in (-1, 1): c.pipe("P_White", [b, b + V((s * .040, .012, .026)), b + V((s * .070, .010, .006)), b + V((s * .040, .010, -.018)), b], .007, 6); c.pipe("P_White", [b, b + V((s * .016, .012, -.08)), b + V((s * .028, .018, -.17))], .007, 6)
         piece("SM_P_Long", *c.done("p"))
     if go("SM_P_Bow"):  # the waiter: a black bow tie under his chin
         t = body_hull(False, "citizen_man"); c = Clay(); o = shell(t, 1.497, 0, .006)

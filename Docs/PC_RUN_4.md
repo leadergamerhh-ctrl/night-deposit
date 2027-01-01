@@ -1257,18 +1257,54 @@ Not good yet: the streets are almost empty at noon (point 14 of step 3), and nob
 
 Picture, before on the left, after on the right: `pc_pictures/s46_noon.jpg`.
 
-## Where I stopped (2027-01-01, 10:30 Eastern)
+## Repair 5: hostage, loss reasons (2027-01-01, 10:30 to 10:35)
 
-Points 1 to 4 of the list of 6:55 are made; the chase before a squad car is not proven. Point 5, the cells, is made for the eye, without visible rain in the window.
+Picture `s47_trade.jpg`. Tester commands: `nr.Trade 1` (the watchman lies tied before him), `nr.Trade 2` (the trade happens), `nr.Lost 1..14`.
+
+- **Seen:** he kneels tied; after the trade he stands within about 0.3 s, his hands are free, he walks out past the crew and is gone. "Traded" comes, Sal says "Nobody's a hero today, okay? Okay."
+- **Seen:** the longest of the new hints (reason 13) fits at the normal and at the largest text size, and so does the newspaper.
+- **Seen (11:06 to 11:08, picture `s50_partner_first.jpg`, `nr.Floor <partner> [seconds left]`):** a partner comes before the car. With 13 s left and the van in the way the sign says "Help your partner up" the whole time, and "Clear the way for the car" only once Dot stands again. With 22 s left and Sal already on the way to her, the sign keeps the van: that is the rule (somebody is helping), not a fault.
+- **Not seen:** the trade from a quiet start and with the telephone line cut (I set him with the command).
+
+## The chase before a squad car (10:33 to 10:42): proven
+
+Picture `s48_squad_cell.jpg`. `nr.Wanted <seconds> <metres>` sets one squad car that far before him, no others come. Level Easy, crouched, walking in a circle, the car 20 m away.
+
+| Age of the hunt | What happened |
+|---|---|
+| 272 s | all had given up already; "You lost them" after about 10 s. On Easy the last car leaves at 240 + 30 s, on Normal at 270 + 30, on Hard at 300 + 30 |
+| **242 s, tired, the last car stays** | it came to 1.9 m, "Surrounded"; his circle took him behind parked cars after 12 s; "They are giving up"; **over after about 20 s** |
+| **200 s, fresh** | two officers got out and **had him after about 6 s**; "Let go. They had nothing on you", back at the garage |
+
+## The cell window and the waiter's apron (10:45 to 10:50)
+
+- The glass behind the bars is a model of its own (`SM_Cell_Pane`, material `M_TwnCellPane`): small drops that sit, and drops that run down and leave a trail. The first try looked like confetti; the second is calm. It always rains there: the cell does not know the weather yet.
+- The apron is tied behind his back; nothing hangs in his lap any more.
+
+## Step 2, begun: the page of every counter, and the three shops (10:50 to 11:03)
+
+Picture `s49_shop_page.jpg`. `nr.Desk guns`, `nr.Desk tools`, `nr.Desk row <n>`, `nr.Desk page <n>`, `nr.Desk shut`.
+
+- **Point 1, done:** the bench already stood in `NRHandsBench.cpp`. New: `NRScreenShop.h`.
+- **Point 6, made for the eye:** one page for all counters, at the right; he turns his head a little, so the man behind the counter stays in sight. List with price, kind of money, "Yours", "On" or a lock; card with picture, plus and minus, six old and new numbers with an arrow (green better, red worse), the price, and one press or the reason why not. Clean money is a round coin and the word, dirty a creased note and the word. Works at text size 1.0 and 1.6. All prices on it are made up by me for looking (`Sample()`), and go when the rules fill the page.
+- **Not done:** keys, mouse and controller do nothing on it yet; it is not connected to `M.Game.Desk`, which does not exist here yet.
+- **Shops, three weakest things, repaired:** the lamp burnt the gun seller's hat white; the "Closed" card of the hardware shop could not be read at night (it has a lamp of its own now and is larger); the scrap dealer wore a fine suit (now a flat cap and overalls).
+- Speed before the hardware shop at noon: 30.9 ms without the page, 31.4 ms with it. 16 tests: 15 clean, 1 known warning, 0 failed. `check_solid`, `check_doors` and the check of the people passed.
+
+**For the Creative engineer:** the page needs from each `Offer` what `struct Goods` in `NRScreenShop.h` holds: name, plus, minus, price, clean or dirty, state, the words of what is missing, what one press does ("Buy", "Fit it", "Take it off"), the gun (for its picture), and for each of the six numbers its word, old, new, how many digits, and whether less is better. From `Desk`: name of the counter, one line he says, names of the pages, page, row. The mouse gives back `Wish` (row, page, take, leave).
+
+## Where I stopped (2027-01-01, 11:10 Eastern)
+
+Done: the list of "late morning", as far as it goes without the new rules.
 
 **Next, in this order:**
 
-1. Step 2, when the lead's split is on `main`, then the list of step 3.
+1. Step 2, when "the split of step 2" is on `main`; then the list of step 3.
 2. Until then what is weak in my own parts.
 
 ## Still open
 
 - By the owner: playing a loud job with their own hands and ears. The test player has played three whole ones.
-- The two patrolmen who watch in the pauses; the chase before a squad car.
+- The two patrolmen who watch in the pauses. A trade from a quiet start and with the line cut.
 - By me: what part 6 names as weakest.
 - Unreal keeps writing its section `AndroidFileServerRuntimeSettings` into `Config/DefaultEngine.ini`; it is not committed.
