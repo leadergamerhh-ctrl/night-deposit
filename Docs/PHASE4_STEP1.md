@@ -12,14 +12,14 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 | 3 | One new problem in each wave, lineman | done | `Compose` JobPolice: riot, gasser, marksman, Bulldog. The gasser comes among the first four of wave 2, throws at who has stayed 4 s in one place, and when he falls before that one more comes. Lineman after 10 s |
 | 4 | Hits stop people | done | `HurtCop` JobPolice:256 |
 | 5 | Crew helps by itself | done | `ThinkMate` JobCrew. Bulldog down in 10.3 s on average, 13.3 s at most (24 fights, before the last balance) |
-| 6 | The captain telephones | done | `Trade` JobPolice:87, phone :118 |
+| 6 | The captain telephones | done | `Trade`, `CanTrade`, `TradeNow` JobPolice and JobPeople. It rings only when a trade is possible; in the last push once more (repair 3) |
 | 7 | Last push | done | `StepWaves` JobPolice. On easy it begins with the first bag in the car when three are packed, else it was over after 7 s |
 | 8 | Car called at half the drill | done | JobPeople:64, `CallCar` JobPolice:95 |
 | 9 | Slide, climb, lean | done | `StepLegs` JobPlayer:11 |
 | 10 | Ammunition and courage | done | JobPlayer:266, JobPolice:79 |
 | 11 | Arrest is not the end alone | done | `Standing` JobCrew. Every lost job has a reason, `ELoss` with its words in `Losses` (NRJobTypes.h): `JobResult::Why`, the Value of the cue `JobLost`, `why` in `ResultJson`. After he is helped up nobody fires at him for 2.5 s unless he shoots first (`UpBreath`). New: when all four lie, one of the crew gets up by himself, once in a job, not on hard (`Job::LastOne`) |
 | 12 | Specialists announce themselves | rules done | `Siege.MayAct` JobPolice: 1.5 s from the call-out to the first act, `SpecialActs`. Own sounds and the dip of the music: GD, to be heard on the PC |
-| 13 | Loud pays | done | JobPeople:114: 5 % for each wave survived, up to 20 % |
+| 13 | Loud pays | done | 15 % for each wave survived, up to 60 % (easy 8 and 32, repair 3) |
 | 14 | Five things change with the seed | done | `JobPlan::Begin`: furs in 4 pairs of places, lever in 2, side of the car, first attack, marksman. `Flow::Again` keeps the seed |
 | 15 | Clear the way for the car | done | `Twist.Bar` JobPlan: a van to roll (3 s), a chained gate to cut (4 s), or nothing. After 25 s the crew does it |
 | 16 | Squads from one side | done | Side for 20 s, `SquadTurns` 3 s ahead, two sides only from wave 3: `front_tests` |
@@ -29,26 +29,29 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 | 20 | Doctor's bag gives back a down | done | `UseDoctor` JobPlayer:351 |
 
 ## 2. Numbers after the join (test players)
-**Jobs after repair 2**, 60 of each plan, seeds from 660000, which nobody had used while the balance was set; in brackets what they said before phase 4. `LIMITS=1 bash Tests/run.sh` measures the seeds from 80000.
+**Jobs after repair 3** (test players; loud plans begin as the game does). `LIMITS=1 bash Tests/run.sh` measures the seeds from 80000. In brackets the rules before repair 3 with the same start.
 
 | | easy, clumsy | normal, decent | hard, expert |
 |---|---|---|---|
-| Leaves with the minimum | 82.1 % (100; aim 70 to 90) | 72.9 % (86; aim 55 to 75) | 54.6 % (18; aim 35 to 60) |
-| Share of the crew in the damage | 44 % (60) | 42 % (53; aim about 40) | 39 % (41) |
-| Best plan against the next, in pay (at most 2) | 1.8 | 1.3 | 1.4 |
-| Never drill, share of the pay of a loud job | 11 % | 20 % | 18 % |
-| Longest with nothing to do and nobody in sight (aim 20 s) | 13.9 s | 13.9 s | 14.0 s |
-| Seconds of pause for each second of a wave (at most 1) | 0.7 | 0.7 | 0.8 |
-| Second waves over 20 s with gas | 85 % | 76 % | 77 % |
-| Third waves in which the marksman had somebody in his sights | 75 % | 94 % | 97 % |
-| Length of a wave, the middle one | 26 s | 27 s | 25 s |
-| Last push for who gets away with the page, the middle one | 37 s | 55 s | 52 s |
-| Loud on the second and third night, the shop prepared | 73 % | 63 % | 45 % |
-| Who does only what the screen says | 80 % | 47 % | 35 % |
+| Ranges of seeds and jobs of each plan behind the means | 151, 164 million: 120 | 86, 97, 131, 142, 151, 164 million: 360 | 151, 164 million: 120 |
+| All four plans together (aim 70 to 90, 55 to 75, 35 to 60) | **78.2 %** (before 82.8) | **71.2 %** (69.3) | **54.5 %** (50.8) |
+| Plain loud alone, twice as many jobs (at least 70, 55, 35) | **77.1 %** (85) | **63.8 %** (58) | **53.4 %** (60) |
+| Quiet / mixed / greedy | 84 / 81 / 70 % (82 / 92 / 72) | 91 / 70 / 61 % (92 / 82 / 45) | 54 / 55 / 54 % (45 / 50 / 48) |
+| Dollars of a loud or greedy job that works, against a quiet one that works | 640 against 328 | 1258 against 620 | 2120 against 722 |
+| Dollars a night with the failures: quiet / loud / greedy | 324 / 300 / 642 (299 / 454 / 608) | 573 / 622 / 936 (550 / 264 / 523) | 624 / 953 / 1367 (513 / 782 / 857) |
+| Hurt a minute, wave 1 and wave 3 of the same nights | 138 and 250 (195 and 179) | 115 and 256 (165 and 162) | 132 and 194 (190 and 189) |
+| Hurt a minute, wave 3 and wave 4 of the same nights | too few fourth waves | 245 and 308 (162 and 145) | 184 and 322 (189 and 160) |
+| The marksman fired in his wave | 97 % (20 of 40) | 99 % (19 of 38) | 99 % (20 of 36) |
+| Loud jobs with two or more tied up | 39 % (0) | 98 % (0) | 97 % (0) |
+| Best plan against the next, in pay (at most 2) | 1.99 | 1.5 | 1.4 |
+| Second and third night, loud, 80 jobs a range (at least 50, 35, 15) | 56.9 % | 38.9 % | 31.3 % |
+| Who does only what the screen says (at least 55, 35, 20) | 65.8 % | 47.9 % | 29.2 % |
+| Longest with nothing to do, worst range (at most 20 s) | 16.2 s | 18.5 s | 22.0 s |
+| Sign changed five times within three seconds | 0 | 0 | 0 |
 
 **Hunts** of people who do not fight, normal, clumsy and decent, wanted level 1 to 4, half of them on foot from the start, 1,200 on three ranges of seeds: none over 6 minutes, 11.3 s at most in the squeeze. In some of them he still ran into an officer or a police car; from the third bump on the six minutes count from the last one.
-**Whole nights after repair 2**, job and way home, 40 each, seeds from 760000: out of the shop with the minimum / home / dollars a night, loud: easy 85 % / 82 % / 389, normal 50 % / 45 % / 243, hard 52 % / 52 % / 578. Quiet: 95 / 95 / 408, 98 / 98 / 505, 60 / 58 / 484. Never drill: 80 / 78 / 96, 68 / 62 / 116, 68 / 62 / 149.
-**Weak:** staying in the back of the shop through every wave succeeds in 40, 8 and 5 % (easy, normal, hard), so it is a bad plan on normal and hard. Test players are not people: how it feels nobody has judged yet.
+**Whole nights**, job and way home, were last measured after repair 2 (the table there is in `PROGRESS.md` of 2027-01-01, commit `2bbdf9f`); not measured again after repair 3.
+**Weak:** staying in the back of the shop through every wave succeeds in 44, 29 and 31 % (easy, normal, hard), more often than before repair 3 (40, 5, 5 with the same start). Test players are not people: how it feels nobody has judged yet.
 
 ## 3. What is ready for everybody
 - **New numbers**, only at the end, all real already where the rules know them, else 0. In `S` (188 numbers): `S.Plan` 164 to 178 (`HeistShow`, NRJobPlan.h), `S.Front` 179 to 187 (`FrontShow`, NRJobFront.h). In `S.Drive` (97): `S.Drive.Hunt` 81 to 96 (`HuntShow`, NRHunt.h). `Web/bridge_job.cpp` copies the same blocks for `game_check`, so nobody needs to touch it: fill your `Show()`. The meaning of each number stands beside it. No new number without the lead.
@@ -126,3 +129,4 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 - **Repair 2:** pause 20 s whether the wave was broken or not; `EStep` has grown by `TieUp` and `Patch` (words in `StepTexts`); `Job::GuardPost()` gives three places to guard in turn; the last push begins with the page, the open or nearly open safe, or with the first bag in the car when no drill was ever set; the marksman stands where he sees what the police know (`BestPost()`); one bump costs a driver 10 s, the last police car turns away after 300 s; `CopDamage` 1.36 easy, 1.17 hard.
 - **Repair 3, the hunt:** a hunt ends at the latest about 281, 314 or 348 s after it began when he does not strike, whoever is after him; `World::Path` finds the way through gaps narrower than its squares (`Narrow`), so the corner in the hotel's lobby needs no change of the model; `World::Nearby` gives the nearest place to who finds no way; men get out of a police car that has not got on for 3 s within 30 m of him. `hunt_sim --circle` runs circles on all levels.
 - **Repair 4, the end of a hunt:** men get out of a police car only while nobody calls them back (`Pursuit::Lets()`) and not far outside the circle; who has just given him up lets his mask pass for 45 s (`Walker::Grace`).
+- **Repair 3, the loud job:** `JobSetup::bLoudStart` is the start of the loud plan: shop shut, clerk and late customers inside, he stands at `jobmap::LoudFrom`. `EStep` has grown by `Shout` and `Swap`, `ELoss` by six reasons. `Job::Goal()` is the sign with a memory, `Job::Want()` the bare choice of the moment: whoever shows something takes `Goal()`. The first wave comes 30 s later on normal (6 on hard) once the drill of a loud start runs (`LoudHead`). Waves rise by `WaveFirst` and `WaveRise`. On easy the last push sends more men (`PushMore` 3), so staying for everything is a risk. `Front::StepOut` sends two patrolmen to the front when nobody is to be seen. `CopDamage` 1.27 easy, 1.38 normal, 0.91 hard (before the factor of the wave).

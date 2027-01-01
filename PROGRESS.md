@@ -530,3 +530,55 @@ A fresh tester confirmed repair 3 and found two things it had broken and an old 
 - **Round 6, the same tester, new seeds: PASSED.** 570 crouched hunts at most 354 s, none endless; shot at an officer near the end 444 of 444 taken; thrown out 48 of 48 taken; surrounded at the end 885 times, 3 let go.
 - **Open, known:** seed 14030013 (normal, 475 s): a scrape on a police car going the same way counts as an attack, so `--limits` ends with 1 on that range. Older than this repair. It comes with the small wishes after step 1.
 - **In Unreal:** three tries of repair 4 on the PC were right (`Docs/PC_RUN_4.md`, 5:33). The repair of the creeping is not built there yet: **unverified in Unreal**. To check: `nr.Wanted 272`, then walk crouched in a circle before a squad car; it must be over within a minute and a half.
+
+### Phase 4, step 1, repair 3: the loud job (2027-01-01)
+The third testers found a loud job in which nobody could be taken hostage, a third wave that was the easiest, a sign that changed four times a second and one and the same reason for every loss. Repaired in the shared rules and checked outside Unreal; **nothing of it has run in Unreal.**
+
+| Fault | Cause | Repair | Test that catches it |
+|---|---|---|---|
+| Nobody to tie up in a loud start, the telephone rang in vain, arrested partners never came back | the game began the loud job with an empty shop, and the test players began with an open one, so nobody saw it | `JobSetup::bLoudStart`: the shop is shut, but the clerk counts the till and the last customers are still inside, at least three people. The telephone rings only while a hostage and a partner are there to trade; until then the sign says "Keep them in the shop" and "Tie up a hostage". In the last push the captain calls once more. One hostage is kept for a partner | `plan_tests` LoudStart (36 nights: three people, two can be tied, a partner comes back, no ringing without a hostage, the trade in the last push); `game_check`: the real start; limit: two or more tied up |
+| Test players and game began differently | each had its own start | `StartOf()` in `Tests/job_bot.h` gives every plan the start of the game, for `job_sim` and `plan_tests` alike | `game_check`: the loud start of the flow |
+| Wave 3 was the easiest of the first three | every wave had the same men and the same aim; the marksman fired in half of the third waves | each wave aims and hits better than the one before (`WaveFirst`, `WaveRise`) and comes in a little faster (`WaveFaster`); the marksman fires, through the window if he sees nobody for 6 s, and who replaces him comes when he falls before his first shot | limits: wave 3 against 1 and 4 against 3 on the same nights; he fires in 75 of 100 |
+| The sign shook | the nearest step was chosen anew in every step, without memory | a small step stays 2.5 s, or until it is done or impossible, at least 1.2 s; wider borders for leaving than for entering; the goal remembers too | `plan_tests` Steady, limit: never five changes within three seconds |
+| "It moves" and a countdown that stood still for the rest of the job | `TaskLeft` kept its last value | 0 as soon as the way is clear; the screen shows "It moves" only for van and gate while they move | `plan_tests` Way, Steady |
+| 168 of 169 lost jobs said "Nobody is left standing" | only the last moment was looked at | six new reasons (`ELoss`): gas, Bulldog, marksman, alone in the street, partners fell first, partners in handcuffs, each with a hint that is possible that night and a line for the newspaper | `front_tests` Why: every reason |
+| The safe was filmed in the middle of a fight | only police he could see counted | in a loud job not while police are within 15 m, not even behind a wall | `game_check` Films_ |
+| Last push of a few seconds on easy | it began when the car was already there | it begins when the car is 15 s away; on easy bags in reach count as well | limit: under 15 s in at most 5 of 100 |
+| A quiet job turned loud, and for up to a minute nobody came | the first men came from the far side | two men on their beat (one on easy) come after 5 s | limit: nine of ten within 20 s |
+| Long looks at empty streets in the pauses | the police waited behind walls | who sees nobody for 2.5 s gets two patrolmen who step out and watch the shop; they shoot only when he does. While a wave runs the sign sends him to a place from which he sees them | limit as before, 20 s, and now also from where the sign sends him |
+
+**Two faults of my own on the way:** the extra time of the loud start was overwritten in the next step and did nothing for half of the measurements; it was found because two different values gave the same result. Now it counts once the drill runs, else who grabs three bags and leaves would have had it too.
+
+**Who leaves with the minimum**, means over ranges of seeds; in brackets the old rules with the start of the game, 40 jobs each, seeds from 51000000:
+
+| | easy, clumsy | normal, decent | hard, expert |
+|---|---|---|---|
+| Ranges of seeds and jobs of each plan behind the means | 151, 164 million: 120 | 86, 97, 131, 142, 151, 164 million: 360 | 151, 164 million: 120 |
+| All four plans together (aim 70 to 90, 55 to 75, 35 to 60) | **78.2 %** (before 82.8) | **71.2 %** (69.3) | **54.5 %** (50.8) |
+| Plain loud alone, twice as many jobs (at least 70, 55, 35) | **77.1 %** (85) | **63.8 %** (58) | **53.4 %** (60) |
+| Quiet / mixed / greedy | 84 / 81 / 70 % (82 / 92 / 72) | 91 / 70 / 61 % (92 / 82 / 45) | 54 / 55 / 54 % (45 / 50 / 48) |
+| Dollars of a loud or greedy job that works, against a quiet one that works | 640 against 328 | 1258 against 620 | 2120 against 722 |
+| Dollars a night with the failures: quiet / loud / greedy | 324 / 300 / 642 (299 / 454 / 608) | 573 / 622 / 936 (550 / 264 / 523) | 624 / 953 / 1367 (513 / 782 / 857) |
+| Hurt a minute, wave 1 and wave 3 of the same nights | 138 and 250 (195 and 179) | 115 and 256 (165 and 162) | 132 and 194 (190 and 189) |
+| Hurt a minute, wave 3 and wave 4 of the same nights | too few fourth waves | 245 and 308 (162 and 145) | 184 and 322 (189 and 160) |
+| The marksman fired in his wave | 97 % (20 of 40) | 99 % (19 of 38) | 99 % (20 of 36) |
+| Loud jobs with two or more tied up | 39 % (0) | 98 % (0) | 97 % (0) |
+| Best plan against the next, in pay (at most 2) | 1.99 | 1.5 | 1.4 |
+| Second and third night, loud, 80 jobs a range (at least 50, 35, 15) | 56.9 % | 38.9 % | 31.3 % |
+| Who does only what the screen says (at least 55, 35, 20) | 65.8 % | 47.9 % | 29.2 % |
+| Longest with nothing to do, worst range (at most 20 s) | 16.2 s | 18.5 s | 22.0 s |
+| Sign changed five times within three seconds | 0 | 0 | 0 |
+
+**All limits hold in the mean, the longest wait on hard aside.** These are means over the ranges, as the lead decided: with 60 jobs a plan one result swings by about six points, so the limits of a single range are too tight for that number and one in some dozens is missed by chance. Missed in a single range with this code: on easy the best plan paid 2.1 times the next (151 million, mean 1.99, so it only just holds), on normal the second and third night gave 32.5 % (131 million, mean 38.9). On hard one job in one range left him 22 s with nobody to see (151 million, limit 20; the other range 16.6). The four older ranges on normal were measured just before the last small change, which touches only easy, hard and prepared shops. Loosened: nothing. The limits for the plain loud plan alone (55 % on normal, measured on twice as many jobs because 60 swing by six points), for rising waves, the marksman's shots, the short pushes, the sign, the first policeman, hostages and the pay of loud against quiet are new. Wave 4 against 3 is only compared when there were at least five minutes of wave 4: on easy hardly anybody stays that long.
+
+**Checks, all run here:** `Tests/run.sh` 27 of 27. `plan_tests` 1,577, `front_tests` 385,500. `trial_check` 10,447 (its path was written anew, the rules have changed), `game_check` 27,564 with no difference to `bridge_job.cpp`, screen 12,332, people 9, effects 59,012, hands 181,465, sound, town, and `check_game`, `check_solid`, `check_ways`, `check_doors`, `check_closed`, `check_street`, `nr_town_check`: none failed.
+
+**Proven to catch the fault:** the same numbers were taken from the old rules first, and there hostages, the waves, the marksman, the short push and the sign all miss the new limits. Taking the repairs out one by one, as after repair 2, was not done.
+
+**Weak:**
+- On easy greed pays 1.99 times the next plan, at the very edge. A plain loud night on easy brings 300 dollars with the failures, a quiet one 324: only greedy is clearly better there.
+- A plain loud job on easy pays less than before when it works (385 against 535 dollars): why was not looked into.
+- Only four in ten loud jobs of a clumsy player have two people tied up.
+- Partners are arrested often, and about three in ten come back by a trade on normal.
+- The second and third night on normal stands close to its limit (38.9, limit 35). For it the plate on the safe costs 1.06 times the time now (1.15), the steel shutter 7 s (9), and in a loud start the sergeant comes from the corner.
+- Test players are not people. How waves, marksman and the two men who step out feel nobody has judged.

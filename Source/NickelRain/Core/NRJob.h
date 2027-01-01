@@ -17,7 +17,7 @@ namespace nr {
 namespace jobmap { // where the work is, in the shop's frame
 constexpr Pt BackOut{2.75f, 12.05f}, BackIn{2.75f, 10.1f}, BackDoor{2.75f, 11.1f}, FrontOut{2.2f, -1.1f}, FrontIn{2.2f, 0.75f}, FrontDoor{2.2f, -0.2f};
 constexpr Pt SkyOut{5.6f, 7.0f}, GrateOut{-3.3f, -1.0f}, ClockStand{1.2f, 10.15f}, Battery{-3.65f, 6.0f};
-constexpr Pt PileBack{2.3f, 9.6f}, PileFront{2.3f, 1.5f}, CarAlley{4.9f, 14.8f}, CarStreet{0.4f, -8.0f}, ShopMiddle{1.6f, 3.0f}, ClerkAt{-2.5f, 3.4f};
+constexpr Pt PileBack{2.3f, 9.6f}, PileFront{2.3f, 1.5f}, CarAlley{4.9f, 14.8f}, CarStreet{0.4f, -8.0f}, ShopMiddle{1.6f, 3.0f}, ClerkAt{-2.5f, 3.4f}, LoudFrom{2.2f, -3.1f}; // LoudFrom: where the loud plan begins
 struct Goods { Pt At, Stand; EBag Kind; };
 constexpr Goods Rack{{3.72f, 3.15f}, {3.05f, 3.1f}, EBag::Furs}, Wardrobe{{3.945f, 5.35f}, {3.05f, 5.3f}, EBag::Furs}, Window{{3.65f, 1.15f}, {3.05f, 1.15f}, EBag::Furs}, ShelfFront{{-3.85f, 1.7f}, {-3.3f, 1.7f}, EBag::Furs}, ShelfRear{{-3.85f, 4.6f}, {-3.3f, 4.6f}, EBag::Furs};
 constexpr Goods Furs[4][2] = {{Rack, Wardrobe}, {Window, Wardrobe}, {ShelfFront, Rack}, {ShelfRear, Window}}; // where the two bags of furs hang: one pair a night
@@ -52,7 +52,7 @@ public:
 	float PhaseLeft = 0.f;
 	bool bLull = false;            // the short breath between two pushes
 	bool bPhone = false;           // the captain is on the shop telephone, or waits outside when the line is cut
-	int TradesLeft = 0;
+	int TradesLeft = 0; bool bLastOffer = false; // bLastOffer: the captain has rung in the last push, because one of them was taken there
 	float Nerve() const { return Phase == EWave::Assault && Planned > 0.f ? std::clamp(std::min(Fallen / Planned / T.NerveBreaks, WaveFor / T.NerveLeast), 0.f, 1.f) : 0.f; } // 1: the wave breaks now, not before
 	int ViewFrom() const { if (Me.bTaken) for (int I = 0; I < 3; ++I) if (Crew[I].Up()) return I; return -1; } // the crew member to look over while the player is under arrest
 	Pt Pile() const { return bCarInAlley ? jobmap::PileBack : jobmap::PileFront; } // bags wait here for the car
@@ -109,10 +109,18 @@ public:
 	const char* DownSay() const;                  // the line under "You are down"
 	int PoliceAlive() const { int N = 0; for (const Cop& C : Cops) N += Fights(C); return N; }
 	int Hostages() const { int N = 0; for (const Civ& C : Civs) N += C.Task == ECiv::Tied; for (const Cop& C : Cops) N += C.bTied; return N; }
+	bool OneTaken() const { for (const Mate& M : Crew) if (M.Task == EMate::Arrested) return true; return Me.bTaken; }
+	bool CanTrade() const;                        // the captain would get somebody for it: one is tied up, or somebody in the shop can still be
+	bool TradeNow() const { return bPhone && TradesLeft > 0 && HomeIn < 0.f && !bCivHurt && Hostages() > (OneTaken() ? 0 : 1); } // worth the walk: a partner comes back, or there are enough of them to give one away for time
+	bool Someone(Pt From) const;                  // a policeman who can fight is to be seen from there
 	bool NearlyOpen() const { return Bit.State != EDrill::None && Bit.Done >= T.PushDrill; } // the last push may begin: they know how far the drill is
 	Pt GuardPost() const;                         // where he guards the drill from
+	float Harder() const { const float V = T.WaveFirst + T.WaveRise * float(std::clamp(Wave - 1, 0, 3)); return Phase == EWave::Push ? std::min(V, 1.f) : V; } // they get better from wave to wave. The last push is hard by its length and its numbers
 	bool Fighting() const { return (Phase == EWave::Assault || (Phase == EWave::Push && !bLull)) && PoliceAlive() > 2; }
-	EGoal Goal(Pt& At) const;                     // what to do next and where
+	EGoal Goal(Pt& At) const;                     // what to do next and where, as the sign says it: in a fight a line stays long enough to be read
+	EGoal Want(Pt& At) const;                     // the same without that: what is right at this very moment
+	bool Still(EGoal G) const;                    // that can still be done
+	EGoal SignIs = EGoal::None; Pt SignAt; float SignFrom = -99.f;
 	const GunDef& Gun() const { return Def(Me.Gun[Me.Slot]); }
 	bool CarHere() const { return Car == ECarState::Here && CarIn <= 0.f; }
 	void EachBody(const std::function<void(const Body&)>& F) const; // watchmen, police, crew, people; not the player
@@ -151,7 +159,7 @@ private:
 	bool bDialling = false, bClosing = false, bStaff = false, bBattery = false, bCivHurt = false, bHalf = false, bNear = false, bAsked = false, bLeverUsed = false, bOffered = false, bWind = false, bLineman = false, bBulldogSeen = false, bTradedMe = false, bFirstCall = false;
 	int GadgetSlot = 0, NextId = 600, NextCop = 200, PathsLeft = 2, SafeTaken = 0, Misses = 0, SideTurn = 0, SquadLeft = 0, SquadSide = 0, Turn = 0, LateSpawns = 0;
 	size_t ToolsRead = 0;
-	float MissLeft = -1.f, SpawnIn = 0.f, StepNoise = 0.f, DrillNoise = 0.f, HomeIn = -1.f, GasIn = 0.f, SayIn = 0.f, WhistleIn = 0.f, SirenAt = -1.f, PhoneIn = -1.f, TakenFor = 0.f, InDoor = 0.f, Guest = 0.f, CourageIn = 0.f, Planned = 0.f, Fallen = 0.f, WaveFor = 0.f, PauseLong = 0.f, FirstMore = 0.f, JamFor = 0.f;
+	float MissLeft = -1.f, SpawnIn = 0.f, StepNoise = 0.f, DrillNoise = 0.f, HomeIn = -1.f, GasIn = 0.f, SayIn = 0.f, WhistleIn = 0.f, SirenAt = -1.f, PhoneIn = -1.f, TakenFor = 0.f, InDoor = 0.f, Guest = 0.f, CourageIn = 0.f, Planned = 0.f, Fallen = 0.f, WaveFor = 0.f, PauseLong = 0.f, FirstMore = 0.f, JamFor = 0.f, BeatIn = -1.f;
 	Pt CampAt, Rush; int CarSlot = -1;
 	std::vector<float> WayIn[2];  // metres on foot from each arrival point to the street door and the alley door
 	std::vector<EKind> Queue;     // still to come in this wave
@@ -170,7 +178,7 @@ private:
 	void Around(float D); float Press = 0.f; // how long he has leaned on a friend or a customer who stands in his way
 	static void TurnTo(Body& B, Pt Dir, float Step);
 	bool Quietly() const { return Stage == EJobStage::Quiet || Stage == EJobStage::Look; }
-	void Lose(ELoss Why); ELoss Reason() const; // Reason: why nobody can go on
+	void Lose(ELoss Why); ELoss Reason() const; ELoss FellTo = ELoss::NobodyUp; int HitBy = 0; // Reason: why nobody can go on. FellTo: what brought him down last. HitBy: who hit him last, -2 the gas
 	void Ears(Pt At, float Loud, int Who);
 	// player, NRJobPlayer.h
 	void StepMe(float Dt);
@@ -198,7 +206,7 @@ private:
 	void CallCar();
 	static bool Special(EKind K) { return K == EKind::Gasser || K == EKind::Lineman || K == EKind::Marksman || K == EKind::Bulldog; }
 	void Spawn(float Dt);
-	int BestPost(); int SpawnSpot(int Side) const;
+	int BestPost(); int SpawnSpot(int Side, bool bNext = false) const;
 	void StepCop(Cop& C, float Dt);
 	void LookRound(Cop& C, float Passed);
 	void Think(Cop& C);

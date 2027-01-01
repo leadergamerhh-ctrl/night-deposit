@@ -54,6 +54,7 @@ struct Plan { // how a world begins
 	float OpenFor = -1.f;          // seconds until the shop closes, 0: closed already, below 0: as usual
 	bool bGray = false;            // the plain test room
 	bool bVisit = false;           // by day, as a customer
+	bool bLoud = false;            // the loud plan: nr::JobSetup::bLoudStart says what that means
 	bool bReady = false; std::set<nr::ECounter> Ready; // the same night again: the shop has prepared as it had then, not as it would now
 };
 
@@ -62,7 +63,7 @@ public:
 	static constexpr float StepTime = 1.f / 60.f, Most = 0.1f; // Most: after a longer stop the rules do not run after the clock
 
 	void Begin(const Plan& P, Memory& City) { // nj_begin
-		using namespace nr; JobSetup S; S.Seed = P.Seed; S.Level = EHardness(std::clamp(P.Level, 0, 2)); S.Gun = EGun(P.Gun & 3); S.Deploy = EDeploy(std::clamp(P.Deploy, 0, 2)); S.Tricks = P.Tricks; S.bVisit = P.bVisit; S.Counters = P.bReady ? P.Ready : City.Prepared(); float Open = P.OpenFor;
+		using namespace nr; JobSetup S; S.Seed = P.Seed; S.Level = EHardness(std::clamp(P.Level, 0, 2)); S.Gun = EGun(P.Gun & 3); S.Deploy = EDeploy(std::clamp(P.Deploy, 0, 2)); S.Tricks = P.Tricks; S.bVisit = P.bVisit; S.bLoudStart = P.bLoud; S.Counters = P.bReady ? P.Ready : City.Prepared(); float Open = P.OpenFor;
 		S.bGray = P.bGray; if (S.bGray) { S.Counters.clear(); S.bKeepStreetEmpty = true; Open = 0.f; } else for (int B : P.Bag) S.Bag.push_back(EGadget(B));
 		if (Open >= 0.f) S.OpenFor = Open;
 		KeptD.reset(); KeptJ.reset(); D.reset(); J = std::make_unique<Job>(S); bFilm = false; FilmAge = 0.f; D = std::make_unique<nr::Drive>(J->W, P.Seed + 7u, S.Level); bServes = false; D->bDispatch = false; D->bRoadblockExpected = S.Counters.count(ECounter::Roadblock) > 0;

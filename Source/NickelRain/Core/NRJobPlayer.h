@@ -121,15 +121,16 @@ inline Job::Job(const JobSetup& S) : Setup(S), T(JobTune::For(S.Level)), H(S.See
 	const int Jams = std::max(1, T.Jams - (S.Tricks & OiledBit ? 1 : 0)); for (int K = 0; K < Jams && K < 3; ++K) Bit.JamAt[K] = (float(K) + Rng.In(0.35f, 0.85f)) / float(Jams);
 	for (const auto& G : jobmap::Shelf) Counters.push_back(Counter{G.At, G.Stand, G.Kind, G.Kind == EBag::Furs ? 1 : 0});
 	for (int K = 0; K < 2; ++K) for (const Spot& P : W.Spawns()) { float L = 0.f; Pt Q = W.Nearest(P.At); for (const Pt& N : W.Path(Q, W.Nearest(K ? jobmap::BackOut : jobmap::FrontOut))) { L += Q.Dist(N); Q = N; } WayIn[K].push_back(L > 0.f ? L : 200.f); }
-	bRoadblock = S.Counters.count(ECounter::Roadblock) > 0; bOpen = S.OpenFor > 0.f; W.bShutterOpen = bOpen; W.Settle(); ClockDue = T.ClockEvery + (bOpen ? S.OpenFor : 0.f); PunchesLeft = T.CrewPunches;
+	bRoadblock = S.Counters.count(ECounter::Roadblock) > 0; bOpen = S.OpenFor > 0.f && !S.bLoudStart; W.bShutterOpen = bOpen; W.Settle(); ClockDue = T.ClockEvery + (bOpen ? S.OpenFor : 0.f); PunchesLeft = T.CrewPunches;
 	bCarInAlley = true; CarAt = jobmap::CarAlley; CarYaw = 1.5708f; Car = ECarState::Here; CarSlot = W.Park(CarAt, Pt{-1.f, 0.f}, 0, 0);
 	const EKind K[] = {EKind::Dot, EKind::Sal, EKind::Augie}; const int G[] = {3, 1, 2}; const Pt P[] = {{7.6f, 13.2f}, {1.6f, 13.4f}, {3.4f, 13.2f}};
 	for (int I = 0; I < 3; ++I) { Mate& M = Crew[I]; M.Id = 100 + I; M.Kind = K[I]; M.Gun = G[I]; M.At = M.Last = M.Goal = M.Slot = W.Nearest(P[I]); M.Face = Pt{0.f, -1.f}; M.Health = T.MateHealth; M.Armour = T.MateArmour; M.Mag = Guns[G[I]].Magazine; M.NextThink = 0.1f * float(I); }
 	const Pt Places_[] = {jobmap::ClerkAt, {2.9f, 2.1f}, {0.2f, 2.6f}, {0.9f, 1.2f}, {2.6f, 5.7f}}; // clerk and customers
 	const auto Person = [&](Pt At, bool bIn) { Civ C; C.Id = 400 + int(Civs.size()); C.Kind = Rng.Below(2) ? EKind::Woman : EKind::Man; C.At = C.Last = C.Goal = W.Nearest(At); C.bInside = bIn; C.Task = bIn ? ECiv::Browse : ECiv::Stroll; C.NextThink = Rng.In(0.f, 4.f); C.Face = Heading(Rng.In(-3.f, 3.f)); Civs.push_back(C); };
-	if (bOpen) for (int I = 0; I < T.CivInside && I < 5; ++I) { Person(Places_[I], true); Civs.back().bClerk = I == 0; }
+	if (S.bLoudStart) { Me.At = Me.Last = W.Nearest(jobmap::LoudFrom); Me.Yaw = 0.f; }
+	if (bOpen || S.bLoudStart) for (int I = 0; I < std::max(S.bLoudStart ? 3 : 0, T.CivInside) && I < 5; ++I) { Person(Places_[I], true); Civs.back().bClerk = I == 0; }
 	if (!S.bKeepStreetEmpty) for (int I = 0; I < T.CivStreet; ++I) Person(Pt{Rng.In(-24.f, 30.f), I % 2 ? -17.6f : -2.4f}, false);
-	if (S.Counters.count(ECounter::Sergeant)) { Cop& C = AddCop(EKind::Sergeant, W.Nearest(Pt{-6.5f, -2.2f}), 0); C.Task = ECop::Search; C.Goal = C.At; }
+	if (S.Counters.count(ECounter::Sergeant)) { Cop& C = AddCop(EKind::Sergeant, W.Nearest(Pt{S.bLoudStart ? -19.f : -6.5f, -2.2f}), 0); C.Task = ECop::Search; C.Goal = C.At; }
 	Twist.Begin(*this);
 }
 
@@ -151,7 +152,7 @@ inline void Job::Tick(float Dt) {
 		if (H.bSafeOpened && Bit.State != EDrill::Done) OpenSafe();
 		Hinged(D); StepPeople(D); StepClock(D); StepDrill(D); StepCar(D); StepBags(D);
 		for (int I = 0; I < 3; ++I) StepMate(I, D);
-		StepPolice(D); StepGas(D); Twist.Step(*this, D); Siege.Step(*this, D); Apart(D); Rescue(D); for (size_t K = 0; K < 3; ++K) { const bool b = H.Map.Doors[K].bOpen; if (b && !WasOpen[K]) OpenedAt[K] = Clock; WasOpen[K] = b; }
+		StepPolice(D); StepGas(D); { Pt At; const EGoal G = Goal(At); if (G != SignIs) { SignIs = G; SignFrom = Clock; } SignAt = At; } Twist.Step(*this, D); Siege.Step(*this, D); Apart(D); Rescue(D); for (size_t K = 0; K < 3; ++K) { const bool b = H.Map.Doors[K].bOpen; if (b && !WasOpen[K]) OpenedAt[K] = Clock; WasOpen[K] = b; }
 		if (Stage != EJobStage::Paid && Stage != EJobStage::Lost && !Standing() && !LastOne(D)) Lose(Reason());
 	}
 }
@@ -455,7 +456,7 @@ inline void Job::Melee() {
 
 inline void Job::HurtMe(float D, int By, Pt From) {
 	Hero& M = Me; if (M.bDown || M.bTaken || Over()) return; if (M.bInCar) D *= 0.35f;
-	M.HurtAgo = 0.f; bDialling = false; Say(EJobCue::HitMe, By, M.At, 1.2f, D, From);
+	M.HurtAgo = 0.f; HitBy = By; bDialling = false; Say(EJobCue::HitMe, By, M.At, 1.2f, D, From);
 	if (M.Armour > 0.f) { const float A = std::min(M.Armour, D); M.Armour -= A; D = (D - A) * 0.5f; if (M.Armour <= 0.f) Say(EJobCue::ArmourGone, 0, M.At); }
 	M.Health -= D; if (M.Health <= 0.f) { M.Health = 0.f; DropMe(); } else if (M.Health < 35.f) for (int I = 0; I < 3; ++I) if (Crew[I].Up() && Loud()) { Line(I, ELine::TheyHurtYou, 6.f); break; }
 }
@@ -467,6 +468,7 @@ inline void Job::DropMe() {
 	Hero& M = Me; if (M.bInCar) { M.bInCar = false; M.At = W.Nearest(CarAt); }
 	M.bDown = true; if (M.Go.Climbing()) M.At = M.Last = M.Climb > 0.5f ? M.Go.To : M.Go.From; ++M.Downs; ++Result.Downs; M.DownLeft = T.DownTime; M.ReviveFor = 0.f; M.Busy = {}; M.ReloadLeft = 0.f; M.Slot = 1; M.Switch = 0.4f; H.Cancel(); if (M.Mag[1] == 0) M.Mag[1] = 6;
 	if (LootBag* B = M.Bag ? FindBag(M.Bag) : nullptr) { B->By = -2; B->At = M.At; } M.Bag = 0;
+	{ EKind By = EKind::Patrolman; for (const Cop& C : Cops) if (C.Id == HitBy) By = C.Kind; bool bBy = false, bGone = false; for (const Mate& Q : Crew) bBy |= Q.Up() && Q.At.Dist(M.At) < 9.f, bGone |= Q.Task == EMate::Arrested; FellTo = HitBy == -2 ? ELoss::Gassed : By == EKind::Bulldog ? ELoss::ToBulldog : By == EKind::Marksman ? ELoss::ToMarksman : !W.Inside(M.At) && !bBy && Helpers() ? ELoss::AloneOutside : Helpers() ? ELoss::NobodyUp : bGone ? ELoss::PartnersTaken : ELoss::PartnersDown; HitBy = 0; }
 	Say(EJobCue::IAmDown, 0, M.At, 0.5f, float(M.Downs)); if (Quietly()) GoLoud(0);
 	if (M.Downs > T.DownsAllowed) M.DownLeft = 0.01f; // out of luck: they take him
 }
