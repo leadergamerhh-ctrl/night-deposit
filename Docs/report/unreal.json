@@ -27,18 +27,18 @@
   "url": "/_blob/26b225de26c6485db3566a09a72cb14b"
  },
  {
+  "id": "windows",
+  "part": "Windows by day, and a clock that is right",
+  "status": "fixed",
+  "now": "By day the windows looked like orange boards. Now they are dark glass, and at night they glow as before. The big clock on the Ferry House always said twenty to twelve. Now it shows the time in the game. The garage window is dark at night. Left is before, right is now.",
+  "url": "/_blob/78337113ab85ace271a36dfadd6cd595"
+ },
+ {
   "id": "walls",
   "part": "Better walls, and light in the alley",
   "status": "fixed",
   "now": "The brick walls looked like fur, now they look like brick. The alley behind the shop was black at night. Now the lamps light the ground there, so you can see where you run. The game is just as fast as before.",
   "url": "/_blob/93f08ddff9b97edc9c0af169982cf579"
- },
- {
-  "id": "crew",
-  "part": "The crew looks better from close by",
-  "status": "fixed",
-  "now": "Hair has real strands now. Eyes look like eyes, and shoes look like leather instead of silver. The police also stop shouting at you in the pauses when nobody is there.",
-  "url": "/_blob/08de3d7cc4a2de872933b9fe78be0043"
  },
  {
   "id": "fixes",
