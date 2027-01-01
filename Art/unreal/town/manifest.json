@@ -105,7 +105,7 @@
     "M_GndConcreteDark",
     "M_GndKerb"
    ],
-   "bytes": 533564
+   "bytes": 525404
   },
   "SM_Alley_Mouth_1m_New": {
    "set": "city_New",
@@ -125,11 +125,11 @@
     "M_GndCobble",
     "M_GndKerb"
    ],
-   "bytes": 79260
+   "bytes": 73068
   },
   "SM_Bld_Bank": {
    "set": "city_New",
-   "tris": 17151,
+   "tris": 18679,
    "lo": [
     -9.92,
     -1.1941,
@@ -163,7 +163,7 @@
     "M_NeonAmber",
     "M_BldGlobe"
    ],
-   "bytes": 409516
+   "bytes": 429900
   },
   "SM_Bld_Ferry": {
    "set": "city_New",
@@ -196,7 +196,7 @@
     "M_BldLeaf",
     "M_BldShadeGlow"
    ],
-   "bytes": 183868
+   "bytes": 174604
   },
   "SM_Bld_Hideout_New": {
    "set": "city_New",
@@ -233,7 +233,7 @@
     "M_PaintGreen",
     "M_Brass"
    ],
-   "bytes": 148764
+   "bytes": 136444
   },
   "SM_Bld_Pier": {
    "set": "city_New",
@@ -268,7 +268,7 @@
     "M_TailGlow",
     "M_BldShadeGlow"
    ],
-   "bytes": 95916
+   "bytes": 83596
   },
   "SM_Bld_Power": {
    "set": "city_New",
@@ -299,7 +299,7 @@
     "M_BldLinen",
     "M_TailGlow"
    ],
-   "bytes": 143532
+   "bytes": 131196
   },
   "SM_Bld_Radio": {
    "set": "city_New",
@@ -333,7 +333,7 @@
     "M_BldRedSeat",
     "M_TailGlow"
    ],
-   "bytes": 280428
+   "bytes": 271164
   },
   "SM_Cage_Cashier": {
    "set": "shop",
@@ -695,7 +695,7 @@
     "M_Wood",
     "M_Chrome"
    ],
-   "bytes": 67548
+   "bytes": 59452
   },
   "SM_FilingCabinet": {
    "set": "shop",
@@ -748,6 +748,172 @@
     "M_PawnCloth"
    ],
    "bytes": 47324
+  },
+  "SM_Find_Chalk": {
+   "set": "finds",
+   "tris": 208,
+   "lo": [
+    -0.1096,
+    -0.289,
+    -0.5228
+   ],
+   "hi": [
+    0.099,
+    0.0012,
+    0.73
+   ],
+   "materials": [
+    "M_TwnPaper",
+    "M_TwnIron",
+    "M_TwnGateLamp"
+   ],
+   "bytes": 23132
+  },
+  "SM_Find_Clock": {
+   "set": "finds",
+   "tris": 1680,
+   "lo": [
+    -0.245,
+    -0.155,
+    -0.77
+   ],
+   "hi": [
+    0.245,
+    0.0,
+    0.245
+   ],
+   "materials": [
+    "M_TwnFlask",
+    "M_TwnBrass",
+    "M_TwnDial",
+    "M_TwnBake",
+    "M_TwnPit",
+    "M_TwnTin"
+   ],
+   "bytes": 64284
+  },
+  "SM_Find_ClockDoor": {
+   "set": "finds",
+   "tris": 96,
+   "lo": [
+    0.0,
+    -0.042,
+    -0.52
+   ],
+   "hi": [
+    0.3,
+    0.0,
+    0.0
+   ],
+   "materials": [
+    "M_TwnFlask",
+    "M_TwnBrass"
+   ],
+   "bytes": 18700
+  },
+  "SM_Find_HandH": {
+   "set": "finds",
+   "tris": 14,
+   "lo": [
+    -0.0136,
+    -0.001,
+    -0.03
+   ],
+   "hi": [
+    0.0136,
+    0.0,
+    0.115
+   ],
+   "materials": [
+    "M_TwnBake"
+   ],
+   "bytes": 15596
+  },
+  "SM_Find_HandM": {
+   "set": "finds",
+   "tris": 14,
+   "lo": [
+    -0.0136,
+    -0.001,
+    -0.03
+   ],
+   "hi": [
+    0.0136,
+    0.0,
+    0.175
+   ],
+   "materials": [
+    "M_TwnBake"
+   ],
+   "bytes": 15596
+  },
+  "SM_Find_Letter": {
+   "set": "finds",
+   "tris": 40,
+   "lo": [
+    -0.17,
+    -0.019,
+    -0.085
+   ],
+   "hi": [
+    0.17,
+    -0.004,
+    0.0858
+   ],
+   "materials": [
+    "M_TwnPaper",
+    "M_TwnCrate",
+    "M_TwnRust"
+   ],
+   "bytes": 18572
+  },
+  "SM_Find_Phone": {
+   "set": "finds",
+   "tris": 1417,
+   "lo": [
+    -0.23,
+    -0.284,
+    -0.36
+   ],
+   "hi": [
+    0.23,
+    0.0012,
+    0.62
+   ],
+   "materials": [
+    "M_TwnSlate",
+    "M_TwnBake",
+    "M_TwnTin",
+    "M_TwnPaper",
+    "M_TwnIron",
+    "M_TwnTagInk",
+    "M_TwnGateLamp"
+   ],
+   "bytes": 57532
+  },
+  "SM_Find_Watch": {
+   "set": "finds",
+   "tris": 1086,
+   "lo": [
+    -0.255,
+    -0.252,
+    0.0
+   ],
+   "hi": [
+    0.255,
+    0.252,
+    0.741
+   ],
+   "materials": [
+    "M_TwnCrate",
+    "M_TwnIron",
+    "M_TwnGateLamp",
+    "M_TwnFlask",
+    "M_TwnTin",
+    "M_TwnBake",
+    "M_TwnPaper"
+   ],
+   "bytes": 48412
   },
   "SM_Fur_Fox": {
    "set": "night",
@@ -1233,8 +1399,8 @@
     "M_BldOak",
     "M_BldTin",
     "M_BldCurtain",
-    "M_BldGhost",
     "M_BldLinen",
+    "M_BldGhost",
     "M_BldWalnut",
     "M_PaintGreen",
     "M_BldCast",
@@ -1246,7 +1412,7 @@
     "M_Iron",
     "M_BldBulb"
    ],
-   "bytes": 109756
+   "bytes": 101436
   },
   "SM_Hideout_Room": {
    "set": "city_New",
@@ -1337,7 +1503,7 @@
   },
   "SM_House_Cafe": {
    "set": "city",
-   "tris": 39064,
+   "tris": 40252,
    "lo": [
     -5.05,
     -1.3366,
@@ -1385,9 +1551,11 @@
     "M_BldSpruce",
     "M_BldTube",
     "M_BldGlobe",
+    "M_BldCoat",
+    "M_BldCoatTrim",
     "M_BldAwning"
    ],
-   "bytes": 987868
+   "bytes": 1012844
   },
   "SM_House_Garage": {
    "set": "city",
@@ -1425,7 +1593,7 @@
     "M_BldVitro",
     "M_BldGold"
    ],
-   "bytes": 134188
+   "bytes": 119916
   },
   "SM_House_Hotel": {
    "set": "city",
@@ -1473,7 +1641,7 @@
     "M_BldGhost",
     "M_BldPrismDim"
    ],
-   "bytes": 719228
+   "bytes": 708044
   },
   "SM_House_Pawnshop": {
    "set": "city",
@@ -1519,7 +1687,7 @@
     "M_BldClay",
     "M_BldBrickSoot"
    ],
-   "bytes": 525724
+   "bytes": 513388
   },
   "SM_House_Tenement": {
    "set": "city",
@@ -1569,7 +1737,7 @@
     "M_BldClay",
     "M_BldPrismDim"
    ],
-   "bytes": 934108
+   "bytes": 915548
   },
   "SM_House_VelvetHour": {
    "set": "city",
@@ -3077,7 +3245,7 @@
     "M_VhGilt",
     "M_VhRail"
    ],
-   "bytes": 1157868
+   "bytes": 1151708
   },
   "SM_TrunkStack": {
    "set": "shop",
@@ -3600,7 +3768,7 @@
     "M_GndPaving",
     "M_GndRoad"
    ],
-   "bytes": 40124
+   "bytes": 31980
   }
  },
  "materials": {
@@ -3744,6 +3912,28 @@
     0.035
    ],
    "roughness": 0.75,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_BldCoat": {
+   "texture": null,
+   "color": [
+    0.105,
+    0.066,
+    0.034
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_BldCoatTrim": {
+   "texture": null,
+   "color": [
+    0.045,
+    0.028,
+    0.016
+   ],
+   "roughness": 0.9,
    "metallic": 0,
    "glow": 0
   },
@@ -5399,6 +5589,17 @@
    "metallic": 0,
    "glow": 6
   },
+  "M_TwnBake": {
+   "texture": null,
+   "color": [
+    0.01,
+    0.009,
+    0.009
+   ],
+   "roughness": 0.28,
+   "metallic": 0,
+   "glow": 0
+  },
   "M_TwnBand": {
    "texture": null,
    "color": [
@@ -5501,8 +5702,30 @@
    "metallic": 0,
    "glow": 0
   },
+  "M_TwnDial": {
+   "texture": null,
+   "color": [
+    1,
+    0.9,
+    0.7
+   ],
+   "roughness": 0.4,
+   "metallic": 0,
+   "glow": 0.9
+  },
   "M_TwnDust": {
    "own": true
+  },
+  "M_TwnFlask": {
+   "texture": null,
+   "color": [
+    0.02,
+    0.06,
+    0.04
+   ],
+   "roughness": 0.35,
+   "metallic": 0.3,
+   "glow": 0
   },
   "M_TwnFox": {
    "texture": null,
@@ -5589,6 +5812,17 @@
     0.005
    ],
    "roughness": 1,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnPaper": {
+   "texture": null,
+   "color": [
+    0.74,
+    0.69,
+    0.56
+   ],
+   "roughness": 0.8,
    "metallic": 0,
    "glow": 0
   },
@@ -5698,6 +5932,17 @@
    ],
    "roughness": 0.6,
    "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnTin": {
+   "texture": null,
+   "color": [
+    0.5,
+    0.51,
+    0.5
+   ],
+   "roughness": 0.3,
+   "metallic": 1,
    "glow": 0
   },
   "M_TwnWayBlink": {

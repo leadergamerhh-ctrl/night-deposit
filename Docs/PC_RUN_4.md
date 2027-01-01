@@ -818,7 +818,34 @@ Tests: 16, of them 15 clean, 1 known warning, 0 failed. Picture: `pc_pictures/s2
 - The words "Climb to the skylight" and the full ring are still there for a moment when he already stands in the shop.
 - Before the crew is aboard he sits in the car without hands on the wheel, and its mirror is an empty plate. I can do that, if `S.Mine` is set from the moment he gets in, or if you tell me another sign for it.
 
-## Where I stopped (2027-01-01, 0:52 Eastern)
+## The five secrets of the town (2027-01-01, 0:53 to 1:12)
+
+Photographed sixteen places of the town from a walker's view. The three weakest things:
+
+1. **The secrets told of things that were not there.** The town rewards whoever looks around, but at the place was only ground.
+   Now there stand, where the rules have them: a chair and a crate with a burning lantern, a flask, a cup and notes (behind Moreau's);
+   a telephone with its own lamp in the alley, whose lamp blinks when it rings; a letter behind a strap on a post of the elevated railway,
+   with a chalk arrow and a lamp, and it is gone once it is read; a station clock under the water tower, five minutes late, whose case opens on a tin mask and a key.
+   The fourth secret is a tune on the horn and needs nothing. New words at the letter and the ringing phone: "Read the letter", "Pick up the phone".
+2. **The words of a find never came.** The screen always said "Port Sorrow keeps small things for people who look".
+   `Hud::Fresh` dropped the way to the words. Now every find shows its own name and its own text, long enough to read.
+3. **The coat in the café looked like a grey shell, the lamps of the bank had corners.** The coat is a wool coat with lapels, sleeves and folds now; the lamps are round.
+
+Seen in real pictures at night (each find) and by day (all but the open clock). The phone and the letter were found by pressing the key; the clock was opened with the new test command `nr.Find 4`,
+not by solving its riddle. The blinking of the phone's lamp was not looked at.
+Tests: 16 ran, 15 clean, 1 known warning (Metrics), 0 failed. No material failed.
+
+![The four finds](pc_pictures/s27_secrets.jpg)
+![The coat](pc_pictures/s27_coat.jpg)
+
+**For the Creative engineer:**
+
+- The names of the secret places in `Art/district.py` (a page behind the pipes, a cat with a key, chalk marks, a wrong clock, a bed under the water tower) do not fit the order of `Secrets` in `NRDrive.h`.
+  So the clock of the fifth secret is under the water tower, while the street clock on the square is the place of the tune on the horn. I built what the texts in `NRDrive.h` say. If you change the order, my things follow `Secrets[k].At`, but the post for the letter and the wall for the phone do not.
+- At 21:30 nobody sits in the café.
+- A street lamp stands right before the door of the bank.
+
+## Where I stopped (2027-01-01, 1:12 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

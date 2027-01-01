@@ -26,7 +26,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -37,7 +37,7 @@ WINDOW = {"M_BldBlindLit", "M_BldRoom", "M_BldDrapeLit", "M_BldWallLit", "M_BldS
 OWN = {"M_TwnCardOpen": (None, (.012, .075, .045), .3, 0, 0), "M_TwnCardShut": (None, (.16, .014, .012), .3, 0, 0), "M_TwnCardPaint": (None, (.72, .64, .46), .45, 0, 0), "M_TwnSaw": (None, (.42, .40, .34), .7, 0, 0), "M_TwnSawRed": (None, (.30, .026, .018), .7, 0, 0), "M_TwnCrate": (None, (.12, .085, .045), .85, 0, 0), "M_TwnZinc": ("Metal", (.42, .44, .46), .75, .75, 0), "M_TwnBox": (None, (.045, .05, .055), .5, .6, 0), "M_TwnBrass": (None, (.42, .28, .10), .35, 1, 0),
        "M_TwnWheel": (None, (.012, .012, .013), .35, 0, 0), "M_TwnChrome": (None, (.62, .64, .66), .18, 1, 0), "M_TwnCone": (None, (.82, .20, .03), .55, 0, 0), "M_TwnBand": (None, (.72, .72, .70), .5, 0, 0), "M_TwnRubber": (None, (.02, .02, .021), .85, 0, 0), "M_TwnTarget": (None, (.52, .10, .06), .6, 0, 0)}
 OWN.update({"M_TwnIron": (None, (.020, .021, .023), .55, .5, 0), "M_TwnRust": (None, (.085, .034, .014), .85, .1, 0), "M_TwnLink": (None, (.23, .235, .24), .38, 1, 0), "M_TwnMink": (None, (.052, .021, .009), 1, 0, 0), "M_TwnMinkDark": (None, (.024, .010, .005), 1, 0, 0), "M_TwnFox": (None, (.088, .085, .083), 1, 0, 0),
-            "M_TwnFoxDark": (None, (.030, .031, .034), 1, 0, 0), "M_TwnSlate": (None, (.030, .032, .036), .42, 0, 0), "M_TwnTag": (None, (.52, .43, .26), .8, 0, 0), "M_TwnTagInk": (None, (.30, .012, .010), .6, 0, 0), "M_TwnGateLamp": (None, (1, .62, .28), .3, 0, 14), "M_TwnGateSign": (None, (.55, .52, .44), .45, 0, 0), "M_TwnPit": (None, (.0025, .0025, .003), 1, 0, 0)})
+            "M_TwnFoxDark": (None, (.030, .031, .034), 1, 0, 0), "M_TwnSlate": (None, (.030, .032, .036), .42, 0, 0), "M_TwnTag": (None, (.52, .43, .26), .8, 0, 0), "M_TwnTagInk": (None, (.30, .012, .010), .6, 0, 0), "M_TwnGateLamp": (None, (1, .62, .28), .3, 0, 14), "M_TwnGateSign": (None, (.55, .52, .44), .45, 0, 0), "M_TwnPit": (None, (.0025, .0025, .003), 1, 0, 0), "M_TwnPaper": (None, (.74, .69, .56), .8, 0, 0), "M_TwnBake": (None, (.010, .009, .009), .28, 0, 0), "M_TwnDial": (None, (1, .90, .70), .4, 0, .9), "M_TwnFlask": (None, (.020, .060, .040), .35, .3, 0), "M_TwnTin": (None, (.50, .51, .50), .3, 1, 0)})
 info, mats_used = {}, set()
 
 
@@ -482,6 +482,74 @@ def waysin():
     export(s.done(), "SM_Way_GrateLid", "waysin")
 
 
+def finds():
+    """What the secrets of the town talk about (Secrets in NRDrive.h). All look towards -y; 0 is the wall, or the ground."""
+    I, R, B, K, P, T = "M_TwnIron", "M_TwnRust", "M_TwnBrass", "M_TwnBake", "M_TwnPaper", "M_TwnTin"; ex = lambda s: export(s.done(), s.name, "finds")
+    def disc(s, c, r, mat, n=28): s.face([(c[0] + r * math.sin(-TAU * k / n), c[1], c[2] + r * math.cos(TAU * k / n)) for k in range(n)], mat)
+    # 0: a crate with a lantern, a flask and a cup on it. The chair beside it is the banker's chair of the shop
+    s = Shape("SM_Find_Watch"); W = .24
+    for z in (.02, .17, .32): s.box(-W, W, -W, W, z, z + .11, "M_TwnCrate")
+    for x in (-W + .02, W - .02):
+        for y in (-W - .012, W): s.box(x - .035, x + .035, y, y + .012, 0, .45, "M_TwnCrate")
+    s.box(-W - .01, W + .01, -W - .01, W + .01, .43, .455, "M_TwnCrate"); at = (-.09, .05, .455)
+    s.turn([(.065, 0), (.070, .012), (.066, .045), (.030, .055), (.034, .065)], I, 20, at); s.turn([(.034, .065), (.050, .095), (.048, .135), (.030, .165)], "M_TwnGateLamp", 20, at); s.turn([(.032, .165), (.055, .172), (.040, .20), (.018, .215), (0, .216)], I, 20, at)
+    for x in (-.068, .068): rod(s, (at[0] + x, at[1], .47), (at[0] + x, at[1], .64), .005, I, 6)
+    for k in range(8): a, b = math.pi * k / 8, math.pi * (k + 1) / 8; rod(s, (at[0] + .068 * math.cos(a), at[1], .64 + .07 * math.sin(a)), (at[0] + .068 * math.cos(b), at[1], .64 + .07 * math.sin(b)), .003, I, 5)
+    s.turn([(.040, 0), (.042, .01), (.042, .19), (.030, .215), (.022, .22)], "M_TwnFlask", 20, (.10, .08, .455)); s.turn([(.030, .22), (.031, .27), (.027, .285), (0, .286)], T, 18, (.10, .08, .455))
+    s.turn([(.027, 0), (.033, .055), (.030, .055), (.026, .012), (0, .012)], T, 16, (.06, -.10, .455)); s.turn([(.0285, .038), (0, .038)], K, 16, (.06, -.10, .455))
+    s.box(-.20, -.04, -.20, -.08, .456, .459, P); s.box(-.17, -.03, -.19, -.07, .459, .461, P); ex(s)   # his notes
+    # 1: a telephone on the wall, with its sign and a small lamp; 0 is the middle of the phone
+    s = Shape("SM_Find_Phone"); s.box(-.23, .23, -.022, 0, -.36, .52, "M_TwnSlate"); s.box(-.12, .12, -.15, -.022, -.24, .22, K)
+    s.box(-.125, .125, -.155, -.145, -.245, -.215, T); s.box(-.125, .125, -.155, -.145, .195, .225, T); s.box(-.07, .07, -.156, -.15, -.19, -.11, T)
+    for x in (-.06, 0, .06): s.turn([(.018, 0), (.018, .012), (.011, .012)], T, 14, (x, -.10, .22))
+    for r, y, m in ((.075, -.158, T), (.062, -.162, K), (.030, -.166, P)): disc(s, (0, y, .06), r, m)
+    for k in range(10): a = .5 + k * .52; disc(s, (.046 * math.sin(a), -.1645, .06 + .046 * math.cos(a)), .009, P, 10)
+    rod(s, (-.165, -.10, -.11), (-.165, -.10, .11), .016, K, 10)
+    for z, e in ((.12, 1), (-.12, -1)): rod(s, (-.165, -.10, z - .02 * e), (-.165, -.065, z + .005 * e), .030, K, 14, .026)
+    rod(s, (-.12, -.09, .07), (-.175, -.085, .07), .010, T, 8)
+    L = [(-.165 + .06 * math.sin(k / 12 * math.pi), -.09, -.14 - .17 * math.sin(k / 12 * math.pi) * 1.0 - 0 * k) for k in range(13)]; L = L[:-1] + [(-.08, -.09, -.235)]
+    for a, b in zip(L, L[1:]): rod(s, a, b, .005, I, 6)
+    s.box(-.22, .22, -.030, -.022, .32, .46, P); words(s, "TELEPHONE", (0, -.032, .39), .062, "M_TwnTagInk", .40); rod(s, (0, 0, .58), (0, -.16, .60), .010, I, 8); s.turn([(.02, .62), (.10, .565), (.104, .555), (.02, .60)], I, 20, (0, -.18, 0)); s.turn([(0, .535), (.026, .55), (.022, .58)], "M_TwnGateLamp", 14, (0, -.18, 0)); ex(s)
+    # 2: under a small work lamp, a letter stuck behind a strap of the iron post, and a chalk arrow that points at it
+    s = Shape("SM_Find_Letter"); c, d = math.cos(.16), math.sin(.16); q = lambda x, y, z: (x * c - z * d, y, x * d + z * c)
+    for y0, m in ((-.012, P),):
+        for X in ([(-.10, y0, -.07), (.10, y0, -.07), (.10, y0, .07), (-.10, y0, .07)],): s.face([q(*p) for p in X], m)
+        s.face([q(*p) for p in [(-.10, y0 + .004, .07), (.10, y0 + .004, .07), (.10, y0 + .004, -.07), (-.10, y0 + .004, -.07)]], m)
+    for a, b in (((-.10, .07), (0, -.01)), ((.10, .07), (0, -.01))): rod(s, q(a[0], -.0125, a[1]), q(b[0], -.0125, b[1]), .0012, "M_TwnCrate", 4)
+    s.box(-.17, .17, -.019, -.004, -.055, -.030, R); ex(s)
+    s = Shape("SM_Find_Chalk")
+    for a, b in (((-.10, -.52), (.01, -.14)), ((.01, -.14), (-.075, -.20)), ((.01, -.14), (.055, -.235))): u = (b[0] - a[0], b[1] - a[1]); l = math.hypot(*u); n = (-u[1] / l * .010, u[0] / l * .010); s.face([(p[0] + g * n[0], -.002, p[1] + g * n[1]) for p, g in ((a, 1), (a, -1), (b, -1), (b, 1))], P); s.face([(p[0] + g * n[0], -.002, p[1] + g * n[1]) for p, g in ((b, 1), (b, -1), (a, -1), (a, 1))], P)
+    s.box(-.04, .04, -.012, 0, .60, .72, I); rod(s, (0, 0, .69), (0, -.17, .71), .010, I, 8); s.turn([(.02, .73), (.095, .675), (.099, .665), (.02, .71)], I, 20, (0, -.19, 0)); s.turn([(0, .645), (.026, .66), (.022, .69)], "M_TwnGateLamp", 14, (0, -.19, 0))
+    ex(s)
+    # 4: a station clock in a case. 0 is the middle of its dial. The door of the case opens when the riddle is solved
+    s = Shape("SM_Find_Clock"); G = "M_TwnFlask"
+    N = 40; ring = lambda r, y: [(r * math.sin(TAU * k / N), y, r * math.cos(TAU * k / N)) for k in range(N)]
+    def hoop(r0, y0, r1, y1, mat):
+        a, b = ring(r0, y0), ring(r1, y1)
+        for k in range(N): j = (k + 1) % N; s.face([a[k], a[j], b[j], b[k]], mat)
+    hoop(.245, 0, .245, -.13, G); hoop(.245, -.13, .225, -.155, B); hoop(.225, -.155, .205, -.140, B); disc(s, (0, -.132, 0), .21, "M_TwnDial", N)
+    for k in range(60):
+        a = TAU * k / 60; r0, w = (.160, .007) if k % 15 == 0 else (.172, .0045) if k % 5 == 0 else (.190, .0015); u, v = (math.sin(a), math.cos(a)), (math.cos(a), -math.sin(a)); s.face([(u[0] * r + v[0] * e, -.1335, u[1] * r + v[1] * e) for r, e in ((r0, -w), (r0, w), (.198, w), (.198, -w))], K)
+    words(s, "PORT SORROW", (0, -.1335, .085), .022, K, .16)
+    for x0, x1, z0, z1 in ((-.17, -.15, -.72, -.20), (.15, .17, -.72, -.20), (-.17, .17, -.74, -.72)): s.box(x0, x1, -.13, 0, z0, z1, G)
+    s.box(-.15, .15, -.012, 0, -.72, -.20, "M_TwnPit"); s.box(-.15, .15, -.12, -.012, -.56, -.548, G)
+    s.box(-.19, .19, -.15, 0, -.77, -.74, B)
+    # the mask of tin: a face without a name, leaning in the case; the key hangs under it
+    m = lambda u, v: (.075 * u * (1 - .22 * max(0, -v) ** 2), -.040 - .050 * math.sqrt(max(0, 1 - (u * .95) ** 2)) * (1 - .25 * v * v), -.44 + .095 * v)
+    n = 12
+    for i in range(n):
+        for j in range(n):
+            u0, u1, v0, v1 = (-1 + 2 * i / n, -1 + 2 * (i + 1) / n, -1 + 2 * j / n, -1 + 2 * (j + 1) / n); uc, vc = (u0 + u1) / 2, (v0 + v1) / 2
+            if uc * uc + vc * vc * .82 > 1.02: continue
+            eye = abs(abs(uc) - .42) < .20 and abs(vc - .25) < .12; s.face([m(u0, v0), m(u1, v0), m(u1, v1), m(u0, v1)], "M_TwnPit" if eye else T)
+    rod(s, (.02, -.05, -.60), (.02, -.05, -.69), .005, B, 8)
+    for k in range(12): a, b = k / 12 * TAU, (k + 1) / 12 * TAU; rod(s, (.02 + .018 * math.cos(a), -.05, -.585 + .018 * math.sin(a)), (.02 + .018 * math.cos(b), -.05, -.585 + .018 * math.sin(b)), .004, B, 6)
+    s.box(.02, .045, -.053, -.047, -.69, -.682, B); s.box(.02, .040, -.053, -.047, -.672, -.664, B); ex(s)
+    s = Shape("SM_Find_ClockDoor"); s.box(0, .30, -.018, 0, -.52, 0, G); s.box(.03, .27, -.022, -.018, -.49, -.03, B); s.box(.04, .26, -.024, -.020, -.48, -.04, G); s.turn([(.009, 0), (.012, .012), (.008, .024), (0, .025)], B, 12, (.275, -.030, -.26)); ex(s)   # hinged at x 0, hangs down
+    for name, l, w in (("SM_Find_HandH", .115, .010), ("SM_Find_HandM", .175, .006)):
+        s = Shape(name); s.face([(-w, 0, -.03), (w, 0, -.03), (w * .6, 0, l), (-w * .6, 0, l)], K); disc(s, (0, -.001, 0), .014, K, 14); ex(s)
+
+
 def nooks():
     from kit import nooks as n
     for o in n.all_of_them(): export(bare(o), o.name, "nooks")
@@ -583,7 +651,7 @@ def night():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin}[s]()
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

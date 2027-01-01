@@ -124,6 +124,49 @@ static FAutoConsoleCommand SetStand(TEXT("nr.Stand"), TEXT("model x y yaw"), FCo
 constexpr float SheenMost = 7.f; // candela, at night
 
 /** What the seed of the night has chosen: the gate across the alley with its chain, where the two furs hang, on which wall the main switch is. */
+/** The five secrets of the town (Drive::Secrets) speak of a chair with a lantern, a telephone, a letter and a clock. They stand where the rules have them, so that he who looks around finds something. The fourth is a tune on the horn and needs nothing. */
+void ANRTown::ShowFinds(const nrg::Moment& M)
+{
+	enum { Watch, Chair, Phone, Letter, Chalk, Clock, Door, HandH, HandM };
+	const nr::Drive* D = M.World.Streets();
+	if (!D) return;
+	const auto& S = D->Secrets;
+	const auto Z = [&M](float X, float Y) { return M.World.Ground(X, Y); };
+	const FQuat Front = NRTownTo::Turned('Z', -HALF_PI), Side = NRTownTo::Turned('Z', HALF_PI);
+	const float CX = S[4].At.X + .46f, CY = S[4].At.Y, CZ = Z(S[4].At.X, CY) + 1.80f;
+	if (FindParts.IsEmpty())
+	{
+		for (const TCHAR* N : {TEXT("SM_Find_Watch"), TEXT("SM_Chair_Banker"), TEXT("SM_Find_Phone"), TEXT("SM_Find_Letter"), TEXT("SM_Find_Chalk"), TEXT("SM_Find_Clock"), TEXT("SM_Find_ClockDoor"), TEXT("SM_Find_HandH"), TEXT("SM_Find_HandM")}) FindParts.Add(Piece(N, TEXT("Town")));
+		const float WX = S[0].At.X - 2.70f, WY = S[0].At.Y - .30f;
+		FindParts[Watch]->SetWorldTransform(FTransform(NRTownTo::Turned('Z', PI), NRPlace::At(WX, WY, Z(WX, WY))));
+		FindParts[Chair]->SetWorldTransform(FTransform(Side, NRPlace::At(WX + .75f, WY + .10f, Z(WX, WY))));
+		FindParts[Phone]->SetWorldTransform(FTransform(Side, NRPlace::At(4.5f, S[1].At.Y - .05f, Z(S[1].At.X, S[1].At.Y) + 1.42f)));
+		for (int32 K : {Letter, Chalk}) FindParts[K]->SetWorldTransform(FTransform(FQuat::Identity, NRPlace::At(S[2].At.X, S[2].At.Y + .678f, Z(S[2].At.X, S[2].At.Y) + 1.45f)));
+		FindParts[Clock]->SetWorldTransform(FTransform(Front, NRPlace::At(CX, CY, CZ)));
+		FindLights = {Bulb(FLinearColor(1.f, .62f, .30f), 0.f, 420.f), Bulb(FLinearColor(1.f, .74f, .46f), 0.f, 380.f), Bulb(FLinearColor(1.f, .80f, .55f), 0.f, 260.f), Bulb(FLinearColor(1.f, .74f, .46f), 0.f, 380.f)};
+		FindLights[3]->SetWorldLocation(NRPlace::At(S[2].At.X, S[2].At.Y + .678f - .22f, Z(S[2].At.X, S[2].At.Y) + 2.05f));
+		FindLights[0]->SetWorldLocation(NRPlace::At(WX + .12f, WY + .10f, Z(WX, WY) + .80f));
+		FindLights[1]->SetWorldLocation(NRPlace::At(4.5f + .24f, S[1].At.Y - .05f, Z(S[1].At.X, S[1].At.Y) + 1.92f));
+		FindLights[2]->SetWorldLocation(NRPlace::At(CX - .32f, CY, CZ - .30f));
+	}
+	const float Dark = M.Game.Day.Lamps, Ring = D->BoothRings > 0.f ? (std::fmod(D->BoothRings, 2.f) > .9f ? 2.2f : .5f) : 1.f; // its lamp blinks with the bell
+	const float Cd[4] = {(2.2f + 4.f * Dark) * (.94f + .06f * std::sin(W->Time * 9.f)), 2.4f * Dark * Ring, .35f * CaseOpen, 2.4f * Dark};
+	const nr::Pt Of[4] = {S[0].At, S[1].At, S[4].At, S[2].At};
+	for (int32 K = 0; K < 4; ++K)
+	{
+		const bool bOn = Cd[K] > .01f && std::hypot(Of[K].X - M.View.Eye.X, Of[K].Y - M.View.Eye.Y) < 45.f;
+		if (FindLights[K]->IsVisible() != bOn) FindLights[K]->SetVisibility(bOn);
+		if (bOn) FindLights[K]->SetIntensity(Cd[K]);
+	}
+	if (FindParts[Letter]->IsVisible() == S[2].bFound) FindParts[Letter]->SetVisibility(!S[2].bFound); // he has it in his pocket
+	CaseOpen = FMath::FInterpTo(CaseOpen, S[4].bFound ? 1.f : 0.f, M.WorldDt, 2.5f);
+	const auto On = [&](float X, float Y, float H) { return NRPlace::At(CX + Y, CY - X, CZ + H); }; // a point of the clock, which looks towards -x
+	FindParts[Door]->SetWorldTransform(FTransform(Front * NRTownTo::Turned('Z', -CaseOpen * 1.9f), On(-.15f, -.13f, -.20f)));
+	const float Hour = M.Game.Day.Hour - 5.f / 60.f; // it owes five minutes
+	FindParts[HandH]->SetWorldTransform(FTransform(Front * NRTownTo::Turned('Y', std::fmod(Hour, 12.f) / 12.f * TWO_PI), On(0.f, -.137f, 0.f)));
+	FindParts[HandM]->SetWorldTransform(FTransform(Front * NRTownTo::Turned('Y', std::fmod(Hour, 1.f) * TWO_PI), On(0.f, -.140f, 0.f)));
+}
+
 /** The ways in beside and before the shop: the ladder to the skylight at the wall where he climbs, the grate where he lifts it. Without them he climbed a bare wall and lifted a paving stone. */
 void ANRTown::ShowWays(const nrg::Moment& M)
 {

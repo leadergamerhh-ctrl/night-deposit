@@ -55,7 +55,7 @@ def bank(top, tower):
         for i in range(2):
             for j in range(5): s.box(a + .1 + i * .64, a + .66 + i * .64, .35, .4, .78 + j * .64, 1.3 + j * .64, "BldBronze", "b"); B.ball(s, .06, (a + .38 + i * .64, .34, 1.04 + j * .64), "BldGold", 8, 4)
         s.tube([(sg * .16, .36, 1.6), (sg * .16, .28, 1.65), (sg * .16, .28, 2.5), (sg * .16, .36, 2.55)], .03, "BldGold", 6)
-        B.turn(s, [(.3, 0), (.3, .1), (.14, .2), (.1, 2.2), (.2, 2.3), (.2, 2.36)], "BldBronze", (sg * 2.05, -.62, .4), 12); B.ball(s, .3, (sg * 2.05, -.62, 3.0), "BldShadeGlow", 14, 8)
+        B.turn(s, [(.3, 0), (.3, .1), (.14, .2), (.1, 2.2), (.2, 2.3), (.2, 2.36)], "BldBronze", (sg * 2.05, -.62, .4), 12); B.ball(s, .3, (sg * 2.05, -.62, 3.0), "BldShadeGlow", 32, 16)
     s.box(-1.5, 1.5, .3, .5, 4.0, 4.16, BR, "b"); s.box(-1.8, 1.8, -.5, 0, 5.2, 5.5, BR, "b"); s.box(-1.7, 1.7, -.42, -.1, 5.14, 5.2, "BldFoot", "t")
     for k in range(9): q = -80 + 20 * k; f = M("ray"); B.slab(f, [(-.03, .5), (.03, .5), (.1, 1.05), (-.1, 1.05)], -.06, 0, "BldGold" if k % 2 == 0 else BR); put(s, f, T(0, -.02, 5.5, ry=q))
     B.poly(s, [(.44 * math.cos(PI * k / 12), 5.5 + .44 * math.sin(PI * k / 12)) for k in range(13)], -.09, "BldGold")
