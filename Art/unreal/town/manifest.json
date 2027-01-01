@@ -5255,6 +5255,29 @@
    ],
    "bytes": 94508
   },
+  "SM_Pin_Board": {
+   "set": "pinboard",
+   "tris": 732,
+   "lo": [
+    -0.835,
+    -0.07,
+    -0.562
+   ],
+   "hi": [
+    0.835,
+    0.042,
+    2.76
+   ],
+   "materials": [
+    "M_TwnCork",
+    "M_BldWalnut",
+    "M_BldOak",
+    "M_Iron",
+    "M_Brass",
+    "M_BldRedSeat"
+   ],
+   "bytes": 37580
+  },
   "SM_Puff": {
    "set": "extra",
    "tris": 2,
@@ -9754,6 +9777,17 @@
    ],
    "roughness": 0.3,
    "metallic": 1,
+   "glow": 0
+  },
+  "M_TwnCork": {
+   "texture": null,
+   "color": [
+    0.36,
+    0.2,
+    0.095
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
    "glow": 0
   },
   "M_TwnCrate": {

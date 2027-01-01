@@ -1,5 +1,19 @@
 [
  {
+  "id": "board",
+  "part": "A pin board for planning a job",
+  "status": "working",
+  "now": "A cork board hangs over the planning table in the garage. What you find out about a job hangs there as a photo or a note: where the watchman walks, his key, the first number of the safe. You have five red pins, so you must choose. Two facts that fit together get a red string between them. One line below tells you what it does for you. You cannot use it in your game yet: that comes when the other chat has the rules ready.",
+  "url": "/_blob/1adc318b76d56aee4dac5e9b4bbfcae1"
+ },
+ {
+  "id": "graybank",
+  "part": "The bank, as plain gray boxes",
+  "status": "working",
+  "now": "This is a test, not how the bank will look. The next big job is a bank with a cellar, two floors and a roof. Before anyone paints it, a test player walked through it as plain boxes to see if the sizes are right. The stairs are wide enough, but only just. The rail upstairs is right. Two hallways look the same, so you could get lost there: they need colours and numbers. One hole in a floor was missing in the plan. All of this is now written down for the other chat.",
+  "url": "/_blob/b5a79ea0aa661115f7e0142fbe0e18d5"
+ },
+ {
   "id": "camera",
   "part": "A camera and a telephone tap in your hands",
   "status": "working",
@@ -40,19 +54,5 @@
   "status": "working",
   "now": "Canal Hardware is a real room now: paint, garden tools, a wall of little drawers, kegs of nails, and the till on the counter. Ackerly, Coats and Furs is the second one. The till, the boxes and the furs can disappear one by one. That is for the night you break in. Both shops are not in your game yet: they come in when the other chat puts them on the map.",
   "url": "/_blob/20f374f6c7076b29df54bcc2490496c8"
- },
- {
-  "id": "fixes",
-  "part": "Your garage grows, with a short film each time",
-  "status": "working",
-  "now": "The garage has five steps. At every new step a short film shows the whole room and then what is new: a stove, full shelves, trophies, and at last a shiny floor and your name in neon. When you buy a part of the Comet cafe, an old photo of you and your crew hangs on its wall. It is a real picture from the game. A new name in the city gets its own short music, but nobody has listened to it yet. Only testers can switch all this on so far: the other chat connects it next.",
-  "url": "/_blob/c73a5a9f5b98395a085b0158e98c860b"
- },
- {
-  "id": "money",
-  "part": "The page after a job, and your name in the city",
-  "status": "working",
-  "now": "After a job you will see one page: the money, how you share it with your crew, your name in Port Sorrow, your goals and what the crew thinks of you. A new name comes as a card on the screen. Every place in your garage says what you can do there, and the map shows the new shops with their hours. All of this was seen with test numbers only: the other chat connects the real money next. Nobody has listened to the new sounds yet.",
-  "url": "/_blob/5edb052b9e14d07cfe91b2987aaf1be7"
  }
 ]

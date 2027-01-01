@@ -9,6 +9,7 @@ class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class USceneCaptureComponent2D;
 class USpotLightComponent;
+class UStaticMeshComponent;
 class UTexture2D;
 class UTextureRenderTarget2D;
 struct FNRScreenInside;
@@ -49,6 +50,13 @@ private:
 	/** What he took with his own camera, the last one. */
 	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> PhotoShot;
 	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> PhotoPrint;
+	/** The pin board in the garage: what hangs on it, painted once whenever it changes. */
+	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> BoardShot;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> BoardFace;
+	TSharedPtr<FNRScreenInside> BoardIn;
+	TSharedPtr<SNRSheet> BoardSheet;
+	TSharedPtr<class FWidgetRenderer> BoardPaint;
+	void HangBoard();
 	UPROPERTY() TObjectPtr<USceneCaptureComponent2D> Lens;
 	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> FilmLights;
 	bool bFilmOn = false;

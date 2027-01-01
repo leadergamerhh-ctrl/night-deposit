@@ -7,12 +7,15 @@
 #include "Camera/CameraComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Components/SkyLightComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/Scene.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/Texture2D.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Fonts/CompositeFont.h"
 #include "Fonts/FontMeasure.h"
 #include "Fonts/SlateFontInfo.h"
@@ -31,6 +34,7 @@
 #include "Scalability.h"
 #include "Styling/CoreStyle.h"
 #include "Styling/SlateBrush.h"
+#include "Slate/WidgetRenderer.h"
 #include "Widgets/SLeafWidget.h"
 #include <iterator>
 #include <type_traits>
@@ -168,7 +172,7 @@ namespace
 
 TArray<FString> ANRScreen::Wanted()
 {
-	return {AssetPath(TEXT("M_Opening")), AssetPath(TEXT("M_Mood")), AssetPath(TEXT("M_Print"))};
+	return {AssetPath(TEXT("M_Opening")), AssetPath(TEXT("M_Mood")), AssetPath(TEXT("M_Print")), AssetPath(TEXT("M_Pinned"))};
 }
 
 FString ANRScreen::FontFile(int32 Font)
@@ -276,6 +280,7 @@ void ANRScreen::Begin(const FNRParts& All)
 		if (!I || !FSlateApplication::IsInitialized() || !FSlateApplication::Get().GetRenderer()) return float(Text.size()) * float(Size) * .4f;
 		return float(FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(FString(UTF8_TO_TCHAR(Text.c_str())), I->Font(F, Size)).X);
 	};
+	HangBoard();
 	if (UGameViewportClient* V = GetWorld()->GetGameViewport())
 	{
 		Sheet = SNew(SNRSheet, In);
@@ -291,6 +296,33 @@ void ANRScreen::End()
 	Scalability::SetQualityLevels(In->Before); // the editor keeps its own
 	if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.DynamicRes.OperationMode"))) V->Set(0, ECVF_SetByGameSetting);
 	if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(TEXT("r.LightMaxDrawDistanceScale"))) V->Set(In->LampsBefore, ECVF_SetByGameSetting);
+}
+
+/** Looks for the frame in the garage (Content/Python/nr_plan.py) and hangs a plane before its cork. Without the frame there is nothing to do. */
+void ANRScreen::HangBoard()
+{
+	AActor* Frame = nullptr;
+	for (TActorIterator<AActor> I(GetWorld()); I && !Frame; ++I) if (I->ActorHasTag(TEXT("NRPinBoard"))) Frame = *I;
+	UStaticMesh* const Plane = Frame ? LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane")) : nullptr;
+	UMaterialInstanceDynamic* const Look = Plane ? Dress(TEXT("M_Pinned")) : nullptr;
+	if (!Look) return;
+	BoardShot = Plate(960, 600);
+	Look->SetTextureParameterValue(TEXT("Shot"), ToRawPtr(BoardShot));
+	BoardFace = NewObject<UStaticMeshComponent>(Frame); // not of this screen: Unreal shows nothing that belongs to it
+	BoardFace->SetStaticMesh(Plane);
+	BoardFace->SetMaterial(0, Look);
+	BoardFace->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	BoardFace->SetCastShadow(false);
+	BoardFace->RegisterComponent();
+	// he reads it from the front, and the front of the frame looks to its own -y: right for him, down, and towards him
+	const FVector Front = Frame->GetActorRotation().RotateVector(FVector(0., 1., 0.)), Down(0., 0., -1.), Right = FVector::CrossProduct(Down, Front);
+	BoardFace->SetWorldTransform(FTransform(FMatrix(Right, Down, Front, FVector::ZeroVector).ToQuat(), Frame->GetActorLocation(), FVector(1.6, 1., 1.)));
+	BoardIn = MakeShared<FNRScreenInside>();
+	for (int32 K = 0; K < int32(nrs::EFont::Count); ++K) BoardIn->Fonts[K] = In->Fonts[K];
+	BoardIn->White = In->White;
+	BoardIn->Dots = FIntPoint(960, 600);
+	BoardIn->All.P.Measure = In->All.P.Measure;
+	BoardSheet = SNew(SNRSheet, BoardIn);
 }
 
 void ANRScreen::NewJob(const nrg::Moment& M)
@@ -401,6 +433,8 @@ static FAutoConsoleCommand GoText(TEXT("nr.Text"), TEXT("size of the words, 0.8 
 static FString PressIt; // nr.Press options: as if this line or button of the menu had been clicked (options, tab.Play, main, again ...), nr.Press pause: the pause
 static TArray<TArray<FString>> Says;
 static FAutoConsoleCommand GoDesk(TEXT("nr.Desk"), TEXT("guns, tools, bench, or shut: a page with goods to look at; then: row number, page 1 or -1, work slot kind: the move of the bench"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("desk ") + FString::Join(A, TEXT(" ")); }));
+static nr::Notebook TryBook; // nr.Board: what he would know, by the rules themselves
+static FAutoConsoleCommand GoBoard(TEXT("nr.Board"), TEXT("bits of the facts he knows, 0 to 4095, [card he looks at] [-1: only on the board in the garage]; without a number the page is put away"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("board ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoOwn(TEXT("nr.Own"), TEXT("name value who, such as RankUp 3, MoneyIn 55, GoalDone 2 2, ShopFound 0 4: says what the rules will say"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { Says.Add(A); }));
 static FAutoConsoleCommand GoPurse(TEXT("nr.Purse"), TEXT("carried dirty clean name home business: numbers in place of those of the rules; without numbers the rules again"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("purse ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoBare(TEXT("nr.Bare"), TEXT("1: no signs and words over the picture, for photographs"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("bare ") + FString::Join(A, TEXT(" ")); }));
@@ -479,6 +513,19 @@ void ANRScreen::Show(const nrg::Moment& M)
 		nr::Pt At{N(1), N(2)}, To = At + nr::Pt{0.f, 5.f};
 		const bool bNook = L[0] == TEXT("nook");
 		if (L[0] == TEXT("bare")) { W.Hud.bBare = N(1) > 0.f; return; }
+		if (L[0] == TEXT("board"))
+		{
+			nrs::BoardShow& B = W.Board;
+			if (L.Num() < 2) { B.bOn = false; return; }
+			TryBook = nr::Notebook();
+			for (int32 K = 0; K < nr::FactCount; ++K) if (int32(N(1)) >> K & 1) { TryBook.Learn(nr::ESpied(K), 10); if (nr::ESpied(K) == nr::ESpied::Cash) TryBook.CashNight = 10; }
+			TryBook.Hang(10);
+			B = nrs::BoardShow::Of(TryBook, 10);
+			B.Pick = L.IsValidIndex(2) ? int32(N(2)) : -1;
+			if (L.IsValidIndex(3)) B.bOn = false;
+			UE_LOG(LogNRScreen, Display, TEXT("NR_BOARD knows %d, hung %d, pins %d"), B.Known, B.Hung, B.Pins());
+			return;
+		}
 		if (L[0] == TEXT("places")) { W.Hud.bTryPlaces = N(1) > 0.f; return; }
 		if (L[0] == TEXT("purse"))
 		{
@@ -596,7 +643,7 @@ void ANRScreen::Show(const nrg::Moment& M)
 	In->Dots = FIntPoint(X, Y);
 
 	nrs::Hands H;
-	if (G.Menu() || G.Desk.Open())
+	if (G.Menu() || G.Desk.Open() || W.Board.bOn)
 	{
 		float MX = -1.f, MY = -1.f;
 		if (PC->GetMousePosition(MX, MY)) { H.X = MX; H.Y = MY; }
@@ -632,6 +679,24 @@ void ANRScreen::Show(const nrg::Moment& M)
 	if (nrh::Pocket_.bShoot) { nrh::Pocket_.bShoot = nrh::Pocket_.bEvery; Shoot(ToRawPtr(PhotoShot), M, false, .35f); }
 	if (M.bPhoto) { Shoot(ToRawPtr(NewsShot), M, false); W.Menu.bNewsPicture = true; }
 
+#if !UE_BUILD_SHIPPING
+	if (W.Board.bOn && H.bClick) // testers: a click hangs a card or takes it down, as the rules allow it
+		if (const int32 K = W.Pins.Under({H.X / W.P.K, H.Y / W.P.K}); K >= 0) { TryBook.Pin(nr::ESpied(K), 10); W.Board = nrs::BoardShow::Of(TryBook, 10); W.Board.Pick = K; }
+#endif
+	if (BoardFace && BoardIn)
+	{
+		static std::string Was; std::string Now(1, '+'); // painted anew only when something on it has changed
+		for (int32 K = 0; K < nr::FactCount; ++K) Now += W.Board.Has(K) ? char('a' + W.Board.Left[K] + (W.Board.Hangs(K) ? 12 : 0)) : '.';
+		if (BoardIn->All.P.List.empty() || Was != Now)
+		{
+			Was = Now;
+			nrs::Sheet& P = BoardIn->All.P; nrs::BoardShow Small = W.Board; Small.Pick = -1;
+			P.Begin(960, 600, G.Opt, false);
+			BoardIn->All.Pins.Draw(P, {0.f, 0.f, P.W, P.H}, Small, false);
+			if (!BoardPaint) BoardPaint = MakeShared<FWidgetRenderer>(false); // the texture itself turns light into picture values
+			BoardPaint->DrawWidget(ToRawPtr(BoardShot), BoardSheet.ToSharedRef(), FVector2D(960., 600.), 0.f);
+		}
+	}
 	W.Frame(G, M, H, X, Y, GetWorld()->GetDeltaSeconds(), PC->Pictures());
 	if (Parts->Sound)
 		for (const char* Name : W.Menu.Clicks) Parts->Sound->Click(FName(UTF8_TO_TCHAR(Name)));

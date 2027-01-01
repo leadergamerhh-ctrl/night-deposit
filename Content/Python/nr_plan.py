@@ -355,7 +355,7 @@ BACKS = (("Hardware", -66.54, -32.2, 0, "E"), ("Coats", 26.4, -32.2, 0, "G"), ("
 SHELF = ((-.27, .98, .665), (.27, .98, .665), (-.27, .98, 1.165), (.27, .98, 1.165))
 
 
-DOG = (78.0, -43.4)                                       # where he lies, DogAt in Core/NRStores.h; the ring of his chain is in the wall of the garage
+DOG = (71.5, -36.5)                                       # where he lies, DogAt in Core/NRStores.h; the ring of his chain is in the wall of the garage
 
 
 def dog_things(d=None):
@@ -363,7 +363,7 @@ def dog_things(d=None):
     if not there("Coats", d): return []
     one = lambda n, tag: put(f"SM_Dog_{n}", *DOG, .3, 0, tags=("NRDog", tag))
     out = [one(n, n) for n in ("Body", "Neck", "Head", "Lids", "Jaw", "Tail", "Tip", "Sausage")] + [one(n, f"{n}{k}") for n in ("Arm", "Fore", "Paw", "Thigh", "Shank", "Foot") for k in (0, 1)] + [one("Chain", f"Link{k}") for k in range(16)]
-    return out + [put("SM_Dog_Yard", 74.96, -43.4, 0, 0, tags=("NRDogYard",)), put("SM_Dog_Sack", *DOG, .012, 20, tags=("NRDogYard",))]
+    return out + [put("SM_Dog_Yard", 73.0, -37.32, 0, 90, tags=("NRDogYard",)), put("SM_Dog_Sack", *DOG, .012, 8, tags=("NRDogYard",))]
 
 
 def at_back(k, x, y):
@@ -420,6 +420,7 @@ def home_things(man, always=False):
         for k, q in enumerate(q for q in load()["props"] if q["n"] == "SM_Newsstand"):  # the boards of the newsstands, after one at night
             for s, n in ((1, "Shut"), (2, "Pried")): show(f"SM_News_{n}", q["x"], q["y"], 0, q["yaw"], f"Q{s}", "Only")
         if there("Box"):
+            out.append(put("SM_Pin_Board", HOME[0] + 5.75, HOME[1] - 4.20, 1.93, 180, tags=("NRPinBoard",)))
             show("SM_Booth_Receiver", 8.9, -2.95, 0, 0, "X0", "Only")
             for k, (x, y, a) in enumerate(TAPS): out.append(put("SM_Spy_Line", x, y, 1.5, a, tags=("NRBack",))); show("SM_Spy_Tap", x, y, 1.5, a, f"V{k + 1}", "Only")
             out.append(put("SM_Ticket_Booth", 13.7, 0, 0, 0, tags=("NRBack",))); out.append(put("SM_Ticket_Roll", 13.7, 0, 0, 0, tags=("NRBack",))); show("SM_Ticket_Money", 13.7, 0, 0, 0, "M1")
@@ -478,7 +479,7 @@ def town_lights(d):
             if o["kind"] in ("room", "sign", "neon") and abs(o["x"] - COMET[1]) < 5 and -1.5 < o["y"] - COMET[2] < 4.2 and o["z"] < 4: o["store"] = len(STORES)
         out.append(dict(x=-66.54, y=-20.30, z=1.98, color=(1, .74, .46), cd=2.6, radius=3, kind="room", far=40, store=0, when="Shut"))  # the globe over the door of the hardware shop, on the card "Closed"
         out += [dict(x=COMET[1] + u, y=COMET[2] + v, z=z, color=(1, .66, .34), cd=cd, radius=r, kind="room", far=40, store=len(STORES), when="Shut") for u, v, z, cd, r in COMET[4]]
-        if there("Coats", d): out.append(dict(x=75.75, y=-43.4, z=1.9, color=(1, .70, .40), cd=16, radius=7.5, kind="sign", far=45))  # over the name of the dog
+        if there("Coats", d): out.append(dict(x=73.0, y=-36.55, z=1.9, color=(1, .70, .40), cd=16, radius=7.5, kind="sign", far=45))  # over the name of the dog
         if there("Coats", d):  # the back doors: the lamp beside each, the bulb in the two store rooms, and the window over the door once somebody is awake
             for k in range(4):
                 (x, y), (u, v) = at_back(k, -.86, -.62), at_back(k, 0, -.70)

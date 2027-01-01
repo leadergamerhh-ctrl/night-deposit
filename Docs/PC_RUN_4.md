@@ -1493,7 +1493,7 @@ Checks on the normal map at 15:22: build and import passed, 16 tests: 15 clean, 
 
 Seen in the game on the trial map (`NR_STEP3=1`) with the tester commands. In the normal game the dog, the booth and the boards do not show yet, looked at again at 2 h.
 
-**The dog, `nr.Dog 0..5`** (`Art/dog.py`, `Game/NRTownDog.cpp`). He lies, lifts his head, stands, barks, eats the sausage, sleeps. All six seen by day and at 23 h. He walks back to his blanket before he lies down. The chain hangs from a ring in the wall at (74.99, -43.4). Without a number he goes by distance: under 8 m he lifts his head, under 3.4 m he stands. **30.8 ms** while he barks by day.
+**The dog, `nr.Dog 0..5`** (`Art/dog.py`, `Game/NRTownDog.cpp`). He lies, lifts his head, stands, barks, eats the sausage, sleeps. All six seen by day and at 23 h. He walks back to his blanket before he lies down. The chain hangs from a ring in the wall (first at (74.99, -43.4), since 16:50 beside the gate, see below). Without a number he goes by distance: under 8 m he lifts his head, under 3.4 m he stands. **30.8 ms** while he barks by day.
 
 **The ticket box, `nr.Box 0..2 [people who wait 0..3] [1: money gone]`** (`Art/ticketbox.py`). A booth in the mouth of the lobby. The cashier sells, looks up when he stands before her, or counts at the shelf with her back to the street. Seen: all three, the queue of three, the board with 8 PM and 10 PM, the money gone. **30.1 ms** before the glass. The old painted ticket window beside it is shut with a blind.
 
@@ -1546,9 +1546,54 @@ Repaired after looking: the lens looked the wrong way, one hardly saw the hands 
 
 Checks on the normal map at 16:33: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
 
-## Where I stopped (2027-01-01, 16:35 Eastern)
+## The dog at the gate, and parked cars that roll (2027-01-01, 16:40 to 16:50)
 
-Points 1 to 7 of step 3 are done. **Next:** point 8, the pin board; then the rest of its list and the small jail of step 4. "Step 2 is joined" goes before all of it when it comes.
+- **The dog lies at `DogAt` (71.5, -36.5)**, the ring is in the wall at (73.0, -37.27), the lamp over it. Looked at by 15 h and 23 h: he lies, barks and sleeps there and nothing stands in his way. One can see him from the alley at (74.5, -33.6) and (69, -35.9). 30.8 ms while he barks. **`DogAt` can stay as it is.**
+- **Parked cars.** A taxi pushed two parked cars in a row (28.4 and 35.2 on its lane). When the gas was let go all three rolled on for 3 to 4 m, straight, and stood still. No sliding sideways, no shaking.
+
+## Step 3, point 8: the pin board (2027-01-01, 16:40 to 17:10)
+
+![The page with five pins, two facts joined by a string, the empty board with its newspaper, the board over the planning table](pc_pictures/s69_pin_board.jpg)
+
+One drawing, two places: 1.6 x 1.0 m over the planning table (`Art/pinboard.py`) and the same as a page (`Game/NRScreenBoard.h`). `nr.Board bits [which card] [-1: only the board in the garage]` uses the rules' own `nr::Notebook`.
+
+- Twelve places, photographs or lined notes each with a small drawing, five red pins, grey ones for what is known but not chosen, strokes for the nights that are left or "tonight only", a string with its name between two facts that belong together, and one line "With this: ...".
+- Empty it has a newspaper cutting about Moreau's safe and the line "Tonight as always."
+- It is drawn again only when something changes. At the table **30.1 ms**.
+- Repaired after looking: a word ran off its card, the newspaper was blank behind the cards, the board in the garage was first empty and then much too bright.
+- Seen with the normal letters and with the bigger ones (`nr.Text 1.4`). From the table one reads which cards hang there and which are pinned; the small print needs the page. A click on a card pins it or takes it down; that was not tried by hand. **Not looked at in 1280 x 720, and the darker paint was not photographed again.**
+
+**For the Creative engineer:** `BoardShow::Of(Notebook, night)` fills it, `Pins.Under(mouse)` says which card, `Board.Pick` is the one that is marked; the rules decide whether it may be pinned. E at the table opens it. Until then it only shows on the trial map (`NR_STEP3=1`) and with the command.
+
+## Step 5, point 1: the gray house of the bank (2027-01-01, 17:00 to 17:06)
+
+![Stairs, the view over the rail, behind the counter, the two corridors that look the same, the roof](pc_pictures/s70_gray_bank.jpg)
+
+Built from your drawing and section 15: 511 plain boxes, `Content/Python/nr_rope_gray.py`, map `/Game/NickelRain/Trial/L_RopeGray`, no part of the game. Walked from the cellar to the roof and back down one floor. **How:** the walking man of version 1, set to 0.54 m wide, eye at 1.62 and 0.98 m, led by a script. The rules did not run there, nobody had a bag in the hand, and the others were dolls that stand still.
+
+**1. Are stairs of 2.5 m wide enough? Yes, but only just.**
+- A lane is 1.25 m, less a 5 cm rail: 1.20 m. With a doll 0.54 m wide at the wall the man of 0.54 m gets past, 12 cm are left. Tried on both stairs.
+- With 0.68 m instead of 0.54 he is stuck, on both. So **a bag must not make anybody wider on stairs**, and whoever comes the other way must walk or stand at the wall. In the middle of the lane he shuts it.
+- If that cannot be promised: 2.8 m instead of 2.5.
+
+**2. Is the rail right at 1.0 m? Yes, keep it.** Tried at 0.9, 1.0 and 1.1.
+- Standing one sees the whole hall but for the 3 m just below. At 1.1 a man in the middle of the hall is gone, at 0.9 one sees him to the chest, at 1.0 his head.
+- Crouched (eye 0.98) one sees nothing of the hall, only the tall windows, and from the hall nobody sees him. It is cover like the counter.
+
+**3. Does one always know where one is? No: not in the two corridors at the back stairs.** Ground floor and upper floor give the same picture: the same doors, the same cupboard at the end. Hall, gallery, cellar and roof are clear at once. I can paint a big floor number on each landing and give each floor its own colour up to the hip. It would help if one of the two corridors had its first door on the other side.
+
+**What else shows only when one walks it**
+- **A hole is missing upstairs at the west stairs.** Over the lane that goes up, the plan has floor (u 0.35 to 1.6, w 7.45 to 11.65). Then only 1.4 m are left over the landing and he hits his head. I left it open, with a rail at w 7.45. In the tables: nobody can walk there.
+- **Behind the counter** the way between counter and desks is 1.6 m, good to move in. But from the door at the east end one man shoots down its whole length, and of the three desks only the last is high enough to hide behind. Please raise the middle one (u 5.2 to 6.6) to 1.1 as well.
+- **Gallery:** beside the two cupboards 1.0 m is left, so two men do not pass there.
+- **Cellar corridor:** 1.4 m, no trouble. From its door one sees the thick wall and the buttress, not the vault; the door of the vault comes as a surprise four steps later. I would keep that.
+- **Under the west stairs in the cellar** is a dark corner, 1.25 m wide and 4.2 m deep. It is a hiding place by itself, or it must be walled up.
+
+Checks on the normal map at 17:12, with the dog and the board: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
+
+## Where I stopped (2027-01-01, 17:15 Eastern)
+
+Points 1 to 8 of step 3 and the gray house of step 5 are done. **Next:** points 9 to 16 of step 3, then the small jail of step 4. "Step 2 is joined" goes before all of it when it comes.
 
 ## Still open
 
