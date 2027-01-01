@@ -182,8 +182,15 @@ static void Boxed_() { // held by a squad car: whoever hops out and in again is 
 static void View_() { // the view behind the car opens with the speed, leans in a turn and shakes after a hit (a comment in the middle of the line once swallowed all three)
 	Bench B(true); B.Sit(EAuto::Getaway, false); for (int K = 0; K < 240; ++K) B.Go(0.f); T(B.D->Cam.Fov < 62.f); for (int K = 0; K < 900 && B.Car().Speed() < 20.f; ++K) B.Go(1.f); for (int K = 0; K < 90; ++K) B.Hold(20.f, 0.f); T(B.D->Cam.Fov > 70.f); for (int K = 0; K < 40; ++K) B.Hold(20.f, 0.5f); T(std::fabs(B.D->Cam.Roll) > 0.005f); B.Car().Impact = 6.f; B.Go(0.f); T(B.D->Cam.Shake > 0.2f);
 }
+static void Pushing() { // Quay Road, the real run of 2027-01-01: full gas, a hurt engine and eight bags behind two parked cars in a row. He pushes them out of the way, he does not creep behind them at walking pace
+	float Worst[2] = {}; int Runs = 0, Far = 0; for (int Law = 0; Law < 2; ++Law) for (const float X : {-101.6f, -101.f, -100.4f}) for (const float Turn : {-0.35f, 0.f, 0.35f, 0.7f}) {
+		Bench B(false, true); Drive& D = *B.D; { Auto& C = B.Sit(EAuto::Getaway, true, {X, 11.5f}, Turn); C.Health = 0.28f; C.Bags = 8; } if (Law) for (int K = 0; K < 2; ++K) { Auto& O = D.Cars[size_t(D.AddCar(EAuto::Squad, {K ? -98.f : -101.f, 4.5f - 6.5f * float(K)}, 0.f, EDriver::Police))]; O.Crew = 2; }
+		++Runs; float Slow = 0.f; for (int K = 0; K < 60 * 25 && D.Mine >= 0; ++K) { if (Law) { D.Heat = 3; D.Known = 1.f; } const Auto& C = B.Car(); if (C.At.Y > 41.5f) { ++Far; break; } const Pt To = Pt{-97.5f, C.At.Y + 12.f} - C.At, F = Ahead(C.Yaw); B.Go(1.f, std::clamp(2.f * std::atan2(Cross(F, To), Dot(F, To)), -1.f, 1.f)); if (D.Mine < 0) { ++Far; break; } Slow = Len(B.Car().V) < 2.5f ? Slow + H : 0.f; Worst[Law] = std::max(Worst[Law], Slow); } }
+	std::printf("full gas behind two parked cars: %d tries, %d of them 30 m on or held by the police, longest under 2.5 m/s %.1f s alone, %.1f s with the police behind him\n", Runs, Far, double(Worst[0]), double(Worst[1])); T(Far == Runs); T(Worst[0] < 6.f); T(Worst[1] < 10.f);
+	Bench B(true); Drive& D = *B.D; B.Sit(EAuto::Getaway, false); const int I = D.AddCar(EAuto::Sedan, {0.f, 5.6f}, 0.f, EDriver::None); for (int K = 0; K < 60 * 4; ++K) B.Go(1.f); const Pt A = D.Cars[size_t(I)].At; const float V = D.Cars[size_t(I)].Speed(); for (int K = 0; K < 60 * 6; ++K) B.Go(-1.f); T(A.Y > 12.f); T(D.Cars[size_t(I)].bSleep); T(D.Cars[size_t(I)].At.Dist(A) < 2.f + V * V / 5.f); // nobody pushes any more: its brake is on again
+}
 int main(int Argc, char** Argv) {
 	Bench Field(true); Table(Field); if (Argc > 1 && !std::strcmp(Argv[1], "--table")) return 0; std::printf("\n");
-	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Wedged(); Blind(); Touching(); Standing(); Gray(); Corner(); NookTest(); Penned(); Halfway(); Doors(); Boxed_(); View_();
+	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Wedged(); Blind(); Touching(); Standing(); Gray(); Corner(); NookTest(); Penned(); Halfway(); Doors(); Boxed_(); View_(); Pushing();
 	std::printf("drive_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }
