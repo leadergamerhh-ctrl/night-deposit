@@ -6,6 +6,7 @@
 #include "Trial/NRTrialMath.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
+#include "Components/SkyLightComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/Scene.h"
@@ -303,9 +304,13 @@ void ANRScreen::Shoot(UTextureRenderTarget2D* On, const nrg::Moment& M, bool bSh
 	if (Parts->Eye->Camera) Lens->PostProcessSettings = Parts->Eye->Camera->PostProcessSettings;
 	Lens->PostProcessSettings.WeightedBlendables.Array.Reset(); // what he feels is not in the photo
 	Lens->PostProcessSettings.bOverride_AutoExposureBias = true;
-	Lens->PostProcessSettings.AutoExposureBias = (Parts->Town ? Parts->Town->Stops() : 0.f) + (bShop ? 0.f : .5f); // paper swallows light
+	Lens->PostProcessSettings.AutoExposureBias = (Parts->Town ? Parts->Town->Stops() : 0.f) + (bShop ? 1.3f * FMath::Clamp(1.f - M.Game.Day.Sun * 2.f, 0.f, 1.f) : .5f); // paper swallows light, and the lamps alone do not fill the street
 	Lens->PostProcessBlendWeight = 1.f;
+	USkyLightComponent* const Sky = Parts->Town ? Parts->Town->SkyLamp() : nullptr; // nothing keeps the light of the sky from a wet road in a photo, and it looked like snow
+	const float Full = Sky ? Sky->Intensity : 0.f;
+	if (Sky) Sky->SetIntensity(Full * FMath::Lerp(.85f, .30f, FMath::Clamp(M.Game.Day.Sun * 4.f, 0.f, 1.f)));
 	Lens->CaptureScene();
+	if (Sky) Sky->SetIntensity(Full);
 }
 
 void ANRScreen::Feel()

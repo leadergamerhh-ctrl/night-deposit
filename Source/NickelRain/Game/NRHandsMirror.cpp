@@ -29,17 +29,27 @@ void ANRHands::HangMirror()
 	UMaterialInterface* Look = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/NickelRain/Hands/M_Hands_Mirror.M_Hands_Mirror"));
 	UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
 	if (!Look || !Plane) return; // then the bright plate stays
-	Glass = NewObject<UStaticMeshComponent>(this);
-	Glass->SetMobility(EComponentMobility::Movable);
-	Glass->SetStaticMesh(Plane);
-	Glass->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Glass->SetCastShadow(false);
-	Glass->SetReceivesDecals(false);
-	Glass->SetVisibility(false);
-	Glass->SetupAttachment(RootComponent);
-	Glass->RegisterComponent();
+	const auto Hang = [this](UStaticMesh* Mesh_, UMaterialInterface* Look_)
+	{
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetStaticMesh(Mesh_);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetCastShadow(false);
+		C->SetReceivesDecals(false);
+		C->SetVisibility(false);
+		C->SetupAttachment(RootComponent);
+		C->RegisterComponent();
+		C->SetMaterial(0, Look_);
+		return C;
+	};
 	GlassLook = UMaterialInstanceDynamic::Create(Look, this);
-	Glass->SetMaterial(0, GlassLook);
+	Glass = Hang(Plane, GlassLook);
+	DoorLook = UMaterialInstanceDynamic::Create(Look, this);
+	DoorLook->SetScalarParameterValue(TEXT("Side"), 1.f);
+	DoorGlass = Hang(Plane, DoorLook);
+	if (UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")))
+		if (UMaterialInterface* Dark = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/NickelRain/Hands/M_FX_Cord.M_FX_Cord"))) Needle = Hang(Cube, Dark);
 }
 
 void ANRHands::ShowMirror(const nrg::Moment& M)
@@ -47,15 +57,34 @@ void ANRHands::ShowMirror(const nrg::Moment& M)
 	if (!Glass) return;
 	const nrg::CarPic* C = M.View.bCabin ? M.S.Car() : nullptr;
 	if ((C != nullptr) != Glass->IsVisible()) Glass->SetVisibility(C != nullptr);
+	const bool bTruck = C && C->Model == nr::EAuto::Truck;
+	DoorGlass->SetVisibility(C && !bTruck);
+	if (Needle) Needle->SetVisibility(C != nullptr);
 	if (!C) { MirrorIn = 0.f; return; }
-	const bool bTruck = C->Model == nr::EAuto::Truck; // its window is higher and wider (fittings in Art/kit/vehicles.py)
+	if (Needle)
+	{ // the middle of the dial and its scale: fittings in Art/kit/vehicles.py. 80 miles an hour is the last mark, as on the screen
+		const double Mph = FMath::Clamp(FMath::Abs(double(C->Speed)) * 2.237, 0., 80.), Turn = FMath::DegreesToRadians(130. - 260. * Mph / 80.), DX = bTruck ? .6335 : .5635, DY = bTruck ? .4232 : .36, DZ = bTruck ? 1.237 : .975, Long = .062;
+		const auto On = [&](double D) { return OnCar(*C, DX, DY + FMath::Sin(Turn) * D * Long, DZ + FMath::Cos(Turn) * D * Long); };
+		const FVector Tail = On(-.22), Tip = On(.78), Out = (OnCar(*C, DX - 1, DY, DZ) - OnCar(*C, DX, DY, DZ)).GetSafeNormal();
+		Needle->SetWorldTransform(FTransform(FRotationMatrix::MakeFromXZ(Tip - Tail, Out).ToQuat(), (Tail + Tip) * .5, FVector(FVector::Dist(Tail, Tip) * .01, .0028, .0012)));
+	}
+	// its window is higher and wider (fittings in Art/kit/vehicles.py)
 	const double X = bTruck ? .498 : .4435, Y = bTruck ? .022 : 0., Z = bTruck ? 1.7745 : 1.4475, Wide = bTruck ? .2251 : .201, High = .057;
 	const FVector Mid = OnCar(*C, X, Y, Z), Ahead = (OnCar(*C, X + 1, Y, Z) - Mid).GetSafeNormal(), Right = (OnCar(*C, X, Y - 1, Z) - Mid).GetSafeNormal(), Down = (OnCar(*C, X, Y, Z - 1) - Mid).GetSafeNormal();
 	Glass->SetWorldTransform(FTransform(FRotationMatrix::MakeFromXY(Right, Down).ToQuat(), Mid, FVector(Wide, High, 1.)));
-	GlassLook->SetScalarParameterValue(TEXT("Cabin"), FMath::Lerp(.012f, .05f, FMath::Clamp(M.Game.Day.Sun, 0.f, 1.f)));
-	GlassLook->SetScalarParameterValue(TEXT("Gain"), FMath::Lerp(2.6f, 1.5f, FMath::Clamp(M.Game.Day.Sun, 0.f, 1.f)));
+	if (!bTruck)
+	{
+		const FVector At = OnCar(*C, .5045, .8989, 1.185), To = (OnCar(*C, .5045 - .18, .8989 - 1, 1.185) - At).GetSafeNormal();
+		DoorGlass->SetWorldTransform(FTransform(FRotationMatrix::MakeFromXY(To, Down).ToQuat(), At, FVector(.1, .1, 1.)));
+	}
+	for (UMaterialInstanceDynamic* L : {ToRawPtr(GlassLook), ToRawPtr(DoorLook)})
+	{
+		L->SetScalarParameterValue(TEXT("Cabin"), FMath::Lerp(.012f, .05f, FMath::Clamp(M.Game.Day.Sun, 0.f, 1.f)));
+		L->SetScalarParameterValue(TEXT("Gain"), FMath::Lerp(2.6f, 1.5f, FMath::Clamp(M.Game.Day.Sun, 0.f, 1.f)));
+	}
 	const bool bLive = M.Opt.Quality > 0; // the lowest quality keeps a dark glass: a second look costs time
 	GlassLook->SetScalarParameterValue(TEXT("Live"), bLive ? 1.f : 0.f);
+	DoorLook->SetScalarParameterValue(TEXT("Live"), bLive ? 1.f : 0.f);
 	if (!bLive) return;
 	if (!Back)
 	{
@@ -65,6 +94,7 @@ void ANRHands::ShowMirror(const nrg::Moment& M)
 		Behind->InitAutoFormat(MirrorX, MirrorY);
 		Behind->UpdateResourceImmediate(true);
 		GlassLook->SetTextureParameterValue(TEXT("Shot"), ToRawPtr(Behind));
+		DoorLook->SetTextureParameterValue(TEXT("Shot"), ToRawPtr(Behind));
 		Back = NewObject<USceneCaptureComponent2D>(this);
 		Back->bCaptureEveryFrame = false;
 		Back->bCaptureOnMovement = false;

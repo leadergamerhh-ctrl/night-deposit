@@ -1305,7 +1305,23 @@ Weakest three, repaired and looked at again:
 
 Speed on Canal Street at 2 pm: 30.4 ms without the map, 31.1 ms with it. 16 tests: 15 clean, the known warning, 0 failed. `check_solid` and `view_shapes` passed. Not looked at in this round: the drive, the tools, the menus.
 
-## Where I stopped (2027-01-01, 11:22 Eastern)
+## Round on my own parts: the seat of the car, the photo on the board, the garage at dusk (2027-01-01, 11:22 to 11:45)
+
+No new list, no "split of step 2" on `main` at 11:22. Looked at: a drive at 7:10 pm from the seat and from behind (Canal Street, Union Avenue, Chandler Street), the pause, the board, the garage. Picture `s52_seat_photo.jpg` (seat before and after, board before and after).
+
+1. **The seat:** the needle on the board never moved, and the round mirror at the door was a grey plate. The needle follows the speed now (0 to 80, as on the screen; compared at 0, 2 and 20), and the door mirror shows the outer part of the same look back as the one inside, so it costs no second look (`NRHandsMirror.cpp`, `M_Hands_Mirror` with `Side`). The painted needle has the material of the still steering wheel, which is gone for an eye right before it: five car bodies made again.
+2. **The photo of the shop on the board:** its wet road looked like snow, by day and in the evening. The camera takes it with a share of the sky's light, and longer at night. Seen at 10 pm, 7:10 pm and noon; at noon the road is still pale.
+3. **The garage window** was white at 7:10 pm with night behind it. It follows the evening now. Seen at 7:10 pm, 10 pm and noon.
+
+Speed at 7:10 pm in the parked car: 30.2 ms from behind, 30.5 ms from the seat. 16 tests: 15 clean, the known warning, 0 failed. `check_solid` and `view_shapes` passed.
+
+**Not seen:** the needle in the lorry (its place is worked out from the model; its door mirror stays plain). The photo in the newspaper, which goes through the same camera. The pages of the settings.
+
+**For the Creative engineer (`Trial/`, the driver's eye):** from the seat the windscreen is a narrow strip, about a quarter of the height, under much roof. An eye a hand's breadth further ahead would show more street. I did not touch it, the file is yours.
+
+**For testers:** hold keys in menus only for `.01` s (`tap Enter .01`). The console's `+key` presses anew with every picture; a longer tap went from "To the garage" straight through the board into a loud job. A real keyboard was not tried.
+
+## Where I stopped (2027-01-01, 11:45 Eastern)
 
 Done: the list of "late morning", as far as it goes without the new rules.
 

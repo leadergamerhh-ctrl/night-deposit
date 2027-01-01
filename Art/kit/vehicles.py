@@ -907,7 +907,8 @@ def fittings(m, rear=True):
         face = lambda a, d, x=None: ((.5705 - .005 * (r > .05) if x is None else x), y + math.sin(a) * d * r, .975 + math.cos(a) * d * r); big = r > .05
         for k in range(21 if big else 9):                                  # marks round the dial, every other one long
             a = math.radians(130 - 260 * k / (20 if big else 8)); long = k % 2 == 0; m.rod([face(a, .92), face(a, .74 if long else .83)], .0011 if long else .0007, "VhGap", 4)
-        a = math.radians(118 if big else 40); m.rod([face(a + math.pi, .20), face(a, .70)], .0013 if big else .001, "VhGap", 4); m.rev([(r * .10, 0), (r * .09, .003), (0, .004)], "VhGap", face(0, 0, .5715 - .005 * big), (-1, 0, .05), 12)
+        a = math.radians(118 if big else 40); m.rod([face(a + math.pi, .20), face(a, .70)], .0013 if big else .001, "VhHelm" if big else "VhGap", 4);  # VhHelm: gone for the driver, for whom NRHandsMirror.cpp moves a needle
+        m.rev([(r * .10, 0), (r * .09, .003), (0, .004)], "VhGap", face(0, 0, .5715 - .005 * big), (-1, 0, .05), 12)
         m.rev([(r * 1.22, -.006), (r * 1.20, .004), (r * 1.10, .011), (r * 1.02, .009), (r, .002)], "VhChrome", (.578 - .005 * (r > .05), y, .975), (-1, 0, .05), 28)
     m.rbox(.572, .582, -.12, .10, .90, 1.02, "VhChrome", .004)
     for z in (.872, 1.052): m.sweep([(.5785 if z < 1 else .5795, y, z) for y in np.linspace(-.63, .63, 7)], (-1, 0, .1), [(-.004, -.003), (-.003, .003), (0, .0045), (.003, .003), (.004, -.003)], "VhChrome", caps=True)   # two bright lines along the board
