@@ -1458,14 +1458,38 @@ With this **point 1 is done**, as far as it can be seen without the rules.
 
 **Again at 14:50 with Halloran:** the 16 tests 15 clean, 1 known warning, 0 failed; `check_solid`, `view_shapes`, `check_doors`, `check_ways` passed.
 
-## Where I stopped (2027-01-01, 14:55 Eastern)
+## Step 3, point 2: the four back doors (2027-01-01, 14:55 to 15:25)
 
-Done: every point of the list of step 2, seen with the numbers of a tester. The list of step 3 is begun (rule 18: the steps overlap).
+![Halloran pried with the bell wire whole, the lock at Ackerly, the storeroom behind Ackerly, the yard with one piece gone](pc_pictures/s66_backdoors.jpg)
 
-**Next, in this order:**
+Seen in the game at 22 and 23 h, on the trial map (`NR_STEP3=1`). In the normal game nothing has changed yet: the doors and the holes in the walls appear together with the rooms.
 
-1. The list of step 3: Canal Hardware as a real room, Halloran, then the back doors and the rest in order.
-2. Step 2 again with the real rules, when they send their numbers.
+| Door | Middle of the door | What is behind it |
+|---|---|---|
+| Canal Hardware | (-66.54, -32.2) | the real storeroom, then the shop with till and boxes |
+| Ackerly | (26.4, -32.2) | the real workroom, then the shop with the four furs |
+| Halloran | (28.4, 36.24) | a store room 1.2 m deep: two table radios, two walnut sets |
+| Low Tide Salvage | (69.0, -37.32) | a store 1.2 m deep: car lamp, coil of copper, ship's bell, starter |
+
+- Each door has three states: shut, pried (a hand wide open, the lock hangs, torn wood at Ackerly and Canal Hardware, bright scratches on steel at the other two) and open. Above each a window that lights up. At Halloran the bell right above the door, its wire left of the door at 1.4 m, whole or cut.
+- To try: `nr.Back hardware|coats|radio|scrap GONE DOOR AWAKE WIRE`. GONE: 0 to 4 pieces. DOOR: 0 shut, 1 pried, 2 open; left out: open as soon as a piece is gone. AWAKE: 1. WIRE: 1 cut, only for radio.
+- Cost where he stands (limit 35 ms): Ackerly 31.0 then 28.4, hardware 31.0, Halloran 31.7, yard 30.5, in front of the furs 31.2.
+- Repaired after looking: the splinters were large yellow triangles, the cartons glowed white, the pipe of an old lamp ran over the windows, both real storerooms were black at night (now a bulb stays on and a weak one over the goods), the sheet of the gate had gaps, a shelf of the garage stuck through the back wall of the yard's store.
+
+**For the Creative engineer:**
+
+- The four goods of the yard stand in this store behind the gate, as the list says. `Core/NRStores.h` has them outside around the building: (65.2,-36.3), (72.6,-36.3), (76.2,-39.4), (76.2,-47.4). One of the two has to change. With the store, he takes all four from (69.0,-36.4).
+- Halloran the same: he stands at (28.4, 35.2) for all four. `NRStores.h` has (28.4, 35.6), which is 0.64 m from the wall; that also works.
+- Who tells the picture about it: `TryDoor`, `TryAwake`, `TryWire` and `TryLeft` in `Game/NRTownHome.cpp` wait for the numbers of `StoreBreak` (door, who is awake, wire, what is left).
+- The two real rooms cannot be entered from behind yet: the map has no opening there. That needs a gap of 1.0 m in the back wall at the two places above, only while the door is open.
+
+Not seen: Halloran's shelf again after the new cartons; the yard by day with the gate. Nobody has walked through a back door, only the eye was put there.
+
+Checks on the normal map at 15:22: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
+
+## Where I stopped (2027-01-01, 15:25 Eastern)
+
+Point 2 of step 3 is done. **Next:** point 3, the dog of the salvage yard, then the list in order; then the small jail of step 4. "Step 2 is joined" goes before all of it when it comes.
 
 ## Still open
 

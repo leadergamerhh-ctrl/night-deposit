@@ -173,6 +173,7 @@ def town(d, meshes):
         s, home = seed(b), b.get("id") == "hideout"
         name = new("SM_Bld_Hideout") if home else ("SM_House_" if b["kind"] in OWN_HOUSES else "SM_Bld_") + b["kind"]
         own = "Comet" if b.get("id") == "cafe" and "SM_House_Cafe_Comet" in meshes else next((q[0] for q in shops(d) if q[5] == (b["x"], b["y"]) and f"SM_House_{b['kind']}_{q[0]}" in meshes), "")  # one of the three shops: a house of its own, Art/stores.py
+        if own == "Scrap" and there("Coats", d) and "SM_House_Garage_Yard" in meshes: own = "Yard"  # with the hole for its side gate
         if own:
             name = f"SM_House_{b['kind']}_{own}"
         out.append(put(name, b["x"], b["y"], 0, b["yaw"], 1, TOPS.get("SM_Bld_" + b["kind"], 1) if not home else 1, seed=s))
@@ -248,6 +249,9 @@ def yard_lamps(d):
     for b in d["buildings"]:  # the sheds: both blank sides
         if b["kind"] == "Garage" and not b.get("outer") and not b.get("id"):
             for g in (-1, 1): a = math.radians(b["yaw"]); out.append(put("SM_YardLamp", round(b["x"] + 7 * g * math.cos(a) - 6 * math.sin(a), 2), round(b["y"] + 7 * g * math.sin(a) + 6 * math.cos(a), 2), 4.3, (b["yaw"] + 90 * g) % 360, move=None))
+    for l in out if there("Coats", d) else ():  # its pipe would run over the window of a back door
+        b = next((b for b in BACKS if math.hypot(l["x"] - b[1], l["y"] - b[2]) < 1), None)
+        if b: l["x"] = round(b[1] + (-1.3 if b[3] else 1.3), 2)
     hide = hiding()
     return [l for l in out if all(math.hypot(l["x"] - x, l["y"] - y) > 6.5 for x, y in hide) and all(math.hypot(l["x"] - q["at"][0], l["y"] - q["at"][1]) > 7 for q in d["lights"] if q["k"] in ("lamp", "door"))]
 
@@ -338,6 +342,15 @@ HARDWARE = ("Hardware", -68.94, -20.2, 180, ((-3.1, 2.6, 2.5, 12, 7), (1.6, 2.65
 PIECES = ((-.15, 5.36, 180, "SM_Hard_Till"), (1.62, 5.38, 172, "SM_Hard_Box"), (2.14, 5.40, 185, "SM_Hard_Box"), (2.70, 5.37, 178, "SM_Hard_Box"))   # as in Art/hardware.py
 
 
+BACKS = (("Hardware", -66.54, -32.2, 0, "E"), ("Coats", 26.4, -32.2, 0, "G"), ("Radio", 28.4, 36.24, 0, "I"), ("Scrap", 69.0, -37.32, 180, "J"))   # the four back doors, PLACES in Art/backdoors.py, and the letter of the door for Game/NRTownHome.cpp
+SHELF = ((-.27, .98, .665), (.27, .98, .665), (-.27, .98, 1.165), (.27, .98, 1.165))
+
+
+def at_back(k, x, y):
+    _, X, Y, yaw, _ = BACKS[k]; g = -1 if yaw else 1
+    return round(X + g * x, 3), round(Y + g * y, 3)
+
+
 def shops(d=None):
     """The stores that stand in the town, in the order of nrt::Stores. None in the place of one that still waits for its room."""
     return [HARDWARE if k == 0 and there("Hardware", d) else q if there(q[0], d) else (None,) * 6 for k, q in enumerate(STORES)]
@@ -384,6 +397,13 @@ def home_things(man, always=False):
         show("SM_Wash", *WASH, 0, 0, "W1"); show("SM_Wash_Lit", *WASH, 0, 0, "W2"); show("SM_Wash_Shut", *WASH, 0, 0, "W1", "Only")
         for k, (x, y, z, n) in enumerate(FURS if there("Coats") else ()): show(n, 24 - x, -20.2 - y, z, 270, f"F{k + 1}")  # the four furs of Ackerly go one by one
         for k, (x, y, a, n) in enumerate(PIECES if there("Hardware") else ()): show(n, -68.94 - x, -20.2 - y, 1.045, 180 + a, f"D{k + 1}")  # the till and three boxes of Canal Hardware
+        for k, (n, x, y, a, w) in enumerate(BACKS if there("Coats") else ()):
+            out.append(put(f"SM_Back_{n}_Frame", x, y, 0, a, tags=("NRBack",))); show(f"SM_Back_{n}_Awake", x, y, 0, a, f"N{k}")
+            for s, v in enumerate(("Shut", "Pried", "Open")): show(f"SM_Back_{n}_{v}", x, y, 0, a, f"{w}{s}", "Only")
+            if k < 2: continue
+            out.append(put(f"SM_Back_{n}_Room", x, y, 0, a, tags=("NRBack",)))
+            for s, (u, v, z) in enumerate(SHELF): show(f"SM_Back_{n}_{s + 1}", *at_back(k, u, v), z, a, f"{'OS'[k - 2]}{s + 1}")
+        if there("Coats"): show("SM_Back_Radio_Wire", *BACKS[2][1:3], 0, 0, "U0", "Only"); show("SM_Back_Radio_Wire_Cut", *BACKS[2][1:3], 0, 0, "U1", "Only")
         show("SM_Crew_Photo", COMET[1] - 2.45, COMET[2] + 3.955, 1.72, 0, "K1")  # on the back wall, straight ahead of whoever comes in
         (cx, cy), up = CELL, 1.68
         show("SM_Cells", cx, cy, 0, 0, "C1"); show("SM_Cell_Pane", cx, cy, 0, 0, "C1"); show("SM_Cell_Brick", cx + 4.767, cy + 5.3, .6805, 0, "C1"); show("SM_Lamp_Banker", cx + 10.95, cy + 2.55, 1.186, -90, "C1")
@@ -432,6 +452,14 @@ def town_lights(d):
             if o["kind"] in ("room", "sign", "neon") and abs(o["x"] - COMET[1]) < 5 and -1.5 < o["y"] - COMET[2] < 4.2 and o["z"] < 4: o["store"] = len(STORES)
         out.append(dict(x=-66.54, y=-20.30, z=1.98, color=(1, .74, .46), cd=2.6, radius=3, kind="room", far=40, store=0, when="Shut"))  # the globe over the door of the hardware shop, on the card "Closed"
         out += [dict(x=COMET[1] + u, y=COMET[2] + v, z=z, color=(1, .66, .34), cd=cd, radius=r, kind="room", far=40, store=len(STORES), when="Shut") for u, v, z, cd, r in COMET[4]]
+        if there("Coats", d):  # the back doors: the lamp beside each, the bulb in the two store rooms, and the window over the door once somebody is awake
+            for k in range(4):
+                (x, y), (u, v) = at_back(k, -.86, -.62), at_back(k, 0, -.70)
+                out.append(dict(x=x, y=y, z=2.20, color=(1, .70, .40), cd=5, radius=5.5, kind="sign", far=45)); out.append(dict(x=u, y=v, z=2.70, color=(1, .74, .42), cd=6, radius=5, kind="room", far=45, step=f"N{k}"))
+                if k < 2:  # the two real rooms at night: the bulb of the storeroom stays on, and a weak one over what there is to take
+                    hx, hy = ((-68.94, -20.2), (24, -20.2))[k]
+                    for u, v, z, cd, r in ((-2.7, 9.2, 2.1, 8, 6), ((1.3, 5.35, 2.5, 5, 5), (-5.0, 5.2, 2.5, 5, 4.5))[k]): out.append(dict(x=round(hx - u, 2), y=round(hy - v, 2), z=z, color=(1, .74, .46), cd=cd, radius=r, kind="room", far=30, store=(0, 3)[k], when="Shut"))
+                if k > 1: (x, y) = at_back(k, 0, .60); out.append(dict(x=x, y=y, z=2.12, color=(1, .74, .46), cd=4, radius=2.4, kind="room", far=25))
         x, y = at_home(.2, 11.12)
         out.append(dict(x=x, y=y, z=1.10, color=(1, .84, .62), cd=1.5, radius=1.6, kind="room", far=12, safe=True))  # burns while the safe stands open
         for k, u, v, z, cd, r, c in HOME_LAMPS:

@@ -64,7 +64,7 @@ struct FNRTownWork
 	TArray<FPlate> Plates;
 	TArray<FPilePart> Piles;
 	float DownFor[3] = {}; // seconds until a hit man in the lane stands up again
-	int32 HomeShown = -1, PileShown = -1, ThingsShown = -1;
+	int32 HomeShown = -1, PileShown = -1; int64 ThingsShown = -1;
 	float SafeOpen = 0.f, SafeRest = 0.f, AwayX = 0.f, AwayY = 0.f; // the last two: how far his eye is from him, in the cells
 	struct FStorePart { int32 Store = 0; bool bWhenOpen = true; };
 	TArray<FStorePart> Stores;

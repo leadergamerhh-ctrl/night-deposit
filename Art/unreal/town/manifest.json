@@ -467,6 +467,713 @@
    ],
    "bytes": 46780
   },
+  "SM_Back_Coats_Awake": {
+   "set": "backdoors",
+   "tris": 50,
+   "lo": [
+    -0.47,
+    -0.03,
+    2.49
+   ],
+   "hi": [
+    0.47,
+    -0.014,
+    2.99
+   ],
+   "materials": [
+    "M_BldShadeGlow",
+    "M_BldDrapeLit",
+    "M_BldLimeDark"
+   ],
+   "bytes": 18604
+  },
+  "SM_Back_Coats_Frame": {
+   "set": "backdoors",
+   "tris": 402,
+   "lo": [
+    -0.99,
+    -0.39,
+    0.0
+   ],
+   "hi": [
+    0.68,
+    0.3,
+    3.02
+   ],
+   "materials": [
+    "M_BldBrickSoot",
+    "M_BldOak",
+    "M_BldLimeDark",
+    "M_BldVitro",
+    "M_Iron",
+    "M_BldBulb"
+   ],
+   "bytes": 30604
+  },
+  "SM_Back_Coats_Open": {
+   "set": "backdoors",
+   "tris": 700,
+   "lo": [
+    -0.6959,
+    -0.5406,
+    0.0
+   ],
+   "hi": [
+    0.6489,
+    1.1167,
+    2.1
+   ],
+   "materials": [
+    "M_PaintMaroon",
+    "M_BldChina",
+    "M_BldVitro",
+    "M_Brass",
+    "M_TwnSplinter",
+    "M_BldOak"
+   ],
+   "bytes": 45676
+  },
+  "SM_Back_Coats_Pried": {
+   "set": "backdoors",
+   "tris": 818,
+   "lo": [
+    -0.509,
+    -0.5406,
+    0.0
+   ],
+   "hi": [
+    0.6489,
+    0.401,
+    2.1
+   ],
+   "materials": [
+    "M_PaintMaroon",
+    "M_BldChina",
+    "M_BldVitro",
+    "M_Brass",
+    "M_TwnSplinter",
+    "M_BldOak"
+   ],
+   "bytes": 56652
+  },
+  "SM_Back_Coats_Shut": {
+   "set": "backdoors",
+   "tris": 468,
+   "lo": [
+    -0.5,
+    0.0484,
+    0.03
+   ],
+   "hi": [
+    0.5,
+    0.17,
+    2.1
+   ],
+   "materials": [
+    "M_PaintMaroon",
+    "M_BldChina",
+    "M_BldVitro",
+    "M_Brass"
+   ],
+   "bytes": 29868
+  },
+  "SM_Back_Hardware_Awake": {
+   "set": "backdoors",
+   "tris": 50,
+   "lo": [
+    -0.47,
+    -0.03,
+    2.49
+   ],
+   "hi": [
+    0.47,
+    -0.014,
+    2.99
+   ],
+   "materials": [
+    "M_BldShadeGlow",
+    "M_BldDrapeLit",
+    "M_BldLimeDark"
+   ],
+   "bytes": 18620
+  },
+  "SM_Back_Hardware_Frame": {
+   "set": "backdoors",
+   "tris": 402,
+   "lo": [
+    -0.99,
+    -0.39,
+    0.0
+   ],
+   "hi": [
+    0.68,
+    0.3,
+    3.02
+   ],
+   "materials": [
+    "M_BldBrickSoot",
+    "M_BldOak",
+    "M_BldLimeDark",
+    "M_BldVitro",
+    "M_Iron",
+    "M_BldBulb"
+   ],
+   "bytes": 30620
+  },
+  "SM_Back_Hardware_Open": {
+   "set": "backdoors",
+   "tris": 1044,
+   "lo": [
+    -0.7019,
+    -0.5406,
+    0.0
+   ],
+   "hi": [
+    0.6489,
+    1.1199,
+    2.1
+   ],
+   "materials": [
+    "M_BldVitro",
+    "M_PaintGreen",
+    "M_BldOak",
+    "M_BldChina",
+    "M_Brass",
+    "M_TwnSplinter"
+   ],
+   "bytes": 55964
+  },
+  "SM_Back_Hardware_Pried": {
+   "set": "backdoors",
+   "tris": 1162,
+   "lo": [
+    -0.5103,
+    -0.5406,
+    0.0
+   ],
+   "hi": [
+    0.6489,
+    0.401,
+    2.1
+   ],
+   "materials": [
+    "M_BldVitro",
+    "M_PaintGreen",
+    "M_BldOak",
+    "M_BldChina",
+    "M_Brass",
+    "M_TwnSplinter"
+   ],
+   "bytes": 67372
+  },
+  "SM_Back_Hardware_Shut": {
+   "set": "backdoors",
+   "tris": 812,
+   "lo": [
+    -0.5,
+    0.0484,
+    0.028
+   ],
+   "hi": [
+    0.5,
+    0.176,
+    2.102
+   ],
+   "materials": [
+    "M_BldVitro",
+    "M_PaintGreen",
+    "M_BldOak",
+    "M_BldChina",
+    "M_Brass"
+   ],
+   "bytes": 39644
+  },
+  "SM_Back_Radio_1": {
+   "set": "backdoors",
+   "tris": 272,
+   "lo": [
+    -0.23,
+    -0.1276,
+    0.0
+   ],
+   "hi": [
+    0.23,
+    0.1035,
+    0.2415
+   ],
+   "materials": [
+    "M_BldBake",
+    "M_Brass",
+    "M_TwnTune"
+   ],
+   "bytes": 23884
+  },
+  "SM_Back_Radio_2": {
+   "set": "backdoors",
+   "tris": 272,
+   "lo": [
+    -0.23,
+    -0.1276,
+    0.0
+   ],
+   "hi": [
+    0.23,
+    0.1035,
+    0.2415
+   ],
+   "materials": [
+    "M_BldSashCream",
+    "M_BldBake",
+    "M_Brass",
+    "M_TwnTune"
+   ],
+   "bytes": 24988
+  },
+  "SM_Back_Radio_3": {
+   "set": "backdoors",
+   "tris": 234,
+   "lo": [
+    -0.23,
+    -0.147,
+    0.0
+   ],
+   "hi": [
+    0.23,
+    0.13,
+    0.3
+   ],
+   "materials": [
+    "M_BldWalnut",
+    "M_BldOak",
+    "M_BldLeaf",
+    "M_TwnTune",
+    "M_Brass",
+    "M_BldBake"
+   ],
+   "bytes": 25996
+  },
+  "SM_Back_Radio_4": {
+   "set": "backdoors",
+   "tris": 234,
+   "lo": [
+    -0.23,
+    -0.147,
+    0.0
+   ],
+   "hi": [
+    0.23,
+    0.13,
+    0.3
+   ],
+   "materials": [
+    "M_BldWalnut",
+    "M_BldOak",
+    "M_BldLeaf",
+    "M_TwnTune",
+    "M_Brass",
+    "M_BldBake"
+   ],
+   "bytes": 25996
+  },
+  "SM_Back_Radio_Awake": {
+   "set": "backdoors",
+   "tris": 50,
+   "lo": [
+    -0.47,
+    -0.03,
+    2.49
+   ],
+   "hi": [
+    0.47,
+    -0.014,
+    2.99
+   ],
+   "materials": [
+    "M_BldShadeGlow",
+    "M_BldDrapeLit",
+    "M_BldLimeDark"
+   ],
+   "bytes": 18604
+  },
+  "SM_Back_Radio_Frame": {
+   "set": "backdoors",
+   "tris": 784,
+   "lo": [
+    -1.15,
+    -0.39,
+    0.0
+   ],
+   "hi": [
+    0.95,
+    0.3,
+    3.02
+   ],
+   "materials": [
+    "M_BldPlasterWarm",
+    "M_Iron",
+    "M_BldLimeDark",
+    "M_BldVitro",
+    "M_BldBulb",
+    "M_BldRedSeat",
+    "M_Chrome"
+   ],
+   "bytes": 42220
+  },
+  "SM_Back_Radio_Open": {
+   "set": "backdoors",
+   "tris": 1344,
+   "lo": [
+    -0.7009,
+    -0.5385,
+    0.0
+   ],
+   "hi": [
+    0.6231,
+    1.1189,
+    2.1
+   ],
+   "materials": [
+    "M_TwnNavy",
+    "M_Iron",
+    "M_Chrome",
+    "M_Brass",
+    "M_BldChina",
+    "M_BldVitro",
+    "M_BldRust"
+   ],
+   "bytes": 59212
+  },
+  "SM_Back_Radio_Pried": {
+   "set": "backdoors",
+   "tris": 1340,
+   "lo": [
+    -0.5101,
+    -0.5385,
+    0.0
+   ],
+   "hi": [
+    0.6231,
+    0.401,
+    2.1
+   ],
+   "materials": [
+    "M_TwnNavy",
+    "M_Iron",
+    "M_Chrome",
+    "M_Brass",
+    "M_BldChina",
+    "M_BldVitro",
+    "M_BldRust"
+   ],
+   "bytes": 59948
+  },
+  "SM_Back_Radio_Room": {
+   "set": "backdoors",
+   "tris": 462,
+   "lo": [
+    -1.15,
+    0.3,
+    0.03
+   ],
+   "hi": [
+    1.15,
+    1.21,
+    2.5
+   ],
+   "materials": [
+    "M_BldPlasterWarm",
+    "M_BldOak",
+    "M_TwnCarton",
+    "M_BldClay",
+    "M_BldLinen",
+    "M_BldVitro",
+    "M_Iron",
+    "M_BldBulb"
+   ],
+   "bytes": 32892
+  },
+  "SM_Back_Radio_Shut": {
+   "set": "backdoors",
+   "tris": 1234,
+   "lo": [
+    -0.5,
+    0.0484,
+    0.03
+   ],
+   "hi": [
+    0.5,
+    0.175,
+    2.1
+   ],
+   "materials": [
+    "M_TwnNavy",
+    "M_Iron",
+    "M_Chrome",
+    "M_Brass",
+    "M_BldChina",
+    "M_BldVitro"
+   ],
+   "bytes": 49580
+  },
+  "SM_Back_Radio_Wire": {
+   "set": "backdoors",
+   "tris": 32,
+   "lo": [
+    -1.111,
+    -0.0355,
+    1.2395
+   ],
+   "hi": [
+    -1.089,
+    -0.0085,
+    1.5704
+   ],
+   "materials": [
+    "M_BldRedSeat"
+   ],
+   "bytes": 16188
+  },
+  "SM_Back_Radio_Wire_Cut": {
+   "set": "backdoors",
+   "tris": 96,
+   "lo": [
+    -1.1663,
+    -0.1082,
+    1.2352
+   ],
+   "hi": [
+    -1.0338,
+    -0.009,
+    1.5741
+   ],
+   "materials": [
+    "M_BldRedSeat",
+    "M_BldGold"
+   ],
+   "bytes": 19932
+  },
+  "SM_Back_Scrap_1": {
+   "set": "backdoors",
+   "tris": 316,
+   "lo": [
+    -0.13,
+    -0.068,
+    0.0
+   ],
+   "hi": [
+    0.13,
+    0.12,
+    0.2887
+   ],
+   "materials": [
+    "M_Brass",
+    "M_BldPrismDim",
+    "M_Iron"
+   ],
+   "bytes": 25116
+  },
+  "SM_Back_Scrap_2": {
+   "set": "backdoors",
+   "tris": 1450,
+   "lo": [
+    -0.1874,
+    -0.1446,
+    0.0031
+   ],
+   "hi": [
+    0.1866,
+    0.1446,
+    0.1809
+   ],
+   "materials": [
+    "M_TwnCopper"
+   ],
+   "bytes": 43228
+  },
+  "SM_Back_Scrap_3": {
+   "set": "backdoors",
+   "tris": 448,
+   "lo": [
+    -0.155,
+    -0.155,
+    0.0
+   ],
+   "hi": [
+    0.155,
+    0.155,
+    0.2837
+   ],
+   "materials": [
+    "M_Brass",
+    "M_BldGold"
+   ],
+   "bytes": 26172
+  },
+  "SM_Back_Scrap_4": {
+   "set": "backdoors",
+   "tris": 330,
+   "lo": [
+    -0.17,
+    -0.085,
+    0.005
+   ],
+   "hi": [
+    0.2,
+    0.085,
+    0.245
+   ],
+   "materials": [
+    "M_BldTin",
+    "M_Chrome",
+    "M_Iron",
+    "M_TwnCopper"
+   ],
+   "bytes": 26668
+  },
+  "SM_Back_Scrap_Awake": {
+   "set": "backdoors",
+   "tris": 50,
+   "lo": [
+    -0.47,
+    -0.03,
+    2.49
+   ],
+   "hi": [
+    0.47,
+    -0.014,
+    2.99
+   ],
+   "materials": [
+    "M_BldShadeGlow",
+    "M_BldDrapeLit",
+    "M_BldLimeDark"
+   ],
+   "bytes": 18604
+  },
+  "SM_Back_Scrap_Frame": {
+   "set": "backdoors",
+   "tris": 402,
+   "lo": [
+    -0.99,
+    -0.39,
+    0.0
+   ],
+   "hi": [
+    0.68,
+    0.3,
+    3.02
+   ],
+   "materials": [
+    "M_BldBrickSoot",
+    "M_Iron",
+    "M_BldLimeDark",
+    "M_BldVitro",
+    "M_BldBulb"
+   ],
+   "bytes": 29564
+  },
+  "SM_Back_Scrap_Open": {
+   "set": "backdoors",
+   "tris": 766,
+   "lo": [
+    -0.7009,
+    -0.5385,
+    0.0
+   ],
+   "hi": [
+    0.6231,
+    1.1177,
+    2.1
+   ],
+   "materials": [
+    "M_Iron",
+    "M_BldGalv",
+    "M_BldRust",
+    "M_BldChina",
+    "M_BldRedSeat",
+    "M_Brass",
+    "M_BldVitro",
+    "M_Chrome"
+   ],
+   "bytes": 43532
+  },
+  "SM_Back_Scrap_Pried": {
+   "set": "backdoors",
+   "tris": 762,
+   "lo": [
+    -0.5101,
+    -0.5385,
+    0.0
+   ],
+   "hi": [
+    0.6231,
+    0.401,
+    2.1
+   ],
+   "materials": [
+    "M_Iron",
+    "M_BldGalv",
+    "M_BldRust",
+    "M_BldChina",
+    "M_BldRedSeat",
+    "M_Brass",
+    "M_BldVitro",
+    "M_Chrome"
+   ],
+   "bytes": 44700
+  },
+  "SM_Back_Scrap_Room": {
+   "set": "backdoors",
+   "tris": 470,
+   "lo": [
+    -1.17,
+    0.02,
+    0.0
+   ],
+   "hi": [
+    1.17,
+    1.23,
+    2.52
+   ],
+   "materials": [
+    "M_BldBrickSoot",
+    "M_BldTar",
+    "M_BldOak",
+    "M_BldRust",
+    "M_TwnCarton",
+    "M_BldClay",
+    "M_BldLinen",
+    "M_BldVitro",
+    "M_PaintGreen",
+    "M_Iron",
+    "M_BldBulb"
+   ],
+   "bytes": 36204
+  },
+  "SM_Back_Scrap_Shut": {
+   "set": "backdoors",
+   "tris": 656,
+   "lo": [
+    -0.5,
+    0.0484,
+    0.03
+   ],
+   "hi": [
+    0.5,
+    0.175,
+    2.1
+   ],
+   "materials": [
+    "M_Iron",
+    "M_BldGalv",
+    "M_BldRust",
+    "M_BldChina",
+    "M_BldRedSeat",
+    "M_Brass",
+    "M_BldVitro"
+   ],
+   "bytes": 35980
+  },
   "SM_Bill_Boat": {
    "set": "alleys",
    "tris": 2880,
@@ -2501,7 +3208,7 @@
   },
   "SM_House_Cafe_Hardware": {
    "set": "hardware",
-   "tris": 86952,
+   "tris": 86971,
    "lo": [
     -5.05,
     -1.3366,
@@ -2552,11 +3259,11 @@
     "M_Brass",
     "M_BldCast"
    ],
-   "bytes": 1830876
+   "bytes": 1831356
   },
   "SM_House_Cafe_Radio": {
    "set": "radio",
-   "tris": 44083,
+   "tris": 44095,
    "lo": [
     -5.05,
     -1.3366,
@@ -2609,7 +3316,7 @@
     "M_BldRedSeat",
     "M_BldTin"
    ],
-   "bytes": 1089532
+   "bytes": 1089708
   },
   "SM_House_Cafe_Tools": {
    "set": "stores",
@@ -2746,6 +3453,50 @@
     "M_BldChina"
    ],
    "bytes": 668956
+  },
+  "SM_House_Garage_Yard": {
+   "set": "backdoors",
+   "tris": 24644,
+   "lo": [
+    -7.06,
+    -0.9041,
+    -0.1164
+   ],
+   "hi": [
+    7.06,
+    12.3462,
+    6.49
+   ],
+   "materials": [
+    "M_BrickDark",
+    "M_BldSash",
+    "M_GlassDark",
+    "M_BldLimeDark",
+    "M_BldLinen",
+    "M_BldOak",
+    "M_Iron",
+    "M_BldCast",
+    "M_BldBulb",
+    "M_BldTar",
+    "M_BldBrickSoot",
+    "M_BldRust",
+    "M_BldGalv",
+    "M_BldTin",
+    "M_Brass",
+    "M_BldDoorWorn",
+    "M_BldBlindLit",
+    "M_BldBlock",
+    "M_BldPrism",
+    "M_BldVitro",
+    "M_BldGold",
+    "M_TwnRubber",
+    "M_Chrome",
+    "M_BldDenim",
+    "M_PaintGreen",
+    "M_BldRedSeat",
+    "M_BldChina"
+   ],
+   "bytes": 660588
   },
   "SM_House_Hotel": {
    "set": "city",
@@ -2893,7 +3644,7 @@
   },
   "SM_House_Tenement_Coats": {
    "set": "coats",
-   "tris": 82536,
+   "tris": 82562,
    "lo": [
     -8.47,
     -1.3366,
@@ -2954,7 +3705,7 @@
     "M_BldCoat",
     "M_BldCast"
    ],
-   "bytes": 2130924
+   "bytes": 2131740
   },
   "SM_House_VelvetHour": {
    "set": "city",
@@ -8187,6 +8938,17 @@
    "metallic": 0,
    "glow": 0
   },
+  "M_TwnCarton": {
+   "texture": null,
+   "color": [
+    0.19,
+    0.115,
+    0.055
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "glow": 0
+  },
   "M_TwnCellPane": {
    "own": true
   },
@@ -8210,6 +8972,17 @@
    ],
    "roughness": 0.55,
    "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnCopper": {
+   "texture": null,
+   "color": [
+    0.36,
+    0.13,
+    0.055
+   ],
+   "roughness": 0.3,
+   "metallic": 1,
    "glow": 0
   },
   "M_TwnCrate": {
@@ -8468,6 +9241,17 @@
   },
   "M_TwnSplash": {
    "own": true
+  },
+  "M_TwnSplinter": {
+   "texture": null,
+   "color": [
+    0.23,
+    0.135,
+    0.06
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "glow": 0
   },
   "M_TwnTag": {
    "texture": null,

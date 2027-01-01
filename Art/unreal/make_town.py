@@ -31,7 +31,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard", "ads", "stores", "home", "alleys", "cafe", "cells", "crew", "coats", "hardware", "radio"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard", "ads", "stores", "home", "alleys", "cafe", "cells", "crew", "coats", "hardware", "radio", "backdoors"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -41,7 +41,7 @@ WINDOW = {"M_BldBlindLit", "M_BldRoom", "M_BldDrapeLit", "M_BldWallLit", "M_BldS
 # texture, colour, roughness, metal, glow
 OWN = {"M_TwnCardOpen": (None, (.012, .075, .045), .3, 0, 0), "M_TwnCardShut": (None, (.16, .014, .012), .3, 0, 0), "M_TwnCardPaint": (None, (.72, .64, .46), .45, 0, 0), "M_TwnSaw": (None, (.42, .40, .34), .7, 0, 0), "M_TwnSawRed": (None, (.30, .026, .018), .7, 0, 0), "M_TwnCrate": (None, (.12, .085, .045), .85, 0, 0), "M_TwnZinc": ("Metal", (.42, .44, .46), .75, .75, 0), "M_TwnBox": (None, (.045, .05, .055), .5, .6, 0), "M_TwnBrass": (None, (.42, .28, .10), .35, 1, 0),
        "M_TwnWheel": (None, (.012, .012, .013), .35, 0, 0), "M_TwnChrome": (None, (.62, .64, .66), .18, 1, 0), "M_TwnCone": (None, (.82, .20, .03), .55, 0, 0), "M_TwnBand": (None, (.72, .72, .70), .5, 0, 0), "M_TwnRubber": (None, (.02, .02, .021), .85, 0, 0), "M_TwnTarget": (None, (.52, .10, .06), .6, 0, 0)}
-OWN.update({"M_TwnNavy": (None, (.014, .024, .056), .55, 0, 0), "M_TwnTune": (None, (.15, .105, .05), .35, 0, 0), "M_TwnTuneOn": (None, (1, .50, .14), .3, 0, 5)})  # the front of Halloran, Art/halloran.py
+OWN.update({"M_TwnSplinter": (None, (.23, .135, .06), .9, 0, 0), "M_TwnCarton": (None, (.19, .115, .055), .9, 0, 0), "M_TwnCopper": (None, (.36, .13, .055), .3, 1, 0), "M_TwnNavy": (None, (.014, .024, .056), .55, 0, 0), "M_TwnTune": (None, (.15, .105, .05), .35, 0, 0), "M_TwnTuneOn": (None, (1, .50, .14), .3, 0, 5)})  # the front of Halloran, Art/halloran.py
 OWN.update({"M_TwnIron": (None, (.020, .021, .023), .55, .5, 0), "M_TwnRust": (None, (.085, .034, .014), .85, .1, 0), "M_TwnLink": (None, (.23, .235, .24), .38, 1, 0), "M_TwnMink": (None, (.052, .021, .009), 1, 0, 0), "M_TwnMinkDark": (None, (.024, .010, .005), 1, 0, 0), "M_TwnFox": (None, (.088, .085, .083), 1, 0, 0),
             "M_TwnFoxDark": (None, (.030, .031, .034), 1, 0, 0), "M_TwnSlate": (None, (.030, .032, .036), .42, 0, 0), "M_TwnTag": (None, (.52, .43, .26), .8, 0, 0), "M_TwnTagInk": (None, (.30, .012, .010), .6, 0, 0), "M_TwnGateLamp": (None, (1, .62, .28), .3, 0, 14), "M_TwnGateSign": (None, (.55, .52, .44), .45, 0, 0), "M_TwnPit": (None, (.0025, .0025, .003), 1, 0, 0), "M_TwnPaper": (None, (.74, .69, .56), .8, 0, 0), "M_TwnBake": (None, (.010, .009, .009), .28, 0, 0), "M_TwnDial": (None, (1, .90, .70), .4, 0, .9), "M_TwnFlask": (None, (.020, .060, .040), .35, .3, 0), "M_TwnTin": (None, (.50, .51, .50), .3, 1, 0)})
 OWN.update({"M_TwnAd" + k: (None, c, .9, 0, 0) for k, c in {"Cream": (.40, .34, .23), "Red": (.20, .026, .018), "Teal": (.018, .085, .080), "Navy": (.018, .028, .065), "Gold": (.36, .20, .045), "Black": (.018, .017, .018), "Green": (.022, .075, .035)}.items()})  # old paint on bricks
@@ -251,21 +251,61 @@ def crew():
 def coats():
     """Ackerly, Coats and Furs: Art/coats.py."""
     import coats as co
-    export(windows(co.house(clear, bare)), "SM_House_Tenement_Coats", "coats")
+    q = windows(co.house(clear, bare))
+    for y in (12, 11.7): opening(q, 1, y, (-2.96, -1.84, 0 if y == 12 else .05, 2.14))
+    export(q, "SM_House_Tenement_Coats", "coats")
     for f in (co.opened, co.shut): m = f(); export(bare(co.B.done(m)), m.name, "coats")
 
 
 def hardware():
     """Canal Hardware as a real room, with the till and the boxes that go one by one: Art/hardware.py."""
     import hardware as hw
-    export(windows(hw.house(clear, bare)), "SM_House_Cafe_Hardware", "hardware")
+    q = windows(hw.house(clear, bare))
+    for y in (12, 11.7): opening(q, 1, y, (-2.96, -1.84, 0 if y == 12 else .05, 2.14))
+    export(q, "SM_House_Cafe_Hardware", "hardware")
     for f in (hw.opened, hw.shut, hw.till, hw.box): m = f(); export(bare(hw.B.done(m)), m.name, "hardware")
+
+
+def opening(q, flat, at, hole):
+    """Cuts a hole into every wall of q that lies in the plane flat = at (0: x, 1: y). hole: from, to along the wall, from, to in height."""
+    along = 1 - flat; bm = bmesh.new(); bm.from_mesh(q.data); a, b, c, d = hole
+    def there(f): return abs(f.normal[flat]) > .99 and abs(f.calc_center_median()[flat] - at) < .004 and min(v.co[along] for v in f.verts) < b and max(v.co[along] for v in f.verts) > a and min(v.co.z for v in f.verts) < d and max(v.co.z for v in f.verts) > c
+    for axis, v in ((along, a), (along, b), (2, c), (2, d)):
+        F = [f for f in bm.faces if there(f)]; co, no = [0, 0, 0], [0, 0, 0]; co[axis], no[axis] = v, 1
+        bmesh.ops.bisect_plane(bm, geom=F + list({e for f in F for e in f.edges}) + list({w for f in F for w in f.verts}), plane_co=co, plane_no=no)
+    inside = lambda f: there(f) and a < f.calc_center_median()[along] < b and c < f.calc_center_median().z < d
+    out = [f for f in bm.faces if inside(f)]; assert out, "no wall to cut"
+    bmesh.ops.delete(bm, geom=out, context="FACES"); bm.to_mesh(q.data); bm.free(); return q
+
+
+def room_for(q, x0, x1, y0, y1, z0, z1):
+    """Takes away whatever stands inside a box: longer things are cut at its sides first. Floor and walls lie outside of it."""
+    bm = bmesh.new(); bm.from_mesh(q.data); lo, hi = (x0, y0, z0), (x1, y1, z1)
+    def touches(f): return all(min(v.co[k] for v in f.verts) < hi[k] and max(v.co[k] for v in f.verts) > lo[k] for k in range(3))
+    for k in range(3):
+        for at in (lo[k], hi[k]):
+            F = [f for f in bm.faces if touches(f)]; co, no = [0, 0, 0], [0, 0, 0]; co[k], no[k] = at, 1
+            bmesh.ops.bisect_plane(bm, geom=F + list({e for f in F for e in f.edges}) + list({w for f in F for w in f.verts}), plane_co=co, plane_no=no)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(lo[k] < f.calc_center_median()[k] < hi[k] for k in range(3))], context="FACES"); bm.to_mesh(q.data); bm.free(); return q
+
+
+def backdoors():
+    """The four back doors: Art/backdoors.py. The holes in the walls are cut in hardware, coats and radio."""
+    import backdoors as bd
+    L = []
+    for n in bd.PLACES: L += [bd.frame(n), bd.frame(n, True)] + [bd.leaf(n, k) for k in range(3)]
+    L += [bd.wire(False), bd.wire(True)] + [bd.niche(n) for n in ("Radio", "Scrap")] + [bd.goods(n, k) for n in ("Radio", "Scrap") for k in range(4)]
+    for m in L: export(bare(bd.B.done(m)), m.name, "backdoors")
+    import export_district as town
+    import stores as st
+    q = opening(windows(st.scrap_house(clear, bare, town.sources()["SM_Bld_Garage"])), 0, -7, (5.50, 6.62, 0, 2.14))
+    export(room_for(q, -6.99, -5.75, 4.88, 7.24, .01, 2.53), "SM_House_Garage_Yard", "backdoors")  # the scrapyard once its side gate can be forced
 
 
 def radio():
     """Halloran Radio and Camera: Art/halloran.py."""
     import halloran as ha
-    export(windows(ha.house(clear, bare)), "SM_House_Cafe_Radio", "radio")
+    export(opening(windows(ha.house(clear, bare)), 1, 12, (-2.96, -1.84, 0, 2.14)), "SM_House_Cafe_Radio", "radio")
     for f in (ha.opened, ha.shut): m = f(); export(bare(ha.B.done(m)), m.name, "radio")
 
 
@@ -851,7 +891,7 @@ def night():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "crew": crew, "coats": coats, "hardware": hardware, "radio": radio, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard, "ads": ads, "stores": stores, "home": grows, "alleys": alleys, "cafe": cafe, "cells": cells}[s]()
+for s in SETS: {"shop": shop, "crew": crew, "coats": coats, "hardware": hardware, "radio": radio, "backdoors": backdoors, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard, "ads": ads, "stores": stores, "home": grows, "alleys": alleys, "cafe": cafe, "cells": cells}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])
