@@ -18,17 +18,22 @@ struct FNRBenchWork
 	nrh::Bench B;
 	nrh::Arms A;
 	TArray<FBit> Bits;
-	int32 Gun = -1, Slot = -1;
+	int32 Gun = -1, Slot = -1, Kind = 1, Was = 0;     // Kind: the piece he puts on, 1 or 2. Was: the one he takes off
 	double T = 0, Clock = 0, In = 0, Hold = -1;       // In: how far the eye is down at the mat. Hold: the moment a tester wants to look at
 	bool bOn = false, bOdd = false, bKey = false;
 	FVector2D From = FVector2D::ZeroVector;
 };
 
 #if !UE_BUILD_SHIPPING
-// nr.Bench courier barrel: he fits a new barrel at the workbench. nr.Bench courier barrel .4: held still at that part. nr.Bench courier: only the close view. nr.Bench: back. E or the left button cuts it short, once more leaves
+// nr.Bench courier barrel: he fits a new barrel at the workbench. nr.Bench courier barrel 2: the second kind, 0 the old one again. nr.Bench courier barrel .4, nr.Bench courier barrel 2 .4: held still at that part. nr.Bench courier: only the close view. nr.Bench: back. E or the left button cuts it short, once more leaves
 static TArray<FString> TryBench;
 static bool bTryBench = false;
-static FAutoConsoleCommand SetTryBench(TEXT("nr.Bench"), TEXT("gun barrel|sight|magazine|grip|action"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryBench = A; bTryBench = true; }));
+static FAutoConsoleCommand SetTryBench(TEXT("nr.Bench"), TEXT("gun barrel|sight|magazine|grip|action [kind 0..2] [part .0...9]"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryBench = A; bTryBench = true; }));
+// nr.Fit courier 1 0 2 0 1: these pieces are on that gun: barrel, sight, magazine, grip, action
+static FAutoConsoleCommand SetTryFit(TEXT("nr.Fit"), TEXT("gun and five numbers 0..2"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A)
+{
+	for (int32 G = 0; G < int32(std::size(nrh::GunNames)); ++G) if (A.Num() && A[0] == UTF8_TO_TCHAR(nrh::GunNames[G])) for (int32 K = 0; K < nrh::SlotCount; ++K) nrh::Fitted[G][K] = A.Num() > K + 1 ? FMath::Clamp(FCString::Atoi(*A[K + 1]), 0, 2) : 0;
+}));
 #endif
 
 bool ANRHands::ShowBench(const nrg::Moment& M)
@@ -76,30 +81,35 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 		int32 Gun = -1, Slot = -1;
 		for (int32 K = 0; K < int32(std::size(nrh::GunNames)); ++K) if (TryBench.Num() && TryBench[0] == UTF8_TO_TCHAR(nrh::GunNames[K])) Gun = K;
 		for (int32 K = 0; K < nrh::SlotCount; ++K) if (TryBench.Num() > 1 && (TryBench[1] == UTF8_TO_TCHAR(nrh::SlotNames[K]) || (K == nrh::SlotGrip && TryBench[1] == TEXT("stock")))) Slot = K;
-		Q.bOn = Gun >= 4;                                 // the first four are not made of five pieces yet
+		int32 Kind = 1;
+		double Hold = -1.;
+		for (int32 K = 2; K < TryBench.Num(); ++K) if (TryBench[K].Contains(TEXT("."))) Hold = FCString::Atod(*TryBench[K]) * nrh::Bench::Long; else Kind = FMath::Clamp(FCString::Atoi(*TryBench[K]), 0, 2);
+		Q.bOn = Gun >= 0 && nrh::Made(Gun, nrh::SlotBarrel, 1);
 		Q.Slot = Slot;
 		Q.T = 0;
-		Q.Hold = TryBench.Num() > 2 ? FCString::Atod(*TryBench[2]) * nrh::Bench::Long : -1.;
+		Q.Hold = Hold;
+		Q.Kind = Kind;
 		Q.From = FVector2D(M.S.X, M.S.Y);
 		if (Q.bOn)
 		{
 			Clear();
 			Q.Gun = Gun;
-			if (Slot >= 0) nrh::Fitted[Gun][Slot] = false;
+			if (Slot >= 0 && nrh::Worn(Gun, Slot) == Kind) nrh::Fitted[Gun][Slot] = Kind ? 0 : 1; // so that there is something to change
+			Q.Was = Slot >= 0 ? nrh::Worn(Gun, Slot) : 0;
 			nrh::Bench::Bit Five[nrh::SlotCount], New[nrh::SlotCount];
-			for (const char* N : nrh::Views) if (const int32 K = nrh::NewOf(N, Gun); K >= 0) nrh::Own[Gun][K] = true;
-			FBox All(ForceInit);
+			FBox All(ForceInit), Olds[nrh::SlotCount], News[nrh::SlotCount];
+			for (int32 K = 0; K < nrh::SlotCount; ++K) Olds[K] = News[K] = FBox(ForceInit);
 			for (int32 Set = -1; Set < nrh::SlotCount; ++Set)
 				for (int32 K = 0; K < int32(std::size(nrh::Views)); ++K)
 				{
 					const FString Name(UTF8_TO_TCHAR(nrh::Views[K]));
-					const int32 S = nrh::SlotOf(nrh::Views[K], Gun), N = nrh::NewOf(nrh::Views[K], Gun);
+					const nrh::Piece Is = nrh::PieceOf(nrh::Views[K], Gun);
 					if (!Name.StartsWith(FString(UTF8_TO_TCHAR(nrh::GunNames[Gun])) + TEXT("_")) || Name.EndsWith(TEXT("_shell")) || Name.EndsWith(TEXT("_loader")) || Name.EndsWith(TEXT("_spent"))) continue;
 					if (Set >= 0)
 					{
 						bool bPart = false;
-						for (int32 O = 0; O < int32(std::size(nrh::Views)); ++O) bPart |= nrh::SlotOf(nrh::Views[O], Gun) == Set && Under(K, O);
-						if (!bPart || (N >= 0 && N != Set) || (S == Set && nrh::Own[Gun][Set])) continue;
+						for (int32 O = 0; O < int32(std::size(nrh::Views)); ++O) if (const nrh::Piece P = nrh::PieceOf(nrh::Views[O], Gun); P.Slot == Set && !P.Kind) bPart |= Under(K, O);
+						if (!bPart || (Is.Slot == Set ? Is.Kind != Kind : Is.Slot >= 0 && Is.Kind != nrh::Worn(Gun, Is.Slot))) continue; // what hangs on the old piece hangs on the new one too
 					}
 					UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
 					C->SetMobility(EComponentMobility::Movable);
@@ -110,13 +120,15 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 					C->RegisterComponent();
 					BenchMeshes.Add(C);
 					Q.Bits.Add({K, Set});
-					if (Set >= 0 || !C->GetStaticMesh()) continue;
+					if (!C->GetStaticMesh() || (Set >= 0 && Is.Slot != Set)) continue;
 					const FBox Box = C->GetStaticMesh()->GetBoundingBox().TransformBy(InView(Rest(K)));
-					const FVector O = Box.GetCenter() / 100., E = Box.GetExtent() / 100.;
-					if (N >= 0) { New[N] = {{O.Y, O.Z, -O.X}, {E.Y, E.Z, E.X}}; continue; }
+					if (Set >= 0) { News[Set] += Box; continue; }
+					if (Is.Slot >= 0 && Is.Kind != nrh::Worn(Gun, Is.Slot)) continue;
 					All += Box;
-					if (S >= 0) Five[S] = {{O.Y, O.Z, -O.X}, {E.Y, E.Z, E.X}};
+					if (Is.Slot >= 0) Olds[Is.Slot] += Box;
 				}
+			const auto Bit = [](const FBox& Box) { if (!Box.IsValid) return nrh::Bench::Bit{}; const FVector O = Box.GetCenter() / 100., E = Box.GetExtent() / 100.; return nrh::Bench::Bit{{O.Y, O.Z, -O.X}, {E.Y, E.Z, E.X}}; };
+			for (int32 K = 0; K < nrh::SlotCount; ++K) { Five[K] = Bit(Olds[K]); New[K] = Bit(News[K].IsValid ? News[K] : Olds[K]); }
 			Q.B.Lay(Gun, {All.Min.Y / 100., All.Min.Z / 100., -All.Max.X / 100.}, {All.Max.Y / 100., All.Max.Z / 100., -All.Min.X / 100.}, Five, New);
 			Q.B.Drop(FMath::Max(Slot, 0));
 		}
@@ -138,7 +150,7 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 		if (Q.Slot >= 0 && Q.T < nrh::Bench::On) Q.T = nrh::Bench::On; else Q.bOn = false;
 	}
 	if (FVector2D::DistSquared(Q.From, FVector2D(M.S.X, M.S.Y)) > .09) Q.bOn = false; // he walks away
-	if (Q.Slot >= 0 && Q.T >= nrh::Bench::On) nrh::Fitted[Q.Gun][Q.Slot] = true;
+	if (Q.Slot >= 0 && Q.T >= nrh::Bench::On) nrh::Fitted[Q.Gun][Q.Slot] = Q.Kind;
 	if (!Q.bOn && nrh::TryGun < 0 && Q.Slot >= 0) nrh::TryGun = Q.Gun; // and sees it on the gun in his hands
 	Q.In = FMath::Clamp(Q.In + (Q.bOn ? Dt : -Dt) / .55, 0., 1.);
 	const double In = FMath::SmoothStep(0., 1., Q.In);
@@ -159,16 +171,14 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 	for (int32 K = 0; K < BenchMeshes.Num(); ++K)
 	{
 		const FNRBenchWork::FBit& B = Q.Bits[K];
-		const int32 New = nrh::NewOf(nrh::Views[B.View], Q.Gun), Old = nrh::SlotOf(nrh::Views[B.View], Q.Gun);
-		int32 Moving = -1, Had = -1;                      // Had: a new piece from before that is still on the gun
-		for (int32 O = 0; O < int32(std::size(nrh::Views)) && B.Set < 0; ++O) { const int32 S = nrh::SlotOf(nrh::Views[O], Q.Gun); if (S >= 0 && S != Q.Slot && nrh::Fitted[Q.Gun][S] && !nrh::Own[Q.Gun][S] && Under(B.View, O)) Had = S; }
-		const bool bThere = B.Set >= 0 ? B.Set == Q.Slot || (!nrh::Fitted[Q.Gun][B.Set] && !(Q.B.bBig && B.Set == nrh::SlotGrip && Q.Slot >= 0)) : New >= 0 ? New != Q.Slot && nrh::Fitted[Q.Gun][New] : !(Old >= 0 && Old != Q.Slot && nrh::Own[Q.Gun][Old] && nrh::Fitted[Q.Gun][Old]);
+		const nrh::Piece Is = nrh::PieceOf(nrh::Views[B.View], Q.Gun);
+		const bool bThere = B.Set >= 0 ? B.Set == Q.Slot || (nrh::Worn(Q.Gun, B.Set) != Q.Kind && nrh::Made(Q.Gun, B.Set, Q.Kind) && !(Q.B.bBig && B.Set == nrh::SlotGrip && Q.Slot >= 0)) : Is.Slot < 0 || Is.Kind == (Is.Slot == Q.Slot ? Q.Was : nrh::Worn(Q.Gun, Is.Slot));
 		if (BenchMeshes[K]->IsVisible() != bThere) BenchMeshes[K]->SetVisibility(bThere);
-		for (int32 O = 0; O < int32(std::size(nrh::Views)) && B.Set < 0 && Q.Slot >= 0; ++O) if (nrh::SlotOf(nrh::Views[O], Q.Gun) == Q.Slot && Under(B.View, O)) Moving = Q.Slot;
-		nrh::Pose At = B.Set >= 0 ? (B.Set == Q.Slot ? Q.B.New(B.Set, Q.T) : Q.B.Loose[B.Set]) : Moving >= 0 ? Q.B.Old(Moving, Q.T) : Q.B.Gun;
-		if (Had >= 0 && Moving < 0) At = At * nrh::Pose{nrh::Shift[Q.Gun][Had], {}};
-		const nrh::V3 Size = B.Set >= 0 ? Q.B.Size(B.Set) : Had >= 0 && Moving < 0 ? nrh::NewSize[Had] : nrh::V3(1, 1, 1);
-		const FTransform Own = InView(Rest(B.View)) * FTransform(FQuat::Identity, FVector::ZeroVector, FVector(Size.Z, Size.X, Size.Y));
+		bool bMoving = false;
+		for (int32 O = 0; O < int32(std::size(nrh::Views)) && B.Set < 0 && Q.Slot >= 0; ++O) if (const nrh::Piece P = nrh::PieceOf(nrh::Views[O], Q.Gun); P.Slot == Q.Slot && !P.Kind) bMoving |= Under(B.View, O);
+		nrh::Pose At = B.Set >= 0 ? (B.Set == Q.Slot ? Q.B.New(B.Set, Q.T) : Q.B.Loose[B.Set]) : bMoving ? Q.B.Old(Q.Slot, Q.T) : Q.B.Gun;
+		if (Is.bFront) At = At * nrh::Pose{{0, 0, -nrh::Reaches[Q.Gun][Q.Slot == nrh::SlotBarrel ? (B.Set == nrh::SlotBarrel ? Q.Kind : Q.Was) : nrh::Worn(Q.Gun, nrh::SlotBarrel)]}, {}};
+		const FTransform Own = InView(Rest(B.View));
 		BenchMeshes[K]->SetWorldTransform(Own * InView(At) * Mat);
 	}
 
@@ -189,7 +199,9 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 	// the paper card beside the new piece
 	nrh::Card_.On = float(In);
 	nrh::Card_.Slot = FMath::Max(Q.Slot, 0);
-	nrh::Card_.A = Q.Slot >= 0 ? float(FMath::Clamp((In - .6) / .4, 0., 1.)) : 0.f;
+	nrh::Card_.Gun = FMath::Max(Q.Gun, 0);
+	nrh::Card_.Kind = Q.Kind;
+	nrh::Card_.A = Q.Slot >= 0 && Q.Kind ? float(FMath::Clamp((In - .6) / .4, 0., 1.)) : 0.f;
 	nrh::Card_.bDone = Q.T >= nrh::Bench::On;
 	if (Q.Slot >= 0 && Parts && Parts->Player && PX > 0)
 	{

@@ -3,7 +3,7 @@
   "id": "shift",
   "part": "December 31, evening: working without pauses",
   "status": "working",
-  "now": "The new rules from the other chat are in the game now, and I played parts of them. All sixteen points on my list are made. Next I look at the rare moments, like police coming through the roof window. Nobody has listened to the new sounds yet."
+  "now": "All the gun pieces are drawn: ten new ones for each of the eight guns, eighty in all. The shops where you buy them come next, as soon as the other chat has written their rules. Nobody has listened to the new sounds yet."
  },
  {
   "id": "visit",
@@ -28,23 +28,23 @@
  },
  {
   "id": "guns2",
-  "part": "Four new guns",
+  "part": "Eighty new pieces for eight guns",
   "status": "working",
-  "now": "A pocket pistol, an army pistol, a short double gun and a light carbine. All four now have five new pieces of their own. You cannot buy or use them yet: their numbers and sounds come later.",
-  "url": "/_blob/3ddef8ed958b56b1a80afbd65a17b5df"
+  "now": "Silencers, short and long barrels, better sights, bigger and quicker magazines, new grips and stocks. Each one helps with something and costs you something. You can see them all in the game, but not buy them yet.",
+  "url": "/_blob/ab00a3581f092ab8a5a88be6241f2995"
  },
  {
   "id": "bench",
   "part": "The workbench from close by",
   "status": "working",
-  "now": "Your hands take the old piece off the gun and put a new one on. A paper card says what it does and what it costs you. This is the carbine with its new pieces. Only testers can start the bench so far.",
-  "url": "/_blob/a956283896b8d471299430faf30e08d0"
+  "now": "Your hands take the old piece off the gun and put a new one on. It works with all eight guns now. Here the Riveter gets a drum with fifty rounds. Only testers can start the bench so far.",
+  "url": "/_blob/26b225de26c6485db3566a09a72cb14b"
  },
  {
   "id": "fixes",
   "part": "Repaired tonight",
   "status": "fixed",
-  "now": "Shots from your friends no longer turn your whole screen white. Every car has its own number plate now. The roof window breaks with falling glass instead of bits of wood; I still have to see that one in the game."
+  "now": "The hammer of your revolver no longer covers its sights. Police break the roof window with dust and falling glass; I saw it happen. When you lose a job, the game now tells you why."
  },
  {
   "id": "job",

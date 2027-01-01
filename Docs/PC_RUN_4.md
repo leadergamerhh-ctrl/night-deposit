@@ -526,6 +526,8 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 
 ## For the Creative engineer
 
+**New, 2026-12-31, 19:15: a comment swallows half of the camera behind the car** (`Core/NRDrive.h` line 1119, since `a094ee9`). `// over the roof of a van, not through it` stands in the middle of the line, so `Cam.Fov`, `Cam.Roll` and `Cam.Shake` after it are never counted. Measured in the game: the view stays at 93.8 degrees from standing to 42 miles an hour, the lean at most 0.5 degrees, and a hit does not shake. Repair: put a line break after `not through it` (or move the comment to the end). Nothing else is needed; the view reads all three already (`NRGameRun.h` 194, `NRGameView.h` 161). A test that drives at 20 m a second and asks for `Cam.Fov > 70` would have caught it. I did not change it, the file is yours.
+
 **2026-12-31, evening. The owner said: "Your working full time now do not stop."** So this chat makes no more pauses until they say otherwise.
 
 - **Hiding places, looked at from outside at noon and at 22:00, and three from inside:** all pieces stand at their real spots, against their wall, open end free. *One to move: number 10, "under the awning" (34.2, -19.7).* Nothing covers him there: he stands on the open pavement between two windows of the hotel; its canopy is about 2 m further left, as seen from the street, over the door.
@@ -577,7 +579,7 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 | 5 Heights | The skylight: he knocks, then the panes come down from up there. Before, the break threw splinters of wood at the floor | Seen: dust while he hammers, the panes fall, the first officer comes down inside |
 | 6 First minute | Patrolmen in the street, first wave from about 45 s, voices in time | Seen |
 | 7 When all lie | "Sal gets up. It is not over", a rising chord and a cymbal | Built in, not met in play |
-| 8 Small | Number plates: see above. The camera behind the car beside a van: not looked at yet | |
+| 8 Small | Number plates: see above. The camera behind the car beside a van: see "The small checks of the evening" | |
 
 Also repaired: when somebody else fired near him, the light of the flash burned his whole picture white. "Put the mask on" stood in the middle of the picture for the whole look round; now nine seconds.
 
@@ -598,19 +600,48 @@ Built with `f2fa3f5` and newer. 14 tests: 13 clean, the known warning, 0 failed.
 
 For testers: `nr.Safe` nobody of the crew is hurt, `nr.Frail` every hit fells one of them, `nr.Roof` the two nearest officers climb to the skylight now.
 
+**How the old guns became five pieces:** nothing in `Web/data` or `Art/kit/arsenal.py` changed. `Art/kit/arsenal4.py` draws them with the old recipes and only sorts each bit of the body into its piece; `make_old.py` writes `guns3.glb` (30 s), and `make_hands.py -- old clips pictures` hangs it into the old nodes by name, so all moves and hands stay as they were. One thing looks different on purpose: the spur of the Alderman's hammer is 4 mm lower, because it stood in front of its sights.
+
 **Step 2, point 1:** the bench is in `NRHandsBench.cpp`, what it shares with the hands in `NRHandsWork.h`. The tests are as before. `NRScreenShop.h` comes with its first page.
 
-## Where I stopped (2026-12-31, 18:55 Eastern)
+**Step 2, point 4, pieces that have their models** (all in the pictures of the bench and in the hands; `nr.Bench courier barrel 2` puts the second kind on, `nr.Fit courier 1 0 2 0 1` puts five on at once):
 
-No more shifts. All points of phase 4, step 1, that are mine are made. Tests at 18:03: 13 clean, the known warning, 0 failed.
+| Gun | Kind 1 | Kind 2 |
+|---|---|---|
+| 4 Sparrow | all five | all five: silencer, fine sight, quick magazine, slim grip, heavy action |
+| 5 Courier | all five | all five, the same |
+| 6 Doorman | all five | all five: short barrels, fine sight, two shells on a plate, slim grip, heavy hammers |
+| 7 Canal | all five | all five: silencer, fine sight, quick magazine, slim stock, heavy action |
+| 0 Alderman | all five: 5 cm longer barrel, tall sight, cylinder of bright steel for strong shells, broad grip, light hammer | all five: short barrel, fine sight, quick cylinder, slim grip, heavy hammer |
+| 1 Harbor | all five: 9 cm longer barrel, tall sight, long tube, broad stock, light slide | all five: 8 cm shorter barrel, fine sight, short tube with a wide mouth, slim stock, heavy slide |
+| 2 Riveter | all five: 7 cm longer barrel, tall sight, drum of fifty, broad stock, light bolt | all five: 5 cm shorter barrel, fine sight, drum of thirty, stock of steel rod, heavy bolt |
+| 3 Longshore | all five: 8 cm longer barrel, wide scope, long magazine, broad stock, light bolt | all five: 11 cm shorter barrel, long thin scope, short magazine, slim stock, heavy bolt |
+
+For the lead: **all eighty** may get their bit in `PartReady`. Fitted pieces are numbers 0 to 2 in `nrh::Fitted` now, as `S.Fit` will be. With a silencer the flash is small and hardly lights the wall; the quiet shot itself needs its sound from your side.
+
+### The small checks of the evening (19:00 to 19:30)
+
+| What | Seen | |
+|---|---|---|
+| Loading the revolver | His own sleeve covered the whole gun while the new rounds went in. The gun is held higher and turned to him now; old rounds out, loader, turn and closing are all in sight | Repaired |
+| The door at 7:30, at 7:55 pm and by day | "Shut. Moreau's opens at eight", "Closing. Come back after eight", "Go in, as a customer" | Right |
+| In the open shop | The line of keys said "E: Door", but the door stands open and the key only brought "Not while the shop is open". The key is gone from the line, the panel says "Walk out of the front door to leave" | Repaired |
+| "Port Sorrow" after a visit | Does not come again | Right |
+| Camera behind the car beside a parked van | Three drives close past the van at (-50, -14.9), about 1,200 pictures: the eye rises to 2.3 m and never comes nearer than 3.2 m to its middle; not cut open once | Right, but see the fault at the top of "For the Creative engineer" |
+| Speed at night with the small lights | Pictures per second, 11 pm, medium: garage 32.6, street 32.7, alley 32.4 and 32.7, four hiding places 32.5 to 33.0, square 32.7. By day: garage 32.4, street 32.6, square 32.9. Slowest of a hundred 47 ms | As before |
+| The Doorman loads in 2.0 s | The hands still read well in held pictures | Right |
+
+14 tests: 13 clean, the known warning, 0 failed.
+
+## Where I stopped (2026-12-31, 19:30 Eastern)
+
+No more shifts. All points of phase 4, step 1, that are mine are made.
 
 **Next, in this order:**
 
-1. The four old guns made of five pieces, with both kinds of new ones: step 2, point 4.
-2. The camera behind the car beside a parked van in a chase.
-3. The small prompts not seen yet: "Shut. Moreau's opens at eight", "Closing", and that "Port Sorrow" does not appear again after a visit.
-4. The speed at night with the new small lights (`Tools/measure.ps1`).
-5. A new list in `PC_NEXT.md`.
+1. Step 2, when the lead's split is on `main`.
+2. Until then what is weak in my own parts: the workbench makes no sound yet.
+3. A new list in `PC_NEXT.md`.
 
 ## Still open
 

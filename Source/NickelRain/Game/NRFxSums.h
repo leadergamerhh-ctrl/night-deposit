@@ -51,7 +51,7 @@ constexpr int Brasses = 48, Hulls = 16, Chips = 160, Shards = 160, Marks = 220, 
 constexpr float Big[4] = {1.f, 1.5f, .75f, 1.35f}, Bite[4] = {1.f, .55f, .7f, 1.6f}, LateShell[4] = {-1.f, .16f, 0.f, .24f}; // by gun: size of the flash, how hard a bullet lands, when the case leaves (never, for the revolver)
 
 struct Lent { // what the other parts know better, asked anew in every picture
-	std::function<bool(P3&)> Muzzle, Port; std::function<bool(int, P3&)> Gun, Head; };
+	std::function<bool(P3&)> Muzzle, Port; std::function<bool()> Hushed; /* a silencer is on his gun: hardly any flash */ std::function<bool(int, P3&)> Gun, Head; };
 
 class Fx {
 public:
@@ -128,7 +128,7 @@ private:
 		if (E.From != nrg::EFrom::Job) return;
 		switch (nr::EJobCue(E.What)) {
 			case nr::EJobCue::Shot: { const int G = std::clamp(int(E.Value), 0, 3); P3 Mz = At; const bool bOut = !S.Inside();
-				if (E.Who == 0) { const bool bUp = L.Muzzle && L.Muzzle(Mz); if (E.bFirst) { if (bUp) { P3 F = Mz; const float Far = (Mz - Eye).Length(), K = std::min(1.f, std::max(.06f, M.View.Ahead - .10f) / std::max(.01f, Far)); if (K < 1.f) F = Eye + (Mz - Eye) * K; Muzzle(F, Ahead, Big[G] * K * K * K, M.View.bScoped ? 0.f : 1.f - .72f * M.View.Ads, bOut); } else Light(At + Ahead * .4f, {9.f, 5.4f, 2.2f}, .07f, 12.f); // your own flash stays on this side of the wall in front of the barrel, and small there: it must not blind
+				if (E.Who == 0) { const bool bUp = L.Muzzle && L.Muzzle(Mz); if (E.bFirst) { if (bUp) { P3 F = Mz; const float Far = (Mz - Eye).Length(), K = std::min(1.f, std::max(.06f, M.View.Ahead - .10f) / std::max(.01f, Far)); if (K < 1.f) F = Eye + (Mz - Eye) * K; const bool bHushed = L.Hushed && L.Hushed(); Muzzle(F, Ahead, Big[G] * K * K * K * (bHushed ? .4f : 1.f), M.View.bScoped ? 0.f : (bHushed ? .25f : 1.f) * (1.f - .72f * M.View.Ads), bOut, bHushed ? .12f : 1.f); } else Light(At + Ahead * .4f, {9.f, 5.4f, 2.2f}, .07f, 12.f); // your own flash stays on this side of the wall in front of the barrel, and small there: it must not blind
 						if (LateShell[G] == 0.f) Eject(M, L, G); else if (LateShell[G] > 0.f) { Late = LateShell[G]; LateGun = G; } } if (!bUp) Mz = At + Ahead * .4f + P3{0.f, 0.f, -.08f}; }
 				else { if (L.Gun) L.Gun(E.Who, Mz); if (E.bFirst && (Mz - Eye).Length() < 60.f) Muzzle(Mz, (To - Mz).Unit(), Big[G] * .9f, 1.f, bOut, bOut ? .25f : .45f); }
 				Tracer(Mz, To, Big[G]); const float P = E.Who == 0 ? Bite[G] : .8f; if (!Impact(Mz, To, P)) Lost.push_back({To, (To - Mz).Unit(), P}); break; }

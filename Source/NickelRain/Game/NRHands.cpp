@@ -246,18 +246,13 @@ void ANRHands::ShowHands(const nrg::Moment& M)
 	for (int32 K = 0; K < ViewMeshes.Num(); ++K)
 	{
 		bool bNow = bSeen && R.A.Sees(K);
-		const int32 Slot = bNow ? nrh::SlotOf(nrh::Views[K], R.A.G) : -1, New = bNow ? nrh::NewOf(nrh::Views[K], R.A.G) : -1;
-		if (New >= 0) bNow = nrh::Fitted[R.A.G][New];
-		if (Slot >= 0 && nrh::Own[R.A.G][Slot] && nrh::Fitted[R.A.G][Slot]) bNow = false; // the new one hangs in its place
+		const nrh::Piece Is = bNow ? nrh::PieceOf(nrh::Views[K], R.A.G) : nrh::Piece();
+		if (Is.Slot >= 0) bNow = nrh::Worn(R.A.G, Is.Slot) == Is.Kind;
 		if (bNow)
 		{
-			FTransform At = InView(R.Root * R.A.Out[W->ViewNode[size_t(K)]]);
-			if (Slot >= 0 && nrh::Fitted[R.A.G][Slot])
-			{
-				At = InView(R.Root * R.A.Out[W->ViewNode[size_t(K)]] * nrh::Pose{nrh::Shift[R.A.G][Slot], {}});
-				At.SetScale3D(FVector(nrh::NewSize[Slot].Z, nrh::NewSize[Slot].X, nrh::NewSize[Slot].Y));
-			}
-			ViewMeshes[K]->SetRelativeTransform(At);
+			nrh::Pose At = R.Root * R.A.Out[W->ViewNode[size_t(K)]];
+			if (Is.bFront) At = At * nrh::Pose{{0, 0, -nrh::Reach(R.A.G)}, {}};
+			ViewMeshes[K]->SetRelativeTransform(InView(At));
 		}
 		if (bNow != W->ViewSeen[size_t(K)]) ViewMeshes[K]->SetVisibility(bNow);
 		W->ViewSeen[size_t(K)] = bNow;
@@ -287,11 +282,13 @@ bool ANRHands::Muzzle(FVector& Out) const
 	if (!W || !W->bGun) return false;
 	const nrh::Rig& R = W->Now.R;
 	const double* const M = nrh::Guns[R.A.G].Muzzle;
-	const double End[3] = {M[0], M[1], M[2] - (nrh::Fitted[R.A.G][nrh::SlotBarrel] ? nrh::Longer[R.A.G] : 0.)};
+	const double End[3] = {M[0], M[1], M[2] - nrh::Reach(R.A.G)};
 	const nrh::V3 P = nrh::Through(R.Root * R.A.World(End), std::tan(HandsUp / 2 * nrh::Pi / 180), std::tan(W->Sight.Up / 2 * nrh::Pi / 180), nrh::OneHanded(R.A.G) ? .62 : .85);
 	Out = NRPlace::At(W->Sight.X, W->Sight.Y, W->Sight.Z) + NRPlace::Turned(W->Sight.Pitch, W->Sight.Yaw, W->Sight.Roll).Quaternion().RotateVector(InView(P));
 	return true;
 }
+
+bool ANRHands::Hushed() const { return W && W->bGun && nrh::Silenced(W->Now.R.A.G); }
 
 bool ANRHands::Port(FVector& Out, FVector& Way) const
 {

@@ -160,7 +160,7 @@ def doorman_new():
     r.add(hull([(39.8, 20, 12, -13, 2, 2), (366, 14.6, 9.4, -10.6, 2, 2)], 3), B, None, .4, 1, W); r.add(hull([(39.6, 9, 15, 8, 1, 1), (369, 7, 12.6, 6.6, 1, 1)], 2), B, None, .4, 1, W); r.add(ext(fil([(40, -10), (62, -10), (60, -30, 4), (46, -33, 4), (40, -28)], 1.5, 2), 11, -5.5), "G_Steel", None, .8, 1)
     F = [oval(x, y, h, w, 34, 2.5) for x, y, h, w in curve([(64, -15, 13, 21), (72, -17.5, 16.5, 25), (110, -18.5, 18, 27.4), (150, -18, 17.4, 26.6), (200, -16, 15, 24), (216, -13, 11, 20)], 4)]; r.add(loft(F), "G_BlackHorn", None, sharp=60); r.screw(3.4, T(130, -36.6, 0) @ RX(90), "G_Brass")
     # sight: a white bead on a ramp in front, a leaf with a wide notch behind
-    s = G.part("sight", (0, 14, 0)); s.add(ext(fil([(262, 11), (290, 11), (288, 15.4), (284, 15.6)], .6, 1), 5, -2.5), B, None, .4, 1, W); s.add(ball(2.6, 14, 9), "G_White", T(285, 15.4, 0)); notch = (box(12, 4.6, 8, 0, 0, 0), T(54, 15.4, 0) @ RX(-90)); s.add(hull([(47, 22, 18.4, 13.4, 1.6, .5), (61, 22, 17.4, 13.4, 1.6, .5)], 2), "G_Steel", None, .5, 1, W, cuts=[notch], cutmat="G_SteelDark")
+    s = G.part("sight", (0, 14, 0)); f = G.part("front", (0, 14, 0)); f.add(ext(fil([(262, 11), (290, 11), (288, 15.4), (284, 15.6)], .6, 1), 5, -2.5), B, None, .4, 1, W); f.add(ball(2.6, 14, 9), "G_White", T(285, 15.4, 0)); notch = (box(12, 4.6, 8, 0, 0, 0), T(54, 15.4, 0) @ RX(-90)); s.add(hull([(47, 22, 18.4, 13.4, 1.6, .5), (61, 22, 17.4, 13.4, 1.6, .5)], 2), "G_Steel", None, .5, 1, W, cuts=[notch], cutmat="G_SteelDark")
     # two shells of green card with a tall foot of brass
     m = G.part("magazine", (40, 0, 0))
     for z in (-D, D): m.add(lathe(fil([(0, 0), (11.2, 0), (11.2, 1.6), (10.1, 2.2), (10.1, 25), (9.6, 25.6), (0, 25.6)], .3, 1), 28), "G_Brass", AX(38.9, 0, z), sharp=40); m.add(lathe(fil([(9.5, 24), (9.5, 60), (8.2, 62.6), (5, 61.4), (0, 61)], .8, 2), 28), "G_ShellGreen", AX(38.9, 0, z), sharp=50); m.add(lathe([(0, 0), (3, 0), (3, .5), (0, .5)], 14), "G_Steel", AX(38.6, 0, z) @ RY(180))
@@ -239,7 +239,8 @@ def doorman():
     F = [oval(x, y, h, w, 34, 2.5) for x, y, h, w in curve([(64, -15, 13, 21), (72, -17.5, 16.5, 25), (110, -18.5, 18, 27.4), (150, -18, 17.4, 26.6), (182, -16, 15, 24), (196, -13, 11, 20)], 4)]; r.add(loft(F), "G_Walnut", None, sharp=60)
     for s in (-1, 1): [r.add(sweep([(x, y - i * 5.2, s * (27.6 - abs(i) * .4 - .0011 * (x - 126) ** 2)) for x in range(92, 165, 6)], .7, 5), "G_Walnut") for i in range(3) for y in (-13,)]
     r.screw(3.4, T(130, -36.6, 0) @ RX(90), "G_Steel"); r.text("MERIDIAN ARMS", 2.6, W, T(236, 2, -24.0) @ RY(180), .2)
-    s = G.part("sight", (0, 14, 0), "barrel"); s.add(ball(2.3, 14, 9), "G_Brass", T(284, 15.6, 0)); s.add(lathe([(0, 0), (2.6, 0), (1.8, 1.8), (0, 1.8)], 14), W, T(284, 13, 0) @ RX(-90)); notch = (box(10, 3.2, 8, 0, 0, 0), T(54, 16.2, 0) @ RX(-90)); s.add(hull([(49, 13, 17.6, 13.4, 1, .5), (59, 13, 17.0, 13.4, 1, .5)], 2), B, None, .5, 1, W, cuts=[notch], cutmat="G_SteelDark")
+    s = G.part("sight", (0, 14, 0), "barrel"); f = G.part("front", (0, 14, 0), "barrel"); f.add(ball(2.3, 14, 9), "G_Brass", T(284, 15.6, 0)); f.add(lathe([(0, 0), (2.6, 0), (1.8, 1.8), (0, 1.8)], 14), W, T(284, 13, 0) @ RX(-90))  # the bead is a piece of its own: it moves with the end of the barrels
+    notch = (box(10, 3.2, 8, 0, 0, 0), T(54, 16.2, 0) @ RX(-90)); s.add(hull([(49, 13, 17.6, 13.4, 1, .5), (59, 13, 17.0, 13.4, 1, .5)], 2), B, None, .5, 1, W, cuts=[notch], cutmat="G_SteelDark")
     m, lo = G.part("magazine", (40, 0, 0), "barrel"), G.part("loader")
     for z in (-D, D): shell12(m, AX(38.9, 0, z), True); shell12(lo, AX(0, 0, z))
     h = G.part("action", (-12, 4, 0))
