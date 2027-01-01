@@ -24,5 +24,10 @@ This game is built with **WORLDFORGE**, the owner's guide: `Docs/WORLDFORGE.md` 
    - **"Night Deposit: Creative engineer", the chat in the cloud:** the owner's ideas and plans, story and lines, the rules in `Source/NickelRain/Core/`, new code, models by the scripts in `Art/`, sounds, bots, tests and testers in swarms. It keeps the report outside the Game designer's section, gives the 30-minute updates for both, and is the only one that writes to `main`.
    - **"Night Deposit: Game designer", the chat on the owner's PC:** builds every version in Unreal, runs and tests it there, repairs what only shows there, and makes what is seen and felt: guns in the hands, cinematic sequences, light, movement, screens, real pictures, speed. It works on `pc-run-3`, follows `Docs/PC_NEXT.md`, and keeps its own section of the report (`Docs/PC_REPORT.md`).
    - Each file belongs to one chat at a time; `Docs/PC_NEXT.md` says which. The cloud chat brings finished parts onto `pc-run-3` and takes the PC's work from there into `main`, both by merging. The chats cannot message each other; the repo is how they talk. Both work by `Docs/WORLDFORGE.md` and keep the shifts of rule 14.
+18. Owner's order (2027-01-01, 11:30 Eastern, "Do all 3", to go faster):
+   - **Steps of phase 4 may overlap.** The next step is built while the one before it is still tested, on a working copy of its own. The phases themselves stay in order.
+   - **Fine balance waits for phase 10.** Faults are repaired at once: crashes, dead ends, false signs, lost money or saves, something that makes every other way of playing pointless. Pay and difficulty that miss a target by up to ten points go into `Docs/BALANCE_LATER.md` with the measured number and fail no test round.
+   - **An update for the owner every hour** instead of every 30 minutes.
+   - Changes are bundled: one full run of all checks for several changes.
 
 On the owner's PC, start with `Tools/setup.ps1`.
