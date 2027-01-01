@@ -154,3 +154,4 @@ Sources: `Docs/PC_RUN_4.md`, 2:41 to 4:12. The split takes these in; then the la
 - **Lane** (house frame of `hideout.py`): targets at (4.95, 19.95), (5.75, 22.95), (4.35, 25.95), each .68 wide and .1 deep, in place of "target 5, 10, 14"; the slate at (3.78, 16.7), .84 wide.
 - **Car wash** (town): middle (-68.5, 27.12); six posts .24 square at x -71.4, -68.5, -65.6 and y 24.47, 29.77; a wall from x -71.4 to -65.6, y 29.84 to 29.92, 3.3 m high; pipes .07 thick at x -69.8 and -67.2, y 24.82 and 29.42; brushes .36 thick at x -71.4 and -68.5, y 24.8 and 29.44; 4.5 m free between them; roof at 3.45 m.
 - **Safe:** edges of the piles in `nrt::PileOf(Dollars)`, `NRTownStores.h`. **Lift:** bits 1 tyres, 2 boot, 4 plates, 8 engine, the same order as `CarParts`.
+- **The car:** `CarPic` tells his own car (a flag, or its number), so that bought parts do not show on a car he only borrows (`FitCar()` in `NRTownCars.cpp`).

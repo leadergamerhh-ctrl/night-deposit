@@ -112,10 +112,8 @@ When this is done, "Phase 4, step 2" below: its first point for you, the bench o
   Keep the guns' pieces you have; the rest of step 2 waits for the commit "the split of step 2".
 - **3:55 am:** the three shops are on `main`, and they are exactly right, above all the hatch of the gun seller. `check_solid.py` now looks at the town twice, with the shops open and shut, and `check_doors.py` knows the hardware shop: both pass here. Hours and reach go into the rules with the split. Please go on with points 3 to 5 of the list of 2:45.
 - **4:50 am, the next work.** All five points are on `main` and pass here; the garage that grows and the two kinds of money are just what the owner asked for. The sizes you need in the rules stand in `Docs/PHASE4_STEP2.md` (last section) and come with the split. Until then, in this order, push after each with one picture:
-  1. **The parts on the driven car** (`NRTownCars.cpp`, yours): `nr.CarParts 0..15` puts the four models of the lift on his sedan. Look from the chase camera and from the seat: nothing in the view, nothing through the wheels when it steers.
-  2. **Step 1 and step 2 of the garage look nearly alike** from the door. Step 2 is the first thing he buys: one should see it at once (the stove's glow, a warmer and brighter room).
-  3. **The next three guns, models and hands only** (approved, `Docs/JOB_SPEC.md` line 208): *Night Owl* pistol with a silencer, *Magistrate* heavy revolver, *Typist* small machine pistol. As you made the first four: five pieces each, own shapes, reload, sights. They are for step 3.
-  4. **The bigger boot**: less of a plain block (straps, corners, a dent).
+  1. Parts on the driven car, step 2 of the garage and the trunk: **done and on `main`, very good**, as are the alleys and the five bills.
+  2. **The next three guns, models and hands only** (approved, `Docs/JOB_SPEC.md` line 208): *Night Owl* pistol with a silencer, *Magistrate* heavy revolver, *Typist* small machine pistol. As you made the first four: five pieces each, own shapes, reload, sights. They are for step 3.
   When the repair of the loud job is on `main` (watch for the commit), it comes before all of this: build, 16 tests, and one whole loud job.
 - To stand the town up again: `nr_game.run(('town',))` or `-ExecutePythonScript=nr_game.py`, not `nr_town.py`.
 
