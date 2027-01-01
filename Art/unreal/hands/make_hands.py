@@ -123,7 +123,7 @@ def join(file):
     meta["guns"].update(m["guns"]); meta["clips"].update({k: m["clips"][k] for k in mine}); GUNS.extend(m["guns"])
 
 
-for file in ("guns2", "guns3"):
+for file in ("guns2", "guns3", "guns4"):
     if os.path.exists(f"{HERE}/{file}.glb"): join(file)
 
 

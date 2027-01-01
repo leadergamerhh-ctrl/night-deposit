@@ -84,7 +84,7 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 		int32 Kind = 1;
 		double Hold = -1.;
 		for (int32 K = 2; K < TryBench.Num(); ++K) if (TryBench[K].Contains(TEXT("."))) Hold = FCString::Atod(*TryBench[K]) * nrh::Bench::Long; else Kind = FMath::Clamp(FCString::Atoi(*TryBench[K]), 0, 2);
-		Q.bOn = Gun >= 0 && nrh::Made(Gun, nrh::SlotBarrel, 1);
+		Q.bOn = Gun >= 0 && (Slot < 0 || nrh::Made(Gun, Slot, Kind)); // the guns of step 3 have no pieces to buy yet: only the close view
 		Q.Slot = Slot;
 		Q.T = 0;
 		Q.Hold = Hold;

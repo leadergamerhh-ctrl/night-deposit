@@ -979,7 +979,41 @@ Points 3 to 5 of the list of 2:45. Point 2 (the bench in a file of its own) was 
 
 **For the Creative engineer:** the split needs the car's own number, or a flag "his own", on `CarPic`, so the parts do not go to a car he only borrows.
 
-## Where I stopped (2027-01-01, 5:02 Eastern)
+## The three guns of step 3 (2027-01-01, 5:05 to 5:28)
+
+Only models and hands, as with the first four. **Nothing is in the rules or the shop.** `Art/kit/arsenal5.py` draws them, `Art/unreal/hands/make_three.py` fits the hands and writes `guns4.glb` and `guns4.json` (35 s), `make_hands.py -- guns2 clips pictures` and `nr_hands.py` as before. Their numbers in the hands are 8, 9 and 10.
+
+| Gun | What makes it its own | Five pieces | Moves by itself | Right hand at (mm) | Left hand at (mm) |
+|---|---|---|---|---|---|
+| Night Owl, 10 | its silencer is built in, a flat rib over it, a bolt with two ears, an owl's eyes in the grip | barrel, sight, magazine, grip, action (bolt) | body, trigger, shell | (-67, -34, 0) | free |
+| Magistrate, 6 | breaks open at a hinge, blue steel, red wood, slots under the rib | barrel, sight, magazine (cylinder), grip, action (hammer) | body, trigger, lever, ejector, rounds, loader, shell | (-57, -39, 0) | free |
+| Typist, 30 | its switch is three typewriter keys (S, 1, 30), the handle is a fourth with a T | barrel, sight, magazine, grip, action (bolt) | body, trigger, shell | (-64, -47, 0) | (136, -38, 4) |
+
+The number behind the name is how many rounds the model was drawn for, not a rule.
+
+| Gun | How it is loaded | Time | Time when empty |
+|---|---|---|---|
+| Night Owl | the box drops, the left hand pushes a new one in; empty: the bolt stays back and the thumb lets it go | 1.6 s | 1.95 s |
+| Magistrate | the left hand pulls the barrel down, all six fly out at once, six new ones go in together, shut | 2.5 s | 2.5 s |
+| Typist | the left hand changes the box; empty: the right hand pulls the key | 1.9 s | 2.45 s |
+
+One shot of the Typist moves for 0.13 s; quicker than that and the next one cuts it off.
+
+**Sound:** no takes of their own, no credits used: an old bang, lower for the Magistrate, higher and shorter for the Typist. The Night Owl always gives the dull puff of a silencer. Not listened to.
+
+**Looked at** at 14:00 in the garage: hip, aimed, one shot each, moments of loading, and each from close by on the workbench. Weakest things, repaired and seen again:
+
+1. While he loaded the Magistrate his sleeve covered half of the picture, even the cross in the middle. The hand now comes from below and the gun is held lower; the cross stays free. The sleeve is still big for half a second.
+2. The Typist's left hand stood away from the wood with a stiff thumb. It lies round it now.
+3. The wood under its barrel was a block with steps; it has a round nose and finger hollows now.
+
+**Still weak:** the six fired cases of the Magistrate still have their bullets, as those of the old revolver do. The knob of its loader shows through the glove for a moment as he lets go. Running, vaulting and carrying with these guns were made but not looked at one by one.
+
+**No pieces to buy for them yet** (the first four got theirs later). So `nr.Bench magistrate` only shows the gun from close by, and `nr.Bench magistrate barrel` does nothing.
+
+`NRHandsCheck` outside of Unreal: 181,465 right, 0 wrong, with all eleven guns. 16 tests ran: 15 clean, the known warning, 0 failed. Picture: `pc_pictures/s36_three_guns.jpg`.
+
+## Where I stopped (2027-01-01, 5:28 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 
