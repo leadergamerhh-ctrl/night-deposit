@@ -750,7 +750,7 @@
   },
   "SM_Bld_Power": {
    "set": "city_New",
-   "tris": 25912,
+   "tris": 32056,
    "lo": [
     -13.15,
     -2.06,
@@ -759,7 +759,7 @@
    "hi": [
     13.15,
     18.5,
-    50.0
+    50.02
    ],
    "materials": [
     "M_BldPlasterWarm",
@@ -786,11 +786,10 @@
     "M_BldSash",
     "M_BldWallLit",
     "M_BldTar",
-    "M_BrickTan",
     "M_BldLinen",
     "M_TailGlow"
    ],
-   "bytes": 609980
+   "bytes": 746364
   },
   "SM_Bld_Radio": {
    "set": "city_New",
@@ -5065,7 +5064,7 @@
   },
   "SM_Way_Boards": {
    "set": "boards",
-   "tris": 1600,
+   "tris": 1628,
    "lo": [
     -91.37,
     -62.23,
@@ -5082,7 +5081,7 @@
     "M_TwnWayNeon",
     "M_TwnWayRun"
    ],
-   "bytes": 55916
+   "bytes": 56588
   },
   "SM_Way_Chalk": {
    "set": "ways",

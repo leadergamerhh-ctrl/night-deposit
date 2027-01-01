@@ -1242,7 +1242,22 @@ You asked me to say early if they can not be told apart. Canal Street, 23 o'cloc
 
 Picture: `pc_pictures/s45_lantern.jpg`. Tests: 16 ran, 15 clean, the known warning, 0 failed; people check 9 of 9.
 
-## Where I stopped (2027-01-01, 10:05 Eastern)
+## Round on my own parts: the town at noon (2027-01-01, 10:06 to 10:30)
+
+Almost all my looks were at night. So: twelve places at 12 o'clock, from the height of his eyes, in all seven streets. The three weakest:
+1. **The cafes were black holes by day**, under a sign that says ALL NIGHT. All lamps of the town go out with the sun, theirs too. Now their globes and tubes burn all day, and the two cafes next to him have a light inside (no shadow, off at night). The Comet keeps its own lamps and its dark hour.
+2. **The backs of the large boards were empty**: a small street name on cream. Now a dark green field, the banner of the harbor week, and the name as large as the board. The three on Foundry Road and the one on Union Avenue looked at; the one on Quay Road is made the same way, not looked at.
+3. **The far landmarks behind the ends of the streets shone pink**: their paint is lit from below for the night, and by day it went on shining. Boards and landmarks now know the day (number 7 of each); the chimneys have hoops and soot, and the bridge is no longer see-through. Still a little pink in full sun.
+
+Besides: the chimneys of the power house are dark brick with hoops, soot and a ladder; only their tops were seen, from far off.
+
+Night looked at again at the same four places: as before. Speed at noon: 30 to 31 ms at 1920x1080, before and after the paint. I have no number from before the light in the cafes. Tests: 16 ran, 15 clean, the known warning, 0 failed; check_solid and check_doors pass.
+
+Not good yet: the streets are almost empty at noon (point 14 of step 3), and nobody sits in the cafes but the Comet. To know for next time: `make_town.py -- city` throws out SM_Range_Old, which another set makes; I took only the power house from it.
+
+Picture, before on the left, after on the right: `pc_pictures/s46_noon.jpg`.
+
+## Where I stopped (2027-01-01, 10:30 Eastern)
 
 Points 1 to 4 of the list of 6:55 are made; the chase before a squad car is not proven. Point 5, the cells, is made for the eye, without visible rain in the window.
 

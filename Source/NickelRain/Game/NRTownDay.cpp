@@ -7,14 +7,19 @@
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/LightComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "EngineUtils.h"
 #include "Materials/MaterialInstance.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
+constexpr double CafeDeep = -260.; // behind the window, over the stools
+constexpr float CafeCandela = 30.f, CafeGlow = .45f;
+
 void ANRTown::BeginDay()
 {
-	TMap<UMaterialInterface*, UMaterialInstanceDynamic*> Made; // one copy for all things that wear the same paint
+	TMap<UMaterialInterface*, UMaterialInstanceDynamic*> MadeHere, MadeCafe; // one copy for all things that wear the same paint; the cafes have their own
 	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
 	{
 		AActor& A = **It;
@@ -27,7 +32,16 @@ void ANRTown::BeginDay()
 		}
 		if (bRoom || !(A.IsA<ANRTownGroup>() || bNeon || A.ActorHasTag(TEXT("NRSign")))) continue;
 		TInlineComponentArray<UMeshComponent*> Meshes_(&A);
+		if (A.ActorHasTag(TEXT("NRSign"))) for (UMeshComponent* C : Meshes_) BoardMeshes.Add(C);
 		for (UMeshComponent* C : Meshes_)
+		{
+			const UStaticMeshComponent* const Solid = Cast<UStaticMeshComponent>(C);
+			const FString Model = Solid && Solid->GetStaticMesh() ? Solid->GetStaticMesh()->GetName() : FString();
+			const bool bCafe = Model.StartsWith(TEXT("SM_House_Cafe")) && !Model.Contains(TEXT("Comet"));
+			TMap<UMaterialInterface*, UMaterialInstanceDynamic*>& Made = bCafe ? MadeCafe : MadeHere;
+			if (const UInstancedStaticMeshComponent* Many = bCafe ? Cast<UInstancedStaticMeshComponent>(C) : nullptr)
+				for (int32 K = 0; K < Many->GetInstanceCount(); ++K)
+					if (FTransform At; Many->GetInstanceTransform(K, At, true)) W->CafeRooms.AddUnique(At.TransformPosition(FVector(60., CafeDeep, 285.)));
 			for (int32 K = 0; K < C->GetNumMaterials(); ++K)
 			{
 				UMaterialInterface* const Paint = C->GetMaterial(K);
@@ -41,10 +55,13 @@ void ANRTown::BeginDay()
 					if (Paint->GetName().Contains(TEXT("DayPane"))) { DayPanes.Add(New); New->SetScalarParameterValue(TEXT("Glow"), .01f); C->SetMaterial(K, New); Made.Add(Paint, New); continue; } // a window seen from inside: the day behind it
 					Glows.Add(New);
 					W->GlowFull.Add(Full);
+					const FString Name = Paint->GetName();
+					W->GlowDay.Add(bCafe && (Name.Contains(TEXT("Globe")) || Name.Contains(TEXT("ShadeGlow")) || Name.Contains(TEXT("Tube"))));
 					C->SetMaterial(K, New);
 				}
 				Made.Add(Paint, New);
 			}
+		}
 	}
 	Sun = NewObject<UDirectionalLightComponent>(this);
 	Sun->SetMobility(EComponentMobility::Movable);
@@ -90,10 +107,36 @@ void ANRTown::ShowDay(const nrg::Moment& M)
 			Q.bOn = bOn;
 			DuskLights[K]->SetVisibility(bOn);
 		}
-		for (int32 K = 0; K < Glows.Num(); ++K) Glows[K]->SetScalarParameterValue(TEXT("Glow"), FMath::Lerp(FMath::Min(.012f * W->GlowFull[K], .01f), W->GlowFull[K], D.Lamps)); // bulbs shine sixty times as much as a window, so what is left by day may not be a share of it
+		for (int32 K = 0; K < Glows.Num(); ++K) Glows[K]->SetScalarParameterValue(TEXT("Glow"), FMath::Lerp(W->GlowDay[K] ? CafeGlow * W->GlowFull[K] : FMath::Min(.012f * W->GlowFull[K], .01f), W->GlowFull[K], D.Lamps)); // bulbs shine sixty times as much as a window, so what is left by day may not be a share of it
+	}
+	if (W->CafeRooms.Num() > 1)
+	{
+		while (CafeLights.Num() < 2) CafeLights.Add(Bulb(FLinearColor(1.f, .72f, .42f), 0.f, 620.f));
+		const bool bLit = D.Lamps < .98f;
+		int32 Near[2] = {INDEX_NONE, INDEX_NONE};
+		if (bLit)
+		{
+			const FVector Me = NRPlace::At(M.S.X, M.S.Y, 1.6f);
+			double Best[2] = {FMath::Square(4500.), FMath::Square(4500.)};
+			for (int32 K = 0; K < W->CafeRooms.Num(); ++K)
+			{
+				const double Far = FVector::DistSquared2D(Me, W->CafeRooms[K]);
+				if (Far < Best[0]) { Best[1] = Best[0]; Near[1] = Near[0]; Best[0] = Far; Near[0] = K; }
+				else if (Far < Best[1]) { Best[1] = Far; Near[1] = K; }
+			}
+		}
+		for (int32 K = 0; K < 2; ++K)
+		{
+			const bool bOn = Near[K] != INDEX_NONE;
+			if (CafeLights[K]->IsVisible() != bOn) CafeLights[K]->SetVisibility(bOn);
+			if (!bOn) continue;
+			if (!CafeLights[K]->GetComponentLocation().Equals(W->CafeRooms[Near[K]], 1.)) CafeLights[K]->SetWorldLocation(W->CafeRooms[Near[K]]);
+			CafeLights[K]->SetIntensity(CafeCandela * (1.f - D.Lamps));
+		}
 	}
 	const float S = D.Sun;
 	if (S == W->DayShown && (S <= 0.f || D.Hour == W->HourShown)) return;
+	if (FMath::Abs(S - W->DaySigns) > .004f) { W->DaySigns = S; for (UPrimitiveComponent* C : BoardMeshes) C->SetCustomPrimitiveDataFloat(7, S); }
 	W->DayShown = S;
 	for (UMaterialInstanceDynamic* P : DayPanes)
 	{

@@ -116,7 +116,18 @@ return float3(0.062, 0.051, 0.044) * a * saturate(Rain) + float3(0.0012, 0.0015,
     "uplit": ((("N", 3), ("V", 3)), 1, """
 float3 u = float3(0.0, 0.0, 1.0), F = normalize(normalize(cross(V, u) + 0.0001) * 0.75 + V * 0.35 - u * 0.62);
 return 0.04 + 1.7 * pow(max(dot(N, F), 0.0), 1.7) + 3.0 * pow(max(dot(N, normalize(V + F)), 0.0), 40.0) + 0.3 * pow(1.0 - max(dot(N, V), 0.0), 4.0);"""),
+    # What is lit from below at night. By day the far chimneys and cranes behind the ends of the streets are old sooty things in the haze, and what hangs low keeps its colour
+    "uplitday": ((("Place", 3), ("N", 3), ("Day", 1)), 1, """
+float3 p = Place * 0.01; float far = smoothstep(17.0, 23.0, p.z);
+float2 q = float2(abs(N.x) > abs(N.y) ? p.y : p.x, p.z);
+float2 cell = floor(float2(q.x * 0.55, q.y * 0.9)), f = frac(float2(q.x * 0.55, q.y * 0.9)); f = f * f * (3.0 - 2.0 * f);
+#define H(c) frac(sin(dot(c, float2(12.9898, 78.233))) * 43758.5453)
+float patchy = lerp(lerp(H(cell), H(cell + float2(1, 0)), f.x), lerp(H(cell + float2(0, 1)), H(cell + float2(1, 1)), f.x), f.y);
+#undef H
+float hoop = 1.0 - 0.55 * (1.0 - smoothstep(0.05, 0.08, abs(frac(p.z / 3.6) - 0.5))), soot = lerp(1.0, 0.35, smoothstep(34.0, 58.0, p.z));
+return lerp(0.3, lerp(0.85, 0.15 * (0.65 + 0.7 * patchy) * hoop * soot, far), Day);"""),
     "run": ((("T", 1), ("Phase", 1)), 1, "return 0.16 + 1.5 * smoothstep(0.55, 1.0, frac(T * 0.55 + Phase));"),
+    "byday": ((("Day", 1), ("Left", 1)), 1, "return lerp(1.0, Left, saturate(Day * 1.4));"),
     "blink": ((("T", 1), ("Phase", 1)), 1, "return smoothstep(-0.1, 0.5, sin(T * 2.1 + Phase));"),
     "wind": ((("T", 1), ("Place", 3), ("Much", 1)), 3, """
 float a = sin(T * 1.3 + Place.x * 0.004 - Place.y * 0.007) + 0.5 * sin(T * 2.9 - Place.y * 0.017);
@@ -317,7 +328,8 @@ def make(man, tex, stock):
             more = {"Run": lambda: code(m, "run", T=node(m, "Time"), Phase=phase), "Blink": lambda: code(m, "blink", T=node(m, "Time"), Phase=phase), "Uplit": lambda: code(m, "uplit", N=node(m, "PixelNormalWS"), V=node(m, "CameraVectorWS")), "Neon": lambda: own(m, 0)}.get(kind)
             if more:
                 power = times(m, power, more())
-            feed(wire(tone, node(m, "Multiply", const_b=.3)) if kind == "Uplit" else tone, "BASE_COLOR", "" if kind == "Uplit" else "RGB")
+            power = times(m, power, code(m, "byday", Day=own(m, 7, 0.0), Left=node(m, "Constant", r=.06 if kind == "Uplit" else .25)))
+            feed(times(m, tone, code(m, "uplitday", Place=place(m), N=node(m, "VertexNormalWS"), Day=own(m, 7, 0.0)), "RGB") if kind == "Uplit" else tone, "BASE_COLOR", "" if kind == "Uplit" else "RGB")
             feed(node(m, "Constant", r=.55), "ROUGHNESS")
             feed(times(m, tone, power, "RGB"), "EMISSIVE_COLOR")
             nanite(m)  # before anything moves: Unreal 5.8 makes shaders at once here, and stops when the material moves its corners but is not compiled anew yet
@@ -329,7 +341,7 @@ def make(man, tex, stock):
         c, shine = shown(m, "T_WaySigns_C", "COLOR"), shown(m, "T_WaySigns_R", "MASKS")
         feed(c, "BASE_COLOR", "RGB")
         feed(node(m, "Constant", r=.6), "ROUGHNESS")
-        feed(times(m, c, wire(times(m, shine, shine, "R", "R"), node(m, "Multiply", const_b=way["sign_glow"])), "RGB"), "EMISSIVE_COLOR")
+        feed(times(m, c, times(m, wire(times(m, shine, shine, "R", "R"), node(m, "Multiply", const_b=way["sign_glow"])), code(m, "byday", Day=own(m, 7, 0.0), Left=node(m, "Constant", r=.15))), "RGB"), "EMISSIVE_COLOR")
         nanite(m)
 
     def chalk(m, t):

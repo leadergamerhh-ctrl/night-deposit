@@ -53,6 +53,9 @@ struct FNRTownWork
 	struct FDusk { float Full = 0.f, When = 0.f; bool bSign = false, bOn = true; };
 	TArray<FDusk> Dusk;
 	TArray<float> GlowFull;
+	float DaySigns = -1.f;
+	TArray<bool> GlowDay; // lamps of the cafes: they are open all day and never go out
+	TArray<FVector> CafeRooms; // where the lamp of each cafe hangs that has no room of its own
 	float DayShown = -1.f, HourShown = -1.f, LampsShown = -1.f, SignsNow = -1.f, MoonShare = 1.f, MistNight = 0.f;
 	struct FPilePart { bool bDirty = false; int32 Size = 1; };
 	struct FGrowPart { TCHAR Group = TEXT('H'); int32 Step = 1; bool bOnly = false; };

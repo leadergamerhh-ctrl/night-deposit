@@ -462,12 +462,27 @@ def boards():
     street = lambda y: part("SM_Way_Plates", inside(97, 120, y - .5, y + .5, 3.8, 4.8)); CANAL, CHANDLER, CANNERY = street(-2.8), street(51), street(-71.2)
     LEFT, RIGHT = part("SM_Way_Adverts", inside(-17.8, -17.4, -30, -22, 2.8, 7)), part("SM_Way_Adverts", inside(-17.8, -17.4, 1, 9, 2.8, 7)); NEXT_L, NEXT_R = part("SM_Way_Turns", lambda P: all(57 < a < 62.5 and b < -64.75 for a, b, c in P)), part("SM_Way_Turns", lambda P: all(-23.2 < a < -17.3 and b < -61.25 and c > 5 for a, b, c in P))
     ROAD, OLD, Y0 = 109.2, -27.7, -61.2
+    # The backs were a small street name on an empty cream board. Now: a dark field, the banner of the harbor week and under it the name as large as the board. Also laid over the backs of the older boards
+    SHOW = part("SM_Way_Banner", lambda P: True) if os.path.exists(f"{OUT}/SM_Way_Banner.fbx") else (np.array([.0005, 1 - 794 / 1400]), np.array([849 / 1400, 1 - 623 / 1400])); dark = (.5 / 64, .5)      # a dark green of the small picture that does not glow
+    def back_of(x0, x1, y, k, name):
+        """k: +1 is seen from +y, -1 from -y. x0 to x1: the small plate that was there."""
+        mid = (x0 + x1) / 2
+        def sheet(w, z0, z1, off, mat, uv):
+            P = [(mid + k * w, y + k * off, z0), (mid - k * w, y + k * off, z0), (mid - k * w, y + k * off, z1), (mid + k * w, y + k * off, z1)]; s.face(P, mat, uv)
+        square = lambda q: [(q[0][0], q[0][1]), (q[1][0], q[0][1]), (q[1][0], q[1][1]), (q[0][0], q[1][1])]
+        sheet(2.42, 6.60, 9.46, .030, "M_TwnWayPaint", [dark] * 4); sheet(2.28, 8.26, 9.18, .045, "M_TwnWaySign", square(SHOW)); sheet(2.28, 6.86, 7.88, .045, "M_TwnWaySign", square(name))
+    for name, more in (("SM_Way_Turns", 0), ("SM_Way_Turns", -68.44)):
+        for P, m, uv in faces(name, own(UP)):
+            a, b = np.min(P, 0), np.max(P, 0)
+            if m == "M_TwnWaySign" and a[1] > -61.2 and len(P) >= 3 and np.cross(np.subtract(P[1], P[0]), np.subtract(P[2], P[0]))[1] > 0 and abs(b[2] - a[2] - .78) < .05: back_of(a[0] + more, b[0] + more, a[1], 1, CANNERY); break
     for y, turned, front, back in ((-61.2, False, NEXT_L, CANNERY), (6.2, False, LEFT, CANAL), (-27.3, True, RIGHT, CANAL), (41.2, True, NEXT_R, CHANDLER)):
         for P, m, uv in quay:
             k = -1 if turned else 1; at = [(ROAD + k * (a - OLD), y + k * (b - Y0), c + UP) for a, b, c in P]
             if m == "M_TwnWaySign":
                 fore = min(b for _, b, _ in P) < Y0; lo, hi = own_part[fore]; to = front if fore else back; uv = [tuple(to[0] + (np.array(t) - lo) / (hi - lo) * (to[1] - to[0])) for t in uv]
+                if not fore: continue
             s.face(at, m, uv)
+        k = -1 if turned else 1; back_of(ROAD + k * (-22.55 - OLD), ROAD + k * (-18.15 - OLD), y + k * .1, k, back)
     export(s.done(30), "SM_Way_Boards", "boards")
 
 

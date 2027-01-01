@@ -48,6 +48,8 @@ private:
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> PaneMeshes;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Signals;
 	UPROPERTY() TArray<TObjectPtr<UPrimitiveComponent>> NeonMeshes;
+	/** All boards and far landmarks: number 7 of each tells its paint how much day it is. */
+	UPROPERTY() TArray<TObjectPtr<UPrimitiveComponent>> BoardMeshes;
 	UPROPERTY() TArray<TObjectPtr<UPrimitiveComponent>> PowerMeshes;
 	UPROPERTY() TArray<TObjectPtr<UPrimitiveComponent>> DustMeshes;
 	UPROPERTY() TArray<TObjectPtr<ULightComponent>> NeonLights;
@@ -102,6 +104,8 @@ private:
 	UPROPERTY() TObjectPtr<UPointLightComponent> GateLamp;
 	UPROPERTY() TObjectPtr<UPointLightComponent> NookSheen;
 	UPROPERTY() TObjectPtr<UPointLightComponent> PaneLight;
+	/** By day: the light in the two cafes next to him. At night their front lamps do that. */
+	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> CafeLights;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> DayPanes;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> NightParts; // what differs from night to night: gate, furs, second switch
 	UPROPERTY() TArray<TObjectPtr<USceneComponent>> RoomParts;

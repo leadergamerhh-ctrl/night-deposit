@@ -272,7 +272,14 @@ def power(top, tower):
     for sg in (-1, 1): s = M("side"); B.wall(s, -D / 2, D / 2, 0, top, [], BK); put(m, s, T(sg * W / 2, D / 2, 0, 90 * sg))
     m.face([(-W / 2, 0, top), (W / 2, 0, top), (W / 2, D, top), (-W / 2, D, top)], "BldTar")
     for q, x in enumerate((-8.2, 0.0, 8.2)):
-        h = tz - (2.5 if q == 2 else 0 if q == 1 else 5); B.turn(m, [(2.5, 0), (2.5, top + 1), (2.2, top + 1.4), (1.6, h - 3.2), (1.95, h - 2.9), (1.95, h - 2.1), (1.65, h - 1.8), (1.7, h), (1.3, h), (1.3, h - 1)], "BrickTan", (x, ty, 0), 20)
+        h = tz - (2.5 if q == 2 else 0 if q == 1 else 5); B.turn(m, [(2.5, 0), (2.5, top + 1), (2.2, top + 1.4), (1.6, h - 3.2), (1.95, h - 2.9), (1.95, h - 2.1), (1.65, h - 1.8), (1.7, h), (1.3, h), (1.3, h - 1)], "BrickDark", (x, ty, 0), 20)
+        wide = lambda z: 2.2 + (1.6 - 2.2) * (z - top - 1.4) / (h - 4.6 - top)                                     # soot of forty winters at the top, hoops of iron, a ladder
+        B.turn(m, [(wide(h - 5.4) + .02, h - 5.4), (1.62, h - 3.2), (1.97, h - 2.92), (1.97, h - 2.08), (1.67, h - 1.8), (1.72, h + .02)], "BldBrickSoot", (x, ty, 0), 20)
+        for k in range(1, 9):
+            z = top + 1.4 + k * (h - 10.5 - top - 1.4) / 8; B.turn(m, [(wide(z), z), (wide(z) + .07, z + .02), (wide(z) + .07, z + .24), (wide(z), z + .26)], "Iron", (x, ty, 0), 20)
+        for g in (-.24, .24): m.bar((x + g, ty - wide(top + 2) - .16, top + 1), (x + g, ty - 1.60 - .16, h - 3.4), .05, "Iron")
+        for k in range(int((h - 4.4 - top) / .6)):
+            z = top + 1.3 + k * .6; m.bar((x - .24, ty - wide(z) - .15, z), (x + .24, ty - wide(z) - .15, z), .035, "Iron")
         for z in (h - 6, h - 9): B.turn(m, [(1.86, 0), (1.86, 1.1)], "BldLinen", (x, ty, z), 20)                   # white bands, red lamps
         [B.ball(m, .28, (x + 2.05 * math.cos(a), ty + 2.05 * math.sin(a), h - 1.9), "TailGlow", 8, 5) for a in (PI * 1.25, PI * 1.75, PI * .5)]
     for x in (-4.1, 4.1): B.turn(m, [(1.5, 0), (1.5, 2.2), (1.1, 2.6), (0, 2.7)], "BldTin", (x, 6, top), 14)
