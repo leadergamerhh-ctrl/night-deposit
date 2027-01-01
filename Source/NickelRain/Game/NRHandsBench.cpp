@@ -203,6 +203,9 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 	nrh::Card_.Kind = Q.Kind;
 	nrh::Card_.A = Q.Slot >= 0 && Q.Kind ? float(FMath::Clamp((In - .6) / .4, 0., 1.)) : 0.f;
 	nrh::Card_.bDone = Q.T >= nrh::Bench::On;
+	nrh::Card_.bOpen = Q.bOn;
+	nrh::Card_.Work = Q.Slot;
+	nrh::Card_.T = Q.T;
 	if (Q.Slot >= 0 && Parts && Parts->Player && PX > 0)
 	{
 		const nrh::V3 P = Q.B.Middle(Q.B.Loose[Q.Slot], Q.B.News[Q.Slot]);
