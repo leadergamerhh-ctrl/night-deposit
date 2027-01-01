@@ -87,7 +87,7 @@ private:
 };
 
 // ---- arms, guns and held things: FirstPerson of crew_kit.js ----
-constexpr const char* GunNames[11] = {"alderman", "harbor", "riveter", "longshore", "sparrow", "courier", "doorman", "canal", "nightowl", "magistrate", "typist"}; // the rules know the first four
+constexpr const char* GunNames[14] = {"alderman", "harbor", "riveter", "longshore", "sparrow", "courier", "doorman", "canal", "nightowl", "magistrate", "typist", "stevedore", "ridgeback", "foundry"}; // the rules know the first four
 static_assert(std::size(Guns) == std::size(GunNames), "make_hands.py wrote other guns");
 constexpr bool OneHanded(int G) { return G == 0 || G == 4 || G == 5 || G == 8 || G == 9; }
 class Arms {
@@ -121,10 +121,11 @@ public:
 			static constexpr double Far[2][3] = {{.95, 1.05, .70}, {.35, .55, .50}}; M.At[K].Q = M.At[K].Q * Quat::About({0, 1, 0}, Far[bThumb][J] * Bent[S][bThumb]); }
 		Aim = 0; Bend(false); Bend(true); Chain(); }
 	const Pose& GunPose() const { return Gun_; }
+	bool Emptied() const { return Cur >= 0 && !std::strncmp(Key, "reload", 6) && M.Acts[Cur].Time < 1.2; } // a revolver throws out cases without bullets; the new rounds are in later than that
 	const Pose& Bone(int K) const { // where a bone of SK_Arms is. The arm itself is bent, not played: its nodes of the same name only hold the rest
 		const char* N = Bones[K].Name; const int S = N[std::strlen(N) - 1] == 'l'; for (int L = 0; L < 3; ++L) if (!std::strncmp(N, L == 0 ? "upperarm" : L == 1 ? "lowerarm" : "twist", L == 2 ? 5 : 8)) return Limb[S][L]; return Out[NodeOf(N)]; }
 	bool Sees(int View) const { // is this model of the first-person view drawn?
-		const char* N = Views[View]; for (int K = 0; K < int(std::size(GunNames)); ++K) { const size_t L = std::strlen(GunNames[K]); if (std::strncmp(N, GunNames[K], L)) continue; const char* T = N + L; return G == K && bGun && (!std::strcmp(T, "_shell") ? (Shown & IShell) != 0 : !std::strcmp(T, "_loader") ? (Shown & ILoader) != 0 : !std::strcmp(T, "_spent") ? (Shown & ISpent) != 0 : true); }
+		const char* N = Views[View]; for (int K = 0; K < int(std::size(GunNames)); ++K) { const size_t L = std::strlen(GunNames[K]); if (std::strncmp(N, GunNames[K], L)) continue; const char* T = N + L; return G == K && bGun && (!std::strcmp(T, "_shell") ? (Shown & IShell) != 0 : !std::strcmp(T, "_loader") ? (Shown & ILoader) != 0 : !std::strcmp(T, "_spent") ? (Shown & ISpent) != 0 : !std::strcmp(T, "_tips") ? !Emptied() : true); }
 		for (int K = 0; K < 7; ++K) if (!std::strncmp(N, "item_", 5) && !std::strncmp(N + 5, Items[K], std::strlen(Items[K]))) return (Shown >> K & 1) != 0; return false; }
 private:
 	const char* Then = nullptr; Pose Raw, Gun_;
@@ -170,7 +171,7 @@ struct Body { // what the hands have to know in one picture
 	double Entering = 0, Into = 1, Steer = 0, WheelX = 0, WheelY = 0, WheelZ = 0, WheelYaw = 0, WheelPitch = 0, WheelRoll = 0, EyeX = 0, EyeY = 0, EyeZ = 0; bool bDrives = false, bSeat = true; // Wheel: the driver's head at rest, bolted to the car, in the world of the browser (y up, z south); Eye the same for the camera
 	bool bLess = false, bBob = true, bHid = false; };
 struct Feel { double Kick[3], Weight, Low; }; // Kick: back, up and roll that a shot adds to its clip. Weight: how far the gun trails behind the body. Low: length that has to fit in front of a wall, metres
-constexpr Feel Feels[11] = {{{.020, .060, .05}, .8, .62}, {{.034, .050, .035}, 1.15, .98}, {{.009, .013, .012}, 1.2, .92}, {{.030, .045, .03}, 1.25, 1.0}, {{.012, .030, .03}, .6, .50}, {{.018, .050, .04}, .85, .64}, {{.038, .070, .05}, 1.0, .72}, {{.018, .026, .02}, 1.05, .92}, {{.007, .015, .015}, .75, .72}, {{.032, .095, .07}, 1.1, .68}, {{.010, .016, .020}, .8, .62}};
+constexpr Feel Feels[14] = {{{.020, .060, .05}, .8, .62}, {{.034, .050, .035}, 1.15, .98}, {{.009, .013, .012}, 1.2, .92}, {{.030, .045, .03}, 1.25, 1.0}, {{.012, .030, .03}, .6, .50}, {{.018, .050, .04}, .85, .64}, {{.038, .070, .05}, 1.0, .72}, {{.018, .026, .02}, 1.05, .92}, {{.007, .015, .015}, .75, .72}, {{.032, .095, .07}, 1.1, .68}, {{.010, .016, .020}, .8, .62}, {{.030, .055, .040}, 1.35, 1.0}, {{.040, .060, .035}, 1.2, 1.0}, {{.013, .019, .016}, 1.5, 1.0}};
 struct Job { const char* Clip; double How, Up; }; // How: 0 the clip repeats, 1 it follows the job from end to end, over 1 that many blows, the last one lands as the job ends, below 0 the job is the part of the clip from a quarter to there. What is left of the clip then plays out by itself. Up: how far up they are held
 inline const Job* JobOf(int Kind) { // by the number of the job (nr::EDo)
 	static constexpr Job Use{"use", 0, .035}, Pry{"smash", 0, 0}, Crank{"smash", 0, 0}, J6{"smash", 4, .01}, J11{"key", -.8, .03}, J12{"revive", 0, .14}, J14{"drill_place", 1, 0}, J18{"smash", 1.01, .01}, J20{"bag_lift", -.7, .10}, J21{"bag_throw", -.45, .01}, J22{"rope", -.84, .07}, J24{"revive", 0, .11};

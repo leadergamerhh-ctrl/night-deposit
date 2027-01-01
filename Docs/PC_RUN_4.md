@@ -1038,7 +1038,51 @@ Built, 16 tests. Then three hunts at 3 pm, normal, in which the clock was set by
 - `game_check`: in and out of the car at 1,500 narrow places, never through anything (2 before in my run), 27,454 passed, 0 failed.
 - Both run here now. I run them, with `check_ways`, whenever something new hangs in the streets.
 
-## Where I stopped (2027-01-01, 5:54 Eastern)
+## Empty cases, and the last three of the ten new guns (2027-01-01, 5:59 to 6:30)
+
+**Empty cases:** old revolver and Magistrate now throw out open cases without bullets. Seen at the Magistrate. At the old revolver they fly behind his hand, so the one picture I took does not show them.
+
+**The last three, models and hands only.** Numbers in the hands 11, 12, 13. All ten exist.
+
+| Gun | What it is | Rounds | Loading | Empty |
+|---|---|---|---|---|
+| Stevedore | automatic shotgun; its magazine is a small crate of pale boards, its bolt a cargo hook | 8 | 3.3 s | 4.0 s |
+| Ridgeback | hunting rifle with a lever and a folding ladder sight; the case flies out, he puts one cartridge in | 1 | 2.2 s | 2.2 s |
+| Foundry | automatic rifle of cast iron with ribs and a red knob, which the left hand pulls | 25 | 2.9 s | 3.5 s |
+
+**Looked at** at 14:00 in the garage: aimed, moments of loading, running; then vaulting and carrying with all six new guns. Weakest things, repaired and seen again:
+
+1. His right glove covered the picture as he aimed the Stevedore and the Ridgeback. Sights higher, eye further forward.
+2. The lever of the Ridgeback turned the wrong way.
+3. Loading the Foundry and the Ridgeback happened below the picture.
+
+**Still weak:** his left thumb is a brown spot in the lower half of the ring of the Ridgeback. One shot each was not looked at. Their sounds are old takes at another pitch, no credits used, **not listened to**.
+
+`nr.Gun <gun>` now also knows `vault`, `carry` and `draw`. Before, it showed him standing still and said nothing.
+
+Picture: `pc_pictures/s37_last_guns.jpg`.
+
+**For the Creative engineer:** the crate and the box go in whole, not shell by shell, so an interrupted load gives nothing. The Ridgeback has no glass: "a sight" is a ladder sight; a telescope could be a part to buy. With one round in it every shot is followed by a load.
+
+## The cafe at night (2027-01-01, 6:20 to 6:35)
+
+- **Guests:** three in the evening: a man at the counter, a couple in the booth by the window. One in the forenoon, five at noon, one after 22:30, nobody once it is shut. Seen at 12:30, 21:30 and 23:20. Who sits there is settled while he is further than 36 m away.
+- **A waitress** with a white apron. She does what the rules of the till say: "Nobody is looking" and she stands at the urn with her back to him, "Eyes on you" and she looks over the counter. So he sees it now and need not read it.
+- Masked and with a gun in the room: all of them put their hands up. They calm down as soon as he puts it away or leaves.
+- **The neon sign** said CAPER. All texts of the game say Comet, so the sign does too.
+- Only a picture (`NRPeopleCafe.h`), no people of the rules: he can walk through them, they cannot be hit, they call nobody. Not during a job.
+
+Picture: `pc_pictures/s38_cafe.jpg`.
+
+**For the Creative engineer:**
+
+- **The lamp before the door of the bank is not moved.** It comes from the loop over `segments()` in `Art/district.py` and stands at (88.54, -17.06), the middle of the bank is x 89.44. The rules know it as solid, so I cannot move it in the picture alone, and the list says not to change `district.py` yet. Please take it along with the split: in that loop go on while `abs(lx - (C[1] - 9.5)) < 6 and abs(ly - (S[1] + 3.14)) < 1`. I then build the town again.
+- The cafe shuts at 23:00 in `StoreHours`, but its door and sign say OPEN ALL NIGHT. After 23:00 it stands open, lit and empty. Either hours around the clock or I make a closed cafe.
+- "Nobody is looking" and "Eyes on you" also come after 23:00, when there is nobody.
+
+**Tests after all of this:** 16 ran, 15 clean, the known warning, 0 failed. `NRHandsCheck`: 183,429 right, 0 wrong, with 14 guns. `trial_check`: 10,447 passed, 0 failed. `view_shapes.py check`: right. `game_check` was not run again; nothing solid changed.
+
+## Where I stopped (2027-01-01, 6:37 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

@@ -28,6 +28,11 @@ def put(name, x, y, z=0.0, yaw=0.0, sx=1.0, sy=1.0, **more):
     return dict(n=name, x=x, y=y, z=z, yaw=yaw, sx=sx, sy=sy, **more)
 
 
+def sign(b):
+    """Which of its three names a house carries. The cafe with a room is the Comet in all the texts of the game."""
+    return 1 if b.get("id") == "cafe" else b["v"] % 3
+
+
 def things(d):
     """Every detailed model: houses with their names, the ground of the whole town, and what stands on it. No cars: the code shows them."""
     out = [put("SM_Yards", 0, 0)]
@@ -38,7 +43,7 @@ def things(d):
             name = "SM_Bld_" + ("Hideout" if b.get("id") == "hideout" else b["kind"])
             out.append(put(name, b["x"], b["y"], 0, b["yaw"], 1, TOPS.get(name, 1)))
             if b["kind"] in NAMED:
-                out.append(put(f"SM_Name_{b['kind']}_{b['v'] % 3}", b["x"], b["y"], 0, b["yaw"]))
+                out.append(put(f"SM_Name_{b['kind']}_{sign(b)}", b["x"], b["y"], 0, b["yaw"]))
             if b["kind"] in SHUT and not b.get("room"):
                 out.append(put("SM_Shut_" + b["kind"], b["x"], b["y"], 0, b["yaw"]))
     for p in d["props"]:
@@ -174,7 +179,7 @@ def town(d, meshes):
         if home and "home" in d:
             out += [put(n, b["x"], b["y"], 0, b["yaw"]) for n in ("SM_Hideout_Room", "SM_Hideout_Lane")]
         if b["kind"] in NAMED and own != "Tools":
-            out.append(put(f"SM_Name_{b['kind']}_{b['v'] % 3}", b["x"], b["y"], 0, b["yaw"], seed=s))
+            out.append(put(f"SM_Name_{b['kind']}_{sign(b)}", b["x"], b["y"], 0, b["yaw"], seed=s))
         if b["kind"] in SHUT and not b.get("room") and own != "Tools":
             out.append(put("SM_Shut_" + b["kind"], b["x"], b["y"], 0, b["yaw"]))
     for p in d["props"]:

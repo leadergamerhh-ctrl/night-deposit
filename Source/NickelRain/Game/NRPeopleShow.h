@@ -2,6 +2,7 @@
 #pragma once
 #include "Game/NRGameFlow.h"
 #include "Game/NRPeopleAct.h"
+#include "Game/NRPeopleCafe.h"
 #include "Game/NRPeopleLook.h"
 #include "Game/NRScreenFilm.h"
 #include <algorithm>
@@ -13,7 +14,7 @@ namespace nrp {
 constexpr int MostBodies = 24, MostTorches = 3, MostFlying = 4; // the budget of Docs/UNREAL_GAME.md
 constexpr float FarOff = 85.f, TooClose = .4f, ArmsOnly = 1.05f, MaskOff = 45.f;
 
-struct Wish { nrg::Person P; float D = 0.f; bool bSeat = false, bDrives = false, bDucks = false; V Eye; float CarYaw = 0.f, Steer = 0.f; int Key() const { return bSeat ? 30000 + P.Id : P.Key(); } }; // somebody who should be seen. D: metres from the eye, less through a scope and more behind the back
+struct Wish { nrg::Person P; float D = 0.f; bool bSeat = false, bDrives = false, bDucks = false; V Eye; float CarYaw = 0.f, Steer = 0.f; const CafeSeat* At = nullptr; float Fright = 0.f; int Key() const { return bSeat ? 30000 + P.Id : P.Key(); } }; // somebody who should be seen. D: metres from the eye, less through a scope and more behind the back
 
 class Bodies { // each body keeps its person as long as he is seen
 public:
@@ -22,7 +23,7 @@ public:
 	One All[MostBodies]; Loose Flying[MostFlying]; int Torch[MostTorches] = {-1, -1, -1};
 	std::vector<Wish> Wishes;
 
-	void Clear() { for (One& O : All) O = One(); for (Loose& L : Flying) L = Loose(); for (int& T : Torch) T = -1; TankGone.clear(); LastMine = 0; }
+	void Clear() { for (One& O : All) O = One(); for (Loose& L : Flying) L = Loose(); for (int& T : Torch) T = -1; TankGone.clear(); LastMine = 0; GuestHour = -1.f; }
 	One* Find(int Key) { for (One& O : All) if (O.bUsed && O.Key == Key) return &O; return nullptr; }
 	const One* Find(int Key) const { return const_cast<Bodies*>(this)->Find(Key); }
 
@@ -30,7 +31,7 @@ public:
 	void Step(const nrg::Moment& M) {
 		Gather(M); Choose(M); Hear(M); const float Dt = M.WorldDt; int Turn = 0;
 		for (One& O : All) { O.bMoved = false; if (!O.bUsed) continue; ++Turn; const Wish* W = nullptr; for (const Wish& X : Wishes) if (X.Key() == O.Key) { W = &X; break; } if (!W) continue; O.P = W->P; O.D = W->D; O.Rest += Dt; const float Every = O.D < 14.f ? 0.f : O.D < 35.f ? 1.f / 30.f : 1.f / 12.f;
-			if (O.bNew || (Dt > 0.f && O.Rest >= Every - .002f)) { O.Move.Rounds = O.Detail == 0 ? 3 : O.Detail == 1 ? 1 : 0; const float T = std::min(O.Rest, .12f); if (W->bSeat) O.Move.Seat(O.Key, W->P.Kind, W->Eye, W->CarYaw, W->Steer, W->bDrives, W->bDucks, O.bNew ? .5f : T); else O.Move.Step(W->P, O.bNew ? 0.f : T, M.View.Eye.X, M.View.Eye.Y, O.Dress.bHat && !O.Dress.WornCount); O.Rest = O.bNew ? .012f * float(Turn % 7) : 0.f; O.bMoved = true; O.bNew = false; O.ShownX = O.Move.X; O.ShownY = O.Move.Y; O.ShownZ = O.Move.Z; }
+			if (O.bNew || (Dt > 0.f && O.Rest >= Every - .002f)) { O.Move.Rounds = O.Detail == 0 ? 3 : O.Detail == 1 ? 1 : 0; const float T = std::min(O.Rest, .12f); if (W->At) { const CafeSeat& Q = *W->At; const float G = Q.bBack ? 1.f : -1.f, U = 1.f / O.Dress.Scale; O.Move.Sits(W->P, Q.Top, Q.Board, {(Q.CupX - Q.X) * G * U, (Q.CupY - Q.Y) * G * U, 0.f}, Q.bStool, !Q.bStool, W->Fright, O.bNew ? .5f : T); } else if (W->bSeat) O.Move.Seat(O.Key, W->P.Kind, W->Eye, W->CarYaw, W->Steer, W->bDrives, W->bDucks, O.bNew ? .5f : T); else O.Move.Step(W->P, O.bNew ? 0.f : T, M.View.Eye.X, M.View.Eye.Y, O.Dress.bHat && !O.Dress.WornCount); O.Rest = O.bNew ? .012f * float(Turn % 7) : 0.f; O.bMoved = true; O.bNew = false; O.ShownX = O.Move.X; O.ShownY = O.Move.Y; O.ShownZ = O.Move.Z; }
 			else if (!W->bSeat && Dt > 0.f) { O.ShownX = W->P.X; O.ShownY = W->P.Y; } // between two moves he still goes on
 			const V H = O.Move.World(O.Move.B.P[Head]); const nrt::Sight& E = M.View.Eye; const float Gap = std::hypot(H.X - E.X, H.Y - E.Y, H.Z - E.Z); const nr::Pt Front = nr::Heading(E.Yaw); O.bTooClose = Gap < TooClose || (Gap < ArmsOnly && (H.X - E.X) * Front.X + (H.Y - E.Y) * Front.Y < .3f * Gap) /* he stands beside or behind: only his arms would hang in the picture */ || nrs::Cinema::InTheWay(M, H.X, H.Y, O.P.Id == Mover::Himself); }
 		for (Loose& L : Flying) if (L.Age < 8.f && Dt > 0.f) Fall(L, Dt);
@@ -38,7 +39,7 @@ public:
 	}
 
 private:
-	std::map<int, bool> TankGone; int LastMine = 0;
+	std::map<int, bool> TankGone; int LastMine = 0; float GuestHour = -1.f;
 
 	static V Seat(const nrg::CarPic& C, float Ahead, float Left, float Up) { const nr::Pt F = nr::Heading(C.Yaw); return {C.X + F.X * Ahead - F.Y * Left, C.Y + F.Y * Ahead + F.X * Left, (C.Front + C.Back) * .5f + C.Heave + Up}; }
 	void Sit(const nrg::Moment& M, const nrg::CarPic& C, nr::EKind K, int Id, int Flags, int Place, float D) { // Place: 0 the wheel, 1 beside it, 2 and 3 behind
@@ -61,6 +62,10 @@ private:
 		for (int K = 0; K < nrt::StoreCount; ++K) if (nrt::StoreOpen(K, M.Game.Day.Hour)) { // the men behind the counters of the three shops; they look at whoever stands before them
 			const nrt::Store& Q = nrt::Stores[K]; const float DX = M.S.X - Q.X, DY = M.S.Y - Q.Y; nrg::Person P; P.Id = nrt::FirstKeeper + K; P.X = Q.X; P.Y = Q.Y; P.Z = Q.Z; P.PoseTime = M.Game.Day.Hour; P.Yaw = Q.Yaw;
 			if (std::hypot(DX, DY) < 7.f) { const float To = std::remainder(std::atan2(-DX, DY) - Q.Yaw, 6.28319f); P.Yaw += std::clamp(To, -.6f, .6f); } Add(P); }
+		if (const float Off = std::hypot(M.S.X - CafeX, M.S.Y - CafeY - 1.5f); nrg::EScreen(M.Game.Screen) == nrg::EScreen::Roam && Off < 42.f) { // the cafe. Who sits there is settled when he comes near, so that nobody appears or goes before his eyes
+			const float Hour = M.Game.Day.Hour; if (GuestHour < 0.f || Off > 36.f || !CafeOpen(Hour)) GuestHour = Hour; const int N = CafeGuests(GuestHour), Who = int(M.Game.Day.Days) * 5 + int(GuestHour / 3.f); const float Fright = M.S.Masked > 0.f && M.S.Gun >= 0.f && Off < 10.f ? 1.f : 0.f;
+			for (int K = 0; K < N; ++K) { const CafeSeat& Q = CafeSeats[K]; Wish W; W.P.Id = FirstGuest + K; W.P.Kind = CafeKind(K, Who); W.P.Look = Who; W.P.X = CafeX + Q.X; W.P.Y = CafeY + Q.Y; W.P.Z = CafeFloor; W.P.Yaw = Q.bBack ? Pi : 0.f; W.P.PoseTime = Hour; W.At = &Q; W.Fright = Fright; W.D = Far(W.P.X, W.P.Y); Wishes.push_back(W); }
+			if (N) { const bool bAway = M.S.Drive.Scores[0].Eyes <= 0.f && Fright <= 0.f; nrg::Person P; P.Id = Waitress; P.Kind = nr::EKind::Woman; P.X = CafeX + (bAway ? .12f : .30f); P.Y = CafeY + (bAway ? 3.18f : 2.98f); P.Z = CafeFloor; P.PoseTime = Hour; P.Yaw = bAway ? 0.f : Pi; if (Fright > 0.f) P.Pose = nr::EPose::HandsUp; else if (bAway) P.Pose = nr::EPose::Use; else if (Off < 7.f) { const float To = std::remainder(std::atan2(-(M.S.X - P.X), M.S.Y - P.Y) - Pi, 6.28319f); P.Yaw += std::clamp(To, -.6f, .6f); } Add(P); } }
 		if (M.Game.Scene.Id > 0.f) { // in a cinematic sequence he sees himself
 			const nr::EScene Q = nr::EScene(int(M.Game.Scene.Id)); const int Mask = M.S.Masked > 0.f || Q == nr::EScene::MasksOn ? nr::FlagMasked : 0; const nrg::CarPic* C = M.S.Car(); if (Q == nr::EScene::LastDoor && !C) for (const nrg::CarPic& A : M.S.Cars) if (A.Id == 10599) { C = &A; break; } /* still a thing of the job */ if (C) Sit(M, *C, nr::EKind::Dot, Mover::Himself, Mask, 0, std::max(Far(C->X, C->Y), .8f));
 			else { nrg::Person P; P.Id = Mover::Himself; P.Kind = nr::EKind::Dot; P.X = M.S.X; P.Y = M.S.Y; P.Z = M.S.Floor; P.Yaw = M.Game.View.Yaw; P.PoseTime = M.Game.Scene.Time; P.Flags = Mask | (Q == nr::EScene::MasksOn && M.Game.Scene.Shot <= 0.f && M.Game.Scene.Time < 1.4f ? Mover::PutsMaskOn : 0); Wish W; W.P = P; W.D = std::min(Far(P.X, P.Y), 1.f); Wishes.push_back(W); }

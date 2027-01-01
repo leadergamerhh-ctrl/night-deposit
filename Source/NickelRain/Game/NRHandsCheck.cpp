@@ -42,7 +42,7 @@ static void Around(bool bGray) {
 	for (int I = 0; I < 1200; ++I) { E.clear(); W.Show({S, F->World, E, V, O, *F, 1 / 60.f, 1 / 60.f, false, Nobody}, Do); } T(W.T.All.empty()); W.Clear(); T(!W.R.bVisible || !*W.R.Mode); }
 
 int main(int Count, char** Words_) {
-	T(NodeCount == 263 && BoneCount == 38 && ClipCount == 193); for (const BoneDef& B : Bones) T(NodeOf(B.Name) >= 0 || !std::strncmp(B.Name, "upperarm", 8) || !std::strncmp(B.Name, "lowerarm", 8) || !std::strncmp(B.Name, "twist", 5)); for (const ViewDef& V : Views) T(NodeOf(V) >= 0);
+	T(NodeCount == 295 && BoneCount == 38 && ClipCount == 241); for (const BoneDef& B : Bones) T(NodeOf(B.Name) >= 0 || !std::strncmp(B.Name, "upperarm", 8) || !std::strncmp(B.Name, "lowerarm", 8) || !std::strncmp(B.Name, "twist", 5)); for (const ViewDef& V : Views) T(NodeOf(V) >= 0);
 	for (int G = 0; G < int(std::size(GunNames)); ++G) { // the sights stand in the middle of the picture, and the hands stay where hands belong, in every clip
 		Rig H; Body S; S.Masked = 1; S.Gun = G; for (int K = 0; K < 120; ++K) H.Update(1 / 60., S); T(H.Holds() && H.A.Is("idle") && H.A.bGun); S.Aiming = S.AimIn = 1; for (int K = 0; K < 240; ++K) H.Update(1 / 60., S);
 		const V3 M = H.A.World(Guns[G].Muzzle), P = H.A.World(Guns[G].HipP); (void)P; const double Drop = M.Y / -M.Z, Side = M.X / -M.Z; std::printf("%s aimed: muzzle %.2f degrees under the middle, %.2f beside it, %.2f m away\n", Guns[G].Name, -std::atan(Drop) * 57.3, std::atan(Side) * 57.3, -M.Z); T(std::fabs(Side) < .004 && Drop < 0.02 && Drop > -.12);

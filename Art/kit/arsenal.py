@@ -124,6 +124,12 @@ def cartridge(p, M, r=5.8, L=23, tip=9.5, neck=None, lead="G_Copper"):
     if tip: p.add(lathe([(0, L - 1), (q * .97, L - 1), (q * .95, L + tip * .30), (q * .74, L + tip * .66), (q * .38, L + tip * .93), (0, L + tip)], 16), lead, M, sharp=70)
 
 
+def case(p, M, r, L, neck=None):
+    """A fired case: open in front and black inside, no bullet. neck: radius of a bottleneck."""
+    n = neck or r * .96; prof = [(0, 0), (r * .92, 0), (r, .7), (r, 1.6), (r * .84, 2.2), (r * .84, 3), (r * .98, 3.8)] + ([(r * .94, L * .72), (n, L * .80)] if neck else []) + [(n, L), (n * .82, L), (n * .82, L * .5), (0, L * .5)]
+    p.add(lathe(prof, 20), "G_Brass", M, sharp=38); p.add(lathe([(0, L * .5 + .1), (n * .81, L * .5 + .1), (n * .81, L * .5 + .4), (0, L * .5 + .4)], 14), "G_Void", M); p.add(lathe([(0, -.05), (r * .4, -.05), (r * .36, -.2), (0, -.2)], 10), "G_Copper", M)
+
+
 # ------------------------------------------------------------------------------------------------ 0 the Alderman
 def alderman():
     """The revolver of gadgets.py, taken apart: its pieces are sorted into nodes by where they stand in the drawing."""
@@ -135,13 +141,14 @@ def alderman():
     try: g.revolver()
     finally: g.Prop = keep
     up = T(0, 0, -g.GUN_UP); inv = GUN.inverted()
-    cy = (g.CYL[0], g.CYL[1], 0); cr_piv = (50, -29, 0); G.part("body"); G.part("crane", cr_piv); G.part("cylinder", cy, "crane"); G.part("rounds", cy, "cylinder"); G.part("hammer", (-12, -6, 0)); G.part("trigger", (16, -39, 0)); G.part("ejector", (106, g.CYL[1], 0), "crane")
+    cy = (g.CYL[0], g.CYL[1], 0); cr_piv = (50, -29, 0); G.part("body"); G.part("crane", cr_piv); G.part("cylinder", cy, "crane"); G.part("rounds", cy, "cylinder"); G.part("tips", cy, "rounds"); G.part("hammer", (-12, -6, 0)); G.part("trigger", (16, -39, 0)); G.part("ejector", (106, g.CYL[1], 0), "crane")
     for name, geo, mat, M, a, k in calls:
         if name == "SM_Revolver":
             D = inv @ up @ (M or Matrix.Identity(4)); P = [D @ V(q) for q in geo[0]]; lo = [min(q[i] for q in P) for i in range(3)]; hi = [max(q[i] for q in P) for i in range(3)]
             to = "hammer" if (mat in ("G_Steel", "G_SteelDark") and hi[0] < -3 and lo[1] > -13 and hi[1] > 15) else "trigger" if (mat == "G_Steel" and lo[0] > 8 and hi[0] < 24 and lo[1] < -58) else "crane" if (lo[0] > 42 and hi[0] < 60 and lo[1] < -34 and hi[1] < 0) or (mat == "G_Steel" and abs(hi[0] - 44.5) < .2) else "ejector" if (mat == "G_Steel" and lo[0] > 105) else "body"
         else:
-            D = inv @ T(cy[0] * 0, 0, 0) @ (M or Matrix.Identity(4)); D = T(*cy) @ D; to = "rounds" if mat in ("G_Brass", "G_Copper", "G_SteelDark") else "cylinder"
+            D = inv @ T(cy[0] * 0, 0, 0) @ (M or Matrix.Identity(4)); D = T(*cy) @ D; to = "rounds" if mat in ("G_Brass", "G_Copper") else "tips" if mat == "G_SteelDark" else "cylinder"
+            if to == "tips": G.parts["rounds"].add(lathe([(0, -19), (4.74, -19), (4.74, 8), (4.0, 8), (4.0, -5), (0, -5)], 20), "G_Brass", GUN @ D); G.parts["rounds"].add(lathe([(0, -4.9), (3.95, -4.9), (3.95, -4.6), (0, -4.6)], 12), "G_Void", GUN @ D)   # the case: what flies out after the shot has no bullet any more
         g.Prop.add(G.parts[to], geo, mat, GUN @ D, *a, **k)
     p = G.part("shell", (0, 0, 0)); cartridge(p, AX(0), 4.8, 28, 0)
     p = G.part("loader", (0, 0, 0))                                          # six rounds on a brass star for the reload
