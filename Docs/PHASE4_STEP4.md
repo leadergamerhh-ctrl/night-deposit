@@ -64,7 +64,7 @@ Programs in `scratchpad/p4s4`, thrown away afterwards.
 | A cut | 18 s of work, four cuts; E held on the bunk. With C held half as fast and much quieter. Work stays when he lets go, also until the next night. File 9 s. After each escape new bars: x 1.5, not more |
 | Break the corner, climb | 5 s loud, then 3.5 s |
 | Drop down; wipe the dust | 0.8 s; 1.5 s on the bunk, by itself when he lies still |
-| Hobb's round | every 35 to 60 s, from 1 to 4 at night every 55 to 85. 1.1 m/s, 7.4 m from desk to cell 2, stops 2.5 s at every cell with somebody in it, both ways |
+| Hobb's round | every 35 to 60 s, from 1 to 4 at night every 55 to 85. 1.25 m/s (CELL, measured), 7.4 m from desk to cell 2, stops 2.5 s at every cell with somebody in it, both ways |
 | Warning | keys jingle when he stands up, then steps: 5.5 s until he can see into cell 2. After noise he first listens 3 s, then comes at 2.4 m/s: again 5.5 s. Never less than 5 |
 | Heard, metres | scraping 9, slow 4, corner 16. Times .55 in rain, .3 under a train; times .6 while he dozes (1 to 4), .5 on the telephone, .4 while Dot talks to him. From window to desk it is 8.1 m |
 | Trains | every 55 to 90 s, 9 s long, as in the job. Telephone: once a night, 25 s |
@@ -100,7 +100,7 @@ In that order, then again from the first. Whoever he has met is kept (`Met`, bit
 |---|---|---|---|
 | **The file** | E at the workbench at home, free; to the window; E | 1 min by car, 1.5 on foot | cuts take half as long; also works in cell 3 |
 | **The bail** | rob small places, or nothing if the safe has it; E at the front door | 1 to 5 min | free this night. Who pays there walks out with him |
-| **The lost dog** (Dot) | E at the front door, once a night, 21 to 5: "He is brown. Mostly." | 1 min | from the moment the player is inside again 90 s without a round, and Hobb hears less |
+| **The lost dog** (Dot) | E at the front door, once a night, 21 to 5: "He is brown. Mostly." | 1 min | from the moment the player is inside again 45 s without a round (90 before CELL measured: then everybody got out), and Hobb hears less |
 | **The chain** (bond 30) | E at the lift at home takes it; stop any car within 6 m of his window; E hooks it on; drive away | 2 to 3 min | bars out, heat 2, he climbs out to the running car and takes the wheel, the partner slides over |
 
 - **The chain in numbers:** 8 m long. Tight and pulled for 1.2 s with the throttle down: the whole grille comes out. Slower than that it only creaks. He works with it at any window, also cell 3, and needs no iron. From bond 70 that partner whistles at two o'clock and asks: "Say when." Then it goes without a drive: E at the window, the sequence, and he is at the wheel.

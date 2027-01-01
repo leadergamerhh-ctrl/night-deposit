@@ -21,6 +21,10 @@ dress_tests   |$Safe|
 streets_tests |$Safe -O1|
 stores_tests  |$Safe -O1|
 chance_tests  |$Safe -O1|
+cell_tests    |$Safe -O1|
+jail_tests    |$Safe|
+partner_tests |$Safe|
+jail_sim      |-O2|$((N * 400))
 plan_tests    |$Deep -O1|
 front_tests   |-O2|
 hunt_tests    |-O2|
