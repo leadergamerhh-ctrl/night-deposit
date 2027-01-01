@@ -2734,6 +2734,71 @@
    ],
    "bytes": 915548
   },
+  "SM_House_Tenement_Coats": {
+   "set": "coats",
+   "tris": 82536,
+   "lo": [
+    -8.47,
+    -1.3366,
+    -0.03
+   ],
+   "hi": [
+    6.55,
+    12.3462,
+    24.12
+   ],
+   "materials": [
+    "M_BrickDark",
+    "M_BldSash",
+    "M_GlassDark",
+    "M_BldLimeDark",
+    "M_BldLinen",
+    "M_BldOak",
+    "M_BldCurtain",
+    "M_BldWallLit",
+    "M_BldBlindLit",
+    "M_BldShadow",
+    "M_Iron",
+    "M_BldBulb",
+    "M_BldTar",
+    "M_BldSashWorn",
+    "M_BldBrownstone",
+    "M_BldBrickSoot",
+    "M_BldRoom",
+    "M_BldWalnut",
+    "M_BldGold",
+    "M_BldShadeGlow",
+    "M_BldDrapeLit",
+    "M_BldRust",
+    "M_BldBrickNew",
+    "M_BldRender",
+    "M_BldTin",
+    "M_BldLeaf",
+    "M_BldDenim",
+    "M_BldGhost",
+    "M_BldGalv",
+    "M_BldClay",
+    "M_BldPrismDim",
+    "M_BldVitro",
+    "M_BldBronze",
+    "M_TwnRug",
+    "M_Brass",
+    "M_BldPlasterWarm",
+    "M_BldSashCream",
+    "M_TwnRugEdge",
+    "M_BldVelvet",
+    "M_TwnMinkDark",
+    "M_BldChina",
+    "M_TwnFox",
+    "M_TwnMink",
+    "M_PaintMaroon",
+    "M_BldCoatTrim",
+    "M_Chrome",
+    "M_BldCoat",
+    "M_BldCast"
+   ],
+   "bytes": 2130748
+  },
   "SM_House_VelvetHour": {
    "set": "city",
    "tris": 28819,
@@ -4541,6 +4606,55 @@
     "M_TwnChrome"
    ],
    "bytes": 52860
+  },
+  "SM_Store_Coats_Open": {
+   "set": "coats",
+   "tris": 1534,
+   "lo": [
+    -3.785,
+    -0.0885,
+    0.05
+   ],
+   "hi": [
+    2.0,
+    5.585,
+    3.34
+   ],
+   "materials": [
+    "M_BldWalnut",
+    "M_Brass",
+    "M_BldChina",
+    "M_BldVitro",
+    "M_BldBoard",
+    "M_BldGlobe",
+    "M_BldCast",
+    "M_BldTube",
+    "M_BldShadeGlow"
+   ],
+   "bytes": 61660
+  },
+  "SM_Store_Coats_Shut": {
+   "set": "coats",
+   "tris": 2972,
+   "lo": [
+    -3.785,
+    -0.048,
+    0.05
+   ],
+   "hi": [
+    2.0,
+    5.585,
+    3.34
+   ],
+   "materials": [
+    "M_BldWalnut",
+    "M_Brass",
+    "M_BldGhost",
+    "M_BldVitro",
+    "M_BldChina",
+    "M_Iron"
+   ],
+   "bytes": 90220
   },
   "SM_Store_Comet_Open": {
    "set": "cafe",

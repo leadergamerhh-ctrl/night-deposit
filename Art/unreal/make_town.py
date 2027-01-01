@@ -31,7 +31,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard", "ads", "stores", "home", "alleys", "cafe", "cells", "crew"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard", "ads", "stores", "home", "alleys", "cafe", "cells", "crew", "coats"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -245,6 +245,13 @@ def crew():
     s.box(-W, W, -.012, -.002, -H, H, "M_TwnCardPaint"); w, h = W - .035, H - .035
     s.face([(-w, -.0135, -h), (w, -.0135, -h), (w, -.0135, h), (-w, -.0135, h)], "M_TwnCrew", [(0, 0), (1, 0), (1, 1), (0, 1)])
     s.box(-.085, .085, -.034, -.030, -H - .028, -H - .008, "M_TwnBrass"); export(s.done(0), s.name, "crew")
+
+
+def coats():
+    """Ackerly, Coats and Furs: Art/coats.py."""
+    import coats as co
+    export(windows(co.house(clear, bare)), "SM_House_Tenement_Coats", "coats")
+    for f in (co.opened, co.shut): m = f(); export(bare(co.B.done(m)), m.name, "coats")
 
 
 def stores():
@@ -829,7 +836,7 @@ def night():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "crew": crew, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard, "ads": ads, "stores": stores, "home": grows, "alleys": alleys, "cafe": cafe, "cells": cells}[s]()
+for s in SETS: {"shop": shop, "crew": crew, "coats": coats, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard, "ads": ads, "stores": stores, "home": grows, "alleys": alleys, "cafe": cafe, "cells": cells}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

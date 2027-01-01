@@ -8,7 +8,8 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 
-static int32 TryHome = 0, TryDirty = -1, TryClean = -1, TryWash = 0, TryLift = -1, TryRange = -1, TryCell = 0;
+static int32 TryHome = 0, TryDirty = -1, TryClean = -1, TryWash = 0, TryLift = -1, TryRange = -1, TryCell = 0, TryFurs = 4;
+static float TryEyeX = 0.f, TryEyeY = 0.f;
 #if !UE_BUILD_SHIPPING
 static int32 Number(const TArray<FString>& A, int32 K, int32 Without, int32 Most) { return A.IsValidIndex(K) ? FMath::Clamp(FCString::Atoi(*A[K]), 0, Most) : Without; }
 using FTry = FConsoleCommandWithArgsDelegate;
@@ -17,6 +18,8 @@ static FAutoConsoleCommand SetPile(TEXT("nr.Pile"), TEXT("dirty [clean], 0 to 5:
 static FAutoConsoleCommand SetWash(TEXT("nr.Wash"), TEXT("0 no car wash, 1 for sale, 2 his"), FTry::CreateLambda([](const TArray<FString>& A) { TryWash = Number(A, 0, 0, 2); }));
 static FAutoConsoleCommand SetLift(TEXT("nr.Lift"), TEXT("the car on the lift with its parts: 1 tyres, 2 boot, 4 plates, 8 engine, added up; without a number the lift is down"), FTry::CreateLambda([](const TArray<FString>& A) { TryLift = Number(A, 0, -1, 15); }));
 static FAutoConsoleCommand SetRange(TEXT("nr.Range"), TEXT("three times 1 or 0: which target stands; without a number the old boards"), FTry::CreateLambda([](const TArray<FString>& A) { TryRange = A.IsEmpty() ? -1 : Number(A, 0, 1, 1) + 2 * Number(A, 1, 1, 1) + 4 * Number(A, 2, 1, 1); }));
+static FAutoConsoleCommand SetBack(TEXT("nr.Back"), TEXT("coats 2: so many of the four pieces of that store are gone"), FTry::CreateLambda([](const TArray<FString>& A) { if (A.IsValidIndex(0) && A[0] == TEXT("coats")) TryFurs = 4 - Number(A, 1, 0, 4); }));
+static FAutoConsoleCommand SetEye(TEXT("nr.Eye"), TEXT("x y: his eye stands so many metres beside him, to look into rooms the rules do not let him into yet; without numbers back"), FTry::CreateLambda([](const TArray<FString>& A) { TryEyeX = A.IsValidIndex(1) ? FCString::Atof(*A[0]) : 0.f; TryEyeY = A.IsValidIndex(1) ? FCString::Atof(*A[1]) : 0.f; }));
 static FAutoConsoleCommand SetCell(TEXT("nr.Cell"), TEXT("1: the cells of the police station are there and he stands in the middle one, 0: back in the street"), FTry::CreateLambda([](const TArray<FString>& A) { TryCell = Number(A, 0, 0, 1); IConsoleManager::Get().ProcessUserConsoleInput(TryCell ? TEXT("nr.At 60 -19") : TEXT("nr.At -30 4.6"), *GLog, nullptr); }));
 #endif
 
@@ -25,10 +28,10 @@ constexpr double PlateFall = 1.; // away from the shooter
 /** The rules let nobody walk outside the town, and they know no cells yet. So he stays on the pavement of 60, -19, and his eye goes as many metres round in the middle cell. Only for testers. */
 void ANRTown::CellEye(const nrg::Moment& M)
 {
-	W->AwayX = TryCell ? 404.2f - 60.f : 0.f;
-	W->AwayY = TryCell ? 303.6f + 19.f : 0.f;
+	W->AwayX = TryCell ? 404.2f - 60.f : TryEyeX;
+	W->AwayY = TryCell ? 303.6f + 19.f : TryEyeY;
 	if (TryCell && !W->bCellLamp) { W->bCellLamp = true; W->Lamps.push_back({404.2f, 306.7f, 3.5f, 9.f}); W->Lamps.push_back({407.9f, 314.1f, 5.3f, 9.f}); } // so that one sees the rain before the window
-	if (TryCell)
+	if (W->AwayX != 0.f || W->AwayY != 0.f)
 		if (const APlayerController* C = GetWorld()->GetFirstPlayerController())
 			if (APawn* P = C->GetPawn()) P->SetActorLocation(NRPlace::At(M.View.Eye.X + W->AwayX, M.View.Eye.Y + W->AwayY, M.View.Eye.Z));
 }
@@ -67,7 +70,7 @@ void ANRTown::GrowHome(const nrg::Moment& M)
 	const bool bSafe = Desk == nrg::EDesk::Safe;
 	const int32 Dirty = TryDirty >= 0 ? TryDirty : bSafe ? Size(Purse.Dirty) : -1, Clean = TryDirty >= 0 ? TryClean : bSafe ? Size(Purse.Clean) : -1;
 	W->HomeShown = Home;
-	const int32 Things = Home + 10 * Wash + 100 * (Lift + 1) + 10000 * (Range >= 0) + 20000 * TryCell + 40000 * Comet;
+	const int32 Things = Home + 10 * Wash + 100 * (Lift + 1) + 10000 * (Range >= 0) + 20000 * TryCell + 40000 * Comet + 80000 * TryFurs;
 	if (Things != W->ThingsShown)
 	{
 		W->ThingsShown = Things;
@@ -76,7 +79,7 @@ void ANRTown::GrowHome(const nrg::Moment& M)
 			const FNRTownWork::FGrowPart& G = W->Grows[K];
 			const auto Since = [&G](int32 Now) { return G.bOnly ? Now == G.Step : Now >= G.Step; };
 			const bool bLift = Lift >= 0, bPart = bLift && (Lift >> G.Step & 1) != 0;
-			GrowParts[K]->SetVisibility(G.Group == TEXT('W') ? Since(Wash) : G.Group == TEXT('K') ? Since(Comet) : G.Group == TEXT('C') ? Since(TryCell) : G.Group == TEXT('L') ? bLift : G.Group == TEXT('P') ? bPart : G.Group == TEXT('T') ? bLift && !bPart : G.Group == TEXT('R') ? Since(Range >= 0) : Since(Home), true);
+			GrowParts[K]->SetVisibility(G.Group == TEXT('W') ? Since(Wash) : G.Group == TEXT('K') ? Since(Comet) : G.Group == TEXT('F') ? Since(TryFurs) : G.Group == TEXT('C') ? Since(TryCell) : G.Group == TEXT('L') ? bLift : G.Group == TEXT('P') ? bPart : G.Group == TEXT('T') ? bLift && !bPart : G.Group == TEXT('R') ? Since(Range >= 0) : Since(Home), true);
 		}
 		for (USceneComponent* P : PlateParts) P->SetVisibility(Range >= 0, true);
 	}
