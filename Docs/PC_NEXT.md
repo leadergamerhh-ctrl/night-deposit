@@ -79,6 +79,16 @@ Your point 14, the plates and the sounds are on `main`. Please build `f2fa3f5` o
 6. **Bar of the wave's nerve:** it is full after 18 seconds while the wave cannot break before 30. The rules change with the repair; look at it again after that.
 7. I move hiding place 10 under the hotel's canopy, and the prompt at your feet will win over "Take the car".
 
+**After repair 1 of the rules (seven small points, thank you for `99d6dda`).** Pull, build, 14 tests, run `nr_town.py` again (hiding place 10 has moved and is no piece), then:
+- **The reason of a lost job is in the rules now.** `nr::Losses[int(E.Value)]` for the event `JobLost`, or `Paper.R.Why` for the newspaper: `Head` for the banner, `Hint` for the line under it, `Paper` as the first sentence instead of "ended where it began". There are five reasons; your three fixed texts in `NRScreenHud.h` guess them from `Taken`. `Job::DownSay()` gives the line under "You are down", also when one of the others is just getting up or he has the trick with the second breath.
+- **The bar of the wave's nerve:** full means it breaks now. Look at it again: does it read as "keep shooting, they are about to run"?
+- **Gas in the second wave:** it comes in most of them now (before 3 to 8 in 100). Look whether one sees the canister fly and the cloud grow in the narrow shop, and whether there is a way out of it.
+- **Hiding place 10** is now the corner beside the hotel steps (34.55, -19.75), under the edge of the canopy. From the front it is still open; tell me if it looks wrong at night.
+- **Hide or take the car:** the nearer one gets the key, and `Hunt.Hide` is 0 when the car wins, so your prompt follows by itself.
+- **Names on each other:** `NRScreenCheck.cpp` fails once with the new rules. At 1280x720 and text size 160 "fixes the drill" lies on "Marksman, 32 m": the name of the specialist (`NRScreenHud.h`, line 272) does not look for a free spot as the other signs do.
+- **`NRHandsCheck.cpp`, line 45,** still expects 140 nodes and 145 clips and fails since the workbench came in. Please set the new numbers.
+- **"Try again, same night"** brings back the shop's preparations of that night too. Nothing to do.
+
 When this is done, "Phase 4, step 2" below: its first point for you, the bench out of `NRHands.cpp`, and the pieces for the four old guns need no rule from me.
 
 ## Phase 4, step 2: money and the climb

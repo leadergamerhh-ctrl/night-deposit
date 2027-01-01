@@ -28,7 +28,7 @@ struct Front {
 
 	EKind New = EKind::Watchman; int NewWho = 0; float NewIn = 0.f;
 	int Side = 0, Next = -1, Turns = 0; float SideLeft = 0.f;           // Next: the side that has been called out, -1 for none
-	bool bRoofDone = false; int RoofLeft = 0;                           // two men of this wave
+	bool bGasAgain = false, bRoofDone = false; int RoofLeft = 0;                           // two men of this wave
 	bool bCarKnown = false, bCallOut = false; int Called = 0, Joined = 0; float NextCall = 0.f, NextDuty = 0.f; // Joined: called for, not yet here
 	float CarHeld = 0.f; bool bCarHeld = false, bEarly = false;         // Augie waits: police at his place. bEarly: he was called before the first wave
 	Pt HeldAt; float HeldFor = 0.f, HeldAge = 99.f;                     // how long they have had him in one place: only what they saw themselves

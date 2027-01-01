@@ -8,16 +8,16 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 | # | Change | State | Proof, and what is missing |
 |---|---|---|---|
 | 1 | Drill never the goal while there is work | done | `Goal` JobPeople, small steps `EStep` JobPlan. Longest time with nothing to do in the limits of `job_sim`: section 2 |
-| 2 | Break the wave by fighting | changed | `EndWave`, `Fell` JobPolice. The longer pause is 8 s, not 10. On the screen: `Front.Nerve` |
-| 3 | One new problem in each wave, lineman | done | `Compose` JobPolice:45: riot, gasser, marksman, Bulldog. Lineman after 20 s :100 |
+| 2 | Break the wave by fighting | done | `EndWave`, `Fell` JobPolice. A wave breaks when 80 % of it has fallen, from 14 s on (`NerveLeast`); `Front.Nerve` is full in that moment and not before. The next pause is 8 s longer, and who needed under 30 s gets up to 12 s of what he won on top. Waves last about 14 to 35 s now, before every one lasted 30 |
+| 3 | One new problem in each wave, lineman | done | `Compose` JobPolice: riot, gasser, marksman, Bulldog. The gasser comes among the first four of wave 2, throws at who has stayed 4 s in one place, and when he falls before that one more comes. Lineman after 10 s |
 | 4 | Hits stop people | done | `HurtCop` JobPolice:256 |
 | 5 | Crew helps by itself | done | `ThinkMate` JobCrew. Bulldog down in 10.3 s on average, 13.3 s at most (24 fights, before the last balance) |
 | 6 | The captain telephones | done | `Trade` JobPolice:87, phone :118 |
-| 7 | Last push | done | JobPolice:114 to 117 |
+| 7 | Last push | done | `StepWaves` JobPolice. On easy it begins with the first bag in the car when three are packed, else it was over after 7 s |
 | 8 | Car called at half the drill | done | JobPeople:64, `CallCar` JobPolice:95 |
 | 9 | Slide, climb, lean | done | `StepLegs` JobPlayer:11 |
 | 10 | Ammunition and courage | done | JobPlayer:266, JobPolice:79 |
-| 11 | Arrest is not the end alone | done | `Standing` JobCrew. New: when all four lie, one of the crew gets up by himself, once in a job, not on hard (`Job::LastOne`) |
+| 11 | Arrest is not the end alone | done | `Standing` JobCrew. Every lost job has a reason, `ELoss` with its words in `Losses` (NRJobTypes.h): `JobResult::Why`, the Value of the cue `JobLost`, `why` in `ResultJson`. After he is helped up nobody fires at him for 2.5 s unless he shoots first (`UpBreath`). New: when all four lie, one of the crew gets up by himself, once in a job, not on hard (`Job::LastOne`) |
 | 12 | Specialists announce themselves | rules done | `Siege.MayAct` JobPolice: 1.5 s from the call-out to the first act, `SpecialActs`. Own sounds and the dip of the music: GD, to be heard on the PC |
 | 13 | Loud pays | done | JobPeople:114: 5 % for each wave survived, up to 20 % |
 | 14 | Five things change with the seed | done | `JobPlan::Begin`: furs in 4 pairs of places, lever in 2, side of the car, first attack, marksman. `Flow::Again` keeps the seed |
@@ -29,17 +29,21 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 | 20 | Doctor's bag gives back a down | done | `UseDoctor` JobPlayer:351 |
 
 ## 2. Numbers after the join (test players)
-**Jobs**, `LIMITS=1 bash Tests/run.sh`: 60 of each plan, seeds from 80000. **The balance was set by looking at these seeds,** so they flatter it; on seeds from 200000, which nobody had used, he leaves with the minimum in 85.8, 70.8 and 56.7 %, the crew does 39, 37 and 36 % of the damage, and never drilling pays 17, 22 and 32 %. **One limit is missed there:** on easy, never drilling gets away in 96.7 % (limit 90); it still pays only a sixth. In brackets: before this step.
+**Jobs after repair 1**, 60 of each plan, seeds from 300000, which nobody had used while the balance was set; in brackets what they said before phase 4. `LIMITS=1 bash Tests/run.sh` measures the seeds from 80000.
 
 | | easy, clumsy | normal, decent | hard, expert |
 |---|---|---|---|
-| Leaves with the minimum | 85.4 % (100; aim 70 to 90) | 69.6 % (86; aim 55 to 75) | 56.2 % (18; aim 35 to 60) |
-| Share of the crew in the damage | 41 % (60) | 36.5 % (53; aim about 40) | 36 % (41) |
-| Best plan against the next, in pay (at most 2) | 1.7 | 1.1 | 1.6 |
-| Never drill, share of the pay of a loud job | 18 % | 26 % | 29 % |
-| Longest with nothing to do (aim 20 s) | 16.2 s | 17.8 s | 17.8 s |
+| Leaves with the minimum | 78.3 % (100; aim 70 to 90) | 59.6 % (86; aim 55 to 75) | 50.4 % (18; aim 35 to 60) |
+| Share of the crew in the damage | 41 % (60) | 38.5 % (53; aim about 40) | 36 % (41) |
+| Best plan against the next, in pay (at most 2) | 1.7 | 1.3 | 1.3 |
+| Never drill, share of the pay of a loud job | 9 % | 34 % | 36 % |
+| Longest with nothing to do (aim 20 s) | 0 s | 17.8 s | 17.8 s |
+| Second waves over 20 s with gas | 80 % | 71 % | 73 % |
+| Length of a wave, the middle one | 25 s | 25 s | 24 s |
+| Last push for who gets away with the page, the middle one | 39 s | 52 s | 38 s |
+| Loud on the second and third night, the shop prepared | 63 % | 48 % | 43 % |
 
-**Hunts** without an attack, normal, decent, 100 of them (`hunt_sim --limits 20 3000`): none over 6 minutes, longest 321 s (before: 8 of 60, longest 1,324 s), none without an end, longest in the squeeze 10.9 s (27), longest standing beside police 3.1 s. Arrested: keeps driving 5 %, runs 10 %, changes the car 20 %, hides 0 %, clever 5 % (20 each, so rough).
+**Hunts** of drivers who do not fight, normal, clumsy and decent, wanted level 1 to 4, 500 on new seeds: none over 6 minutes, none without an end, 10.4 s at most in the squeeze. One stood 13.0 s near an officer who was behind a wall; the check leaves such out since. In 42 of them he still ran into an officer or a police car.
 **Whole nights**, job and way home, 40 each, before the hiding places became solid: out of the shop with the minimum / home / dollars a night, loud: easy 72 % / 68 % / 276, normal 72 % / 55 % / 335, hard 55 % / 35 % / 190. Quiet: 92 / 88 / 374, 88 / 88 / 590, 60 / 40 / 428. Never drill: 90 / 78 / 98, 70 / 55 / 106, 70 / 42 / 124.
 **Weak:** staying in the back of the shop through every wave succeeds in 55, 8 and 2 % (easy, normal, hard), so it is a bad plan on normal and hard. Test players are not people: how it feels nobody has judged yet.
 
@@ -71,7 +75,7 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 **HUNT**
 - *Stages:* Chase (they see him), Lost (they go to where he was last), Search (a circle there, 25 m, growing 1.5 m a second to 90 m; officers on foot with torches, 2, 3 or 4 by level), GiveUp (from 75 %: car after car turns away). They are sent already, computed from the old rule.
 - *One bar instead of four stars:* without being seen it is over after 26, 34 or 44 s (easy, normal, hard) plus 6 s for each level of `Heat` above 1. A glimpse under 1.5 s costs a third of what he has, longer all of it. `Heat` still says how many come.
-- *They get tired:* after 180, 240 or 300 s no new car, sight a fifth shorter, the bar a third faster; after 270, 330 or 390 s one car stays, the others turn away. An attack (shots at police, ramming, running somebody over) sets `Length` back to 120 s, so whoever fights keeps his hunt. Aim: on normal nothing over 360 s in 300 hunts without an attack.
+- *They get tired:* after 180, 240 or 300 s no new car, sight a fifth shorter, the bar a third faster; after 240, 270 or 340 s one car stays, the others turn away. An attack (shots at police, ramming, running somebody over) sets `Length` back by 40 s, a second one within ten seconds to 120 s, so whoever fights keeps his hunt. An officer who runs against a bumper slower than 5 m/s falls, but that is no attack. Aim: on normal nothing over 360 s in 300 hunts without an attack.
 - *Surrounded:* seen, police within 14 m, and he does not get out of a circle of 5 m for 10 s: `Ring` rises, Surrounded at 4 s, at 10 s he is thrown out of the car or arrested. In the car, on foot, round a car, everywhere. Shooting stops it for 3 s only.
 - *Shaking them off:* alleys under 4 m wide stop cars; another car that nobody saw him take is not known (CarForgotten) until an officer sees his face within 12 m; engine and lamps off in an alley or yard; the thirteen `Nooks`: hold use 0.8 s, not while they see him or within 2 s of it. An officer within 2.2 m for 3 s finds him, else HideChecked and he goes on. The hideout as today.
 - *Seen stops him:* a car that carries bags is not lost in the hiding place; he comes back to it.
@@ -90,7 +94,7 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 | home with the loot | Delivered, before the newspaper | never | 9, 4 s |
 
   An event whose moment is not calm within 4 s is dropped, not saved up. While one runs in a job the clocks of the police stand: no wave, no car, no bleeding goes on. Hold use 0.6 s skips; a shot at him ends it at once. A test asks `World` that no eye of a shot stands in a wall or behind one.
-- *Flow:* `Flow::DrillTime` still tells the screen 110, 150 and 190 s, the rules have 180, 240 and 290 (`Bit.Seconds`): take it from there. Save: hour, day and seen sequences are in already, old saves open (tested).
+- *Flow:* `Flow::DrillTime` still tells the screen 110, 150 and 190 s, the rules have 180, 240 and 250 (`Bit.Seconds`): take it from there. Save: hour, day and seen sequences are in already, old saves open (tested).
 
 **BOTS**
 - Test players learn what is new: the way of the car, hiding, shaking off, telling a visit from a job. They know only what a player sees. Style "attacks police" for hunts.
@@ -114,4 +118,5 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 - **A watchman who is striking does not press the alarm.** Before, the first fist fight always ended a quiet job.
 - **Who has beaten back a wave has fewer cars behind him** on the way home (`Job::ChaseHeat`).
 - **Hiding places** (`Core/NRNooks.h`): thirteen, eight of them with a piece of its own (`SM_Nook_...`). A piece is solid all through; the rules put him in and he comes out at its open end. `nr_plan.py` reads the same lines and stands the pieces there, so a place moves in one file only.
-- **Balance:** `CopDamage` 1.65 and `MateDamage` 0.43 on normal.
+- **Balance:** `CopDamage` 1.6 and `MateDamage` 0.43 on normal.
+- **Repair 1** changed rows 2, 3, 7, 11 and the hunt above. Besides: of hiding and stealing a car the nearer one gets the key, and `Hunt.Hide` is 0 when the car wins; hiding place 10 is the corner beside the hotel steps; "same night again" keeps what the shop had prepared (`Flow::ThatReady`); the drill on hard takes 250 s.

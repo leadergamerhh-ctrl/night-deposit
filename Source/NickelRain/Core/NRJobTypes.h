@@ -104,8 +104,18 @@ struct Hero {
 	Motion Go;                              // working space of the movement, NRGuns.h
 };
 
+enum class ELoss : uint8_t { None, NobodyUp, NoHostage, CivilianHurt, SecondArrest, OnTheWay, Count }; // why a job was lost: JobResult::Why, and the Value of the JobLost cue
+struct LossWords { const char* Head; const char* Hint; const char* Paper; };                                // Head: the banner of the last seconds. Hint: one thing to do better. Paper: the first line of the newspaper
+constexpr LossWords Losses[] = {{"", "", ""},
+	{"Nobody is left standing", "Stay close to your partners, so that one of you can always help the others up.", "All four went down at Moreau's Loans on Canal Street, and nobody was left to help the others up."},
+	{"Arrested, and nobody to trade", "Tie up a customer early. The police give one of you back for a hostage.", "One of the four was led out of Moreau's Loans in handcuffs. The gang had no hostage to offer for him."},
+	{"Arrested, and they will not trade", "Nobody trades with people who hurt customers. Keep them out of the fire.", "After a customer was hurt at Moreau's Loans, the captain hung up the telephone and sent his men in."},
+	{"Arrested a second time", "They trade for you only once in a night. Take cover before your armour is gone.", "The captain let one of them go for a hostage, once. The second time he kept him."},
+	{"Caught on the way home", "Get out of their sight first. Then drive to the garage.", "They got away from Moreau's Loans, but not across the city. A patrol stopped them before they were home."}};
+static_assert(sizeof(Losses) / sizeof(Losses[0]) == size_t(ELoss::Count));
+
 struct JobResult {
-	EJobStage Stage = EJobStage::Look;
+	EJobStage Stage = EJobStage::Look; ELoss Why = ELoss::None;
 	bool bLoud = false, bPage = false, bAllHome = true;
 	int Bags = 0, Gross = 0, Penalty = 0, Share = 0, Left = 0; int Lost = 0; // Bags: those that came home, on a lost job those in the car. Lost: loaded, but left in another car or thrown away on the way. Share: the player's part in dollars. Left: crew members left behind
 	int Broken = 0, CopsDown = 0, ByCrew = 0, Downs = 0, CivHurt = 0, Hostages = 0, Waves = 0, Shots = 0, Hits = 0, Heads = 0;

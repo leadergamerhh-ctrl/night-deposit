@@ -126,7 +126,8 @@ private:
 		if (!bHot && !M.Bag && M.Reserve[0] < Def(M.Gun[0]).Magazine * 2) { const Drop* B = nullptr; for (const Drop& Q : J.Drops) if (Q.At.Dist(Me()) < 9.f && J.W.Inside(Q.At) == bIn && (!B || Q.At.Dist(Me()) < B->At.Dist(Me()))) B = &Q; if (B) { Doing = "ammunition"; if (!GoTo(B->At, Dt, 0.5f)) return; } }
 		if (!bHot && M.ReloadLeft <= 0.f && M.Mag[M.Slot] < J.Gun().Magazine * 3 / 4 && M.Reserve[M.Slot] > 0) In.Buttons |= BtnReload;
 		// time to go?
-		const bool bGreed = Style == EStyle::Greedy, bEnough = Loaded >= std::min(8, Want) || (Loaded >= 3 && (M.Downs >= 2 || (!bGreed && J.Wave >= 3 + Level) || Style == EStyle::Rush)) || (Loaded >= 3 && Lying == 0 && Nothing());
+		const bool bGreed = Style == EStyle::Greedy, bSafeSoon = !J.bPage && J.Bit.Done > 0.5f && J.Bit.State != EDrill::Done && M.Downs < 2 && Style != EStyle::Rush && Style != EStyle::NoDrill, // whoever has bored so far does not leave the safe behind
+			bEnough = !bSafeSoon && (Loaded >= std::min(8, Want) || (Loaded >= 3 && (M.Downs >= 2 || (!bGreed && J.Wave >= 3 + Level) || Style == EStyle::Rush)) || (Loaded >= 3 && Lying == 0 && Nothing()));
 		if (J.CarHere() && bEnough && !M.Bag) { if (OrderIn <= 0.f && J.Crew[0].Order != EOrder::Car) { OrderIn = 5.f; J.Order(EOrder::Car, J.CarAt); } Doing = "to the car"; Work(EDo::EnterCar, J.CarAt + Norm(Me() - J.CarAt) * 1.7f, J.CarAt, Dt, 0.5f); return; }
 		if (!bIn && !M.Bag && Style != EStyle::Rush && !J.H.bSafeOpened && J.Bit.State == EDrill::None && Lying == 0) { Doing = "going in"; GoTo(J.W.bShutterOpen || !J.W.bBackOpen ? jobmap::FrontIn : jobmap::BackIn, Dt, 0.4f, true); return; }
 		if (ShoutIn <= 0.f) for (const Civ& C : J.Civs) if (C.Task == ECiv::Frozen && C.At.Dist(Me()) < 9.f) { In.Buttons |= BtnShout; ShoutIn = 6.f; break; }

@@ -137,7 +137,7 @@ inline void Job::Tick(float Dt) {
 	for (Dt = std::clamp(Dt, 0.f, 0.5f); Dt > 1e-6f && !Over(); Dt -= 0.05f) {
 		const float D = std::min(Dt, 0.05f); Clock += D; PathsLeft = 2; ++Turn;
 		if (Stage == EJobStage::Getaway) { Was = In.Buttons; continue; }
-		Around(D); StepMe(D);
+		Around(D); StepMe(D); Breath = std::max(0.f, Breath - D);
 		// the quiet half sees the player only where it can matter: masked, after closing time, or behind the counter
 		const bool bIn = W.Inside(Me.At) && !Me.bDown; bStaff = bIn && Me.At.Y > 6.9f;
 		Guest = Me.bMasked ? 0.f : std::max(0.f, Guest - D); H.Stage = bIn && !Setup.bVisit && (Me.bMasked || (!bOpen && (Guest <= 0.f || bStaff))) ? EStage::Inside : EStage::Outside; // while the shop is open the back rooms are the business of the staff, not of the watchman
@@ -152,7 +152,7 @@ inline void Job::Tick(float Dt) {
 		Hinged(D); StepPeople(D); StepClock(D); StepDrill(D); StepCar(D); StepBags(D);
 		for (int I = 0; I < 3; ++I) StepMate(I, D);
 		StepPolice(D); StepGas(D); Twist.Step(*this, D); Siege.Step(*this, D); Apart(D); Rescue(D); for (size_t K = 0; K < 3; ++K) { const bool b = H.Map.Doors[K].bOpen; if (b && !WasOpen[K]) OpenedAt[K] = Clock; WasOpen[K] = b; }
-		if (Stage != EJobStage::Paid && Stage != EJobStage::Lost && !Standing() && !LastOne(D)) Lose();
+		if (Stage != EJobStage::Paid && Stage != EJobStage::Lost && !Standing() && !LastOne(D)) Lose(Reason());
 	}
 }
 
@@ -470,6 +470,6 @@ inline void Job::DropMe() {
 	Say(EJobCue::IAmDown, 0, M.At, 0.5f, float(M.Downs)); if (Quietly()) GoLoud(0);
 	if (M.Downs > T.DownsAllowed) M.DownLeft = 0.01f; // out of luck: they take him
 }
-inline void Job::RaiseMe(float Health) { Me.bDown = false; Me.bTaken = false; Me.Health = Health; Me.Armour = T.Armour * 0.5f; Me.HurtAgo = 0.f; Me.ReviveFor = 0.f; Say(EJobCue::IAmUp, 0, Me.At); }
+inline void Job::RaiseMe(float Health) { Me.bDown = false; Me.bTaken = false; Me.Health = Health; Me.Armour = T.Armour * 0.5f; Me.HurtAgo = 0.f; Me.ReviveFor = 0.f; Breath = T.UpBreath; Say(EJobCue::IAmUp, 0, Me.At); } // they lower their guns for a moment, as when one of the crew falls
 
 } // namespace nr

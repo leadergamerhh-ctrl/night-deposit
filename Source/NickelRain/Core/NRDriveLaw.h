@@ -185,10 +185,11 @@ inline void Pursuit::Leave(Drive& D) { // out of a piece at its open end, not th
 	if (NookAt < 0 || D.Mine >= 0 || !Nooks[NookAt].bPiece || D.Me.At.Dist({Nooks[NookAt].X, Nooks[NookAt].Y}) > 0.6f) return; D.LeaveFrom = D.Me.At; D.Me.At = D.W.Nearest({Nooks[NookAt].DoorX(), Nooks[NookAt].DoorY()}); D.Me.Speed = 0.f; D.Leaving = 0.4f;
 }
 // Thirteen places take one man in. Not while they see him, and not at once afterwards. The game holds him there; an officer who looks for three seconds has him.
+inline bool Pursuit::Before(const Drive& D) const { if (Hide != EHide::Near && Hide != EHide::GoingIn) return false; const int C = D.CarNear(D.Me.At); return C < 0 || (NookAt >= 0 && !D.bSeen && D.Unseen >= Calm && D.Me.At.Dist({Nooks[NookAt].X, Nooks[NookAt].Y}) < D.Gap(D.Cars[size_t(C)], D.Me.At) + 0.6f); }
 inline void Pursuit::Hiding(Drive& D) {
 	const Pt P = D.Me.At; const bool bWas = Hidden(); const auto Out = [&](EDriveCue C, float V) { if (bWas) { D.Say(C, NookAt, P, V); Leave(D); } Hide = EHide::None; NookAt = -1; HideFor = Check = 0.f; }; if (D.Mine >= 0) { Out(EDriveCue::HideOut, 0.f); return; } NextShun = std::max(0.f, NextShun - Drive::H);
 	if (!bWas) { NookAt = -1; float Near = 12.f; for (int K = 0; K < NookCount; ++K) if (const float R = P.Dist({Nooks[K].X, Nooks[K].Y}); R < Near) { Near = R; NookAt = K; } if (NookAt < 0 || Near > NookReach) { Hide = EHide::None; HideFor = 0.f; return; }
-		if (!D.Me.bUse) { Hide = EHide::Near; HideFor = 0.f; return; } if (D.bSeen || D.Unseen < Calm) { Hide = EHide::Near; HideFor = 0.f; if (NextShun <= 0.f) { NextShun = 3.f; D.Say(EDriveCue::NotWhileSeen, 0, P, Calm - std::min(Calm, D.Unseen)); } return; }
+		if (Hide != EHide::GoingIn) Hide = EHide::Near; if (!D.Me.bUse || !Before(D)) { Hide = EHide::Near; HideFor = 0.f; return; } if (D.bSeen || D.Unseen < Calm) { Hide = EHide::Near; HideFor = 0.f; if (NextShun <= 0.f) { NextShun = 3.f; D.Say(EDriveCue::NotWhileSeen, 0, P, Calm - std::min(Calm, D.Unseen)); } return; }
 		Hide = EHide::GoingIn; if ((HideFor += Drive::H) < GoIn) return; Hide = EHide::In; Check = 0.f; bFresh = false; D.LeaveFrom = P; D.Me.At = {Nooks[NookAt].X, Nooks[NookAt].Y}; D.Me.Speed = 0.f; D.Leaving = 0.4f; D.Say(EDriveCue::HideIn, NookAt, D.Me.At); return; }
 	if (!D.Me.bUse) bFresh = true; else if (bFresh || P.Dist({Nooks[NookAt].X, Nooks[NookAt].Y}) > 2.5f) { Out(EDriveCue::HideOut, D.Unseen); return; }
 	Walker* By = nullptr; for (Walker& O : D.People) if (O.bUsed && O.Police() && O.Want != EWant::Down && O.At.Dist(P) < Beside && D.W.Sees(O.At, 1.75f, {Nooks[NookAt].LookX(), Nooks[NookAt].LookY()}, 1.5f)) By = &O; // he looks over the crates, not through a wall
@@ -207,7 +208,7 @@ inline void Pursuit::Step(Drive& D) {
 inline HuntShow Pursuit::Show(const Drive& D) const {
 	HuntShow S; if (D.Heat <= 0) return S; const float All = Need(), Rate = (1.f + (D.bNewFace ? 0.75f : 0.f) + (D.Spot().Dist(D.LastSeen) > D.T.Away ? 0.75f : 0.f)) * (Spent() ? 2.5f : Tired() ? 1.34f : 1.f); S.Stage = float(int(Stage)); S.Close = std::clamp(D.Cool / All, 0.f, 1.f); S.LostIn = std::max(0.f, All - D.Cool) / Rate;
 	if (Stage != EHunt::Chase && Stage != EHunt::None) { S.SearchX = D.LastSeen.X; S.SearchY = D.LastSeen.Y; S.SearchR = Circle(D); S.Searchers = float(D.Searchers()); }
-	S.Hide = float(int(Hide)); if (NookAt >= 0) { S.HideX = Nooks[NookAt].X; S.HideY = Nooks[NookAt].Y; } S.HideIn = Hidden() ? 1.f : std::min(1.f, HideFor / GoIn); S.HideCheck = Check; S.KnowsCar = D.Mine >= 0 && D.Cars[size_t(D.Mine)].bKnown; S.KnowsFace = !D.bNewFace; S.Ring = Ring; S.Length = Age; return S;
+	S.Hide = Hide == EHide::Near && !Before(D) ? 0.f : float(int(Hide)); if (NookAt >= 0) { S.HideX = Nooks[NookAt].X; S.HideY = Nooks[NookAt].Y; } S.HideIn = Hidden() ? 1.f : std::min(1.f, HideFor / GoIn); S.HideCheck = Check; S.KnowsCar = D.Mine >= 0 && D.Cars[size_t(D.Mine)].bKnown; S.KnowsFace = !D.bNewFace; S.Ring = Ring; S.Length = Age; return S;
 }
 // Where an officer on foot looks next: every third time or so into a hiding place of the neighbourhood, whether he is in there or not, else a corner of the circle. Nobody tells him more than where he was last seen.
 inline void Drive::Seek(Walker& P) {

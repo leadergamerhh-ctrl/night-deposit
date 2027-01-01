@@ -82,7 +82,7 @@ private:
 	}
 	int Lost = -1; float LostFor = 0.f;
 	void Plan(float Out) {
-		const Pt At = D.Me.At; Want = Want >= 0 && Out > 0.8f ? Want : -1; if (Out < 1.5f) Hole = -1; const bool bHide = How == EFlee::Hides || How == EFlee::Clever, bCar = How != EFlee::Runs && How != EFlee::Hides;
+		const Pt At = D.Me.At; Want = Want >= 0 && Out > 0.8f ? Want : -1; if (Out < 1.5f || D.Heat == 0) Hole = -1; const bool bHide = How == EFlee::Hides || How == EFlee::Clever, bCar = How != EFlee::Runs && How != EFlee::Hides;
 		if (D.Heat > 0 && bHide && Out > 1.5f && Hole < 0) Hole = NearHole(How == EFlee::Hides ? 70.f : 38.f);
 		if (Hole < 0 && Want < 0 && bCar && Out > (Skill ? 1.f : 2.f)) Want = NearCar(D.Heat > 0 ? 34.f : 22.f);
 		if (D.Heat == 0) for (size_t K = 0; K < D.Cars.size(); ++K) if (const Auto& C = D.Cars[K]; !C.bGhost && C.Id != Lost && C.Bags > 0 && C.By == EDriver::None && C.Health > 0.f && !W.Home(C.At)) { Want = int(K); break; } // back to the car with the bags

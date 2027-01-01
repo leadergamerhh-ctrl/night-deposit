@@ -53,7 +53,7 @@ public:
 	bool bLull = false;            // the short breath between two pushes
 	bool bPhone = false;           // the captain is on the shop telephone, or waits outside when the line is cut
 	int TradesLeft = 0;
-	float Nerve() const { return Phase == EWave::Assault && Planned > 0.f ? std::clamp(Fallen / Planned / T.NerveBreaks, 0.f, 1.f) : 0.f; } // 1: the wave breaks
+	float Nerve() const { return Phase == EWave::Assault && Planned > 0.f ? std::clamp(std::min(Fallen / Planned / T.NerveBreaks, WaveFor / T.NerveLeast), 0.f, 1.f) : 0.f; } // 1: the wave breaks now, not before
 	int ViewFrom() const { if (Me.bTaken) for (int I = 0; I < 3; ++I) if (Crew[I].Up()) return I; return -1; } // the crew member to look over while the player is under arrest
 	Pt Pile() const { return bCarInAlley ? jobmap::PileBack : jobmap::PileFront; } // bags wait here for the car
 	ECarState Car = ECarState::None;
@@ -93,7 +93,7 @@ public:
 	void SetGetaway(Pt CarNow, float Yaw) { CarAt = CarNow; CarYaw = Yaw; if (Me.bInCar) Me.At = CarNow; for (Mate& M : Crew) if (M.Task == EMate::InCar) M.At = CarNow; }
 	void ReachHideout(float LootKept = 1.f);      // pays out
 	int ChaseHeat() const { return !Result.bLoud ? 0 : Result.Broken > 0 ? 2 : 3; } // how hot the way home begins: who has beaten back a wave has fewer of them behind him
-	void GetawayLost() { if (Stage == EJobStage::Getaway) Lose(); } // caught on the way
+	void GetawayLost() { if (Stage == EJobStage::Getaway) Lose(ELoss::OnTheWay); } // caught on the way
 
 	// ---- for the view ----
 	JobOffer Nearby() const;
@@ -105,6 +105,8 @@ public:
 	float Noise() const { return H.Loudness(); }
 	int BagsLoaded() const { int N = 0; for (const LootBag& B : Bags) N += B.bLoaded; return N; }
 	int BagsLeft() const;                         // still in the shop or on the ground
+	int Helpers() const { int N = 0; for (const Mate& M : Crew) N += M.Up() && M.Task != EMate::InCar; return N; } // partners who can still help him up
+	const char* DownSay() const;                  // the line under "You are down"
 	int PoliceAlive() const { int N = 0; for (const Cop& C : Cops) N += Fights(C); return N; }
 	int Hostages() const { int N = 0; for (const Civ& C : Civs) N += C.Task == ECiv::Tied; for (const Cop& C : Cops) N += C.bTied; return N; }
 	EGoal Goal(Pt& At) const;                     // what to do next and where
@@ -165,7 +167,7 @@ private:
 	void Around(float D); float Press = 0.f; // how long he has leaned on a friend or a customer who stands in his way
 	static void TurnTo(Body& B, Pt Dir, float Step);
 	bool Quietly() const { return Stage == EJobStage::Quiet || Stage == EJobStage::Look; }
-	void Lose();
+	void Lose(ELoss Why); ELoss Reason() const; // Reason: why nobody can go on
 	void Ears(Pt At, float Loud, int Who);
 	// player, NRJobPlayer.h
 	void StepMe(float Dt);
@@ -209,7 +211,7 @@ private:
 	Pt FollowSpot(int I) const;
 	bool Doorway(Pt P) const;
 	void DropMate(int I);
-	bool Standing() const; bool LastOne(float Dt); float LastFor = 0.f; bool bLastOne = false; // all four on the ground: once in a job one of them gets up again by himself
+	bool Standing() const; bool LastOne(float Dt); float LastFor = 0.f, Breath = 0.f; bool bLastOne = false; /* Breath: he has just got up, so nobody fires at him yet */ // all four on the ground: once in a job one of them gets up again by himself
 	// people, clock, drill, car, NRJobPeople.h
 	void StepPeople(float Dt);
 	void StepClock(float Dt);
