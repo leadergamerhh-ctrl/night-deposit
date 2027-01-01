@@ -1,10 +1,17 @@
 [
  {
-  "id": "coats",
-  "part": "A coat shop you can walk into",
+  "id": "home",
+  "part": "If they stop your car, your crew runs with the loot",
   "status": "working",
-  "now": "Ackerly, Coats and Furs stands on Canal Street. Three figures in new coats look out of the window. Inside are rails full of coats, a wall of hats, a carpet, and Mrs. Ackerly behind her counter. Four furs hang on the wall, and they can disappear one by one. That is for the night you break in. You can not find the shop in your game yet: the map needs its room first, and the other chat puts it there.",
-  "url": "/_blob/e962d53f1eb5aa417bd8a347312bc56d"
+  "now": "I let a test player play one whole loud robbery, from the mask to the end. Beat back a police charge and you read \"You broke them\", with extra money for it. If your car breaks down on the way home, your three partners jump out and run off three ways with the bags. You can be caught and still get paid. The newspaper tells it. I have not yet seen your partners shoot from the car.",
+  "url": "/_blob/169cd671324ed954d276884b6d2d0463"
+ },
+ {
+  "id": "coats",
+  "part": "Two shops you can walk into",
+  "status": "working",
+  "now": "Canal Hardware is a real room now: paint, garden tools, a wall of little drawers, kegs of nails, and the till on the counter. Ackerly, Coats and Furs is the second one. The till, the boxes and the furs can disappear one by one. That is for the night you break in. Both shops are not in your game yet: they come in when the other chat puts them on the map.",
+  "url": "/_blob/20f374f6c7076b29df54bcc2490496c8"
  },
  {
   "id": "fixes",
@@ -47,12 +54,5 @@
   "status": "working",
   "now": "When the police catch you, you will wake up here. Three cells under the street, a corridor, and a desk with the keys and the bail book. New today: rain runs down the glass of your window. One brick in your wall is loose. Can you find it? So far you can only look around. Nobody sits at the desk yet, and it is silent.",
   "url": "/_blob/886ec41087f7f298780839a90565f41d"
- },
- {
-  "id": "work",
-  "part": "Five disguises",
-  "status": "working",
-  "now": "Night watchman, telephone man with a tool bag, waiter with a tray, policeman, and a second coat of your own. The lantern of the watchman really shines now, and the apron of the waiter is tied at the back. You see the right sleeves and gloves on your own arms too. So far they only look right. Fooling people with them comes in a later step.",
-  "url": "/_blob/c87e382148fa3bb11a3a94114f04ae62"
  }
 ]
