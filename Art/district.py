@@ -50,7 +50,8 @@ def building(kind, x, y, yaw, variant=0, solid=True, wide=0, **k):
     for q in ROOMS[k["room"]] if "room" in k else () if not solid else [whole] if not d else [(-w, a, 0, DEPTH, 0, top, 0, 0), (c, w, 0, DEPTH, 0, top, 0, 0), (a, c, d, DEPTH, 0, top, 0, 0), (a, c, 0, d, z, top, 0, 0)]:
         cx, cy = at(b, (q[0] + q[1]) / 2, (q[2] + q[3]) / 2); box(cx, cy, yaw + (q[8] if len(q) > 8 else 0), (q[1] - q[0]) / 2, (q[3] - q[2]) / 2, q[5], q[4], q[6], q[7])
     if d and solid and "room" not in k: WHOLE.update({first + i: [*map(lambda v: round(v, 3), at(b, 0, DEPTH / 2)), yaw, w, DEPTH / 2, 0, top, 0, 0] if not i else None for i in range(4)})
-    for x0, x1, y0, h, kd, see, *y1 in FRONT[kind if k.get("room") not in ("hotel", "coats") else "Lobby"]: y1 = y1[0] if y1 else 0; cx, cy = at(b, (x0 + x1) / 2, (y0 + y1) / 2); box(cx, cy, yaw, (x1 - x0) / 2, (y1 - y0) / 2, h, 0, kd, see)
+    booth = [(-.60, .60, -.36, 2.5, 1, 1, .86)] if STEP3 and kind == "VelvetHour" and abs(x - 13.7) < .1 and abs(y) < .1 else []  # its ticket box, Art/ticketbox.py
+    for x0, x1, y0, h, kd, see, *y1 in FRONT[kind if k.get("room") not in ("hotel", "coats") else "Lobby"] + booth: y1 = y1[0] if y1 else 0; cx, cy = at(b, (x0 + x1) / 2, (y0 + y1) / 2); box(cx, cy, yaw, (x1 - x0) / 2, (y1 - y0) / 2, h, 0, kd, see)
     return b
 
 

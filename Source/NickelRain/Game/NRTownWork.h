@@ -60,6 +60,7 @@ struct FNRTownWork
 	struct FPilePart { bool bDirty = false; int32 Size = 1; };
 	struct FGrowPart { TCHAR Group = TEXT('H'); int32 Step = 1; bool bOnly = false; };
 	TArray<FGrowPart> Grows;
+	struct FDog { static constexpr int32 Links = 16; float Pose[12] = {}, Time = 0.f, Face = 0.f, Look = 0.f, Gait = 0.f, Step = 0.f; FVector2D At = FVector2D::ZeroVector; FVector Chain[Links + 1], Was[Links + 1]; bool bPlaced = false, bTurns = false, bShut = false, bFood = false; } Dog; // NRTownDog.cpp
 	struct FPlate { int32 K = 0; float Rest = 0.f, Down = 0.f, Speed = 0.f; }; // a target of the lane: 0 stands, 1 lies
 	TArray<FPlate> Plates;
 	TArray<FPilePart> Piles;

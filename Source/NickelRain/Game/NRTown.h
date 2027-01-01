@@ -71,6 +71,7 @@ private:
 	UPROPERTY() TArray<TObjectPtr<USceneComponent>> GrowParts;
 	UPROPERTY() TArray<TObjectPtr<USceneComponent>> PileParts;
 	UPROPERTY() TArray<TObjectPtr<USceneComponent>> PlateParts;
+	UPROPERTY() TArray<TObjectPtr<USceneComponent>> DogParts;
 	UPROPERTY() TObjectPtr<USceneComponent> SafeDoor;
 	UPROPERTY() TObjectPtr<USceneComponent> SafeLamp;
 	/** The three shops: what is there while one is open, or while it is shut. */
@@ -154,6 +155,8 @@ private:
 	// NRTownSky.cpp
 	void BeginSky();
 	void ShowHome(const nrg::Moment& M);
+	bool FindDog(AActor& A);
+	void ShowDog(const nrg::Moment& M);
 	bool FindHome(AActor& A);
 	void GrowHome(const nrg::Moment& M);
 	void CellEye(const nrg::Moment& M);

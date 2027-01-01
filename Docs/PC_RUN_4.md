@@ -1487,9 +1487,34 @@ Not seen: Halloran's shelf again after the new cartons; the yard by day with the
 
 Checks on the normal map at 15:22: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
 
-## Where I stopped (2027-01-01, 15:25 Eastern)
+## Step 3, points 3 to 5: the dog, the ticket box, the newsstands (2027-01-01, 15:25 to 16:00)
 
-Point 2 of step 3 is done. **Next:** point 3, the dog of the salvage yard, then the list in order; then the small jail of step 4. "Step 2 is joined" goes before all of it when it comes.
+![The dog barks under his lamp, the newsstand with its boards, the cashier looks up, the theater with its booth](pc_pictures/s67_dog_box.jpg)
+
+Seen in the game on the trial map (`NR_STEP3=1`) with the tester commands. In the normal game the dog, the booth and the boards do not show yet, looked at again at 2 h.
+
+**The dog, `nr.Dog 0..5`** (`Art/dog.py`, `Game/NRTownDog.cpp`). He lies, lifts his head, stands, barks, eats the sausage, sleeps. All six seen by day and at 23 h. He walks back to his blanket before he lies down. The chain hangs from a ring in the wall at (74.99, -43.4). Without a number he goes by distance: under 8 m he lifts his head, under 3.4 m he stands. **30.8 ms** while he barks by day.
+
+**The ticket box, `nr.Box 0..2 [people who wait 0..3] [1: money gone]`** (`Art/ticketbox.py`). A booth in the mouth of the lobby. The cashier sells, looks up when he stands before her, or counts at the shelf with her back to the street. Seen: all three, the queue of three, the board with 8 PM and 10 PM, the money gone. **30.1 ms** before the glass. The old painted ticket window beside it is shut with a blind.
+
+**The newsstands, `nr.News 0..2`**: open, boards up with a padlock, one board pried off. Both stands use the same boards; the three states were seen at (66.34, -30.8), the shut one also at the corner. **31.0 and 29.9 ms.**
+
+Repaired after looking: the booth was far too bright, one saw the lit magazines through the gaps of the boards, the dog stood in the dark (now a lamp over his name), he lay down beside his blanket.
+
+**For the Creative engineer:**
+
+- The list says to look at the dog from (67, -36). From there the corner of the garage hides him. He can be seen from about (79.8, -42.2).
+- The dog waits for the rules to say: asleep, hears, barks, eats. `TryDog` in `Game/NRTownDog.cpp` is the place.
+- **The newsman still stands there at 2 h.** The joined rules let the stand be robbed until 5 (`CityClock::MayRob`), so the picture keeps him, in a dark stand. `NewsmanThere` in `Core/NRStores.h` (until 1) is not used anywhere yet. When it is, `NewsOpen` in `Game/NRPeopleRooms.h` has to ask it; then the boards come by themselves.
+- Times of the cashier (18 to 24) and her counting stand in `Game/NRTownStores.h` (`BoxDoes`, `BoxWaits`) until the rules say them. Her booth makes the lobby narrower: a solid box x 13.1 to 14.3, y -0.36 to 0.86.
+
+**Not done, not seen:** the sausage in his left hand. The dog makes no sound. The till drawer stands open behind the till, from the street one sees little of it. The cashier counting and the queue coming by the clock, and the newsman on the square serving somebody, are written but were not watched.
+
+Checks on the normal map at 15:57: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
+
+## Where I stopped (2027-01-01, 16:00 Eastern)
+
+Points 4 and 5 of step 3 are done, of point 3 the sausage in the hand is missing. **Next:** that, then point 6, the camera; then the small jail of step 4. "Step 2 is joined" goes before all of it when it comes.
 
 ## Still open
 
