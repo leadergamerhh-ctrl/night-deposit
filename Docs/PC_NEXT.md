@@ -97,6 +97,7 @@ When this is done, "Phase 4, step 2" below: its first point for you, the bench o
 - **One line of yours changed:** in `nr_town_looks.py` the bricks now read their place through `place(m)`, as the rain does. The bare node did not compile in shader code once before. Please build `M_TwnBrick` again and search the log for `Failed to compile Material`.
 - `nr_town_check.py` links `Source` into its copy now, and the stand-in for Unreal knows the lamp with a shade and the new hair.
 - The second repair of step 1 changes the rules again tonight (less waiting in a loud job, a marksman who shoots, when to leave, shorter chases, no rattling doors). It also moves nothing of yours. Hiding place 10 goes to a darker spot after that, by your proposal.
+- **11 pm:** your crash repair and the mirror are on `main`. In `nr_hands.py` a variable `mark` hid the function `mark()`, so on a fresh project the bullet marks (`FX_Mark`) would have failed. It is called `recipe` now. Nothing to build again on your PC.
 - To stand the town up again: `nr_game.run(('town',))` or `-ExecutePythonScript=nr_game.py`, not `nr_town.py`.
 
 ## Phase 4, step 2: money and the climb
