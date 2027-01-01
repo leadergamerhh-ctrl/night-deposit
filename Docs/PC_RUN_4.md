@@ -1196,15 +1196,49 @@ Picture: `pc_pictures/s43_disguises.jpg`.
 
 **Tests after all of this:** 16 ran, 15 clean, the known warning, 0 failed. `trial_check` 10,447, `game_check` 27,693, hands 183,480, people 9: all passed, 0 failed. `check_solid` and the list of shapes passed.
 
-## Where I stopped (2027-01-01, 9:25 Eastern)
+## The cells of the police station (point 5, 9:30 to 9:55): looks only
 
-Points 1 to 4 of the list of 6:55 are made; the chase before a squad car is not proven. Point 5, the cells, comes now.
+`nr.Cell 1` puts him in the middle cell, `nr.Cell 0` back in the street. Art: `Art/cells.py`, 41,800 triangles in three models, at (400, 300), far outside the town. Nothing of it is seen in the normal game.
+
+**How a tester walks there:** your rules let nobody leave the town. So he stands on the pavement at (60, -19), and only his eye is in the cell, as many metres away. He walks as on the street; walls and bars do not stop him. The hands are not seen there. The two markers of the city are still on the screen.
+
+**Sizes for the rules** (x along the corridor, y into the cells, floor at 0; they stand at the top of `Art/cells.py`):
+
+| Thing | Where |
+|---|---|
+| Corridor | x 0 to 8.4, y 0 to 2.08, 3.1 high |
+| Three cells, inside | x 0.3 to 2.7, 3.0 to 5.4, 5.7 to 8.1; y 2.2 to 5.3 |
+| Bars and doors | y 2.2; each door 0.90 wide, its hinge 0.55 from the left wall of the cell, it opens into the corridor |
+| Red line on the floor | y 1.78 to 1.84: nobody stands nearer to the bars |
+| Bunk | on the left wall, 0.69 wide, y 3.25 to 5.18, 0.55 high |
+| Basin, bucket | on the right wall at y 3.55; the bucket at y 4.17 |
+| High window | middle of the cell, 1.0 wide, from 2.20 to 2.78, in a wall of 0.45. The street outside lies at 1.78 |
+| **The loose brick** | middle cell, back wall, 1.77 from the left wall, 0.68 above the floor, 23.5 by 7.5 cm, the hole behind it 20 cm deep. A model of its own (`SM_Cell_Brick`), so it can be drawn out |
+| Sergeant's corner | x 8.4 to 12.8, y 0 to 5.3 |
+| His desk | x 10.3 to 11.05, y 1.5 to 3.9, 1.14 high, with the open bail book, pen, bell and lamp |
+| Keys 1, 2, 3 | on the board behind him, x 12.8, y 2.5 to 2.9, 1.77 high |
+| Bench | x 5.9 to 8.0, y 0.06 to 0.41, 0.48 high, with a ring to lock somebody to |
+| Doors | the steel door at x 4.0 to 4.9 in the wall y 0; the captain's door at y 4.05 to 4.95 in the wall x 12.8 |
+
+- **Seen at 23 o'clock:** the cell from the bars, from the window, the broken plaster near, the corridor, the desk from both sides.
+- **The eye finds the brick:** the plaster came off there, one brick sits askew and stands out, and crumbs lie below it.
+- **Weakest, repaired, seen again:** the edge of the broken plaster faced the wrong way; the street lamps shone through the wall; the sergeant's window had no frame; the window threw no light. Now a lamp across the street throws the window with its bars on the wall over the bunk.
+- **Not good yet, tried twice: the rain in the window.** It does fall out there, but through the small window one can not make it out. The light is there, the rain is not seen.
+- **Not done:** no sergeant sits there, and nothing sounds: no rain, no steps, no drip.
+- Speed in the cell: 28 to 31 ms at 1920 by 1080.
+
+Picture: `pc_pictures/s44_cells.jpg`.
+
+**Tests after it:** 16 ran, 15 clean, the known warning, 0 failed. `trial_check` 10,447 and `game_check` 27,693 passed, 0 failed. `check_solid`, `check_doors` and the list of shapes passed.
+
+## Where I stopped (2027-01-01, 9:55 Eastern)
+
+Points 1 to 4 of the list of 6:55 are made; the chase before a squad car is not proven. Point 5, the cells, is made for the eye, without visible rain in the window.
 
 **Next, in this order:**
 
-1. The cells of the police station.
-2. Step 2, when the lead's split is on `main`, then the list of step 3.
-3. Until then what is weak in my own parts.
+1. Step 2, when the lead's split is on `main`, then the list of step 3.
+2. Until then what is weak in my own parts.
 
 ## Still open
 

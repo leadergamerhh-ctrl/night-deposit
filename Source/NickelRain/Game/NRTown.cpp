@@ -168,6 +168,7 @@ void ANRTown::Show(const nrg::Moment& M)
 {
 	if (!W) return;
 	NRPlayHimself(this, M);
+	CellEye(M);
 	W->Time += M.WorldDt;
 	Light();
 	ShowDay(M); // before the neon, which asks how far the signs are on

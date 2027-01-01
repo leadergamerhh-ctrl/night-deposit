@@ -215,11 +215,13 @@ class Town:
         c = a.light_component
         c.set_mobility(unreal.ComponentMobility.MOVABLE)
         if shade:
-            a.set_actor_rotation(unreal.Rotator(roll=0, pitch=-64, yaw=-l["down"]), False)
-            put(c, inner_cone_angle=18, outer_cone_angle=58)
+            a.set_actor_rotation(unreal.Rotator(roll=0, pitch=l.get("pitch", -64), yaw=-l["down"]), False)
+            put(c, inner_cone_angle=l.get("cone", (18, 58))[0], outer_cone_angle=l.get("cone", (18, 58))[1])
         far = far or l["far"]
-        put(c, intensity_units=unreal.LightUnits.CANDELAS, intensity=l["cd"], attenuation_radius=l["radius"] * 100, source_radius=12.0, cast_shadows=False, max_draw_distance=far * 100.0, max_distance_fade_range=far * 25.0,
+        put(c, intensity_units=unreal.LightUnits.CANDELAS, intensity=l["cd"], attenuation_radius=l["radius"] * 100, source_radius=2.0 if l.get("shadow") else 12.0, cast_shadows=bool(l.get("shadow")), max_draw_distance=far * 100.0, max_distance_fade_range=far * 25.0,
             volumetric_scattering_intensity=1.0 if l.get("kind") == "lamp" else 0.0)
+        if l.get("shadow"):  # thin bars, seen from far: a fine shadow close behind them
+            put(c, shadow_resolution_scale=4.0, shadow_bias=.12, shadow_slope_bias=.2)
         c.set_light_color(unreal.LinearColor(*l["color"], 1), True)
 
     def lights(self):

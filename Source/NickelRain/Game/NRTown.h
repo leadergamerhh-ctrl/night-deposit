@@ -147,6 +147,7 @@ private:
 	void ShowHome(const nrg::Moment& M);
 	bool FindHome(AActor& A);
 	void GrowHome(const nrg::Moment& M);
+	void CellEye(const nrg::Moment& M);
 	void ShowRain(const nrg::Moment& M);
 	void ShowStorm(const nrg::Moment& M);
 	void ShowTrain(const nrg::Moment& M);

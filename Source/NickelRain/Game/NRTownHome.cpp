@@ -1,12 +1,14 @@
 // The garage of Bell and Son as it grows, and the money in its safe (phase 4, step 2). Models: Art/home_steps.py. Places: home_things() in Content/Python/nr_plan.py.
 // The numbers come from the rules once M.Game.Purse is there (Home 1 to 5, Dirty, Clean); until then only testers set them: nr.Home 3, nr.Pile 4, nr.Pile 2 5.
-// The lane (nr.Range 1 0 1), the car on the lift with its parts (nr.Lift 15) and the car wash (nr.Wash 2), Art/home_work.py, are hidden until the rules have boxes for them.
+// The lane (nr.Range 1 0 1), the car on the lift with its parts (nr.Lift 15) and the car wash (nr.Wash 2), Art/home_work.py, are hidden until the rules have boxes for them. So are the cells of the police station (nr.Cell 1), Art/cells.py.
 #include "Game/NRTownWork.h"
 #include "Game/NRTownStores.h"
 #include "Components/LightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 
-static int32 TryHome = 1, TryDirty = -1, TryClean = -1, TryWash = 0, TryLift = -1, TryRange = -1;
+static int32 TryHome = 1, TryDirty = -1, TryClean = -1, TryWash = 0, TryLift = -1, TryRange = -1, TryCell = 0;
 #if !UE_BUILD_SHIPPING
 static int32 Number(const TArray<FString>& A, int32 K, int32 Without, int32 Most) { return A.IsValidIndex(K) ? FMath::Clamp(FCString::Atoi(*A[K]), 0, Most) : Without; }
 using FTry = FConsoleCommandWithArgsDelegate;
@@ -15,9 +17,21 @@ static FAutoConsoleCommand SetPile(TEXT("nr.Pile"), TEXT("dirty [clean], 0 to 5:
 static FAutoConsoleCommand SetWash(TEXT("nr.Wash"), TEXT("0 no car wash, 1 for sale, 2 his"), FTry::CreateLambda([](const TArray<FString>& A) { TryWash = Number(A, 0, 0, 2); }));
 static FAutoConsoleCommand SetLift(TEXT("nr.Lift"), TEXT("the car on the lift with its parts: 1 tyres, 2 boot, 4 plates, 8 engine, added up; without a number the lift is down"), FTry::CreateLambda([](const TArray<FString>& A) { TryLift = Number(A, 0, -1, 15); }));
 static FAutoConsoleCommand SetRange(TEXT("nr.Range"), TEXT("three times 1 or 0: which target stands; without a number the old boards"), FTry::CreateLambda([](const TArray<FString>& A) { TryRange = A.IsEmpty() ? -1 : Number(A, 0, 1, 1) + 2 * Number(A, 1, 1, 1) + 4 * Number(A, 2, 1, 1); }));
+static FAutoConsoleCommand SetCell(TEXT("nr.Cell"), TEXT("1: the cells of the police station are there and he stands in the middle one, 0: back in the street"), FTry::CreateLambda([](const TArray<FString>& A) { TryCell = Number(A, 0, 0, 1); IConsoleManager::Get().ProcessUserConsoleInput(TryCell ? TEXT("nr.At 60 -19") : TEXT("nr.At -30 4.6"), *GLog, nullptr); }));
 #endif
 
 constexpr double PlateFall = 1.; // away from the shooter
+
+/** The rules let nobody walk outside the town, and they know no cells yet. So he stays on the pavement of 60, -19, and his eye goes as many metres round in the middle cell. Only for testers. */
+void ANRTown::CellEye(const nrg::Moment& M)
+{
+	W->AwayX = TryCell ? 404.2f - 60.f : 0.f;
+	W->AwayY = TryCell ? 303.6f + 19.f : 0.f;
+	if (TryCell && !W->bCellLamp) { W->bCellLamp = true; W->Lamps.push_back({404.2f, 306.7f, 3.5f, 9.f}); W->Lamps.push_back({407.9f, 314.1f, 5.3f, 9.f}); } // so that one sees the rain before the window
+	if (TryCell)
+		if (const APlayerController* C = GetWorld()->GetFirstPlayerController())
+			if (APawn* P = C->GetPawn()) P->SetActorLocation(NRPlace::At(M.View.Eye.X + W->AwayX, M.View.Eye.Y + W->AwayY, M.View.Eye.Z));
+}
 
 /** True when this thing belongs to the growing garage. Its lamps go on through the list of all lamps. */
 bool ANRTown::FindHome(AActor& A)
@@ -39,7 +53,7 @@ bool ANRTown::FindHome(AActor& A)
 void ANRTown::GrowHome(const nrg::Moment& M)
 {
 	W->HomeShown = TryHome;
-	const int32 Things = TryHome + 10 * TryWash + 100 * (TryLift + 1) + 10000 * (TryRange >= 0);
+	const int32 Things = TryHome + 10 * TryWash + 100 * (TryLift + 1) + 10000 * (TryRange >= 0) + 20000 * TryCell;
 	if (Things != W->ThingsShown)
 	{
 		W->ThingsShown = Things;
@@ -48,7 +62,7 @@ void ANRTown::GrowHome(const nrg::Moment& M)
 			const FNRTownWork::FGrowPart& G = W->Grows[K];
 			const auto Since = [&G](int32 Now) { return G.bOnly ? Now == G.Step : Now >= G.Step; };
 			const bool bLift = TryLift >= 0, bPart = bLift && (TryLift >> G.Step & 1) != 0;
-			GrowParts[K]->SetVisibility(G.Group == TEXT('W') ? Since(TryWash) : G.Group == TEXT('L') ? bLift : G.Group == TEXT('P') ? bPart : G.Group == TEXT('T') ? bLift && !bPart : G.Group == TEXT('R') ? Since(TryRange >= 0) : Since(TryHome), true);
+			GrowParts[K]->SetVisibility(G.Group == TEXT('W') ? Since(TryWash) : G.Group == TEXT('C') ? Since(TryCell) : G.Group == TEXT('L') ? bLift : G.Group == TEXT('P') ? bPart : G.Group == TEXT('T') ? bLift && !bPart : G.Group == TEXT('R') ? Since(TryRange >= 0) : Since(TryHome), true);
 		}
 		for (USceneComponent* P : PlateParts) P->SetVisibility(TryRange >= 0, true);
 	}

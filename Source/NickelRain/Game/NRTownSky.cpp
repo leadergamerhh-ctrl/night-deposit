@@ -42,7 +42,7 @@ void ANRTown::BeginSky()
 void ANRTown::ShowRain(const nrg::Moment& M)
 {
 	const bool bAlways = M.Game.Screen == nrg::EScreen::Opening || M.Game.Screen == nrg::EScreen::Title || M.Game.Screen == nrg::EScreen::Board;
-	const float To = M.Game.bGray ? 0.f : bAlways || M.S.Rain > 0.f ? 1.f : 0.f;
+	const float To = M.Game.bGray ? 0.f : bAlways || W->AwayX != 0.f || M.S.Rain > 0.f ? 1.f : 0.f; // before the window of the cells it always rains
 	W->RainMuch = W->RainMuch < 0.f ? To : W->RainMuch + (To - W->RainMuch) * nrw::Ease(.7f, M.WorldDt);
 	if (FMath::Abs(To - W->RainMuch) < .01f) W->RainMuch = To;
 	const bool bOn = W->RainMuch > 0.f;
@@ -50,7 +50,7 @@ void ANRTown::ShowRain(const nrg::Moment& M)
 		for (UInstancedStaticMeshComponent* C : {ToRawPtr(RainNear), ToRawPtr(RainFar), ToRawPtr(Splashes)}) C->SetVisibility(bOn);
 	if (!bOn) return;
 	const nrt::Sight& E = M.View.Eye;
-	const float EX = float(E.X), EY = float(E.Y);
+	const float EX = float(E.X) + W->AwayX, EY = float(E.Y) + W->AwayY;
 	nrw::Cabin Car;
 	if (M.View.bCabin)
 	{

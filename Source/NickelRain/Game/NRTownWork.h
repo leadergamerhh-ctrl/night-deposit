@@ -61,7 +61,7 @@ struct FNRTownWork
 	TArray<FPlate> Plates;
 	TArray<FPilePart> Piles;
 	int32 HomeShown = -1, PileShown = -1, ThingsShown = -1;
-	float SafeOpen = 0.f, SafeRest = 0.f;
+	float SafeOpen = 0.f, SafeRest = 0.f, AwayX = 0.f, AwayY = 0.f; // the last two: how far his eye is from him, in the cells
 	struct FStorePart { int32 Store = 0; bool bWhenOpen = true; };
 	TArray<FStorePart> Stores;
 	int32 StoresShown = -1;
@@ -69,7 +69,7 @@ struct FNRTownWork
 	int32 SlatsShown = -1;
 	TMap<int32, float> SmokeWait;
 	TArray<int32> CarModel;
-	bool bHandsWheel = false;
+	bool bHandsWheel = false, bCellLamp = false;
 	TWeakObjectPtr<ANRTrialCar> Fitted; // the car that wears his bought parts
 	int32 FitShown = 0, OwnId = 0; // the last car he drove counts as his own until the rules know better
 	TWeakObjectPtr<ANRTrialCar> Inside; // the car he sits in, with rain on its panes
