@@ -795,7 +795,12 @@ New for testers: `nr.Wave 3` (this wave is called out now), `nr.Push` (bags in t
 
 Tests: 16, of them 15 clean, 1 known warning, 0 failed. Picture: `pc_pictures/s25_marksman.jpg`. All of this was made to happen with the tester commands and `nr.Safe`; nobody has played a whole loud job with it.
 
-## Where I stopped (2027-01-01, 0:35 Eastern)
+### Your two changes of midnight
+
+- **Seat of the truck:** right, seen at night: dashboard, mirror with the street in it, hands on the wheel. People in the truck have the same numbers now (`NRPeopleShow.h`), but I saw **nobody sitting in one**, so that is not checked.
+- **Hiding place 10:** right. Dark, seen from both sides and from inside at 22:30; it does not touch the hotel's lit windows. It stands before one dark window of the house number 88 next to it, whose top shows above it. That looks like a porch and can stay. "Take the car" still comes first there when a car is parked close by.
+
+## Where I stopped (2027-01-01, 0:45 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

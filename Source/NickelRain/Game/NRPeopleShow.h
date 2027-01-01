@@ -43,7 +43,7 @@ private:
 	static V Seat(const nrg::CarPic& C, float Ahead, float Left, float Up) { const nr::Pt F = nr::Heading(C.Yaw); return {C.X + F.X * Ahead - F.Y * Left, C.Y + F.Y * Ahead + F.X * Left, (C.Front + C.Back) * .5f + C.Heave + Up}; }
 	void Sit(const nrg::Moment& M, const nrg::CarPic& C, nr::EKind K, int Id, int Flags, int Place, float D) { // Place: 0 the wheel, 1 beside it, 2 and 3 behind
 		const bool bTruck = C.Model == nr::EAuto::Truck; if (bTruck && Place > 1) return; Wish W; W.P.Id = Id; W.P.Kind = K; W.P.Flags = Flags & nr::FlagMasked; W.P.X = C.X; W.P.Y = C.Y; W.P.Yaw = C.Yaw; W.P.Pose = nr::EPose::Drive; W.bSeat = true; W.bDrives = Place == 0; W.bDucks = C.Has(nrg::CarDucks); W.CarYaw = C.Yaw; W.Steer = C.Steer; W.D = D;
-		W.Eye = Seat(C, (Place < 2 ? -.12f : -1.02f) + (bTruck ? .42f : 0.f), Place == 0 || Place == 2 ? .36f : -.36f, (Place < 2 ? 1.30f : 1.28f) + (bTruck ? .52f : 0.f) - (K == nr::EKind::Dot || K == nr::EKind::Woman ? .04f : 0.f)); (void)M; Wishes.push_back(W);
+		W.Eye = Seat(C, (Place < 2 ? -.12f : -1.02f) + (bTruck ? .07f : 0.f), Place == 0 || Place == 2 ? (bTruck ? .42f : .36f) : bTruck ? -.38f : -.36f, (Place < 2 ? 1.30f : 1.28f) + (bTruck ? .262f : 0.f) - (K == nr::EKind::Dot || K == nr::EKind::Woman ? .04f : 0.f)); (void)M; Wishes.push_back(W);
 	}
 	void Gather(const nrg::Moment& M) {
 		Wishes.clear(); const nrt::Sight& E = M.View.Eye; const nr::Pt Look = nr::Heading(E.Yaw); const float Zoom = Clamp(.61f / std::tan(std::max(4.f, E.Up) * .5f * Deg), .8f, 4.f);
