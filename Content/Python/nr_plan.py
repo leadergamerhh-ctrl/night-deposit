@@ -238,6 +238,26 @@ def yard_lamps(d):
     return [l for l in out if all(math.hypot(l["x"] - x, l["y"] - y) > 6.5 for x, y in hide) and all(math.hypot(l["x"] - q["at"][0], l["y"] - q["at"][1]) > 7 for q in d["lights"] if q["k"] in ("lamp", "door"))]
 
 
+ADS = ((-59.92, 5.6, "Gull", 1), (-49.96, 5.6, "Comet", 1), (-37.92, 5.6, "Radio", 1), (62.92, 5.6, "Owl", 1), (-17.02, 42.64, "Light", 0), (43.02, 42.64, "Fish", 1), (-85.96, 42.64, "Radio", 0), (-37.92, -25.8, "Fish", 0), (7.52, -25.8, "Owl", 0),
+       (-37.92, -62.84, "Gull", 0), (42.52, -62.84, "Light", 1), (98.96, -62.84, "Comet", 0))  # the sides of houses that had nothing but a board with posters; the last number: with lamps
+
+
+def wall_ads(d):
+    """Advertisements painted over the posters, where the wall is free: 12 of the 26 sides along the streets. The others carry a way sign, an arrow or the boards of the hideout."""
+    out = []
+    for x, y, n, lit in ADS:
+        q = next((q for q in d["props"] if q["n"] == "SM_PosterSet" and abs(q["x"] - x) + abs(q["y"] - y) < .1), None)
+        if q:
+            out.append(put("SM_Ad_" + n, x, y, 4.6, q["yaw"], move=None))
+            if lit: out.append(put("SM_Ad_Lamps", x, y, 11.35, q["yaw"], move=None))
+    return out
+
+
+def rail_lamps(d):
+    """A lamp in the middle of every bay of the railway: below it the street was black."""
+    return [put("SM_RailLamp", q["x"], q["y"], 6.3, 90, move=None) for q in d["props"] if q["n"] == "SM_Elevated_Bay" and d["bounds"][1] - 12 < q["y"] < d["bounds"][3] + 12]
+
+
 def town_lights(d):
     """Every lamp of the town. Candela and metres as on the street of the test; far: from where on it is left out."""
     kinds = {"lamp": (24, 13), "neon": (30, 8), "sign": (12, 6), "door": (12, 6), "room": (24, 9)}
@@ -259,6 +279,9 @@ def town_lights(d):
     for l in yard_lamps(d):  # the pool on the ground, and a little that falls back on the wall, so that one sees where the yard ends
         q = dict(x=round(l["x"] + 1.2 * math.sin(math.radians(l["yaw"])), 2), y=round(l["y"] - 1.2 * math.cos(math.radians(l["yaw"])), 2), z=l["z"] - .1, color=(1, .74, .45), kind="door", far=60)
         out += [{**q, "cd": 110, "radius": 16, "down": l["yaw"] - 90}, {**q, "cd": 16, "radius": 9}]
+    for l in wall_ads(d):
+        if l["n"] == "SM_Ad_Lamps": a = math.radians(l["yaw"]); out += [dict(x=round(l["x"] + u * math.cos(a) + 1.7 * math.sin(a), 2), y=round(l["y"] + u * math.sin(a) - 1.7 * math.cos(a), 2), z=10.6, color=(1, .76, .50), cd=42, radius=9, kind="sign", far=75) for u in (-2.0, 2.0)]
+    for l in rail_lamps(d): out.append(dict(x=l["x"], y=l["y"], z=5.35, color=(1, .70, .40), cd=60, radius=13, kind="door", far=70))
     for b in d["buildings"]:  # what one sees through the windows of the halls, and the lamps over the gates
         for x, y, z, cd, r in {"ferry": ((-5.8, 2.4, 4.3, 26, 9), (0, 5.2, 4.3, 30, 9), (5.8, 2.4, 4.3, 26, 9)), "radio": ((-4.6, 2.4, 3.0, 12, 6), (.15, 2.6, 3.0, 13, 6), (4.6, 2.5, 3.0, 12, 6)), "pier": ((-2.4, -1.45, 5.7, 60, 11), (2.4, -1.45, 5.7, 60, 11)),
                             "bank": ((-3.4, 5.2, 8.2, 105, 12), (3.4, 5.2, 8.2, 105, 12), (0, 8.9, 8.6, 60, 7), (-5.6, 7.6, 3.6, 26, 7), (5.6, 7.6, 3.6, 26, 7)), "power": ((-8.1, 4.2, 11.3, 120, 13), (0, 4.2, 11.3, 120, 13), (8.1, 4.2, 11.3, 120, 13), (-1.8, -1.75, 4.6, 60, 11), (1.8, -1.75, 4.6, 60, 11), (-9, -1.75, 4.6, 40, 11), (9, -1.75, 4.6, 40, 11))}.get(b.get("id"), ()):
@@ -294,7 +317,7 @@ def signs(d, man):
     """Landmarks and signs that lead the way: name of the model, place, turn, and what moves it. Only for the town they were painted for."""
     if not grown(d):
         return []
-    out = yard_lamps(d) if "SM_YardLamp" in man["meshes"] else []
+    out = [q for q in yard_lamps(d) + wall_ads(d) + rail_lamps(d) if q["n"] in man["meshes"]]
     for n, m in man["meshes"].items():
         if n.startswith("SM_Way_") and n not in BY_GAME:
             at = m.get("at", (0, 0, 0))

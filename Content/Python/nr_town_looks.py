@@ -48,6 +48,18 @@ return on * (UV.y > 0.5 ? float3(1.0, 1.0, 1.0) : warm);"""),
 return lerp(float3(0.030, 0.037, 0.045) + C * 0.07, C * 0.35, saturate(Glow * 4.0 - 0.1));"""),
     "gloss": ((("Glow", 1),), 1, """
 return lerp(0.13, 0.35, saturate(Glow * 4.0 - 0.1));"""),
+    # Paint on bricks: they show through by their own light and dark, and where the rain has run the paint is gone
+    "ghost": ((("Brick", 3), ("C", 3), ("P", 3)), 3, """
+float2 q = float2((P.x + P.y) * 0.0075, P.z * 0.0052), w = float2((P.x + P.y) * 0.034, P.z * 0.0042), e = float2((P.x + P.y) * 0.05, P.z * 0.14);
+#define H(p) frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453)
+#define S(p) lerp(lerp(H(floor(p)), H(floor(p) + float2(1, 0)), smoothstep(0, 1, frac(p.x))), lerp(H(floor(p) + float2(0, 1)), H(floor(p) + float2(1, 1)), smoothstep(0, 1, frac(p.x))), smoothstep(0, 1, frac(p.y)))
+float worn = smoothstep(0.52, 0.80, 0.50 * S(q) + 0.24 * S(w) + 0.26 * S(e));
+#undef S
+#undef H
+return lerp(C * (0.35 + 5.6 * Brick.r), Brick * float3(0.9, 1.0, 1.0), worn * 0.78);"""),
+    # A tube without current is pale glass, not black
+    "tube": ((("C", 3), ("Lit", 1)), 3, """
+return lerp(0.42 + C * 0.30, C * 0.1, saturate(Lit * 2.0));"""),
     # No two houses have the same brick
     "brick": ((("Seed", 1), ("P", 3)), 3, """
 // weather over several metres, so that the picture of the bricks does not repeat: patches, and runs that come down
@@ -217,9 +229,15 @@ def make(man, tex, stock):
         feed(wire(node(m, "Constant3Vector", constant=LC(0, 0, 1, 1)), flat, "B"), "NORMAL")
         nanite(m), copies(m)
 
+    def ghost(m, t):
+        feed(code(m, "ghost", Brick=art.picture(m, "BaseMap", t["T_Brick_C"], "COLOR"), C=tint(m), P=place(m)), "BASE_COLOR")
+        feed(scalar(m, "Roughness", .9), "ROUGHNESS")
+        feed(wire(node(m, "Constant3Vector", constant=LC(0, 0, 1, 1)), wire(art.picture(m, "NormalMap", t["T_Brick_N"], "NORMAL"), node(m, "LinearInterpolate", const_alpha=.5)), "B"), "NORMAL")
+        nanite(m), copies(m)
+
     def neon(m, t):
         c = tint(m)
-        feed(wire(c, node(m, "Multiply", const_b=.1)), "BASE_COLOR")
+        feed(code(m, "tube", C=c, Lit=own(m, 0)), "BASE_COLOR")
         feed(node(m, "Constant", r=.3), "ROUGHNESS")
         feed(times(m, times(m, c, scalar(m, "Glow", 12.0)), code(m, "neon", T=node(m, "Time"), Seed=each(m, 0, .5), Fl=own(m, 0))), "EMISSIVE_COLOR")
         nanite(m), copies(m)
@@ -344,7 +362,7 @@ def make(man, tex, stock):
 
     out, bad = {}, []
     graphs = {"M_TwnRain": drops, "M_TwnSplash": soft("T_Splash", (.075, .085, .10)), "M_TwnPuff": soft("T_Puff", (.10, .10, .115)), "M_TwnSmoke": smoke, "M_TwnPaneRain": pane, "M_TwnBeam": beam, "M_TwnDust": dust, "M_TwnSky": sky, "M_TwnMeasure": measure, "M_TwnEarth": earth,
-              "M_TwnWaySign": painted, "M_TwnWayChalk": chalk, "M_TwnWindow": window, "M_TwnBrick": brick, "M_TwnNeon": neon, **{f"M_TwnCarLamp{i}": carlamp(i) for i in sorted(set(CAR.values()))},
+              "M_TwnWaySign": painted, "M_TwnWayChalk": chalk, "M_TwnWindow": window, "M_TwnBrick": brick, "M_TwnGhost": ghost, "M_TwnNeon": neon, **{f"M_TwnCarLamp{i}": carlamp(i) for i in sorted(set(CAR.values()))},
               **{"M_TwnWay" + k: paint(k) for k in ("Paint", "Run", "Uplit", "Blink", "Wind", "Neon")}}
     for name, graph in graphs.items():
         try:
@@ -361,7 +379,7 @@ def make(man, tex, stock):
             MEL.set_material_instance_parent(i, out[base])
             MEL.set_material_instance_vector_parameter_value(i, "Color", LC(*v["color"], 1))
             for key, k in (("Glow", "glow"), ("Roughness", "roughness")):
-                if (key == "Glow") != (base == "M_TwnBrick"):
+                if (key == "Glow") != (base in ("M_TwnBrick", "M_TwnGhost")):
                     MEL.set_material_instance_scalar_parameter_value(i, key, v[k])
             MEL.update_material_instance(i)
             art.sign(i, mark)
@@ -369,7 +387,7 @@ def make(man, tex, stock):
 
     swap, bad = {}, []
     for slot, v in man["materials"].items():
-        base = "M_TwnNeon" if slot in NEON else "M_TwnWindow" if slot in WINDOWS else "M_TwnBrick" if v.get("texture") == "Brick" else f"M_TwnCarLamp{CAR[slot]}" if slot in CAR else ""
+        base = "M_TwnNeon" if slot in NEON else "M_TwnWindow" if slot in WINDOWS else "M_TwnBrick" if v.get("texture") == "Brick" else "M_TwnGhost" if slot.startswith("M_TwnAd") else f"M_TwnCarLamp{CAR[slot]}" if slot in CAR else ""
         if base in out:
             try:
                 swap[slot] = child(slot, base)

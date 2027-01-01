@@ -26,7 +26,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard", "ads"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -38,6 +38,7 @@ OWN = {"M_TwnCardOpen": (None, (.012, .075, .045), .3, 0, 0), "M_TwnCardShut": (
        "M_TwnWheel": (None, (.012, .012, .013), .35, 0, 0), "M_TwnChrome": (None, (.62, .64, .66), .18, 1, 0), "M_TwnCone": (None, (.82, .20, .03), .55, 0, 0), "M_TwnBand": (None, (.72, .72, .70), .5, 0, 0), "M_TwnRubber": (None, (.02, .02, .021), .85, 0, 0), "M_TwnTarget": (None, (.52, .10, .06), .6, 0, 0)}
 OWN.update({"M_TwnIron": (None, (.020, .021, .023), .55, .5, 0), "M_TwnRust": (None, (.085, .034, .014), .85, .1, 0), "M_TwnLink": (None, (.23, .235, .24), .38, 1, 0), "M_TwnMink": (None, (.052, .021, .009), 1, 0, 0), "M_TwnMinkDark": (None, (.024, .010, .005), 1, 0, 0), "M_TwnFox": (None, (.088, .085, .083), 1, 0, 0),
             "M_TwnFoxDark": (None, (.030, .031, .034), 1, 0, 0), "M_TwnSlate": (None, (.030, .032, .036), .42, 0, 0), "M_TwnTag": (None, (.52, .43, .26), .8, 0, 0), "M_TwnTagInk": (None, (.30, .012, .010), .6, 0, 0), "M_TwnGateLamp": (None, (1, .62, .28), .3, 0, 14), "M_TwnGateSign": (None, (.55, .52, .44), .45, 0, 0), "M_TwnPit": (None, (.0025, .0025, .003), 1, 0, 0), "M_TwnPaper": (None, (.74, .69, .56), .8, 0, 0), "M_TwnBake": (None, (.010, .009, .009), .28, 0, 0), "M_TwnDial": (None, (1, .90, .70), .4, 0, .9), "M_TwnFlask": (None, (.020, .060, .040), .35, .3, 0), "M_TwnTin": (None, (.50, .51, .50), .3, 1, 0)})
+OWN.update({"M_TwnAd" + k: (None, c, .9, 0, 0) for k, c in {"Cream": (.40, .34, .23), "Red": (.20, .026, .018), "Teal": (.018, .085, .080), "Navy": (.018, .028, .065), "Gold": (.36, .20, .045), "Black": (.018, .017, .018), "Green": (.022, .075, .035)}.items()})  # old paint on bricks
 info, mats_used = {}, set()
 
 
@@ -492,6 +493,57 @@ def yard():
     s.turn([(.045, .12), (.06, .06), (.16, .02), (.27, -.06), (.275, -.075), (.255, -.065), (.15, .0), (.04, .03)], "M_TwnSlate", 28, (0, -1.20, 0)); s.turn([(0, -.11), (.05, -.09), (.066, -.04), (.045, .02), (.03, .04)], "M_TwnGateLamp", 18, (0, -1.20, 0)); export(s.done(), s.name, "yard")
 
 
+def ads():
+    """Advertisements painted on the blank sides of the houses, long ago, and the lamps over some of them; and the lamp under the railway. 0 is the wall at the lower edge, they look towards -y (nr_plan.wall_ads, rail_lamps).
+    The paint lies on the bricks: M_TwnGhost in nr_town_looks.py lets them show through and has worn places. All the firms are our own."""
+    A, W, H = "M_TwnAd", 4.2, 6.6
+    def start(n, ground):
+        s = Shape("SM_Ad_" + n); s.face([(-W, -.012, 0), (W, -.012, 0), (W, -.012, H), (-W, -.012, H)], A + ground); return s
+    def poly(s, P, mat, k=1):
+        y = -.012 - .005 * k; P = [(x, y, z) for x, z in P]; n = sum(a[0] * b[2] - b[0] * a[2] for a, b in zip(P, P[1:] + P[:1])); s.face(P if n > 0 else P[::-1], A + mat)
+    def rect(s, x0, x1, z0, z1, mat, k=1): poly(s, [(x0, z0), (x1, z0), (x1, z1), (x0, z1)], mat, k)
+    def disc(s, x, z, r, mat, k=1, rz=None, n=36): poly(s, [(x + r * math.cos(TAU * i / n), z + (rz or r) * math.sin(TAU * i / n)) for i in range(n)], mat, k)
+    def rim(s, mat, a=.14, b=.09):
+        for q in ((-W + a, W - a, a, a + b), (-W + a, W - a, H - a - b, H - a), (-W + a, -W + a + b, a + b, H - a - b), (W - a - b, W - a, a + b, H - a - b)): rect(s, *q, mat)
+    def say(s, t, x, z, high, mat, wide=7.6, font="BarlowCondensed-Bold", k=2): words(s, t, (x, -.012 - .005 * k, z), high, A + mat, wide, font)
+    def stroke(s, P, w, mat, k=1):
+        for a, b in zip(P, P[1:]): d = math.hypot(b[0] - a[0], b[1] - a[1]); u, v = -(b[1] - a[1]) / d * w / 2, (b[0] - a[0]) / d * w / 2; poly(s, [(a[0] + u, a[1] + v), (b[0] + u, b[1] + v), (b[0] - u, b[1] - v), (a[0] - u, a[1] - v)], mat, k)
+    def end(s): s.uv = [(u / 1.8, v / 1.8) for u, v in s.uv]; export(s.done(0), s.name, "ads")     # as large as the bricks of the walls
+    s = start("Gull", "Teal"); rim(s, "Cream"); disc(s, 0, 4.75, 1.25, "Gold")      # the laundry whose vans drive here
+    poly(s, [(-2.9, 5.35), (-1.9, 5.5), (-.9, 5.15), (-.15, 4.62), (.2, 4.66), (.95, 5.3), (1.9, 5.75), (2.95, 5.65), (2.0, 5.4), (1.2, 4.85), (.62, 4.25), (.95, 3.95), (.2, 4.02), (-.35, 4.12), (-.9, 4.6), (-1.9, 5.1)], "Cream", 2)
+    say(s, "GULL LAUNDRY", 0, 2.75, 1.35, "Cream"); say(s, "WHITE AS THE MORNING", 0, 1.55, .62, "Gold", 7.2); say(s, "HARBOR 0417", 0, .72, .42, "Cream", 3.2, "BarlowCondensed-SemiBold"); rect(s, -3.7, -2.0, .68, .76, "Cream"); rect(s, 2.0, 3.7, .68, .76, "Cream"); end(s)
+    s = start("Owl", "Navy"); rim(s, "Gold"); disc(s, -2.05, 4.05, 1.75, "Gold")
+    poly(s, [(-2.05 + .88 * math.cos(TAU * i / 28), 3.75 + 1.18 * math.sin(TAU * i / 28)) for i in range(28)], "Black", 2); poly(s, [(-2.85, 5.45), (-2.5, 4.95), (-1.6, 4.95), (-1.25, 5.45), (-1.28, 4.3), (-2.82, 4.3)], "Black", 3)
+    for g in (-1, 1): disc(s, -2.05 + g * .36, 4.55, .32, "Cream", 4); disc(s, -2.05 + g * .33, 4.55, .15, "Black", 5); stroke(s, [(-2.05 + g * .25, 2.62), (-2.05 + g * .25, 2.4)], .1, "Gold", 4)
+    poly(s, [(-2.17, 4.33), (-1.93, 4.33), (-2.05, 4.02)], "Gold", 5); [stroke(s, [(-2.5 + .1 * j, 3.7 - .3 * j), (-2.05, 3.5 - .3 * j), (-1.6 - .1 * j, 3.7 - .3 * j)], .06, "Navy", 4) for j in range(3)]; stroke(s, [(-3.5, 2.36), (-.6, 2.36)], .12, "Cream", 3)
+    say(s, "OWL", 1.85, 4.75, 1.7, "Cream", 3.6, "Limelight"); say(s, "COCOA", 1.85, 3.2, .95, "Gold", 3.6); say(s, "SLEEP WELL,", 0, 1.55, .62, "Cream", 7); say(s, "PORT SORROW", 0, .8, .62, "Cream", 7); end(s)
+    s = start("Light", "Cream"); rim(s, "Navy"); disc(s, 0, 4.9, .95, "Gold"); rect(s, -.36, .36, 3.55, 4.12, "Navy", 2); [rect(s, -.42, .42, 3.58 + j * .18, 3.66 + j * .18, "Cream", 3) for j in range(3)]; stroke(s, [(-.3, 4.15), (-.22, 4.95), (0, 4.7), (.22, 4.95), (.3, 4.15)], .06, "Red", 2)
+    for k in range(9): a = math.radians(-10 + 25 * k); poly(s, [(1.15 * math.cos(a - .05), 4.9 + 1.15 * math.sin(a - .05)), (1.15 * math.cos(a + .05), 4.9 + 1.15 * math.sin(a + .05)), (1.62 * math.cos(a), 4.9 + 1.4 * math.sin(a))], "Red", 1)
+    say(s, "LEAVE A LIGHT ON", 0, 2.6, 1.15, "Red", 7.6); rect(s, -W + .23, W - .23, .55, 1.7, "Navy"); say(s, "SORROW ELECTRIC", 0, 1.12, .72, "Cream", 7.2); end(s)
+    s = start("Comet", "Red"); rim(s, "Cream")
+    for j, c in enumerate(("Cream", "Gold", "Cream", "Gold", "Cream")): o = (j - 2) * .17; poly(s, [(-3.75, 4.1 + o * 2.3), (-3.75, 4.1 + o * 2.3 + .12), (1.9, 5.55 + o + .13), (1.9, 5.55 + o)], c, 1)
+    poly(s, [(2.3 + (1.0 if i % 2 == 0 else .42) * math.sin(TAU * i / 10), 5.35 + (1.0 if i % 2 == 0 else .42) * math.cos(TAU * i / 10)) for i in range(10)], "Cream", 2)
+    say(s, "COMET", 0, 2.95, 1.55, "Cream", 7.4, "Limelight"); say(s, "COFFEE, ALL NIGHT", 0, 1.5, .75, "Gold", 7.2); say(s, "5 CENTS", 0, .72, .46, "Cream", 3, "BarlowCondensed-SemiBold"); end(s)
+    s = start("Radio", "Black"); rim(s, "Red"); stroke(s, [(-3.15, 2.5), (-2.35, 5.6), (-1.55, 2.5)], .09, "Cream"); [stroke(s, [(-2.35 - .8 * (1 - q), 2.5 + 3.1 * q), (-2.35 + .8 * (1 - q - .17), 2.5 + 3.1 * (q + .17))], .06, "Cream") for q in (0, .2, .4, .6)]; [stroke(s, [(-2.35 + .8 * (1 - q), 2.5 + 3.1 * q), (-2.35 - .8 * (1 - q - .17), 2.5 + 3.1 * (q + .17))], .06, "Cream") for q in (0, .2, .4, .6)]
+    for r in (.45, .8, 1.15):
+        for g in (0, math.pi): stroke(s, [(-2.35 + r * math.cos(g + t), 5.6 + r * .75 * math.sin(g + t)) for t in [-.6 + .15 * i for i in range(9)]], .09, "Red")
+    disc(s, -2.35, 5.6, .14, "Red", 2); say(s, "RADIO", 1.3, 5.2, 1.1, "Cream", 4.8); say(s, "SORROW", 1.3, 3.85, 1.1, "Cream", 4.8); say(s, "1240", 1.3, 2.72, .8, "Gold", 4.6); say(s, "SOMEBODY IS LISTENING", 0, 1.15, .85, "Cream", 7.4); end(s)
+    s = start("Fish", "Green"); rim(s, "Cream"); F = [(-2.5 + 5.0 * t, 4.75 + .95 * math.sin(math.pi * t) ** .8) for t in [i / 14 for i in range(15)]]; poly(s, F + [(x, 9.5 - z) for x, z in F[::-1]][1:-1], "Cream", 1); poly(s, [(2.3, 4.75), (3.35, 5.6), (3.05, 4.75), (3.35, 3.9)], "Cream", 2); disc(s, -1.75, 4.95, .2, "Black", 2); disc(s, -1.8, 4.98, .07, "Cream", 3); stroke(s, [(-1.15, 5.45), (-.95, 4.75), (-1.15, 4.05)], .08, "Green", 2)
+    for i in range(4):
+        for j in range(3 - i // 3): x, z = -.35 + i * .58 + (j % 2) * .28, 5.2 - j * .42; stroke(s, [(x - .12, z + .16), (x + .08, z), (x - .12, z - .16)], .05, "Green", 2)
+    say(s, "NEPTUNE", 0, 3.0, 1.15, "Cream", 7.4); say(s, "SARDINES", 0, 1.85, .8, "Gold", 7); say(s, "FRESH FROM PIER 9", 0, .85, .6, "Cream", 7); end(s)
+    s, I = Shape("SM_Ad_Lamps"), "M_TwnIron"; rod(s, (-3.6, -.06, 0), (3.6, -.06, 0), .022, I, 8)                     # three lamps on one pipe: 0 is the upper edge of the picture
+    for x in (-2.7, 0, 2.7):
+        s.box(x - .05, x + .05, -.08, 0, -.07, .07, I); P = [(-.06, 0), (-.3, .32), (-.8, .42), (-1.15, .30), (-1.25, .16)]
+        for a, b in zip(P, P[1:]): rod(s, (x, a[0], a[1]), (x, b[0], b[1]), .018, I, 7)
+        s.turn([(.04, .20), (.07, .14), (.20, .02), (.21, 0), (.19, .012), (.05, .11)], "M_TwnSlate", 22, (x, -1.25, 0)); s.turn([(0, .0), (.045, .02), (.055, .06), (.03, .11)], "M_TwnGateLamp", 14, (x, -1.25, 0))
+    export(s.done(), s.name, "ads")
+    s = Shape("SM_RailLamp"); s.box(-.12, .12, -.06, .06, -.03, 0, I); rod(s, (0, 0, -.03), (0, 0, -.42), .020, I, 8)          # 0 is the beam it hangs from
+    s.turn([(.05, -.40), (.07, -.48), (.20, -.54), (.36, -.66), (.37, -.69), (.34, -.67), (.18, -.57), (.05, -.52)], "M_TwnSlate", 28); s.turn([(0, -.76), (.06, -.74), (.08, -.67), (.05, -.58), (.03, -.52)], "M_TwnGateLamp", 18)
+    for k in range(6): a = TAU * k / 6; rod(s, (.10 * math.cos(a), .10 * math.sin(a), -.56), (.10 * math.cos(a), .10 * math.sin(a), -.79), .006, I, 5)
+    s.turn([(.105, -.79), (.105, -.80), (.0, -.81)], I, 12); export(s.done(), s.name, "ads")
+
+
 def finds():
     """What the secrets of the town talk about (Secrets in NRDrive.h). All look towards -y; 0 is the wall, or the ground."""
     I, R, B, K, P, T = "M_TwnIron", "M_TwnRust", "M_TwnBrass", "M_TwnBake", "M_TwnPaper", "M_TwnTin"; ex = lambda s: export(s.done(), s.name, "finds")
@@ -661,7 +713,7 @@ def night():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard}[s]()
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard, "ads": ads}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

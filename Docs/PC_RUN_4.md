@@ -890,7 +890,24 @@ Tests: 16 ran, 15 clean, 1 known warning (Metrics), 0 failed. Not good yet: by d
 
 **For the Creative engineer:** the vault in the bank is only a picture of a promise. If a bank job comes one day, the hall is 17.9 by 10.7 m, its floor lies at 0.6, the gallery at 5.0, the door of the vault in the middle of the back wall.
 
-## Where I stopped (2027-01-01, 2:20 Eastern)
+## Blank walls, the street under the railway, neon by day (2027-01-01, 2:19 to 2:41)
+
+Sixteen places that had not been looked at, each at nine in the evening and at three in the afternoon: the second theater, Bell's Court, Chandler Street, Foundry Road, Quay Road, Cannery Street, under the railway. The three weakest things:
+
+1. **Bell's Court and the sides of the corner houses were huge blank walls.** Twelve of them carry an old painted advertisement now: Gull Laundry, Owl Cocoa, Comet coffee, Neptune Sardines, Radio Sorrow, Sorrow Electric; all our own.
+   The paint lies on the bricks, they show through, and in places the rain has taken it off (`M_TwnGhost` in `nr_town_looks.py`, set `ads` in `make_town.py`, `wall_ads` in `nr_plan.py`). Six have lamps. The other sides carry way signs already.
+2. **Under the railway it was black at night.** A lamp hangs in every bay along the streets, 14 of them (`rail_lamps`).
+3. **By day the neon names could not be read.** A tube without current is pale glass now, not black. Seen on the Marine Theater and on Sorrow Electric, which also got a darker board.
+
+Seen twice at night and twice by day. 497 lamps. Speed at night: 29.6 ms in front of Bell's Court, 30.5 and 30.6 under the railway.
+`check_solid.py`: 0 spots in all five questions, `NRViewShapes.h` is renewed. Tests: 16 ran, 15 clean, 1 known warning (Metrics), 0 failed.
+**Seen now:** the second theater, by day and at night. **Still not seen:** the front of the newsstand (a parked truck stood before it).
+
+![Advertisements and the railway](pc_pictures/s30_ads.jpg)
+
+![Neon by day and at night](pc_pictures/s30_neon.jpg)
+
+## Where I stopped (2027-01-01, 2:41 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 
