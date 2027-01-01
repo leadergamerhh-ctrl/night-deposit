@@ -4,7 +4,12 @@ Owner's order (2026-12-30): "Both chats build" (`CLAUDE.md` rule 17). This list 
 
 **Rules.** Branch `pc-run-3`, small commits, push often. `Tools/setup.ps1` stays unchanged without the owner's yes. Never force-push, nothing onto `main`. No personal names or paths in files, `AndroidFileServerRuntimeSettings` stays out. Stop only programs you started. No browser game (rule 16). Nothing new in the game before phase 4 (rule 15). Install nothing without asking. If a step fails twice for the same reason, write it down and go on. The PC has little memory: few helpers at once, `-Jobs 2`.
 
-**All the time.** Work by `Docs/WORLDFORGE.md` and keep your section of the report fresh (`Docs/PC_REPORT.md`). The 30-minute updates for the owner come from the Creative engineer; push often so that they are true. After each step `git fetch`: if there is a new version on `pc-run-3`, pull, build, run the 16 tests.
+**All the time.** Work by `Docs/WORLDFORGE.md` and keep your section of the report fresh (`Docs/PC_REPORT.md`). The hourly updates for the owner come from the Creative engineer; push often so that they are true. After each step `git fetch`: if there is a new version on `pc-run-3`, pull, build, run the 16 tests.
+
+**New since 2027-01-01, 11:30 am (owner: "Do all 3", `CLAUDE.md` rule 18). It counts for both chats.**
+1. Steps overlap: five builders in the cloud build step 2 now, while step 1 gets its last tests. Work on step 2 and what follows too, without waiting for step 1 to be closed.
+2. Fine balance waits for phase 10. If pay or difficulty feels a little off, write it into `Docs/PC_RUN_4.md`, do not stop for it. Real faults are repaired at once.
+3. Bundle: several changes, then one build and one run of the 16 tests, not one for each small thing. The owner gets an update every hour.
 
 ## Whose files
 
