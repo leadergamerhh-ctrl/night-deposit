@@ -68,7 +68,7 @@ def project(tree):
     p = tempfile.mkdtemp(prefix="nr town "); os.makedirs(p + "/Art"); shutil.copytree(HERE, p + "/Content/Python", ignore=shutil.ignore_patterns("__pycache__"))
     for n in ("textures", "unreal", "export"):
         if os.path.exists(f"{ROOT}/Art/{n}"): os.symlink(f"{ROOT}/Art/{n}", f"{p}/Art/{n}")
-    os.symlink(tree + "/Art/kit_data", p + "/Art/kit_data"); return p
+    os.symlink(tree + "/Art/kit_data", p + "/Art/kit_data"); os.symlink(f"{ROOT}/Source", p + "/Source"); return p
 
 
 def tags(a): return [str(t) for t in a._v.get("tags", [])]

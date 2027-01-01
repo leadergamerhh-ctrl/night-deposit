@@ -11,7 +11,7 @@ import types
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SPECIAL = {"SkyLight": "SkyLightComponent", "PointLight": "PointLightComponent", "DirectionalLight": "DirectionalLightComponent"}
+SPECIAL = {"SkyLight": "SkyLightComponent", "PointLight": "PointLightComponent", "SpotLight": "SpotLightComponent", "DirectionalLight": "DirectionalLightComponent"}
 INPUTS = {"Distance": ("A", "B"), "Subtract": ("A", "B"), "CameraPositionWS": (), "Multiply": ("A", "B"), "LinearInterpolate": ("A", "B", "Alpha"), "StaticSwitchParameter": ("True", "False"), "Constant": (), "Constant3Vector": (), "ScalarParameter": (), "VectorParameter": (), "WorldPosition": (),
           "VertexNormalWS": (), "CameraVectorWS": (), "TextureCoordinate": (), "ComponentMask": ("",), "Saturate": ("",), "OneMinus": ("",), "Abs": ("",), "Power": ("Base", "Exp"), "Panner": ("Coordinate", "Time", "Speed"),
           "Fresnel": ("ExponentIn", "BaseReflectFractionIn", "Normal"), "TextureSampleParameter2D": ("UVs",),

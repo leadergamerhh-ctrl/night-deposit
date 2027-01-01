@@ -204,7 +204,7 @@ def make(man, tex, stock):
         nanite(m), copies(m)
 
     def brick(m, t):
-        c = times(m, times(m, art.picture(m, "BaseMap", t["T_Brick_C"], "COLOR"), tint(m)), code(m, "brick", Seed=each(m, 0, .37), P=node(m, "WorldPosition")))
+        c = times(m, times(m, art.picture(m, "BaseMap", t["T_Brick_C"], "COLOR"), tint(m)), code(m, "brick", Seed=each(m, 0, .37), P=place(m)))
         feed(c, "BASE_COLOR")
         feed(times(m, art.picture(m, "RoughMap", t["T_Brick_R"], "MASKS"), scalar(m, "Roughness", 1.0), "R"), "ROUGHNESS")
         flat = wire(art.picture(m, "NormalMap", t["T_Brick_N"], "NORMAL"), node(m, "LinearInterpolate", const_alpha=.5))  # half as deep: beside a lamp the edges of the bricks glared white

@@ -66,7 +66,7 @@ def wanted(source):
 
 
 def look(tree, label):
-    p = town.project(tree); os.symlink(f"{ROOT}/AudioSource", f"{p}/AudioSource"); os.symlink(f"{ROOT}/Art/proof", f"{p}/Art/proof"); os.symlink(f"{ROOT}/Source", f"{p}/Source"); shutil.copytree(f"{ROOT}/Content/Slate", f"{p}/Content/Slate")
+    p = town.project(tree); os.symlink(f"{ROOT}/AudioSource", f"{p}/AudioSource"); os.symlink(f"{ROOT}/Art/proof", f"{p}/Art/proof"); shutil.copytree(f"{ROOT}/Content/Slate", f"{p}/Content/Slate")
     E = Engine(p, town.api()); py = p + "/Content/Python"; counts = []
     for turn in ("first", "second"):
         n, t, E.wires = E.imports, time.time(), 0; E.run(py + "/nr_setup.py"); a = E.imports; E.run(py + "/nr_street.py")

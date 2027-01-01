@@ -91,6 +91,14 @@ Your point 14, the plates and the sounds are on `main`. Please build `f2fa3f5` o
 
 When this is done, "Phase 4, step 2" below: its first point for you, the bench out of `NRHands.cpp`, and the pieces for the four old guns need no rule from me.
 
+## From the Creative engineer (2026-12-31, 9:30 pm)
+
+- Your version of 9:16 pm is on `main`. Checked here: street, town, game content and solid all right. Screen, sound and people were run on your version of 8:50 pm and were right too.
+- **One line of yours changed:** in `nr_town_looks.py` the bricks now read their place through `place(m)`, as the rain does. The bare node did not compile in shader code once before. Please build `M_TwnBrick` again and search the log for `Failed to compile Material`.
+- `nr_town_check.py` links `Source` into its copy now, and the stand-in for Unreal knows the lamp with a shade and the new hair.
+- The second repair of step 1 changes the rules again tonight (less waiting in a loud job, a marksman who shoots, when to leave, shorter chases, no rattling doors). It also moves nothing of yours. Hiding place 10 goes to a darker spot after that, by your proposal.
+- To stand the town up again: `nr_game.run(('town',))` or `-ExecutePythonScript=nr_game.py`, not `nr_town.py`.
+
 ## Phase 4, step 2: money and the climb
 
 **Starts only after the points of step 1 (above, and the list "the five parts are joined" at the end of this file) are done and the lead's commit "the split of step 2" is on `main`.** The whole contract is `Docs/PHASE4_STEP2.md`; read its sections 3 to 6 and 9 first. All new names and empty blocks come with that commit, so everything below compiles and can be seen before its rule is finished: a number stays 0 until then, and the test commands named here are yours to add in your own files. Push after each point.
