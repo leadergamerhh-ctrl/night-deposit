@@ -285,6 +285,11 @@ public:
 		if (bA) { R.push_back(Step_[Best]); R.insert(R.end(), Way.begin(), Way.end()); return R; }
 		Way.push_back(Mat_[Best]); Way.insert(Way.end(), R.begin(), R.end()); return Way;
 	}
+	// The place nearest to B that he can walk to from A, for who finds no way to B itself; A when there is none within twelve metres. First those from which he sees it.
+	Pt Nearby(Pt A, Pt B) const {
+		Pt Shut_[6]; int N = 0; for (const bool bSight : {true, false}) for (float R = 0.4f; R < 12.f && N < 6; R += 0.4f) for (int K = 0, M = int(6.f + R * 4.f); K < M && N < 6; ++K) { const Pt Q = B + Pt{std::cos(6.2832f * float(K) / float(M)), std::sin(6.2832f * float(K) / float(M))} * R; if (Inside(Q) || !Linked(Q) || !Free(Q) || (bSight && !Sees(Q, 1.6f, B, 1.2f))) continue; bool bSame = false; for (int I = 0; I < N; ++I) bSame |= Clear(Q, Shut_[I]); if (bSame) continue; if (!Path(A, Q).empty()) return Q; Shut_[N++] = Q; } // what lies open to a place that was no good is no good either
+		return A;
+	}
 	bool Clear(Pt A, Pt B, float R = 0.262f) const { // a straight walk outside
 		if (Clip(A, B, 0.f, T0_, T1_)) return false;
 		bool bOk = true; Along(A, B, R, [&](int I) { const Slab& Q = Map->Slabs[size_t(I)]; if (Q.bSolid && Near(Q, A, B) < R) bOk = false; return bOk; });
@@ -523,7 +528,7 @@ private:
 				const uint16_t* F = &M.Far[size_t((Y * M.SX + X) * Ends * Ends + K * Ends)]; for (int J = 0; J < Ends; ++J) if (J != K && F[J] != Never) Put(Id(M, X, Y, J), C + float(F[J]), I);
 			}
 		}
-		if (Last == -2) return {};
+		if (Last == -2) return Narrow(A, B);
 		std::vector<Pt> Raw{B}; int Cx = Bx, Cy = By; std::vector<Pt> Bit;
 		const auto Walk = [&](int Tx, int Ty) { // back from the current cell to a cell of the same sector
 			if (!Clear(Mid(Cx, Cy), Mid(Tx, Ty))) { const int Sx = Cx / Side, Sy = Cy / Side; uint16_t D[Side * Side]; Flood(M, Sx, Sy, Tx, Ty, D, Up); for (int C = Up[(Cy - Sy * Side) * Side + Cx - Sx * Side]; C >= 0 && Up[C] >= 0; C = Up[C]) Raw.push_back(Mid(Sx * Side + C % Side, Sy * Side + C / Side)); }
@@ -536,6 +541,20 @@ private:
 		Walk(Ax, Ay); std::reverse(Raw.begin(), Raw.end()); Raw.insert(Raw.begin(), A);
 		std::vector<Pt> Way; for (size_t K = 0; K + 1 < Raw.size();) { size_t F = K + 1, Miss = 0; for (size_t T = K + 2; T < Raw.size() && Miss < 4; ++T) if (Clear(Raw[K], Raw[T])) { F = T; Miss = 0; } else ++Miss; Way.push_back(Raw[F]); K = F; }
 		return Way;
+	}
+	// A gap he fits through can be too narrow for the squares of the walking grid. From an end that lies cut off behind one: the way through it in steps of a tenth, to the first square that is joined to the street.
+	bool Street(Pt P, int& X, int& Y) const { X = int((P.X - district::MinX) / Fine); Y = int((P.Y - district::MinY) / Fine); return X >= 0 && Y >= 0 && X < Map->NX && Y < Map->NY && !Map->Block[size_t(Y * Map->NX + X)] && Map->Main && (*Map->Main)[size_t(Y * Map->NX + X)] && Clear(P, Mid(X, Y)); }
+	std::vector<Pt> Gap_(Pt P) const {
+		constexpr int N = 101, C = N / 2; constexpr float S = 0.1f; std::vector<int> From(size_t(N * N), -2), Open{C * N + C}; From[size_t(Open[0])] = -1; const auto At = [&](int K) { return P + Pt{float(K % N - C), float(K / N - C)} * S; };
+		for (size_t I = 0; I < Open.size(); ++I) {
+			const int K = Open[I], X = K % N, Y = K / N; int A, B; if (Street(At(K), A, B)) { std::vector<Pt> Raw; for (int Q = K; Q >= 0; Q = From[size_t(Q)]) Raw.push_back(At(Q)); std::reverse(Raw.begin(), Raw.end()); std::vector<Pt> Way{P}; for (size_t Q = 0; Q + 1 < Raw.size();) { size_t F = Q + 1; while (F + 1 < Raw.size() && Clear(Raw[Q], Raw[F + 1], Body - 0.001f)) ++F; Way.push_back(Raw[F]); Q = F; } return Way; }
+			if (X == 0 || Y == 0 || X == N - 1 || Y == N - 1) continue; for (const int J : {K - 1, K + 1, K - N, K + N}) if (From[size_t(J)] == -2 && !Inside(At(J)) && Free(At(J))) { From[size_t(J)] = K; Open.push_back(J); } }
+		return {};
+	}
+	std::vector<Pt> Narrow(Pt A, Pt B) const {
+		if (bGray) return {}; int X = 0, Y = 0; const auto Cut = [&](Pt P) { return !(Cell(P, X, Y) && (*Map->Main)[size_t(Y * Map->NX + X)]); }; const bool bA = Cut(A), bB = Cut(B); if (!bA && !bB) return {};
+		std::vector<Pt> Out{A}, In{B}; if (bA && (Out = Gap_(A)).empty()) return {}; if (bB && (In = Gap_(B)).empty()) return {}; std::vector<Pt> Way = Outside(Out.back(), In.back()); if (Way.empty()) return {};
+		Way.insert(Way.begin(), Out.begin() + 1, Out.end()); Way.insert(Way.end(), In.rbegin() + 1, In.rend()); return Way;
 	}
 	static void Walk2(std::vector<Pt>& Raw, int& Cx, int& Cy, int X, int Y) { Raw.push_back(Mid(X, Y)); Cx = X; Cy = Y; }
 
