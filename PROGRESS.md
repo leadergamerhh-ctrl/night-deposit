@@ -499,3 +499,26 @@ The third testers found hunts without an end and a corner in which nobody came f
 **Checks, all run here:** `Tests/run.sh` 28 of 28; `hunt_sim --circle`, `--limits` (three ranges of seeds), `--stand`, `--turn`, `--thrown`; `trial_check` 10,447 (its path was written anew), `game_check` 27,448: none failed.
 
 **Weak:** whoever holds out for five minutes before the eyes of the police gets away; that is the price of an end. The way through the gap costs 2.3 ms each time it is asked for (others 0.06), at most once in a step.
+
+### Phase 4, step 1, repair 4: the end of a hunt (2027-01-01)
+A fresh tester confirmed repair 3 and found two things it had broken and an old one. Repaired in the shared rules; **nothing of it has run in Unreal.**
+
+| Fault | Cause | Repair | Test that catches it |
+|---|---|---|---|
+| In the last seconds of a hunt he could shoot a patrolman before the eyes of another and go free | a first blow cost only 10 s, so the hunt stayed over: the other was sent away and saw nothing more | a shot at them, or an officer wounded by a man on foot, when they are spent sets the clock back to 120 s; any other crime they see ends "spent" (`Pursuit::Attack`, `Renew`) | `hunt_tests` Murder |
+| Thrown out of his car at the end, and then they drove off | once spent the men were called back to their cars while he stood beside them | for 12 s after he is thrown out nobody is tired of him (`Seize`); who stands within reach of him does not go; cars do not turn away while he is surrounded | LastCar |
+| Officers got out and in again every 0.7 s | one rule let them out, another called them back at once: when spent, when giving up, and (older) from a car far outside the circle | nobody gets out in those two states (`Lets`) nor more than 15 m outside the circle | InAndOutAgain |
+| A masked man had a new hunt at once after the old one | the officers who had just given him up noticed his mask | those who hunted him or stand within 40 m let the mask pass for 45 s; a shot or any other crime still counts | Mercy |
+
+**Before and after on the same seeds (before = repair 3):**
+- Shot in the last seconds, 72 tries: taken 36, now 72. In his car between two police cars, standing: now 72 of 72 taken.
+- Out and in again for more than 3 s: easy and hard, 288 hunts, 18 before (7 of them after the hunt was spent), now none.
+- Who gets home, all six ways, 144 hunts each: easy 142 and 142, normal 125 and 122, hard 104 and 100; on a second range of seeds (before the last change, the one about the circle) normal 126 and 130, hard 121 and 120.
+
+**The measure of the squeeze was changed, its limit was not.** `hunt_sim --limits 20 3000` came to 11.7 s (limit 11.5). In that run officers looked at him for 1.7 s before they knew him, and that was counted; from then on he was out after 10.3 s. The count now stands still until they know him: 11.0, 10.4 and 10.3 s on three ranges of seeds.
+
+**Proven to catch the fault:** repairs taken out one by one (eight ways), a test failed each time.
+
+**Checks, all run here:** `Tests/run.sh` 27 of 27 (`hunt_tests` 9,631); `hunt_sim --circle` (two ranges, longest 348 s), `--stand`, `--turn`, `--thrown`; `trial_check` 10,447 (its path was written anew), `game_check` 27,448: none failed. `hunt_sim --limits`: three ranges of seeds held; a fourth (20 9730000) did not, with one hunt of 386 s (seed 9731012), before this repair exactly as after it. He rams the police twice within 25 s there, at 240 and 265 s, which sets the clock back as intended; the check forgives two bumps and therefore counts it. Neither rule nor check was changed for it.
+
+**Open:** after a hunt a police car wedged against his can still stand there; in 216 hunts at most 30 s (seed 12530004), the next longest 18 s. One attempt did not help and was taken out again. A masked man still had a new hunt within half a minute in 1 of 24 (2 before); why, nobody has looked into. The longest of the 24 was hunted 268 s in all, before 519.
