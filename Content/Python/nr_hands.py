@@ -3,6 +3,7 @@ Source/NickelRain/Game/NRHands.cpp and NRFx.cpp load all of it by name; the othe
 Called by nr_game.py. Safe to run again: only what changed comes in anew."""
 import glob
 import hashlib
+import inspect
 import json
 import os
 import unreal
@@ -54,6 +55,34 @@ def usage(m, *names):
         MEL.set_material_usage(m, getattr(unreal.MaterialUsage, "MATUSAGE_" + n))
 
 
+def worked(m, code, **inputs):
+    """A few lines of shader, with the names they use."""
+    x = node(m, "Custom", code=code, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    put = []
+    for name in inputs:
+        i = unreal.CustomInput()
+        i.set_editor_property("input_name", name)
+        put.append(i)
+    x.set_editor_property("inputs", put)
+    for name, a in inputs.items():
+        wire(a, x, name)
+    return x
+
+
+def coloured(m, name):
+    return node(m, "VectorParameter", parameter_name=name, default_value=unreal.LinearColor(0, 0, 0, 0))
+
+
+def borrowed(m, seen):
+    """The sleeves of borrowed clothes: cloth, turned cuff and two lines of braid in colours of their own; the shirt stays. Place: along the arm, 6 to 10 cm is the cuff. The first number behind Dye says whether he wears any."""
+    at = wire(node(m, "PreSkinnedPosition"), node(m, "VertexInterpolator"))
+    much = node(m, "ScalarParameter", parameter_name="Worn", default_value=0.0)
+    return worked(m, "float L = dot(Seen, float3(.3, .6, .1)); float Y = abs(At.y); float3 C = Y < 10.2 ? Trim : Dye; "
+                     "if (Braid.r > .001 && ((Y > 11.6 && Y < 12.8) || (Y > 13.8 && Y < 14.4))) C = Braid; "
+                     "C *= .55 + .45 * saturate(L / .03); return lerp(Seen, C, Much * (1 - saturate((L - .20) * 8)));",
+                  Seen=seen, At=at, Dye=coloured(m, "Dye"), Trim=coloured(m, "Trim"), Braid=coloured(m, "Braid"), Much=much)
+
+
 def solid(slot, tex, grain):
     """Colour, roughness and metal from the palette (second picture frame), the grain from the first, dark corners from the corners' own colour."""
     name, size, strength = GRAIN[slot]
@@ -75,7 +104,15 @@ def solid(slot, tex, grain):
             other = wire(spot, picture(m, "Rough", tex["T_Hands_Palette_R"], "LINEAR_COLOR"))
             feed(other, "ROUGHNESS", "G")
             feed(other, "METALLIC", "B")
-        feed(times(m, colour, shade), "BASE_COLOR")
+        # what lies at his cheek is in the shadow of his own head: without it the stock turned white under a lamp while he aimed
+        far = wire(wire(wire(node(m, "PixelDepth"), node(m, "Subtract", const_b=10.0)), node(m, "Multiply", const_b=1 / 26)), node(m, "Saturate"))
+        feed(wire(far, node(m, "LinearInterpolate", const_a=.06, const_b=.5), "Alpha"), "SPECULAR")
+        seen = times(m, colour, shade)
+        if slot == "Hands_Cloth":
+            seen = borrowed(m, seen)
+        if slot == "Hands_Hard":
+            seen = times(m, seen, node(m, "VectorParameter", parameter_name="Tint", default_value=unreal.LinearColor(1, 1, 1, 1)))  # the buttons of his sleeves
+        feed(times(m, seen, wire(far, node(m, "LinearInterpolate", const_a=.3, const_b=1.0), "Alpha")), "BASE_COLOR")
         usage(m, "SKELETAL_MESH", "INSTANCED_STATIC_MESHES")
     return graph
 
@@ -83,9 +120,12 @@ def solid(slot, tex, grain):
 def glove(tex):
     """The gloves have pictures of their own: colour with the dark corners in it, seams and creases, roughness."""
     def graph(m):
-        feed(picture(m, "Colour", tex["T_Hands_Glove_C"], "COLOR"), "BASE_COLOR")
+        skin = picture(m, "Colour", tex["T_Hands_Glove_C"], "COLOR")
+        much = node(m, "ScalarParameter", parameter_name="Worn", default_value=0.0)
+        feed(worked(m, "float L = dot(Seen, float3(.3, .6, .1)); return lerp(Seen, Dye * (.35 + .65 * saturate(L / .045)), Much);", Seen=skin, Dye=coloured(m, "Dye"), Much=much), "BASE_COLOR")
         feed(picture(m, "Grain", tex["T_Hands_Glove_N"], "NORMAL"), "NORMAL")
-        feed(picture(m, "Rough", tex["T_Hands_Glove_R"], "MASKS"), "ROUGHNESS", "R")
+        rough = wire(picture(m, "Rough", tex["T_Hands_Glove_R"], "MASKS"), node(m, "Max"), "", "R")
+        feed(wire(node(m, "ScalarParameter", parameter_name="Cotton", default_value=0.0), rough, "B"), "ROUGHNESS")  # wool and cotton do not shine
         usage(m, "SKELETAL_MESH")
     return graph
 
@@ -213,7 +253,7 @@ def materials(tex, grain):
     for name, graph in todo.items():
         try:
             m = art.asset("M_" + name, HOME, unreal.Material, unreal.MaterialFactoryNew())
-            recipe = RECIPE + (" " + hashlib.md5(("2" + MIRROR + OVAL).encode()).hexdigest() if name == "Hands_Mirror" else "")
+            recipe = RECIPE + (" " + hashlib.md5(("2" + MIRROR + OVAL).encode()).hexdigest() if name == "Hands_Mirror" else " " + hashlib.md5("".join(inspect.getsource(f) for f in (solid, glove, borrowed, worked, coloured)).encode()).hexdigest() if name == "Hands_Glove" or name in GRAIN else "")  # a changed recipe is cooked again
             if not art.signed(m, recipe):
                 MEL.delete_all_material_expressions(m)
                 graph()(m)

@@ -12,8 +12,8 @@ constexpr const char* SlotNames[SlotCount] = {"barrel", "sight", "magazine", "gr
 struct BenchWords { const char* Name, * Plus, * Minus; };
 constexpr BenchWords BenchSays[2][SlotCount] = {{{"Long barrel", "Hits farther away", "Slower to raise"}, {"Tall sight", "Faster on the mark", "Wide from the hip"}, {"Long magazine", "More rounds", "Slower to load"}, {"Broad grip", "Kicks less", "Slower to draw"}, {"Light action", "Fires faster", "Kicks more"}},
 	{{"Silencer", "Hardly heard", "Hits less hard"}, {"Fine sight", "Steady far away", "Slower to aim"}, {"Quick magazine", "Loads faster", "Fewer rounds"}, {"Slim grip", "Steady on the run", "Kicks more"}, {"Heavy action", "Hits harder", "Fires slower"}}}; // the words of Docs/PHASE4_STEP2.md section 4, until Core/NRParts.h has them
-constexpr BenchWords ShortBarrel = {"Short barrel", "Quick in the hand", "Hits less far"}, HardShells = {"Strong shells", "Hits harder", "Fewer spare rounds"};
-inline const BenchWords& Says(int Gun, int Slot, int Kind) { if (Slot == SlotBarrel && Kind == 2 && Gun != 4 && Gun != 5 && Gun != 7) return ShortBarrel; if (Slot == SlotMagazine && Kind == 1 && (Gun == 0 || Gun == 6)) return HardShells; return BenchSays[std::clamp(Kind, 1, 2) - 1][std::clamp(Slot, 0, int(SlotCount) - 1)]; }
+constexpr BenchWords ShortBarrel = {"Short barrel", "Quick in the hand", "Hits less far"}, HardShells = {"Strong shells", "Hits harder", "Fewer spare rounds"}, Telescope = {"Telescope", "Shows far things close", "Slower to aim"};
+inline const BenchWords& Says(int Gun, int Slot, int Kind) { if (Slot == SlotBarrel && Kind == 2 && Gun != 4 && Gun != 5 && Gun != 7 && Gun != 10) return ShortBarrel; if (Slot == SlotSight && Kind == 2 && Gun == 12) return Telescope; if (Slot == SlotMagazine && Kind == 1 && (Gun == 0 || Gun == 6)) return HardShells; return BenchSays[std::clamp(Kind, 1, 2) - 1][std::clamp(Slot, 0, int(SlotCount) - 1)]; }
 struct BenchCard { float On = 0, A = 0, X = .5f, Y = .5f; int Slot = 0, Gun = 0, Kind = 1; bool bDone = false; bool bOpen = false; int Work = -1; double T = 0; }; // On: he works at the bench, nothing else is told meanwhile. bOpen, Work, T: for the sounds: the slot he works on, or -1, and the moment of it. A: how much of it is seen. X Y: where in the picture, 0..1
 inline BenchCard Card_; // NRScreenHud.h draws it
 
@@ -32,9 +32,9 @@ inline int Fitted[GunCount][SlotCount] = {}; // what is on each gun, 0 to 2. So 
 inline bool Made(int Gun, int Slot, int Kind) { static int All[GunCount][SlotCount] = {}; static bool bKnown = false; if (!bKnown) { bKnown = true; for (int G = 0; G < GunCount; ++G) for (const char* V : Views) if (const Piece P = PieceOf(V, G); P.Slot >= 0) All[G][P.Slot] |= 1 << P.Kind; } return IsGun(Gun) && Slot >= 0 && Slot < SlotCount && (All[Gun][Slot] >> Kind & 1); }
 inline int Worn(int Gun, int Slot) { if (!IsGun(Gun)) return 0; const int K = Fitted[Gun][Slot]; return K && Made(Gun, Slot, K) ? K : 0; }
 /** Metres that the end of the barrel lies further ahead than that of the old one: there the flash and the smoke come out, and there a bead at the muzzle stands. */
-constexpr double Reaches[GunCount][3] = {{0, .051, -.052}, {0, .090, -.084}, {0, .070, -.050}, {0, .080, -.110}, {0, .032, .097}, {0, .045, .136}, {0, .080, -.074}, {0, .060, .164}};
+constexpr double Reaches[GunCount][3] = {{0, .051, -.052}, {0, .090, -.084}, {0, .070, -.050}, {0, .080, -.110}, {0, .032, .097}, {0, .045, .136}, {0, .080, -.074}, {0, .060, .164}, {0, .058, -.048}, {0, .064, -.070}, {0, .070, .110}, {0, .070, -.090}, {0, .070, -.120}, {0, .060, -.090}}; // from the ninth on: REACH in Art/kit/arsenal7.py
 inline double Reach(int Gun) { return !IsGun(Gun) ? 0. : Reaches[Gun][Worn(Gun, SlotBarrel)]; }
-inline bool Silenced(int Gun) { return Gun == 8 || (Gun == 4 || Gun == 5 || Gun == 7) && Worn(Gun, SlotBarrel) == 2; }
+inline bool Silenced(int Gun) { return Gun == 8 || (Gun == 4 || Gun == 5 || Gun == 7 || Gun == 10) && Worn(Gun, SlotBarrel) == 2; }
 
 struct Curl { double Fingers = .2, Thumb = .2; };
 struct Bench {

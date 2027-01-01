@@ -69,6 +69,8 @@ private:
 	UStaticMeshComponent* Near(const char* Name);
 	void ShowHands(const nrg::Moment& M);
 	void ShowArms();
+	void Borrow(int32 Suit);
+	int32 Borrowed = 0;
 	void PutArms(const struct FNRArmsAt& At);
 	/** The workbench from close by (NRHandsBench.cpp). True: he works there and the hands belong to it. */
 	bool ShowBench(const nrg::Moment& M);

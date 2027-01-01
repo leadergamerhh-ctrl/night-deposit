@@ -84,7 +84,7 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 		int32 Kind = 1;
 		double Hold = -1.;
 		for (int32 K = 2; K < TryBench.Num(); ++K) if (TryBench[K].Contains(TEXT("."))) Hold = FCString::Atod(*TryBench[K]) * nrh::Bench::Long; else Kind = FMath::Clamp(FCString::Atoi(*TryBench[K]), 0, 2);
-		Q.bOn = Gun >= 0 && (Slot < 0 || nrh::Made(Gun, Slot, Kind)); // the guns of step 3 have no pieces to buy yet: only the close view
+		Q.bOn = Gun >= 0 && (Slot < 0 || nrh::Made(Gun, Slot, Kind)); // a gun without pieces to buy keeps its own: only the close view
 		Q.Slot = Slot;
 		Q.T = 0;
 		Q.Hold = Hold;
@@ -157,7 +157,7 @@ bool ANRHands::ShowBench(const nrg::Moment& M)
 
 	// the eye goes down to the mat
 	const nrt::Sight& E = M.View.Eye;
-	const double Off = nrh::OneHanded(Q.Gun) ? FMath::Clamp(.345 + .95 * Q.B.Wide, .44, .62) : .76; // a small gun from closer by
+	const double Off = nrh::OneHanded(Q.Gun) ? FMath::Clamp(.345 + .95 * Q.B.Wide, .44, .62) : FMath::Clamp(.76 * Q.B.Wide / .98, .76, .92); // a small gun from closer by, a rifle with a long barrel from further away
 	const FTransform Down = InView(nrh::Pose{{0, Off * .80, Off * .66}, nrh::Quat::About({1, 0, 0}, -.90)}) * Mat, Up(NRPlace::Turned(E.Pitch, E.Yaw, E.Roll), NRPlace::At(E.X, E.Y, E.Z));
 	FTransform Now;
 	Now.Blend(Up, Down, float(In));

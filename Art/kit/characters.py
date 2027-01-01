@@ -1362,7 +1362,7 @@ def citizen_man():
     P = CITIZEN
     coat, B = suit_jacket("Ch_Suit", "Ch_SuitTrim", "Ch_Lining")
     hat = fedora("Ch_FeltGrey", "Ch_Ribbon", crown=.104, brim=.056, snap_front=.006, up_back=.016, up_side=.018, pinch=.75, tilt=-.02, roll=-.03, band=.034)
-    return person(P, "Ch_SkinPale", "Ch_Lip", "Ch_HairBrown", "Ch_IrisBlue", [hair_short(P, "Ch_HairBrown", 1200)], hat, coat + spectacles(P), hand("Ch_SkinPale", "Ch_Nail", 2000), trousers("Ch_Suit"), oxford("Ch_Leather", 16), "Ch_Shirt", tache=True)
+    return person(P, "Ch_SkinPale", "Ch_Lip", "Ch_HairBrown", "Ch_IrisBlue", [hair_short(P, "Ch_HairBrown", 1200)], hat, coat + spectacles(P), hand("Ch_SkinPale", "Ch_Nail", 2000), trousers("Ch_Trouser"), oxford("Ch_Leather", 16), "Ch_Shirt", tache=True)
 
 
 def spectacles(P):

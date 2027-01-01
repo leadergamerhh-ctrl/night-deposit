@@ -162,9 +162,12 @@ void ANRTown::NewJob(const nrg::Moment& M)
 	W->Hits = 0;
 }
 
+void NRPlayHimself(const UObject* In, const nrg::Moment& M); // NRTownPlayer.cpp, only for testers
+
 void ANRTown::Show(const nrg::Moment& M)
 {
 	if (!W) return;
+	NRPlayHimself(this, M);
 	W->Time += M.WorldDt;
 	Light();
 	ShowDay(M); // before the neon, which asks how far the signs are on

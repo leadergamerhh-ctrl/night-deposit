@@ -17,7 +17,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogNRPeople, Log, All);
 
 namespace
 {
-	constexpr int32 Slots = 8, Steps = 3; // Slots: three worn, a gun, three held, one spare. Steps: of detail
+	constexpr int32 Slots = 8, Steps = 3; // Slots: four worn, a gun, three held. Steps: of detail
 	const TCHAR* const StepNames[Steps] = {TEXT(""), TEXT("_L1"), TEXT("_L2")};
 	const TCHAR* const ShadeName = TEXT("/Game/NickelRain/People/M_PeopleShade.M_PeopleShade");
 	const TCHAR* const ClothName = TEXT("/Game/NickelRain/People/M_People.M_People");
@@ -322,9 +322,9 @@ void ANRPeople::Carry(int32 K)
 			if (bMask) At.At += O.Move.MaskFrom();
 			Put(I, int32(P), At, 1.f);
 		}
-		if (O.Move.bGun && O.Move.GunKind >= 0 && O.Move.GunKind < 4) Put(3, int32(nrp::EPiece::Alderman) + O.Move.GunKind, O.Move.Gun, Own);
+		if (O.Move.bGun && O.Move.GunKind >= 0 && O.Move.GunKind < 4) Put(4, int32(nrp::EPiece::Alderman) + O.Move.GunKind, O.Move.Gun, Own);
 		for (int32 I = 0; I < O.Move.HoldCount; ++I)
-			if (O.Move.Holds[I].What != nrp::EHeld::None) Put(4 + I, int32(nrp::PieceOf(O.Move.Holds[I].What)), O.Move.Holds[I].At, Own);
+			if (O.Move.Holds[I].What != nrp::EHeld::None) Put(5 + I, int32(nrp::PieceOf(O.Move.Holds[I].What)), O.Move.Holds[I].At, Own);
 	}
 	for (int32 S = 0; S < Slots; ++S)
 	{

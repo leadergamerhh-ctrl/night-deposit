@@ -228,6 +228,9 @@ void ANRFx::ShowMarks()
 
 void ANRFx::ShowLamps()
 {
+	float Sum = 0.f; // when everybody fires in one room their flashes together must not turn it white
+	for (const nrfx::Flash& Q : W->Now.Glows) Sum += Q.Now() * FMath::Max3(Q.C.R, Q.C.G, Q.C.B);
+	const float Fair = Sum > 7.f ? 7.f / Sum : 1.f;
 	for (int32 K = 0; K < Lamps.Num(); ++K)
 	{
 		const nrfx::Flash& Q = W->Now.Glows[size_t(K)];
@@ -238,7 +241,7 @@ void ANRFx::ShowLamps()
 		{
 			L->SetWorldLocation(At(Q.P));
 			L->SetLightColor(FLinearColor(Q.C.R / Top, Q.C.G / Top, Q.C.B / Top));
-			L->SetIntensity(Top * Much * Candela);
+			L->SetIntensity(Top * Much * Candela * Fair);
 			L->SetAttenuationRadius(Q.Reach * 100.f);
 		}
 		if (bOn != L->IsVisible()) L->SetVisibility(bOn);

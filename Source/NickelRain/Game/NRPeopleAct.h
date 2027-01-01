@@ -6,7 +6,7 @@
 
 namespace nrp {
 
-enum class EHeld : uint8_t { None, Torch, Umbrella, Suitcase, Bag, Phone, Club, Cutters, Spanner, Grenade, Paper, Count };
+enum class EHeld : uint8_t { None, Torch, Umbrella, Suitcase, Bag, Phone, Club, Cutters, Spanner, Grenade, Paper, Lantern, Tray, Toolbag, Count };
 struct Held { EHeld What = EHeld::None; Spot At; };
 
 // ---- what lies in a fist. A held thing has its grip at 0, z runs to the thumb, -y the way the fingers point
@@ -232,6 +232,8 @@ private:
 				else if (P.Torch() && WaryK < .5f) { const float Lo = .10f + .05f * Swing(Clock * .21f); const Spot It{B.On(Spine3, {-.215f, -.325f, 1.10f}) + V{.02f * Swing(Clock * .31f), 0.f, 0.f}, Upright({.16f * Swing(Clock * .23f), -1.f, -Lo}, {.5f, 0.f, .85f})}; G[1] = GripOn(1, It, OutR); Fist = EHeld::Torch; }
 				else if (P.Talks() && P.bWalker) { const float T = TalkT, K = Smooth(0.f, .34f, T) - Smooth(1.05f, 1.5f, T); if (bShe) { G[1] = HandAt(1, ShR + V{-.10f + .055f * Swing(T * 2.4f), -.17f, .235f}, {.12f * Swing(T * 2.4f), -.05f, 1.f}, {-.1f, 1.f, .1f}, {-.9f, .2f, -.8f}, K); C.A[1].Curl = 10.f; } else { G[1] = HandAt(1, B.On(Head, {-.070f, -.225f, 1.735f}), {.55f, .52f, .35f}, {-.45f, -.5f, .65f}, {-.8f, -.35f, -.6f}, K); C.A[1].Curl = 34.f; } }
 				if (P.Carries() && P.bWalker) { const int S = P.Umbrella() ? 0 : 1; const float K = S ? -1.f : 1.f; G[S] = GripOn(S, {B.On(Pelvis, {K * .285f, .012f, .815f}) + V{0.f, -.035f * Sway * (S ? 1.f : -1.f), 0.f}, Upright({K * .04f, -1.f, 0.f}, {0.f, .05f * Sway, -1.f})}, {K * .3f, .8f, -.2f}, .999f); Fist2 = S; C.A[S].Curl = 74.f; C.A[S].Thumb = 34.f; }
+				if (P.Id == Himself && !P.bWalker && (P.Look == 1 || P.Look == 2)) { G[1] = GripOn(1, {B.On(Pelvis, {-.285f, .012f, P.Look == 1 ? .80f : .815f}) + V{0.f, -.035f * Sway, 0.f}, Upright({-.04f, -1.f, 0.f}, {0.f, .05f * Sway, -1.f})}, {-.3f, .8f, -.2f}, .999f); Fist2 = 1; Hung = P.Look == 1 ? EHeld::Lantern : EHeld::Toolbag; C.A[1].Curl = 74.f; C.A[1].Thumb = 34.f; } // borrowed clothes and what goes with them, NRPeopleLook.h
+				else if (P.Id == Himself && !P.bWalker && P.Look == 3) { const V Palm = B.On(Spine3, {.235f, -.300f, 1.235f}) + V{0.f, 0.f, .006f * Swing(Phase * 2.f)}; G[0] = HandAt(0, Palm, {-.25f, -.95f, .05f}, {0.f, 0.f, -1.f}, {.55f, .35f, -.85f}); C.A[0].Curl = 8.f; C.A[0].Thumb = 6.f; Give(EHeld::Tray, {Palm + V{-.02f, -.075f, .018f}, Rz(.5f)}); }
 				if (P.Kind == nr::EKind::Watchman && WaryK > .5f) { Fist = EHeld::Club; C.A[1].Curl = 70.f; C.A[1].Thumb = 36.f; } if (Fist != EHeld::None) { C.A[1].Curl = 70.f; C.A[1].Thumb = 36.f; }
 			} else if (Main == EMain::Punch && P.Kind == nr::EKind::Watchman) Fist = EHeld::Club; break;
 		case ECarry::Mask: { const V Low = MaskFrom(); for (int S = 0; S < 2; ++S) { const float K = S ? -1.f : 1.f; G[S] = HandAt(S, B.On(Head, {K * .125f, -.045f, 1.600f}) + Low, {-K * .22f, -.62f, .74f}, {K * .95f, .18f, .20f}, {K * .85f, -.10f, -.85f}); C.A[S].Curl = 26.f; C.A[S].Thumb = 22.f; } C.HeadPitch += 14.f * (1.f - MaskK); break; }
@@ -239,9 +241,9 @@ private:
 		if (BagK > .02f) { const Spot Bg{B.On(Spine3, {.235f, .075f, 1.615f}), B.D[Spine3] * Ry(.30f) * Rz(-.10f)}; Give(EHeld::Bag, Bg); if (Arms_ == ECarry::Gun || Arms_ == ECarry::Free) { G[0] = HandAt(0, Bg * V{.06f, -.305f, -.03f}, {-.35f, .25f, .85f}, {.35f, -.9f, .1f}, {.75f, -.55f, -.5f}, BagK); C.A[0].Curl = 34.f; } }
 		if (ArmMix < 1.f) { const float K = Smooth(0.f, 1.f, ArmMix); for (int S = 0; S < 2; ++S) G[S] = MixGrip(FromG[S], G[S], K); } LastG[0] = G[0]; LastG[1] = G[1]; LastGun = Gun;
 		for (int S = 0; S < 2; ++S) Hold(B, S, G[S]);
-		if (Fist != EHeld::None) { const Spot F = InFist(B, FistOf); Give(Fist, F); bTorchLit = Fist == EHeld::Torch; } if (Fist2 >= 0) { Give(EHeld::Suitcase, InFist(B, Fist2)); Fist2 = -1; }
+		if (Fist != EHeld::None) { const Spot F = InFist(B, FistOf); Give(Fist, F); bTorchLit = Fist == EHeld::Torch; } if (Fist2 >= 0) { Give(Hung, InFist(B, Fist2)); Fist2 = -1; Hung = EHeld::Suitcase; }
 	}
-	int Fist2 = -1;
+	int Fist2 = -1; EHeld Hung = EHeld::Suitcase;
 	Grip GripAtGun(float U) const { const GunShape& Sh = ShapeOf(GunKind); Grip G; const Grab& A = Sh.bLong ? Sh.L : Sh.R; G.At = Gun.At + Gun.Turn * (A.At * U); G.Turn = Gun.Turn * A.Turn; G.K = 1.f; G.Elbow = {.5f, .3f, -1.f}; return G; }
 	static Grip MixGrip(const Grip& A, const Grip& B_, float K) { if (A.K <= .001f) { Grip R = B_; R.K *= K; return R; } if (B_.K <= .001f) { Grip R = A; R.K *= 1.f - K; return R; } Grip R; R.K = nrp::Mix(A.K, B_.K, K); R.At = Mix(A.At, B_.At, K); R.Turn = Slerp(A.Turn, B_.Turn, K); R.Elbow = Mix(A.Elbow, B_.Elbow, K); R.Turned = nrp::Mix(A.Turned, B_.Turned, K); return R; }
 };
