@@ -28,10 +28,10 @@
  },
  {
   "id": "work",
-  "part": "Secrets in the town that you can really find",
+  "part": "Alleys people live in",
   "status": "fixed",
-  "now": "The town hides five secrets for people who look around. But there was nothing to see, and the screen always said the same sentence. Now a chair with a burning lantern stands behind the pawnshop, a telephone rings in the alley, a letter sticks on a railway post, and an old clock opens. Each one tells its own little story. The fifth is a tune you play on the car horn. I opened the clock with a test button, not by solving its riddle.",
-  "url": "/_blob/3981fe05a1ada6312d32ef4acf8b86f3"
+  "now": "The alleys were bare brick, and some were pitch black at night. Now fire escapes hang on the walls with lit windows and flower pots, washing hangs across from house to house, and new lamps swing on wires. The same old posters hung on every board. Now there are five new big ones: a circus, a night boat, a mayor, a soap and a film. Places where you hide stay dark.",
+  "url": "/_blob/283b5a5cf04bf516d387f2c6cef0d318"
  },
  {
   "id": "mirror",

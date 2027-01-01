@@ -9,6 +9,7 @@ signs  the card in the door of the pawnshop, "Open" on one side and "Closed" on 
 night  what differs from night to night at the pawnshop: the alley gate with its chain, two fur coats, the second switch and the card on the dead fuse box
 backdoor the back door of the pawnshop alone, after a change of it in doors() of Art/kit/pawnshop.py
 nooks  one piece for each kind of hiding place, Art/kit/nooks.py
+alleys over the alleys: fire escapes, washing, vents, a lamp, Art/alleys.py; and five big bills for the boards with posters
 home   the garage: money in the safe in five sizes, the door of the safe, what the steps 2 to 5 add, Art/home_steps.py. After a change of the safe run room too
 stores the three shops of phase 4, step 2, Art/stores.py: three houses of their own and what changes with the hour
 boards more of the same boards where Unreal needs them, cut out of the finished models of "ways": after ways, always run boards too
@@ -28,7 +29,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard", "ads", "stores", "home"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard", "ads", "stores", "home", "alleys"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -41,6 +42,7 @@ OWN = {"M_TwnCardOpen": (None, (.012, .075, .045), .3, 0, 0), "M_TwnCardShut": (
 OWN.update({"M_TwnIron": (None, (.020, .021, .023), .55, .5, 0), "M_TwnRust": (None, (.085, .034, .014), .85, .1, 0), "M_TwnLink": (None, (.23, .235, .24), .38, 1, 0), "M_TwnMink": (None, (.052, .021, .009), 1, 0, 0), "M_TwnMinkDark": (None, (.024, .010, .005), 1, 0, 0), "M_TwnFox": (None, (.088, .085, .083), 1, 0, 0),
             "M_TwnFoxDark": (None, (.030, .031, .034), 1, 0, 0), "M_TwnSlate": (None, (.030, .032, .036), .42, 0, 0), "M_TwnTag": (None, (.52, .43, .26), .8, 0, 0), "M_TwnTagInk": (None, (.30, .012, .010), .6, 0, 0), "M_TwnGateLamp": (None, (1, .62, .28), .3, 0, 14), "M_TwnGateSign": (None, (.55, .52, .44), .45, 0, 0), "M_TwnPit": (None, (.0025, .0025, .003), 1, 0, 0), "M_TwnPaper": (None, (.74, .69, .56), .8, 0, 0), "M_TwnBake": (None, (.010, .009, .009), .28, 0, 0), "M_TwnDial": (None, (1, .90, .70), .4, 0, .9), "M_TwnFlask": (None, (.020, .060, .040), .35, .3, 0), "M_TwnTin": (None, (.50, .51, .50), .3, 1, 0)})
 OWN.update({"M_TwnAd" + k: (None, c, .9, 0, 0) for k, c in {"Cream": (.40, .34, .23), "Red": (.20, .026, .018), "Teal": (.018, .085, .080), "Navy": (.018, .028, .065), "Gold": (.36, .20, .045), "Black": (.018, .017, .018), "Green": (.022, .075, .035)}.items()})  # old paint on bricks
+OWN.update({"M_TwnBl" + k: (None, c, .75, 0, 0) for k, c in {"Cream": (.46, .40, .28), "Red": (.30, .035, .022), "Teal": (.020, .115, .110), "Navy": (.018, .030, .075), "Gold": (.46, .27, .055), "Black": (.018, .017, .017), "Skin": (.42, .25, .15), "Old": (.30, .26, .19)}.items()})
 info, mats_used = {}, set()
 
 
@@ -183,6 +185,40 @@ def city():
             q = bare(src[n]); floor = -.3 if "Alley" in n else -9; export(clear(q, lambda f: f.calc_center_median().z < floor), n + "_New", "city_New")  # sewers under the grates
         for n in ("SM_Bld_Bank", "SM_Bld_Ferry", "SM_Bld_Power", "SM_Bld_Radio", "SM_Bld_Pier"): export(windows(bare(src[n])), n, "city_New")
         for n in ("SM_Hideout_Room", "SM_Hideout_Lane", "SM_RugRack"): export(bare(src[n]), n, "city_New")
+
+
+def alleys():
+    from kit import ground, props, pawnshop  # they know the materials
+    import alleys as a
+    for m in a.models(): export(bare(a.B.done(m)), m.name, "alleys")
+    # Big bills over the same five posters that hung on every board of the town. 0 is the wall at the ground. Firms, films and men are our own
+    N, W, L, H = "M_TwnBl", 2.04, .29, 2.07; c, mid = (L + H) / 2, .0
+    def start(n, ground):
+        s = Shape("SM_Bill_" + n); s.box(-W, W, -.030, -.012, L, H, N + "Cream"); rect(s, -W + .04, W - .04, L + .04, H - .04, ground)
+        for P in ([(-W, H - .03), (-1.38, H - .03), (-1.46, 2.165), (-1.75, 2.15), (-W, 2.18)], [(1.55, H - .03), (W, H - .03), (W, 2.13), (1.7, 2.16)], [(-W, .20), (-1.5, .23), (-1.62, L + .03), (-W, L + .03)], [(1.2, .22), (W, .19), (W, L + .03), (1.3, L + .03)]): poly(s, P, "Old", -1)     # what is left of older ones
+        return s
+    def poly(s, P, mat, k=1): n = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(P, P[1:] + P[:1])); P = [(x, -.030 - .0016 * k, z) for x, z in P]; s.face(P if n > 0 else P[::-1], N + mat)
+    def rect(s, x0, x1, z0, z1, mat, k=1): poly(s, [(x0, z0), (x1, z0), (x1, z1), (x0, z1)], mat, k)
+    def disc(s, x, z, r, mat, k=1, rz=None, n=32): poly(s, [(x + r * math.cos(TAU * i / n), z + (rz or r) * math.sin(TAU * i / n)) for i in range(n)], mat, k)
+    def say(s, t, x, z, high, mat, wide, font="BarlowCondensed-Bold", k=4): words(s, t, (x, -.030 - .0016 * k, z), high, N + mat, wide, font)
+    s = start("Circus", "Red")
+    for i in range(6): x = -1.75 + .25 * i; poly(s, [(x, .55), (x + .25, .55), (x + .25, 1.15), (x, 1.15)], ("Cream", "Gold")[i % 2], 2); poly(s, [(x, 1.15), (x + .25, 1.15), (-1.0, 1.75)], ("Gold", "Cream")[i % 2], 2)
+    poly(s, [(-1.0, 1.74), (-.97, 1.74), (-.97, 1.93), (-1.0, 1.93)], "Cream", 3); poly(s, [(-.97, 1.93), (-.72, 1.88), (-.97, 1.82)], "Gold", 3); poly(s, [(-1.13, .55), (-.87, .55), (-1.0, .98)], "Black", 3)
+    say(s, "CIRCUS", .85, 1.62, .48, "Gold", 1.9, "Limelight"); say(s, "VARGA", .85, 1.14, .36, "Cream", 1.9, "Limelight"); say(s, "LIONS, TIGERS, ONE HONEST MAN", .85, .80, .14, "Cream", 2.0); say(s, "PIER 9, TILL SUNDAY", .85, .54, .17, "Gold", 1.9); export(s.done(0), s.name, "alleys")
+    s = start("Boat", "Navy"); disc(s, 1.35, 1.58, .27, "Cream", 2); rect(s, -W + .04, W - .04, L + .04, .78, "Teal", 2)
+    poly(s, [(-1.75, .98), (.25, .98), (.05, .66), (-1.55, .66)], "Black", 3); rect(s, -1.35, -.15, .98, 1.14, "Cream", 3); rect(s, -1.15, -.40, 1.14, 1.27, "Cream", 3); [poly(s, [(x, 1.27), (x + .14, 1.27), (x + .10, 1.62), (x - .04, 1.62)], "Red", 3) for x in (-1.0, -.68)]
+    [disc(s, -1.25 + .19 * i, 1.06, .032, "Gold", 4, n=10) for i in range(6)]; [rect(s, 1.35 - .25 + .05 * (i % 2), 1.35 + .2 - .07 * (i % 3), .70 - .07 * i, .725 - .07 * i, "Cream", 3) for i in range(5)]
+    say(s, "THE NIGHT BOAT", .15, 1.86, .17, "Gold", 2.6, "Limelight"); say(s, "ISLANDS", .78, 1.18, .24, "Cream", 1.0); say(s, "BY MORNING", .78, .94, .12, "Cream", 1.0); say(s, "FERRY HOUSE, 11 PM, 1.50", -.45, .47, .15, "Cream", 2.6); export(s.done(0), s.name, "alleys")
+    s = start("Mayor", "Cream"); rect(s, -W + .04, -.62, L + .04, H - .04, "Teal", 2); disc(s, -1.3, 1.22, .28, "Skin", 3, .36); poly(s, [(-1.9, .33), (-.70, .33), (-.86, .74), (-1.14, .88), (-1.46, .88), (-1.74, .74)], "Navy", 3); poly(s, [(-1.40, .88), (-1.20, .88), (-1.30, .50)], "Cream", 4); poly(s, [(-1.34, .84), (-1.26, .84), (-1.24, .52), (-1.30, .44), (-1.36, .52)], "Red", 5)
+    rect(s, -1.78, -.82, 1.42, 1.48, "Navy", 5); rect(s, -1.60, -1.0, 1.48, 1.74, "Navy", 5); rect(s, -1.60, -1.0, 1.48, 1.54, "Gold", 6)
+    for g in (-1, 1): disc(s, -1.3 + .11 * g, 1.28, .026, "Black", 4, n=10); poly(s, [(-1.3, 1.09), (-1.3 + .11 * g, 1.13), (-1.3 + .24 * g, 1.10), (-1.3 + .36 * g, 1.22), (-1.3 + .26 * g, 1.05), (-1.3 + .12 * g, 1.05)], "Black", 7); disc(s, -1.3 + .11 * g, 1.28, .075, "Black", 4, n=18); disc(s, -1.3 + .11 * g, 1.28, .060, "Skin", 5, n=18); disc(s, -1.3 + .11 * g, 1.28, .026, "Black", 6, n=10)
+    say(s, "HOLLIS", .72, 1.62, .46, "Red", 2.3); say(s, "FOR MAYOR", .72, 1.18, .28, "Navy", 2.3); say(s, "HE NEVER SAW A THING", .72, .80, .19, "Navy", 2.3); say(s, "PAID FOR BY HIS FRIENDS", .72, .50, .10, "Black", 1.6); export(s.done(0), s.name, "alleys")
+    s = start("Soap", "Teal"); [disc(s, x, z, q, "Cream", 2) for x, z, q in ((1.55, 1.70, .20), (1.20, 1.86, .09), (1.72, 1.32, .11), (-1.72, 1.78, .13), (-1.45, 1.90, .07), (1.40, 1.42, .07))]; [disc(s, x, z, q, "Teal", 3) for x, z, q in ((1.57, 1.69, .165), (1.205, 1.855, .07), (1.725, 1.315, .088), (-1.715, 1.775, .105))]
+    rect(s, -1.62, -.62, .62, 1.18, "Gold", 2); rect(s, -1.56, -.56, .56, .62, "Navy", 2); rect(s, -.62, -.56, .56, 1.12, "Navy", 2); say(s, "MERMAID", -1.12, .90, .17, "Red", .84, "Limelight"); say(s, "MERMAID SOAP", 0, 1.56, .34, "Cream", 2.2, "Limelight"); say(s, "WASHES OFF ANYTHING", .72, 1.06, .18, "Gold", 1.9); say(s, "ALMOST.", .72, .74, .22, "Cream", 1.9); export(s.done(0), s.name, "alleys")
+    s = start("Train", "Gold"); disc(s, -1.05, 1.12, .72, "Red", 2); poly(s, [(-1.95, .33), (-.15, .33), (-.95, 1.02), (-1.15, 1.02)], "Navy", 3); [poly(s, [(-1.05 + g * .62, .33), (-1.05 + g * .54, .33), (-1.05 + g * .07, 1.02), (-1.05 + g * .09, 1.02)], "Cream", 4) for g in (-1, 1)]
+    disc(s, -1.05, 1.10, .43, "Black", 5); disc(s, -1.05, 1.10, .36, "Gold", 6); disc(s, -1.05, 1.10, .335, "Black", 7); disc(s, -1.05, 1.10, .05, "Gold", 8); [poly(s, [(-1.05 + g * .03, 1.085), (-1.05 + g * .30, 1.045), (-1.05 + g * .30, 1.075), (-1.05 + g * .03, 1.115)], "Gold", 8) for g in (-1, 1)]
+    disc(s, -1.05, 1.58, .135, "Black", 5); disc(s, -1.05, 1.58, .10, "Cream", 6); poly(s, [(-1.19, 1.66), (-.91, 1.66), (-.86, 1.88), (-1.24, 1.88)], "Black", 4); rect(s, -1.60, -.50, .62, .74, "Red", 7); [disc(s, -1.05 + g * .42, .68, .085, "Black", 8) for g in (-1, 1)]; [disc(s, -1.05 + g * .42, .68, .05, "Gold", 9) for g in (-1, 1)]
+    poly(s, [(-1.52, .58), (-.58, .58), (-.44, .36), (-1.66, .36)], "Black", 5); [poly(s, [(-1.50 + .15 * i, .56), (-1.47 + .15 * i, .56), (-1.56 + .19 * i, .38), (-1.60 + .19 * i, .38)], "Gold", 6) for i in range(7)]; [disc(s, -.80 + .24 * i, 1.84 + .03 * (i % 2), .15, "Cream", 3 if i else 2, .075) for i in range(3)]; say(s, "THE LAST TRAIN", .80, 1.44, .24, "Black", 2.1, "Limelight"); say(s, "TO SORROW", .80, 1.12, .26, "Red", 2.1, "Limelight"); say(s, "NOBODY BOUGHT A RETURN", .80, .80, .13, "Black", 2.0); say(s, "VELVET, FROM FRIDAY", .80, .52, .17, "Navy", 2.0); export(s.done(0), s.name, "alleys")
 
 
 def grows():
@@ -734,7 +770,7 @@ def night():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard, "ads": ads, "stores": stores, "home": grows}[s]()
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard, "ads": ads, "stores": stores, "home": grows, "alleys": alleys}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

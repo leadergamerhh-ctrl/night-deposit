@@ -953,7 +953,20 @@ Points 3 to 5 of the list of 2:45. Point 2 (the bench in a file of its own) was 
 - Lane, lift and car wash are hidden in the normal game, because the rules know no boxes for them. Needed (house frame of `hideout.py`): targets (4.95, 19.95), (5.75, 22.95), (4.35, 25.95), each .68 wide and .1 deep, in place of "target 5, 10, 14"; the slate (3.78, 16.7), .84 wide.
 - Car wash, in the town: middle (-68.5, 27.12); six posts .24 square at x -71.4, -68.5, -65.6 and y 24.47, 29.77; a wall from x -71.4 to -65.6, y 29.84 to 29.92, 3.3 m high; pipes .07 thick at x -69.8 and -67.2, y 24.82 and 29.42; brushes .36 thick at x -71.4 and -68.5, y 24.8 and 29.44. Free between them: 4.5 m, so the way home stays open for a car. Roof at 3.45 m.
 
-## Where I stopped (2027-01-01, 4:12 Eastern)
+## The alleys (2027-01-01, 4:13 to 4:50)
+
+"The split of step 2" is not on `main` yet, so one round on my own parts. 14 views of alleys and yards at 23:00 and 6:36. **The three weakest:** the long walls were bare brick beside him and overhead; several alleys were black at night; the same row of five posters hung on all 40 boards.
+
+- **Walls** (`Art/alleys.py`): ten fire escapes on the blank sides of the corner houses, with windows, steps, pots and bottles; washing on lines across the alley (25); fans, pipes, meters and cables between the back doors (24). All of it hangs higher than 2.6 m or flat on the wall, so nothing new stops him and the rules know nothing new.
+- **Light:** six lamps on wires where no lamp was near. Hiding places stay dark (7 m), and the alley behind the pawnshop is as it was.
+- **Posters:** five big bills of our own (a circus, the night boat, a mayor, a soap, the film "The Last Train to Sorrow") on 32 of the 40 boards, never the same one side by side. The others keep the old posters.
+- Places: `bills()` and `alley_things()` in `nr_plan.py`.
+- **Found by the checks:** a washing line hung before the board that leads to the shop from Union Avenue. It is gone; `check_ways` passes again.
+
+**Measured:** 32.0, 30.8 and 30.5 ms in three alleys at 21:00 (the limit is 33.3; the first was 30.5 before the last lamp). No failed material. 16 tests ran, 15 clean, 1 known warning, 0 failed. `check_solid`, `check_ways` and `check_doors` pass. Looked at twice more, last at 21:00. Picture: `pc_pictures/s34_alleys.jpg`.
+**Still weak:** the boards at the mouth of the alley behind the pawnshop are dark at night, and a wall right beside him without a lamp is still nearly black.
+
+## Where I stopped (2027-01-01, 4:50 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

@@ -263,6 +263,46 @@ def rail_lamps(d):
     return [put("SM_RailLamp", q["x"], q["y"], 6.3, 90, move=None) for q in d["props"] if q["n"] == "SM_Elevated_Bay" and d["bounds"][1] - 12 < q["y"] < d["bounds"][3] + 12]
 
 
+BILLS = ("Circus", "Boat", "Mayor", "Soap", "Train")
+
+
+def bills(d):
+    """The same five posters hung on all 40 boards. Four of five get one big bill instead, never the same one twice within sight."""
+    out = []
+    for i, q in enumerate(q for q in d["props"] if q["n"] == "SM_PosterSet"):
+        if i % 5 == 0: continue
+        far = {n: min([math.hypot(o["x"] - q["x"], o["y"] - q["y"]) for o in out if o["n"] == "SM_Bill_" + n] or [999]) + .1 * ((i + k) % 5) for k, n in enumerate(BILLS)}
+        out.append(put("SM_Bill_" + max(far, key=far.get), q["x"], q["y"], q["z"], q["yaw"], move=None))
+    return out
+
+
+def alley_things(d):
+    """Over the alleys (Art/alleys.py). At both ends of each stands the side of a corner house, blank from the boards to the roof: a fire escape on it, washing across to the row. Along the row vents and cables between the back doors. Kept away: the back of the shop, his garage, lamps and signs."""
+    out, hide = [], hiding(); taken = [(q["at"][0], q["at"][1]) for q in d["lights"]] + [(l["x"], l["y"]) for l in yard_lamps(d)]; weak = {(q["at"][0], q["at"][1]) for q in d["lights"] if q["k"] == "door" and q["p"] < .5}  # those only light the cobbles under them
+    boards = ((-11.2, 14.15),)  # a board that leads the way from the street: nothing may hang before it (Tools/check_ways.py)
+    tall = [(b[0] - (b[4] if b[2] % 180 else b[3]), b[0] + (b[4] if b[2] % 180 else b[3]), b[1] - (b[3] if b[2] % 180 else b[4]), b[1] + (b[3] if b[2] % 180 else b[4]), b[6]) for b in d["boxes"] if b[2] % 90 == 0 and b[5] == 0 and b[6] > 6]
+    wall = lambda x, y: max([t[4] for t in tall if t[0] - .05 < x < t[1] + .05 and t[2] - .05 < y < t[3] + .05] or [0])
+    free = lambda x, y, r: all(math.hypot(x - a, y - b) > (2 if (a, b) in weak else r) for a, b in taken); n = 0
+    for k, a in enumerate(d["alleys"]):
+        g = next((g for g in (1, -1) if any(wall(x, a["c"] + g * 3.6) for x in (a["a"] + 6, a["b"] - 6)) and wall((a["a"] + a["b"]) / 2, a["c"] - g * 2.4)), 0)  # on which side the corner houses stand
+        if not g: continue
+        y, row, yaw = round(a["c"] + g * 3.47, 2), round(a["c"] - g * 2.15, 2), 0 if g > 0 else 180
+        for e, x0 in enumerate((a["a"], a["b"])):
+            s = 1 - 2 * e; h = wall(x0 + s * 6, y + g * .2); home = any(b.get("id") == "hideout" and abs(b["y"] - y) < 9 and abs(b["x"] - x0) < 3 for b in d["buildings"])
+            if h < 6 or home or wall(x0 + s * 3, row - g * .2) < 6: continue
+            if h > 18: out.append(put(f"SM_Alley_Escape_{n // 2 % 2}", round(x0 + s * 6.6, 2), y, 0, yaw, move=None))
+            for dx, z in ((2.6, 5.3), (10.6, 6.1 if h > 18 else 5.5)):
+                if any(0 < (q[0] - x0 - s * dx) * s < 5 and abs(q[1] - a["c"]) < 3 for q in boards): continue
+                out.append(put(f"SM_Alley_Line_{n % 3}", round(x0 + s * dx, 2), y, z, yaw, move=None)); n += 1
+            x = next((x for x in (x0 + s * 11.6, x0 + s * 9.1, x0 + s * 3.9) if free(x, a["c"], 5) and all(math.hypot(x - u, a["c"] - v) > 7 for u, v in hide)), None)  # a hiding place stays dark
+            if x is not None and not (abs(x) < 16 and 5 < a["c"] < 20): out.append(put("SM_Alley_Lamp", round(x, 2), y, 4.7, yaw, move=None))
+        for i in range(int((a["b"] - a["a"]) // 9)):
+            x = round(a["a"] + 7 + 9 * i, 2)
+            if x < a["b"] - 4 and min(wall(x + q, row - g * .2) for q in (-3, 0, 3)) > 8 and not (abs(x) < 9 and 5 < a["c"] < 20) and all(abs(x - u) > 3.4 or abs(v - row) > 2.5 for u, v in taken) and all(abs(x - q["x"]) > 2.4 or abs(q["y"] - row) > 1 for q in d["props"] if q["n"] == "SM_AlleyPipes"):
+                out.append(put(f"SM_Alley_Vent_{(i + k) % 2}", x, row, 0, (yaw + 180) % 360, move=None))
+    return out
+
+
 # The three shops of phase 4, step 2. Name; where its front or its door stands, and how it is turned; the house it belongs to; its lamps in its own frame: x, y, z, candela, radius.
 # Docs/PHASE4_STEP2.md, section 6. The order is that of Game/NRTownStores.h, which knows the hours and who stands behind the counter
 STORES = (("Tools", -68.94, -20.2, 180, ((-2.4, 1.5, 2.5, 13, 6), (.6, 1.3, 2.4, 15, 7), (3.3, 1.3, 2.4, 15, 7), (-4.0, 1.5, 2.3, 6, 5), (-2.4, -.25, 2.7, 4, 4)), (-68.94, -20.2)),
@@ -330,6 +370,8 @@ def town_lights(d):
         out += [{**q, "cd": 110, "radius": 16, "down": l["yaw"] - 90}, {**q, "cd": 16, "radius": 9}]
     for l in wall_ads(d):
         if l["n"] == "SM_Ad_Lamps": a = math.radians(l["yaw"]); out += [dict(x=round(l["x"] + u * math.cos(a) + 1.7 * math.sin(a), 2), y=round(l["y"] + u * math.sin(a) - 1.7 * math.cos(a), 2), z=10.6, color=(1, .76, .50), cd=42, radius=9, kind="sign", far=75) for u in (-2.0, 2.0)]
+    for l in alley_things(d):
+        if l["n"] == "SM_Alley_Lamp": g = 1 if l["yaw"] == 0 else -1; out.append(dict(x=l["x"], y=l["y"] - g * 3.35, z=4.25, color=(1, .72, .42), cd=48, radius=12, kind="door", far=55))
     for l in rail_lamps(d): out.append(dict(x=l["x"], y=l["y"], z=5.35, color=(1, .70, .40), cd=60, radius=13, kind="door", far=70))
     for b in d["buildings"]:  # what one sees through the windows of the halls, and the lamps over the gates
         for x, y, z, cd, r in {"ferry": ((-5.8, 2.4, 4.3, 26, 9), (0, 5.2, 4.3, 30, 9), (5.8, 2.4, 4.3, 26, 9)), "radio": ((-4.6, 2.4, 3.0, 12, 6), (.15, 2.6, 3.0, 13, 6), (4.6, 2.5, 3.0, 12, 6)), "pier": ((-2.4, -1.45, 5.7, 60, 11), (2.4, -1.45, 5.7, 60, 11)),
@@ -377,7 +419,7 @@ def signs(d, man):
     """Landmarks and signs that lead the way: name of the model, place, turn, and what moves it. Only for the town they were painted for."""
     if not grown(d):
         return []
-    out = [q for q in yard_lamps(d) + wall_ads(d) + rail_lamps(d) if q["n"] in man["meshes"]]
+    out = [q for q in yard_lamps(d) + wall_ads(d) + rail_lamps(d) + bills(d) + alley_things(d) if q["n"] in man["meshes"]]
     for n, m in man["meshes"].items():
         if n.startswith("SM_Way_") and n not in BY_GAME:
             at = m.get("at", (0, 0, 0))

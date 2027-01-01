@@ -251,6 +251,158 @@
    ],
    "bytes": 525404
   },
+  "SM_Alley_Escape_0": {
+   "set": "alleys",
+   "tris": 7452,
+   "lo": [
+    -2.0712,
+    -1.0156,
+    2.6833
+   ],
+   "hi": [
+    2.0712,
+    0.0,
+    17.95
+   ],
+   "materials": [
+    "M_Iron",
+    "M_BldLimeDark",
+    "M_BldSash",
+    "M_GlassDark",
+    "M_BldLinen",
+    "M_BldClay",
+    "M_BldLeaf",
+    "M_BldBlindLit",
+    "M_BldCurtain",
+    "M_BldGalv",
+    "M_BldRedSeat",
+    "M_BldOak",
+    "M_BldChina"
+   ],
+   "bytes": 198860
+  },
+  "SM_Alley_Escape_1": {
+   "set": "alleys",
+   "tris": 7076,
+   "lo": [
+    -2.0712,
+    -1.0156,
+    2.6833
+   ],
+   "hi": [
+    2.0712,
+    0.0,
+    17.95
+   ],
+   "materials": [
+    "M_Iron",
+    "M_BldLimeDark",
+    "M_BldSash",
+    "M_BldBlindLit",
+    "M_BldCurtain",
+    "M_GlassDark",
+    "M_BldLinen",
+    "M_BldClay",
+    "M_BldLeaf",
+    "M_BldOak",
+    "M_BldChina",
+    "M_BldGalv",
+    "M_BldRedSeat"
+   ],
+   "bytes": 186652
+  },
+  "SM_Alley_Lamp": {
+   "set": "alleys",
+   "tris": 572,
+   "lo": [
+    -0.34,
+    -5.6215,
+    -0.35
+   ],
+   "hi": [
+    0.34,
+    0.0012,
+    0.31
+   ],
+   "materials": [
+    "M_BldSash",
+    "M_Iron",
+    "M_PaintGreen",
+    "M_BldBulb"
+   ],
+   "bytes": 33516
+  },
+  "SM_Alley_Line_0": {
+   "set": "alleys",
+   "tris": 658,
+   "lo": [
+    -0.0405,
+    -5.62,
+    -1.5308
+   ],
+   "hi": [
+    0.0456,
+    0.0,
+    0.055
+   ],
+   "materials": [
+    "M_Iron",
+    "M_Chrome",
+    "M_BldLinen",
+    "M_BldChina",
+    "M_BldOak",
+    "M_BldDenim"
+   ],
+   "bytes": 37036
+  },
+  "SM_Alley_Line_1": {
+   "set": "alleys",
+   "tris": 684,
+   "lo": [
+    -0.1359,
+    -5.62,
+    -1.5498
+   ],
+   "hi": [
+    0.1878,
+    0.0,
+    0.055
+   ],
+   "materials": [
+    "M_Iron",
+    "M_Chrome",
+    "M_BldLinen",
+    "M_BldRedSeat",
+    "M_BldOak",
+    "M_BldChina"
+   ],
+   "bytes": 37820
+  },
+  "SM_Alley_Line_2": {
+   "set": "alleys",
+   "tris": 780,
+   "lo": [
+    -0.0459,
+    -5.62,
+    -1.3
+   ],
+   "hi": [
+    0.0671,
+    0.0,
+    0.055
+   ],
+   "materials": [
+    "M_Iron",
+    "M_Chrome",
+    "M_BldLinen",
+    "M_BldRedSeat",
+    "M_BldDenim",
+    "M_BldOak",
+    "M_BldChina",
+    "M_BldGold"
+   ],
+   "bytes": 42796
+  },
   "SM_Alley_Mouth_1m_New": {
    "set": "city_New",
    "tris": 1668,
@@ -270,6 +422,167 @@
     "M_GndKerb"
    ],
    "bytes": 73068
+  },
+  "SM_Alley_Vent_0": {
+   "set": "alleys",
+   "tris": 929,
+   "lo": [
+    -3.035,
+    -0.39,
+    3.18
+   ],
+   "hi": [
+    3.035,
+    0.0,
+    4.44
+   ],
+   "materials": [
+    "M_BldSash",
+    "M_Iron",
+    "M_BldGalv",
+    "M_BldTin",
+    "M_BldRust"
+   ],
+   "bytes": 40540
+  },
+  "SM_Alley_Vent_1": {
+   "set": "alleys",
+   "tris": 1242,
+   "lo": [
+    -3.035,
+    -0.3755,
+    2.64
+   ],
+   "hi": [
+    3.035,
+    0.0639,
+    4.9395
+   ],
+   "materials": [
+    "M_BldSash",
+    "M_BldChina",
+    "M_BldRust",
+    "M_Iron",
+    "M_BldGalv"
+   ],
+   "bytes": 46780
+  },
+  "SM_Bill_Boat": {
+   "set": "alleys",
+   "tris": 2880,
+   "lo": [
+    -2.04,
+    -0.0364,
+    0.19
+   ],
+   "hi": [
+    2.04,
+    -0.012,
+    2.18
+   ],
+   "materials": [
+    "M_TwnBlCream",
+    "M_TwnBlNavy",
+    "M_TwnBlOld",
+    "M_TwnBlTeal",
+    "M_TwnBlBlack",
+    "M_TwnBlRed",
+    "M_TwnBlGold"
+   ],
+   "bytes": 102060
+  },
+  "SM_Bill_Circus": {
+   "set": "alleys",
+   "tris": 3121,
+   "lo": [
+    -2.04,
+    -0.0364,
+    0.19
+   ],
+   "hi": [
+    2.04,
+    -0.012,
+    2.18
+   ],
+   "materials": [
+    "M_TwnBlCream",
+    "M_TwnBlRed",
+    "M_TwnBlOld",
+    "M_TwnBlGold",
+    "M_TwnBlBlack"
+   ],
+   "bytes": 106892
+  },
+  "SM_Bill_Mayor": {
+   "set": "alleys",
+   "tris": 3173,
+   "lo": [
+    -2.04,
+    -0.0412,
+    0.19
+   ],
+   "hi": [
+    2.04,
+    -0.012,
+    2.18
+   ],
+   "materials": [
+    "M_TwnBlCream",
+    "M_TwnBlOld",
+    "M_TwnBlTeal",
+    "M_TwnBlSkin",
+    "M_TwnBlNavy",
+    "M_TwnBlRed",
+    "M_TwnBlGold",
+    "M_TwnBlBlack"
+   ],
+   "bytes": 107388
+  },
+  "SM_Bill_Soap": {
+   "set": "alleys",
+   "tris": 2650,
+   "lo": [
+    -2.04,
+    -0.0364,
+    0.19
+   ],
+   "hi": [
+    2.04,
+    -0.012,
+    2.18
+   ],
+   "materials": [
+    "M_TwnBlCream",
+    "M_TwnBlTeal",
+    "M_TwnBlOld",
+    "M_TwnBlGold",
+    "M_TwnBlNavy",
+    "M_TwnBlRed"
+   ],
+   "bytes": 93772
+  },
+  "SM_Bill_Train": {
+   "set": "alleys",
+   "tris": 3570,
+   "lo": [
+    -2.04,
+    -0.0444,
+    0.19
+   ],
+   "hi": [
+    2.04,
+    -0.012,
+    2.18
+   ],
+   "materials": [
+    "M_TwnBlCream",
+    "M_TwnBlGold",
+    "M_TwnBlOld",
+    "M_TwnBlRed",
+    "M_TwnBlNavy",
+    "M_TwnBlBlack"
+   ],
+   "bytes": 117340
   },
   "SM_Bld_Bank": {
    "set": "city_New",
@@ -6908,6 +7221,94 @@
     0.095
    ],
    "roughness": 0.95,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnBlBlack": {
+   "texture": null,
+   "color": [
+    0.018,
+    0.017,
+    0.017
+   ],
+   "roughness": 0.75,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnBlCream": {
+   "texture": null,
+   "color": [
+    0.46,
+    0.4,
+    0.28
+   ],
+   "roughness": 0.75,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnBlGold": {
+   "texture": null,
+   "color": [
+    0.46,
+    0.27,
+    0.055
+   ],
+   "roughness": 0.75,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnBlNavy": {
+   "texture": null,
+   "color": [
+    0.018,
+    0.03,
+    0.075
+   ],
+   "roughness": 0.75,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnBlOld": {
+   "texture": null,
+   "color": [
+    0.3,
+    0.26,
+    0.19
+   ],
+   "roughness": 0.75,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnBlRed": {
+   "texture": null,
+   "color": [
+    0.3,
+    0.035,
+    0.022
+   ],
+   "roughness": 0.75,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnBlSkin": {
+   "texture": null,
+   "color": [
+    0.42,
+    0.25,
+    0.15
+   ],
+   "roughness": 0.75,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnBlTeal": {
+   "texture": null,
+   "color": [
+    0.02,
+    0.115,
+    0.11
+   ],
+   "roughness": 0.75,
    "metallic": 0,
    "glow": 0
   },
