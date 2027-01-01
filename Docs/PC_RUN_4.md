@@ -1263,7 +1263,8 @@ Picture `s47_trade.jpg`. Tester commands: `nr.Trade 1` (the watchman lies tied b
 
 - **Seen:** he kneels tied; after the trade he stands within about 0.3 s, his hands are free, he walks out past the crew and is gone. "Traded" comes, Sal says "Nobody's a hero today, okay? Okay."
 - **Seen:** the longest of the new hints (reason 13) fits at the normal and at the largest text size, and so does the newspaper.
-- **Not seen:** the same from a quiet start and with the telephone line cut (I set him with the command); "Help your partner up" before the car while the van is in the way.
+- **Seen (11:05 to 11:15, picture `s50_partner_first.jpg`, `nr.Floor <partner> [seconds left]`):** a partner comes before the car. With 13 s left and the van in the way the sign says "Help your partner up" the whole time, and "Clear the way for the car" only once Dot stands again. With 22 s left and Sal already on the way to her, the sign keeps the van: that is the rule (somebody is helping), not a fault.
+- **Not seen:** the trade from a quiet start and with the telephone line cut (I set him with the command).
 
 ## The chase before a squad car (10:33 to 10:42): proven
 
@@ -1292,7 +1293,7 @@ Picture `s49_shop_page.jpg`. `nr.Desk guns`, `nr.Desk tools`, `nr.Desk row <n>`,
 
 **For the Creative engineer:** the page needs from each `Offer` what `struct Goods` in `NRScreenShop.h` holds: name, plus, minus, price, clean or dirty, state, the words of what is missing, what one press does ("Buy", "Fit it", "Take it off"), the gun (for its picture), and for each of the six numbers its word, old, new, how many digits, and whether less is better. From `Desk`: name of the counter, one line he says, names of the pages, page, row. The mouse gives back `Wish` (row, page, take, leave).
 
-## Where I stopped (2027-01-01, 11:05 Eastern)
+## Where I stopped (2027-01-01, 11:15 Eastern)
 
 Done: the list of "late morning", as far as it goes without the new rules.
 
@@ -1304,6 +1305,6 @@ Done: the list of "late morning", as far as it goes without the new rules.
 ## Still open
 
 - By the owner: playing a loud job with their own hands and ears. The test player has played three whole ones.
-- The two patrolmen who watch in the pauses. A trade from a quiet start and with the line cut. "Help your partner up" before the car.
+- The two patrolmen who watch in the pauses. A trade from a quiet start and with the line cut.
 - By me: what part 6 names as weakest.
 - Unreal keeps writing its section `AndroidFileServerRuntimeSettings` into `Config/DefaultEngine.ini`; it is not committed.

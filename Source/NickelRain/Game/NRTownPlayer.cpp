@@ -45,6 +45,22 @@ void TradeNow(nr::Job& J, int With);
 template <void (nr::Job::*F)(int)> struct TSwap { friend void TradeNow(nr::Job& J, int With) { (J.*F)(With); } };
 template struct TSwap<&nr::Job::Trade>;
 static FAutoConsoleCommand SetTrade(TEXT("nr.Trade"), TEXT("1: a tied watchman kneels 3 m before him. 2: he is traded, and one should see him get up and walk out"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryTrade = A.Num() ? FMath::Clamp(FCString::Atoi(*A[0]), 0, 2) : 2; }));
+static int32 TryFloor = -1; static float FloorLeft = 22.f;
+static FAutoConsoleCommand SetFloor(TEXT("nr.Floor"), TEXT("0 to 2 [seconds he has left]: this partner falls 5 m before him while the bags are in, the car is on its way and the van stands in its place"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryFloor = A.Num() ? FMath::Clamp(FCString::Atoi(*A[0]), 0, 2) : 0; FloorLeft = A.Num() > 1 ? FMath::Clamp(FCString::Atof(*A[1]), 2.f, 60.f) : 22.f; }));
+static void Floored(nr::Job& J, float Yaw)
+{
+	static int32 Watch = -1; static float Told = 0.f;
+	if (TryFloor >= 0)
+	{
+		Watch = TryFloor; TryFloor = -1; Told = 0.f;
+		for (int32 K = J.BagsLoaded(); K < J.T.BagsNeeded; ++K) { nr::LootBag B; B.Id = 9100 + K; B.At = J.CarAt; B.bLoaded = true; J.Bags.push_back(B); }
+		auto& P = J.Twist; P.Bar = nr::EBar::Van; P.bClear = false; P.bFar = false; P.BarDone = 0.f; P.BarAt = nr::JobPlan::VanAt;
+		J.bCarInAlley = false; J.Car = nr::ECarState::Coming; J.CarIn = 40.f;
+		nr::Mate& M = J.Crew[Watch]; M.At = J.W.Nearest(J.Me.At + nr::Pt{-FMath::Sin(Yaw), FMath::Cos(Yaw)} * 5.f); M.Health = 0.f; ++M.Downs; M.DownLeft = FloorLeft; M.Path.clear();
+	}
+	if (Watch < 0) return;
+	if (const nr::Mate& M = J.Crew[Watch]; J.Clock - Told > .5f || J.Clock < Told) { Told = J.Clock; UE_LOG(LogTemp, Display, TEXT("NR_FLOOR down %d left %.0f | sign %d (11 helps, 10 car) | step %d | car %d in %.0f"), M.Down() ? 1 : 0, M.DownLeft, int32(J.SignIs), int32(J.Twist.Task), int32(J.Car), J.CarIn); }
+}
 static void Traders(nr::Job& J, float Yaw)
 {
 	constexpr int Id = 391;
@@ -103,7 +119,7 @@ void NRPlayHimself(const UObject* In, const nrg::Moment& M)
 	if (!PC) return;
 	nrg::Flow& G = const_cast<nrg::Flow&>(M.Game); // a tester may
 	if (TryLost > 0 && G.Screen == nrg::EScreen::Job) { if (nr::Job* const Now = G.World.Rules()) { LoseNow(*Now, nr::ELoss(TryLost)); TryLost = 0; } }
-	if (TryTrade > 0 && G.Screen == nrg::EScreen::Job) if (nr::Job* const Now = G.World.Rules()) Traders(*Now, G.View.Yaw);
+	if (G.Screen == nrg::EScreen::Job) if (nr::Job* const Now = G.World.Rules()) { if (TryTrade > 0) Traders(*Now, G.View.Yaw); Floored(*Now, G.View.Yaw); }
 	if (TrySkill < 0) { if (P.J) { Loose(*PC); P = FPlayer(); } return; }
 	if (P.Soon >= 0.f && (P.Soon -= M.Dt) < 0.f) { PC->ConsoleCommand(FString::Printf(TEXT("Shot showui filename=\"%s/p%02d_%s.png\""), *TryFolder, P.N++, *P.Photo)); UE_LOG(LogTemp, Display, TEXT("NR_PLAY %.1f picture %s"), P.T, *P.Photo); }
 	if (G.Screen != nrg::EScreen::Job)
