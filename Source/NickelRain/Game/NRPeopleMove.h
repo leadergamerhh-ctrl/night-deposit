@@ -150,12 +150,16 @@ inline Q HandTo(int S, V Fingers, V Knuckles) { static const Q L = HandRest(0).B
 inline Grab GrabOf(int S, V P, Q T) { const auto M = [&](V A) { const V B = T * A; return FromGun(B.X, B.Y, B.Z); }; return {FromGun(P.X, P.Y, P.Z), HandTo(S, M({1.f, 0.f, 0.f}), M({0.f, 0.f, 1.f}))}; }
 struct GunShape { V Muzzle, Rear, Feed; Grab R, L; float Relief, Low; bool bLong; }; // Rear: the sight near the eye. Feed: where the left hand brings what is loaded. Relief: from the eye to it
 inline const GunShape& ShapeOf(int Gun) {
-	static const GunShape G[4] = {
+	static const GunShape G[] = { // by nr::EGun
 		{FromGun(0.f, 0.f, -.1415f), FromGun(0.f, .0186f, .006f), FromGun(-.03f, -.01f, .0f), GrabOf(1, {.00182f, -.03736f, .10784f}, {.816977f, -.158534f, .552484f, -.04666f}), {FromGun(-.055f, -.085f, .085f), HandTo(0, {-.80f, -.52f, .10f}, {.25f, -.75f, -.55f})}, .50f, 0.f, false},
 		{FromGun(0.f, 0.f, -.64f), FromGun(0.f, .0345f, .021f), FromGun(0.f, -.05f, -.05f), GrabOf(1, {.0268f, -.01161f, .14765f}, {.718652f, -.245247f, .650255f, -.023722f}), GrabOf(0, {-.0483f, -.06688f, -.29558f}, {.596221f, .702449f, .242956f, -.303409f}), .22f, 0.f, true},
 		{FromGun(0.f, 0.f, -.372f), FromGun(0.f, .031f, .086f), FromGun(0.f, -.13f, -.07f), GrabOf(1, {.00049f, -.09085f, .14355f}, {.829599f, -.058498f, .555274f, .003779f}), GrabOf(0, {-.04813f, -.04491f, -.17122f}, {.514024f, .715349f, .163337f, -.444271f}), .16f, 0.f, true},
-		{FromGun(0.f, 0.f, -.699f), FromGun(0.f, .045f, .138f), FromGun(0.f, -.08f, -.03f), GrabOf(1, {.02953f, -.01092f, .17792f}, {.696391f, -.279496f, .660573f, -.023779f}), GrabOf(0, {-.03774f, -.0712f, -.16672f}, {.583294f, .686387f, .345596f, -.26307f}), .075f, 0.f, true}};
-	return G[std::clamp(Gun, 0, 3)];
+		{FromGun(0.f, 0.f, -.699f), FromGun(0.f, .045f, .138f), FromGun(0.f, -.08f, -.03f), GrabOf(1, {.02953f, -.01092f, .17792f}, {.696391f, -.279496f, .660573f, -.023779f}), GrabOf(0, {-.03774f, -.0712f, -.16672f}, {.583294f, .686387f, .345596f, -.26307f}), .075f, 0.f, true},
+		{FromGun(0.f, 0.f, -.06f), FromGun(0.f, .0125f, .045f), FromGun(-.03f, -.05f, .05f), GrabOf(1, {-.0122f, -.0525f, .1314f}, {.853725f, -.008911f, .514969f, -.076632f}), {FromGun(-.069f, -.100f, .109f), HandTo(0, {-.80f, -.52f, .10f}, {.25f, -.75f, -.55f})}, .50f, 0.f, false}, // from here on measured on the hands of the first-person view
+		{FromGun(0.f, 0.f, -.139f), FromGun(0.f, .0185f, .075f), FromGun(-.03f, -.08f, .07f), GrabOf(1, {-.0041f, -.0764f, .1466f}, {.838954f, -.067049f, .539323f, .027558f}), {FromGun(-.061f, -.124f, .124f), HandTo(0, {-.80f, -.52f, .10f}, {.25f, -.75f, -.55f})}, .50f, 0.f, false},
+		{FromGun(0.f, 0.f, -.292f), FromGun(0.f, .0235f, .030f), FromGun(0.f, -.01f, .01f), GrabOf(1, {.0052f, -.0298f, .1680f}, {.778954f, -.240089f, .578997f, -.019013f}), GrabOf(0, {-.0313f, -.0717f, -.0686f}, {.632893f, .638783f, .395123f, -.187841f}), .24f, 0.f, true},
+		{FromGun(0.f, 0.f, -.494f), FromGun(0.f, .040f, .110f), FromGun(0.f, -.10f, -.02f), GrabOf(1, {.0282f, -.0108f, .1808f}, {.702782f, -.276376f, .655478f, .008362f}), GrabOf(0, {-.0447f, -.0708f, -.1714f}, {.589833f, .702751f, .327648f, -.225654f}), .10f, 0.f, true}};
+	static_assert(std::size(G) == size_t(nr::EGun::Count)); return G[int(nr::GunFrom(Gun))];
 }
 inline Q GunTo(V Dir, V Up = {0.f, 0.f, 1.f}) { const V Y = Unit(Dir) * -1.f, Z = Unit(Up - Y * Dot(Up, Y)); return Axes(Cross(Y, Z), Y, Z); } // a gun lies like a figure at rest: it points to -y
 

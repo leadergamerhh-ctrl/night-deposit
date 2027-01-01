@@ -8,9 +8,9 @@ namespace nrp {
 
 enum class EFigure : uint8_t { Officer, Trench, Suit, Woman, Count };
 constexpr const char* FigureNames[] = {"SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman"}; // and _L1, _L2 further off
-enum class EPiece : uint8_t { Helmet, Plate, Tank, GasMask, Coil, StripesL, StripesR, Brim, Case, Heron, Moon, Furnace, Clock, Alderman, Harbor, Riveter, Longshore, Torch, Umbrella, Suitcase, Bag, Phone, Club, Cutters, Spanner, Grenade, Paper, Lantern, Tray, Toolbag, Rope, Apron, Cap, Bow, CapDark, Flat, Bib, Long, Count };
+enum class EPiece : uint8_t { Helmet, Plate, Tank, GasMask, Coil, StripesL, StripesR, Brim, Case, Heron, Moon, Furnace, Clock, Alderman, Harbor, Riveter, Longshore, Torch, Umbrella, Suitcase, Bag, Phone, Club, Cutters, Spanner, Grenade, Paper, Lantern, Tray, Toolbag, Rope, Apron, Cap, Bow, CapDark, Flat, Bib, Long, Sparrow, Courier, Doorman, Canal, Count }; // the last four are the models of the hands, in the folder Hands
 constexpr const char* PieceNames[] = {"SM_P_Helmet", "SM_P_Plate", "SM_P_Tank", "SM_P_GasMask", "SM_P_Coil", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_Brim", "SM_P_Case", "SM_P_Mask_Heron", "SM_P_Mask_Moon", "SM_P_Mask_Furnace", "SM_P_Mask_Clock", "SM_P_Alderman", "SM_P_Harbor", "SM_P_Riveter", "SM_P_Longshore",
-	"SM_P_Torch", "SM_P_Umbrella", "SM_P_Suitcase", "SM_P_Bag", "SM_P_Phone", "SM_P_Club", "SM_P_Cutters", "SM_P_Spanner", "SM_P_Grenade", "SM_P_Paper", "SM_P_Lantern", "SM_P_Tray", "SM_P_Toolbag", "SM_P_Rope", "SM_P_Apron", "SM_P_Cap", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long"};
+	"SM_P_Torch", "SM_P_Umbrella", "SM_P_Suitcase", "SM_P_Bag", "SM_P_Phone", "SM_P_Club", "SM_P_Cutters", "SM_P_Spanner", "SM_P_Grenade", "SM_P_Paper", "SM_P_Lantern", "SM_P_Tray", "SM_P_Toolbag", "SM_P_Rope", "SM_P_Apron", "SM_P_Cap", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long", "SM_Gun_Sparrow", "SM_Gun_Courier", "SM_Gun_Doorman", "SM_Gun_Canal"};
 inline int Borrowed = 0; // what he himself wears: 0 his own coat, 1 night watchman, 2 telephone man, 3 waiter, 4 policeman, 5 his second coat. nr.Suit sets it until the rules know it
 inline float ShowHim = 0.f; // for testers: he stands so many metres before himself, as in a tall mirror
 static_assert(std::size(FigureNames) == size_t(EFigure::Count) && std::size(PieceNames) == size_t(EPiece::Count));

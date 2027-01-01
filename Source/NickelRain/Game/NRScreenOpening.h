@@ -46,11 +46,11 @@ private:
 /** All of it: called once in every picture, after the rules. */
 class Whole {
 public:
-	Sheet P; nrs::Hud Hud; Menus Menu; nrs::Opening Open; Moods Mood; ShopPage Shop; Counter Desk; // Desk: the open counter, as the rules fill it
+	Sheet P; nrs::Hud Hud; Menus Menu; nrs::Opening Open; Moods Mood; ShopPage Shop; Counter Desk; DeskHand Hand; // Desk: the open page, as the rules fill it. Hand: the mark on it
 	void NewJob(const Moment& M) { Hud.NewJob(M); Mood.Clear(); World = M.World.World(); }
 	void Frame(nrg::Flow& G, const Moment& M, Hands H, int DotsX, int DotsY, float Dt, float Pictures) { // H: the mouse in dots; Dt: time of the picture, also while the game is paused
 		if (M.World.World() != World) NewJob(M); P.Begin(DotsX, DotsY, G.Opt, G.Keys.bPad); H.X /= P.K; H.Y /= P.K; Mood.Feel(M); const bool bPlay = G.Screen == EScreen::Job || G.Screen == EScreen::Roam; if (bPlay) Hud.Hear(M); if (G.Screen != EScreen::Opening) Open.Now.bOn = false;
-		Menu.Step(G, H, Dt); if (G.World.World() != World) { P.Rect(0.f, 0.f, P.W, P.H, Black); return; } // the menu began another night: the other parts hear of it in the next picture
+		Menu.Step(G, H, Dt); Hand.Step(G, Shop, Desk, H, Menu.Clicks); if (G.World.World() != World) { P.Rect(0.f, 0.f, P.W, P.H, Black); return; } // the menu began another night: the other parts hear of it in the next picture
 		if (G.Screen == EScreen::Opening) { Open.Draw(P, G.Time, M.Dt, G.Opt.bMotion); Hud.DrawSpeech(P, M); return; } if (G.Fade > 0.f && G.Screen != EScreen::Board && G.Screen != EScreen::News) P.Rect(0.f, 0.f, P.W, P.H, Fade(Black, std::min(1.f, G.Fade))); if (G.Playing()) { const bool bFilm = Cinema::On(G); if (bFilm) { Cinema::Draw(P, M); P.Veil = 1.f - std::min(1.f, G.Scene.Blend * 1.6f); } if (!Desk.bOn) Hud.Draw(P, M, Pictures); P.Veil = 1.f; if (!bFilm) Shop.Draw(P, Desk, Dt, G.Opt.bMotion); } Menu.Draw(P, G, H, Dt); if (G.Screen == EScreen::Title) Hud.DrawSpeech(P, M);
 	}
 private:

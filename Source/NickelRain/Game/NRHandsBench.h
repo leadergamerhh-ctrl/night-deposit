@@ -2,6 +2,7 @@
 // Frame of the bench: x to the right, y up, z towards him, metres; 0 is the middle of the mat. The gun lies on its right side, muzzle to the left.
 // Nothing here is in the rules yet. Testers start it with nr.Bench (NRHandsBench.cpp).
 #pragma once
+#include "Core/NRParts.h"
 #include "Game/NRHandsRig.h"
 #include <string>
 
@@ -9,11 +10,9 @@ namespace nrh {
 
 enum ESlot { SlotBarrel, SlotSight, SlotMagazine, SlotGrip, SlotAction, SlotCount };
 constexpr const char* SlotNames[SlotCount] = {"barrel", "sight", "magazine", "grip", "action"};
-struct BenchWords { const char* Name, * Plus, * Minus; };
-constexpr BenchWords BenchSays[2][SlotCount] = {{{"Long barrel", "Hits farther away", "Slower to raise"}, {"Tall sight", "Faster on the mark", "Wide from the hip"}, {"Long magazine", "More rounds", "Slower to load"}, {"Broad grip", "Kicks less", "Slower to draw"}, {"Light action", "Fires faster", "Kicks more"}},
-	{{"Silencer", "Hardly heard", "Hits less hard"}, {"Fine sight", "Steady far away", "Slower to aim"}, {"Quick magazine", "Loads faster", "Fewer rounds"}, {"Slim grip", "Steady on the run", "Kicks more"}, {"Heavy action", "Hits harder", "Fires slower"}}}; // the words of Docs/PHASE4_STEP2.md section 4, until Core/NRParts.h has them
-constexpr BenchWords ShortBarrel = {"Short barrel", "Quick in the hand", "Hits less far"}, HardShells = {"Strong shells", "Hits harder", "Fewer spare rounds"}, Telescope = {"Telescope", "Shows far things close", "Slower to aim"};
-inline const BenchWords& Says(int Gun, int Slot, int Kind) { if (Slot == SlotBarrel && Kind == 2 && Gun != 4 && Gun != 5 && Gun != 7 && Gun != 10) return ShortBarrel; if (Slot == SlotSight && Kind == 2 && Gun == 12) return Telescope; if (Slot == SlotMagazine && Kind == 1 && (Gun == 0 || Gun == 6)) return HardShells; return BenchSays[std::clamp(Kind, 1, 2) - 1][std::clamp(Slot, 0, int(SlotCount) - 1)]; }
+using BenchWords = nr::PartWords;
+constexpr BenchWords Telescope = {"Telescope", "Shows far things close", "Slower to aim"};
+inline const BenchWords& Says(int Gun, int Slot, int Kind) { if (Gun < nr::GunCount) return nr::PartSays(nr::GunFrom(Gun), Slot, Kind); if (Slot == SlotBarrel && Kind == 2 && Gun != 10) return nr::ShortBarrelText; if (Slot == SlotSight && Kind == 2 && Gun == 12) return Telescope; return nr::PartTexts[std::clamp(Kind, 1, 2) - 1][std::clamp(Slot, 0, int(SlotCount) - 1)]; } // the guns the rules do not know yet have words of the same kind
 struct BenchCard { float On = 0, A = 0, X = .5f, Y = .5f; int Slot = 0, Gun = 0, Kind = 1; bool bDone = false; bool bOpen = false; int Work = -1; double T = 0; }; // On: he works at the bench, nothing else is told meanwhile. bOpen, Work, T: for the sounds: the slot he works on, or -1, and the moment of it. A: how much of it is seen. X Y: where in the picture, 0..1
 inline BenchCard Card_; // NRScreenHud.h draws it
 
@@ -27,7 +26,8 @@ inline Piece PieceOf(const char* View, int Gun) {
 	if (!std::strncmp(T, "new_", 4)) { P.Kind = 1; T += 4; } else if (!std::strncmp(T, "two_", 4)) { P.Kind = 2; T += 4; }
 	for (int K = 0; K < SlotCount; ++K) if (!std::strcmp(T, SlotNames[K])) P.Slot = K; if (!std::strcmp(T, "stock")) P.Slot = SlotGrip; if (!std::strcmp(T, "front")) { P.Slot = SlotSight; P.bFront = true; } if (Gun < 4 && P.Slot < 0) { if (!std::strcmp(T, "cylinder") || !std::strcmp(T, "drum") || !std::strcmp(T, "rotor")) P.Slot = SlotMagazine; if ((Gun == 0 && !std::strcmp(T, "hammer")) || (Gun == 1 && !std::strcmp(T, "slide")) || (Gun > 1 && !std::strcmp(T, "bolt"))) P.Slot = SlotAction; if (!std::strcmp(T, "ejector")) P.Slot = SlotBarrel; } // the stock of a long gun is its grip, the bead at the muzzle belongs to the sight
 	return P; }
-inline int Fitted[GunCount][SlotCount] = {}; // what is on each gun, 0 to 2. So far only testers change it (nr.Bench, nr.Fit); the rules will say it with S.Fit
+inline int Fitted[GunCount][SlotCount] = {}; // what is on each gun, 0 to 2. Of the gun in his hands the rules say it with S.Fit, of the others with EOwn::Fitted
+inline bool bTryFit = false; // a tester has said it (nr.Bench, nr.Fit): the rules are not asked
 /** Whether there is a model of this kind. */
 inline bool Made(int Gun, int Slot, int Kind) { static int All[GunCount][SlotCount] = {}; static bool bKnown = false; if (!bKnown) { bKnown = true; for (int G = 0; G < GunCount; ++G) for (const char* V : Views) if (const Piece P = PieceOf(V, G); P.Slot >= 0) All[G][P.Slot] |= 1 << P.Kind; } return IsGun(Gun) && Slot >= 0 && Slot < SlotCount && (All[Gun][Slot] >> Kind & 1); }
 inline int Worn(int Gun, int Slot) { if (!IsGun(Gun)) return 0; const int K = Fitted[Gun][Slot]; return K && Made(Gun, Slot, K) ? K : 0; }

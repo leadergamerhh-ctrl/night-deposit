@@ -13,7 +13,7 @@ constexpr double ToolStays[8] = {1.5, 5, 11, 9, 1.5, .8, 8, 1.5}; // seconds it 
 
 inline int TryWork = 0; inline double TryBusy = 0; // nr.Work of the tester: he does this job (number in nr::EDo), held still at this part of it
 inline int TryGun = -1; // nr.Gun of the tester: this one is shown in place of the gun of the rules
-inline int HeldGun(int G) { return TryGun >= 0 ? TryGun : std::clamp(G, 0, 3); }
+inline int HeldGun(int G) { return TryGun >= 0 ? TryGun : int(nr::GunFrom(G)); }
 
 inline Quat EyeTurn(const nrt::Sight& E) { return Quat::Turned(E.Pitch, E.Yaw, -E.Roll); } // of the browser's world: x east, y up, z south
 
