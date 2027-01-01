@@ -322,7 +322,8 @@ STORES = (("Tools", -68.94, -20.2, 180, ((-2.4, 1.5, 2.5, 13, 6), (.6, 1.3, 2.4,
           ("Guns", -64.94, -56.44, 180, ((.05, .40, 2.08, 5, 4), (0, .05, 1.75, 2.2, 3)), (-67.94, -68.44)),
           ("Scrap", 62.94, -41.32, -90, ((-1.2, 2.4, 3.05, 26, 8), (1.2, 2.2, 3.05, 26, 8), (.1, 4.2, 2.9, 20, 7)), (62.94, -44.32)),
           ("Coats", 24, -20.2, 180, ((-3.6, 2.6, 2.40, 10, 7), (.1, 2.9, 2.40, 10, 7), (-.2, 5.5, 2.2, 6, 5), (-5.0, 5.2, 2.5, 6, 4.5), (.25, .45, 2.5, 8, 4), (-2.4, .3, 2.7, 4, 4), (-2.7, 9.2, 2.1, 11, 6)), (24, -20.2)),
-          ("Radio", 26, 48.24, 180, ((-2.4, 1.5, 2.6, 12, 6), (-.2, 1.9, 2.5, 13, 7), (2.0, 1.9, 2.5, 13, 7), (3.9, 1.9, 2.5, 9, 6), (1.6, .45, 2.5, 6, 4), (-2.4, -.25, 2.7, 4, 4)), (26, 48.24)))  # Ackerly, step 3: Art/coats.py
+          ("Radio", 26, 48.24, 180, ((-2.4, 1.5, 2.6, 12, 6), (-.2, 1.9, 2.5, 13, 7), (2.0, 1.9, 2.5, 13, 7), (3.9, 1.9, 2.5, 9, 6), (1.6, .45, 2.5, 6, 4), (-2.4, -.25, 2.7, 4, 4)), (26, 48.24)),
+          ("Box", 13.7, 0, 0, ((0, .10, 1.98, 1.8, 2.0), (0, .66, 1.80, .8, 1.4), (0, -.95, 2.0, 2.2, 3)), (13.7, 0)))  # the ticket box: Art/ticketbox.py. Ackerly, step 3: Art/coats.py
 FURS = [(-6.08, y, 2.06, n) for y, n in ((4.15, "SM_Fur_Mink"), (4.80, "SM_Fur_Fox"), (5.45, "SM_Fur_Mink"), (6.10, "SM_Fur_Fox"))]   # as HOOKS in Art/coats.py
 
 
@@ -335,7 +336,7 @@ STEP3 = bool(os.environ.get("NR_STEP3"))  # for testers: the stores of step 3 st
 
 def there(name, d=None):
     """A store of step 3 comes as soon as the map knows its room (Art/district.py, STEP3); before that he would run into an old stoop nobody sees."""
-    return name not in ("Coats", "Hardware", "Radio") or STEP3 or any(b.get("room") == {"Radio": "coats"}.get(name, name.lower()) for b in (d or load())["buildings"])
+    return name not in ("Coats", "Hardware", "Radio", "Box") or STEP3 or any(b.get("room") == {"Radio": "coats", "Box": "coats"}.get(name, name.lower()) for b in (d or load())["buildings"])
 
 
 HARDWARE = ("Hardware", -68.94, -20.2, 180, ((-3.1, 2.6, 2.5, 12, 7), (1.6, 2.65, 2.5, 14, 7.5), (-3.1, 5.6, 2.5, 9, 6), (1.3, 5.35, 2.5, 13, 7), (1.6, .45, 2.45, 7, 4), (-2.4, -.25, 2.7, 4, 4), (-2.7, 9.2, 2.1, 11, 6)), (-68.94, -20.2))  # the same shop as a real room: Art/hardware.py
@@ -344,6 +345,17 @@ PIECES = ((-.15, 5.36, 180, "SM_Hard_Till"), (1.62, 5.38, 172, "SM_Hard_Box"), (
 
 BACKS = (("Hardware", -66.54, -32.2, 0, "E"), ("Coats", 26.4, -32.2, 0, "G"), ("Radio", 28.4, 36.24, 0, "I"), ("Scrap", 69.0, -37.32, 180, "J"))   # the four back doors, PLACES in Art/backdoors.py, and the letter of the door for Game/NRTownHome.cpp
 SHELF = ((-.27, .98, .665), (.27, .98, .665), (-.27, .98, 1.165), (.27, .98, 1.165))
+
+
+DOG = (78.0, -43.4)                                       # where he lies, DogAt in Core/NRStores.h; the ring of his chain is in the wall of the garage
+
+
+def dog_things(d=None):
+    """The dog of the salvage yard in his parts, and what lies round him: Art/dog.py. Game/NRTownDog.cpp moves the parts; here they only have to stand somewhere."""
+    if not there("Coats", d): return []
+    one = lambda n, tag: put(f"SM_Dog_{n}", *DOG, .3, 0, tags=("NRDog", tag))
+    out = [one(n, n) for n in ("Body", "Neck", "Head", "Lids", "Jaw", "Tail", "Tip", "Sausage")] + [one(n, f"{n}{k}") for n in ("Arm", "Fore", "Paw", "Thigh", "Shank", "Foot") for k in (0, 1)] + [one("Chain", f"Link{k}") for k in range(16)]
+    return out + [put("SM_Dog_Yard", 74.96, -43.4, 0, 0, tags=("NRDogYard",)), put("SM_Dog_Sack", *DOG, .012, 20, tags=("NRDogYard",))]
 
 
 def at_back(k, x, y):
@@ -397,6 +409,10 @@ def home_things(man, always=False):
         show("SM_Wash", *WASH, 0, 0, "W1"); show("SM_Wash_Lit", *WASH, 0, 0, "W2"); show("SM_Wash_Shut", *WASH, 0, 0, "W1", "Only")
         for k, (x, y, z, n) in enumerate(FURS if there("Coats") else ()): show(n, 24 - x, -20.2 - y, z, 270, f"F{k + 1}")  # the four furs of Ackerly go one by one
         for k, (x, y, a, n) in enumerate(PIECES if there("Hardware") else ()): show(n, -68.94 - x, -20.2 - y, 1.045, 180 + a, f"D{k + 1}")  # the till and three boxes of Canal Hardware
+        for k, q in enumerate(q for q in load()["props"] if q["n"] == "SM_Newsstand"):  # the boards of the newsstands, after one at night
+            for s, n in ((1, "Shut"), (2, "Pried")): show(f"SM_News_{n}", q["x"], q["y"], 0, q["yaw"], f"Q{s}", "Only")
+        if there("Box"):
+            out.append(put("SM_Ticket_Booth", 13.7, 0, 0, 0, tags=("NRBack",))); out.append(put("SM_Ticket_Roll", 13.7, 0, 0, 0, tags=("NRBack",))); show("SM_Ticket_Money", 13.7, 0, 0, 0, "M1")
         for k, (n, x, y, a, w) in enumerate(BACKS if there("Coats") else ()):
             out.append(put(f"SM_Back_{n}_Frame", x, y, 0, a, tags=("NRBack",))); show(f"SM_Back_{n}_Awake", x, y, 0, a, f"N{k}")
             for s, v in enumerate(("Shut", "Pried", "Open")): show(f"SM_Back_{n}_{v}", x, y, 0, a, f"{w}{s}", "Only")
@@ -452,6 +468,7 @@ def town_lights(d):
             if o["kind"] in ("room", "sign", "neon") and abs(o["x"] - COMET[1]) < 5 and -1.5 < o["y"] - COMET[2] < 4.2 and o["z"] < 4: o["store"] = len(STORES)
         out.append(dict(x=-66.54, y=-20.30, z=1.98, color=(1, .74, .46), cd=2.6, radius=3, kind="room", far=40, store=0, when="Shut"))  # the globe over the door of the hardware shop, on the card "Closed"
         out += [dict(x=COMET[1] + u, y=COMET[2] + v, z=z, color=(1, .66, .34), cd=cd, radius=r, kind="room", far=40, store=len(STORES), when="Shut") for u, v, z, cd, r in COMET[4]]
+        if there("Coats", d): out.append(dict(x=75.75, y=-43.4, z=1.9, color=(1, .70, .40), cd=16, radius=7.5, kind="sign", far=45))  # over the name of the dog
         if there("Coats", d):  # the back doors: the lamp beside each, the bulb in the two store rooms, and the window over the door once somebody is awake
             for k in range(4):
                 (x, y), (u, v) = at_back(k, -.86, -.62), at_back(k, 0, -.70)

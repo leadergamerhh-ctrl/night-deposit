@@ -1920,6 +1920,336 @@
    ],
    "bytes": 749228
   },
+  "SM_Dog_Arm": {
+   "set": "dog",
+   "tris": 560,
+   "lo": [
+    -0.0585,
+    -0.0678,
+    -0.1937
+   ],
+   "hi": [
+    0.0588,
+    0.1054,
+    0.1093
+   ],
+   "materials": [
+    "M_TwnDogBlack"
+   ],
+   "bytes": 33148
+  },
+  "SM_Dog_Body": {
+   "set": "dog",
+   "tris": 3440,
+   "lo": [
+    -0.146,
+    -0.5932,
+    -0.1789
+   ],
+   "hi": [
+    0.1459,
+    0.1324,
+    0.1515
+   ],
+   "materials": [
+    "M_TwnDogBlack",
+    "M_TwnDogTan"
+   ],
+   "bytes": 182508
+  },
+  "SM_Dog_Chain": {
+   "set": "dog",
+   "tris": 700,
+   "lo": [
+    -0.1345,
+    -0.0126,
+    -0.0124
+   ],
+   "hi": [
+    0.1337,
+    0.0126,
+    0.0124
+   ],
+   "materials": [
+    "M_BldRust",
+    "M_Chrome"
+   ],
+   "bytes": 30220
+  },
+  "SM_Dog_Foot": {
+   "set": "dog",
+   "tris": 540,
+   "lo": [
+    -0.0476,
+    -0.121,
+    -0.1423
+   ],
+   "hi": [
+    0.0476,
+    0.0296,
+    0.013
+   ],
+   "materials": [
+    "M_TwnDogTan",
+    "M_PR_Ink"
+   ],
+   "bytes": 34940
+  },
+  "SM_Dog_Fore": {
+   "set": "dog",
+   "tris": 520,
+   "lo": [
+    -0.0396,
+    -0.0563,
+    -0.2594
+   ],
+   "hi": [
+    0.0396,
+    0.0475,
+    0.0498
+   ],
+   "materials": [
+    "M_TwnDogTan",
+    "M_TwnDogBlack"
+   ],
+   "bytes": 32972
+  },
+  "SM_Dog_Head": {
+   "set": "dog",
+   "tris": 2960,
+   "lo": [
+    -0.1104,
+    -0.2445,
+    -0.0641
+   ],
+   "hi": [
+    0.1104,
+    0.068,
+    0.108
+   ],
+   "materials": [
+    "M_TwnDogBlack",
+    "M_TwnDogTan",
+    "M_PR_Ink",
+    "M_TwnDogEye",
+    "M_BldChina"
+   ],
+   "bytes": 122796
+  },
+  "SM_Dog_Jaw": {
+   "set": "dog",
+   "tris": 612,
+   "lo": [
+    -0.0438,
+    -0.1629,
+    -0.0507
+   ],
+   "hi": [
+    0.0439,
+    0.0089,
+    0.0183
+   ],
+   "materials": [
+    "M_TwnDogTan",
+    "M_TwnDogTongue",
+    "M_BldChina"
+   ],
+   "bytes": 37564
+  },
+  "SM_Dog_Lids": {
+   "set": "dog",
+   "tris": 476,
+   "lo": [
+    -0.0475,
+    -0.1117,
+    0.0225
+   ],
+   "hi": [
+    0.0475,
+    -0.0835,
+    0.0495
+   ],
+   "materials": [
+    "M_TwnDogBlack",
+    "M_PR_Ink"
+   ],
+   "bytes": 26412
+  },
+  "SM_Dog_Neck": {
+   "set": "dog",
+   "tris": 2620,
+   "lo": [
+    -0.1024,
+    -0.207,
+    -0.1389
+   ],
+   "hi": [
+    0.1023,
+    0.1587,
+    0.2432
+   ],
+   "materials": [
+    "M_TwnDogBlack",
+    "M_BldHide",
+    "M_Brass",
+    "M_Chrome"
+   ],
+   "bytes": 118652
+  },
+  "SM_Dog_Paw": {
+   "set": "dog",
+   "tris": 538,
+   "lo": [
+    -0.0476,
+    -0.101,
+    -0.0624
+   ],
+   "hi": [
+    0.0476,
+    0.0249,
+    0.0171
+   ],
+   "materials": [
+    "M_TwnDogTan",
+    "M_PR_Ink"
+   ],
+   "bytes": 34940
+  },
+  "SM_Dog_Sack": {
+   "set": "dog",
+   "tris": 2640,
+   "lo": [
+    -0.6876,
+    -0.4559,
+    0.0021
+   ],
+   "hi": [
+    0.6913,
+    0.4559,
+    0.0528
+   ],
+   "materials": [
+    "M_TwnSack",
+    "M_TwnBlanketRed"
+   ],
+   "bytes": 85980
+  },
+  "SM_Dog_Sausage": {
+   "set": "dog",
+   "tris": 420,
+   "lo": [
+    -0.0285,
+    -0.1214,
+    -0.0294
+   ],
+   "hi": [
+    0.0289,
+    0.1411,
+    0.0308
+   ],
+   "materials": [
+    "M_TwnSausage",
+    "M_BldCreamInk"
+   ],
+   "bytes": 26796
+  },
+  "SM_Dog_Shank": {
+   "set": "dog",
+   "tris": 480,
+   "lo": [
+    -0.0446,
+    -0.0442,
+    -0.1486
+   ],
+   "hi": [
+    0.045,
+    0.1781,
+    0.0551
+   ],
+   "materials": [
+    "M_TwnDogBlack",
+    "M_TwnDogTan"
+   ],
+   "bytes": 31884
+  },
+  "SM_Dog_Tail": {
+   "set": "dog",
+   "tris": 460,
+   "lo": [
+    -0.0304,
+    -0.0497,
+    -0.1461
+   ],
+   "hi": [
+    0.0309,
+    0.1427,
+    0.0502
+   ],
+   "materials": [
+    "M_TwnDogBlack"
+   ],
+   "bytes": 40428
+  },
+  "SM_Dog_Thigh": {
+   "set": "dog",
+   "tris": 640,
+   "lo": [
+    -0.0771,
+    -0.1322,
+    -0.2266
+   ],
+   "hi": [
+    0.0769,
+    0.1052,
+    0.1072
+   ],
+   "materials": [
+    "M_TwnDogBlack"
+   ],
+   "bytes": 35564
+  },
+  "SM_Dog_Tip": {
+   "set": "dog",
+   "tris": 560,
+   "lo": [
+    -0.0266,
+    -0.0369,
+    -0.2064
+   ],
+   "hi": [
+    0.0269,
+    0.0999,
+    0.0389
+   ],
+   "materials": [
+    "M_TwnDogBlack"
+   ],
+   "bytes": 46540
+  },
+  "SM_Dog_Yard": {
+   "set": "dog",
+   "tris": 1098,
+   "lo": [
+    -0.0242,
+    -0.4,
+    0.0
+   ],
+   "hi": [
+    0.57,
+    0.7685,
+    2.0916
+   ],
+   "materials": [
+    "M_Iron",
+    "M_BldGalv",
+    "M_BldVitro",
+    "M_BldRedSeat",
+    "M_BldBulb",
+    "M_BldOak",
+    "M_BldChina"
+   ],
+   "bytes": 51628
+  },
   "SM_Door_Back": {
    "set": "shop",
    "tris": 5060,
@@ -3891,6 +4221,56 @@
    ],
    "bytes": 141724
   },
+  "SM_News_Pried": {
+   "set": "ticketbox",
+   "tris": 1332,
+   "lo": [
+    -1.25,
+    -0.8052,
+    1.002
+   ],
+   "hi": [
+    1.25,
+    -0.526,
+    2.3364
+   ],
+   "materials": [
+    "M_BldVitro",
+    "M_PaintGreen",
+    "M_Iron",
+    "M_TwnSplinter",
+    "M_BldOak",
+    "M_Brass",
+    "M_Chrome",
+    "M_BldChina",
+    "M_BldRedSeat"
+   ],
+   "bytes": 57132
+  },
+  "SM_News_Shut": {
+   "set": "ticketbox",
+   "tris": 1336,
+   "lo": [
+    -1.25,
+    -0.6,
+    1.002
+   ],
+   "hi": [
+    1.25,
+    -0.526,
+    2.3
+   ],
+   "materials": [
+    "M_BldVitro",
+    "M_PaintGreen",
+    "M_Iron",
+    "M_Brass",
+    "M_Chrome",
+    "M_BldChina",
+    "M_BldRedSeat"
+   ],
+   "bytes": 50108
+  },
   "SM_Nook_Awning": {
    "set": "nooks",
    "tris": 9032,
@@ -5515,6 +5895,47 @@
    ],
    "bytes": 52860
   },
+  "SM_Store_Box_Open": {
+   "set": "ticketbox",
+   "tris": 228,
+   "lo": [
+    -0.47,
+    -0.22,
+    1.02
+   ],
+   "hi": [
+    -0.19,
+    -0.03,
+    1.41
+   ],
+   "materials": [
+    "M_Iron",
+    "M_Brass",
+    "M_BldChina",
+    "M_BldBoard"
+   ],
+   "bytes": 23452
+  },
+  "SM_Store_Box_Shut": {
+   "set": "ticketbox",
+   "tris": 212,
+   "lo": [
+    -0.53,
+    -0.267,
+    1.02
+   ],
+   "hi": [
+    0.53,
+    0.0126,
+    2.12
+   ],
+   "materials": [
+    "M_BldLinen",
+    "M_BldChina",
+    "M_BldRedSeat"
+   ],
+   "bytes": 23884
+  },
   "SM_Store_Coats_Open": {
    "set": "coats",
    "tris": 1534,
@@ -5993,6 +6414,82 @@
     "M_TwnBand"
    ],
    "bytes": 31196
+  },
+  "SM_Ticket_Booth": {
+   "set": "ticketbox",
+   "tris": 2646,
+   "lo": [
+    -0.636,
+    -0.385,
+    0.0
+   ],
+   "hi": [
+    3.3,
+    0.86,
+    2.83
+   ],
+   "materials": [
+    "M_BldVitro",
+    "M_BldVitroRed",
+    "M_BldGold",
+    "M_BldBoard",
+    "M_PR_Ink",
+    "M_Brass",
+    "M_NeonRed",
+    "M_NeonAmber",
+    "M_BldVelvet",
+    "M_BldRoom",
+    "M_BldWalnut",
+    "M_BldOak",
+    "M_BldBulb",
+    "M_BldChina",
+    "M_BldLinen",
+    "M_BldRedSeat"
+   ],
+   "bytes": 98284
+  },
+  "SM_Ticket_Money": {
+   "set": "ticketbox",
+   "tris": 534,
+   "lo": [
+    -0.45,
+    -0.03,
+    1.011
+   ],
+   "hi": [
+    0.2661,
+    0.7582,
+    1.09
+   ],
+   "materials": [
+    "M_Iron",
+    "M_TwnNote",
+    "M_BldLinen",
+    "M_TwnCopper",
+    "M_Chrome"
+   ],
+   "bytes": 31020
+  },
+  "SM_Ticket_Roll": {
+   "set": "ticketbox",
+   "tris": 232,
+   "lo": [
+    0.2,
+    -0.27,
+    1.02
+   ],
+   "hi": [
+    0.46,
+    -0.04,
+    1.195
+   ],
+   "materials": [
+    "M_BldVitroRed",
+    "M_Chrome",
+    "M_BldRedSeat",
+    "M_PaintGreen"
+   ],
+   "bytes": 23084
   },
   "SM_TrainCar": {
    "set": "city",
@@ -6832,6 +7329,17 @@
    "metallic": 0,
    "glow": 0
   },
+  "M_BldCreamInk": {
+   "texture": null,
+   "color": [
+    0.46,
+    0.4,
+    0.28
+   ],
+   "roughness": 0.6,
+   "metallic": 0,
+   "glow": 0
+  },
   "M_BldCurtain": {
    "texture": null,
    "color": [
@@ -6951,6 +7459,17 @@
    ],
    "roughness": 0.42,
    "metallic": 0.35,
+   "glow": 0
+  },
+  "M_BldHide": {
+   "texture": null,
+   "color": [
+    0.16,
+    0.062,
+    0.022
+   ],
+   "roughness": 0.45,
+   "metallic": 0,
    "glow": 0
   },
   "M_BldLeaf": {
@@ -8883,6 +9402,17 @@
    "metallic": 0,
    "glow": 0
   },
+  "M_TwnBlanketRed": {
+   "texture": null,
+   "color": [
+    0.1,
+    0.018,
+    0.014
+   ],
+   "roughness": 0.97,
+   "metallic": 0,
+   "glow": 0
+  },
   "M_TwnBox": {
    "texture": null,
    "color": [
@@ -9010,6 +9540,50 @@
    "metallic": 0,
    "glow": 0.9
   },
+  "M_TwnDogBlack": {
+   "texture": null,
+   "color": [
+    0.022,
+    0.018,
+    0.016
+   ],
+   "roughness": 0.62,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnDogEye": {
+   "texture": null,
+   "color": [
+    0.55,
+    0.3,
+    0.06
+   ],
+   "roughness": 0.12,
+   "metallic": 0,
+   "glow": 0.5
+  },
+  "M_TwnDogTan": {
+   "texture": null,
+   "color": [
+    0.2,
+    0.095,
+    0.035
+   ],
+   "roughness": 0.72,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnDogTongue": {
+   "texture": null,
+   "color": [
+    0.34,
+    0.085,
+    0.075
+   ],
+   "roughness": 0.35,
+   "metallic": 0,
+   "glow": 0
+  },
   "M_TwnDust": {
    "own": true
   },
@@ -9123,6 +9697,17 @@
    "metallic": 0,
    "glow": 0
   },
+  "M_TwnNote": {
+   "texture": null,
+   "color": [
+    0.085,
+    0.115,
+    0.055
+   ],
+   "roughness": 0.85,
+   "metallic": 0,
+   "glow": 0
+  },
   "M_TwnPaper": {
    "texture": null,
    "color": [
@@ -9198,11 +9783,22 @@
   "M_TwnSack": {
    "texture": null,
    "color": [
-    0.19,
-    0.145,
-    0.085
+    0.06,
+    0.052,
+    0.042
    ],
-   "roughness": 0.95,
+   "roughness": 0.97,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnSausage": {
+   "texture": null,
+   "color": [
+    0.24,
+    0.06,
+    0.03
+   ],
+   "roughness": 0.25,
    "metallic": 0,
    "glow": 0
   },
