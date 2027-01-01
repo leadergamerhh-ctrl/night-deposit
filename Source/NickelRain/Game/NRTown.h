@@ -75,7 +75,9 @@ private:
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Perches;
 	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> Gloom;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> WayParts; // the ladder to the skylight, the grate in the pavement and its lid
-	float LidUp = 0.f;
+	float LidUp = 0.f, CaseOpen = 0.f;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> FindParts; // what the secrets of the town talk about
+	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> FindLights;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Wheel;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> RainNear;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> RainFar;
@@ -104,6 +106,7 @@ private:
 	void Light();
 	void ShowCurrent(const nrg::Moment& M);
 	void ShowWays(const nrg::Moment& M);
+	void ShowFinds(const nrg::Moment& M);
 	void ShowSignals(const nrg::Moment& M);
 	void ChooseShadows(const nrg::Moment& M);
 	UStaticMesh* Mesh(const FString& Name, const TCHAR* Folder);

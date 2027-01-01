@@ -114,7 +114,7 @@ UPointLightComponent* ANRTown::Bulb(const FLinearColor& Colour, float Candela, f
 TArray<FString> ANRTown::Wanted()
 {
 	TArray<FString> L;
-	for (const TCHAR* N : {TEXT("SM_RainColumn"), TEXT("SM_Splash"), TEXT("SM_Puff"), TEXT("SM_Horse"), TEXT("SM_Horse_Broken"), TEXT("SM_SteeringWheel"), TEXT("SM_TrainCar"), TEXT("SM_Shutter_Slat"), TEXT("SM_Shutter_Foot"), TEXT("SM_Shutter_Frame"), TEXT("SM_Shop_Card"), TEXT("SM_Perch"), TEXT("SM_Way_Ladder"), TEXT("SM_Way_GrateFrame"), TEXT("SM_Way_GrateLid"), TEXT("SM_TestCone"), TEXT("SM_TestTarget"),
+	for (const TCHAR* N : {TEXT("SM_RainColumn"), TEXT("SM_Splash"), TEXT("SM_Puff"), TEXT("SM_Horse"), TEXT("SM_Horse_Broken"), TEXT("SM_SteeringWheel"), TEXT("SM_TrainCar"), TEXT("SM_Shutter_Slat"), TEXT("SM_Shutter_Foot"), TEXT("SM_Shutter_Frame"), TEXT("SM_Shop_Card"), TEXT("SM_Perch"), TEXT("SM_Find_Watch"), TEXT("SM_Find_Phone"), TEXT("SM_Find_Letter"), TEXT("SM_Find_Chalk"), TEXT("SM_Find_Clock"), TEXT("SM_Find_ClockDoor"), TEXT("SM_Find_HandH"), TEXT("SM_Find_HandM"), TEXT("SM_Way_Ladder"), TEXT("SM_Way_GrateFrame"), TEXT("SM_Way_GrateLid"), TEXT("SM_TestCone"), TEXT("SM_TestTarget"),
 		TEXT("MI_Twn_VhBeam"), TEXT("MI_Twn_VhLens"), TEXT("MI_Twn_VhPark"), TEXT("MI_Twn_VhTail"), TEXT("MI_Twn_VhBeacon"), TEXT("M_TwnSmoke"), TEXT("M_TwnPaneRain"), TEXT("M_TwnMeasure")}) L.Add(FString::Printf(TEXT("Town/%s"), N));
 	for (const nrt::CarParts& P : nrt::Models)
 		for (const char* N : {*P.Body ? P.Body : P.Whole, P.FrontWheel, P.BackWheel}) // the whole car is only for a map without the body
@@ -176,6 +176,7 @@ void ANRTown::Show(const nrg::Moment& M)
 	ShowStorm(M);
 	ShowCurrent(M);
 	ShowWays(M);
+	ShowFinds(M);
 	ShowHome(M);
 	ShowRain(M);
 	ShowSignals(M);

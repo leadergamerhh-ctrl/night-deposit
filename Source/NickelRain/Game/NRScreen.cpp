@@ -258,7 +258,7 @@ void ANRScreen::Begin(const FNRParts& All)
 	nrs::Whole& W = In->All;
 	W.Open.bFilm = Film != nullptr;
 	W.Hud.bAlone = !Parts->Sound;
-	W.Hud.Secret = [this](int I) { const nr::Drive* D = Parts->Game->World.Streets(); return std::string(D && I >= 0 && I < int(std::size(D->Secrets)) ? D->Secrets[I].Text : ""); };
+	W.Hud.Secret = [this](int I) { const nr::Drive* D = Parts->Game->World.Streets(); return std::string(D && I >= 0 && I < int(std::size(D->Secrets)) ? D->Secrets[I].Name + std::string("|") + D->Secrets[I].Text : ""); };
 	W.Menu.Leave = [this] { if (Parts->Player) Parts->Player->Quit(); };
 	const TWeakPtr<FNRScreenInside> Weak = In;
 	W.P.Measure = [Weak](nrs::EFont F, int Size, const std::string& Text)
@@ -374,6 +374,7 @@ static FAutoConsoleCommand GoWanted(TEXT("nr.Wanted"), TEXT("the hunt begins"), 
 static FAutoConsoleCommand GoWave(TEXT("nr.Wave"), TEXT("number: this wave is called out now"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("wave ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoPush(TEXT("nr.Push"), TEXT("[1: without the page] enough bags are in the car and it rolls in: the last push"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("push ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoPost(TEXT("nr.Post"), TEXT("number: the marksman goes to this place"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("post ") + FString::Join(A, TEXT(" ")); }));
+static FAutoConsoleCommand GoFind(TEXT("nr.Find"), TEXT("number 0 to 4: this secret of the town is found now; the second one rings instead"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("find ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoTruck(TEXT("nr.Truck"), TEXT("the car he sits in becomes a truck"), FConsoleCommandDelegate::CreateLambda([] { GoTo = TEXT("truck"); }));
 static FAutoConsoleCommand GoRoof(TEXT("nr.Roof"), TEXT("the two nearest officers climb to the skylight now"), FConsoleCommandDelegate::CreateLambda([] { GoTo = TEXT("roof"); }));
 static bool bUnhurt = false, bFrail = false; // nr.Safe: he and his crew keep their health, to look at something in peace. nr.Frail: every hit fells one of them, to see a job lost
@@ -473,6 +474,7 @@ void ANRScreen::Show(const nrg::Moment& M)
 		}
 		else if (L[0] == TEXT("wave")) { if (nr::Job* J = G.World.Rules()) { if (!J->Loud()) J->GoLoud(1); J->Wave = FMath::Max(0, int32(N(1)) - 1); J->Phase = nr::EWave::Pause; J->PhaseLeft = .1f; } }
 		else if (L[0] == TEXT("push")) { if (nr::Job* J = G.World.Rules()) { if (!J->Loud()) J->GoLoud(1); for (int32 K = J->BagsLoaded(); K < J->T.BagsNeeded; ++K) { nr::LootBag B; B.Id = 9000 + K; B.At = J->CarAt; B.bLoaded = true; J->Bags.push_back(B); } J->bPage = N(1) == 0.f; J->bCarInAlley = true; J->CarAt = nr::jobmap::CarAlley; J->Car = nr::ECarState::Coming; J->CarIn = nr::Job::CarRoll + 1.f; } }
+		else if (L[0] == TEXT("find")) { nr::Drive& R = *G.World.Streets(); const int32 K = FMath::Clamp(int32(N(1)), 0, 4); if (K == 1) R.BoothRings = 16.f; else { R.Secrets[K].bFound = true; R.Say(nr::EDriveCue::SecretFound, K, R.Secrets[K].At); } }
 		else if (L[0] == TEXT("post")) { if (nr::Job* J = G.World.Rules()) for (nr::Cop& C : J->Cops) if (C.Kind == nr::EKind::Marksman && nr::Job::Fights(C)) { const std::vector<nr::Spot>& P = J->W.Posts(); const int32 K = FMath::Clamp(int32(N(1)), 0, int32(P.size()) - 1); C.At = C.Last = P[size_t(K)].At; C.Z = P[size_t(K)].Z; C.Face = P[size_t(K)].Face; C.Spot = K; } }
 		else if (L[0] == TEXT("truck")) { nr::Drive& X = const_cast<nr::Drive&>(D); if (X.Mine >= 0) X.Cars[size_t(X.Mine)].Model = nr::EAuto::Truck; } // to look out of its cab; the rules go on with it as with any other
 		else if (L[0] == TEXT("wanted")) { nr::Drive& X = const_cast<nr::Drive&>(D); X.Crime(nr::ECrime::RamPolice, X.Spot()); X.Heat = FMath::Max(X.Heat, 2); X.Known = 1.f; X.Unseen = X.Cool = 0.f; X.bSeen = true; X.LastSeen = X.Spot(); } // also when nobody was near
