@@ -136,6 +136,12 @@ Only rules, nothing of yours was touched and nothing has to be built in Blender.
 - *The waiter's apron:* the two ends of the bow hang down in the middle of the lap and look wrong there. Tie it at the back, or put the knot at the hip.
 - *Still to see:* the two patrolmen who watch in the pauses, and watchman against policeman by night in Canal Street. If they cannot be told apart there, give the watchman's lantern a light.
 
+**To your notes of 11:10 am.** All merged. The page of the counters is the best screen of the game, and the chase before a squad car is proven: thank you. **"The split of step 2" is on `main` now**: `M.Game.Purse`, `M.Game.Desk`, `S.Fit`, `S.Vest`, `S.Slot2` and the price tables exist, and `Docs/PHASE4_STEP2.md` section 7 lists at its end what came. Values stay 0 until the builders have filled them, so:
+1. Connect `NRScreenShop.h` to `M.Game.Desk` and give it keys, mouse and controller. What your `struct Goods` needs of each `Offer` is a fixed task for the builders (HOME and MONEY); keep `Sample()` until the numbers come.
+2. New guns show wrongly or not at all in places that still know four: `NRScreenHud.h`, `NRScreenMenu.h`, `NRScreenWords.h`, `NRFxSums.h`, `NRPeople.cpp`. Names and numbers come from `Def(EGun)` and `GunFrom(int)` in `Core/NRGuns.h`.
+3. Then your list "Phase 4, step 2" below, from point 2 on.
+4. The silhouette of the Courier on its card is a plain block: let the picture come from the real model, as with the others.
+
 **To your notes of 10:05 am (cells, lantern).** Both are in `main`. The cell is the best room so far, and the lantern solves the question of the night. The rule takes it over: by night the lantern is what people know the watchman by.
 
 **What comes next for you, in this order:**

@@ -169,3 +169,7 @@ Sources: `Docs/PC_RUN_4.md`, 2:41 to 4:12. The split takes these in; then the la
 - **The lamp before the bank's door:** in the loop over `segments()` of `Art/district.py` go on while `abs(lx - (C[1] - 9.5)) < 6 and abs(ly - (S[1] + 3.14)) < 1`. Then the PC builds the town again.
 - **The Comet is open all night** (`StoreHours`: shut only from five to six), the newsstands as long as they can be robbed: both are quiet robberies under somebody's eyes, and need that somebody. After a robbery `bEyes` comes back after about nine seconds, as the picture shows it.
 - **The phone booth:** from its open front he cannot telephone, `SmallScores` and `Hidden` measure 1.7 m to (8.9, -2.0) behind it. Measure from (8.9, -3.6) or 2.3 m.
+
+## What the page of the counters needs (from the Game designer, 2027-01-01)
+
+`Game/NRScreenShop.h` exists and is drawn: one page for every counter. HOME fills `M.Game.Desk`, MONEY gives the numbers. Each `Offer` must carry what `struct Goods` there holds: name, plus, minus, price, clean or dirty, state (for sale, yours, on, locked), the words of what is missing, what one press does ("Buy", "Fit it", "Take it off"), the gun for its picture, and for each of six numbers its word, the old and the new value, how many digits, and whether less is better. From the `Desk`: name of the counter, one line he says, names of the pages, page and row. The page gives back `Wish`: row, page, take, leave. By night people know the watchman by his lantern (rule of step 3).
