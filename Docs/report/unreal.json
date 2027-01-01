@@ -1,5 +1,12 @@
 [
  {
+  "id": "backdoors",
+  "part": "Four back doors to break into",
+  "status": "working",
+  "now": "Every small shop you can rob at night has its back door now: Canal Hardware, Ackerly, Halloran and the scrapyard. Each can be shut, forced open or wide open, and you see the torn wood at the lock. Behind it are four things to take, and they go one by one. A window above the door lights up when somebody wakes. Halloran has an alarm bell, and its wire can be cut. You cannot break in yet: that comes when the other chat has the rules ready.",
+  "url": "/_blob/3db325d804c95a5e25ab00f699181617"
+ },
+ {
   "id": "radio",
   "part": "A radio and camera shop",
   "status": "working",
@@ -47,12 +54,5 @@
   "status": "working",
   "now": "Rough tires, a leather trunk, steel plates and two thick pipes now show on the car you drive, not only on the lift. Nothing blocks your view. Behind the garage stands a car wash with a neon sign. It will be yours to buy, and it makes dirty money clean. In the shooting lane three steel men fall over and stand up again. All of it is still hidden in the normal game.",
   "url": "/_blob/af2b280e6e684b81df8f73d196d9c774"
- },
- {
-  "id": "guns2",
-  "part": "Ten new guns, and pieces for all of them",
-  "status": "working",
-  "now": "All ten new guns can be held, aimed, loaded and carried. Since this morning the last six have pieces to put on at the workbench: barrels, sights, magazines and grips, 51 in all. The hunting rifle gets a telescope, but its glass is still black when you aim. You can not buy any of it yet.",
-  "url": "/_blob/67337a4a492b399a8910b020767516fb"
  }
 ]
