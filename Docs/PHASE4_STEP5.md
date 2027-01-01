@@ -279,3 +279,16 @@ PLAN has built the tables (`Core/NRRopewalk.h`, not on `main` yet) and walked th
 | Front door lies back | w 11.22 | as in the picture of the front |
 
 In the gray house please look above all at: the two stairs with a bag and with somebody coming the other way; the view from the gallery's rail into the hall; the strip behind the counter as a place to fight; the corridor in the cellar, which is the only way back while the day gate is shut.
+## 16. Changed after the gray house (5:55 pm Eastern). This counts before sections 5 and 15
+| What | Before | Now |
+|---|---|---|
+| Upper floor, west stairs, over the up lane (0.35-1.6, 7.45-11.65) | drawn as floor; the rules already had it open | open, with a rail 1.0 high at 0.35-1.6, 7.35-7.45 |
+| Upper floor, door of the trustees | 18.8, 4.525 | 16.4, 4.525: now the first door, on the alley side |
+| Upper floor, door of the secretary | 15.4, 6.075 | 16.8, 6.075: 3.15 m of blank wall before it |
+| Upper floor, east end of the corridor (22.0-22.65, 4.6-6.0) | cupboard 1.9 high | bench 0.5 high; a picture over it would help. Ground floor keeps its cupboard |
+| Ground floor, middle desk (5.2-6.6, 3.3-4.0) | 0.78 high | 1.1 high, all of it |
+| Ground floor, tall cupboard at the counter | none | 7.0-7.5, 4.75-5.6, 1.9 high; 0.75 m and more free between it and the desks |
+| Post of the crew behind the counter | 6.8, 4.95 | 6.4, 4.9 |
+| New covers | none | 4.85, 3.65; 6.95, 3.65; 7.85, 4.75 |
+| Cellar, under the west stairs | shut | open 1.65-2.85, 7.45-10.45; broom cupboard 2.4-2.85, 8.0-8.5, 1.9 high; shelf with buckets 1.65-2.1, 9.4-9.7, 1.5 high; he hides at 2.05, 10.08; sign BROOMS AND BUCKETS |
+Unchanged: stairs 2.5, rail 1.0, the surprise before the vault, all names, the order of doors and spots (new ones stand at the end).
