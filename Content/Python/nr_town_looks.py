@@ -207,7 +207,8 @@ def make(man, tex, stock):
         c = times(m, times(m, art.picture(m, "BaseMap", t["T_Brick_C"], "COLOR"), tint(m)), code(m, "brick", Seed=each(m, 0, .37), P=node(m, "WorldPosition")))
         feed(c, "BASE_COLOR")
         feed(times(m, art.picture(m, "RoughMap", t["T_Brick_R"], "MASKS"), scalar(m, "Roughness", 1.0), "R"), "ROUGHNESS")
-        feed(art.picture(m, "NormalMap", t["T_Brick_N"], "NORMAL"), "NORMAL")
+        flat = wire(art.picture(m, "NormalMap", t["T_Brick_N"], "NORMAL"), node(m, "LinearInterpolate", const_alpha=.5))  # half as deep: beside a lamp the edges of the bricks glared white
+        feed(wire(node(m, "Constant3Vector", constant=LC(0, 0, 1, 1)), flat, "B"), "NORMAL")
         nanite(m), copies(m)
 
     def neon(m, t):

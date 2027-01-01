@@ -692,7 +692,17 @@ Speed at 1920x1080, medium, loud job: alley 32.8 pictures a second, back room 32
 
 **Not run here:** `Tools/check_street.py` and `nr_town_check.py` need symbolic links, which Windows does not allow here. Please run them; your stand-in for Unreal now also needs `SpotLight`, `inner_cone_angle`, `outer_cone_angle` and `set_actor_rotation`.
 
-## Where I stopped (2026-12-31, 21:05 Eastern)
+### A fight from behind the gun (21:05 to 21:20)
+
+Looked at: the first shot picture by picture, a fight on the street, the first two waves from inside the shop.
+
+| What | Result |
+| --- | --- |
+| Loose arms in the picture | A partner who aims from right behind the shoulder showed only his hands and his gun. Whoever stands closer than 1.05 m with his head outside the view is no longer drawn (`ArmsOnly`, `NRPeopleShow.h`). The same fight again: no loose arms; the very same spot did not come up again |
+| Brick beside a lamp | The edges of the bricks glared white. The relief is half as deep now, the glare is gone |
+| Muzzle flash, case, loading, sight, wave card, gas | Right, nothing to repair |
+
+## Where I stopped (2026-12-31, 21:20 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

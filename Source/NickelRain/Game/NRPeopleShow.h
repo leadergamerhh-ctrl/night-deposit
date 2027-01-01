@@ -11,7 +11,7 @@
 namespace nrp {
 
 constexpr int MostBodies = 24, MostTorches = 3, MostFlying = 4; // the budget of Docs/UNREAL_GAME.md
-constexpr float FarOff = 85.f, TooClose = .4f, MaskOff = 45.f;
+constexpr float FarOff = 85.f, TooClose = .4f, ArmsOnly = 1.05f, MaskOff = 45.f;
 
 struct Wish { nrg::Person P; float D = 0.f; bool bSeat = false, bDrives = false, bDucks = false; V Eye; float CarYaw = 0.f, Steer = 0.f; int Key() const { return bSeat ? 30000 + P.Id : P.Key(); } }; // somebody who should be seen. D: metres from the eye, less through a scope and more behind the back
 
@@ -32,7 +32,7 @@ public:
 		for (One& O : All) { O.bMoved = false; if (!O.bUsed) continue; ++Turn; const Wish* W = nullptr; for (const Wish& X : Wishes) if (X.Key() == O.Key) { W = &X; break; } if (!W) continue; O.P = W->P; O.D = W->D; O.Rest += Dt; const float Every = O.D < 14.f ? 0.f : O.D < 35.f ? 1.f / 30.f : 1.f / 12.f;
 			if (O.bNew || (Dt > 0.f && O.Rest >= Every - .002f)) { O.Move.Rounds = O.Detail == 0 ? 3 : O.Detail == 1 ? 1 : 0; const float T = std::min(O.Rest, .12f); if (W->bSeat) O.Move.Seat(O.Key, W->P.Kind, W->Eye, W->CarYaw, W->Steer, W->bDrives, W->bDucks, O.bNew ? .5f : T); else O.Move.Step(W->P, O.bNew ? 0.f : T, M.View.Eye.X, M.View.Eye.Y, O.Dress.bHat && !O.Dress.WornCount); O.Rest = O.bNew ? .012f * float(Turn % 7) : 0.f; O.bMoved = true; O.bNew = false; O.ShownX = O.Move.X; O.ShownY = O.Move.Y; O.ShownZ = O.Move.Z; }
 			else if (!W->bSeat && Dt > 0.f) { O.ShownX = W->P.X; O.ShownY = W->P.Y; } // between two moves he still goes on
-			const V H = O.Move.World(O.Move.B.P[Head]); const nrt::Sight& E = M.View.Eye; O.bTooClose = std::hypot(H.X - E.X, H.Y - E.Y, H.Z - E.Z) < TooClose || nrs::Cinema::InTheWay(M, H.X, H.Y, O.P.Id == Mover::Himself); }
+			const V H = O.Move.World(O.Move.B.P[Head]); const nrt::Sight& E = M.View.Eye; const float Gap = std::hypot(H.X - E.X, H.Y - E.Y, H.Z - E.Z); const nr::Pt Front = nr::Heading(E.Yaw); O.bTooClose = Gap < TooClose || (Gap < ArmsOnly && (H.X - E.X) * Front.X + (H.Y - E.Y) * Front.Y < .3f * Gap) /* he stands beside or behind: only his arms would hang in the picture */ || nrs::Cinema::InTheWay(M, H.X, H.Y, O.P.Id == Mover::Himself); }
 		for (Loose& L : Flying) if (L.Age < 8.f && Dt > 0.f) Fall(L, Dt);
 		for (int& T : Torch) T = -1; std::vector<std::pair<float, int>> Lit; for (int I = 0; I < MostBodies; ++I) if (All[I].bUsed && All[I].Move.bTorchLit && !All[I].bSeat && All[I].D < 60.f) Lit.push_back({All[I].D, I}); std::sort(Lit.begin(), Lit.end()); for (size_t I = 0; I < Lit.size() && I < size_t(MostTorches); ++I) Torch[I] = Lit[I].second;
 	}
