@@ -2,10 +2,11 @@
 // Four things are laid over one another: the body (legs, hips, back), the arms, the gun, and what happens to him (kick, flinch, look, talk). A change of pose starts from wherever he is, never from a fixed pose.
 #pragma once
 #include "Game/NRPeopleMove.h"
+#include "Game/NRPeopleRooms.h"
 
 namespace nrp {
 
-enum class EHeld : uint8_t { None, Torch, Umbrella, Suitcase, Bag, Phone, Club, Cutters, Spanner, Grenade, Count };
+enum class EHeld : uint8_t { None, Torch, Umbrella, Suitcase, Bag, Phone, Club, Cutters, Spanner, Grenade, Paper, Count };
 struct Held { EHeld What = EHeld::None; Spot At; };
 
 // ---- what lies in a fist. A held thing has its grip at 0, z runs to the thumb, -y the way the fingers point
@@ -79,18 +80,23 @@ public:
 		const V At = Rz(Face) * (E0 * Scale); X = EyeAt.X - At.X; Y = EyeAt.Y - At.Y; Z = EyeAt.Z - At.Z;
 	}
 
-	// He sits at the counter or at the table of the cafe. Top and Board: what he sits on and what his arms lie on, from the floor he stands on. Cup: where his cup is, in his own frame, x to his left, y behind him. Fright: 0 to 1, hands up
-	void Sits(const nrg::Person& P, float Top, float Board, V Cup, bool bStool, bool bTalks, float Fright, float Dt) {
+	// He sits at the counter or at the table of the cafe, or reads the paper in an armchair. Fright: 0 to 1, hands up
+	void Sits(const nrg::Person& P, const SitAt& At, float Dt) {
+		const bool bStool = At.How == ESit::Stool, bChair = At.How == ESit::Armchair, bTalks = At.bTalks; const float Top = At.Top, Board = At.Board, Fright = At.Fright; const V Cup{At.CupX / Scale, At.CupY / Scale, 0.f};
 		if (!bSet) { Seed = unsigned(P.Id * 7 + int(P.Kind) * 3); Clock = float(Seed % 97) * .37f; bShe = P.Kind == nr::EKind::Woman || P.Kind == nr::EKind::Dot; } bSet = true; Main = EMain::Drive; Mixed = 1.f; Clock += Dt; Face = Round(P.Yaw + Pi); X = P.X; Y = P.Y; Z = P.Z; bGun = false; HoldCount = 0; Duck += (Fright - Duck) * Ease(7.f, Dt); const float S_ = 1.f / Scale, U = Duck;
 		const float Br = Wave(Clock / 3.9f), Look_ = Swing(Clock / 9.3f) * Smooth(-.1f, .6f, Swing(Clock / 14.f)), Nod = bTalks ? std::max(0.f, Swing(Clock * .9f)) * Smooth(.1f, .5f, Swing(Clock / 6.1f)) : 0.f, Tell_ = bTalks ? Smooth(.05f, .45f, Swing(Clock / 7.7f + (bShe ? .5f : 0.f))) * (1.f - U) : 0.f;
 		Pose C; C.Z = (Top + .105f) * S_ - Rest().At[ThighL].Z; C.Pitch = bStool ? 7.f : 2.f; C.ChestPitch = (bStool ? 17.f : 12.f) * (1.f - U) + .8f * Br - 3.f * Tell_; C.HeadPitch = (bTalks ? 1.f : 9.f) * (1.f - U) + 7.f * Nod; C.HeadYaw = (bTalks ? 7.f : 26.f) * Look_; C.ChestYaw = (bTalks ? 2.f : 5.f) * Look_;
-		for (int S = 0; S < 2; ++S) { const float G = S ? -1.f : 1.f; Foot F = Flat(S, bStool ? .02f : .03f, bStool ? -.31f + .03f * G : -.36f - .05f * G, G * .12f); if (bStool) F.At.Z += .235f * S_; F.Free = 1.f; F.Knee = {G * .26f, -1.f, bStool ? .45f : 1.f}; Feet[S] = F; C.A[S].Curl = 30.f; C.A[S].Thumb = 16.f; } Stand(B, C, Feet);
+		if (bChair) { C.Pitch = -13.f; C.ChestPitch = -9.f + .8f * Br; C.HeadPitch = 11.f * (1.f - U) + 2.f * Br; C.HeadYaw = 7.f * Swing(Clock / 3.3f) * (1.f - U); C.ChestYaw = 0.f; }
+		for (int S = 0; S < 2; ++S) { const float G = S ? -1.f : 1.f; Foot F = Flat(S, bStool ? .02f : .03f, bStool ? -.31f + .03f * G : bChair ? -.50f - .07f * G : -.36f - .05f * G, G * .12f); if (bStool) F.At.Z += .235f * S_; F.Free = 1.f; F.Knee = {G * .26f, -1.f, bStool ? .45f : 1.f}; Feet[S] = F; C.A[S].Curl = 30.f; C.A[S].Thumb = 16.f; } Stand(B, C, Feet);
 		const float H = Board * S_ + .035f; const V ShL = B.P[UpperArmL], ShR = B.P[UpperArmR];
 		const Grip Up0 = HandAt(0, ShL + V{.15f, -.16f, .30f}, {-.10f, -.06f, 1.f}, {.12f, 1.f, .1f}, {1.f, .15f, -.55f}), Up1 = HandAt(1, ShR + V{-.15f, -.16f, .30f}, {.10f, -.06f, 1.f}, {-.12f, 1.f, .1f}, {-1.f, .15f, -.55f});
 		Grip L = HandAt(0, {.15f, -.50f * S_, H}, {-.62f, -1.f, -.05f}, {0.f, 0.f, 1.f}, {.7f, .55f, -.35f}), R = HandAt(1, {Cup.X - .075f, Cup.Y + .085f, H + .045f}, {.22f, -1.f, -.06f}, {-1.f, -.1f, .25f}, {-.65f, .6f, -.45f});
 		const V Talk{.20f + .05f * Swing(Clock * .83f), -.42f - .03f * Swing(Clock * 1.1f), H + .19f + .05f * Swing(Clock * 1.37f)}; L.At = Mix(L.At, Talk, Tell_); L.Turn = Slerp(L.Turn, HandTo(0, {-.35f, -.8f, .55f}, {.75f, -.1f, .6f}), Tell_); C.A[1].Curl = 50.f; C.A[1].Thumb = 30.f; C.A[0].Curl = 30.f - 12.f * Tell_;
+		if (bChair) { // both hands at the edges of the paper; now and then he turns a page: the right hand goes over to the left
+			const float T = std::fmod(Clock, 17.f), Pg = Smooth(0.f, .5f, T) - Smooth(.8f, 1.5f, T); const V Mid = Mix(ShL, ShR, .5f) + V{0.f, -.40f, -.10f + .006f * Br}; const Q Tilt = Rx(-.38f); if (U < .25f) { Holds[0].What = EHeld::Paper; Holds[0].At = {Mid, Tilt}; HoldCount = 1; }
+			for (int S = 0; S < 2; ++S) { const float G = S ? -1.f : 1.f; (S ? R : L) = HandAt(S, Mid + Tilt * V{G * .300f - (S ? -.40f * Pg : 0.f), .055f + (S ? .05f * Pg : 0.f), -.13f}, {-G * .45f, -.55f, .62f}, {G * .80f, -.20f, .40f}, {G * .75f, .35f, -.75f}); C.A[S].Curl = 46.f; C.A[S].Thumb = 20.f; } }
 		L.At = Mix(L.At, Up0.At, U); L.Turn = Slerp(L.Turn, Up0.Turn, U); L.Elbow = Mix(L.Elbow, Up0.Elbow, U); R.At = Mix(R.At, Up1.At, U); R.Turn = Slerp(R.Turn, Up1.Turn, U); R.Elbow = Mix(R.Elbow, Up1.Elbow, U); for (int S = 0; S < 2; ++S) { C.A[S].Curl += (8.f - C.A[S].Curl) * U; C.A[S].Thumb *= 1.f - U; } Hold(B, 0, L); Hold(B, 1, R);
-		for (int S = 0; S < 2; ++S) nrp::Hand(B, S, C.A[S]); for (int K = 0; K < 8; ++K) { const Q T = Slerp(B.D[ThighL], B.D[ThighR], K == 0 || K == 4 ? .5f : K < 4 ? .12f : .88f); const bool bFront = K == 0 || K == 1 || K == 7; B.D[CoatA + 2 * K] = bFront || !bStool ? T : Slerp(T, B.D[Pelvis], K == 4 ? .9f : .6f); B.D[CoatA + 2 * K + 1] = bFront ? T * Rx(-.35f) : B.D[CoatA + 2 * K]; } Follow(B, CoatA, Bones - 1); // the coat lies along the thighs; on a stool it hangs down behind
+		for (int S = 0; S < 2; ++S) nrp::Hand(B, S, C.A[S]); for (int K = 0; K < 8; ++K) { const Q T = Slerp(B.D[ThighL], B.D[ThighR], K == 0 || K == 4 ? .5f : K < 4 ? .12f : .88f); const bool bFront = K == 0 || K == 1 || K == 7; const float A_ = float(K) * Pi * .25f; B.D[CoatA + 2 * K] = bFront ? T * Rx(bStool ? .09f : .04f) : !bStool ? T : Slerp(T, B.D[Pelvis], K == 4 ? 1.f : K == 3 || K == 5 ? .92f : .22f) * Rx(-.46f * std::max(0.f, -std::cos(A_))) * Ry(-.46f * std::sin(A_)) /* outwards, round the seat */; B.D[CoatA + 2 * K + 1] = bFront ? T * Rx(-.35f) : B.D[CoatA + 2 * K]; } Follow(B, CoatA, Bones - 1); // the coat lies along the thighs; on a stool it hangs down behind
 	}
 
 private:

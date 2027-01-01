@@ -17,4 +17,5 @@
 	{"Sal", 84, 1},
 	{"Augie", 85, 1},
 	{"Wren", 86, 1},
-	{"Waitress", 87, 1},
+	{"Porter", 87, 1},
+	{"Waitress", 88, 1},

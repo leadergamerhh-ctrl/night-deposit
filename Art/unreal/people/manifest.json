@@ -1440,6 +1440,23 @@
     "M_People"
    ],
    "rigged": false
+  },
+  "SM_P_Paper": {
+   "tris": 3264,
+   "lo": [
+    -0.3209,
+    -0.0365,
+    -0.2
+   ],
+   "hi": [
+    0.3209,
+    0.0449,
+    0.26
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
   }
  },
  "columns": [
@@ -1556,7 +1573,9 @@
   "P_Pole",
   "P_Brim",
   "P_BrimBand",
-  "P_Case"
+  "P_Case",
+  "P_Ink",
+  "P_Half"
  ],
  "rows": [
   [
@@ -1645,8 +1664,13 @@
    1
   ],
   [
-   "Waitress",
+   "Porter",
    87,
+   1
+  ],
+  [
+   "Waitress",
+   88,
    1
   ]
  ],
