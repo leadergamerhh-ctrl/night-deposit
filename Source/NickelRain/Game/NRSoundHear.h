@@ -20,6 +20,7 @@ class Ears {
 public:
 	Desk Mix; std::vector<Roof> Roofs; std::vector<ESting> Stings;                                       // Stings: for the band, emptied by whoever plays it
 	EMusic Tune = EMusic::None; float Heat = 0.f, Wave = 1.f; bool bUrgent = false, bFresh = false; // bFresh: a new night, forget what still rings
+	int Shown = -1; bool bSilencer = false; struct { bool bOpen = false; int Gun = 0, Slot = -1; double T = 0.; } Mat;              // told by whoever draws his hands: a gun in place of that of the rules, a silencer on it, and the workbench
 	int Unknown = 0;                                                                                      // cues that have neither a sound nor a reason
 
 	void NewNight() { Mix.Reset(); Stings.clear(); Bell = false; Phone = 0.f; PhoneNext = 0.f; Squad.clear(); Flying.clear(); Lying.clear(); MaskFor = 0.f; CopWait = 0.f; WallWait = 0.f; PumpIn = ReloadIn = -1.f; bFresh = true; }
@@ -46,15 +47,15 @@ public:
 		using C = nr::EJobCue; const nrg::State& S = M.S; const Spot At{E.X, E.Y, E.Z > 0.2f ? E.Z : 1.2f}; const Spot* P = &At; const Spot* Own = E.Who == 0 ? nullptr : &At; const auto Fx = [&](ESound What, const Spot* Where, float Gain = 1.f) { Mix.Play(What, Where, {Gain}); }; const auto Sting_ = [&](ESting What) { Stings.push_back(What); };
 		switch (C(E.What)) {
 		// guns
-		case C::Shot: { if (!E.bFirst) return true; const int G = int(E.Value); if (E.Who == 0) { Mix.Gun(G, nullptr, nullptr, S.Inside(), false, 0); if (G == 1) PumpIn = 0.16f; else if (G == 3) PumpIn = 0.24f; else if (G == 2) Mix.Shell(G, S.Inside()); PumpGun = G; } else { const bool bMate = E.Who >= 100 && E.Who < 103; const Spot To{E.ToX, E.ToY, E.ToZ}; Mix.Gun(G, P, &To, E.Y > 0.f && E.Y < 11.f && std::fabs(E.X) < 4.3f, !bMate, E.Who); } return true; }
+		case C::Shot: { if (!E.bFirst) return true; const int G = E.Who == 0 && Shown >= 0 ? Shown : int(E.Value); if (E.Who == 0) { Mix.Gun(G, nullptr, nullptr, S.Inside(), false, 0, bSilencer); if (G == 1) PumpIn = 0.16f; else if (G == 3) PumpIn = 0.24f; else if (G == 2 || G == 4 || G == 5 || G == 7) Mix.Shell(G == 7 ? 3 : 2, S.Inside()); PumpGun = G; } else { const bool bMate = E.Who >= 100 && E.Who < 103; const Spot To{E.ToX, E.ToY, E.ToZ}; Mix.Gun(G, P, &To, E.Y > 0.f && E.Y < 11.f && std::fabs(E.X) < 4.3f, !bMate, E.Who); } return true; }
 		case C::HitBody: case C::HitHead: Mix.Impact(ESound::HitFlesh, P, E.bMine ? Clip(E.Value / 60.f, 0.3f, 1.f) : 0.4f); if (E.bMine && C(E.What) == C::HitHead) Fx(ESound::HitMark, nullptr); return true;
 		case C::HitPlate: Mix.Impact(ESound::HitArmour, P, E.bMine ? Clip(E.Value / 60.f, 0.3f, 1.f) : 0.4f); return true;
 		case C::HitWall: if (WallWait <= 0.f || E.Who == 0) { WallWait = 0.05f; const bool bIn = E.X > -4.3f && E.X < 4.3f && E.Y > 0.f && E.Y < 11.f; Mix.Impact(!bIn ? E.Z < 0.15f ? ESound::HitStone : ESound::HitBrick : E.Z < 1.1f || E.Y < 6.7f ? ESound::HitWood : ESound::HitBrick, P, 0.35f); } return true;
 		case C::HitMe: Mix.Impact(S.Armour > 0.f ? ESound::HitArmour : ESound::HitFlesh, nullptr, 0.9f); return true;
 		case C::HitMate: Mix.Impact(ESound::HitFlesh, P, 0.4f); return true;
-		case C::Reload: { const int G = int(S.Gun); const ESound Out[] = {ESound::Rl0Out, ESound::Rl1Shell, ESound::Rl2Out, ESound::Rl3Bolt}; if (E.Who == 0) { Fx(Out[G & 3], nullptr); ReloadIn = G == 1 ? -1.f : std::max(0.05f, S.ReloadTime * 0.5f); ReloadGun = G & 3; } return true; }
+		case C::Reload: { const int G = Gun_(S); if (E.Who == 0) { Mix.Play(Loads[G].Out, nullptr, {1.f, Loads[G].High}); ReloadIn = G == 1 ? -1.f : std::max(0.05f, S.ReloadTime * 0.5f); ReloadGun = G; } return true; }
 		case C::ShellIn: Fx(ESound::Rl1Shell, nullptr); return true;
-		case C::Reloaded: { const ESound In[] = {ESound::Rl0Close, ESound::Rl1Pump, ESound::Rl2Close, ESound::Rl3Bolt}; if (E.Who == 0) { Fx(In[int(S.Gun) & 3], nullptr); ReloadIn = -1.f; } return true; }
+		case C::Reloaded: { if (E.Who == 0) { const Load& L = Loads[Gun_(S)]; Mix.Play(L.Close, nullptr, {1.f, L.High}); ReloadIn = -1.f; } return true; }
 		case C::DryFire: Fx(ESound::Dry, nullptr); return true;
 		case C::GunSwitch: Fx(ESound::Counter, nullptr, 0.8f); ReloadIn = -1.f; return true;
 		case C::Melee: case C::WindUp: Fx(ESound::Swing, Own); return true;
@@ -164,7 +165,7 @@ public:
 
 private:
 	struct Rolling { int Id; Spot At; float Left; }; struct Tool { int Kind; Spot At; float Left; float Tick = 0.f; };
-	nrg::EScreen Was = nrg::EScreen::Opening; bool Bell = false; float OpenAt = -1.f, Phone = 0.f, PhoneNext = 0.f, CopWait = 0.f, WallWait = 0.f, PowerWait = 0.f, PumpIn = -1.f, ReloadIn = -1.f, Time = 0.f, BoltWas = 0.f, BoltIn = -1.f, NoBolt = 0.f, SceneIn = 9.f, Rail = 53.f; int PumpGun = 0, ReloadGun = 0; Spot PhoneAt; std::vector<Rolling> Squad; std::vector<Tool> Flying, Lying; float MaskFor = 0.f; int MaskWho = -1; Spot MaskAt;
+	nrg::EScreen Was = nrg::EScreen::Opening; bool Bell = false; float OpenAt = -1.f, Phone = 0.f, PhoneNext = 0.f, CopWait = 0.f, WallWait = 0.f, PowerWait = 0.f, PumpIn = -1.f, ReloadIn = -1.f, Time = 0.f, BoltWas = 0.f, BoltIn = -1.f, NoBolt = 0.f, SceneIn = 9.f, Rail = 53.f; int PumpGun = 0, ReloadGun = 0; bool bMatWas = false; double MatT = 0.; Spot PhoneAt; std::vector<Rolling> Squad; std::vector<Tool> Flying, Lying; float MaskFor = 0.f; int MaskWho = -1; Spot MaskAt;
 	static bool Same(const char* A, const char* B) { return std::strcmp(A, B) == 0; } static bool Woman(const nrg::State& S, int Id) { const nrg::Person* P = S.Find(Id); return P && P->Kind == nr::EKind::Woman; }
 
 	void Leave_() { Mix.Reset(); Squad.clear(); Flying.clear(); Lying.clear(); MaskFor = 0.f; Bell = false; Phone = 0.f; PumpIn = ReloadIn = -1.f; }
@@ -193,10 +194,32 @@ private:
 		const auto S = [&](ESound What, float Gain, float Pitch, float In) { Mix.Play(What, &At, {Gain, Pitch, In, Heard_, 0.4f, 7.f}); };
 		if (K == nr::EKind::Gasser) { S(ESound::Snap, 0.8f, 1.2f, 0.f); S(ESound::Swing, 0.9f, 0.7f, 0.25f); } else if (K == nr::EKind::Lineman) { S(ESound::Snip, 1.4f, 0.8f, 0.f); S(ESound::Snip, 1.2f, 0.85f, 0.4f); } else if (K == nr::EKind::Marksman) { S(ESound::Tick, 1.6f, 1.9f, 0.f); } else if (K == nr::EKind::Bulldog) { S(ESound::Rl2Close, 1.5f, 0.7f, 0.f); S(ESound::HitArmour, 0.5f, 0.5f, 0.2f); }
 	}
+	// ---- the guns: what loading sounds like, and the workbench ----
+	struct Load { ESound Out, In, Close; float High; };
+	static constexpr Load Loads[] = {{ESound::Rl0Out, ESound::Rl0In, ESound::Rl0Close, 1.f}, {ESound::Rl1Shell, ESound::Rl1Shell, ESound::Rl1Pump, 1.f}, {ESound::Rl2Out, ESound::Rl2In, ESound::Rl2Close, 1.f}, {ESound::Rl3Bolt, ESound::Rl3In, ESound::Rl3Bolt, 1.f},
+		{ESound::Rl2Out, ESound::Rl2In, ESound::Rl2Close, 1.28f}, {ESound::Rl2Out, ESound::Rl2In, ESound::Rl2Close, 1.1f}, {ESound::Rl0Out, ESound::Rl1Shell, ESound::Rl0Close, 0.82f}, {ESound::Rl3In, ESound::Rl2In, ESound::Rl2Close, 0.95f}};
+	int Gun_(const nrg::State& S) const { return std::clamp(Shown >= 0 ? Shown : int(S.Gun), 0, int(std::size(Loads)) - 1); }
+	// One piece of a gun is changed: loosened, laid on the mat, the new one taken, put on, pressed home. The moments are those of the hands (nrh::Bench). Everything is made of sounds that are there.
+	void Bench_() {
+		const Spot At{-74.8f, 21.3f, 1.f}; const auto S = [&](ESound What, float Gain, float High) { Mix.Play(What, &At, {Gain, High, 0.f, 4.f, 0.5f, 4.f}); };
+		if (Mat.bOpen != bMatWas) { bMatWas = Mat.bOpen; S(ESound::Counter, Mat.bOpen ? 0.6f : 0.7f, Mat.bOpen ? 0.9f : 1.05f); MatT = 0.; }
+		if (!Mat.bOpen || Mat.Slot < 0) { MatT = 0.; return; } if (Mat.T < MatT) MatT = Mat.T; const double From = Mat.T - MatT > 0.25 ? Mat.T - 0.01 : MatT; MatT = Mat.T; const auto Now = [&](double T) { return From < T && Mat.T >= T; }; // cut short: only the end is heard
+		const Load& L = Loads[std::clamp(Mat.Gun, 0, int(std::size(Loads)) - 1)]; const bool bOne = Mat.Gun == 0 || Mat.Gun == 6; // these two break open
+		if (Now(1.08)) { S(ESound::Place, Mat.Slot == 1 ? 0.5f : 0.9f, Mat.Slot == 1 ? 1.5f : Mat.Slot == 3 ? 0.8f : 1.1f); } if (Now(1.40)) S(ESound::Click, 0.35f, 0.8f); // laid aside, the new one taken
+		switch (Mat.Slot) {
+		case 0: if (Now(0.32)) S(ESound::DrillFix, 0.55f, 0.95f); if (Now(1.84)) S(ESound::DrillFix, 0.5f, 1.1f); if (Now(2.22)) S(ESound::Rl0Close, 0.8f, 0.8f); break; // barrel: a thread
+		case 1: for (double T : {0.32, 0.44, 0.56}) if (Now(T)) S(ESound::Tick, 1.3f, 0.8f); for (double T : {1.92, 2.04, 2.14}) if (Now(T)) S(ESound::Tick, 1.3f, 0.95f); if (Now(2.24)) S(ESound::Click, 1.1f, 1.15f); break; // sight: a small screw
+		case 2: if (Now(0.34)) S(bOne ? ESound::Rl0Close : L.Out, 0.9f, L.High); if (Now(2.10)) S(bOne ? ESound::Rl1Shell : L.In, 1.f, L.High); if (Now(2.24)) S(bOne ? ESound::Rl0Close : ESound::Click, 0.9f, L.High); break; // magazine
+		case 3: if (Now(0.34)) S(ESound::HitWood, 0.22f, 1.35f); if (Now(2.20)) S(ESound::HitWood, 0.3f, 0.95f); if (Now(2.30)) S(ESound::Click, 0.8f, 0.85f); break; // grip or stock: wood
+		default: if (Now(0.34)) S(ESound::Rl2Close, 0.6f, 1.2f * L.High); if (Now(1.92)) S(ESound::Rl3In, 0.6f, 1.1f); if (Now(2.24)) S(ESound::Rl2Close, 0.75f, L.High); if (Now(2.62)) S(ESound::Dry, 0.8f, 1.f); break; // action: he tries it
+		}
+		if (Now(2.44)) Mix.Play(ESound::Pick2, nullptr, {0.6f}); // the paper card says: done
+	}
 	void Later_(const nrg::Moment& M, float W) { // what comes a moment after its cause
 		if (MaskFor > 0.f) { MaskFor -= W; if (const nrg::Person* P = M.S.Find(MaskWho)) MaskAt = {P->X, P->Y, P->Z + 1.6f}; const float T = 2.9f - MaskFor - 0.35f, Beat = std::fmod(std::max(0.f, T), 1.25f) / 1.25f, Air = T < 0.f ? 0.f : Beat < 0.42f ? std::sin(Beat / 0.42f * 3.1416f) : Beat > 0.5f && Beat < 0.95f ? 0.7f * std::sin((Beat - 0.5f) / 0.45f * 3.1416f) : 0.f; if (MaskFor > 0.f) Mix.Loop(31, ESound::LGas, &MaskAt, 3.2f * Air + 0.004f, Beat < 0.46f ? 0.62f : 0.48f, 0.05f, 0.04f, Beat < 0.46f ? 1300.f : 800.f, 7.f, 0.3f); else Mix.Off(31, 0.2f); } // in, out, in, out
 		if (PumpIn >= 0.f && (PumpIn -= W) < 0.f) { PumpIn = -1.f; if (M.S.ReloadLeft <= 0.f) Mix.Play(PumpGun == 1 ? ESound::Rl1Pump : ESound::Rl3Bolt, nullptr); Mix.Shell(PumpGun, M.S.Inside()); }
-		if (ReloadIn >= 0.f && (ReloadIn -= W) < 0.f) { ReloadIn = -1.f; static constexpr ESound In[] = {ESound::Rl0In, ESound::Rl1Shell, ESound::Rl2In, ESound::Rl3In}; if (M.S.ReloadLeft > 0.f) Mix.Play(In[ReloadGun], nullptr); }
+		if (ReloadIn >= 0.f && (ReloadIn -= W) < 0.f) { ReloadIn = -1.f; if (M.S.ReloadLeft > 0.f) Mix.Play(Loads[ReloadGun].In, nullptr, {1.f, Loads[ReloadGun].High}); }
+		Bench_();
 		for (float* T : {&CopWait, &WallWait, &PowerWait}) *T = std::max(-0.01f, *T - W); for (Tool& T : Flying) if ((T.Left -= W) <= 0.f) { Mix.Play(ESound::Drop, &T.At, {0.5f}); } Flying.erase(std::remove_if(Flying.begin(), Flying.end(), [](const Tool& T) { return T.Left <= 0.f; }), Flying.end());
 		for (Tool& T : Lying) { T.Left -= W; if ((T.Tick -= W) <= 0.f) { T.Tick = T.Kind == 1 ? 0.22f : 0.5f; Mix.Play(T.Kind == 1 ? ESound::Gate : ESound::Tick, &T.At); } } Lying.erase(std::remove_if(Lying.begin(), Lying.end(), [](const Tool& T) { return T.Left <= 0.f; }), Lying.end());
 	}

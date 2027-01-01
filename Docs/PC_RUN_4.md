@@ -617,7 +617,7 @@ For testers: `nr.Safe` nobody of the crew is hurt, `nr.Frail` every hit fells on
 | 2 Riveter | all five: 7 cm longer barrel, tall sight, drum of fifty, broad stock, light bolt | all five: 5 cm shorter barrel, fine sight, drum of thirty, stock of steel rod, heavy bolt |
 | 3 Longshore | all five: 8 cm longer barrel, wide scope, long magazine, broad stock, light bolt | all five: 11 cm shorter barrel, long thin scope, short magazine, slim stock, heavy bolt |
 
-For the lead: **all eighty** may get their bit in `PartReady`. Fitted pieces are numbers 0 to 2 in `nrh::Fitted` now, as `S.Fit` will be. With a silencer the flash is small and hardly lights the wall; the quiet shot itself needs its sound from your side.
+For the lead: **all eighty** may get their bit in `PartReady`. Fitted pieces are numbers 0 to 2 in `nrh::Fitted` now, as `S.Fit` will be. With a silencer the flash is small and hardly lights the wall, and the shot is a dull puff.
 
 ### The small checks of the evening (19:00 to 19:30)
 
@@ -633,14 +633,25 @@ For the lead: **all eighty** may get their bit in `PartReady`. Fitted pieces are
 
 14 tests: 13 clean, the known warning, 0 failed.
 
-## Where I stopped (2026-12-31, 19:30 Eastern)
+### Sounds of the workbench, of the silencer and of the four new guns (19:30 to 20:00)
+
+Everything from sounds the game already has, no credits used. `nr.Hear 1` is new for testers: every sound that begins is written into the log.
+
+- **Workbench:** the gun is laid on the mat; then each place has its own row at the moments of the hands: a thread for the barrel, a small screw for the sight (six ticks), the gun's own magazine, wood for grip and stock, the works for the action and a dry click at the end, because he tries it. Laid aside, taken, pressed home, done. Cut short with E: only the end is heard. Seen in the log for eight changes on seven guns, each at its moment.
+- **Silencer:** a dull puff, a fifth as loud, without echo, and the works of the gun (Sparrow and Canal written down; `Ears::bSilencer`). How far officers hear it is yours (`Loud` .35).
+- **Sparrow, Courier, Doorman, Canal** had the voice of the revolver. Now each has its own pitch, echo and loading sounds (`GunVoices` in `NRSoundDesk.h`, `Loads` in `NRSoundHear.h`, numbers 4 to 7 as in `nrh::GunNames`). `Shot` with `Value` 4 to 7 works already, also for other people.
+- **Old fault, repaired:** sounds shorter than one picture of the game were over before Unreal began them. At 30 pictures per second nearly every tick was lost: the dial of the safe, the steps of a riddle, a thing that lies there ticking. In the log before: 1 of 6 ticks, now 6 of 6.
+
+**Not heard by a person yet.** The log proves which sound, when and how loud, not whether it sounds good.
+
+## Where I stopped (2026-12-31, 20:00 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 
 **Next, in this order:**
 
 1. Step 2, when the lead's split is on `main`.
-2. Until then what is weak in my own parts: the workbench makes no sound yet.
+2. Until then what is weak in my own parts.
 3. A new list in `PC_NEXT.md`.
 
 ## Still open

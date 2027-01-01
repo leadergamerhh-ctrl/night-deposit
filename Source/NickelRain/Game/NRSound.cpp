@@ -1,5 +1,8 @@
 #include "Game/NRSound.h"
 #include "Game/NRGame.h"
+#include "Game/NRHands.h"
+#include "Game/NRHandsBench.h"
+#include "Game/NRHandsSums.h"
 #include "Game/NRScreen.h"
 #include "Game/NRSoundHear.h"
 #include "Game/NRTown.h"
@@ -164,16 +167,28 @@ void ANRSound::End()
 	In.Reset();
 }
 
+#if !UE_BUILD_SHIPPING
+// For testers: every sound that begins is written into the log, with the second it began
+static int32 HearAll = 0;
+static FAutoConsoleVariableRef HearAllVar(TEXT("nr.Hear"), HearAll, TEXT("1: write down every sound that begins"));
+#endif
+
 void ANRSound::Show(const nrg::Moment& M)
 {
 	if (!In) return;
 	nra::Ears& E = In->Ears;
+	E.Shown = nrh::TryGun;
+	E.bSilencer = Parts && Parts->Hands && Parts->Hands->Hushed();
+	E.Mat = {nrh::Card_.bOpen, nrh::Card_.Gun, nrh::Card_.Work, nrh::Card_.T};
 	E.Hear(M, Parts && Parts->Town ? Parts->Town->Bolt() : -1.f);
 	if (E.bFresh) // a new night: what still rings from the last one is over
 	{
 		E.bFresh = false;
 		for (int32 K = 0; K < Voices.Num(); ++K) if (In->Now[K].bOn) { Voices[K]->Stop(); In->Now[K] = {}; }
 	}
+#if !UE_BUILD_SHIPPING
+	if (HearAll) for (const nra::Slot& S : E.Mix.Slots) if (S.bOn && S.bNew && S.Wait <= 0.f && S.Sound >= 0 && !S.bLoop) UE_LOG(LogTemp, Display, TEXT("NR HEAR %.2f %s %d level %.2f pitch %.2f low %.0f"), FPlatformTime::Seconds() - GStartTime, UTF8_TO_TCHAR(nra::Sounds[S.Sound].Name), S.Take, S.Level, S.Pitch, S.Dull);
+#endif
 	Listen(M);
 	Room();
 	Copy();

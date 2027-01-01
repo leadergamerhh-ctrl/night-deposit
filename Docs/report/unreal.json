@@ -30,21 +30,22 @@
   "id": "guns2",
   "part": "Eighty new pieces for eight guns",
   "status": "working",
-  "now": "Silencers, short and long barrels, better sights, bigger and quicker magazines, new grips and stocks. Each one helps with something and costs you something. You can see them all in the game, but not buy them yet.",
+  "now": "Silencers, short and long barrels, better sights, bigger and quicker magazines, new grips and stocks. Each one helps with something and costs you something. Each of the four new guns has its own sound now, and a silencer makes the shot a quiet puff. You can not buy them yet.",
   "url": "/_blob/ab00a3581f092ab8a5a88be6241f2995"
  },
  {
   "id": "bench",
   "part": "The workbench from close by",
   "status": "working",
-  "now": "Your hands take the old piece off the gun and put a new one on. It works with all eight guns now. Here the Riveter gets a drum with fifty rounds. Only testers can start the bench so far.",
+  "now": "Your hands take the old piece off the gun and put a new one on. It works with all eight guns, and now you hear it too. Here the Riveter gets a drum with fifty rounds. Only testers can start the bench so far.",
   "url": "/_blob/26b225de26c6485db3566a09a72cb14b"
  },
  {
   "id": "fixes",
   "part": "Repaired tonight",
   "status": "fixed",
-  "now": "The hammer of your revolver no longer covers its sights. Police break the roof window with dust and falling glass; I saw it happen. When you lose a job, the game now tells you why."
+  "now": "When you load the revolver, your sleeve no longer hides it: you see the new rounds go in. The soft ticks of the safe dial were lost before; now they all play. And at night the game runs as fast as by day.",
+  "url": "/_blob/85c02bbb6324f41187040f249002962c"
  },
  {
   "id": "job",

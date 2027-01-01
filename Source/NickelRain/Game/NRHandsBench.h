@@ -14,7 +14,7 @@ constexpr BenchWords BenchSays[2][SlotCount] = {{{"Long barrel", "Hits farther a
 	{{"Silencer", "Hardly heard", "Hits less hard"}, {"Fine sight", "Steady far away", "Slower to aim"}, {"Quick magazine", "Loads faster", "Fewer rounds"}, {"Slim grip", "Steady on the run", "Kicks more"}, {"Heavy action", "Hits harder", "Fires slower"}}}; // the words of Docs/PHASE4_STEP2.md section 4, until Core/NRParts.h has them
 constexpr BenchWords ShortBarrel = {"Short barrel", "Quick in the hand", "Hits less far"}, HardShells = {"Strong shells", "Hits harder", "Fewer spare rounds"};
 inline const BenchWords& Says(int Gun, int Slot, int Kind) { if (Slot == SlotBarrel && Kind == 2 && Gun != 4 && Gun != 5 && Gun != 7) return ShortBarrel; if (Slot == SlotMagazine && Kind == 1 && (Gun == 0 || Gun == 6)) return HardShells; return BenchSays[std::clamp(Kind, 1, 2) - 1][std::clamp(Slot, 0, int(SlotCount) - 1)]; }
-struct BenchCard { float On = 0, A = 0, X = .5f, Y = .5f; int Slot = 0, Gun = 0, Kind = 1; bool bDone = false; }; // On: he works at the bench, nothing else is told meanwhile. A: how much of it is seen. X Y: where in the picture, 0..1
+struct BenchCard { float On = 0, A = 0, X = .5f, Y = .5f; int Slot = 0, Gun = 0, Kind = 1; bool bDone = false; bool bOpen = false; int Work = -1; double T = 0; }; // On: he works at the bench, nothing else is told meanwhile. bOpen, Work, T: for the sounds: the slot he works on, or -1, and the moment of it. A: how much of it is seen. X Y: where in the picture, 0..1
 inline BenchCard Card_; // NRScreenHud.h draws it
 
 /** What a model of the view is: which of the five places, and 0 for the old piece, 1 and 2 for those to buy (courier_new_barrel, courier_two_barrel). Slot -1: none of them. */
