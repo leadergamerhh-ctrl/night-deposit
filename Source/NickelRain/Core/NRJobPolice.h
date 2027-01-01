@@ -26,7 +26,7 @@ inline void Job::GoLoud(int Why) {
 	H.Guards.clear(); H.Tools.Foes.clear(); ToolsRead = H.Tools.Log.size();
 	for (Cop& C : Cops) if (C.Kind == EKind::Sergeant) { C.Task = ECop::Advance; if (const float L = C.At.Dist(Me.At); L < 30.f && (Why == 1 || W.Sees(C.At, 1.6f, Me.At, 1.4f))) C.Knows[0] = Trace{Me.At + Pt{Rng.In(-0.12f, 0.12f), Rng.In(-0.12f, 0.12f)} * L, 0.f, false}; } // he heard the shot or saw him; else he only knows which shop it is
 	if (Car == ECarState::Here && !Me.bInCar) { Car = ECarState::None; W.Leave(CarSlot); CarSlot = -1; Pull = {CarAt, 0.f, 0.f}; Say(EJobCue::CarLeaves, 0, CarAt); } // the driver pulls out of the alley before it is sealed
-	bCarInAlley = Setup.Seed % 3 != 0; Siege.Begin(*this); if (H.bSafeOpened) CallCar();
+	bCarInAlley = JobPlan::Tonight(Setup.Seed).bAlley; bSeenHim = true; Siege.Begin(*this); if (H.bSafeOpened) CallCar();
 	for (int I = 0; I < 3; ++I) { Mate& M = Crew[I]; if (!M.Up()) continue; M.Task = EMate::Follow; M.Order = EOrder::Follow; M.Flags |= FlagMasked; M.Path.clear(); M.NextThink = 0.2f * float(I); }
 	Line(1, ELine::GoingLoud, 0.f); BeatIn = Setup.bLoudStart || Why == 3 ? -1.f : T.BeatComes; // it was quiet until now: the two on their beat round the corner are here before anybody is called
 	for (Civ& C : Civs) if (C.Task != ECiv::Tied && C.Task != ECiv::Floor && C.Task != ECiv::Gone) { C.Task = C.bInside ? ECiv::Frozen : ECiv::Flee; C.Left = Rng.In(8.f, 15.f); C.Path.clear(); Say(EJobCue::CivScream, C.Id, C.At); }
@@ -87,7 +87,7 @@ inline void Job::Fell(const Cop& C, int By) {
 }
 inline void Job::EndWave(bool bBroken) {
 	Phase = EWave::Pause; Result.Waves = Wave; Result.Broken += bBroken; PhaseLeft = T.Pause + T.HostagePause * float(std::min(T.HostagesCount, Hostages())); /* who breaks a wave is paid for it (Pay) and has the next one sooner, he does not wait longer */ PauseLong = PhaseLeft; Queue.clear(); TradesLeft = T.TradesEach; PhoneIn = T.PhoneAfter;
-	Say(EJobCue::WaveEnd, Wave, jobmap::FrontOut, 1.2f, bBroken ? 1.f : 0.f); if (bBroken) Say(EJobCue::WaveBroken, Wave, jobmap::FrontOut, 1.2f, Danger() / 4.f); Line(0, bBroken ? ELine::TheyBreak : ELine::TheyRest, 0.f);
+	Say(EJobCue::WaveEnd, Wave, jobmap::FrontOut, 1.2f, bBroken ? 1.f : 0.f); if (bBroken) Say(EJobCue::WaveBroken, Wave, jobmap::FrontOut, 1.2f, Danger() * (1.f - Fined()) / 4.f); Line(0, bBroken ? ELine::TheyBreak : ELine::TheyRest, 0.f);
 	Siege.Withdraw(*this);
 }
 // One hostage walks out. A partner under arrest comes back for it, or the police wait longer.
@@ -97,9 +97,9 @@ inline void Job::Trade(int With) {
 	for (Cop& C : Cops) if (!bGone && C.bTied && !C.bLeft && (With < 0 || C.Id == With)) { C.bTied = C.bOut = false; C.bUp = true; C.Health = 30.f; C.Task = ECop::Leave; C.Path.clear(); C.Stuck = 0.f; C.Life = 0.f; bGone = true; Say(EJobCue::Traded, C.Id, C.At); } // he gets up and walks out to them
 	if (!bGone) return; --TradesLeft; bool bBack = Me.bTaken; for (const Mate& M : Crew) bBack |= M.Task == EMate::Arrested;
 	if (Me.bTaken) bTradedMe = true; if (bBack && HomeIn < 0.f) HomeIn = 5.f; else if (Phase == EWave::First) FirstMore += T.TradePause; else if (const float More = std::min(T.TradePause, T.PauseMost - PauseLong); More > 0.f) { PauseLong += More; PhaseLeft += More; }
-	for (Kit& K : Kits) if (K.Left < 3) { ++K.Left; break; } if (TradesLeft <= 0) bPhone = false; Line(1, ELine::TakeTheHostage, 0.f);
+	for (Kit& K : Kits) if (K.Left < KitMost) { ++K.Left; break; } if (TradesLeft <= 0) bPhone = false; Line(1, ELine::TakeTheHostage, 0.f);
 }
-inline void Job::CallCar() { if (!Loud() || Car == ECarState::Coming || Car == ECarState::Here) return; Siege.bEarly = Phase == EWave::First || Phase == EWave::Warning; CarIn = T.CarAfter; Car = ECarState::Coming; CarAt = bCarInAlley ? jobmap::CarAlley : jobmap::CarStreet; Say(EJobCue::CarComing, 0, CarAt, 1.f, CarIn); Say(EJobCue::CarCalled, 102, CarAt, 1.f, bCarInAlley ? 1.f : 0.f); Line(2, ELine::CallingCar, 0.f); }
+inline void Job::CallCar() { if (!Loud() || Car == ECarState::Coming || Car == ECarState::Here) return; Siege.bEarly = Phase == EWave::First || Phase == EWave::Warning; CarIn = T.CarAfter; if (SkillNow(1)) { CarIn -= SkillCar[SkillOf(1)]; Say(EJobCue::SkillWorks, 1, Crew[1].At, 1.6f, float(SkillOf(1))); } Car = ECarState::Coming; CarAt = bCarInAlley ? jobmap::CarAlley : jobmap::CarStreet; Say(EJobCue::CarComing, 0, CarAt, 1.f, CarIn); Say(EJobCue::CarCalled, 102, CarAt, 1.f, bCarInAlley ? 1.f : 0.f); Line(2, ELine::CallingCar, 0.f); }
 inline void Job::StepWaves(float Dt) {
 	const float L = Clock - LoudAt - (H.bLineCut ? T.LineCutDelay : 0.f); PhaseLeft -= Dt; WaveFor += Dt; CourageIn -= Dt; Spawn(Dt);
 	if (BeatIn > 0.f && (BeatIn -= Dt) <= 0.f && !W.Spawns().empty()) { const Pt At = W.Spawns()[size_t(SpawnSpot(Siege.Side))].At; int Two = -1; for (int I = 0; I < (Setup.Level == EHardness::Easy ? 1 : 2); ++I) { Cop& C = AddCop(EKind::Patrolman, W.Nearest(At + Pt{0.8f * float(I), 0.8f * float(I)}), Siege.Side); C.Task = ECop::Advance; C.Pair = Two; Two = C.Id; } Say(EJobCue::CopWhistle, Two, At); }
@@ -321,7 +321,7 @@ inline void Job::StepGas(float Dt) {
 }
 
 // ---- a fair fight, NRJobFront.h ----
-inline void Front::Begin(Job& J) { Side = J.Setup.Seed / 3 % 2 ? 0 : 1; J.SquadSide = Side; Next = -1; Turns = 0; NextCall = J.T.Patrolmen + 2.f; NextDuty = 0.f; }
+inline void Front::Begin(Job& J) { Side = JobPlan::Tonight(J.Setup.Seed).Side; J.SquadSide = Side; Next = Early = -1; Turns = 0; NextCall = J.T.Patrolmen + 2.f; NextDuty = 0.f; }
 inline void Front::Arrives(Job&, Cop& C) { New = C.Kind; NewWho = C.Id; NewIn = C.Told = Tell; }
 inline void Front::Acts(Job& J, Cop& C) { if (!C.bActed) { C.bActed = true; J.Say(EJobCue::SpecialActs, C.Id, C.At, C.Z + 1.5f, float(int(C.Kind))); } }
 inline bool Front::Calm(const Job& J) const { return J.Phase == EWave::Pause || J.Phase == EWave::Warning || (J.Phase == EWave::Push && J.bLull); }
@@ -352,10 +352,12 @@ inline void Front::Call(Job& J, int Which) { ++Turns; J.Say(EJobCue::SquadTurns,
 inline void Front::Blind(Job& J, Cop& C) { if (C.Kind == EKind::Marksman) { if (C.Tell > 0.f && !Calm(J)) { C.Blind = 1; C.FireIn = C.Tell; } return; } /* his rifle has glinted: he fires where he had him, and the glass breaks */ if ((C.Kind == EKind::Patrolman || C.Kind == EKind::Sergeant || C.Kind == EKind::Riot) && !Calm(J) && J.Rng.Unit() < BlindOdds) { C.Blind = CopDefs[int(C.Kind)].Burst; C.FireIn = std::max(C.FireIn, 0.45f); } }
 
 // One side for 20 s, then the other, each called out 3 s before. From wave 3 on every second turn is both at once, from wave 4 (hard: 3) with two men over the roof.
+inline int Front::Turn(const Job& J, int Wave) const { return Wave >= TwoFrom && Side != 2 && Turns % 2 ? 2 : Side == 2 ? 1 - J.SquadSide : 1 - Side; }
 inline void Front::Sides(Job& J, float D) {
+	if (const float Soon = J.SkillNow(0) ? SkillEarly[J.SkillOf(0)] : 0.f; Soon > 0.f && Early < 0 && (J.Phase == EWave::First || J.Phase == EWave::Pause) && J.PhaseLeft <= Soon) { Early = Turn(J, J.Wave + 1); const EWave Was = J.Phase; J.Phase = EWave::Warning; Call(J, Early); J.Phase = Was; J.Say(EJobCue::SkillWorks, 0, J.Crew[0].At, 1.6f, float(J.SkillOf(0))); } // Dot hears them talk before they set off
 	const bool bComing = J.Phase == EWave::Warning || J.Phase == EWave::Assault || (J.Phase == EWave::Push && !J.bLull); if (!bComing || (J.Queue.empty() && SideLeft <= 0.f)) { SideLeft = 0.f; Next = -1; return; }
 	if (SideLeft <= 0.f && Next < 0) { if (J.Queue.size() < 2) return; SideLeft = Ahead; } // the first side of a wave
-	if (Next < 0 && SideLeft <= Ahead && !J.Queue.empty()) { Next = J.Wave >= TwoFrom && Side != 2 && Turns % 2 ? 2 : Side == 2 ? 1 - J.SquadSide : 1 - Side; Call(J, Next); }
+	if (Next < 0 && SideLeft <= Ahead && !J.Queue.empty()) { if (Early >= 0) Next = Early; else { Next = Turn(J, J.Wave); Call(J, Next); } Early = -1; }
 	if ((SideLeft -= D) > 0.f) return; SideLeft = 0.f; if (Next < 0) return; Side = Next; Next = -1; SideLeft = SideFor; J.SquadLeft = 0;
 	if (Side == 2 && !bRoofDone && J.Wave >= RoofFrom[int(J.Setup.Level)] && HeldAge < 20.f && J.W.Inside(HeldAt)) { bRoofDone = true; RoofLeft = 2; }
 }

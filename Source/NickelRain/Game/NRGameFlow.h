@@ -11,7 +11,7 @@
 
 namespace nrg {
 
-enum class EScreen : uint8_t { Opening, Title, Board, Job, Roam, News };
+enum class EScreen : uint8_t { Opening, Title, Board, Job, Roam, News, After }; // After: the page that counts a job, EDesk::After. Then comes News
 enum class EStart : uint8_t { Loud, Look, Visit }; // Options::Style, and Visit: by day, as a customer
 constexpr nr::EOrder WheelOrders[5] = {nr::EOrder::Follow, nr::EOrder::Hold, nr::EOrder::TakeBag, nr::EOrder::Car, nr::EOrder::Revive}; // the slices of the wheel, from the top to the right
 
@@ -52,10 +52,10 @@ public:
 	EStart Style = EStart::Loud; int Night = 1; float DrillTime = 180.f, Armour = 60.f; // of this job, for the screen
 	News Paper;                        // valid on the screen News
 	ENear Near = ENear::None; const nr::World::Place* HomeAt = nullptr; int WheelAt = -1; float WheelX = 0.f, WheelY = 0.f; bool WheelOpen() const { return WheelFor > 0.28f; } // WheelAt: slice of WheelOrders, -1 none. HomeAt: the place of the garage in reach, for phase 4; EOwn::HomePlace tells when it changes
-	bool Playing() const { return (Screen == EScreen::Job || Screen == EScreen::Roam) && !bPaused; } bool Menu() const { return bPaused || Screen == EScreen::Title || Screen == EScreen::Board || Screen == EScreen::News; }
+	bool Playing() const { return (Screen == EScreen::Job || Screen == EScreen::Roam) && !bPaused; } bool Menu() const { return bPaused || Screen == EScreen::Title || Screen == EScreen::Board || Screen == EScreen::News || Screen == EScreen::After || Desk.Still(); }
 	bool bLostPad = false;             // the controller went away in the middle of the game: the pause page says so
 	bool bRelief = false;              // the pictures come too slowly: fewer people, cars and shadows until it is better. See Pace
-	bool Living() const { return !bPaused && Screen != EScreen::Board && Screen != EScreen::News; } // the world behind the picture moves
+	bool Living() const { return !bPaused && Screen != EScreen::Board && Screen != EScreen::News && Screen != EScreen::After; } // the world behind the picture moves
 	float OverFor() const { return Over; } bool Visiting() const { return Screen == EScreen::Job && World.Outside(); } bool Sleeping() const { return Bed_ >= 0.f; } // Visiting: in the shop by day, as a customer
 
 	// ---- start and save. The text goes to and comes from the save files; Unreal only carries it ----
@@ -70,39 +70,50 @@ public:
 	bool bDamaged = false;             // the profile could not be read: the title says so
 	bool bLost = false;                // and the copy before it could not be read either: he begins from nothing
 	bool bSaveOptions = false, bSaveProfile = false; // the Unreal side writes Opt.Write() or Owned.Write() and clears the mark
-	void KeepOptions() { bSaveOptions = true; } void Keep() { Owned.City = City.Save(Owned.Cash); Owned.Hour = Clock.Hour; Owned.Days = Clock.Days; bSaveProfile = true; }
+	void KeepOptions() { bSaveOptions = true; } void Keep() { Owned.Count(); Owned.City = City.Save(Owned.Cash); Owned.Hour = Clock.Hour; Owned.Days = Clock.Days; bSaveProfile = true; }
 
 	// ---- what a menu may do ----
 	uint32_t Coming() { while (!Owned.Coming) Owned.Coming = Roll() % 1000000u; return Owned.Coming; } // the seed of the coming night. Who comes by day, and who plans at the table, sees the shop of this very night
 	void ToTitle() { if (bOnlyGray) { Gray(); return; } Leave(); Screen = EScreen::Title; Idle(); if (!Opt.bSeen) { Opt.bSeen = true; KeepOptions(); } }
 	void ToBoard() { if (bOnlyGray) { Gray(); return; } Leave(); Screen = EScreen::Board; }
-	Plan Take(uint32_t Seed) const { Plan P; P.Seed = Seed; P.Level = Opt.Level; P.Gun = Owned.Owns(Opt.Gun) ? Opt.Gun : 1; P.Deploy = Opt.Kit; P.Bag = Opt.Bag; for (int T : Owned.Tricks) P.Tricks |= 1u << T; return P; }
+	Plan Take(uint32_t Seed) const { Plan P; P.Seed = Seed; P.Level = Opt.Level; P.bHis = true; P.His = Owned; P.Gun = Store.First(); P.Gun2 = Store.Second(); P.From = nr::RankOpen(nr::EOpen::StartPlaces, Owned.Rank()) ? Opt.From : 0; P.Deploy = Opt.Kit; P.Bag = Opt.Bag; if (P.Bag.size() > Store.Gadgets()) P.Bag.resize(Store.Gadgets()); return P; } // everything he takes along
 	void StartJob(EStart How, bool bHere = false) { // bHere: he stands in front of the shop at night. From a menu a job is planned: by day it begins at eight this evening, and who wants to look first comes just before the shop shuts
 		if (bOnlyGray) { Gray(); return; } if (How == EStart::Visit) How = EStart::Look;
 		const float X = World.Latest().X, Y = World.Latest().Y, Yaw = View.Yaw; if (bSameNight) Clock.Set(ThatHour, ThatDay); else { ThatOpen = Clock.Begin(How == EStart::Look, bHere); ThatHour = Clock.Hour; ThatDay = Clock.Days; Tonight = Coming(); Owned.Coming = 0; ThatReady = City.Prepared(); }
-		Leave(); Style = How; Plan P = Take(Tonight); P.bReady = true; P.Ready = ThatReady; bSameNight = false; P.bLoud = How == EStart::Loud; P.OpenFor = P.bLoud ? 0.f : ThatOpen;
-		Night = City.Night() + 1; Armour = Owned.Knows(1) ? 80.f : 60.f; World.Begin(P, City); DrillTime = World.Rules()->Bit.Seconds;
-		if (How == EStart::Loud) { const nr::Hero& M = World.Rules()->Me; World.Place(M.At.X, M.At.Y, M.Yaw); View.Face(M.Yaw); } else if (bHere) { World.Place(X, Y, Yaw); View.Face(Yaw); } else View.Face(1.2f); Enter(EScreen::Job);
+		Leave(); Style = How; Plan P = Take(Tonight); if (bHere) P.From = 0; P.bReady = true; P.Ready = ThatReady; bSameNight = false; P.bLoud = How == EStart::Loud; P.OpenFor = P.bLoud ? 0.f : ThatOpen;
+		Night = City.Night() + 1; World.Begin(P, City); Armour = World.Rules()->T.Armour; Streets_(false); DrillTime = World.Rules()->Bit.Seconds;
+		if (How == EStart::Loud) { const nr::Hero& M = World.Rules()->Me; World.Place(M.At.X, M.At.Y, M.Yaw); View.Face(M.Yaw); } else if (P.From > 0 && !bHere) { const nr::Hero& M = World.Rules()->Me; View.Face(M.Yaw); } else if (bHere) { World.Place(X, Y, Yaw); View.Face(Yaw); } else View.Face(1.2f); Enter(EScreen::Job);
 	}
 	void Visit() { // through the front door by day, two steps in, so that others can pass. The rules know the hour he has: they show him out at eight. He leaves on foot, and the street is as he left it
 		if (Screen != EScreen::Roam || bGray || !Clock.Visits()) return; Plan P = Take(Coming()); P.bVisit = true; P.OpenFor = Clock.Until(nr::StoreHours[0].Shut); Leave(); Style = EStart::Visit; Night = City.Night() + 1; bAlarm = false; World.Visit(P, City); World.Place(1.8f, 1.8f, 0.f); View.Face(0.f); Weather(true); Enter(EScreen::Job); Keep();
 	}
-	void Roam() { if (bOnlyGray) { Gray(); return; } Leave(); Plan P; P.Seed = Roll() % 1000000u; P.Level = Opt.Level; P.Gun = Owned.Owns(Opt.Gun) ? Opt.Gun : 1; P.Deploy = 2; P.OpenFor = 0.f; World.Begin(P, City); const Road& D = World.Latest().Drive; World.Roam(true, D.HomeX + 3.f, D.HomeY, -1.57f); View.Face(1.57f); Weather(true); Enter(EScreen::Roam); }
+	void Roam() { if (bOnlyGray) { Gray(); return; } Leave(); Plan P = Take(Roll() % 1000000u); P.Bag.clear(); P.From = 0; P.Deploy = 2; P.OpenFor = 0.f; World.Begin(P, City); Armour = World.Rules()->T.Armour; Knows_(); Streets_(true); const Road& D = World.Latest().Drive; World.Roam(true, D.HomeX + 3.f, D.HomeY, -1.57f); View.Face(1.57f); Weather(true); Enter(EScreen::Roam); }
 	void Gray() { Leave(); Plan P; P.Seed = 7; P.Level = 1; P.Gun = 0; P.Deploy = 0; P.bGray = true; World.Begin(P, City); bGray = true; View.Face(World.Latest().Yaw); Enter(EScreen::Roam); Fade = 0.f; }
 	void Pause(bool bOn = true) { if ((Screen != EScreen::Job && Screen != EScreen::Roam) || bPaused == bOn) return; bPaused = bOn; bLostPad = false; Keys.Drop(!bOn ? false : true); if (bOn && Screen == EScreen::Roam && !bGray) Keep(); /* the hour, before he quits */ WheelFor = 0.f; WheelAt = -1; }
 	void PadGone() { if (!Keys.bPad) return; Keys.bPad = false; if (Playing()) { Pause(); bLostPad = true; } } // the controller he plays with was unplugged or its battery is empty
 	void PadBack() { bLostPad = false; if (Playing()) World.Own(EOwn::PadReady); }
 	void Skip() { if (Screen == EScreen::Opening) ToTitle(); }
 	bool BuyGun(int Gun) { return Kept(Store.BuyGun(Gun)); } bool BuyTrick(int Trick) { return Kept(Store.BuyTrick(Trick)); } void ToggleGadget(int G) { Store.ToggleGadget(G); Kept(true); } // NRGameShop.h
-	void DeskPick(int Row) { Store.Pick(Row); Kept(true); } void DeskTurn(int By) { Store.Turn(By); Kept(true); } void DeskShut() { Store.Shut(); Kept(true); } // the open page: take this row, leaf on, leave
+	// The open page, for the mouse: point at a row, take it, leaf on, leave. Keys and controller come here by themselves. Every one may end with another screen
+	void DeskPoint(int Row) { Store.Point(Row); } void DeskPick(int Row) { Store.Pick(Row); Did(); } void DeskTurn(int By) { Store.Turn(By); Did(); } void DeskShut() { if (Screen == EScreen::After) { ToPaper(); return; } if (World.InLane()) World.ShutLane(); const bool b = Desk.Open(); Store.Shut(); Kept(true); if (b) Keys.Drop(); }
+	void DeskOpen(EDesk Kind, int Who = 0) { // from the use key, or for a test
+		if (!Playing() || Screen != EScreen::Roam || bGray || Desk.Open()) return; Store.Clock = &Clock; Store.Coming = Coming(); Store.bBare = false; Store.Open(Kind, Who); if (Kind == EDesk::Range) { World.OpenLane(Store.LaneGun, Store.LaneFit()); View.Face(World.Latest().Yaw); Hits = 0; } Kept(true); Keys.Drop(); WheelFor = 0.f; WheelAt = -1;
+	}
+	void ToPaper() { if (Screen != EScreen::After) return; Store.Shut(); Kept(true); Keys.Drop(); Screen = EScreen::News; Time = 0.f; } // the newspaper comes in the morning
+	struct Says { std::string Do, Note; bool bKey = false; }; // Do: what the use key does here. Note: a sign below it. bKey: the key does something
+	Says NearSays() const { // the words for what stands before him, also for doors and for what is shut. Empty: nothing is there
+		const auto Hour = [](float H) { const int A = int(H) % 24; return std::to_string(A % 12 ? A % 12 : 12) + (A < 12 ? " in the morning" : A < 18 ? " in the afternoon" : " in the evening"); }; const HomeSays* W = HomeAt ? HomeWords(HomeAt->Id) : nullptr;
+		switch (Near) { case ENear::None: return {}; case ENear::Shop: return {"Rob Moreau's", "Shut for the night", true}; case ENear::Store: return {"Go in and look around", "Moreau's is open", true}; case ENear::Bed: return {"Sleep until " + Hour(BedTo), "Saves the game", true}; case ENear::Shut: return ShutTill < 0.f ? Says{"Not while the police look for you", "", false} : Says{"Comes back at " + Hour(ShutTill), "Shut", false};
+			case ENear::Hardware: return {"Look at the tools", "Hardware shop", true}; case ENear::GunSeller: return {"Talk to the gun seller", "He takes dirty money only", true}; case ENear::Scrapyard: return {"See what they have", "Scrapyard", true}; case ENear::Wash: return {"Look after your car wash", "It is yours", true}; case ENear::Door: return {"", W ? W->Where : "", false}; default: return W ? Says{W->Prompt, W->Where, true} : Says{}; }
+	}
 	bool CanAgain() const { return Tonight != 0; } void Again() { if (!Tonight) return; bSameNight = true; StartJob(Style); } // "Try again": the same night, with everything where it was. CanAgain says whether there is one
-	void Sleep(bool bToEvening) { if (!bToEvening) NightOver(); Clock.Sleep(bToEvening); Fade = 1.f; if (nr::Job* J = World.Rules(); J && Screen == EScreen::Roam) { J->Me.Health = J->T.Health; Weather(true); } Tell(Clock.Show()); Keep(); World.Own(EOwn::Slept, 0, Clock.Hour); } // in the hideout's bed. He wakes up rested
+	void Sleep(bool bToEvening) { if (!bToEvening) NightOver(); Clock.Sleep(bToEvening); Fade = 1.f; if (nr::Job* J = World.Rules(); J && Screen == EScreen::Roam) { J->Me.Health = J->T.Health; Weather(true); Streets_(true); } Tell(Clock.Show()); Keep(); World.Own(EOwn::Slept, 0, Clock.Hour); } // in the hideout's bed. He wakes up rested
 	bool Play(nr::EScene E, bool bAlways = false) { // a cinematic sequence. false: not now, not wanted, or no place for the eye. bAlways: whatever the settings say, and with any car that is there when the right one is not
-		if (!Playing() || Film.On() || E == nr::EScene::None || E >= nr::EScene::Count || (bGray && E != nr::EScene::MasksOn)) return false; const bool bOld = (Owned.Films >> int(E)) & 1u; if (!bAlways && (Opt.Films == 0 || (Opt.Films == 1 && bOld))) return false;
+		if (!Playing() || Film.On() || (E == nr::EScene::LastDoor && Screen != EScreen::Job && !bAlways) /* his own sedan stands at home now */ || E == nr::EScene::None || E >= nr::EScene::Count || (bGray && E != nr::EScene::MasksOn)) return false; const bool bOld = (Owned.Films >> int(E)) & 1u; if (!bAlways && (Opt.Films == 0 || (Opt.Films == 1 && bOld))) return false;
 		bAny = bAlways; if (!Film.Play(E, bOld, Fit(E))) return false; Owned.Films |= 1u << int(E); World.Film(true); View.Shake(0.f); Scene = Film.Show(); World.Own(EOwn::SceneStarts, 0, float(int(E))); return true;
 	}
-	void LieLow() { City.Rest(2); Clock.Set(Clock.Hour, Clock.Days + 2); Owned.Coming = 0; Keep(); }
-	void BeginAgain() { const int Most = Owned.Best; Owned = Profile(); Owned.Best = Most; City.Forget(); Clock.Set(Owned.Hour, Owned.Days); Keep(); } // forgets money, guns and what the city knows; the settings stay
+	void LieLow() { City.Rest(1); NightOver(); Clock.Set(Clock.Hour, Clock.Days + 2); Keep(); }
+	void BeginAgain() { const int Most = Owned.Best; Owned = Profile(); Owned.Best = Most; Store.Last = {}; bSameNight = false; City.Forget(); Clock.Set(Owned.Hour, Owned.Days); Keep(); } // forgets money, guns and what the city knows; the settings stay
 	void Found(int What) { if (std::find(Owned.Finds.begin(), Owned.Finds.end(), What) == Owned.Finds.end()) { Owned.Finds.push_back(What); Keep(); } } // a secret of the shop, FINDS in words.js
 
 	// ---- one picture ----
@@ -111,12 +122,14 @@ public:
 		Sighting Q; const nrt::Sight& E = View.Last().Eye; Q.X = E.X; Q.Y = E.Y; Q.Z = E.Z; Q.Yaw = View.Yaw; Q.Pitch = View.Pitch; Q.Fov = E.Up; Q.bAiming = S.Aiming > 0.f; Foes.clear(); if (Playing() && S.Masked > 0.f && S.Down <= 0.f) for (const Person& P : S.People) if (P.Police() && P.Health > 0.f && !Lies(P.Pose)) Foes.push_back({P.Key(), P.X, P.Y, P.Z + (P.Pose == nr::EPose::Crouch ? .8f : 1.25f)});
 		Keys.Read(D, Opt, Dt, bCar, S.Slide, Q, &Foes, [this, &S](const Foe& F) { return World.Walls(S.X, S.Y, F.X, F.Y) == 0; });
 		if (Playing() && !bFocus) { Pause(); return; } if (bPaused || Screen == EScreen::Board || Screen == EScreen::News) return; // the screen has the keys now
+		if (Screen == EScreen::After) { Time += Dt; Dt_ = Dt; Fade = 0.f; AtDesk(Dt); return; }
 		Time += Dt; Dt_ = WorldDt_ = Dt; Fade = std::max(0.f, Fade - Dt * 1.8f);
 		if (Screen == EScreen::Opening) { if (Keys.Any() || Time >= Rig::InsideEnds) { Skip(); return; } World.Hold(0, 0.f, 0.f); World.Advance(Dt); Rig::OpeningCrew(Time, Extras_); return; }
 		if (Screen == EScreen::Title) { World.Hold(0, 0.f, 0.f); World.Advance(Dt); return; }
-		if (Keys.Hit(EAct::Pause)) { Pause(); return; } if (Screen == EScreen::Roam && !bGray && !Film.On() && Bed_ < 0.f && Keys.Hit(EAct::Use)) { if (Near == ENear::Shop) { StartJob(EStart::Look, true); return; } if (Near == ENear::Store) { Visit(); return; } if (Near == ENear::Home) { ToBoard(); return; } if (Near == ENear::Bed) Bed_ = 0.f; if (Near == ENear::Shut) World.Own(EOwn::NotNow, 0, ShutTill); }
+		if (Desk.Still()) { Counter(Dt); return; } if (Desk.Open() && InLane(Dt)) return;
+		if (Keys.Hit(EAct::Pause)) { Pause(); return; } if (Screen == EScreen::Roam && !bGray && !Film.On() && Bed_ < 0.f && !Desk.Open() && Keys.Hit(EAct::Use)) { if (Near == ENear::Shop) { StartJob(EStart::Look, true); return; } if (Near == ENear::Store) { Visit(); return; } if (Near == ENear::Bed) Bed_ = 0.f; if (Near == ENear::Shut) World.Own(EOwn::NotNow, 0, ShutTill); if (const EDesk K = Shop::PageOf(Near); K != EDesk::None) { DeskOpen(K, Who_()); if (K != EDesk::Range) { Counter(0.f); return; } } }
 		Time_(Dt); if (Bed_ >= 0.f && Asleep(Dt)) return; if (Film.On()) { if (Watch(Dt)) return; }
-		const bool bWanted = Control(Dt); const float Slow = Stop > 0.f ? .12f : 1.f; Stop = std::max(0.f, Stop - Dt); WorldDt_ = Dt * Slow; const int Steps_ = World.Advance(Dt, Slow); Loading(Steps_); Hear(bWanted); View.See(World, Opt, Keys, Dt * (Slow < 1.f ? .5f : 1.f)); if (View.Last().bSwitch && Time > .2f && View.Last().Mode == EEye::Foot) Fade = std::max(Fade, .6f); Look(); if (Visiting() && Leaves()) return; Direct(Dt);
+		const bool bWanted = Control(Dt); const float Slow = Stop > 0.f ? .12f : 1.f; Stop = std::max(0.f, Stop - Dt); WorldDt_ = Dt * Slow; const int Steps_ = World.Advance(Dt, Slow); Loading(Steps_); Board_(); Hear(bWanted); View.See(World, Opt, Keys, Dt * (Slow < 1.f ? .5f : 1.f)); if (View.Last().bSwitch && Time > .2f && View.Last().Mode == EEye::Foot) Fade = std::max(Fade, .6f); Look(); if (Visiting() && Leaves()) return; Direct(Dt);
 		const State& L = World.Latest(); if (L.Stage >= 4.f && Screen == EScreen::Job && !Film.On()) { Over += Dt; if (Over > (L.Stage == 4.f ? 1.6f : 2.6f)) Finish(); } // a moment to see how it ended
 	}
 	bool Rolling() const { return Film.On(); } // a cinematic sequence is on: no hands, no marks, no goal, only its words and the key to skip
@@ -126,7 +139,31 @@ public:
 private:
 	float ThatHour = 22.f, ThatOpen = 0.f, Bed_ = -1.f, HitAgo = 99.f, CityIn = 0.f, MeYaw = 0.f; int ThatDay = 1, SquadCar_ = -1, SquadPic_ = -1; bool bAlarm = false, bAny = false, bFar = false, bFlyIn = true, bFlyOut = true; nr::FilmSpot Spots[4];
 	uint32_t Dice = 1; bool bPushed = false, bLoad = false; float SlowFor = 0.f, FastFor = 0.f, Smooth_ = 1.f / 60.f; int Reliefs = 0; float WheelFor = 0.f, DialIn = 0.f, Stop = 0.f, Over = 0.f, Dt_ = 0.f, WorldDt_ = 0.f, Best = -1.f; int DialX = 0, Kills = 0; bool bPhoto_ = false; std::vector<Person> Extras_; std::vector<Foe> Foes; mutable Sees Stage_;
-	bool Kept(bool bDone) { if (Store.bKeep) Keep(); if (Store.bKeepOptions) KeepOptions(); Store.bKeep = Store.bKeepOptions = false; for (const Shop::News_& N : Store.Said) World.Own(N.What, N.Who, N.Value); Store.Said.clear(); return bDone; } // what the shop has changed is saved, what it has to say is told
+	bool Kept(bool bDone) { if (Store.bKeep) Keep(); if (Store.bGear) { Store.bGear = false; Gear_(); } if (Store.bKeepOptions) KeepOptions(); Store.bKeep = Store.bKeepOptions = false; for (const Shop::News_& N : Store.Said) World.Own(N.What, N.Who, N.Value); Store.Said.clear(); return bDone; } // what the shop has changed is saved, what it has to say is told
+	int Hits = 0;
+	void Did() { // what the page cannot do itself
+		Kept(true); const Shop::EAsk A = Store.Ask; Store.Ask = Shop::EAsk::None; switch (A) { case Shop::EAsk::Board: DeskShut(); ToBoard(); break; case Shop::EAsk::Loud: DeskShut(); StartJob(EStart::Loud); break; case Shop::EAsk::Look: DeskShut(); StartJob(EStart::Look); break; case Shop::EAsk::Grow: DeskShut(); Play(nr::EScene::HomeGrows); break; case Shop::EAsk::Paper: ToPaper(); break; case Shop::EAsk::Mend: if (nr::Drive* D = World.Streets()) { for (auto& C : D->Cars) if (!C.bGhost && nr::Drive::His(C)) C.Health = 1.f; D->BringOwnCar(); } break; case Shop::EAsk::Lane: if (World.InLane()) { World.LaneGun(Store.LaneGun, Store.LaneFit()); Hits = 0; Board_(); } break; default: break; }
+	}
+	void AtDesk(float Dt) { // the keys and the controller at an open page. One press does one thing, and nobody behind hears it again: the screen only brings the mouse (DeskPoint, DeskPick, DeskTurn, DeskShut)
+		Store.Step(Dt); const auto P = Keys.Pick; Keys.Pick = {}; if (P.bBack || Keys.Hit(EAct::Pause)) { DeskShut(); return; } if (P.bTake || (Screen != EScreen::After && Keys.Hit(EAct::Use))) { Store.Pick(Desk.Row); Did(); return; }
+		if (P.bUp) Store.Move(-1); if (P.bDown) Store.Move(1); if (P.bNext || P.bRight) Store.Turn(1); else if (P.bLast || P.bLeft) Store.Turn(-1); Did();
+	}
+	void Counter(float Dt) { // he stands at a counter: his hands are there, the clock of the city stands, the street goes on. Police after him, and the page is shut
+		if (World.Latest().Drive.Heat > 0.f || World.Latest().Drive.Getaway == float(int(nr::EGetaway::Arrested))) DeskShut(); else if (Dt > 0.f) AtDesk(Dt); if (Screen != EScreen::Roam) return; World.Wheel({}); World.Look(View.Yaw, View.Pitch); World.Hold(0, 0.f, 0.f); World.Advance(Dt); Hear(false); View.See(World, Opt, Keys, Dt); Look();
+	}
+	bool InLane(float Dt) { // at the line he looks and shoots as always. True: the lane took this picture's press
+		if (!World.InLane()) { DeskShut(); return false; } Store.Step(Dt); if (World.Latest().Drive.Heat > 0.f || Keys.Hit(EAct::Pause) || Keys.Hit(EAct::Use)) { DeskShut(); return true; } const auto& P = Keys.Pick; if (P.bNext || P.bLast) { Store.Turn(P.bNext ? 1 : -1); Did(); } else if (Keys.Hit(EAct::Swap)) { Store.Pick(0); Did(); } return false;
+	}
+	void Board_() { // the slate beside the lane, and every new hole
+		if (!World.InLane() || Desk.Kind != EDesk::Range) return; const auto& L = World.Rules()->Lane; for (int K = 0; K < 2; ++K) { SlateShow& S = Desk.Slates[K]; const auto& Q = L.Slates[K]; S.Gun = Q.Shots > 0 || K ? int(Q.Gun) : -1; S.Shots = Q.Shots; S.Hits = Q.Hits; S.Heads = Q.Heads; S.Rate = Q.Rate; S.Group = Q.Group; S.Fits = Q.F; }
+		if (Desk.Slates[1].Hits > Hits) World.Own(EOwn::RangeHit, std::max(0, int(L.Hit)), L.Beside); Hits = Desk.Slates[1].Hits; Store.Fill();
+	}
+	int Who_() const { return !HomeAt ? 0 : !std::strcmp(HomeAt->Id, "home_sal") ? 1 : !std::strcmp(HomeAt->Id, "home_augie") ? 2 : 0; }
+	void Streets_(bool bRoam) { // what the streets must know of him after every beginning: his car and its parts, his pocket, what he has robbed tonight
+		nr::Drive* D = World.Streets(); if (!D) return; D->CarParts = Owned.CarOn; D->Pocket = float(Owned.Carried); D->bCafe = Owned.Business & nr::CafeShare; D->Tonight(Owned.RobbedNight == City.Night() ? Owned.Robbed : 0u); if (bRoam) D->BringOwnCar();
+	}
+	void Gear_() { if (Screen != EScreen::Roam || bGray || !World.Ready()) return; World.Refit(Take(0)); if (nr::Drive* D = World.Streets()) { D->CarParts = Owned.CarOn; D->Pocket = float(Owned.Carried); D->bCafe = Owned.Business & nr::CafeShare; } Armour = World.Rules()->T.Armour; } // he has bought, fitted or chosen something: it is in his hands at once
+	void Knows_() { Store.Found(nr::EStore::Hardware); if (Owned.Jobs > 0) Store.Found(nr::EStore::GunSeller); if (nr::RankOpen(nr::ESite::Scrapyard, Owned.Rank())) Store.Found(nr::EStore::Scrapyard); Kept(true); } // the hardware shop has a sign, of the gun seller he hears after the first job, and the scrapyard sends for him
 	uint32_t Roll() { Dice ^= Dice << 13; Dice ^= Dice >> 17; Dice ^= Dice << 5; return Dice; }
 	static bool Lies(nr::EPose P) { return P == nr::EPose::Downed || P == nr::EPose::Dead || P == nr::EPose::Tied; }
 	const Sees& Seen_() const { if (Film.On() && Playing()) return Screened(); if (Screen == EScreen::Opening || Screen == EScreen::Title) { Stage_ = Sees(); Stage_.bHands = false; Stage_.Eye = Screen == EScreen::Title ? Rig::TitleEye(Time, Opt.bMotion) : Rig::OpeningEye(Time); return Stage_; } if (Screen == EScreen::Board) { Stage_ = Sees(); Stage_.bHands = false; Stage_.Eye = Rig::PhotoEye(); return Stage_; } return View.Last(); }
@@ -138,7 +175,7 @@ private:
 		const float Was = Clock.Hour; Clock.Step(Dt, !bClockRuns || (Screen != EScreen::Roam && !Visiting()) || bGray || Film.On() || Bed_ >= 0.f || World.Latest().Drive.Heat > 0.f); if (Was < nr::CityClock::RobTo && Clock.Hour >= nr::CityClock::RobTo) { NightOver(); Keep(); } Tell(Clock.Show()); if (!bGray && (Screen == EScreen::Roam || Visiting()) && (CityIn -= Dt) <= 0.f) Weather(false);
 	}
 	void Weather(bool bNow) { CityIn = .5f; uint32_t Serving = 0; for (int K = 1; K <= int(nr::EStore::Newsstand); ++K) if (!Clock.MayRob(nr::EStore(K))) Serving |= 1u << (K - 1); const nr::DayShow Q = Clock.Show(); World.City_(bClockRuns || bNow ? Q.Folk : -1.f, Clock.Rains(), Serving, Clock.Open(nr::EStore::Moreau)); if (bNow && World.Streets()) World.Streets()->Wet = Clock.Rains() ? 1.f : 0.f; } // rain and crowd by the hour, twice a second. EStore and nr::EScore: cafe, hotel, newsstand in the same order
-	void NightOver() { City.Rest(1); Owned.Coming = 0; } // a night without a job is a night of rest: people forget, and the next one is another
+	void NightOver() { City.Rest(1); Owned.Coming = 0; nr::NightBegins(Owned, Coming()); if (Screen == EScreen::Roam && World.Streets()) World.Streets()->Tonight(0); } // a night without a job is a night of rest: people forget, and the next one is another
 	bool Asleep(float Dt) { // it grows dark, the hour jumps, and it grows light again. Police in the garage wake him
 		if (World.Latest().Drive.Heat > 0.f) { Bed_ = -1.f; return false; } const float Was = Bed_; Bed_ += Dt; if (Was < 1.2f && Bed_ >= 1.2f) Sleep(Clock.Bright()); if (Bed_ >= 2.f) { Bed_ = -1.f; Look(); return false; } Fade = Bed_ < 1.2f ? std::max(Fade, Soft(Bed_ / 1.1f)) : 1.f; World.Wheel({}); World.Look(View.Yaw, View.Pitch); World.Hold(0, 0.f, 0.f); World.Advance(Dt); Hear(false); View.See(World, Opt, Keys, Dt); return true;
 	}
@@ -193,10 +230,12 @@ private:
 		const bool bFly = Early() ? bFlyIn : bFlyOut; const nrt::Sight& O = View.Last().Eye; const float W = bFly ? Q.Blend : Q.Blend > .5f ? 1.f : 0.f; E.X = O.X + (E.X - O.X) * W; E.Y = O.Y + (E.Y - O.Y) * W; E.Z = O.Z + (E.Z - O.Z) * W; E.Yaw = O.Yaw + nr::Turned(E.Yaw - O.Yaw) * W; E.Pitch = O.Pitch + (E.Pitch - O.Pitch) * W; E.Roll = O.Roll + (E.Roll - O.Roll) * W; E.Up = O.Up + (E.Up - O.Up) * W; Stage_.Eye = E; return Stage_;
 	}
 	void Idle() { Plan P; P.Seed = 7; P.Level = 1; P.Gun = 2; P.Deploy = 0; P.OpenFor = 0.f; World.Begin(P, City); World.Roam(true, 60.f, -2.2f, 0.f); World.Clear(); World.Own(EOwn::Begin); bGray = false; } // the living street behind the title
-	void Leave() { bPaused = bGray = bLostPad = bPushed = bLoad = false; Keys.Drop(); WheelFor = DialIn = Stop = Over = 0.f; WheelAt = -1; DialX = Kills = 0; Best = -1.f; Near = ENear::None; HomeAt = nullptr; Time = 0.f; Fade = 0.f; Film = {}; Scene = {}; Wish = {}; World.Film(false); World.bFilms = false; Bed_ = -1.f; HitAgo = 99.f; bFar = false; Day = Clock.Show(); }
+	void Leave() { if (Desk.Open()) { if (World.InLane()) World.ShutLane(); Store.Shut(); Kept(true); } bPaused = bGray = bLostPad = bPushed = bLoad = false; Keys.Drop(); WheelFor = DialIn = Stop = Over = 0.f; WheelAt = -1; DialX = Kills = 0; Best = -1.f; Near = ENear::None; HomeAt = nullptr; Time = 0.f; Fade = 0.f; Film = {}; Scene = {}; Wish = {}; World.Film(false); World.bFilms = false; Bed_ = -1.f; HitAgo = 99.f; bFar = false; Day = Clock.Show(); }
 	void Enter(EScreen To) { Screen = To; World.bFilms = Opt.Films > 0; Fade = 1.f; if (To == EScreen::Job) Day.Open = World.Latest().ShopOpen; View.Reset(); View.See(World, Opt, Keys, 0.f); }
 	void Finish() {
-		nr::Job& J = *World.Rules(); Paper = News(); Paper.R = J.Result; Paper.R.Stage = J.Stage; Paper.bPaid = J.Stage == nr::EJobStage::Paid; Paper.Night = Night; Paper.Seen = City.Finish(J); Owned.Cash += J.Result.Share; /* also when he was caught on the way and his partners brought their bags home */ Owned.Best = std::max(Owned.Best, J.Result.Share); ++Owned.Jobs; if (J.Result.bPage) Owned.bPage = true; Clock.Over(); Keep(); Leave(); Screen = EScreen::News; // the newspaper comes in the morning
+		nr::Job& J = *World.Rules(); Paper = News(); Paper.R = J.Result; Paper.R.Stage = J.Stage; Paper.bPaid = J.Stage == nr::EJobStage::Paid; Paper.Night = Night; Paper.Seen = City.Finish(J); Owned.Best = std::max(Owned.Best, J.Result.Share); ++Owned.Jobs; if (J.Result.bPage) Owned.bPage = true;
+		nr::JobFacts F = nr::FactsOf(J.Result, J.Setup, Paper.bPaid); if (const nr::Drive* D = World.Streets(); D && World.Chased()) { F.Hunt = D->ShakenIn > 0.f ? D->ShakenIn : -1.f; F.bWrecked = D->Wrecked(); F.bKnown |= D->bPlatesKnown; F.bArrested |= D->Getaway == nr::EGetaway::Arrested; }
+		Owned.Coming = 0; Store.Settle(F, J.Result, Paper.bPaid, Coming()); Clock.Over(); Knows_(); Keep(); Leave(); Screen = EScreen::After; Store.OpenAfter(); Kept(true); // saved already: the page only counts it
 	}
 	bool Control(float Dt) { // what the player wants of the rules. True: he wants a gadget
 		const State& S = World.Latest(); if (S.Driving()) { nr::Controls W; W.Throttle = Keys.Gas - Keys.Brake; W.Steer = -Keys.Steer; W.bHand = Keys.Is(EAct::Handbrake); World.Wheel(W); if (Keys.Hit(EAct::Horn)) World.Horn(); if (Keys.Hit(EAct::View)) { Opt.bSeat = !Opt.bSeat; KeepOptions(); } View.Turn(Keys.Left, Keys.Up, S); World.Hold(Keys.Is(EAct::Leave) ? uint32_t(nr::BtnUse) : 0u, 0.f, 0.f); if (Keys.Hit(EAct::Leave)) World.Press(nr::BtnUse); return false; }
@@ -233,13 +272,18 @@ private:
 	void Hear(bool bWanted) {
 		const State& S = World.Shown(); bool bTool = false; const size_t N = World.Events().size(); for (size_t I = 0; I < N; ++I) { const Event E = World.Events()[I]; View.Hear(E, S);
 			if (E.Is(EOwn::MyKill)) { if (!Opt.bMotion) Stop = .045f; ++Kills; if (Time > 2.f) Photo(1.f + float(Kills) * .1f); } if (E.Is(nr::EJobCue::GoesLoud)) Photo(2.f); if (E.Is(nr::EJobCue::GadgetPlaced) || E.Is(nr::EJobCue::GadgetFired)) bTool = true; if (E.Is(EOwn::LetGo)) { View.Face(S.Yaw); Fade = 1.f; }
-			if (E.Is(nr::EDriveCue::ScoreDone)) { Owned.Cash += int(std::lround(E.Value)); Keep(); } } // small jobs in the street pay at once
+			if (E.Is(nr::EDriveCue::ScoreDone)) { const int Was = Owned.Carried, D = int(std::lround(E.Value)); nr::StreetPay(Owned, D, E.Who, City.Night()); Owned.Carried = Was + D; Save_(); } // into his pocket. The street has already said how much of the full pay it is
+			if (Screen == EScreen::Roam && E.Is(nr::EDriveCue::PocketEmpty)) { if (E.Who == 0) { if (const int D = nr::PocketHome(Owned)) World.Own(EOwn::MoneyIn, 0, float(D)); } else if (const int D = nr::EmptyPocket(Owned)) World.Own(EOwn::MoneyLost, 0, float(D)); Save_(); } // home: into the safe. Arrested: gone. In a job the page after it does this
+			if (Screen == EScreen::Roam && E.Is(EOwn::LetGo)) { if (const int Gun = nr::TakeGun(Owned, Store.First(), Store.Second()); Gun > 0) { World.Own(EOwn::GunGone, 0, float(Gun)); Gear_(); } Save_(); }
+			if (E.Is(nr::EDriveCue::SecretFound)) { const int Code = 40 + E.Who; if (std::find(Owned.Finds.begin(), Owned.Finds.end(), Code) == Owned.Finds.end()) { Owned.Finds.push_back(Code); nr::SecretCounts(Owned); Save_(); } } }
 		if (bWanted && !bTool) World.Own(EOwn::NoTool, 0, S.Inside() ? 1.f : 0.f);
 	}
+	void Save_() { if (Screen == EScreen::Roam) Keep(); } // never in the middle of a job
 	void Photo(float Worth) { if (Worth > Best) { Best = Worth; bPhoto_ = true; } }
 	void Look() { // what the free walk offers here
 		const State& S = World.Latest(); Near = ENear::None; ShutTill = 0.f; const nr::World::Place* H = !bGray && !S.Driving() && World.Town() ? HomeNear(*World.Town(), S.X, S.Y, S.Yaw) : nullptr; if (H != HomeAt) { HomeAt = H; World.Own(EOwn::HomePlace, 0, H ? float(H - World.Town()->Places().data()) : -1.f, S.X, S.Y); }
-		if (Screen != EScreen::Roam || bGray || S.Driving() || S.Drive.Near >= 0.f) return; const ENear Here = Shop::At(H); const bool bDoor = std::hypot(S.X - 2.2f, S.Y + 1.4f) < 3.f; if (Here == ENear::None && !bDoor) return; // a job is planned at the table, not anywhere in the garage
+		if (Screen != EScreen::Roam || bGray || S.Driving()) return; const nr::StoreFront F = World.Streets() ? World.Streets()->ShopNear(Clock) : nr::StoreFront(); if (F.Store >= 0) { const nr::EStore K = nr::EStore(F.Store); if (Store.Found(K)) Kept(true); if (F.bWanted || !F.bOpen) { Near = ENear::Shut; ShutTill = F.bWanted ? -1.f : F.OpensAt; } else Near = K == nr::EStore::Hardware ? ENear::Hardware : K == nr::EStore::GunSeller ? ENear::GunSeller : ENear::Scrapyard; return; } // a counter counts more than a car beside it
+		const ENear At = Shop::At(H); const bool bFaces = S.Drive.Heat <= 0.f && Shop::PageOf(At) != EDesk::None && std::hypot(S.X - H->At.X, S.Y - H->At.Y) < .7f && std::fabs(nr::Turned(nr::YawOf(H->Face) - S.Yaw)) < .7f; if (S.Drive.Near >= 0.f && !bFaces) return; /* a car parked close by has the key, unless he stands right before the lift or the bench and looks at it */ if (F.bWash && Owned.Business & nr::CarWash) { Near = F.bWanted ? ENear::Shut : ENear::Wash; if (F.bWanted) ShutTill = -1.f; return; } const ENear Here = At; if (Here == ENear::Door) { Near = Here; return; } const bool bDoor = std::hypot(S.X - 2.2f, S.Y + 1.4f) < 3.f; if (Here == ENear::None && !bDoor) return; // a job is planned at the table, not anywhere in the garage
 		Near = ENear::Shut; if (S.Drive.Heat > 0.f) { ShutTill = -1.f; return; } if (Here != ENear::None) { Near = Here; if (Here == ENear::Bed) BedTo = Clock.Bed(); } else if (Clock.MayRob(nr::EStore::Moreau)) Near = ENear::Shop; else if (Clock.Visits()) Near = ENear::Store; else ShutTill = nr::CityClock::RobFrom;
 	}
 };

@@ -2,6 +2,7 @@
 // The rules own what he knows, what hangs and for how long (Core/NRSpy.h, Notebook). This file draws it, big on the screen or small on the board in the garage, and says which card the mouse means.
 #pragma once
 #include "Game/NRScreenMenu.h"
+#include "Trial/NRTrialRules.h"
 #include "Core/NRSpy.h"
 
 namespace nrs {

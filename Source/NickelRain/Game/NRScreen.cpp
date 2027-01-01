@@ -543,7 +543,7 @@ void ANRScreen::Show(const nrg::Moment& M)
 		{
 			const FString Word = L.IsValidIndex(1) ? L[1] : TEXT("guns");
 			if (Word == TEXT("shut")) G.DeskShut();
-			else if (Word == TEXT("row")) W.Hand.Row = int32(N(2));
+			else if (Word == TEXT("row")) G.DeskPoint(int32(N(2)));
 			else if (Word == TEXT("work")) { G.Desk.Kind = nrg::EDesk::Bench; G.Desk.Bench = {5, FMath::Clamp(int32(N(2)), 0, nr::FitSlots - 1), FMath::Clamp(int32(N(3)), 0, 2), 0.f}; bLentWork = true; } // the move of the workbench, with the clock of the tester in place of the rules
 			else if (Word == TEXT("page")) G.DeskTurn(int32(N(2)));
 			else if (Word == TEXT("safe") || Word == TEXT("lift")) { G.Desk = {}; G.Desk.Kind = Word == TEXT("safe") ? nrg::EDesk::Safe : nrg::EDesk::Lift; }
@@ -551,7 +551,7 @@ void ANRScreen::Show(const nrg::Moment& M)
 			{
 				G.Desk = {}; G.Desk.Kind = Word == TEXT("range") ? nrg::EDesk::Range : nrg::EDesk::After;
 				if (Word == TEXT("range")) { nrg::Offer O; O.Name = "Courier, long barrel"; O.N = 4; O.Pairs[0] = {"Hits", 5.f, 7.f}; O.Pairs[1] = {"Shots", 8.f, 8.f}; O.Pairs[2] = {"Rounds a minute", 148.f, 162.f}; O.Pairs[3] = {"Spread, cm", 11.f, 6.5f, true}; G.Desk.Offers.push_back(O); }
-				else for (const auto& [Name, Price] : {std::pair<const char*, int>{"Fair", 486}, {"Generous", 389}, {"Greedy", 632}}) { nrg::Offer O; O.Name = Name; O.Price = Price; G.Desk.Offers.push_back(O); }
+				else for (const auto& [Name, Price] : {std::pair<const char*, int>{"Your quarter", 486}, {"Danger money", 120}, {"Honest repairs", 40}}) { nrg::Offer O; O.Name = Name; O.Right = "+$" + std::to_string(Price); O.Plus = "Only a test"; O.State = nrg::EOffer::Note; G.Desk.Name = "The take"; G.Desk.Line = "Count it again. Then count us."; G.Desk.Offers.push_back(O); }
 			}
 			else G.Desk = nrs::Lent(nrs::Sample(TCHAR_TO_UTF8(*Word)), Word == TEXT("tools") ? nrg::EDesk::Hardware : Word == TEXT("bench") ? nrg::EDesk::Bench : nrg::EDesk::GunSeller), G.Desk.Bench.Gun = 5;
 			UE_LOG(LogNRScreen, Display, TEXT("NR_DESK %s, %d goods, page %d of %d"), *Word, int32(G.Desk.Offers.size()), G.Desk.Page + 1, G.Desk.Pages);
@@ -559,7 +559,7 @@ void ANRScreen::Show(const nrg::Moment& M)
 		}
 		if (bNook || L[0] == TEXT("spot"))
 		{
-			const nr::Nook& Q = nr::Nooks[FMath::Clamp(int32(N(1)), 0, nr::NookCount - 1)]; const nr::Pt Is = bNook ? nr::Pt{Q.X, Q.Y} : nr::Pt{N(1), N(2)}; float Best = 0.f; At = Is;
+			const nr::Nook& Q = nr::NookOf(FMath::Clamp(int32(N(1)), 0, nr::NookCount)); const nr::Pt Is = bNook ? nr::Pt{Q.X, Q.Y} : nr::Pt{N(1), N(2)}; float Best = 0.f; At = Is;
 			if (bNook && N(2) > 0.f) To = Is + nr::Pt{Q.OutX, Q.OutY} * 4.f; // in his place, looking out as the rules turn him
 			else if (bNook) // in front of it and a little to its open end, as far back as the way is free
 			{
@@ -643,7 +643,7 @@ void ANRScreen::Show(const nrg::Moment& M)
 	In->Dots = FIntPoint(X, Y);
 
 	nrs::Hands H;
-	if (G.Menu() || G.Desk.Open() || W.Board.bOn)
+	if (G.Menu() || W.Board.bOn)
 	{
 		float MX = -1.f, MY = -1.f;
 		if (PC->GetMousePosition(MX, MY)) { H.X = MX; H.Y = MY; }

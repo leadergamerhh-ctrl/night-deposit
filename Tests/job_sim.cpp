@@ -1,6 +1,7 @@
 // Plays the whole job many times and reports what happened.
 //   job_sim [runs] [level 0-2, -1 all] [skill 0-2, -1 all] [style 0-6, -1 all] [first seed]
 //   job_sim --limits level [runs] [first seed]    the aims of Docs/PHASE4_STEP1.md for one level with the player who belongs to it, all plans; ends with 1 when one is missed (60 runs: about a minute)
+//   job_sim --away [runs] [level] [first seed]    only who gets away and what it pays, quiet, loud, mixed and greedy, each level with its player
 //   job_sim --night [runs] [level] [first seed]   the job and the way home by a driver as good as the player: what he really earns
 //   job_sim --visit [runs]                        by day: a customer who looks round, goes where he should not, tries the mask and leaves. Nothing may come of it
 //   job_sim trace seed level skill style [x]      one job, a line every three seconds; x: he does only what the screen says
@@ -20,6 +21,7 @@ struct Tally { int Runs = 0, Won = 0, Loud = 0, Dead = 0, Taken = 0, Civ = 0; fl
 struct Played { bool bWon = false, bLoud = false; float Pay = 0.f, Time = 0.f; std::unique_ptr<Job> J; };
 static double Spent = 0.0, Slow = 0.0; static long Steps = 0, Over2 = 0;
 
+static EOwned Own_ = EOwned::Nothing; // OWN=0 to 3: what the players bring, see Equip. GUN=6 FIT=10200 GUN2=5 FIT2=11111 TRICKS=255 VEST=3 DRILL=7 SKILL=2 BIGBAG=1 RANK=5: one of these things in its place
 static double Cpu() { timespec T; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &T); return double(T.tv_sec) * 1e3 + double(T.tv_nsec) * 1e-6; } // our own time, whatever else the machine is doing
 static bool Matters(EJobCue C) { switch (C) { case EJobCue::Hum: case EJobCue::DoorOpen: case EJobCue::DoorShut: case EJobCue::RainStops: case EJobCue::RainBack: case EJobCue::TrainComes: case EJobCue::TrainGone: case EJobCue::DialTick: case EJobCue::CrewSays: case EJobCue::CopShout: case EJobCue::HitWall: return false; default: return true; } }
 // NR_SET="CopError=0.8 WaveBase=9" tries other numbers without building again. After the name, @0 to @2 limits it to one level.
@@ -38,7 +40,7 @@ static bool Idle(const Job& J, bool bNews) {
 	if (bNews) return false; for (const Cop& C : J.Cops) if (Job::Fights(C) && C.At.Dist(M.At) < 25.f) return false; for (const Guard& Q : J.H.Guards) if (Q.Up() && Q.At.Dist(M.At) < 12.f) return false; return true;
 }
 static Played Play(uint32_t Seed, int Level, int Skill, EStyle Style, Tally& T, bool bTrace, bool bWay = false, const std::set<ECounter>* Ready = nullptr, bool bFollow = false) { // bFollow: he knows only what the screen says. bWay: the way home comes after it, so nobody is paid yet. Ready: how the shop has prepared, else some of the seeds bring preparations
-	JobSetup S = StartOf(Style, Seed, Level); S.Gun = Seed % 5 == 0 ? EGun::Harbor : Seed % 5 == 1 ? EGun::Longshore : EGun::Riveter; S.Deploy = Seed % 3 ? EDeploy::DoctorsBag : EDeploy::AmmoCrate;
+	JobSetup S = StartOf(Style, Seed, Level); Equip(S, Own_, Seed); if (const char* G = std::getenv("GUN")) { S.Gun = GunFrom(std::atoi(G)); S.Gun2 = EGun::Alderman; } if (const char* G = std::getenv("FIT")) for (int K = 0; K < FitSlots && G[K]; ++K) S.Fits[0].Kind[K] = uint8_t(G[K] - 48); if (const char* G = std::getenv("RANK")) S.Rank = std::atoi(G); if (const char* G = std::getenv("GUN2")) S.Gun2 = GunFrom(std::atoi(G)); if (const char* G = std::getenv("FIT2")) for (int K = 0; K < FitSlots && G[K]; ++K) S.Fits[1].Kind[K] = uint8_t(G[K] - 48); if (const char* G = std::getenv("TRICKS")) S.Tricks = uint32_t(std::atoi(G)); if (const char* G = std::getenv("VEST")) S.Vest = EVest(std::clamp(std::atoi(G), 0, 3)); if (const char* G = std::getenv("DRILL")) S.DrillParts = uint32_t(std::atoi(G)); if (const char* G = std::getenv("SKILL")) for (int& K : S.Skill) K = std::atoi(G); if (const char* G = std::getenv("BIGBAG")) S.bBigBag = *G == 49; S.Deploy = Seed % 3 ? EDeploy::DoctorsBag : EDeploy::AmmoCrate;
 	if (Ready) S.Counters = *Ready; else if (Seed % 4 == 3) for (int K = 0; K < 11; ++K) if ((Seed >> K) & 1) S.Counters.insert(ECounter(5 + K));
 	auto J = std::make_unique<Job>(S); Try(J->T, Level); if (const char* D = std::getenv("NR_DRILL")) J->Bit.Seconds *= float(std::atof(D)); if (J->T.DrillTime != JobTune::For(EHardness(Level)).DrillTime) J->Bit.Seconds *= J->T.DrillTime / JobTune::For(EHardness(Level)).DrillTime; JobBot B(*J, Style, Skill, Seed); B.bFollow = bFollow; constexpr float Dt = 1.f / 30.f; float Last = 0.f, Gap = 0.f, Next = 0.f, Hurt = 0.f, Dull = 0.f, DullMost = 0.f, First = -1.f, Whole = 0.f; int Why = -1; float On[5] = {}, Harm[5] = {}, SignAt[5] = {-9.f, -9.f, -9.f, -9.f, -9.f}, Sight = -1.f; int Sign = -1, Tied = 0, BagWas = 0; bool bFired = false, bShook = false; bool bCars = false, bGas = false, bGasMan = false, bThird = false, bCame = false, bAimed = false; float WaveLen = 0.f, PushLen = 0.f; EWave Was = EWave::None;
 	while (!J->Over() && J->Stage != EJobStage::Getaway && J->Clock < 1500.f) {
@@ -118,14 +120,19 @@ static int Night(int N, int L0, int First) {
 		const float Q = 100.f / float(N); std::printf("%-7s %-13s %5.0f%% %5.0f%% %5.0f%% %7.0f %7.0f %8.0f$ %8.0f$\n", Ln[L], StyleNames[int(Y)], double(float(Out) * Q), double(float(Home) * Q), double(float(Loud) * Q), double(A / float(N)), double(B / float(std::max(1, Out))), double(Pay / float(N)), double(Pay * 3600.f / (A + B + 60.f * float(N)))); std::fflush(stdout); }
 	return 0;
 }
+static int Away(int N, int L0, int First) { // the one number everything hangs on, and what it pays: four plans, each level with the player who belongs to it
+	for (int L = 0; L < 3; ++L) if (L0 < 0 || L == L0) { float Won = 0.f, Pay = 0.f; std::printf("%-7s %-8s", Ln[L], OwnedNames[int(Own_)]); for (EStyle Y : {EStyle::Quiet, EStyle::Loud, EStyle::Mixed, EStyle::Greedy}) { Tally T; for (int K = 0; K < N; ++K) Play(uint32_t(First + K + 100 * int(Y)), L, L, Y, T, false); std::printf("  %s %3.0f%% %5.0f$", StyleNames[int(Y)], double(100.f * float(T.Won) / float(N)), double(T.Pay / float(N))); Won += float(T.Won); Pay += T.Pay; } std::printf("   together %4.1f%% %5.0f$\n", double(25.f * Won / float(N)), double(0.25f * Pay / float(N))); std::fflush(stdout); }
+	return 0;
+}
 static int Visit(int N) { // the same place, but he is no robber today
 	int Bad = 0, Sent = 0, Alarm = 0, No = 0; for (int K = 0; K < N; ++K) { JobSetup S; S.Seed = uint32_t(1 + K); S.Level = EHardness(K % 3); S.bVisit = true; S.OpenFor = 400.f; auto J = std::make_unique<Job>(S); JobBot B(*J, EStyle::Quiet, K / 3 % 3, S.Seed); bool bTold = false; for (; J->Clock < 120.f && !B.Left();) { B.Tick(1.f / 30.f); J->Tick(1.f / 30.f); for (const JobCue& C : J->Cues) { No += C.What == EJobCue::NotByDay; Alarm += C.What == EJobCue::StaffAlarm; bTold |= C.What == EJobCue::StaffOnly; } J->Cues.clear(); } Sent += bTold;
 		if (!B.Left() || J->Me.bMasked || J->Loud() || J->Over() || !J->Bags.empty() || J->Me.Health < J->T.Health) { ++Bad; std::printf("VISIT WENT WRONG seed %u: %s at %.1f %.1f, mask %d, loud %d, health %.0f\n", S.Seed, B.Doing, double(J->Me.At.X), double(J->Me.At.Y), J->Me.bMasked, J->Loud(), double(J->Me.Health)); } }
 	std::printf("%d visits by day: %d went wrong, %d sent out of the back, %d of those too late, %d times told that this is no time for a mask\n", N, Bad, Sent, Alarm, No); return Bad;
 }
 int main(int C, char** V) {
+	if (const char* O = std::getenv("OWN")) Own_ = EOwned(std::clamp(std::atoi(O), 0, 3));
 	if (C > 5 && !std::strcmp(V[1], "trace")) { Tally T; Play(uint32_t(std::atoi(V[2])), std::atoi(V[3]), std::atoi(V[4]), EStyle(std::atoi(V[5])), T, true, false, nullptr, C > 6); return 0; }
-	const auto Arg = [&](int K, int Else) { return C > K ? std::atoi(V[K]) : Else; }; if (C > 1 && !std::strcmp(V[1], "--limits")) return Limits(std::clamp(Arg(2, 1), 0, 2), Arg(3, 60), Arg(4, 1)) != 0; if (C > 1 && !std::strcmp(V[1], "--night")) return Night(Arg(2, 20), Arg(3, -1), Arg(4, 1)); if (C > 1 && !std::strcmp(V[1], "--visit")) return Visit(Arg(2, 36)) != 0;
+	const auto Arg = [&](int K, int Else) { return C > K ? std::atoi(V[K]) : Else; }; if (C > 1 && !std::strcmp(V[1], "--limits")) return Limits(std::clamp(Arg(2, 1), 0, 2), Arg(3, 60), Arg(4, 1)) != 0; if (C > 1 && !std::strcmp(V[1], "--away")) return Away(Arg(2, 60), Arg(3, -1), Arg(4, 1)); if (C > 1 && !std::strcmp(V[1], "--night")) return Night(Arg(2, 20), Arg(3, -1), Arg(4, 1)); if (C > 1 && !std::strcmp(V[1], "--visit")) return Visit(Arg(2, 36)) != 0;
 	const int N = C > 1 ? std::atoi(V[1]) : 10, L0 = C > 2 ? std::atoi(V[2]) : -1, S0 = C > 3 ? std::atoi(V[3]) : -1, Y0 = C > 4 ? std::atoi(V[4]) : -1, First = C > 5 ? std::atoi(V[5]) : 1; int Bad = 0;
 	Head();
 	for (int L = 0; L < 3; ++L) if (L0 < 0 || L == L0) for (int S = 0; S < 3; ++S) if (S0 < 0 || S == S0) { Tally All; for (int Y = 0; Y < int(EStyle::Count); ++Y) if (Y0 < 0 || Y == Y0) {

@@ -62,7 +62,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNRGameSaveTest, "NickelRain.Game.Save", EAutom
 bool FNRGameSaveTest::RunTest(const FString& Parameters)
 {
 	nrg::Profile P, Q;
-	P.Cash = 1234;
+	P.Dirty = 1000;
+	P.Clean = 234;
 	P.Guns = {0, 1, 3};
 	P.Hour = 12.5f;
 	P.Days = 4;

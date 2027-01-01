@@ -68,9 +68,7 @@ void ANRTown::GrowHome(const nrg::Moment& M)
 	const int32 Wash = TryWash > 0 ? TryWash : uint32(Purse.Business) & nr::CarWash ? 2 : Purse.Rank >= 6.f ? 1 : 0;
 	const int32 Comet = uint32(Purse.Business) & nr::CafeShare ? 1 : 0; // the crew on the wall of the cafe, once a part of it is his
 	const int32 Lift = TryLift >= 0 ? TryLift : Desk == nrg::EDesk::Lift ? FMath::Clamp(FMath::RoundToInt32(M.S.Drive.CarParts), 0, 15) : -1;
-	for (const nrg::Event& E : M.Events) if (E.Is(nrg::EOwn::RangeHit) && E.Who >= 0 && E.Who < 3) W->DownFor[E.Who] = 1.6f;
-	int32 Stands = 0;
-	for (int32 K = 0; K < 3; ++K) { W->DownFor[K] = FMath::Max(0.f, W->DownFor[K] - M.WorldDt); Stands |= (W->DownFor[K] <= 0.f) << K; }
+	const int32 Stands = M.World.InLane() && M.World.Rules() ? M.World.Rules()->Lane.Up() : 7; // the rules say which of the three stand
 	const int32 Range = TryRange >= 0 ? TryRange : Desk == nrg::EDesk::Range ? Stands : -1;
 	const auto Size = [](float Money) { return Money < 1.f ? 0 : Money < 100.f ? 1 : Money < 500.f ? 2 : Money < 1500.f ? 3 : Money < 4000.f ? 4 : 5; };
 	const bool bSafe = Desk == nrg::EDesk::Safe;

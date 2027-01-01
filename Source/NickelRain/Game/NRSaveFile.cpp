@@ -33,6 +33,8 @@ bool FNRSaveFile::KeepProfile(const std::string& Text)
 {
 	if (!Write(Text)) return false;
 	const FString Old = PathOf(TEXT("NickelRain.save"));
+	const FString First = PathOf(TEXT("NickelRain.save.v2")); // the last save from before phase 4, step 2 is kept once, whatever happens later
+	if (!IFileManager::Get().FileExists(*First) && nrg::Profile::Old(Load(TEXT("NickelRain.save")))) IFileManager::Get().Copy(*First, *Old, true);
 	if (Whole(Load(TEXT("NickelRain.save")))) IFileManager::Get().Copy(*PathOf(TEXT("NickelRain.before")), *Old, true); // a damaged file must not take the place of the good copy
 	return Put(TEXT("NickelRain.save"));
 }

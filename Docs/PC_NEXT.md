@@ -19,6 +19,30 @@ Owner's order (2026-12-30): "Both chats build" (`CLAUDE.md` rule 17). This list 
 
 A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "For the Creative engineer", with what you saw and where, and push. Small and urgent, because the game does not start without it: repair it yourself and write that down too.
 
+## New (2027-01-01, evening): step 2 is joined. This version first, before anything else
+
+`main` and `pc-run-3` are the same commit. Your step 3 work up to the three buyers is in it, and the pin board too: its page and my page of the counters never stand over each other (`NRScreenOpening.h`, one line, please look). Build, 16 tests, then play one career by hand: old save, one job, the page after it, a shop, the bench, the lane, the next job. Nothing of the rules of step 2 has run in Unreal yet; what to look for stands in `Docs/UNREAL_GAME.md`, "Added for phase 4, step 2".
+
+**I changed files of yours** so that your pictures and the rules meet; please look at them and make them yours:
+1. **The page after a job** (`NRScreenMoney.h`, `NRScreenOpening.h`): yours and the rules' brought together by hand. Your ledger, name, goals and bonds stand; the rows left are counted by the rules (`G.Desk.Offers`, one every 0.45 s, a press shows all), the three ways to share are its buttons, and the first row changes with them. It reads the bill, not the events, so nothing counts twice. Two rows are new: "For the silence" and "Your partners empty their pockets".
+2. **Counters** (`NRScreenShop.h`): `nrg::ToCounter` instead of `FromDesk`. Keys and controller belong to the rules (`Flow::AtDesk`), your page keeps the mouse (`DeskPoint`, `DeskPick`, `DeskTurn`, `DeskShut`). The piece he is about to buy is still red on the gun.
+3. **Prompts** (`NRScreenHud.h`): all words of places and counters come from `G.NearSays()` (`Do`, `bKey`, `Note`); the words of `Hud::Place` are gone, `HomeWords` stays for `nr.Places`. A counter is asked before a car beside it.
+4. **Map:** the shops come from `Owned.Shops`, so they are still there after loading. The car wash has a mark of its own, and the counter of the Comet is a hiding place when the cafe is his.
+5. **The lane** (`NRTownHome.cpp`): the men that stand come from `J->Lane.Up()`; `DownFor` is gone. `RangeHit` tells in Value how far beside the middle the round went, in metres.
+6. **"Hold out"** now says what to do: cover Augie, or call the car and how.
+7. **`NRTownCity.h` and `NRScreenBoard.h`** take `Trial/NRTrialRules.h` before any header of `Core/`, else `check_game.py` fails (`rules_by_one_door`). Please run that check too before you push.
+8. **Testers:** `nr.Desk n` opens the real page by its number, `nr.Desk after` a page after a job.
+
+**Done on my side, nothing for you to do:** `HomeGrows` starts with `Purse.Home` already at the new step; `PocketFull` and `PocketEmpty` carry dollars; `StoreOpen` asks `CityClock`. The half of `LooksAway` that waits for nine seconds is not needed any more and does no harm.
+
+**Open, yours, small:**
+- The mark for few rounds left reads the gun without its parts; with a longer magazine it is off by a round or two.
+- While he is down, the name over a partner who stands close lies on "Hold on, they have you." Names should give way.
+- A driver's eye a hand's breadth further ahead would show more street. Not done here: it needs your hands on the wheel and `check_solid` together.
+- Sounds for `BribeWorks`, `SkillWorks` and the help of the partners; today they are silent.
+- The pictures of the four new guns with single shots, and a gun on a partner's back (your own list).
+- Four warnings of the compiler in your files: `NRHandsBench.h` 38, `NRScreenHud.h` 172 and 195, `NRScreenCheck.cpp` 114. Harmless.
+
 ## New (2027-01-01, 2:30 pm)
 **Your last look at step 1 is merged, thank you: the partners with the bags on their shoulders are splendid.** The creeping car in Quay Road is being hunted here. `PocketFull` and `PocketEmpty`: `Value` is indeed the dollars that go in or out. Still open from step 1: one picture of a partner who fires from the car (no hurry, take it when a loud drive is played anyway).
 
@@ -31,7 +55,7 @@ A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "
 2. Step 4, the small jail: read `Docs/PHASE4_STEP4.md` sections 3, 5 and 8, then points 1 to 5 of the list at the end of section 10 (the station under the elevated railway, bars that can be worked on, Sergeant Hobb, his hands, what one sees through the window). Its rules come in `Core/NRCell.h`, `NRJail.h`, `NRPartner.h`; do not wire them yourself.
 3. Step 5, the bank: the gray house is walked, thank you, that saved us days. Answers (the tables are being changed right now): the hole over the west stairs comes in; stairs stay 2.5 m and a bag makes nobody wider; the rail stays 1.0; the middle desk gets 1.1 and the line of fire behind the counter is broken; the corner under the west stairs becomes a hiding place. **Yes to your big floor numbers on each landing and a colour up to the hip for each floor.** Nothing more at the bank until the new measures stand here. Small thing on the pin board: on the card "What he says at the clock" the quote runs over the right edge.
    After the small jail of step 4, before anything else of step 6: **one picture**, `Docs/PHASE4_STEP6.md` section 12, point 2: the gap opposite the garage, black water, rain, the fort with its two turning lamps, and what it costs in ms. This picture decides how the prison is built.
-4. When "step 2 is joined" stands here: that version first, before anything else.
+4. Step 2 is joined: that version first, see above.
 
 ## New (2027-01-01): loud play pays, the way home
 

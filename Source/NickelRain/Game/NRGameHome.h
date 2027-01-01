@@ -20,4 +20,15 @@ inline const nr::World::Place* HomeNear(const nr::World& W, float X, float Y, fl
 	return Best;
 }
 
+// ---- what each of the 17 places is for (phase 4, step 2) ----
+struct HomeSays { const char* Id; const char* Prompt; const char* Where; }; // Prompt: what the use key does, "" when the key does nothing. Where: where a door leads, or what the place is good for; a sign, always shown
+inline const HomeSays* HomeWords(const char* Id) {
+	static constexpr HomeSays L[] = {
+		{"home_bench", "Work on your guns", "Bought parts go on here, and nowhere else"}, {"home_range", "Step up to the line", "Three boards at 6, 9 and 12 metres"}, {"home_lift", "Work on your car", "Bought car parts, and its colour"}, {"home_shelves", "Pack for the job", "Vest, kit and gadgets"}, {"home_masks", "Choose a mask", "Masks and gloves. Only for the looks"},
+		{"home_table", "Plan a job", "Tonight, goals, the garage, business"}, {"home_safe", "Open the safe", "Dirty money, clean money and the tin of Bell and Son"}, {"home_radio", "Listen to the radio", "Last night's news, and music"}, {"home_bed", "Sleep", "Saves the game"}, {"home_dot", "Talk to Dot", "She sees and hears everything"}, {"home_sal", "Talk to Sal", "He carries, and he drives"}, {"home_augie", "Talk to Augie", "He drills, and he mends"},
+		{"home_gate", "", "The gate for your car, out to Quay Road"}, {"home_yard", "", "To the yard, where your car stands, and to the car wash"}, {"home_front", "", "Out to Quay Road"}, {"home_side", "", "Out to the alley, and south to Canal Street"}, {"home_back", "", "Out to the lane behind the yard"}};
+	for (const HomeSays& Q : L) if (!std::strcmp(Q.Id, Id)) return &Q;
+	return nullptr;
+}
+
 } // namespace nrg

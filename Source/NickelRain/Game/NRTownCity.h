@@ -1,6 +1,7 @@
 // What the city shows of phase 4, step 3, while the rules that know it are not joined yet: who doubts him, which street is still hot, the three buyers. People, screen and town read it from here.
 // The rules will fill Doubted and Hot (nr::Doubts in Core/NRDress.h, nr::HotStreets in Core/NRStreets.h); until then testers do: nr.Doubt, nr.Heat, nr.Buyer in NRTownCity.cpp.
 #pragma once
+#include "Trial/NRTrialRules.h"
 #include "Core/NRStores.h"
 #include "Core/NRStreets.h"
 #include "Core/NRChance.h"

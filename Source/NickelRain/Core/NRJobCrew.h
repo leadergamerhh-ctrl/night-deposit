@@ -115,7 +115,7 @@ inline void Job::StepMate(int I, float Dt) {
 		if (M.Path.empty() && Away > (bBusy ? 0.5f : 0.7f) && M.NextPath <= 0.f) if (GetPath(M.At, M.Goal, M.Path)) { M.NextPath = 1.2f; if (M.Path.empty()) { M.Goal = M.At; M.Slot = M.At; } }
 		const bool bFight = M.Helps >= 0 && M.React < 0.2f && !bBusy && M.At.Dist(Me.At) < 9.f;
 		if (!M.Path.empty() && !bFight) {
-			const LootBag* B = M.Bag ? FindBag(M.Bag) : nullptr; const float V = (Stage == EJobStage::Quiet ? 2.6f : Away > 6.f || M.Task == EMate::Revive || M.Task == EMate::ToCar ? 5.2f : 3.6f) * (B ? (I == 1 ? 0.95f : T.BagSpeed[int(B->Kind)]) : 1.f); const Pt F = M.Face;
+			const LootBag* B = M.Bag ? FindBag(M.Bag) : nullptr; const float V = (Stage == EJobStage::Quiet ? 2.6f : Away > 6.f || M.Task == EMate::Revive || M.Task == EMate::ToCar ? 5.2f : 3.6f) * (B ? (I == 1 ? 0.95f * SkillCarry[SkillOf(1)] : T.BagSpeed[int(B->Kind)]) : 1.f); const Pt F = M.Face;
 			const bool bIn = W.Inside(M.At); for (int K = 0; K < 2; ++K) { bool& bDoor = K ? W.bBackOpen : W.bShutterOpen; if (!bDoor && M.At.Dist(K ? jobmap::BackDoor : jobmap::FrontDoor) < 1.3f && W.Inside(M.Path.front()) != bIn) { bDoor = true; Say(EJobCue::DoorOpen, M.Id, K ? jobmap::BackDoor : jobmap::FrontDoor); } }
 			WalkOn(M, M.Path, V, Dt); if (M.Helps >= 0 && !bBusy) M.Face = F;
 			if (M.At.Dist(M.Last) < V * Dt * 0.2f) { if ((M.Stuck += Dt) > 1.2f) { M.Stuck = 0.f; M.Path.clear(); M.NextPath = 0.f; M.At = W.Nearest(M.At + Pt{Rng.In(-0.35f, 0.35f), Rng.In(-0.35f, 0.35f)}); } } else M.Stuck = std::max(0.f, M.Stuck - Dt);
@@ -128,7 +128,7 @@ inline void Job::HurtMate(int I, float D, int By) {
 	if (M.Armour > 0.f) { const float A = std::min(M.Armour, D); M.Armour -= A; D -= A; } M.Health -= D; if (M.Health <= 0.f) DropMate(I);
 }
 inline void Job::DropMate(int I) {
-	Mate& M = Crew[I]; M.Health = 0.f; ++M.Downs; M.DownLeft = M.Downs > T.MateDowns ? 0.01f : T.MateDownTime; M.Path.clear(); M.Helps = -1; M.ReviveFor = 0.f; if (LootBag* B = M.Bag ? FindBag(M.Bag) : nullptr) { B->By = -2; B->At = M.At; } M.Bag = 0; if (M.Order == EOrder::TakeBag) M.Order = EOrder::Follow;
+	Mate& M = Crew[I]; M.Health = 0.f; ++M.Downs; ++Result.MateDowns; M.DownLeft = M.Downs > T.MateDowns ? 0.01f : T.MateDownTime; M.Path.clear(); M.Helps = -1; M.ReviveFor = 0.f; if (LootBag* B = M.Bag ? FindBag(M.Bag) : nullptr) { B->By = -2; B->At = M.At; } M.Bag = 0; if (M.Order == EOrder::TakeBag) M.Order = EOrder::Follow;
 	if (T.DownBreath > 0.f) for (Cop& C : Cops) if (Fights(C) && C.At.Dist(M.At) < T.DownNear) { C.Tell = 0.f; C.Shots = 0; C.FireIn = std::max(C.FireIn, T.DownBreath * Rng.In(0.7f, 1.3f)); } // they look who is still standing: a moment to get him up or to get away
 	Say(EJobCue::MateDown, M.Id, M.At); SayIn = 0.f; Say(EJobCue::CrewSays, M.Id, M.At, 0.5f, float(int(ELine::NeedHelp)));
 }

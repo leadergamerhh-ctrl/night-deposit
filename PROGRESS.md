@@ -616,3 +616,45 @@ On normal, 40 nights a plan from seed 90000, a loud and a greedy night together 
 - **Found in that look and repaired:** the car crept at walking pace with full gas. It pushed two parked cars that kept their handbrake on. Before 28 of 150 drives with a damaged car had such a stretch, after the repair none; test `Pushing()`.
 - **One full check of this version (f4c75c0):** rule tests 37 of 37, trial 10,445 and game 28,298 passed with 0 differences, screen 13,550, effects 59,012, hands 183,480, people 9 of 9, town plan, street, ways, solid and game checks all passed.
 - **Not seen or not measured:** a picture of a partner who fires from the car; nobody has listened to the new sounds; difficulty with people instead of test players. The fine balance is listed in `Docs/BALANCE_LATER.md` for phase 10.
+
+## Phase 4, step 2: money and the climb (2027-01-01), in progress
+Five parts (money, heist, street, home, test players) and the pages of the Game designer are one game now, described in `Docs/PHASE4_STEP2.md`. **Nothing of the rules of this step has run in Unreal yet;** everything below ran without it. Testers who built nothing have not played it either.
+
+**What he can do:** dirty and clean money in one safe, three shops in the city, 80 parts for eight guns, parts for car and drill, vests, a second gun, a workbench, a shooting lane, ten ranks, goals, the bond with the three, ways to share, bribes, buyers, two businesses, five steps of the garage, and one page after every job that counts it all. Old saves open; the old file is kept once beside the new one.
+
+**Whole careers of 25 jobs by test players,** through the real rules of job, way home, money and shops, all on seeds nobody had used. Easy a clumsy player, normal a decent one, hard an expert:
+
+| Begins with | Level | Careers | Gets away | Home with the loot | $ a job | One gun complete, job | Rank 10, job |
+|---|---|---|---|---|---|---|---|
+| Nothing | easy | 6 | 81 % | 80 % | 676 | 4 | 18 |
+| Nothing | normal | 8 | 70 % | 68 % | 831 | 4 | 18 |
+| Nothing | hard | 8 | 42 % | 38 % | 786 | 6 | 24 |
+| Half | normal | 4 | 74 % | 70 % | 969 | | 12 |
+| Half | hard | 3 | 53 % | 52 % | 1,111 | | 13 |
+| Everything | easy | 3 | 80 % | 80 % | 579 | | |
+| Everything | normal | 6 | 65 % | 65 % | 764 | | |
+| Everything | hard | 6 | 50 % | 48 % | 986 | | |
+
+Nobody was stuck, everybody could buy something after the first job, never three jobs in a row without something new, at most 59 % owned after five jobs. "Half" on hard was measured before the last change of the police (round 2 below). The help after bad nights was made a little smaller after all these runs. The aims of step 1 (70 to 90, 55 to 75, 35 to 60 %) hold for who owns nothing and are not passed by who owns everything. A career of 25 jobs moves about 5 points from one run to the next, so read the table like that.
+
+**Builds at rank 10,** the same nights with different things (80 nights each, normal): owning nothing $888 a job, the best $952 (1.02 times the next, at most 2 allowed). Hard: $1,671 the best, 1.17 times the next, $1,210 with nothing. All builds together win 0.6 points less than owning nothing on normal and 11.6 more on hard (at most 12). In a shop that is fresh every night, hard is too easy for who owns everything (66.6 % away, at most 60). That and eight more misses stand in `Docs/BALANCE_LATER.md`.
+
+**Nights of the whole flow** (40 a plan, before round 2, $ a night for quiet / loud / greedy): easy 542 / 529 / 1012, normal 868 / 960 / 977, hard 887 / 1056 / 1006. A loud and a greedy night together pay 1.42, 1.12 and 1.16 times two quiet ones.
+
+**The two rounds of tuning**
+1. The pay for silence and the help after two bad nights (below).
+2. The police against who owns a lot (`JobTune::ForSetup`): normal from 2.02 to 2.15 times as hard, hard from 3.0 to 2.7. Before, who owned everything came home from 81 % of the jobs on normal (aim at most 75) and from 35 % on hard, less than who owned nothing. On normal 2.3 was tried too: 59 %.
+
+**The six weakest moments of a career, and what was done**
+1. *He buys a quiet tool and earns less.* Danger money paid whoever was found out; on easy, owning nothing was the best build and the eight tricks cost a third of the pay. Now a job nobody heard pays as much as one beaten charge, with its own row on the page. Easy, before: nothing $760 a job, full builds $533 to 623. After: nothing $663, the best build $668.
+2. *Three lost jobs in a row and nothing to buy.* Every second bad night in a row his partners put $60 to 140 on the table when the safe is nearly empty.
+3. *Who owns everything on hard loses more than a beginner.* See round 2.
+4. *"Hold out until the car comes"* for up to 11 seconds when nobody had called a car. The goal now says to cover Augie, or to call the car and how.
+5. *His car stands beside the lift, and the key gets him into it instead of opening the page.* Found by one of 20 test days. Who stands right before a place at home and looks at it gets the place. Test: `game_check home 20 1`.
+6. *The map forgot the shops after loading, and the lane called every hit "right in the middle".* Both read the real thing now.
+
+**Also repaired while joining:** the newspaper counted a tied watchman as a customer and the danger money as loot, and wrote of a catch when partners were only left behind; the banner for danger money ignored the deductions; the sign stayed on a bag that was gone; the night counter stopped at 60 after loading; the dearest gun was the worst.
+
+**Checks, run here on the last version of the rules:** `Tests/run.sh _tests` 27 of 27 programs; `game_check` 162,300 passed with no difference to `bridge_job.cpp` in 203,560 steps, three nights through the keys paid ($896, $1,207, $148); `game_check home` 132,030, with 20 days of shop, drive, bench and lane through the keys 1,180, and four days with the job played 236 (two won, two lost); `trial_check` 10,447, `trial_path.txt` written anew; screen 17,366 (with the newest pages of the Game designer); effects 59,012, hands 183,480, people 9 of 9, town plan; `check_game`, `check_solid`, `check_ways`, `check_doors`, `check_closed`, `check_street`. Limits: `job_sim` on all three levels, `night_sim` on all three, `hunt_sim` with `--turn`, `--thrown` and `--circle`: none missed. `career_sim --limits` none missed; `--builds` misses five, all listed for phase 10. The sound check, over the real sound files: 1,319 passed.
+
+**Weak or open:** the numbers come from test players, not people. Dirty money lies unused from about job 17 on (one career ended with $4,893). Six careers are few. The sounds have not been listened to. What only the PC can show stands in `Docs/UNREAL_GAME.md`, the list for the Game designer in `Docs/PC_NEXT.md`.

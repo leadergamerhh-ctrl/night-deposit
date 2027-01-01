@@ -53,14 +53,15 @@ inline void Job::StepClock(float Dt) {
 	if (ClockDue <= (bUp ? -15.f : 0.f) && ClockDue + Dt > (bUp ? -15.f : 0.f)) { Say(EJobCue::ClockMissed, 0, jobmap::ClockStand); if (!H.bLineCut) Say(EJobCue::ExchangeRings, 0, ToPt(pawnshop::ShopPhone)); MissLeft = T.ClockAlarm; }
 }
 
-inline void Job::OpenSafe() { H.bSafeOpened = true; Bit.State = EDrill::Done; Bit.Done = 1.f; bDialling = false; Line(2, ELine::SafeIsOpen, 0.f); CallCar(); }
+inline void Job::OpenSafe() { H.bSafeOpened = true; Result.bUnseen = Quietly() && !bSeenHim; Bit.State = EDrill::Done; Bit.Done = 1.f; bDialling = false; Line(2, ELine::SafeIsOpen, 0.f); CallCar(); }
 inline void Job::StepDrill(float Dt) {
-	if (Bit.State == EDrill::None || Bit.State == EDrill::Done) return; const Pt At = ToPt(pawnshop::SafeStand); const bool bPower = H.Map.Power[2]; Bit.Fixed -= Dt;
+	if (Bit.State == EDrill::None || Bit.State == EDrill::Done) return; const Pt At = ToPt(pawnshop::SafeStand); Stood = Bit.State == EDrill::Running ? 0.f : Stood + Dt; Result.DrillStood = std::max(Result.DrillStood, Stood); const bool bPower = H.Map.Power[2]; Bit.Fixed -= Dt;
 	if (Bit.State == EDrill::NoPower) { if (bPower) { Bit.State = EDrill::Running; Say(EJobCue::DrillRuns, 0, At); } return; }
 	if (!bPower && Bit.State == EDrill::Running) { Bit.State = EDrill::NoPower; Bit.Fixed = 0.f; Say(EJobCue::DrillStops, 0, At); Line(2, ELine::NoPower, 0.f); return; }
-	JamFor = Bit.State == EDrill::Jammed ? JamFor + Dt : 0.f; if (Bit.State != EDrill::Running) return;
+	JamFor = Bit.State == EDrill::Jammed ? JamFor + Dt : 0.f; if (JamFor > 1.5f && SkillNow(2) && (bCrewIn || Loud())) { ++Mended; JamFor = 0.f; Bit.State = EDrill::Running; Say(EJobCue::DrillFixed, Crew[2].Id, At); Say(EJobCue::SkillWorks, 2, At, 1.2f, float(SkillOf(2))); Line(2, ELine::DrillFixed, 0.f); } // Augie has put a clamp on it: a pull at the cable, from wherever he is
+	if (Bit.State != EDrill::Running) return;
 	const float Was_ = Bit.Done; Bit.Done = std::min(1.f, Bit.Done + Dt / Bit.Seconds); if ((DrillNoise -= Dt) <= 0.f) { DrillNoise = 0.5f; H.AddNoise(At, 12.f); }
-	if (Bit.NextJam < 3 && Bit.Done >= Bit.JamAt[Bit.NextJam]) { ++Bit.NextJam; Bit.State = EDrill::Jammed; Say(EJobCue::DrillJams, 0, At); Line(2, ELine::DrillJammed, 0.f); return; }
+	if (Bit.NextJam < 4 && Bit.Done >= Bit.JamAt[Bit.NextJam]) { ++Bit.NextJam; Bit.State = EDrill::Jammed; Say(EJobCue::DrillJams, 0, At); Line(2, ELine::DrillJammed, 0.f); return; }
 	if (Was_ < 0.5f && Bit.Done >= 0.5f) Line(2, ELine::HalfWay); if (Was_ < T.CallAt && Bit.Done >= T.CallAt) CallCar(); if (Was_ < 0.88f && Bit.Done >= 0.88f) Line(2, ELine::AlmostThere);
 	if (Bit.Done >= 1.f) { Say(EJobCue::DrillDone, 0, At); Say(EJobCue::SafeOpen, 0, At); OpenSafe(); }
 }
@@ -113,11 +114,13 @@ inline bool Job::Someone(Pt From) const { for (const Cop& C : Cops) if (Fights(C
 inline bool Job::CanTrade() const { if (bCivHurt || TradesLeft <= 0) return false; if (Hostages() > 0) return true; if (Me.Ropes <= 0) return false; for (const Civ& C : Civs) if (C.Health > 0.f && (C.Task == ECiv::Floor || C.Task == ECiv::Frozen) && W.Inside(C.At)) return true; for (const Cop& C : Cops) if (CanTie(C)) return true; return false; }
 inline ELoss Job::Reason() const { return !Me.bTaken || !Helpers() ? FellTo : bTradedMe ? ELoss::SecondArrest : NoTrade(ELoss::NoHostage); }
 inline ELoss Job::NoTrade(ELoss Never) const { return bCivHurt ? ELoss::CivilianHurt : TradeNow() ? ELoss::Unanswered : Hostages() > 0 ? ELoss::HeldOut : MostHeld > 0 ? ELoss::AllTraded : Setup.bLoudStart ? Never : ELoss::NoWatchman; } // somebody sat in handcuffs to the end: why nobody was given back for him
-inline const char* Job::DownSay() const { return Me.ReviveFor > 0.f ? "Hold on, they have you." : Helpers() ? "Your revolver still works. Somebody is coming." : Setup.Tricks & SecondWind && !bWind ? "Nobody is standing. Get your breath back, you can get up once by yourself." : LastFor > 0.f && !bLastOne ? "Nobody is standing. One of them is trying to get up." : "Nobody is left standing."; }
+inline const char* Job::DownSay() const { return Me.ReviveFor > 0.f ? "Hold on, they have you." : Helpers() ? Me.Gun[LowSlot()] == EGun::Alderman ? "Your revolver still works. Somebody is coming." : "You can still shoot. Somebody is coming." : Setup.Tricks & SecondWind && !bWind ? "Nobody is standing. Get your breath back, you can get up once by yourself." : LastFor > 0.f && !bLastOne ? "Nobody is standing. One of them is trying to get up." : "Nobody is left standing."; }
 inline void Job::ReachHideout(float Kept) { if (Stage != EJobStage::Getaway) return; Stage = EJobStage::Paid; Car = ECarState::Safe; Pay(std::clamp(Kept, 0.f, 1.f)); Say(EJobCue::JobPaid, 0, Me.At, 1.f, float(Result.Share)); }
 inline void Job::Pay(float Kept) {
-	JobResult& R = Result; R.Stage = Stage; { const int All = BagsLoaded(), Home_ = int(std::lround(float(All) * Kept)); R.Bags = Stage == EJobStage::Paid ? Home_ : All; R.Lost = All - Home_; R.Sent = Stage == EJobStage::Paid ? 0 : Home_; } R.bPage = bPage && Stage == EJobStage::Paid; R.Seconds = Clock; R.Hostages = Hostages(); R.CrewDamage = DamageMine + DamageCrew > 0.f ? DamageCrew / (DamageMine + DamageCrew) : 0.f; R.Waves = Wave;
-	float Sum = 0.f; for (const LootBag& B : Bags) if (B.bLoaded) Sum += float(T.BagPay[int(B.Kind)]); Sum *= T.PayScale * Kept * (R.bPage ? 1.f : T.NoPage); const bool bLoot = Sum > 0.f; if (bLoot) Sum += Danger() * Kept; R.Gross = int(Sum); R.Penalty = int(Sum * std::min(0.9f, T.CivPenalty * float(R.CivHurt) + T.LeftPenalty * float(R.Left))); R.Share = (R.Gross - R.Penalty) / 4; R.Danger = bLoot ? Danger() * Kept * float(R.Gross - R.Penalty) / (4.f * Sum) : 0.f;
+	JobResult& R = Result; R.Stage = Stage; { const int All = BagsLoaded(), Home_ = int(std::lround(float(All) * Kept)); R.Bags = Stage == EJobStage::Paid ? Home_ : All; R.Lost = All - Home_; R.Sent = Stage == EJobStage::Paid ? 0 : Home_; } R.bPage = bPage && Stage == EJobStage::Paid; R.Seconds = Clock; R.Hostages = Hostages(); R.Tied = 0; for (const Cop& C : Cops) R.Tied += C.bTied; R.CrewDamage = DamageMine + DamageCrew > 0.f ? DamageCrew / (DamageMine + DamageCrew) : 0.f; R.Waves = Wave;
+	float Loot = 0.f, Of[int(EBag::Count)] = {}; int In_[int(EBag::Count)] = {}; for (const LootBag& B : Bags) if (B.bLoaded) { Of[int(B.Kind)] += float(T.BagPay[int(B.Kind)]); ++In_[int(B.Kind)]; } for (float V : Of) Loot += V; const float Scale = T.PayScale * Kept * (R.bPage ? 1.f : T.NoPage); Loot *= Scale; const float Brave = Loot > 0.f ? (Danger() + Silence()) * Kept : 0.f, Sum = Loot + Brave; R.Gross = int(Sum); const int Came = R.Bags * int(Stage == EJobStage::Paid) + R.Sent;
+	{ int Left_ = Came, Rest = int(Loot), Last = 0; float Part[int(EBag::Count)] = {}; for (size_t K = 1; K < std::size(Of); ++K) { const float Home = float(In_[K]) * Kept; R.Kinds[K] = int(Home); Part[K] = Home - float(R.Kinds[K]); Left_ -= R.Kinds[K]; R.KindPay[K] = int(Of[K] * Scale); Rest -= R.KindPay[K]; if (Of[K] > 0.f) Last = int(K); } while (Left_ > 0) { const size_t K = size_t(std::max_element(Part, Part + std::size(Part)) - Part); if (Part[K] <= 0.f) break; ++R.Kinds[K]; Part[K] = 0.f; --Left_; } R.KindPay[Last] += Rest; } // what was lost on the way is taken from every kind alike; the dollar that rounding leaves goes to the last. Danger money is nobody's bag
+	R.bDrill = Bit.bPlaced; for (int I = 0; I < 3; ++I) { R.Through[I] = !Me.bTaken && Crew[I].Task != EMate::Arrested; } R.Penalty = int(Sum * Fined()); R.Share = (R.Gross - R.Penalty) / 4; R.Danger = Sum > 0.f ? Brave * float(R.Gross - R.Penalty) / (4.f * Sum) : 0.f;
 	if (bLeverUsed || !H.Map.Power[1]) Facts.insert(EFact::CutPower); R.Seen = Facts; for (const auto& L : H.Learned) R.Seen.insert(L.second.begin(), L.second.end());
 }
 // The morning after: those who saw something tell the owner, the owner telephones, and a day goes by. Everything the crew did loud is known for certain.
@@ -135,7 +138,7 @@ inline bool Job::Still(EGoal G) const {
 	case EGoal::Safe: return !H.bSafeOpened && Bit.State == EDrill::None; case EGoal::FixDrill: return Bit.State == EDrill::Jammed; case EGoal::Power: return Bit.State == EDrill::NoPower; case EGoal::Drill: return Bit.State == EDrill::Running; case EGoal::Car: return Car == ECarState::Here; case EGoal::GetIn: return !W.Inside(Me.At); case EGoal::Loot: if (H.bSafeOpened && SafeTaken < 3) return true; for (const Counter& C : Counters) if (C.State < 2) return true; return false; case EGoal::Hold: return true; default: return false; }
 }
 inline EGoal Job::Goal(Pt& At) const {
-	const EGoal G = Want(At); if (G == SignIs || !Loud() || Over() || Clock - SignFrom >= JobPlan::Keep || (Me.Bag && G == EGoal::Bags && SignIs != EGoal::Revive) || Me.bDown || Me.bTaken || Me.bInCar || (Clock - SignFrom >= JobPlan::Least && !Still(SignIs))) return G; At = SignAt; return SignIs;
+	const EGoal G = Want(At); if (G == SignIs || !Loud() || Over() || Clock - SignFrom >= JobPlan::Keep || (Me.Bag && G == EGoal::Bags && SignIs != EGoal::Revive) || Me.bDown || Me.bTaken || Me.bInCar || (Clock - SignFrom >= (SignIs == EGoal::Bags ? 0.6f : JobPlan::Least) && !Still(SignIs))) return G; At = SignAt; return SignIs;
 }
 inline EGoal Job::Want(Pt& At) const {
 	const Pt Safe = ToPt(pawnshop::SafeStand); At = Me.At; if (Setup.bVisit) return EGoal::None; if (Stage == EJobStage::Look) { At = jobmap::BackOut; return EGoal::Look; } if (Stage == EJobStage::Getaway) return EGoal::Drive; if (Over()) return EGoal::None;
@@ -190,14 +193,15 @@ inline std::string Job::NamesJson() {
 }
 
 // ---- what differs from night to night, NRJobPlan.h ----
+inline NightPlan JobPlan::Tonight(uint32_t Seed) { // its own dice, so that nothing else of the night changes
+	uint32_t K = Seed * 2654435761u; K ^= K >> 15; K *= 0x85ebca6bu; K ^= K >> 13; NightPlan N; N.Furs = int(K & 3u); N.Lever = int(K >> 8 & 1u); N.bAlley = Seed % 3 != 0; N.Side = Seed / 3 % 2 ? 0 : 1; N.Bar = (K >> 16) % 3 == 0 ? EBar::None : N.bAlley ? EBar::Gate : EBar::Van; return N;
+}
 inline void JobPlan::Begin(Job& J) {
-	if (J.W.bGray) return; uint32_t K = J.Setup.Seed * 2654435761u; K ^= K >> 15; K *= 0x85ebca6bu; K ^= K >> 13; // its own dice, so that nothing else of the night changes
-	Furs = int(K & 3u); Lever = int(K >> 8 & 1u); J.H.Map.Lever = Lever; J.H.Tools.FuseBoxes[1] = J.H.Tools.FuseBoxes[2] = J.H.Map.Fuse();
+	if (J.W.bGray) return; const NightPlan N = Tonight(J.Setup.Seed); Furs = N.Furs; Lever = N.Lever; J.H.Map.Lever = Lever; J.H.Tools.FuseBoxes[1] = J.H.Tools.FuseBoxes[2] = J.H.Map.Fuse();
 	for (size_t I = 0; I < 2; ++I) { const auto& G = jobmap::Furs[Furs][I]; J.Counters[I + 3] = Counter{G.At, G.Stand, G.Kind, 1}; }
 	if (J.Setup.bVisit) { // a customer: nobody of the crew is about, and there is nothing to call a watchman for
 		J.H.Guards.clear(); J.W.Leave(J.CarSlot); J.CarSlot = -1; J.Car = ECarState::None; J.CrewHome(); return; }
-	if ((K >> 16) % 3 == 0) return;
-	Bar = J.Setup.Seed % 3 ? EBar::Gate : EBar::Van; bClear = false; BarAt = Bar == EBar::Van ? VanAt : GateAt; Bars(J);
+	if (N.Bar == EBar::None) return; Bar = N.Bar; bClear = false; BarAt = Bar == EBar::Van ? VanAt : GateAt; Bars(J);
 }
 inline void JobPlan::Bars(Job& J) const { // the two halves of the gate, shut across the alley or folded back against its walls
 	if (Bar != EBar::Gate) return; if (BarDone > 0.f && BarDone < 1.f) { J.W.Fence({}); return; }
