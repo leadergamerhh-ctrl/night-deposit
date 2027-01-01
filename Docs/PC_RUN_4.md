@@ -526,6 +526,10 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 
 ## For the Creative engineer
 
+**New, 2026-12-31, 21:20: hiding place 10 is the brightest corner of the street.** At (34.55, -19.75) he stands under the lit canopy, one step from the globe lamp on the steps and the lamp at the door, before a lit window. It works, but nobody would believe it. My proposal: about 5 m further west, before the dark end of the hotel and the dark doorway next to it (about x = 28 to 29.5), or leave it out.
+
+**Small:** in a loud job the watchman still calls "Hey! You! Stay right there!" in every wave and in the pauses, and policemen call "Freeze!" in the pause, while nobody is in sight. It sounds as if somebody stood behind him. My wish: no such call through walls in the pause.
+
 **New, 2026-12-31, 19:15: a comment swallows half of the camera behind the car** (`Core/NRDrive.h` line 1119, since `a094ee9`). `// over the roof of a van, not through it` stands in the middle of the line, so `Cam.Fov`, `Cam.Roll` and `Cam.Shake` after it are never counted. Measured in the game: the view stays at 93.8 degrees from standing to 42 miles an hour, the lean at most 0.5 degrees, and a hit does not shake. Repair: put a line break after `not through it` (or move the comment to the end). Nothing else is needed; the view reads all three already (`NRGameRun.h` 194, `NRGameView.h` 161). A test that drives at 20 m a second and asks for `Cam.Fov > 70` would have caught it. I did not change it, the file is yours.
 
 **2026-12-31, evening. The owner said: "Your working full time now do not stop."** So this chat makes no more pauses until they say otherwise.
@@ -643,6 +647,20 @@ Everything from sounds the game already has, no credits used. `nr.Hear 1` is new
 - **Old fault, repaired:** sounds shorter than one picture of the game were over before Unreal began them. At 30 pictures per second nearly every tick was lost: the dial of the safe, the steps of a riddle, a thing that lies there ticking. In the log before: 1 of 6 ticks, now 6 of 6.
 
 **Not heard by a person yet.** The log proves which sound, when and how loud, not whether it sounds good.
+
+### After repair 1 of the rules (20:15 to 21:20)
+
+| What | Looked at in the game | Result |
+|---|---|---|
+| Why a job is lost | Lost twice with `nr.Frail`. Banner, line under it and the newspaper take their words from `nr::Losses` and `R.Why`; the line under "You are down" from `Job::DownSay()` | "Nobody is left standing" and its newspaper: right. The other four reasons come from the same list, not seen |
+| The bar of the wave's nerve | It filled up in red, so it looked like growing danger. Now it turns green at 0.7 and the card says "They are about to run"; the first wave explains it once: "Every officer who falls fills the bar. When it is full, they run" | Right, the wave broke after it |
+| Gas in the second wave | Gas in all five loud jobs, in the shop. The name "Gasser" stands there about 10 s before. The canister can be seen flying, 1.3 s; the cloud fills the corner he stands in, the picture swims; 5 m further the air is clear | Right, there is a way out. I made the trail of the canister thicker; that trail itself is not on a picture yet |
+| Hiding place 10, beside the hotel steps | From the street and from both sides at 22:30 | **Looks wrong at night**, see "For the Creative engineer" |
+| Hide or car | Walked from the car to the wall in a hunt: "Take the car" down to about 2.7 m from the wall, "Hide beside the hotel steps" from 1.5 m, then hidden | Right |
+| Names on each other | The specialist's name now looks for a free spot, also when he is in the picture | Built; the plain check `NRScreenCheck.cpp` cannot run here, please run it |
+| `NRHandsCheck.cpp` | New number: 232 nodes (145 clips as before) | Please run it |
+
+Found on the way and repaired: the shadow behind a prompt had a bright hole in the middle, so words looked doubled; large words were lost in front of the lit signs, now a soft dark band lies behind them and behind "You are down"; "1 shots" in the newspaper; "They have you" could mean friends or police, for an arrest it is now "You are arrested. They must trade for you".
 
 ## Where I stopped (2026-12-31, 20:00 Eastern)
 
