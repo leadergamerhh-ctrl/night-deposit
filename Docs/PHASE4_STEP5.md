@@ -256,3 +256,26 @@ struct Site { const char* Name; const char* Street; const char* Inside; const Ho
 - **Unsure.** Whether 2.5 m stairs are good to fight on: the gray house answers it. Whether the police do well on stairs; if they stand in rows, they wait on the landing below until two are there. Whether the lance is too strong, with one player holding it and three good partners: first lever is the bottle. All times of waves. How much a career really gains: the calculation uses today's share of won jobs. Kills a minute hang on a hand that shakes 0.012 rad; with half of that the rifles gain most. Whether fields over two rooms load in 80 ms. Line numbers after three joins. Whether five pins are too few for two targets.
 - **To settle when the earlier steps stand:** numbers of `ESite` in `JobSetup` (a field at its end, 0 = pawnshop); whether step 3's visit code can lead him into a second house; whether the lawyer and cell **[S4]** know a loss at the bank.
 - **Left for step 7, and nothing thrown away:** hotel and Meridian are `HouseDef` and `Site` tables; stairs, fields, mirror, beam, clock, hoist, vault and both tools are there. Meridian gets what is missing here: the grand hall of 1910, the round door, more floors, a lift, being locked in over night, the dog, a second crew of guards, its own square with four sides. The hotel gets guests, sleepers and safes in rooms. Open for both: five sheets and more, sight over two floors in an open stairwell, and a building that is loaded while the town lives on around it.
+
+## 15. The plan as it was really drawn (2027-01-01, 4:55 pm Eastern)
+PLAN has built the tables (`Core/NRRopewalk.h`, not on `main` yet) and walked through them. **Where this section differs from section 5, this section counts.** Picture of all four floors: [ropewalk_plan.jpg](ropewalk_plan.jpg), drawn from the tables.
+
+| What | Where (u, w) | Why |
+|---|---|---|
+| Buttress beside the vault door, cellar | 8.0-8.5, 5.6-6.6 | otherwise one walks past the light beam |
+| Day gate opens at w 6.4-7.4, bars 5.6-6.4 | u 2.95 | the beam begins at the bars |
+| Door hall to loans | 13.075, 10.5 | a loop; no dead end |
+| Door manager to upper corridor | 20.7, 6.075 | a loop |
+| Counter open at its west end too | u 0.35-1.2 | the strip behind it was a trap |
+| Hall pillars | u 4.35-4.85 and 9.15-9.65, w 6.9-7.4 | they stood before the tellers' windows |
+| Fuse box | 19.9, 4.4 | it hung in a doorway |
+| Night chest; chute | u 9.9-11.2 (chest), 10.5 (chute) | right under the slot |
+| East end of the cellar corridor is filled | from u 20.0 | dead corner |
+| Tall cupboards at the east ends of the ground and upper corridors | 22.0-22.65, 4.6-6.0 | dead corner |
+| Recess under the back of the hoist is filled, ground and cellar | 15.8-16.6, up to w 1.5 | dead corner |
+| Walls of the booths are longer | w 9.7-11.65 | the hiding place could be seen from the round |
+| Desks with a raised edge 1.1 high toward the door | loans, cashier, secretary, manager, one behind the counter | 0.78 covers nobody |
+| Street car | town 69.2, 53.6 | a parked car stands at 74.84, 53.54 |
+| Front door lies back | w 11.22 | as in the picture of the front |
+
+In the gray house please look above all at: the two stairs with a bag and with somebody coming the other way; the view from the gallery's rail into the hall; the strip behind the counter as a place to fight; the corridor in the cellar, which is the only way back while the day gate is shut.
