@@ -1293,7 +1293,19 @@ Picture `s49_shop_page.jpg`. `nr.Desk guns`, `nr.Desk tools`, `nr.Desk row <n>`,
 
 **For the Creative engineer:** the page needs from each `Offer` what `struct Goods` in `NRScreenShop.h` holds: name, plus, minus, price, clean or dirty, state, the words of what is missing, what one press does ("Buy", "Fit it", "Take it off"), the gun (for its picture), and for each of the six numbers its word, old, new, how many digits, and whether less is better. From `Desk`: name of the counter, one line he says, names of the pages, page, row. The mouse gives back `Wish` (row, page, take, leave).
 
-## Where I stopped (2027-01-01, 11:10 Eastern)
+## Round on my own parts: the map, the brick, the names (2027-01-01, 11:10 to 11:21)
+
+No new list and no "split of step 2" on `main` at 11:09. Looked at nine places (Union Avenue from both ends and the middle, Quay Road, Railway Avenue, Chandler Street, an alley on Cannery Street), at 11 pm and 6:30 pm, and at the map. Picture `s51_map.jpg`.
+
+Weakest three, repaired and looked at again:
+
+1. **The map had no names.** Now: the seven streets, the railway with its sleepers, Lantern Square, Meridian Bank, and at the edge what one sees from afar (Radio Sorrow, Ferry House, Pier 9, Sorrow Electric). The paper shows the town a little smaller for that. Seen by night, by day and in a hunt with the search circle. A pin that stands on a street name still covers part of it.
+2. **The brick was as red as lipstick up close.** `M_Brick` and `M_BrickDark` are browner (numbers in `Art/nr_mesh.py` and the town's manifest; nothing compiled).
+3. **Names of the marks were lost before bright posters.** The names of goals and hiding places have a soft dark ground now.
+
+Speed on Canal Street at 2 pm: 30.4 ms without the map, 31.1 ms with it. 16 tests: 15 clean, the known warning, 0 failed. `check_solid` and `view_shapes` passed. Not looked at in this round: the drive, the tools, the menus.
+
+## Where I stopped (2027-01-01, 11:22 Eastern)
 
 Done: the list of "late morning", as far as it goes without the new rules.
 

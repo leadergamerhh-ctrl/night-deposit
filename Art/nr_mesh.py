@@ -7,7 +7,7 @@ from nr_textures import TILE
 HERE = os.path.dirname(os.path.abspath(__file__))
 # name: (texture set or None, colour, roughness, metallic, glow strength)
 MATS = {
-    "Brick": ("Brick", (1, 1, 1), 1, 0, 0), "BrickDark": ("Brick", (0.42, 0.45, 0.55), 1, 0, 0),
+    "Brick": ("Brick", (0.86, 1.12, 1.14), 1, 0, 0), "BrickDark": ("Brick", (0.38, 0.5, 0.6), 1, 0, 0),
     "BrickTan": ("Brick", (1.15, 1.35, 1.25), 1, 0, 0),
     "Stone": ("Stone", (1, 1, 1), 1, 0, 0), "Plaster": ("Plaster", (1, 1, 1), 1, 0, 0),
     "Asphalt": ("Asphalt", (1, 1, 1), 1, 0, 0), "Sidewalk": ("Sidewalk", (1, 1, 1), 1, 0, 0),
