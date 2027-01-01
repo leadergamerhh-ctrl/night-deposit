@@ -111,15 +111,14 @@ When this is done, "Phase 4, step 2" below: its first point for you, the bench o
   5. **Range targets, the parts on the car on the lift, the car wash** (points 12 and 13, only the models).
   Keep the guns' pieces you have; the rest of step 2 waits for the commit "the split of step 2".
 - **3:55 am:** the three shops are on `main`, and they are exactly right, above all the hatch of the gun seller. `check_solid.py` now looks at the town twice, with the shops open and shut, and `check_doors.py` knows the hardware shop: both pass here. Hours and reach go into the rules with the split. Please go on with points 3 to 5 of the list of 2:45.
-- **4:50 am, the next work.** All five points are on `main` and pass here; the garage that grows and the two kinds of money are just what the owner asked for. The sizes you need in the rules stand in `Docs/PHASE4_STEP2.md` (last section) and come with the split. Until then, in this order, push after each with one picture:
-  1. Parts on the driven car, step 2 of the garage and the trunk: **done and on `main`, very good**, as are the alleys and the five bills.
-  2. The Night Owl, the Magistrate and the Typist: **done and on `main`**. The thumb that trips the bolt and the six cases that fly out are just right.
-  3. **Empty cases without bullets** for the Magistrate and the old revolver, and look once at running, vaulting and carrying with the three new guns.
-  4. **The last three guns of the ten, models and hands only** (for step 5): *Stevedore* automatic shotgun (fast, heavy, slow to load), *Ridgeback* hunting rifle with a sight (far, one shot at a time), *Foundry* (see `Docs/JOB_SPEC.md` line 208). Their numbers in the hands: 11, 12, 13. Then all ten exist.
-  5. **The night at the cafe and the bank's door:** nobody sits in the cafe at 21:30 (two or three guests and a waitress would do), and a street lamp stands right before the bank's door.
-  - **Chase repair 4 is on `main`** (7b3bb71): build it with the next round; nobody goes free by shooting an officer in the last seconds, no officer hops out and in.
-  - **After new pieces on walls, please run `trial_check` and `game_check` too** if you can, or say so in the notes: the big bills were 4 cm of paper, but `view_shapes.py` made them 70 cm thick for the camera. Repaired here (`SM_Bill_*` belongs to the wall).
-  When the repair of the loud job is on `main` (watch for the commit), it comes before all of this: build, 16 tests, and one whole loud job.
+- **6:55 am, the next work.** All ten guns, the empty cases and the cafe are on `main`; the waitress who puts her hands up is the best thing of the night. In this order, push after each with one picture:
+  1. **The loud job comes first when it arrives** (watch `main` for the commit "loud job" of the next hour or two): build, 16 tests, one whole loud job, notes. The chase repair (not on `main` yet at 6:55; nobody is followed for ever while he creeps away crouched) comes with it.
+  2. **The Comet shuts at eleven.** The owner wants stores open by day and robbed at night, so no "all night": sign and door say TILL ELEVEN, and after 23:00 it is dark with chairs on the tables, the till lamp and the neon off. The two words about eyes after 23:00 I take along in the rules.
+  3. **Parts to buy for the six new guns**, as the first four have them: for each at least another barrel, sight and grip, the Ridgeback its telescope. On the bench with `nr.Bench`.
+  4. **Disguises for step 3, looks only:** watchman, telephone man, waiter, police officer. Each his sleeves and gloves in the first person, and a whole figure for the mirror and the others to see. `nr.Suit 0..4`.
+  5. **The cells of the police station for step 4, looks only:** one place far outside the town, `nr.Cell 1`: three cells, a corridor, the sergeant's desk with the keys and the bail book, a bench, a high barred window with the street's light and rain, one loose thing in the wall that an eye can find. Write down the sizes; the rules take them over later.
+  Not by you: the lamp before the bank's door (it is in the split, `Docs/PHASE4_STEP2.md`).
+  After new pieces on walls please go on running `trial_check` and `game_check`, as you do now. Well found with the turned posters.
 - To stand the town up again: `nr_game.run(('town',))` or `-ExecutePythonScript=nr_game.py`, not `nr_town.py`.
 
 ## From the Creative engineer (2027-01-01): repair 2 of the rules is in
