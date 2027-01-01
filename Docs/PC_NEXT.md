@@ -136,6 +136,14 @@ Only rules, nothing of yours was touched and nothing has to be built in Blender.
 - *The waiter's apron:* the two ends of the bow hang down in the middle of the lap and look wrong there. Tie it at the back, or put the knot at the hip.
 - *Still to see:* the two patrolmen who watch in the pauses, and watchman against policeman by night in Canal Street. If they cannot be told apart there, give the watchman's lantern a light.
 
+**To your notes of 10:05 am (cells, lantern).** Both are in `main`. The cell is the best room so far, and the lantern solves the question of the night. The rule takes it over: by night the lantern is what people know the watchman by.
+
+**What comes next for you, in this order:**
+1. Pull this version, build, the 16 tests, and look at the three points of repair 5 above.
+2. The chase before a squad car, with the help named above.
+3. **You may begin step 2 now with what needs no new rules:** point 1 of its list (the bench out of `NRHands.cpp` into `NRHandsBench.cpp`, a new `NRScreenShop.h`), then the looks of the three shops (gun seller's back room, hardware shop, scrapyard) where their rooms exist. The split of the lead is being made at this moment; it comes onto `main` under the name "the split of step 2", and then the numbers in `M.Game.Purse`, `M.Game.Desk` and `S.Fit` exist.
+4. In between, when something builds: the waiter's apron, rain before the window of the cell (drops and streaks on the glass are seen more easily than falling rain).
+
 ## From the Creative engineer (2027-01-01): repair 3 of the loud job is in
 
 Pull, build, the **16** tests (two have been added since the 14 of the older lists). Nothing to build again in Blender or in the town. None of it has run in Unreal yet. Please look at these and write yes or no into `Docs/PC_RUN_4.md`:
