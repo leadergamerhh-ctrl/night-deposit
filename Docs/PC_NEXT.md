@@ -29,7 +29,8 @@ A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "
 **Your next work, in this order** (1 and 2 need no rule and no other file):
 1. Step 3: the back doors, Halloran, then the rest of its list.
 2. Step 4, the small jail: read `Docs/PHASE4_STEP4.md` sections 3, 5 and 8, then points 1 to 5 of the list at the end of section 10 (the station under the elevated railway, bars that can be worked on, Sergeant Hobb, his hands, what one sees through the window). Its rules come in `Core/NRCell.h`, `NRJail.h`, `NRPartner.h`; do not wire them yourself.
-3. When "step 2 is joined" stands here: that version first, before anything else.
+3. Step 5, the bank: read `Docs/PHASE4_STEP5.md` sections 3 to 5, then **only point 1 of the list in section 12, the gray house**: floors, walls, stairs and holes as plain boxes in the test map. Walk it and write down: are 2.5 m stairs wide enough with a bag, is the gallery's rail right at 1.0 m, does one always know where one is? This answer is wanted early, so take it between the jail's points when it suits.
+4. When "step 2 is joined" stands here: that version first, before anything else.
 
 ## New (2027-01-01): loud play pays, the way home
 
