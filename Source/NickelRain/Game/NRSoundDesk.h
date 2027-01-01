@@ -62,10 +62,11 @@ public:
 	void Reset() { for (Slot& S : Slots) S.bOn = false; Ducks.clear(); Said.clear(); for (Mouth& M : Mouths) M = Mouth{}; for (Asked& A : Waiting) A.Line = -1; Health = 1.f; Drilling = 0; BeatAt = 0.0; Tails.clear(); for (float& D : Ducked) D = 1.f; Dulled = 20000.f; }
 
 	// ---- the sounds that are made of several ----
-	// The four new guns have no takes of their own yet: an old bang, higher or lower. Sparrow a small sharp one, Courier a harder one, Doorman deep and long, Canal between the long guns.
+	// The four new guns have no takes of their own yet: an old bang, higher or lower. Sparrow a small sharp one, Courier a harder one, Doorman deep and long, Canal between the long guns. Magistrate the heaviest of the small ones, Typist short and high. The Night Owl has its silencer built in and always puffs.
 	struct GunVoice { ESound Bang, Mech; float High, MechHigh; GunRow Row; };
 	static constexpr GunVoice GunVoices[] = {{ESound::Gun0, ESound::Mech0, 1.f, 1.f, GunSounds[0]}, {ESound::Gun1, ESound::None, 1.f, 1.f, GunSounds[1]}, {ESound::Gun2, ESound::None, 1.f, 1.f, GunSounds[2]}, {ESound::Gun3, ESound::Mech3, 1.f, 1.f, GunSounds[3]},
-		{ESound::Gun0, ESound::Mech0, 1.3f, 1.35f, {0.82f, 0.4f, 1.22f, 6.f}}, {ESound::Gun2, ESound::Mech0, 0.84f, 1.15f, {1.05f, 0.55f, 1.05f, 7.f}}, {ESound::Gun1, ESound::None, 0.82f, 1.f, {1.4f, 1.f, 0.8f, 10.f}}, {ESound::Gun3, ESound::Mech3, 1.2f, 1.2f, {1.05f, 0.75f, 1.06f, 9.f}}};
+		{ESound::Gun0, ESound::Mech0, 1.3f, 1.35f, {0.82f, 0.4f, 1.22f, 6.f}}, {ESound::Gun2, ESound::Mech0, 0.84f, 1.15f, {1.05f, 0.55f, 1.05f, 7.f}}, {ESound::Gun1, ESound::None, 0.82f, 1.f, {1.4f, 1.f, 0.8f, 10.f}}, {ESound::Gun3, ESound::Mech3, 1.2f, 1.2f, {1.05f, 0.75f, 1.06f, 9.f}},
+		{ESound::Gun0, ESound::Mech0, 1.15f, 1.3f, {0.8f, 0.3f, 1.2f, 5.f}}, {ESound::Gun0, ESound::Mech0, 0.72f, 0.85f, {1.35f, 1.f, 0.86f, 9.5f}}, {ESound::Gun2, ESound::None, 1.28f, 1.f, {0.85f, 0.42f, 1.2f, 6.f}}};
 	void Gun(int Id, const Spot* P, const Spot* To, bool bInside, bool bFoe, int Who, bool bQuiet = false) {
 		const GunVoice& V = GunVoices[Id >= 0 && Id < int(std::size(GunVoices)) ? Id : 0]; const GunRow& G = V.Row;
 		if (bQuiet) { // a silencer: a dull puff and the gun's own works, no echo, and nothing else grows still

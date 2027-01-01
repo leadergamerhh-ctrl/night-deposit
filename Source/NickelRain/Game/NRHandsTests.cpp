@@ -46,7 +46,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNRHandsNoGun, "NickelRain.Hands.NoGun", EAutom
 
 bool FNRHandsNoGun::RunTest(const FString&)
 {
-	for (const int32 Gun : {-1, 8})
+	for (const int32 Gun : {-1, int32(nrh::GunCount)})
 	{
 		for (const char* View : nrh::Views) if (nrh::PieceOf(View, Gun).Slot != -1) AddError(FString::Printf(TEXT("gun %d has a piece %s"), Gun, UTF8_TO_TCHAR(View)));
 		for (int32 K = 0; K < nrh::SlotCount; ++K) TestEqual(TEXT("nothing worn"), nrh::Worn(Gun, K), 0);
@@ -54,8 +54,8 @@ bool FNRHandsNoGun::RunTest(const FString&)
 		TestFalse(TEXT("no silencer"), nrh::Silenced(Gun));
 	}
 	int32 Pieces = 0;
-	for (int32 Gun = 0; Gun < 8; ++Gun) for (const char* View : nrh::Views) Pieces += nrh::PieceOf(View, Gun).Slot >= 0;
-	TestTrue(TEXT("the guns themselves keep their pieces"), Pieces >= 80);
+	for (int32 Gun = 0; Gun < nrh::GunCount; ++Gun) for (const char* View : nrh::Views) Pieces += nrh::PieceOf(View, Gun).Slot >= 0;
+	TestTrue(TEXT("the guns themselves keep their pieces"), Pieces >= 95);
 	return true;
 }
 

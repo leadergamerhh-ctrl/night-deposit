@@ -22,7 +22,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogNRHands, Log, All);
 
 #if !UE_BUILD_SHIPPING
 // nr.Gun courier: the hands hold that gun, the rules go on with their own. nr.Gun courier reload .4: its move held still at that part. Without a name: as the rules say
-static FAutoConsoleCommand SetTryGun(TEXT("nr.Gun"), TEXT("sparrow, courier, doorman, canal, or one of the first four"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A)
+static FAutoConsoleCommand SetTryGun(TEXT("nr.Gun"), TEXT("sparrow, courier, doorman, canal, nightowl, magistrate, typist, or one of the first four"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A)
 {
 	nrh::TryGun = -1;
 	nrh::TryClip = nullptr;

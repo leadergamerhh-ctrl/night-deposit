@@ -87,9 +87,9 @@ private:
 };
 
 // ---- arms, guns and held things: FirstPerson of crew_kit.js ----
-constexpr const char* GunNames[8] = {"alderman", "harbor", "riveter", "longshore", "sparrow", "courier", "doorman", "canal"}; // the rules know the first four
+constexpr const char* GunNames[11] = {"alderman", "harbor", "riveter", "longshore", "sparrow", "courier", "doorman", "canal", "nightowl", "magistrate", "typist"}; // the rules know the first four
 static_assert(std::size(Guns) == std::size(GunNames), "make_hands.py wrote other guns");
-constexpr bool OneHanded(int G) { return G == 0 || G == 4 || G == 5; }
+constexpr bool OneHanded(int G) { return G == 0 || G == 4 || G == 5 || G == 8 || G == 9; }
 class Arms {
 public:
 	Mixer M; int G = -1, Cur = -1, Shown = 0; double Aim = 0; const char* Base = "idle"; const char* Key = ""; V3 SwayP; Quat SwayQ; double SwayEye = 1, Lever = -1, Strain = 0, Wind = -1, Rung = -1, Takes = 0; bool bGun = false; // Key: the short name of the clip that runs. Shown: EItem. bGun: the gun itself is drawn
@@ -170,7 +170,7 @@ struct Body { // what the hands have to know in one picture
 	double Entering = 0, Into = 1, Steer = 0, WheelX = 0, WheelY = 0, WheelZ = 0, WheelYaw = 0, WheelPitch = 0, WheelRoll = 0, EyeX = 0, EyeY = 0, EyeZ = 0; bool bDrives = false, bSeat = true; // Wheel: the driver's head at rest, bolted to the car, in the world of the browser (y up, z south); Eye the same for the camera
 	bool bLess = false, bBob = true; };
 struct Feel { double Kick[3], Weight, Low; }; // Kick: back, up and roll that a shot adds to its clip. Weight: how far the gun trails behind the body. Low: length that has to fit in front of a wall, metres
-constexpr Feel Feels[8] = {{{.020, .060, .05}, .8, .62}, {{.034, .050, .035}, 1.15, .98}, {{.009, .013, .012}, 1.2, .92}, {{.030, .045, .03}, 1.25, 1.0}, {{.012, .030, .03}, .6, .50}, {{.018, .050, .04}, .85, .64}, {{.038, .070, .05}, 1.0, .72}, {{.018, .026, .02}, 1.05, .92}};
+constexpr Feel Feels[11] = {{{.020, .060, .05}, .8, .62}, {{.034, .050, .035}, 1.15, .98}, {{.009, .013, .012}, 1.2, .92}, {{.030, .045, .03}, 1.25, 1.0}, {{.012, .030, .03}, .6, .50}, {{.018, .050, .04}, .85, .64}, {{.038, .070, .05}, 1.0, .72}, {{.018, .026, .02}, 1.05, .92}, {{.007, .015, .015}, .75, .72}, {{.032, .095, .07}, 1.1, .68}, {{.010, .016, .020}, .8, .62}};
 struct Job { const char* Clip; double How, Up; }; // How: 0 the clip repeats, 1 it follows the job from end to end, over 1 that many blows, the last one lands as the job ends, below 0 the job is the part of the clip from a quarter to there. What is left of the clip then plays out by itself. Up: how far up they are held
 inline const Job* JobOf(int Kind) { // by the number of the job (nr::EDo)
 	static constexpr Job Use{"use", 0, .035}, Pry{"smash", 0, 0}, Crank{"smash", 0, 0}, J6{"smash", 4, .01}, J11{"key", -.8, .03}, J12{"revive", 0, .14}, J14{"drill_place", 1, 0}, J18{"smash", 1.01, .01}, J20{"bag_lift", -.7, .10}, J21{"bag_throw", -.45, .01}, J22{"rope", -.84, .07}, J24{"revive", 0, .11};
