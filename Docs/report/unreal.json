@@ -3,7 +3,7 @@
   "id": "shift",
   "part": "New Year: working without pauses",
   "status": "working",
-  "now": "Today: the loud job runs from the door to your garage, pieces for six more guns, five disguises, and now the police cells. Spending your money comes next, as soon as the other chat has written the rules. Nobody has listened to the new sounds yet."
+  "now": "Today: you can trade the watchman for time, and he stands up and walks out. Hiding from one police car works: a tired one gave up after 20 seconds, a fresh one caught the test player after 6. By day the cafes are lit and the boards are full. Spending money comes next, when the other chat has written the rules. Nobody has listened to the new sounds yet."
  },
  {
   "id": "hunt",
@@ -23,22 +23,22 @@
   "id": "cafe",
   "part": "The cells of the police station",
   "status": "working",
-  "now": "When the police catch you, you will wake up here. Three cells under the street, a corridor, and the sergeant with the keys and the bail book. One brick in your wall is loose. Can you find it? So far you can only look around. Nobody sits at the desk yet, it is silent, and you can not see the rain in the window.",
-  "url": "/_blob/631b1b93229176fb03a5e90f1752f8ad"
+  "now": "When the police catch you, you will wake up here. Three cells under the street, a corridor, and a desk with the keys and the bail book. New today: rain runs down the glass of your window. One brick in your wall is loose. Can you find it? So far you can only look around. Nobody sits at the desk yet, and it is silent.",
+  "url": "/_blob/886ec41087f7f298780839a90565f41d"
  },
  {
   "id": "work",
   "part": "Five disguises",
   "status": "working",
-  "now": "Night watchman with a lantern, telephone man with a tool bag, waiter with a tray, policeman, and a second coat of your own. You see the right sleeves and gloves on your own arms too. So far they only look right. Fooling people with them comes in a later step.",
+  "now": "Night watchman, telephone man with a tool bag, waiter with a tray, policeman, and a second coat of your own. The lantern of the watchman really shines now, and the apron of the waiter is tied at the back. You see the right sleeves and gloves on your own arms too. So far they only look right. Fooling people with them comes in a later step.",
   "url": "/_blob/c87e382148fa3bb11a3a94114f04ae62"
  },
  {
   "id": "mirror",
-  "part": "Three new shops for guns, tools and car parts",
+  "part": "Three shops, and the page where you buy",
   "status": "working",
-  "now": "Three places where you will spend your money. Canal Hardware sells tools, with two windows full of them. The gun seller hides behind a steel door in an alley: no sign, and the hatch is only down at night. Low Tide Salvage has tires, steel plates and car doors behind a rolling gate. A man stands behind each counter, and each shop opens and shuts by the clock. You can look, but buying comes with the next step.",
-  "url": "/_blob/46b3caa898a748ba63688818a987c001"
+  "now": "New today: the page for buying. It shows what a gun does better, what it does worse, the price, and whether you need clean or dirty money. You can not press Buy yet, and the prices in the picture are only for testing, as is the gun list in the tool shop. The gun seller, the tool shop and the scrapyard also got better light and clothes.",
+  "url": "/_blob/801f372de10b63c3ce6874955072be42"
  },
  {
   "id": "fixes",
