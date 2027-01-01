@@ -217,6 +217,27 @@ def dry(d):
     return out + [area(p, -1.85, -1.62, 1.85, .78) for p in d["props"] if p["n"] == "SM_Newsstand"]
 
 
+def hiding():
+    """Where he can hide, from Core/NRNooks.h: a lamp must not hang over such a place."""
+    with open(os.path.join(ROOT, "Source", "NickelRain", "Core", "NRNooks.h"), encoding="utf-8") as f:
+        return [(float(x), float(y)) for x, y in re.findall(r"\{(-?[\d.]+)f, (-?[\d.]+)f, ENook::", f.read())]
+
+
+def yard_lamps(d):
+    """Lamps for the back yards, which have one street lamp each and were black at night: on the back wall of every other house, over the height of a door and under the windows, and on the blank side of the shed."""
+    out, wide = [], {"Tenement": 13, "Cafe": 10, "Hotel": 12}
+    for g in d["yards"]:
+        for y, yaw in ((g["y0"], 0), (g["y1"], 180)):
+            row = sorted((b for b in d["buildings"] if b["kind"] in wide and not b.get("outer") and g["x0"] - 1 < b["x"] < g["x1"] + 1 and abs(b["y"] + 12 * math.cos(math.radians(b["yaw"])) - y) < 1), key=lambda b: b["x"])
+            for b in row[yaw // 180::2]:
+                a = math.radians(b["yaw"]); u = wide[b["kind"]] * -.2; out.append(put("SM_YardLamp", round(b["x"] + u * math.cos(a) - 12 * math.sin(a), 2), round(b["y"] + u * math.sin(a) + 12 * math.cos(a), 2), 4.3, (b["yaw"] + 180) % 360, move=None))
+    for b in d["buildings"]:  # the sheds: both blank sides
+        if b["kind"] == "Garage" and not b.get("outer") and not b.get("id"):
+            for g in (-1, 1): a = math.radians(b["yaw"]); out.append(put("SM_YardLamp", round(b["x"] + 7 * g * math.cos(a) - 6 * math.sin(a), 2), round(b["y"] + 7 * g * math.sin(a) + 6 * math.cos(a), 2), 4.3, (b["yaw"] + 90 * g) % 360, move=None))
+    hide = hiding()
+    return [l for l in out if all(math.hypot(l["x"] - x, l["y"] - y) > 6.5 for x, y in hide) and all(math.hypot(l["x"] - q["at"][0], l["y"] - q["at"][1]) > 7 for q in d["lights"] if q["k"] in ("lamp", "door"))]
+
+
 def town_lights(d):
     """Every lamp of the town. Candela and metres as on the street of the test; far: from where on it is left out."""
     kinds = {"lamp": (24, 13), "neon": (30, 8), "sign": (12, 6), "door": (12, 6), "room": (24, 9)}
@@ -230,6 +251,18 @@ def town_lights(d):
         if way and way["d"] < (4 if l["kind"] == "door" else 1.5):
             a, s = way["a"], 1 if way["a"]["c"] > l["y" if way["a"]["axis"] == "x" else "x"] else -1
             out.append({**l, "cd": 26, "radius": 9, "far": 30, "kind": "door", "down": 90 * s if a["axis"] == "x" else 90 - 90 * s})
+    wide = {"Tenement": 13, "Cafe": 10, "Hotel": 12}  # every house of these has a shaded lamp over its back door (shell() in Art/kit/buildings.py). In the alley behind the shop they have a light of their own; in the other yards they hung there dark
+    for b in d["buildings"]:
+        if b["kind"] in wide and not b.get("outer"):
+            a = math.radians(b["yaw"]); u, v = wide[b["kind"]] * .3, 12.35; x, y = b["x"] + u * math.cos(a) - v * math.sin(a), b["y"] + u * math.sin(a) + v * math.cos(a)
+            if all(math.hypot(x - o["x"], y - o["y"]) > 3.5 for o in out if o["kind"] == "door") and all(math.hypot(x - u, y - v) > 3.5 for u, v in hiding()): out.append(dict(x=round(x, 2), y=round(y, 2), z=2.6, color=(1, .72, .42), cd=34, radius=9, kind="door", far=38, down=90 + b["yaw"]))
+    for l in yard_lamps(d):  # the pool on the ground, and a little that falls back on the wall, so that one sees where the yard ends
+        q = dict(x=round(l["x"] + 1.2 * math.sin(math.radians(l["yaw"])), 2), y=round(l["y"] - 1.2 * math.cos(math.radians(l["yaw"])), 2), z=l["z"] - .1, color=(1, .74, .45), kind="door", far=60)
+        out += [{**q, "cd": 110, "radius": 16, "down": l["yaw"] - 90}, {**q, "cd": 16, "radius": 9}]
+    for b in d["buildings"]:  # what one sees through the windows of the two halls, and the lamps over the gate of the pier
+        for x, y, z, cd, r in {"ferry": ((-5.8, 2.4, 4.3, 26, 9), (0, 5.2, 4.3, 30, 9), (5.8, 2.4, 4.3, 26, 9)), "radio": ((-4.6, 2.4, 3.0, 12, 6), (.15, 2.6, 3.0, 13, 6), (4.6, 2.5, 3.0, 12, 6)), "pier": ((-2.4, -1.45, 5.7, 60, 11), (2.4, -1.45, 5.7, 60, 11))}.get(b.get("id"), ()):
+            a = math.radians(b["yaw"]); q = dict(x=round(b["x"] + x * math.cos(a) - y * math.sin(a), 2), y=round(b["y"] + x * math.sin(a) + y * math.cos(a), 2), z=z, color=(1, .74, .45), cd=cd, radius=r, far=60)
+            out.append({**q, "kind": "sign", "cd": 30} if b["id"] == "pier" else {**q, "kind": "room"})
     if "home" not in d:  # the strong bulb in the garage, BULBS in Web/src/street.js; phase 3 brings its own lamps
         out.append(dict(x=-77.5, y=23.5, z=3.3, color=(1, .70, .40), cd=80, radius=13, kind="room", far=26))
     else:  # names that have lamps drawn over them and were dark: "Moreau's, at the next corner" three times before Cannery Street, the street lamps stand behind those boards, Meridian Bank, and the four boards on Foundry Road
@@ -260,7 +293,7 @@ def signs(d, man):
     """Landmarks and signs that lead the way: name of the model, place, turn, and what moves it. Only for the town they were painted for."""
     if not grown(d):
         return []
-    out = []
+    out = yard_lamps(d) if "SM_YardLamp" in man["meshes"] else []
     for n, m in man["meshes"].items():
         if n.startswith("SM_Way_") and n not in BY_GAME:
             at = m.get("at", (0, 0, 0))

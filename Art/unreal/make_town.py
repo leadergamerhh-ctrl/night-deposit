@@ -26,7 +26,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -482,6 +482,16 @@ def waysin():
     export(s.done(), "SM_Way_GrateLid", "waysin")
 
 
+def yard():
+    """A lamp for the walls of the back yards: an iron arm with a wide enamel shade. 0 is the wall at the height of the arm, it looks towards -y (nr_plan.yard_lamps)."""
+    s, I = Shape("SM_YardLamp"), "M_TwnIron"; s.box(-.09, .09, -.025, 0, -.22, .22, I)
+    for z in (-.16, .16): rod(s, (0, -.02, z), (0, -.04, z), .018, I, 6)
+    P = [(-.02, 0), (-.35, .22), (-.85, .30), (-1.12, .24), (-1.20, .10)]
+    for a, b in zip(P, P[1:]): rod(s, (0, a[0], a[1]), (0, b[0], b[1]), .022, I, 8)
+    rod(s, (0, -.02, -.16), (0, -.62, .27), .010, I, 6); rod(s, (0, -.03, .10), (0, -.03, -2.1), .012, I, 6)
+    s.turn([(.045, .12), (.06, .06), (.16, .02), (.27, -.06), (.275, -.075), (.255, -.065), (.15, .0), (.04, .03)], "M_TwnSlate", 28, (0, -1.20, 0)); s.turn([(0, -.11), (.05, -.09), (.066, -.04), (.045, .02), (.03, .04)], "M_TwnGateLamp", 18, (0, -1.20, 0)); export(s.done(), s.name, "yard")
+
+
 def finds():
     """What the secrets of the town talk about (Secrets in NRDrive.h). All look towards -y; 0 is the wall, or the ground."""
     I, R, B, K, P, T = "M_TwnIron", "M_TwnRust", "M_TwnBrass", "M_TwnBake", "M_TwnPaper", "M_TwnTin"; ex = lambda s: export(s.done(), s.name, "finds")
@@ -651,7 +661,7 @@ def night():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds}[s]()
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])
