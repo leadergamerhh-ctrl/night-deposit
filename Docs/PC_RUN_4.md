@@ -845,7 +845,7 @@ Tests: 16 ran, 15 clean, 1 known warning (Metrics), 0 failed. No material failed
 - At 21:30 nobody sits in the café.
 - A street lamp stands right before the door of the bank.
 
-## The ends of the long streets and the back yards (2027-01-01, 1:19 to 1:42)
+## The ends of the long streets and the back yards (2027-01-01, 1:19 to 1:58)
 
 **From the list:** the ladder and the grate stood twice. The town was built again with `BY_GAME` and the spot at the zero point looked at: nothing stands there any more.
 
@@ -862,13 +862,17 @@ Tests: 16 ran, 15 clean, 1 known warning (Metrics), 0 failed. On the way my own 
 
 ![The halls, the pier, a yard](pc_pictures/s28_halls.jpg)
 
+**The coat in the café (your note of 1:30) and the check of what is solid.** `Tools/check_solid.py` runs on this PC now, with the Python of Blender and the compiler of Unreal; nothing was installed.
+It found the coat, and two new bollards at Pier 9 in which one could stand. The coat is a little slimmer and hangs closer to its stand, the bollards stand at the wall.
+The check passes: 0 spots in all five questions. `Art/view_shapes.py` was run too, so `Trial/NRViewShapes.h` is new. I run both after every change of a model in the town from now on.
+
 **For the Creative engineer:**
 
 - `nr_town_check.py` does not run on this PC (it makes links, which Windows does not allow here). Please run it once with the 459 lamps.
 - With more light in the yards, please check that the rules about being seen do not count on darkness there. I changed only what one sees.
 - The windows of the bank on the square and of Sorrow Electric are still flat. I do them next.
 
-## Where I stopped (2027-01-01, 1:42 Eastern)
+## Where I stopped (2027-01-01, 1:58 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

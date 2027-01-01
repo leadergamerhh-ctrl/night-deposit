@@ -7,10 +7,10 @@
  },
  {
   "id": "hunt",
-  "part": "The hunt, and every night a little different",
-  "status": "done",
-  "now": "The map shows the hiding places and the circle where the police search. One spot, beside the hotel steps, was too bright at night. It is a dark doorway now. Each night something changes: a laundry van blocks your car, or a chain hangs on the alley gate. By day you can walk into the pawnshop as a customer.",
-  "url": "/_blob/2864b86d25469d550f9a3f71439ceb48"
+  "part": "Look through the windows: the ends of the long streets",
+  "status": "fixed",
+  "now": "The Ferry House and Radio Sorrow had only yellow paper behind their windows. Now you look into a waiting hall with benches, tickets and a board with the next boats, and into a radio studio with a piano. You can not go in. Pier 9 has lamps and big numbers on its gate. And the back yards were pitch black at night. Now lamps hang there, but the hiding places stay dark.",
+  "url": "/_blob/729e8587d2554a70f3edc7e5c9d441b3"
  },
  {
   "id": "guns2",

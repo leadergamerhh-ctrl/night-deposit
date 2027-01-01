@@ -281,7 +281,7 @@
     "M_TailGlow",
     "M_BldShadeGlow"
    ],
-   "bytes": 126028
+   "bytes": 125964
   },
   "SM_Bld_Power": {
    "set": "city_New",
@@ -1582,7 +1582,7 @@
     "M_BldCoatTrim",
     "M_BldAwning"
    ],
-   "bytes": 1012844
+   "bytes": 1012556
   },
   "SM_House_Garage": {
    "set": "city",
