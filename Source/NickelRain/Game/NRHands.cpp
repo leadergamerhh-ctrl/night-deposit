@@ -74,6 +74,7 @@ TArray<FString> ANRHands::Wanted()
 	for (const char* N : nrh::ToolNames) Add(TEXT(""), N);
 	Add(TEXT(""), OwnMask);
 	Add(TEXT(""), "SM_FX_Cord");
+	Add(TEXT(""), "M_Hands_Mirror");
 	return L;
 }
 
@@ -184,6 +185,7 @@ void ANRHands::Begin(const FNRParts& All)
 	None.Init(FTransform(FQuat::Identity, FVector(0, 0, -5000), FVector(.001)), CordPieces);
 	Cord->AddInstances(None, false, true);
 
+	HangMirror();
 	Camera = All.Eye ? ToRawPtr(All.Eye->Camera) : nullptr;
 	if (Camera)
 	{
@@ -218,6 +220,7 @@ void ANRHands::Show(const nrg::Moment& M)
 	if (!ShowBench(M)) ShowHands(M);
 	ShowThings(M);
 	ShowCord(M);
+	ShowMirror(M);
 }
 
 // ---------------------------------------------------------------- the hands

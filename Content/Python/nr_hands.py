@@ -2,6 +2,7 @@
 Source/NickelRain/Game/NRHands.cpp and NRFx.cpp load all of it by name; the other parts may use SM_Gun_*, SM_Mask_*, SM_T_*, SM_Gadget_*, SM_Torch and SM_Coin.
 Called by nr_game.py. Safe to run again: only what changed comes in anew."""
 import glob
+import hashlib
 import json
 import os
 import unreal
@@ -169,19 +170,55 @@ def plain(colour, rough, metal):
     return graph
 
 
+MIRROR = """
+float2 P = abs(Uv * 2.0 - 1.0);
+float2 Q = P / float2(0.88, 0.80);
+float Pane = 1.0 - smoothstep(0.92, 1.0, pow(pow(Q.x, 5.0) + pow(Q.y, 4.0), 0.22));
+Pane *= smoothstep(0.018, 0.032, P.x);
+float3 Dark = Cabin * float3(1.0, 0.82, 0.6);
+return lerp(Dark, lerp(Cabin * float3(0.2, 0.25, 0.35), Shot.rgb * Gain, Live), Pane);"""  # the back window of the car stands in the glass, in two halves, and the dark inside of the car round it
+OVAL = "float2 P = abs(Uv * 2.0 - 1.0); return pow(P.x, 3.636) + pow(P.y, 2.857) < 1.0 ? 1.0 : 0.0;"  # the outline of the plate in Art/kit/vehicles.py
+
+
+def mirror(tex):
+    """The mirror in the car (NRHandsMirror.cpp gives it its picture)."""
+    def graph(m):
+        put(m, blend_mode=unreal.BlendMode.BLEND_MASKED, shading_model=unreal.MaterialShadingModel.MSM_UNLIT, two_sided=True)
+
+        def box(body, kind, **come):
+            ins = []
+            for n in come:
+                i = unreal.CustomInput()
+                i.set_editor_property("input_name", n)
+                ins.append(i)
+            x = node(m, "Custom", code=body, inputs=ins, output_type=getattr(unreal.CustomMaterialOutputType, "CMOT_" + kind))
+            for n, a in come.items():
+                wire(a, x, n)
+            return x
+
+        uv = node(m, "TextureCoordinate")
+        turned = box("return float2(1.0 - Uv.x, Uv.y);", "FLOAT2", Uv=uv)  # a mirror: his right stays on the right
+        shot = node(m, "TextureSampleParameter2D", parameter_name="Shot", sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR, texture=tex["T_Hands_Palette_R"])
+        wire(turned, shot, "UVs")
+        feed(box(MIRROR, "FLOAT3", Uv=uv, Shot=shot, Cabin=scalar(m, "Cabin", .012), Live=scalar(m, "Live", 0.0), Gain=scalar(m, "Gain", 1.0)), "EMISSIVE_COLOR")
+        feed(box(OVAL, "FLOAT1", Uv=uv), "OPACITY_MASK")
+    return graph
+
+
 def materials(tex, grain):
     todo = {slot: lambda slot=slot: solid(slot, tex, grain) for slot in GRAIN}
-    todo.update(Hands_Glove=lambda: glove(tex), Hands_Glow=lambda: lamp(tex), FX_Smoke=lambda: smoke(tex), FX_Light=lambda: light(tex), FX_Mark=lambda: mark(tex), FX_Brass=lambda: plain((.55, .33, .10), .28, 1.0), FX_Hull=lambda: plain((.30, .02, .015), .5, 0.0),
+    todo.update(Hands_Mirror=lambda: mirror(tex), Hands_Glove=lambda: glove(tex), Hands_Glow=lambda: lamp(tex), FX_Smoke=lambda: smoke(tex), FX_Light=lambda: light(tex), FX_Mark=lambda: mark(tex), FX_Brass=lambda: plain((.55, .33, .10), .28, 1.0), FX_Hull=lambda: plain((.30, .02, .015), .5, 0.0),
                 FX_Cord=lambda: plain((.010, .010, .011), .62, 0.0), FX_Chip=lambda: plain(None, .8, 0.0), FX_Shard=lambda: plain((.40, .52, .50), .08, .4))
     out, wrong = {}, []
     for name, graph in todo.items():
         try:
             m = art.asset("M_" + name, HOME, unreal.Material, unreal.MaterialFactoryNew())
-            if not art.signed(m, RECIPE):
+            mark = RECIPE + (" " + hashlib.md5(("2" + MIRROR + OVAL).encode()).hexdigest() if name == "Hands_Mirror" else "")
+            if not art.signed(m, mark):
                 MEL.delete_all_material_expressions(m)
                 graph()(m)
                 MEL.recompile_material(m)
-                art.sign(m, RECIPE)
+                art.sign(m, mark)
             out[name] = m
         except Exception as e:
             wrong.append(f"{name} ({e})")

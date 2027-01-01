@@ -3359,13 +3359,13 @@
   "M_VhDial": {
    "texture": null,
    "color": [
-    1.0,
-    0.55,
-    0.2
+    0.42,
+    0.24,
+    0.1
    ],
    "roughness": 0.4,
    "metallic": 0.0,
-   "glow": 1.6
+   "glow": 0.45
   },
   "M_VhGap": {
    "texture": null,

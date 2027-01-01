@@ -8,7 +8,10 @@ class UCameraComponent;
 class UInstancedStaticMeshComponent;
 class UMaterialInterface;
 class UPointLightComponent;
+class UMaterialInstanceDynamic;
 class UPoseableMeshComponent;
+class USceneCaptureComponent2D;
+class UTextureRenderTarget2D;
 class USpotLightComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
@@ -55,6 +58,12 @@ private:
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Things;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Cord;
 	UPROPERTY() TMap<FName, TObjectPtr<UStaticMesh>> Meshes;
+	/** The mirror in the car: the glass, the look back and its picture. */
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Glass;
+	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> GlassLook;
+	UPROPERTY() TObjectPtr<USceneCaptureComponent2D> Back;
+	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> Behind;
+	float MirrorIn = 0.f;
 
 	UStaticMesh* Mesh(const char* Name);
 	UStaticMeshComponent* Near(const char* Name);
@@ -64,6 +73,9 @@ private:
 	/** The workbench from close by (NRHandsBench.cpp). True: he works there and the hands belong to it. */
 	bool ShowBench(const nrg::Moment& M);
 	void ShowLens(const nrg::Moment& M);
+	/** The mirror in the car (NRHandsMirror.cpp). */
+	void HangMirror();
+	void ShowMirror(const nrg::Moment& M);
 	void ShowThings(const nrg::Moment& M);
 	void ShowCord(const nrg::Moment& M);
 	void Put(int32 Key, const char* Name, const FTransform& At);

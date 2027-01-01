@@ -526,6 +526,8 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 
 ## For the Creative engineer
 
+**New, 2026-12-31, 23:00: please take the crash repair into `main` soon.** Whoever presses Q in the car before he has drawn a gun falls out of the game. See "From the seat of the car".
+
 **New, 2026-12-31, 20:10: hiding place 10 is the brightest corner of the street.** At (34.55, -19.75) he stands under the lit canopy, one step from the globe lamp on the steps and the lamp at the door, before a lit window. It works, but nobody would believe it. My proposal: about 5 m further west, before the dark end of the hotel and the dark doorway next to it (about x = 28 to 29.5), or leave it out.
 
 **Nothing to do any more:** the calls "Hey! You!" and "Freeze!" with nobody in sight. That was my own sound layer, not the rules, and it is repaired (see "Shouting, hair and shoes").
@@ -714,7 +716,25 @@ Looked at from a player's view: six streets by day and at night, the hideout, th
 
 `M_TwnBrick` with the new `place(m)`: made again, no `Failed to compile Material` in the log of the game. Tests: 13 clean, 1 known warning, 0 failed. Speed not measured again. Picture: `pc_pictures/s21_windows.jpg` (left before, right after).
 
-## Where I stopped (2026-12-31, 22:05 Eastern)
+## From the seat of the car (2026-12-31, 22:20 to 23:00)
+
+Looked at: the car from the seat and from behind, looking back, dawn and dusk (6:30 am and pm) in three streets, the title, the planning board, all pages of the settings. Weakest was the seat:
+
+| What | Result |
+| --- | --- |
+| **The game crashed** when he looked from the seat without ever having drawn a gun (key Q, or the setting "Driver seat") | Mine, since `81b743f` (18:29): `PieceOf` in `NRHandsBench.h` read the name of gun -1. Repaired in `PieceOf`, `Worn` and `Reach`; new test `NickelRain.Hands.NoGun`. Driven again on the same way: no crash |
+| The mirror was a blank plate | It shows what is behind him (`NRHandsMirror.cpp`, `M_Hands_Mirror`): 320 x 92 dots, 15 times a second, 90 m far, without shadows and without the light of the sky. At the lowest quality it stays dark glass. Speed from the seat 32.5 pictures a second, 32.1 to 32.7 in the runs before, from behind 32.2 to 32.3: no difference to be measured |
+| The dials of the car glared white | Darker and softer (`VhDial` in `Art/kit/vehicles.py` and `manifest.json`) |
+
+Tests: 15, of them 14 clean, 1 known warning, 0 failed.
+
+**A mistake of mine, repaired:** commit `No more crash ...` wrote over `NRHandsTests.cpp`, and with it the tests `NickelRain.Game.Hands` and `NickelRain.Game.Fx`. The next commit brings both back. Please take both commits together. My test script now compares the tests that ran with those in the code and on `main`.
+
+**Not seen:** the mirror of the lorry (its place is only worked out from the model). The needle in the dial on the board does not move, it is part of the model; the speed stands in the corner of the picture.
+
+Picture: `pc_pictures/s22_mirror.jpg` (left before, right after).
+
+## Where I stopped (2026-12-31, 23:00 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 
