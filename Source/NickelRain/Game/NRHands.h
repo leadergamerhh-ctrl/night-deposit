@@ -61,6 +61,9 @@ private:
 	/** The mirror in the car: the glass, the look back and its picture. */
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Glass;
 	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> GlassLook;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> DoorGlass; // the round one outside, at the driver's door
+	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> DoorLook;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Needle; // of the big dial on the board
 	UPROPERTY() TObjectPtr<USceneCaptureComponent2D> Back;
 	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> Behind;
 	float MirrorIn = 0.f;

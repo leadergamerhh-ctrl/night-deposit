@@ -654,12 +654,12 @@
     "M_VhSeat",
     "M_VhWheel",
     "M_VhDial",
-    "M_VhCream",
     "M_VhHelm",
+    "M_VhCream",
     "M_VhSteel",
     "M_VhPlateNo"
    ],
-   "bytes": 887308
+   "bytes": 887324
   },
   "SM_Dumpster_Period": {
    "tris": 12039,
@@ -1337,7 +1337,7 @@
     "M_VhWall",
     "M_VhWheel"
    ],
-   "bytes": 1574748
+   "bytes": 1574764
   },
   "SM_Shut_Cafe": {
    "tris": 238,

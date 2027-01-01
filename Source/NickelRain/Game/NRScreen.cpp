@@ -6,6 +6,7 @@
 #include "Trial/NRTrialMath.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
+#include "Components/SkyLightComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/Scene.h"
@@ -303,9 +304,13 @@ void ANRScreen::Shoot(UTextureRenderTarget2D* On, const nrg::Moment& M, bool bSh
 	if (Parts->Eye->Camera) Lens->PostProcessSettings = Parts->Eye->Camera->PostProcessSettings;
 	Lens->PostProcessSettings.WeightedBlendables.Array.Reset(); // what he feels is not in the photo
 	Lens->PostProcessSettings.bOverride_AutoExposureBias = true;
-	Lens->PostProcessSettings.AutoExposureBias = (Parts->Town ? Parts->Town->Stops() : 0.f) + (bShop ? 0.f : .5f); // paper swallows light
+	Lens->PostProcessSettings.AutoExposureBias = (Parts->Town ? Parts->Town->Stops() : 0.f) + (bShop ? 1.3f * FMath::Clamp(1.f - M.Game.Day.Sun * 2.f, 0.f, 1.f) : .5f); // paper swallows light, and the lamps alone do not fill the street
 	Lens->PostProcessBlendWeight = 1.f;
+	USkyLightComponent* const Sky = Parts->Town ? Parts->Town->SkyLamp() : nullptr; // nothing keeps the light of the sky from a wet road in a photo, and it looked like snow
+	const float Full = Sky ? Sky->Intensity : 0.f;
+	if (Sky) Sky->SetIntensity(Full * FMath::Lerp(.85f, .30f, FMath::Clamp(M.Game.Day.Sun * 4.f, 0.f, 1.f)));
 	Lens->CaptureScene();
+	if (Sky) Sky->SetIntensity(Full);
 }
 
 void ANRScreen::Feel()
@@ -386,7 +391,8 @@ static FAutoConsoleCommand GoFrail(TEXT("nr.Frail"), TEXT("on or off: every hit 
 static float TryText = 0.f; // nr.Text 1.6: the size of the words on the screen for this run, 0 as the options say
 static FAutoConsoleCommand GoText(TEXT("nr.Text"), TEXT("size of the words, 0.8 to 1.6"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryText = A.Num() ? FCString::Atof(*A[0]) : 0.f; }));
 static FString PressIt; // nr.Press options: as if this line or button of the menu had been clicked (options, tab.Play, main, again ...), nr.Press pause: the pause
-static FAutoConsoleCommand GoDesk(TEXT("nr.Desk"), TEXT("guns, tools, or shut: the page of a counter with goods to look at; then: row number, page number"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("desk ") + FString::Join(A, TEXT(" ")); }));
+static FAutoConsoleCommand GoDesk(TEXT("nr.Desk"), TEXT("guns, tools, bench, or shut: a page with goods to look at; then: row number, page 1 or -1, work slot kind: the move of the bench"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("desk ") + FString::Join(A, TEXT(" ")); }));
+static FAutoConsoleCommand GoArm(TEXT("nr.Arm"), TEXT("number 0 to 7: the rules give him this gun, loaded, until the next night"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("arm ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoPress(TEXT("nr.Press"), TEXT("name of a button of the menu, or pause"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { PressIt = FString::Join(A, TEXT(" ")); }));
 #endif
 
@@ -411,7 +417,7 @@ void ANRScreen::Show(const nrg::Moment& M)
 		}
 	}
 	{ // the page of a counter stands at the right: he turns his head a little, so that the man behind it stays in sight
-		static float Turned = 0.f; const float Aim = W.Desk.bOn ? -.40f : 0.f, Step = FMath::Clamp(Aim - Turned, -2.2f * M.Dt, 2.2f * M.Dt);
+		static float Turned = 0.f; const float Aim = W.Desk.bOn && G.Desk.Kind != nrg::EDesk::Bench ? -.40f : 0.f, Step = FMath::Clamp(Aim - Turned, -2.2f * M.Dt, 2.2f * M.Dt);
 		if (Step != 0.f) { Turned += Step; G.View.Face(G.View.Yaw + Step, G.View.Pitch); }
 	}
 #if !UE_BUILD_SHIPPING
@@ -436,6 +442,15 @@ void ANRScreen::Show(const nrg::Moment& M)
 			if (Take) Take();
 		}
 	}
+	static bool bLentWork = false;
+	if (bLentWork && G.Desk.Kind == nrg::EDesk::Bench)
+	{
+		nrg::BenchShow& B = G.Desk.Bench;
+		const float Was = B.T;
+		B.T += M.WorldDt;
+		if (Was < 2.42f && B.T >= 2.42f) G.World.Own(nrg::EOwn::Fitted, B.Gun, float(B.Slot * 10 + B.Kind));
+		if (B.T >= 2.9f) { B.T = -1.f; B.Slot = -1; bLentWork = false; }
+	}
 	if (!GoTo.IsEmpty() && G.World.Ready() && G.World.Streets()) // the commands of the testers, below
 	{
 		TArray<FString> L; GoTo.ParseIntoArrayWS(L); GoTo.Reset();
@@ -443,15 +458,20 @@ void ANRScreen::Show(const nrg::Moment& M)
 		const nr::Drive& D = *G.World.Streets();
 		nr::Pt At{N(1), N(2)}, To = At + nr::Pt{0.f, 5.f};
 		const bool bNook = L[0] == TEXT("nook");
+		if (L[0] == TEXT("arm"))
+		{
+			if (nr::Job* J = G.World.Rules()) { nr::Hero& H = J->Me; H.Gun[H.Slot] = nr::GunFrom(int32(N(1))); H.Mag[H.Slot] = nr::Def(H.Gun[H.Slot]).Magazine; H.Reserve[H.Slot] = nr::Def(H.Gun[H.Slot]).Reserve; const int32 Is = H.Slot; H.Slot = 1 - Is; J->SwitchGun(Is); }
+			return;
+		}
 		if (L[0] == TEXT("desk"))
 		{
 			const FString Word = L.IsValidIndex(1) ? L[1] : TEXT("guns");
-			nrs::Counter& C = W.Desk;
-			if (Word == TEXT("shut")) C.bOn = false;
-			else if (Word == TEXT("row")) { C.Row = FMath::Clamp(int32(N(2)), 0, int32(C.List.size()) - 1); if (C.bOn && !C.List.empty() && !C.List[size_t(C.Row)].Takes()) W.Shop.Dud(); }
-			else if (Word == TEXT("page")) C.Page = FMath::Clamp(int32(N(2)), 0, int32(C.Pages.size()) - 1);
-			else C = nrs::Sample(TCHAR_TO_UTF8(*Word));
-			UE_LOG(LogNRScreen, Display, TEXT("NR_DESK %s, %d goods"), *Word, int32(C.List.size()));
+			if (Word == TEXT("shut")) G.DeskShut();
+			else if (Word == TEXT("row")) W.Hand.Row = int32(N(2));
+			else if (Word == TEXT("work")) { G.Desk.Kind = nrg::EDesk::Bench; G.Desk.Bench = {5, FMath::Clamp(int32(N(2)), 0, nr::FitSlots - 1), FMath::Clamp(int32(N(3)), 0, 2), 0.f}; bLentWork = true; } // the move of the workbench, with the clock of the tester in place of the rules
+			else if (Word == TEXT("page")) G.DeskTurn(int32(N(2)));
+			else G.Desk = nrs::Lent(nrs::Sample(TCHAR_TO_UTF8(*Word)), Word == TEXT("tools") ? nrg::EDesk::Hardware : Word == TEXT("bench") ? nrg::EDesk::Bench : nrg::EDesk::GunSeller), G.Desk.Bench.Gun = 5;
+			UE_LOG(LogNRScreen, Display, TEXT("NR_DESK %s, %d goods, page %d of %d"), *Word, int32(G.Desk.Offers.size()), G.Desk.Page + 1, G.Desk.Pages);
 			return;
 		}
 		if (bNook || L[0] == TEXT("spot"))
@@ -540,7 +560,7 @@ void ANRScreen::Show(const nrg::Moment& M)
 	In->Dots = FIntPoint(X, Y);
 
 	nrs::Hands H;
-	if (G.Menu())
+	if (G.Menu() || G.Desk.Open())
 	{
 		float MX = -1.f, MY = -1.f;
 		if (PC->GetMousePosition(MX, MY)) { H.X = MX; H.Y = MY; }
@@ -566,8 +586,13 @@ void ANRScreen::Show(const nrg::Moment& M)
 	}
 
 	// the shop's photo for the board: a few pictures after another, because light needs some of them to settle
-	if (M.Game.Screen == nrg::EScreen::Board && ShopShots < 12) { Shoot(ToRawPtr(ShopShot), M, true); W.Menu.bShopPicture = ++ShopShots > 3; }
-	if (M.Game.Screen != nrg::EScreen::Board) ShopShots = 0;
+	static float Since = 0.f, Again = 0.f; // and now and then for a few seconds: coming from the title the hour may jump, and the town needs a while to follow
+	if (M.Game.Screen == nrg::EScreen::Board)
+	{
+		Since += GetWorld()->GetDeltaSeconds();
+		if (ShopShots < 12 || (Since < 6.f && Since > Again)) { Shoot(ToRawPtr(ShopShot), M, true); ++ShopShots; W.Menu.bShopPicture = ShopShots > 3; Again = Since + .4f; }
+	}
+	else { ShopShots = 0; Since = Again = 0.f; }
 	if (M.bPhoto) { Shoot(ToRawPtr(NewsShot), M, false); W.Menu.bNewsPicture = true; }
 
 	W.Frame(G, M, H, X, Y, GetWorld()->GetDeltaSeconds(), PC->Pictures());

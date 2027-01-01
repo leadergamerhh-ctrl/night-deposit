@@ -211,13 +211,14 @@ def plain(colour, rough, metal):
 
 
 MIRROR = """
+if (Side > 0.5) { float D = length(Uv * 2.0 - 1.0); return lerp(lerp(Cabin * float3(0.2, 0.25, 0.35), Shot.rgb * Gain, Live), float3(0.01, 0.01, 0.012), smoothstep(0.90, 0.97, D)); }
 float2 P = abs(Uv * 2.0 - 1.0);
 float2 Q = P / float2(0.88, 0.80);
 float Pane = 1.0 - smoothstep(0.92, 1.0, pow(pow(Q.x, 5.0) + pow(Q.y, 4.0), 0.22));
 Pane *= smoothstep(0.018, 0.032, P.x);
 float3 Dark = Cabin * float3(1.0, 0.82, 0.6);
 return lerp(Dark, lerp(Cabin * float3(0.2, 0.25, 0.35), Shot.rgb * Gain, Live), Pane);"""  # the back window of the car stands in the glass, in two halves, and the dark inside of the car round it
-OVAL = "float2 P = abs(Uv * 2.0 - 1.0); return pow(P.x, 3.636) + pow(P.y, 2.857) < 1.0 ? 1.0 : 0.0;"  # the outline of the plate in Art/kit/vehicles.py
+OVAL = "float2 P = abs(Uv * 2.0 - 1.0); if (Side > 0.5) return dot(P, P) < 1.0 ? 1.0 : 0.0; return pow(P.x, 3.636) + pow(P.y, 2.857) < 1.0 ? 1.0 : 0.0;"  # the outline of the plate in Art/kit/vehicles.py
 
 
 def mirror(tex):
@@ -237,11 +238,12 @@ def mirror(tex):
             return x
 
         uv = node(m, "TextureCoordinate")
-        turned = box("return float2(1.0 - Uv.x, Uv.y);", "FLOAT2", Uv=uv)  # a mirror: his right stays on the right
+        side = scalar(m, "Side", 0.0)  # 1: the round one at the door, which shows the outer part of the same look back
+        turned = box("return Side > 0.5 ? float2(1.0 - (0.02 + 0.287 * Uv.x), Uv.y) : float2(1.0 - Uv.x, Uv.y);", "FLOAT2", Uv=uv, Side=side)  # a mirror: his right stays on the right
         shot = node(m, "TextureSampleParameter2D", parameter_name="Shot", sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR, texture=tex["T_Hands_Palette_R"])
         wire(turned, shot, "UVs")
-        feed(box(MIRROR, "FLOAT3", Uv=uv, Shot=shot, Cabin=scalar(m, "Cabin", .012), Live=scalar(m, "Live", 0.0), Gain=scalar(m, "Gain", 1.0)), "EMISSIVE_COLOR")
-        feed(box(OVAL, "FLOAT1", Uv=uv), "OPACITY_MASK")
+        feed(box(MIRROR, "FLOAT3", Side=side, Uv=uv, Shot=shot, Cabin=scalar(m, "Cabin", .012), Live=scalar(m, "Live", 0.0), Gain=scalar(m, "Gain", 1.0)), "EMISSIVE_COLOR")
+        feed(box(OVAL, "FLOAT1", Uv=uv, Side=side), "OPACITY_MASK")
     return graph
 
 
@@ -253,7 +255,7 @@ def materials(tex, grain):
     for name, graph in todo.items():
         try:
             m = art.asset("M_" + name, HOME, unreal.Material, unreal.MaterialFactoryNew())
-            recipe = RECIPE + (" " + hashlib.md5(("2" + MIRROR + OVAL).encode()).hexdigest() if name == "Hands_Mirror" else " " + hashlib.md5("".join(inspect.getsource(f) for f in (solid, glove, borrowed, worked, coloured)).encode()).hexdigest() if name == "Hands_Glove" or name in GRAIN else "")  # a changed recipe is cooked again
+            recipe = RECIPE + (" " + hashlib.md5(("3" + MIRROR + OVAL).encode()).hexdigest() if name == "Hands_Mirror" else " " + hashlib.md5("".join(inspect.getsource(f) for f in (solid, glove, borrowed, worked, coloured)).encode()).hexdigest() if name == "Hands_Glove" or name in GRAIN else "")  # a changed recipe is cooked again
             if not art.signed(m, recipe):
                 MEL.delete_all_material_expressions(m)
                 graph()(m)

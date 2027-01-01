@@ -52,7 +52,7 @@ TArray<FString> ANRPeople::Wanted()
 {
 	TArray<FString> Out;
 	for (int32 K = 0; K < int32(nrp::EFigure::Count) * Steps; ++K) Out.Add(Path(FigureName(K)));
-	for (const char* N : nrp::PieceNames) Out.Add(Path(FString(UTF8_TO_TCHAR(N))));
+	for (const char* N : nrp::PieceNames) if (const FString Name(UTF8_TO_TCHAR(N)); Name.StartsWith(TEXT("SM_P_"))) Out.Add(Path(Name));
 	Out.Add(ClothName);
 	Out.Add(ShadeName);
 	return Out;
@@ -82,7 +82,7 @@ void ANRPeople::Begin(const FNRParts& All)
 		Figures.Add(M);
 		if (M) Learn(K);
 	}
-	for (const char* N : nrp::PieceNames) Pieces.Add(NRPlace::Model(UTF8_TO_TCHAR(N), TEXT("People")));
+	for (const char* N : nrp::PieceNames) Pieces.Add(NRPlace::Model(UTF8_TO_TCHAR(N), FString(UTF8_TO_TCHAR(N)).StartsWith(TEXT("SM_P_")) ? TEXT("People") : TEXT("Hands")));
 	Cloth = LoadObject<UMaterialInterface>(nullptr, ClothName);
 	if (!Cloth) UE_LOG(LogNRPeople, Warning, TEXT("NR_GAME material missing: People/M_People"));
 	for (int32 K = 0; K < nrp::MostBodies; ++K)
@@ -343,7 +343,13 @@ void ANRPeople::Carry(int32 K)
 			if (bMask) At.At += O.Move.MaskFrom();
 			Put(I, int32(P), At, 1.f);
 		}
-		if (O.Move.bGun && O.Move.GunKind >= 0 && O.Move.GunKind < 4) Put(4, int32(nrp::EPiece::Alderman) + O.Move.GunKind, O.Move.Gun, Own);
+		if (O.Move.bGun && O.Move.GunKind >= 0)
+		{
+			const int32 Kind = int32(nr::GunFrom(O.Move.GunKind));
+			nrp::Spot At = O.Move.Gun;
+			if (Kind > 3) At.Turn = At.Turn * nrp::Axes({0.f, -1.f, 0.f}, {1.f, 0.f, 0.f}, {0.f, 0.f, 1.f}); // the models of the hands point to +x, a figure looks to -y
+			Put(4, Kind < 4 ? int32(nrp::EPiece::Alderman) + Kind : int32(nrp::EPiece::Sparrow) + Kind - 4, At, Own);
+		}
 		for (int32 I = 0; I < O.Move.HoldCount; ++I)
 			if (O.Move.Holds[I].What != nrp::EHeld::None) Put(5 + I, int32(nrp::PieceOf(O.Move.Holds[I].What)), O.Move.Holds[I].At, Own);
 	}

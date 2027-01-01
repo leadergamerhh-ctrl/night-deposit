@@ -1305,7 +1305,44 @@ Weakest three, repaired and looked at again:
 
 Speed on Canal Street at 2 pm: 30.4 ms without the map, 31.1 ms with it. 16 tests: 15 clean, the known warning, 0 failed. `check_solid` and `view_shapes` passed. Not looked at in this round: the drive, the tools, the menus.
 
-## Where I stopped (2027-01-01, 11:22 Eastern)
+## Round on my own parts: the seat of the car, the photo on the board, the garage at dusk (2027-01-01, 11:22 to 11:45)
+
+No new list, no "split of step 2" on `main` at 11:22. Looked at: a drive at 7:10 pm from the seat and from behind (Canal Street, Union Avenue, Chandler Street), the pause, the board, the garage. Picture `s52_seat_photo.jpg` (seat before and after, board before and after).
+
+1. **The seat:** the needle on the board never moved, and the round mirror at the door was a grey plate. The needle follows the speed now (0 to 80, as on the screen; compared at 0, 2 and 20), and the door mirror shows the outer part of the same look back as the one inside, so it costs no second look (`NRHandsMirror.cpp`, `M_Hands_Mirror` with `Side`). The painted needle has the material of the still steering wheel, which is gone for an eye right before it: five car bodies made again.
+2. **The photo of the shop on the board:** its wet road looked like snow, by day and in the evening. The camera takes it with a share of the sky's light, and longer at night. Seen at 10 pm, 7:10 pm and noon; at noon the road is still pale.
+3. **The garage window** was white at 7:10 pm with night behind it. It follows the evening now. Seen at 7:10 pm, 10 pm and noon.
+
+Speed at 7:10 pm in the parked car: 30.2 ms from behind, 30.5 ms from the seat. 16 tests: 15 clean, the known warning, 0 failed. `check_solid` and `view_shapes` passed.
+
+**Not seen:** the needle in the lorry (its place is worked out from the model; its door mirror stays plain). The photo in the newspaper, which goes through the same camera. The pages of the settings.
+
+**For the Creative engineer (`Trial/`, the driver's eye):** from the seat the windscreen is a narrow strip, about a quarter of the height, under much roof. An eye a hand's breadth further ahead would show more street. I did not touch it, the file is yours.
+
+**For testers:** hold keys in menus only for `.01` s (`tap Enter .01`). The console's `+key` presses anew with every picture; a longer tap went from "To the garage" straight through the board into a loud job. A real keyboard was not tried.
+
+## Step 2, the first five points after the split (2027-01-01, 11:46 to 12:22)
+
+Built on `6d39d98`. Picture `s53_page_bench_guns.jpg`. 16 tests: 15 clean, the known warning, 0 failed; `check_solid` passed; hands check 183480 right, 0 wrong.
+
+1. **The page is connected to `M.Game.Desk`: seen with test goods, not with real ones.** `FromDesk` in `NRScreenShop.h` turns every `Offer` into a row and a card; what an Offer does not say (gun for the picture, digits, what one press does, how much money is missing) follows from what it says, so `Offer` needs no new field. `DeskHand` keeps the mark: up, down, Enter or Space, Page up, Page down, left, right, Escape; the same on the controller (its buttons go the same way through `Keys.Pick`, but no controller was in hand); mouse: written, **not tried by hand**. He calls only `DeskPick`, `DeskTurn`, `DeskShut`; also for what is too dear or locked, so that the rules can say why. Cost: 30.9 ms without the page, 31.2 ms with it, before the gun seller at 10 pm.
+2. **All eight guns everywhere: seen.** Name, picture and rounds at the bottom right; flash, weight of a bullet and the empty case by gun; the hands hold `S.Gun` 0 to 7; a figure holds the real model, gripped where the first-person hands grip it. The board shows the four new ones only when he owns them. `nr.Arm 0..7` gives him one until the next night.
+3. **The pictures of all eight guns come from the models** (`Art/unreal/screen/gun_shapes.py` writes them into `NRScreenWords.h`), not only the Courier's.
+4. **The bench follows `Desk.Bench`: seen** with the clock of a tester in place of the rules (`nr.Desk bench`, `nr.Desk work 0 1`). While the page is open the gun lies at the left, while he works (`T` from 0) the page is gone. Words from `nr::PartSays`. What is on a gun: from `S.Fit` for the gun in his hands, for the others from `EOwn::Fitted` and `PartOff`.
+5. **The three shops ask `CityClock`** (`StoreOpen`), their own numbers are gone.
+
+Also repaired: the photo on the board was taken in the first instant; coming from the title it caught a street half day, half night. It is taken again for six seconds.
+
+**For the Creative engineer, HOME. I tried the page with these two changes in `NRGameFlow.h` and took them out again, the file is yours:**
+- `Menu()` must be true while `Desk.Open()`: then the mouse pointer comes.
+- In `Frame`, before `if (Keys.Hit(EAct::Pause))`: `if (Desk.Open()) { World.Hold(0, 0.f, 0.f); Time_(Dt); World.Advance(Dt); View.See(World, Opt, Keys, Dt); return; }`. Without it Escape opens the pause, and W walks him away. His look should be held still too: the mouse moves the pointer now.
+- `BenchShow` needs what is on that gun, `Fit[5]`: I know it only for the gun in his hands.
+- `DeskShow` needs the names of its pages ("Guns", "Barrels"); until then the tabs say "Page 1".
+- `Leave()` should clear `Desk`.
+
+**Not seen:** single shots of the four new guns through the rules (flash and case), a gun on the back of a partner.
+
+## Where I stopped (2027-01-01, 12:22 Eastern)
 
 Done: the list of "late morning", as far as it goes without the new rules.
 

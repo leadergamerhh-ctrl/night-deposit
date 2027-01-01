@@ -140,8 +140,8 @@ void ANRTown::ShowDay(const nrg::Moment& M)
 	W->DayShown = S;
 	for (UMaterialInstanceDynamic* P : DayPanes)
 	{
-		P->SetScalarParameterValue(TEXT("Glow"), FMath::Max(.01f, PaneMost * S));
-		P->SetVectorParameterValue(TEXT("Color"), FMath::Lerp(FLinearColor(.014f, .018f, .028f), FLinearColor(.66f, .74f, .82f), FMath::Clamp(S * 6.f, 0.f, 1.f))); // at night the glass is dark, or the lamps of the room paint it white
+		P->SetScalarParameterValue(TEXT("Glow"), FMath::Max(.01f, PaneMost * S * S * S)); // the eye of the evening is wide open: as much as the sun would be a lamp at seven
+		P->SetVectorParameterValue(TEXT("Color"), FMath::Lerp(FLinearColor(.014f, .018f, .028f), FLinearColor(.66f, .74f, .82f), FMath::Clamp(S * 2.5f - 1.f, 0.f, 1.f))); // at night the glass is dark, or the lamps of the room paint it white
 	}
 	if (!PaneLight)
 	{
@@ -149,7 +149,7 @@ void ANRTown::ShowDay(const nrg::Moment& M)
 		PaneLight->SetWorldLocation(NRPlace::At(-83.5f, 19.7f, 2.3f));
 	}
 	PaneLight->SetVisibility(S > .02f);
-	PaneLight->SetIntensity(PaneCandela * S);
+	PaneLight->SetIntensity(PaneCandela * S * S);
 	W->HourShown = D.Hour;
 	const bool bMorning = D.Hour < 12.f;
 	const float Half = 4.f * S * (1.f - S), Noon = S * FMath::Max(0.f, FMath::Sin((D.Hour - 6.f) / 12.f * PI)), Warm = Half * (bMorning ? .75f : .85f);

@@ -32,6 +32,7 @@ public:
 	virtual void Show(const nrg::Moment& M) override;
 	/** How far the camera has to open for this map, in stops. The player's own brightness comes on top. */
 	float Stops() const { return Open; }
+	USkyLightComponent* SkyLamp() const { return Sky; } // for the camera that takes the photos
 	/** 0 dark to 1: how bright the lightning is at this moment, for effects and screen. Always 0 when the player wants no flashes. */
 	float Bolt() const { return Flash; }
 
