@@ -233,6 +233,9 @@ def cells():
     from kit import ground, props, pawnshop  # they know the materials
     import cells as c
     for m in c.models(): export(bare(c.B.done(m)), m.name, "cells")
+    s = Shape("SM_Cell_Pane")      # the glass behind the bars, with the rain on it; it stands where the cells stand
+    for a, b in c.CELLS: u, v, y = (a + b) / 2 - c.WIN[0], (a + b) / 2 + c.WIN[0], c.BACK + .30; s.face([(u, y, c.WIN[1]), (v, y, c.WIN[1]), (v, y, c.WIN[2]), (u, y, c.WIN[2])], "M_TwnCellPane", [(0, 0), (1, 0), (1, 1), (0, 1)])
+    export(s.done(30), s.name, "cells")
 
 
 def stores():

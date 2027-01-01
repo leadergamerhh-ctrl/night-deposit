@@ -97,6 +97,22 @@ return float3(1.0, 0.7, 0.4) * (0.3 + 0.7 * pow(0.5 + 0.5 * sin(T * 0.5 + Glint 
 float s = Glint * 100.0;
 return float3(sin(T * 0.13 + s) * 25.0, cos(T * 0.11 + s * 2.0) * 25.0, sin(T * 0.09 + s * 3.0) * 12.0);"""),
     # A pane of the car he sits in: drops that sit and dry, and thin runs on their way down. At is the place in the frame of the car, in centimetres
+    "cellpane": ((("At", 3), ("T", 1)), 3, """
+float2 g = float2(At.x, At.z) * 0.01; float a = 0.0;
+#define H2(c) frac(sin(float2(dot(c, float2(127.1, 311.7)), dot(c, float2(269.5, 183.3)))) * 43758.5453)
+for (int k = 0; k < 2; k++) { // drops that sit: bright at their lower rim, as a drop shows the lamp upside down
+	float2 q = g * (k ? 70.0 : 34.0), i = floor(q), h = H2(i + k * 17.0), h2 = H2(i + 5.3);
+	float life = frac(T * (0.02 + 0.05 * h2.x) + h2.y), r = (0.16 + 0.16 * h2.x) * smoothstep(0.0, 0.25, life) * (1.0 - smoothstep(0.9, 1.0, life));
+	float2 d = frac(q) - 0.35 - 0.3 * h; float l = length(d);
+	a += step(k ? 0.5 : 0.68, h.x) * (1.0 - smoothstep(r * 0.55, r + 0.05, l)) * (0.07 + 0.75 * h2.y * smoothstep(0.0, -0.9, d.y / max(r, 0.02)));
+}
+for (int n = 0; n < 2; n++) { // drops that run down and leave a wet trail
+	float w = n ? 13.0 : 8.0, c = floor(g.x * w); float2 h = H2(float2(c, 3.0 + n * 9.0));
+	float fall = T * (0.10 + 0.22 * h.x), y = frac(g.y * 0.9 + fall + h.y * 7.0), x = abs(frac(g.x * w) - 0.5 + 0.16 * sin(g.y * 21.0 + h.y * 30.0)) / w;
+	a += step(0.3, h.x) * ((1.0 - smoothstep(0.002, 0.0075, length(float2(x, min(y, 1.0 - y) / 0.9 * 0.55)))) * 1.5 + (1.0 - smoothstep(0.001, 0.0045, x)) * (1.0 - smoothstep(0.05, 0.62, y)) * 0.34);
+}
+#undef H2
+return float3(1.0, 0.74, 0.46) * 0.16 * a + float3(0.0015, 0.0018, 0.0026);"""),
     "pane": ((("At", 3), ("T", 1), ("Rain", 1)), 3, """
 float2 g = float2(At.y + At.x * 0.9, At.z) * 0.01, q = g * 58.0, i = floor(q);
 float h[4];
@@ -311,6 +327,13 @@ def make(man, tex, stock):
         at = wire(node(m, "WorldPosition"), node(m, "TransformPosition", transform_source_type=space.TRANSFORMPOSSOURCE_WORLD, transform_type=space.TRANSFORMPOSSOURCE_LOCAL))
         feed(code(m, "pane", At=at, T=node(m, "Time"), Rain=own(m, 3, 0.0)), "EMISSIVE_COLOR")
 
+    def cellpane(m, t):
+        """Rain on the glass of the cell window, lit by the lamp across the street."""
+        glowing(m)
+        space = unreal.MaterialPositionTransformSource
+        at = wire(node(m, "WorldPosition"), node(m, "TransformPosition", transform_source_type=space.TRANSFORMPOSSOURCE_WORLD, transform_type=space.TRANSFORMPOSSOURCE_LOCAL))
+        feed(code(m, "cellpane", At=at, T=node(m, "Time")), "EMISSIVE_COLOR")
+
     def dust(m, t):
         glowing(m)
         glint = mask(m, corner(m), "r")
@@ -373,7 +396,7 @@ def make(man, tex, stock):
         return a
 
     out, bad = {}, []
-    graphs = {"M_TwnRain": drops, "M_TwnSplash": soft("T_Splash", (.075, .085, .10)), "M_TwnPuff": soft("T_Puff", (.10, .10, .115)), "M_TwnSmoke": smoke, "M_TwnPaneRain": pane, "M_TwnBeam": beam, "M_TwnDust": dust, "M_TwnSky": sky, "M_TwnMeasure": measure, "M_TwnEarth": earth,
+    graphs = {"M_TwnRain": drops, "M_TwnSplash": soft("T_Splash", (.075, .085, .10)), "M_TwnPuff": soft("T_Puff", (.10, .10, .115)), "M_TwnSmoke": smoke, "M_TwnPaneRain": pane, "M_TwnCellPane": cellpane, "M_TwnBeam": beam, "M_TwnDust": dust, "M_TwnSky": sky, "M_TwnMeasure": measure, "M_TwnEarth": earth,
               "M_TwnWaySign": painted, "M_TwnWayChalk": chalk, "M_TwnWindow": window, "M_TwnBrick": brick, "M_TwnGhost": ghost, "M_TwnNeon": neon, **{f"M_TwnCarLamp{i}": carlamp(i) for i in sorted(set(CAR.values()))},
               **{"M_TwnWay" + k: paint(k) for k in ("Paint", "Run", "Uplit", "Blink", "Wind", "Neon")}}
     for name, graph in graphs.items():

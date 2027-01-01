@@ -363,7 +363,7 @@ def home_things(man, always=False):
         for k, n in enumerate(("Boot", "Plates", "Pipes")): show(f"SM_Part_{n}", cx, cy, up, 180, f"P{k + 1}")
         show("SM_Wash", *WASH, 0, 0, "W1"); show("SM_Wash_Lit", *WASH, 0, 0, "W2"); show("SM_Wash_Shut", *WASH, 0, 0, "W1", "Only")
         (cx, cy), up = CELL, 1.68
-        show("SM_Cells", cx, cy, 0, 0, "C1"); show("SM_Cell_Brick", cx + 4.767, cy + 5.3, .6805, 0, "C1"); show("SM_Lamp_Banker", cx + 10.95, cy + 2.55, 1.186, -90, "C1")
+        show("SM_Cells", cx, cy, 0, 0, "C1"); show("SM_Cell_Pane", cx, cy, 0, 0, "C1"); show("SM_Cell_Brick", cx + 4.767, cy + 5.3, .6805, 0, "C1"); show("SM_Lamp_Banker", cx + 10.95, cy + 2.55, 1.186, -90, "C1")
         for x, yaw in ((.3, 0), (3.0, 0), (5.7, -76)): show("SM_Cell_Door", cx + x + .55, cy + 2.2, 0, yaw, "C1")
         for x in (-10.3, 2.8, 15.9): show("SM_House_Tenement", cx + x, cy + 16.6, up, 0, "C1")
     return [t for t in out + [put("SM_Home_SafeDoor", *at_home(-.20, 11.01), 0, HOME[2], tags=("NRSafeDoor",))] if t["n"] in man["meshes"] or "Sedan" in t["n"]]

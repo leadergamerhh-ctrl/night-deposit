@@ -946,6 +946,24 @@
    ],
    "bytes": 31356
   },
+  "SM_Cell_Pane": {
+   "set": "cells",
+   "tris": 6,
+   "lo": [
+    1.0,
+    5.6,
+    2.2
+   ],
+   "hi": [
+    7.4,
+    5.6,
+    2.78
+   ],
+   "materials": [
+    "M_TwnCellPane"
+   ],
+   "bytes": 15292
+  },
   "SM_Cells": {
    "set": "cells",
    "tris": 44266,
@@ -7775,6 +7793,9 @@
    "roughness": 0.3,
    "metallic": 0,
    "glow": 0
+  },
+  "M_TwnCellPane": {
+   "own": true
   },
   "M_TwnChrome": {
    "texture": null,
