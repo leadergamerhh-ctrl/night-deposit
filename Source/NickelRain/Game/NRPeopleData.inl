@@ -19,3 +19,4 @@
 	{"Wren", 86, 1},
 	{"Porter", 87, 1},
 	{"Waitress", 88, 1},
+	{"Borrowed", 89, 5},

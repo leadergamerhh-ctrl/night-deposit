@@ -1360,12 +1360,12 @@
    "tris": 258,
    "lo": [
     0.3057,
-    -0.0263,
-    1.33
+    -0.0264,
+    1.3305
    ],
    "hi": [
     0.3473,
-    0.0814,
+    0.0815,
     1.4079
    ],
    "materials": [
@@ -1377,8 +1377,8 @@
    "tris": 258,
    "lo": [
     -0.3464,
-    -0.0255,
-    1.33
+    -0.0256,
+    1.3305
    ],
    "hi": [
     -0.3048,
@@ -1452,6 +1452,159 @@
     0.3209,
     0.0449,
     0.26
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Cap": {
+   "tris": 2828,
+   "lo": [
+    -0.113,
+    -0.1735,
+    1.7033
+   ],
+   "hi": [
+    0.113,
+    0.1478,
+    1.837
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Bow": {
+   "tris": 568,
+   "lo": [
+    -0.054,
+    -0.075,
+    1.4727
+   ],
+   "hi": [
+    0.054,
+    -0.0603,
+    1.5209
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_CapDark": {
+   "tris": 2828,
+   "lo": [
+    -0.1175,
+    -0.1735,
+    1.7033
+   ],
+   "hi": [
+    0.1175,
+    0.1533,
+    1.8536
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Flat": {
+   "tris": 4660,
+   "lo": [
+    -0.12,
+    -0.1608,
+    1.7122
+   ],
+   "hi": [
+    0.12,
+    0.146,
+    1.833
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Bib": {
+   "tris": 1432,
+   "lo": [
+    -0.1903,
+    -0.1534,
+    0.9785
+   ],
+   "hi": [
+    0.1904,
+    0.1528,
+    1.5323
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Long": {
+   "tris": 1852,
+   "lo": [
+    -0.218,
+    -0.1662,
+    0.5757
+   ],
+   "hi": [
+    0.2182,
+    0.1503,
+    1.0732
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Lantern": {
+   "tris": 1164,
+   "lo": [
+    -0.066,
+    -0.318,
+    -0.0746
+   ],
+   "hi": [
+    0.066,
+    0.0105,
+    0.0746
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Tray": {
+   "tris": 1044,
+   "lo": [
+    -0.1775,
+    -0.1775,
+    0.004
+   ],
+   "hi": [
+    0.1775,
+    0.1775,
+    0.249
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Toolbag": {
+   "tris": 896,
+   "lo": [
+    -0.1143,
+    -0.345,
+    -0.315
+   ],
+   "hi": [
+    0.1143,
+    0.0073,
+    0.315
    ],
    "materials": [
     "M_People"
@@ -1575,7 +1728,19 @@
   "P_BrimBand",
   "P_Case",
   "P_Ink",
-  "P_Half"
+  "P_Half",
+  "P_Cap",
+  "P_CapBand",
+  "P_Bow",
+  "P_CapDark",
+  "P_CapPeak",
+  "P_Tweed",
+  "P_TweedSeam",
+  "P_Denim",
+  "P_DenimSeam",
+  "P_LampGlass",
+  "P_TieWine",
+  "P_BottleGreen"
  ],
  "rows": [
   [
@@ -1672,6 +1837,11 @@
    "Waitress",
    88,
    1
+  ],
+  [
+   "Borrowed",
+   89,
+   5
   ]
  ],
  "cells": 128

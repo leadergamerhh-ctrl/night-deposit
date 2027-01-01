@@ -1,9 +1,9 @@
 [
  {
   "id": "shift",
-  "part": "The night to January 1: working without pauses",
+  "part": "New Year: working without pauses",
   "status": "working",
-  "now": "Everything for the next step that one can see is made: eighty gun pieces, three shops, the growing garage, the car parts and the car wash. Spending your money comes next, as soon as the other chat has written the rules. Nobody has listened to the new sounds yet."
+  "now": "The loud job now runs from the door to your garage in the real game. New this morning: pieces to buy for six more guns, and five disguises. Next come the cells of the police station. Nobody has listened to the new sounds yet."
  },
  {
   "id": "hunt",
@@ -14,10 +14,10 @@
  },
  {
   "id": "guns2",
-  "part": "All ten new guns are in your hands",
+  "part": "Ten new guns, and pieces for all of them",
   "status": "working",
-  "now": "The last three are made. Stevedore is a shotgun that loads itself from a small wooden crate. Ridgeback is a hunting rifle for far shots, one at a time. Foundry is a heavy machine rifle with 25 rounds. All ten can be held, aimed, loaded and carried. You can not buy the new ones yet, and nobody has listened to their sounds. At the workbench only the first eight guns take new pieces.",
-  "url": "/_blob/bee1bc898d506c96040e6ba0e378d834"
+  "now": "All ten new guns can be held, aimed, loaded and carried. Since this morning the last six have pieces to put on at the workbench: barrels, sights, magazines and grips, 51 in all. The hunting rifle gets a telescope, but its glass is still black when you aim. You can not buy any of it yet.",
+  "url": "/_blob/67337a4a492b399a8910b020767516fb"
  },
  {
   "id": "cafe",
@@ -28,10 +28,10 @@
  },
  {
   "id": "work",
-  "part": "Alleys people live in",
-  "status": "fixed",
-  "now": "The alleys were bare brick, and some were pitch black at night. Now fire escapes hang on the walls with lit windows and flower pots, washing hangs across from house to house, and new lamps swing on wires. The same old posters hung on every board. Now there are five new big ones: a circus, a night boat, a mayor, a soap and a film. Places where you hide stay dark.",
-  "url": "/_blob/283b5a5cf04bf516d387f2c6cef0d318"
+  "part": "Five disguises",
+  "status": "working",
+  "now": "Night watchman with a lantern, telephone man with a tool bag, waiter with a tray, policeman, and a second coat of your own. You see the right sleeves and gloves on your own arms too. So far they only look right. Fooling people with them comes in a later step.",
+  "url": "/_blob/c87e382148fa3bb11a3a94114f04ae62"
  },
  {
   "id": "mirror",
@@ -49,8 +49,9 @@
  },
  {
   "id": "job",
-  "part": "Please play one loud job",
-  "status": "open",
-  "now": "A script cannot hear or fight. Play one loud job from the start until you are home, and say how it sounds and feels. This is the last big check of phase 3 on your PC."
+  "part": "The whole loud job, played in the real game",
+  "status": "working",
+  "now": "A test player played three whole loud jobs on your PC. He won two, with eight bags and $1,740 each. The first time he was caught on the way home. Along the way I repaired three things: flashes that turned the room white, a gunstock that turned white, and too many small signs for bags. He can not hear or have fun, so your own try still counts most.",
+  "url": "/_blob/5ff6e1762253b58c26cd3dab8b696193"
  }
 ]

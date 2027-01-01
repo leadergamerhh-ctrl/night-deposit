@@ -1118,18 +1118,97 @@ The list of 6:55 said: shut at eleven, sign TILL ELEVEN. That was built and seen
 
 Picture: `pc_pictures/s40_comet_shut.jpg`.
 
-## Where I stopped (2027-01-01, 7:50 Eastern)
+## Your list, point 1: the whole loud job, played in Unreal (2027-01-01, 8:01 to 8:43)
 
-No more shifts. All points of phase 4, step 1, that are mine are made.
+**How:** `nr.Play <skill 0..2> [style] [folder]`. Your test player (`Tests/job_bot.h`, `Tests/drive_bot.h`) sits at the keys of the real game: he presses keys, turns the head, drives, and the rules, the screen and the sound do not know that it is not a person. The log says what he sees (`NR_PLAY`), and one picture is taken of every kind of moment. New file `NRTownPlayer.cpp`, empty in a finished game. For it one line came into `NickelRain.Build.cs` (the folder `Core` for the tests' own includes).
+
+**Three jobs, 22:00, from the door to the end:**
+
+| | Level, skill | Ended | Bags | What happened |
+|---|---|---|---|---|
+| 1 | easy, 1 | lost after 357 s: "Caught on the way home" | 8 | three waves, marksman, last push, one partner traded back. Caught beside the car in Canal Street. The driver of the tests was counted in pictures instead of steps, my fault, repaired |
+| 2 | normal, 2, text 160 | **paid $1,740 after 400 s** | 8 | four waves, drill stuck twice, gas, arrested partner traded back, 60 s behind two squad cars, lost them, garage |
+| 3 | normal, 2 | **paid $1,740 after 365 s** | 8 | to look at the repairs below |
+
+**Your questions:**
+
+- **People in the loud start: yes.** The clerk and the customers stand on the floor, none in a counter. Through the window one sees the clerk at once, through the door a woman in red.
+- **The two new steps: yes.** They fit at 160, three lines at most, and the key is filled in (V, E).
+- **The sign: yes, calm.** In job 2 it changed 75 times, never in under a second, mostly after 2.5 s or more. In job 1 it stood three times for under a second because the drill jammed, in job 3 twice (0.3 and 0.0 s), each time before "Fill up your ammunition". After a trade it says "Keep them in the shop" for 1.2 s although nobody can be seen who runs: that one is superfluous.
+- **The reasons of a loss: yes.** The four longest (gas, Bulldog, partners fell, handcuffs) looked at with text 160: two lines in the banner, two in the newspaper, nothing cut off. `nr.Lost 1..11` shows any of them.
+- **The telephone: yes,** by the list of sounds (`nr.Hear 1`): it rings at 0.44 to 0.50, his own gun is at 0.8 to 1.3, and Augie says it ("It rings. You or me?"). Nobody has listened with his ears yet.
+- **The two patrolmen in the pauses: not seen.** The test player looked elsewhere in the pauses. Still open.
+- **The marksman: partly.** Banner "A rifle, high up. Watch for the glint", Dot's words, red sign and glint came every time. A hit through the glass was not photographed.
+- **The safe is not filmed** while police are near: right, in all three jobs.
+- **"1 seconds"** is repaired in the part of the screen.
+
+**Weakest in my own parts, repaired:**
+
+1. **The gunstock turned white** under the lamps while he aimed. What lies at his cheek is now in the shadow of his head. In job 3 this was not in yet, because Unreal had kept the old material (see the disguises below). Seen after that in the shop under its lamps, twice: no white.
+2. **When everybody fired in the back room it turned white.** All flashes together now have a limit. Seen in job 3: no white room.
+3. **Up to seven small signs for bags** stood over each other at the edge of the picture. Bags that lie together are one sign: "5 bags". Seen in job 3.
+4. **"Nobody knows this car"** came while "They know this car" stood at the speedometer. It is told only if it is still true after a second and a half. Not seen wrong in job 3, but the moment itself was not photographed.
+
+**For the Creative engineer:**
+
+- On the way home the driver of the tests stands or creeps often (0 to 3 m/s with full gas wanted, in each of the three jobs). He may be stuck at something: whether it is his steering or the street I do not know yet.
+- **The ring in the lower right picture of `s40_comet_shut.jpg`:** only the direction he looks in. That word and its ring always stand in the middle of the picture, wherever the till is.
+
+Picture: `pc_pictures/s41_loud_job.jpg` (jobs 2 and 3; below on the right still the old "Nobody knows this car").
+
+## The chase before a squad car (point 1, 9:02 to 9:13): not proven
+
+- `nr.Wanted 272` with nobody near: over after 11 to 15 s, three times.
+- **Before a squad car: not reached.** In two tries a real hunt (`nr.Wanted`) brought two officers on foot who arrested him after 8 to 11 s, while the first car was still 66 m away. He was back at the garage before the circle began. I need a way to set a squad car before him, for example `nr.Wanted 272 20`, a car 20 m away.
+
+## Parts to buy for the six new guns (point 3, 7:55 to 8:30)
+
+- **51 new models** (`Art/kit/arsenal7.py`), two kinds for every place where your list asks for them: barrel, sight, magazine, grip or stock. Night Owl, Magistrate, Typist (a silencer among its barrels), Stevedore, Ridgeback (its telescope), Foundry.
+- The front sights moved onto their barrels, so that a longer or shorter barrel takes its sight along.
+- Seen on the bench, each gun with both kinds; aimed through all twelve sights; four fitting moves with their cards. The bench steps back for the long rifles.
+- **For the rules:** `View.bScoped` must become true for the Ridgeback with its telescope. Until then the glass is black when he aims.
+- Not looked at: whether the loading hand passes through the telescope.
+
+Picture: `pc_pictures/s42_gun_parts.jpg`.
+
+## Five disguises (point 4, and point 9 of step 3, 8:36 to 9:20)
+
+`nr.Suit 0..5`, with your numbers: 0 own coat, 1 watchman, 2 telephone man, 3 waiter, 4 policeman, 5 second coat. `nr.Suit 3 2.1` sets him 2.1 m before himself, as in a tall mirror.
+
+| | Whole figure | In the first person |
+|---|---|---|
+| 1 watchman | black coat, black cap with a shining peak, railroad lantern | black sleeves, brown wool gloves |
+| 2 telephone man | work jacket, blue bib and trousers, soft cap, leather bag of 62 cm for the Typist | tan sleeves, tan leather |
+| 3 waiter | white jacket, bow tie, long apron, tray with bottle and two glasses | white sleeves, white cotton |
+| 4 policeman | blue coat, cap; the small star has no words | blue sleeves with gold braid, black leather |
+| 5 second coat | light trench coat, flat tweed cap | light sleeves, brown leather |
+
+- **The watchman and the policeman at 10 m by day: can be told apart,** black against blue, and the lantern. At night in Canal Street both are dark; not proven there.
+- **The second coat at 15 m: yes,** light against dark.
+- **Weakest, repaired, seen again:** his hair came through the flat cap; his knees came through the apron; the colours of bottle and cap were mixed up. That last fault was old: the modelling tool numbered the faces wrongly as soon as a piece had a ball in it. All worn pieces were made again, also helmet, gas mask and tank of the police. Those were not photographed again.
+- The suit now has trousers of its own colour (`Art/kit/characters.py`).
+- **A fault of my import, repaired:** changed recipes of the hands' materials were skipped. Now a changed recipe is noticed.
+- **The mirror in the garage** shows him only in films. Whether the clothes appear there was not looked at.
+- **Left for step 3:** the hooks on the mask wall. The bare hands of the figures 1, 2, 3 and 5 wear no gloves.
+- **For the rules:** the one number is `nrp::Borrowed` in `NRPeopleLook.h`. When the rules know his clothes, only that has to be set.
+
+Picture: `pc_pictures/s43_disguises.jpg`.
+
+**Tests after all of this:** 16 ran, 15 clean, the known warning, 0 failed. `trial_check` 10,447, `game_check` 27,693, hands 183,480, people 9: all passed, 0 failed. `check_solid` and the list of shapes passed.
+
+## Where I stopped (2027-01-01, 9:25 Eastern)
+
+Points 1 to 4 of the list of 6:55 are made; the chase before a squad car is not proven. Point 5, the cells, comes now.
 
 **Next, in this order:**
 
-1. Step 2, when the lead's split is on `main`.
-2. Until then what is weak in my own parts.
-3. A new list in `PC_NEXT.md`.
+1. The cells of the police station.
+2. Step 2, when the lead's split is on `main`, then the list of step 3.
+3. Until then what is weak in my own parts.
 
 ## Still open
 
-- By the owner: one whole loud job, with the way home, and the sound (points 5, 10, 15).
+- By the owner: playing a loud job with their own hands and ears. The test player has played three whole ones.
+- The two patrolmen who watch in the pauses; the chase before a squad car.
 - By me: what part 6 names as weakest.
 - Unreal keeps writing its section `AndroidFileServerRuntimeSettings` into `Config/DefaultEngine.ini`; it is not committed.

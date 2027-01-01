@@ -4,6 +4,7 @@
 #include "Game/NRGame.h"
 #include "Game/NRHandsWork.h"
 #include "Game/NRHandsBench.h"
+#include "Game/NRPeopleLook.h"
 #include "Trial/NRTrialMath.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -22,6 +23,8 @@ DEFINE_LOG_CATEGORY_STATIC(LogNRHands, Log, All);
 
 #if !UE_BUILD_SHIPPING
 // nr.Gun courier: the hands hold that gun, the rules go on with their own. nr.Gun courier reload .4: its move held still at that part. Without a name: as the rules say
+// nr.Suit 2: he wears the clothes of the telephone man: 0 his own, 1 night watchman, 2 telephone man, 3 waiter, 4 policeman, 5 his second coat. nr.Suit 2 2.1: and sees himself 2.1 m away, as in a tall mirror
+static FAutoConsoleCommand SetSuit(TEXT("nr.Suit"), TEXT("0 to 5 [metres: he stands so far before himself]"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { nrp::Borrowed = A.Num() ? FMath::Clamp(FCString::Atoi(*A[0]), 0, 5) : 0; nrp::ShowHim = A.Num() > 1 ? FCString::Atof(*A[1]) : 0.f; }));
 static FAutoConsoleCommand SetTryGun(TEXT("nr.Gun"), TEXT("sparrow, courier, doorman, canal, nightowl, magistrate, typist, stevedore, ridgeback, foundry, or one of the first four"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A)
 {
 	nrh::TryGun = -1;
@@ -276,7 +279,39 @@ void ANRHands::ShowHands(const nrg::Moment& M)
 	if (bSeen != Shine->IsVisible()) Shine->SetVisibility(bSeen);
 }
 
-void ANRHands::ShowArms() { PutArms({W->Now.R.A, W->Now.R.Root}); }
+void ANRHands::ShowArms() { Borrow(nrp::Borrowed); PutArms({W->Now.R.A, W->Now.R.Root}); }
+
+/** Sleeves, buttons and gloves of the clothes he wears. */
+void ANRHands::Borrow(int32 Suit)
+{
+	if (Suit == Borrowed) return;
+	Borrowed = Suit;
+	struct FLook { FLinearColor Dye, Trim, Braid, Button, Glove; float Cotton; };
+	static const FLook Looks[] = {
+		{FLinearColor::Black, FLinearColor::Black, FLinearColor::Black, FLinearColor::White, FLinearColor::Black, 0.f},
+		{{.016f, .017f, .021f}, {.011f, .012f, .015f}, FLinearColor::Black, {1.f, 1.f, 1.f}, {.110f, .048f, .020f}, .85f},
+		{{.120f, .090f, .050f}, {.085f, .062f, .032f}, FLinearColor::Black, {1.f, 1.f, 1.f}, {.230f, .125f, .048f}, 0.f},
+		{{.600f, .580f, .530f}, {.560f, .540f, .490f}, FLinearColor::Black, {.6f, .6f, .7f}, {.600f, .580f, .540f}, .85f},
+		{{.012f, .018f, .040f}, {.009f, .013f, .030f}, {.420f, .290f, .070f}, {18.f, 15.f, 6.f}, {.014f, .013f, .014f}, 0.f},
+		{{.230f, .165f, .090f}, {.150f, .105f, .056f}, FLinearColor::Black, {1.f, 1.f, 1.f}, {.045f, .020f, .010f}, 0.f}};
+	const FLook& Q = Looks[FMath::Clamp(Suit, 0, 5)];
+	const float Worn = Suit > 0 ? 1.f : 0.f;
+	const TArray<FName> Slots = Arms->GetMaterialSlotNames();
+	for (int32 K = 0; K < Slots.Num(); ++K)
+	{
+		UMaterialInstanceDynamic* M = Cast<UMaterialInstanceDynamic>(Arms->GetMaterial(K));
+		if (!M) M = Arms->CreateDynamicMaterialInstance(K);
+		if (!M) continue;
+		const FString Name = M->GetBaseMaterial() ? M->GetBaseMaterial()->GetName() : Slots[K].ToString();
+		const bool bGlove = Name.Contains(TEXT("Glove"));
+		M->SetScalarParameterValue(TEXT("Worn"), Worn);
+		M->SetScalarParameterValue(TEXT("Cotton"), Q.Cotton);
+		M->SetVectorParameterValue(TEXT("Dye"), bGlove ? Q.Glove : Q.Dye);
+		M->SetVectorParameterValue(TEXT("Trim"), Q.Trim);
+		M->SetVectorParameterValue(TEXT("Braid"), Q.Braid);
+		M->SetVectorParameterValue(TEXT("Tint"), Q.Button);
+	}
+}
 
 void ANRHands::PutArms(const FNRArmsAt& R)
 {
