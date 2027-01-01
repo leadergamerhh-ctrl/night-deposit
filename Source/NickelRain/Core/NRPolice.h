@@ -48,7 +48,7 @@ struct Cop : Body {
 	int Spot = -1;               // cover he has claimed
 	float Tell = 0.f, FireIn = 0.f, Recover = 0.f, SeenFor = 0.f, NextThink = 0.f, NextShout = 0.f, Wait = 0.f, Life = 0.f, Pin = 0.f, Stuck = 0.f, NextPath = 0.f, Lost = 0.f, HitSum = 0.f, HitAgo = 9.f, Steady = 0.f, Throw = 0.f; // HitSum: damage in the last 0.3 s. Steady: cannot be staggered. Throw: until the grenade leaves his hand
 	int Shots = 0, Gas = 0, Side = 0, Ammo = 6;
-	bool bUp = true, bTied = false, bLeft = false, bHelmet = false;
+	bool bUp = true, bTied = false, bLeft = false, bHelmet = false, bOut = false; // bOut: a watchman who was struck down before it got loud. He lives, and can still be tied up
 	float Plate = 0.f;           // steel breastplate
 	float Notice[CrewSize] = {}; // 0..1: how sure he is of what he sees there; at 1 he has seen him
 	Trace Lead;                  // where he looked last and found nobody: the search begins there

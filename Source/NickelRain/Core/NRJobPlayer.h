@@ -298,8 +298,8 @@ inline JobOffer Job::Nearby() const {
 		if (G.Up()) { const Pt D = Norm(Me.At - G.At); if (G.Task != ETask::Chase && (D.X * G.Face.X + D.Y * G.Face.Y < 0.1f || G.Stagger > 0.f) && W.Inside(G.At) && W.Walls(G.At, Me.At) == 0) Try(G.At, 1.3f, EDo::Takedown, G.Id, G.bPolice ? 2.2f : 1.4f, 0.5f); }
 		else if (G.DownFor > -100.f && Me.Ropes > 0) Try(G.At, 1.2f, EDo::Tie, G.Id, T.TieTime, 0.1f); }
 	if (!Twist.bClear && !Twist.bFar && !bIn) Try(Twist.Hand(Me.At), 1.3f, Twist.Bar == EBar::Van ? EDo::RollVan : EDo::CutGate, 0, Twist.Work(), 0.3f);
-	if (Me.Ropes > 0) { for (const Civ& C : Civs) if (C.Task == ECiv::Floor) Try(C.At, 1.3f, EDo::Tie, C.Id, T.TieTime); for (const Cop& C : Cops) if (C.Task == ECop::Surrender && !C.bTied) Try(C.At, 1.4f, EDo::Tie, C.Id, T.TieTime, 0.2f); }
-	if (bPhone && TradesLeft > 0 && HomeIn < 0.f && !bCivHurt && Hostages() > 0) { if (!H.bLineCut) Try(ToPt(pawnshop::ShopPhone), 1.6f, EDo::Trade, -1, T.TradeTime, 0.5f); else for (const Civ& C : Civs) if (C.Task == ECiv::Tied) Try(C.At, 1.4f, EDo::Trade, C.Id, T.TradeTime * 3.f, 0.2f); } // the captain is on the line
+	if (Me.Ropes > 0) { for (const Civ& C : Civs) if (C.Task == ECiv::Floor) Try(C.At, 1.3f, EDo::Tie, C.Id, T.TieTime); for (const Cop& C : Cops) if (CanTie(C)) Try(C.At, 1.4f, EDo::Tie, C.Id, T.TieTime, 0.2f); }
+	if (bPhone && TradesLeft > 0 && HomeIn < 0.f && !bCivHurt && Hostages() > 0) { if (!H.bLineCut) Try(ToPt(pawnshop::ShopPhone), 1.6f, EDo::Trade, -1, T.TradeTime, 0.5f); else { for (const Civ& C : Civs) if (C.Task == ECiv::Tied) Try(C.At, 1.4f, EDo::Trade, C.Id, T.TradeTime * 3.f, 0.2f); for (const Cop& C : Cops) if (C.bTied && !C.bLeft) Try(C.At, 1.4f, EDo::Trade, C.Id, T.TradeTime * 3.f, 0.2f); } } // the captain is on the line
 	for (int I = 0; I < 3; ++I) if (Crew[I].Down()) Try(Crew[I].At, 1.5f, EDo::Revive, I, T.ReviveTime, 0.6f);
 	if (!Me.Bag) for (const LootBag& B : Bags) if (B.By == -2 && !B.bLoaded && B.Fly <= 0.f) Try(B.At, 1.3f, EDo::PickBag, B.Id, 0.35f, 0.05f);
 	if (CarHere()) { if (Me.Bag) Try(CarAt, T.LoadReach, EDo::LoadBag, Me.Bag, 0.3f, 0.6f); else if (BagsLoaded() >= T.BagsNeeded) Try(CarAt, 2.9f, EDo::EnterCar, 0, 1.f, 0.1f); }
@@ -349,9 +349,9 @@ inline void Job::Finish(JobOffer O) {
 	case EDo::PickBag: if (LootBag* B = FindBag(O.With)) if (B->By == -2 && !B->bLoaded && !M.Bag) { B->By = -1; M.Bag = B->Id; Say(EJobCue::BagUp, 0, B->At, 0.4f, float(int(B->Kind))); } break;
 	case EDo::LoadBag: if (LootBag* B = FindBag(M.Bag)) { B->By = -2; B->bLoaded = true; B->At = CarAt; M.Bag = 0; Say(EJobCue::BagLoaded, 0, CarAt, 0.8f, float(BagsLoaded())); } break;
 	case EDo::Tie: { if (M.Ropes <= 0) break;
-		if (O.With < 100) { for (Guard& G : H.Guards) if (G.Id == O.With && !G.Up() && G.At.Dist(M.At) < 1.8f) { G.DownFor = -1e9f; --M.Ropes; Say(EJobCue::CivTied, G.Id, G.At); } for (Cop& C : Cops) if (C.Id == O.With && C.Task == ECop::Surrender && C.At.Dist(M.At) < 1.9f) { C.bTied = true; --M.Ropes; Say(EJobCue::CivTied, C.Id, C.At); } break; }
+		if (O.With < 100) { for (Guard& G : H.Guards) if (G.Id == O.With && !G.Up() && G.At.Dist(M.At) < 1.8f) { G.DownFor = -1e9f; --M.Ropes; Say(EJobCue::CivTied, G.Id, G.At); } for (Cop& C : Cops) if (C.Id == O.With && CanTie(C) && C.At.Dist(M.At) < 1.9f) { C.bTied = true; C.Pose = EPose::Tied; --M.Ropes; Say(EJobCue::CivTied, C.Id, C.At); } break; }
 		for (Civ& C : Civs) if (C.Id == O.With && C.Task == ECiv::Floor && C.At.Dist(M.At) < 1.8f) { C.Task = ECiv::Tied; --M.Ropes; Say(EJobCue::CivTied, C.Id, C.At); }
-		for (Cop& C : Cops) if (C.Id == O.With && C.Task == ECop::Surrender && C.At.Dist(M.At) < 1.9f) { C.bTied = true; --M.Ropes; Say(EJobCue::CivTied, C.Id, C.At); } break; }
+		for (Cop& C : Cops) if (C.Id == O.With && CanTie(C) && C.At.Dist(M.At) < 1.9f) { C.bTied = true; C.Pose = EPose::Tied; --M.Ropes; Say(EJobCue::CivTied, C.Id, C.At); } break; }
 	case EDo::Trade: if (bPhone) { if (!H.bLineCut) Say(EJobCue::PhoneTaken, 0, O.At); Trade(O.With); } break;
 	case EDo::Revive: { Mate& C = Crew[O.With]; if (C.Down()) { C.Health = T.MateHealth * 0.6f; C.HurtAgo = 0.f; C.Task = EMate::Follow; C.NextThink = 0.f; Say(EJobCue::MateUp, C.Id, C.At); Line(O.With, ELine::BackAgain, 0.f); } break; }
 	case EDo::RollVan: case EDo::CutGate: Twist.Clear(*this, 0); break;
@@ -386,7 +386,7 @@ inline void Job::UseGadget() {
 inline void Job::Shout() {
 	Say(EJobCue::IShout, 0, Me.At, 1.6f); Ears(Me.At, 12.f, 0); if (Quietly()) H.AddNoise(Me.At, 12.f);
 	if (Me.bDown || !Me.bMasked) return;
-	for (Civ& C : Civs) if (C.Task != ECiv::Tied && C.Task != ECiv::Gone && C.At.Dist(Me.At) < T.Shout && W.Walls(C.At, Me.At) < 2) { if (C.Task != ECiv::Floor) Say(EJobCue::CivDown, C.Id, C.At); C.Task = ECiv::Floor; C.Left = Rng.In(T.CivStay[0], T.CivStay[1]); C.Alarm = 0.f; C.bSaw = true; C.Path.clear(); }
+	for (Civ& C : Civs) if (C.Task != ECiv::Tied && C.Task != ECiv::Gone && !C.bSent && C.At.Dist(Me.At) < T.Shout && W.Walls(C.At, Me.At) < 2) { if (C.Task != ECiv::Floor) Say(EJobCue::CivDown, C.Id, C.At); C.Task = ECiv::Floor; C.Left = Rng.In(T.CivStay[0], T.CivStay[1]); C.Alarm = 0.f; C.bSaw = true; C.Path.clear(); }
 	const Pt F = Heading(Me.Yaw);
 	for (Cop& C : Cops) if (Fights(C) && C.Kind != EKind::Bulldog && C.Kind != EKind::Marksman && C.At.Dist(Me.At) < 10.f && C.Health < CopDefs[int(C.Kind)].Health * T.CopHealth * T.GiveUpHealth) {
 		const Pt D = Norm(C.At - Me.At); if (D.X * F.X + D.Y * F.Y < 0.94f || !W.Sees(Me.At, EyeOfMe(), C.At, 1.2f)) continue;
@@ -429,7 +429,7 @@ inline void Job::Shoot() {
 inline float Job::FireRay(const Ray& R, int Who, float Damage, float HeadDamage, const GunDef& G) {
 	const float Max = G.Far * 1.4f; const bool bThief = Who < 1 || (Who >= 100 && Who < 200); RayHit Best; Cop* C = nullptr; Civ* V = nullptr; int Thief = -1;
 	if (bThief) {
-		for (Cop& Q : Cops) if (Q.bUp && !Q.bLeft && !Q.bTied) { RayHit K = HitPerson(R, Q.At, Q.Z, Q.Tall()); if (Q.Kind == EKind::Gasser && (R.Dir.X * Q.Face.X + R.Dir.Y * Q.Face.Y) > 0.2f) { if (K.Part == EPart::Body) K.Part = EPart::Tank; else if (const RayHit B = HitTank(R, Q.At, Q.Z); B.Part != EPart::None) K = B; } if (K.Part != EPart::None && K.Along < Best.Along && K.Along < Max) { Best = K; C = &Q; } }
+		for (Cop& Q : Cops) if (Q.bUp && !Q.bLeft && !Q.bTied && Q.Task != ECop::Leave) { RayHit K = HitPerson(R, Q.At, Q.Z, Q.Tall()); if (Q.Kind == EKind::Gasser && (R.Dir.X * Q.Face.X + R.Dir.Y * Q.Face.Y) > 0.2f) { if (K.Part == EPart::Body) K.Part = EPart::Tank; else if (const RayHit B = HitTank(R, Q.At, Q.Z); B.Part != EPart::None) K = B; } if (K.Part != EPart::None && K.Along < Best.Along && K.Along < Max) { Best = K; C = &Q; } }
 		if (Who == 0) for (Civ& Q : Civs) if (Q.Task != ECiv::Gone && Q.Health > 0.f) { const RayHit K = HitPerson(R, Q.At, 0.f, Q.Tall()); if (K.Part != EPart::None && K.Along < Best.Along && K.Along < Max) { Best = K; V = &Q; C = nullptr; } }
 	} else {
 		for (int I = 0; I < CrewSize; ++I) if (ThiefUp(I)) { const RayHit K = HitPerson(R, ThiefAt(I), I == 0 ? Me.Z : 0.f, ThiefTall(I)); if (K.Part != EPart::None && K.Along < Best.Along && K.Along < Max) { Best = K; Thief = I; } }
@@ -468,7 +468,7 @@ inline void Job::DropMe() {
 	Hero& M = Me; if (M.bInCar) { M.bInCar = false; M.At = W.Nearest(CarAt); }
 	M.bDown = true; if (M.Go.Climbing()) M.At = M.Last = M.Climb > 0.5f ? M.Go.To : M.Go.From; ++M.Downs; ++Result.Downs; M.DownLeft = T.DownTime; M.ReviveFor = 0.f; M.Busy = {}; M.ReloadLeft = 0.f; M.Slot = 1; M.Switch = 0.4f; H.Cancel(); if (M.Mag[1] == 0) M.Mag[1] = 6;
 	if (LootBag* B = M.Bag ? FindBag(M.Bag) : nullptr) { B->By = -2; B->At = M.At; } M.Bag = 0;
-	{ EKind By = EKind::Patrolman; for (const Cop& C : Cops) if (C.Id == HitBy) By = C.Kind; bool bBy = false, bGone = false; for (const Mate& Q : Crew) bBy |= Q.Up() && Q.At.Dist(M.At) < 9.f, bGone |= Q.Task == EMate::Arrested; FellTo = HitBy == -2 ? ELoss::Gassed : By == EKind::Bulldog ? ELoss::ToBulldog : By == EKind::Marksman ? ELoss::ToMarksman : !W.Inside(M.At) && !bBy && Helpers() ? ELoss::AloneOutside : Helpers() ? ELoss::NobodyUp : bGone ? ELoss::PartnersTaken : ELoss::PartnersDown; HitBy = 0; }
+	{ EKind By = EKind::Patrolman; for (const Cop& C : Cops) if (C.Id == HitBy) By = C.Kind; bool bBy = false, bGone = false; for (const Mate& Q : Crew) bBy |= Q.Up() && Q.At.Dist(M.At) < 9.f, bGone |= Q.Task == EMate::Arrested; FellTo = HitBy == -2 ? ELoss::Gassed : By == EKind::Bulldog ? ELoss::ToBulldog : By == EKind::Marksman ? ELoss::ToMarksman : !W.Inside(M.At) && !bBy && Helpers() ? ELoss::AloneOutside : Helpers() ? ELoss::NobodyUp : bGone ? NoTrade(ELoss::PartnersTaken) : ELoss::PartnersDown; HitBy = 0; }
 	Say(EJobCue::IAmDown, 0, M.At, 0.5f, float(M.Downs)); if (Quietly()) GoLoud(0);
 	if (M.Downs > T.DownsAllowed) M.DownLeft = 0.01f; // out of luck: they take him
 }

@@ -9,7 +9,7 @@ inline Cop& Job::AddCop(EKind K, Pt At, int Side) {
 	if (K == EKind::Bulldog) C.Plate = 320.f * T.CopHealth;
 	if (K == EKind::Riot) C.bHelmet = true;
 	if (K == EKind::Gasser) C.Gas = 3;
-	if (Cops.size() >= 47) for (size_t I = 0; I < Cops.size(); ++I) if (!Fights(Cops[I]) && !Cops[I].bTied) { Cops.erase(Cops.begin() + long(I)); break; }
+	if (Cops.size() >= 47) for (size_t I = 0; I < Cops.size(); ++I) if (!Fights(Cops[I]) && !Cops[I].bTied && !CanTie(Cops[I]) && Cops[I].Task != ECop::Leave) { Cops.erase(Cops.begin() + long(I)); break; }
 	if (Cops.size() < 47) Cops.push_back(C); else Cops.back() = C;
 	return Cops.back();
 }
@@ -21,7 +21,7 @@ inline void Job::GoLoud(int Why) {
 	if (Why != 4) H.RingBell(Setup.Counters.count(ECounter::BatteryBell) > 0 && !bBattery);
 	for (const Guard& G : H.Guards) { // the watchmen draw their guns
 		Cop& C = AddCop(G.bPolice ? EKind::Patrolman : EKind::Watchman, G.At, 0); C.Id = G.Id; C.Face = G.Face; C.Task = ECop::Advance; C.FireIn = 1.f;
-		if (!G.Up()) { C.bUp = false; C.bTied = G.DownFor < -100.f; C.Pose = C.bTied ? EPose::Tied : EPose::Downed; C.Health = 0.f; C.Life = 0.f; } else if (G.bSawThief && G.Unseen < 6.f) C.Knows[0] = Trace{G.Interest, G.Unseen, true};
+		if (!G.Up()) { C.bUp = false; C.bTied = G.DownFor < -100.f; C.bOut = !C.bTied; C.Pose = C.bTied ? EPose::Tied : EPose::Downed; C.Health = 0.f; C.Life = 0.f; } else if (G.bSawThief && G.Unseen < 6.f) C.Knows[0] = Trace{G.Interest, G.Unseen, true};
 	}
 	H.Guards.clear(); H.Tools.Foes.clear(); ToolsRead = H.Tools.Log.size();
 	for (Cop& C : Cops) if (C.Kind == EKind::Sergeant) { C.Task = ECop::Advance; if (const float L = C.At.Dist(Me.At); L < 30.f && (Why == 1 || W.Sees(C.At, 1.6f, Me.At, 1.4f))) C.Knows[0] = Trace{Me.At + Pt{Rng.In(-0.12f, 0.12f), Rng.In(-0.12f, 0.12f)} * L, 0.f, false}; } // he heard the shot or saw him; else he only knows which shop it is
@@ -93,8 +93,8 @@ inline void Job::EndWave(bool bBroken) {
 // One hostage walks out. A partner under arrest comes back for it, or the police wait longer.
 inline void Job::Trade(int With) {
 	if (TradesLeft <= 0 || bCivHurt) return; bool bGone = false;
-	for (Civ& C : Civs) if (!bGone && C.Task == ECiv::Tied && (With < 0 || C.Id == With)) { C.Task = ECiv::Flee; C.bSaw = true; C.Seen = Me.At; C.Path.clear(); bGone = true; Say(EJobCue::Traded, C.Id, C.At); }
-	for (Cop& C : Cops) if (!bGone && C.bTied && !C.bLeft && (With < 0 || C.Id == With)) { C.bTied = false; C.bLeft = true; C.Life = 99.f; C.bUp = false; bGone = true; Say(EJobCue::Traded, C.Id, C.At); }
+	for (Civ& C : Civs) if (!bGone && C.Task == ECiv::Tied && (With < 0 || C.Id == With)) { C.Task = ECiv::Flee; C.bSaw = C.bSent = true; C.Seen = Me.At; C.Path.clear(); bGone = true; Say(EJobCue::Traded, C.Id, C.At); }
+	for (Cop& C : Cops) if (!bGone && C.bTied && !C.bLeft && (With < 0 || C.Id == With)) { C.bTied = C.bOut = false; C.bUp = true; C.Health = 30.f; C.Task = ECop::Leave; C.Path.clear(); C.Stuck = 0.f; C.Life = 0.f; bGone = true; Say(EJobCue::Traded, C.Id, C.At); } // he gets up and walks out to them
 	if (!bGone) return; --TradesLeft; bool bBack = Me.bTaken; for (const Mate& M : Crew) bBack |= M.Task == EMate::Arrested;
 	if (Me.bTaken) bTradedMe = true; if (bBack && HomeIn < 0.f) HomeIn = 5.f; else if (Phase == EWave::First) FirstMore += T.TradePause; else if (const float More = std::min(T.TradePause, T.PauseMost - PauseLong); More > 0.f) { PauseLong += More; PhaseLeft += More; }
 	for (Kit& K : Kits) if (K.Left < 3) { ++K.Left; break; } if (TradesLeft <= 0) bPhone = false; Line(1, ELine::TakeTheHostage, 0.f);
@@ -148,7 +148,7 @@ inline void Job::StepPolice(float Dt) {
 			if (C.Path.empty() && !GetPath(C.At, W.Nearest(Pt{C.At.X < 0.f ? 8.f : -8.f, -2.3f}), C.Path)) continue; if (WalkOn(C, C.Path, 1.2f, Dt)) C.Wait = 5.f; SetPose(C, C.Speed > 0.2f ? EPose::Walk : EPose::Stand); }
 		return;
 	}
-	WhistleIn -= Dt; int Dead = 0; for (size_t K = Cops.size(); K-- > 0;) if (!Cops[K].bUp && !Cops[K].bTied && (++Dead > 14 || Cops[K].Life > 60.f || Cops[K].bLeft)) Cops.erase(Cops.begin() + long(K));
+	MostHeld = std::max(MostHeld, Hostages()); WhistleIn -= Dt; int Dead = 0; for (size_t K = Cops.size(); K-- > 0;) if (!Cops[K].bUp && !Cops[K].bTied && !CanTie(Cops[K]) && (++Dead > 14 || Cops[K].Life > 60.f || Cops[K].bLeft)) Cops.erase(Cops.begin() + long(K));
 	StepWaves(Dt);
 	if (!H.Tools.Gadgets.empty()) ToolsOnCops();
 	for (size_t K = 0; K < Words.size();) if ((Words[K].In -= Dt) <= 0.f) { const Word V = Words[K]; Words.erase(Words.begin() + long(K)); const Cop* By = nullptr; for (const Cop& C : Cops) if (C.Id == V.By && Fights(C)) By = &C;
@@ -258,8 +258,17 @@ inline void Job::CopFire(Cop& C, float Dt) {
 	if (!Siege.Slot(*this, C)) { C.FireIn = 0.25f; return; }
 	C.Tell = std::max(T.TellLeast, D.Reaction * T.CopReact * (C.SeenFor > 2.f ? 0.75f : 1.f) * Rng.In(0.85f, 1.2f) * (C.Target == 0 && Siege.BehindMe(*this, C) ? Front::BackTell : 1.f)); if (bMarks || C.Kind == EKind::Bulldog) Siege.Acts(*this, C); Say(bMarks ? EJobCue::Glint : EJobCue::CopTell, C.Id, C.At, C.Z + 1.45f, C.Tell); if (!C.Spot) SetPose(C, EPose::Aim);
 }
+// Traded for a partner: he walks out of the shop and round the corner, and is gone. Nobody shoots at him.
+inline void Job::LetGo(Cop& C, float Dt) {
+	C.Life += Dt; const auto Gone = [&C] { C.bLeft = true; C.bUp = false; C.Life = 99.f; };
+	if (C.Path.empty()) { float D = 1e9f; for (const Spot& S : W.Spawns()) if (const float L = S.At.Dist(C.At); L < D && L > 6.f) { D = L; C.Goal = S.At; } if (D > 1e8f) C.Goal = Pt{-40.f, -2.f}; if (!GetPath(C.At, C.Goal, C.Path) || C.Path.empty()) { if (C.Life > 4.f) Gone(); return; } }
+	if (W.Inside(C.At) != W.Inside(C.Path.front())) for (int K = 0; K < 2; ++K) if (bool& bOpen_ = K ? W.bBackOpen : W.bShutterOpen; !bOpen_ && C.At.Dist(K ? jobmap::BackDoor : jobmap::FrontDoor) < 1.3f) { bOpen_ = true; Say(EJobCue::DoorOpen, C.Id, K ? jobmap::BackDoor : jobmap::FrontDoor); }
+	const Pt Was_ = C.At; WalkOn(C, C.Path, 2.2f, Dt); if (C.At.Dist(Was_) < 0.4f * Dt) { if ((C.Stuck += Dt) > 1.5f) { C.Stuck = 0.f; C.Path.clear(); C.At = W.Nearest(C.At + Pt{Rng.In(-0.3f, 0.3f), Rng.In(-0.3f, 0.3f)}); } } else C.Stuck = std::max(0.f, C.Stuck - Dt);
+	SetPose(C, C.Speed > 0.2f ? EPose::Walk : EPose::Stand); if (C.At.Dist(jobmap::ShopMiddle) > 34.f || C.At.Dist(C.Goal) < 1.5f || C.Life > 90.f) Gone();
+}
 inline void Job::StepCop(Cop& C, float Dt) {
 	C.PoseTime += Dt; C.Last = C.At; C.Speed = 0.f; if (!C.bUp) { C.Life += Dt; if (C.Duty == EDuty::Roof && C.Z > 0.f && C.At.Dist(ToPt(pawnshop::Ways[1].Inside)) < 0.6f) C.Z = std::max(0.f, C.Z - 7.f * Dt); return; } if (C.Task == ECop::Surrender) { SetPose(C, C.bTied ? EPose::Tied : EPose::HandsUp); return; }
+	if (C.Task == ECop::Leave) { LetGo(C, Dt); return; }
 	C.Life += Dt; C.Recover = std::max(0.f, C.Recover - Dt); C.NextShout -= Dt; C.NextPath -= Dt; C.Pin = std::max(0.f, C.Pin - Dt * 0.7f); C.Wait -= C.Task == ECop::Breach ? 0.f : Dt; for (Trace& K : C.Knows) K.Age += Dt; C.Lead.Age += Dt; C.Told -= Dt; C.Angry -= Dt; C.DutyFor += Dt;
 	if (C.Duty == EDuty::Roof && Siege.OnRoof(*this, C, Dt)) return;
 	const CopDef& D = CopDefs[int(C.Kind)]; C.HitAgo += Dt; C.Steady -= Dt; if (C.HitAgo > 0.3f) C.HitSum = 0.f;
@@ -290,7 +299,7 @@ inline void Job::StepCop(Cop& C, float Dt) {
 }
 
 inline void Job::HurtCop(Cop& C, float D, EPart Part, Pt From, int By) {
-	if (!C.bUp || C.bLeft) return; const Pt To = Norm(From - C.At); const int Who = By == 0 ? 0 : By >= 100 && By < 103 ? By - 99 : -1;
+	if (!C.bUp || C.bLeft || C.Task == ECop::Leave) return; const Pt To = Norm(From - C.At); const int Who = By == 0 ? 0 : By >= 100 && By < 103 ? By - 99 : -1;
 	if (Part == EPart::Head && C.bHelmet) { C.bHelmet = false; D *= 0.4f; Say(EJobCue::HelmetOff, C.Id, C.At, 1.7f); }
 	if (C.Kind == EKind::Bulldog && C.Plate > 0.f && Part == EPart::Body && To.X * C.Face.X + To.Y * C.Face.Y > 0.1f) { C.Plate -= D; D *= 0.2f; Say(EJobCue::HitPlate, C.Id, C.At, 1.3f); if (C.Plate <= 0.f) Say(EJobCue::PlateGone, C.Id, C.At, 1.3f); }
 	if (Part == EPart::Tank) { D = 999.f; Say(EJobCue::TankBurst, C.Id, C.At, 1.3f); if (Gas.size() < 12) Gas.push_back(Puff{NewId(), C.At, T.GasRadius * 0.8f, T.GasTime * 0.5f}); for (Cop& O : Cops) if (&O != &C && Fights(O) && O.At.Dist(C.At) < 2.5f && O.Kind != EKind::Gasser) O.Recover = std::max(O.Recover, 2.f); }

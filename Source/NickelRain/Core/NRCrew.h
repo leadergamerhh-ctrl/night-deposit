@@ -24,7 +24,7 @@ struct Mate : Body {
 enum class ECiv : uint8_t { Stroll, Browse, Frozen, Floor, Tied, Flee, Told, Gone };
 struct Civ : Body {
 	ECiv Task = ECiv::Stroll;
-	bool bInside = false, bSaw = false, bClerk = false;
+	bool bInside = false, bSaw = false, bClerk = false, bSent = false; // bSent: traded, he goes home and is not called back
 	float Left = 0.f, Alarm = 0.f, NextThink = 0.f, Stuck = 0.f; // Alarm 0..1: about to call for help
 	Pt Goal, Last, Seen;   // Seen: where the thieves were when he ran
 	std::vector<Pt> Path;
