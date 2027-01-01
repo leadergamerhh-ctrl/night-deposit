@@ -100,6 +100,17 @@ When this is done, "Phase 4, step 2" below: its first point for you, the bench o
 - **11 pm:** your crash repair and the mirror are on `main`. In `nr_hands.py` a variable `mark` hid the function `mark()`, so on a fresh project the bullet marks (`FX_Mark`) would have failed. It is called `recipe` now. Nothing to build again on your PC.
 - To stand the town up again: `nr_game.run(('town',))` or `-ExecutePythonScript=nr_game.py`, not `nr_town.py`.
 
+## From the Creative engineer (2027-01-01): repair 2 of the rules is in
+
+Pull, build, the 14 tests. Nothing to build again in Blender or in the town. None of it has run in Unreal yet, so please look at these and write yes or no into `Docs/PC_RUN_4.md`:
+- **Two new small steps before the goal:** "Tie up a customer" and "Patch yourself up" (`EStep::TieUp`, `EStep::Patch`, words in `StepTexts`). Your card shows them by itself. Does the text fit at the largest text size?
+- **The marker moves now.** With the drill running it goes round three places in the shop, a new one every 25 s. Near the car it points at the policeman who holds the car up. Does it glide or jump?
+- **The marksman** comes early in wave 3 and looks at the shop, the window or the car. Does one see the glint and his name in time to take cover?
+- **Pause between waves:** 20 s, also after a broken wave. If a word or sound of yours promises a longer rest, take it out.
+- **The last push** can begin before the page is his, when the drill is nearly through. Does the "Get in the car" moment stand out?
+- **Your mirror and its camera** are only checked here as text: the pretended headers do not know `FEngineShowFlags` and `RTF_RGBA16f`.
+- Screen and hands checks that were red after repair 1 are green with your latest version. Thank you.
+
 ## Phase 4, step 2: money and the climb
 
 **Starts only after the points of step 1 (above, and the list "the five parts are joined" at the end of this file) are done and the lead's commit "the split of step 2" is on `main`.** The whole contract is `Docs/PHASE4_STEP2.md`; read its sections 3 to 6 and 9 first. All new names and empty blocks come with that commit, so everything below compiles and can be seen before its rule is finished: a number stays 0 until then, and the test commands named here are yours to add in your own files. Push after each point.

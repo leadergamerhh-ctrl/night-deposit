@@ -48,7 +48,7 @@ inline void Job::Compose() {
 	while (int(Queue.size()) < N) Queue.push_back(EKind::Patrolman);
 	for (size_t K = Queue.size(); K > 1; --K) std::swap(Queue[K - 1], Queue[size_t(Rng.Below(int(K)))]);
 	for (size_t K = 0; K < 2; ++K) for (size_t J = K; J < Queue.size(); ++J) if (Queue[J] == EKind::Patrolman) { std::swap(Queue[K], Queue[J]); break; } // the plain ones come first
-	if (V == T.GasWave) for (size_t K = 0; K < Queue.size(); ++K) if (Queue[K] == EKind::Gasser) { std::swap(Queue[K], Queue[std::min<size_t>(3, Queue.size() - 1)]); break; } // the man this wave is about is with the first four
+	if (V == T.GasWave || V == 3) for (size_t K = 0; K < Queue.size(); ++K) if (Queue[K] == (V == 3 ? EKind::Marksman : EKind::Gasser)) { std::swap(Queue[K], Queue[std::min<size_t>(3, Queue.size() - 1)]); break; } // the man this wave is about is with the first four
 	std::reverse(Queue.begin(), Queue.end()); Planned = Fallen = WaveFor = 0.f; bLineman = false; SquadLeft = 0; for (EKind K : Queue) Planned += float(CopDefs[int(K)].Threat);
 }
 inline int Job::SpawnSpot(int Side) const {
@@ -60,6 +60,12 @@ inline int Job::SpawnSpot(int Side) const {
 	}
 	return Best;
 }
+inline int Job::BestPost() { // the marksman goes where he can look at what they know: the place where they last had the thieves, the shop window, the car. Never where the thieves are now
+	const std::vector<Spot>& P = W.Posts(); int Best = -1; float Top = -1.f; for (size_t I = 0; I < P.size(); ++I) { bool bFree_ = true; for (const Cop& C : Cops) bFree_ &= !(Fights(C) && C.Kind == EKind::Marksman && C.Spot == int(I)); if (!bFree_) continue; float V = Rng.In(0.f, 1.5f); const auto Sees = [&](Pt Q, float Worth) { V += W.Sees(P[I].At, P[I].Z + 1.05f, Q, 1.4f) ? Worth : 0.f; };
+		for (const Pt Q : {Pt{-2.f, 3.f}, Pt{0.f, 3.f}, Pt{2.f, 3.f}, Pt{-0.6f, 1.2f}, Pt{-2.6f, 1.5f}}) Sees(Q, 0.6f); if (Siege.HeldAge < 40.f) for (const Pt O : {Pt{}, Pt{0.8f, 0.f}, Pt{-0.8f, 0.f}, Pt{0.f, -0.8f}}) Sees(Siege.HeldAt + O, 1.f); if (Car == ECarState::Here && Siege.bCarKnown) Sees(CarAt, 1.5f);
+		for (int K = 1; K < 4; ++K) { const Trace* N = nullptr; for (const Cop& C : Cops) if (Fights(C) && C.Knows[K].bSure && C.Knows[K].Age < 30.f && (!N || C.Knows[K].Age < N->Age)) N = &C.Knows[K]; if (N) Sees(N->At, 1.f); } if (V > Top) { Top = V; Best = int(I); } }
+	return Best;
+}
 inline void Job::Spawn(float Dt) {
 	if (Queue.empty() || (SpawnIn -= Dt) > 0.f) return;
 	const bool bPush = Phase == EWave::Push; const int Most = bPush ? std::max(T.MaxAlive, std::min(T.PushMost, T.MaxAlive + T.PushMore)) : T.MaxAlive; if (PoliceAlive() >= Most) { SpawnIn = 0.6f; return; }
@@ -67,9 +73,9 @@ inline void Job::Spawn(float Dt) {
 	if (SquadLeft <= 0) { SquadLeft = 2; SquadSide = Siege.Side < 2 ? Siege.Side : 1 - SquadSide; } --SquadLeft; SpawnIn *= SquadLeft ? 0.5f : 1.5f; // four men together, then a breath. From which side: Front::Sides
 	const int Side = SquadSide; const Pt At = W.Spawns().empty() ? Pt{-28.f, -3.f} : W.Spawns()[size_t(SpawnSpot(Side))].At; int First = -1, Live = 0; for (const Cop& C : Cops) Live += Fights(C) && Special(C.Kind); const int Cap = T.Specials + (Wave > 3); bool bNew = false; // never two specialists in one breath: each is called out and shown
 	for (int K = 0; K < 2 && !Queue.empty() && PoliceAlive() < Most; ++K) {
-		if (Special(Queue.back()) && (Live >= Cap || bNew)) { size_t J = Queue.size(); while (J > 0 && Special(Queue[J - 1])) --J; if (J == 0) return; std::swap(Queue[J - 1], Queue.back()); } // too many specialists at once: the next plain man goes first
+		if (Special(Queue.back()) && (bNew || (Live >= Cap && !(Wave == 3 && Queue.back() == EKind::Marksman)))) { size_t J = Queue.size(); while (J > 0 && Special(Queue[J - 1])) --J; if (J == 0) return; std::swap(Queue[J - 1], Queue.back()); } // too many specialists at once: the next plain man goes first. The third wave is about the marksman: he comes whoever else is there
 		const EKind Kind = Queue.back(); Queue.pop_back(); Live += Special(Kind); bNew |= Special(Kind); const auto Tell = [&](Cop& C) { if (Special(Kind)) { Say(EJobCue::SpecialComes, C.Id, C.At, C.Z + 1.5f, float(int(Kind))); Line(0, Kind == EKind::Gasser ? ELine::SeeGasser : Kind == EKind::Lineman ? ELine::SeeLineman : Kind == EKind::Marksman ? ELine::SeeMarksman : ELine::SeeBulldog, 0.f); bBulldogSeen |= Kind == EKind::Bulldog; Siege.Arrives(*this, C); } else if (Siege.RoofLeft > 0 && Kind == EKind::Patrolman) { --Siege.RoofLeft; C.Duty = EDuty::Roof; } else if (Siege.Joined > 0) { --Siege.Joined; if (Phase == EWave::First && Front::Cordons[int(Setup.Level)] > 1) C.Duty = EDuty::Cordon; } };
-		if (Kind == EKind::Marksman) { const std::vector<Spot>& P = W.Posts(); int Slot = -1; for (size_t J = 0; J < P.size(); ++J) { const size_t I = (J + size_t(Setup.Seed) + size_t(Wave)) % P.size(); bool bOpenSpot = true; for (const Cop& C : Cops) bOpenSpot &= !(Fights(C) && C.Kind == EKind::Marksman && C.Spot == int(I)); if (bOpenSpot) { Slot = int(I); break; } }
+		if (Kind == EKind::Marksman) { const std::vector<Spot>& P = W.Posts(); const int Slot = BestPost();
 			if (Slot >= 0) { Cop& C = AddCop(EKind::Marksman, P[size_t(Slot)].At, 0); C.Z = P[size_t(Slot)].Z; C.Face = P[size_t(Slot)].Face; C.Spot = Slot; C.Task = ECop::Hold; C.FireIn = 3.f; C.Pose = EPose::CrouchAim; Tell(C); } continue; }
 		Cop& C = AddCop(Kind, W.Nearest(At + Pt{0.8f * float(K), 0.8f * float(K)}), Side); C.Task = ECop::Advance; const int Id = C.Id; Tell(C); if (First < 0) First = Id; else { C.Pair = First; for (Cop& O : Cops) if (O.Id == First) O.Pair = Id; }
 	}
@@ -80,7 +86,7 @@ inline void Job::Fell(const Cop& C, int By) {
 	if (By == 0 && CourageIn <= 0.f && !Me.bDown && C.At.Dist(Me.At) < T.CourageNear && Me.Armour < T.Armour) { CourageIn = T.CourageEvery; Me.Armour = std::min(T.Armour, Me.Armour + T.Courage); Say(EJobCue::Courage, 0, Me.At); }
 }
 inline void Job::EndWave(bool bBroken) {
-	Phase = EWave::Pause; Result.Waves = Wave; Result.Broken += bBroken; PhaseLeft = T.Pause + std::clamp(T.NerveFull - WaveFor, 0.f, T.NerveGift) * float(bBroken) + T.HostagePause * float(std::min(T.HostagesCount, Hostages())) + (bBroken ? T.NervePause : 0.f); PauseLong = PhaseLeft; Queue.clear(); TradesLeft = T.TradesEach; PhoneIn = T.PhoneAfter;
+	Phase = EWave::Pause; Result.Waves = Wave; Result.Broken += bBroken; PhaseLeft = T.Pause + T.HostagePause * float(std::min(T.HostagesCount, Hostages())); /* who breaks a wave is paid for it (Pay) and has the next one sooner, he does not wait longer */ PauseLong = PhaseLeft; Queue.clear(); TradesLeft = T.TradesEach; PhoneIn = T.PhoneAfter;
 	Say(EJobCue::WaveEnd, Wave, jobmap::FrontOut, 1.2f, bBroken ? 1.f : 0.f); if (bBroken) Say(EJobCue::WaveBroken, Wave, jobmap::FrontOut); Line(0, bBroken ? ELine::TheyBreak : ELine::TheyRest, 0.f);
 	Siege.Withdraw(*this);
 }
@@ -117,8 +123,9 @@ inline void Job::StepWaves(float Dt) {
 		if (PhaseLeft <= 0.f) { bLull = !bLull; PhaseLeft = bLull ? T.PushLull : T.Push; if (bLull) { Queue.clear(); Siege.Withdraw(*this); Say(EJobCue::PushLull, 0, jobmap::FrontOut); } else { Wake(); WaveFor = 0.f; bLineman = false; Say(EJobCue::PushStarts, 0, jobmap::FrontOut); } } break;
 	default: break;
 	}
-	const int Got = BagsLoaded(), Made = T.bPushEarly && Got > 0 ? int(Bags.size()) : Got; // bPushEarly: it begins with the first bag in the car when enough others are packed, or he would hardly see it
-	if (Phase != EWave::Push && Car == ECarState::Here && Made >= T.BagsNeeded && (bPage || Me.bInCar || (T.bPushNoPage && Got >= T.BagsNeeded))) { Phase = EWave::Push; bLull = false; PhaseLeft = T.Push; bPhone = false; PhoneIn = -1.f; Compose(); SpawnIn = 0.f; Wake(); Say(EJobCue::PushStarts, Wave, jobmap::FrontOut); Line(1, ELine::LastPush, 0.f); }
+	// who never sets the drill has nothing that keeps him in the shop, and they know it: for him it begins with the first bag in the car
+	const int Got = BagsLoaded(), Made = Got > 0 || H.bSafeOpened ? int(Bags.size()) : Got; // it begins with the first bag in the car, or with the open safe, when enough bags are packed, or he would hardly see it
+	if (Phase != EWave::Push && Car == ECarState::Here && Made >= T.BagsNeeded && (bPage || H.bSafeOpened || NearlyOpen() || Me.bInCar || (Bit.State == EDrill::None && Got > 0) || (T.bPushNoPage && Got >= T.BagsNeeded))) { Phase = EWave::Push; bLull = false; PhaseLeft = T.Push; bPhone = false; PhoneIn = -1.f; Compose(); SpawnIn = 0.f; Wake(); Say(EJobCue::PushStarts, Wave, jobmap::FrontOut); Line(1, ELine::LastPush, 0.f); }
 	if (PhoneIn >= 0.f && (PhoneIn -= Dt) < 0.f && !bCivHurt) { bPhone = true; if (!H.bLineCut) { Say(EJobCue::PhoneRings, 0, ToPt(pawnshop::ShopPhone)); Line(2, ELine::PhoneRings, 0.f); } }
 	if (Me.bTaken) { TakenFor += Dt; if (HomeIn < 0.f && !bTradedMe && !bCivHurt && Hostages() > 0 && TakenFor > T.TakenWait && (Phase == EWave::Pause || (Phase == EWave::Push && bLull) || Phase == EWave::First)) { TradesLeft = std::max(1, TradesLeft); Trade(-1); } }
 	if (HomeIn > 0.f && (HomeIn -= Dt) <= 0.f) { // the hostage walks out, one of ours walks in

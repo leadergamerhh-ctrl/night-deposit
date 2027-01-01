@@ -443,3 +443,37 @@ Hard was set anew with it (the drill 250 s, before 290). Numbers on seeds nobody
 - The whole trip with the way home comes off less often than before: 117 of 143 rides, the version before the repair 96 of 104 (not all on the same seeds).
 - A loud night on easy is a little harder for a good player. Waves that an expert breaks are over after 14 to 16 s. Hiding place 10 is open from the front.
 - `CopDamage` on normal went from 1.65 to 1.6 after the first long run gave 57.5 %, close to the lower edge.
+
+### Phase 4, step 1, repair 2 (2027-01-01)
+The second testers found dull waiting, a marksman who did nothing, and chases that could still last too long. Repaired in the shared rules and checked outside Unreal; **nothing of it has run in Unreal.**
+
+| Fault | Cause | Repair | Test that catches it |
+|---|---|---|---|
+| Long waiting in a loud job, and the old measure did not see it | it counted policemen behind a wall as company; who broke a wave was "rewarded" with up to 20 s more pause | pause 20 s, never longer for an early break; small steps (look around, tie somebody up, patch yourself up) whenever no policeman is in sight | `job_sim --limits`: what he sees counts now, at most 20 s, and at most 1 s of pause for each second of a wave; `plan_tests` NeverIdle, Lull; `front_tests` Nerve |
+| The marksman of wave 3 often never came or looked at a wall | late in the queue, held back by other specialists, his post chosen by turns | among the first four, comes whoever else is there, and takes the post from which he sees what the police know: where they last had the thieves, the window, the car | `front_tests` Marksman; limits: he comes in 90 of 100 third waves and has somebody in his sights in 60 (100 and 75 to 97 now) |
+| The last push did not tell him to leave, and was short on prepared nights | the goal went on with the safe; the push began only after the page | the car is the goal once the page or the open safe is his; the push begins when the drill is nearly through or the safe is open; a plate on the safe costs 1.15 times the time, not 1.3 | `plan_tests` WayOut; limit: middle push of prepared nights at least 10 s |
+| The marker sent him to stand at the safe, in gas, to a partner who was being helped, or to the empty place of the car | fixed points | three places to guard, changing every 25 s and never in gas; help only who is not helped; near the car the marker points at the policeman who holds it up | `plan_tests` Marker |
+| Hurt and idle, with a doctor's bag beside him | no word about it | new step "Patch yourself up" | `plan_tests` Marker |
+| Grabbing three bags without the drill won nearly always on hard | no last push without the page | it begins with the first bag in the car when no drill was ever set | `plan_tests` NoDrill |
+| Two watchmen shut and opened one door without end | each shut what the other had opened | nobody shuts a door another is at; 1.5 s between two moves of one door | `heist_tests` Rattle |
+| Clumsy people were still hunted for over 6 minutes | one bump cost 40 s, a burst counted as many, the last car never gave up | a bump costs 10 s, what follows within a second belongs to it, a second one within 45 s makes them fresh; the last car turns away after 300 s | `hunt_tests` Weary, Last; `hunt_sim --limits` starts half of the hunts on foot now |
+
+**A new test player knows only the words and the marker on the screen.** He gets away in 80, 47 and 35 % (easy, normal, hard), a little less than the one who knows the rules.
+
+**Measured once on seeds from 660000, which nobody had used**, 60 jobs each: 82.1, 72.9 and 54.6 % leave with the minimum. All limits hold there, and on the seeds from 80000. The whole table: `Docs/PHASE4_STEP1.md`, section 2. Damage of the police: easy 1.36 (1.22), hard 1.17 (1.12), normal 1.6 as before.
+
+**Hunts:** 400 each on seeds from 700000, 5600000 and 8800000, nobody attacks, half on foot: none over 6 minutes, 10.4, 11.3 and 11.3 s at most in the squeeze. In a run before, one had no end: the test player stood between two cars and asked for the wrong one. That was repaired in the test player, not in the game, and the seeds from 5600000 were run again.
+
+**Checks, all run here:** `Tests/run.sh` 27 of 27, with `LIMITS=1` also the six long ones. `game_check` 27,453, no difference to `bridge_job.cpp`; `trial_check` 10,447 (its path was written anew, the rules have changed). Screen 11,036, hands 179,502, effects 59,037, sound 1,291, people 9, town, and `check_game`, `check_solid`, `check_ways`, `check_doors`, `check_closed`, `check_street`: none failed. Both checks that were red after repair 1 are green now. 81 nights through the real flow with pressed keys: nobody waited over 2 s with nothing to do. Against pretended headers two files do not compile, `NRHandsMirror.cpp` and `NRTests.cpp`: the headers do not know the engine calls in them.
+
+**Proven to catch the fault:** fifteen repairs were taken out one by one, and the test failed each time. The price of one bump was not caught at first; the test was sharpened.
+
+**Limits:** none was loosened. New ones: pause per wave, marksman, push of prepared nights, who only follows the screen.
+
+**Weak:**
+- Quiet is still the safest plan on normal (95 to 98 % away). A loud night brings about half the money.
+- Quiet jobs of an expert on hard turn loud in about three of four.
+- Loud on normal is hard for who comes back to a prepared shop: 62 % on new seeds, 40 % on those from 80000 (limit 35).
+- Never drilling gets away in 65 to 72 %, as often as the better plans or more often, for a tenth to a quarter of the pay of a loud job.
+- Staying in the back of the shop works in 40 % on easy.
+- Test players are not people. How waiting, marksman and push feel nobody has judged.

@@ -77,7 +77,7 @@ private:
 		D.SetFoot(New, F, New.Dist(At) / Drive::H, D.Heat > 0, How == EFlee::Fights, bUse); if (bUse && Want >= 0) D.Enter(Drive::H); else D.Entering = 0.f;
 	}
 	Pt Beside(int Car) { // the nearest place round it that a way leads to; if there is none he forgets this car for a minute
-		const Pt C = D.Cars[size_t(Car)].At, At = D.Me.At; Pt B = At; float Low = 1e9f; for (int K = 0; K < 8; ++K) { const Pt P = W.Nearest(C + Ahead(float(K) * 0.785f) * 2.4f); if (const float L = P.Dist(At); L < Low && P.Dist(C) < 3.4f && (L < 0.5f || !W.Path(At, P).empty())) { Low = L; B = P; } }
+		const Pt C = D.Cars[size_t(Car)].At, At = D.Me.At; Pt B = At; float Low = 1e9f; for (int K = 0; K < 8; ++K) { const Pt P = W.Nearest(C + Ahead(float(K) * 0.785f) * 2.4f); if (const float L = P.Dist(At) + (D.CarNear(P) == Car ? 0.f : 20.f); L < Low && P.Dist(C) < 3.4f && (P.Dist(At) < 0.5f || !W.Path(At, P).empty())) { Low = L; B = P; } }
 		if (Low < 1e8f) return B; Lost = D.Cars[size_t(Car)].Id; LostFor = 60.f; Want = -1; return D.Hideout;
 	}
 	int Lost = -1; float LostFor = 0.f;

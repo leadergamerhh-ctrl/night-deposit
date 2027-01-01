@@ -20,20 +20,20 @@ struct JobTune {
 	// watchman's clock
 	float ClockEvery = 90.f, ClockWarn = 20.f, ClockAlarm = 20.f, ClockWork = 6.f; int CrewPunches = 3;
 	// safe, bags, pay
-	float DrillPlace = 4.f, DrillTime = 240.f, FixTime = 5.f; int Jams = 2;
+	float DrillPlace = 4.f, DrillTime = 240.f, SafePlate = 1.15f, FixTime = 5.f; int Jams = 2; // SafePlate: so many times longer when the shop has put a plate on the safe
 	float SmashTime = 0.6f, BagTime = 2.f, LoadReach = 3.2f; int BagsNeeded = 3;
 	int BagPay[5] = {0, 900, 1300, 380, 280}; float PayScale = 1.f, NoPage = 0.5f, WavePay = 0.05f, WavePayMost = 0.2f, CivPenalty = 0.25f, LeftPenalty = 0.1f;
 	// car
 	float CarAfter = 100.f, CarWait = 8.f, CallAt = 0.5f; // CallAt: how far the drill is when Augie calls
 	// police clock
 	// SquadCars has to lie well before FirstWave: once the wave is called no police car comes any more
-	float Patrolmen = 16.f, SquadCars = 35.f, LineCutDelay = 30.f, FirstWave = 47.f, Warning = 8.f, Assault = 50.f, Pause = 30.f, HostagePause = 5.f; int HostagesCount = 4;
+	float Patrolmen = 16.f, SquadCars = 35.f, LineCutDelay = 30.f, FirstWave = 47.f, Warning = 8.f, Assault = 50.f, Pause = 20.f, HostagePause = 3.f; int HostagesCount = 4;
 	int MaxAlive = 15, WaveBase = 15, WaveStep = 1, LateStep = 1; // men in wave N = WaveBase + WaveStep * (N - 1) up to wave 4, then LateStep
 	int FirstExtra = 11;                    // so many plain men more in the first wave only: it must catch whoever only grabs and runs. After it the specialists make the waves harder
-	float SpawnGap = 1.9f, WaveGap = 4.f, FirstGap = 2.6f, CopDamage = 1.6f, CopError = 1.f, CopHealth = 0.85f, CopReact = 1.f;
-	float NerveBreaks = 0.8f, NerveLeast = 14.f, NervePause = 8.f, NerveFull = 30.f, NerveGift = 12.f, NerveCiv = 0.25f; // share of the wave that must fall, the earliest moment, the longer pause. Who breaks them before NerveFull gets the seconds he has won as rest, at most NerveGift
+	float SpawnGap = 1.9f, WaveGap = 6.f, FirstGap = 2.6f, CopDamage = 1.6f, CopError = 1.f, CopHealth = 0.85f, CopReact = 1.f;
+	float NerveBreaks = 0.8f, NerveLeast = 14.f, NerveCiv = 0.25f; // share of the wave that must fall, and the earliest moment
 	int Specials = 1; float LinemanAfter = 10.f, LinemanUntil = 0.85f;                   // specialists at once, one more from wave 4
-	int GasWave = 2; bool bPushEarly = false, bPushNoPage = false; float Push = 60.f, PushLull = 10.f, PushGap = 0.85f; int PushMore = 2, PushMost = 16;
+	int GasWave = 2; bool bPushNoPage = false; float PushDrill = 0.92f, Push = 60.f, PushLull = 10.f, PushGap = 2.1f; int PushMore = 2, PushMost = 16;
 	float Stagger = 40.f, StaggerFor = 0.5f, SteadyFor = 1.2f, ThrowTime = 1.2f;
 	float PhoneAfter = 3.f, PhoneFirst = 40.f, TradeTime = 1.f, TradePause = 15.f, PauseMost = 60.f; int TradesEach = 2; // the captain telephones
 	float TakenWait = 20.f, TakenAlone = 10.f;                                          // the player under arrest: earliest trade, and how long with nobody to trade
@@ -50,8 +50,8 @@ struct JobTune {
 
 	static JobTune For(EHardness H) {
 		JobTune T;
-		if (H == EHardness::Easy) { T.bPushEarly = T.bPushNoPage = true; T.DrillTime = 180.f; T.CopDamage = 1.22f; T.CopHealth = 1.f; T.FirstWave = 46.f; T.MaxAlive = 14; T.WaveBase = 14; T.FirstExtra = 6; T.MateHealth = 116.f; T.CopError = 1.1f; T.CopReact = 1.2f; T.LiveShooters = 3; T.PayScale = 0.7f; T.CivInside = 2; T.CivStreet = 3; T.SpawnGap = 2.2f; }
-		if (H == EHardness::Hard) { T.DrillTime = 250.f; T.Jams = 3; T.WaveBase = 14; T.CarAfter = 108.f; T.CopDamage = 1.12f; T.CopHealth = 1.f; T.FirstExtra = 14; T.CopError = 0.85f; T.CopReact = 0.85f; T.LiveShooters = 6; T.PayScale = 1.5f; T.NoPage = 0.4f; T.CivInside = 4; T.CivStreet = 5; T.SpawnGap = 2.f; T.Specials = 2; T.MateDamage = 0.52f; T.Assault = 55.f; T.FirstWave = 50.f; T.LastWait = 0.f; }
+		if (H == EHardness::Easy) { T.bPushNoPage = true; T.PushDrill = 0.84f; T.DrillTime = 180.f; T.CopDamage = 1.36f; T.CopHealth = 1.f; T.FirstWave = 46.f; T.MaxAlive = 14; T.WaveBase = 14; T.FirstExtra = 6; T.MateHealth = 116.f; T.CopError = 1.1f; T.CopReact = 1.2f; T.LiveShooters = 3; T.PayScale = 0.7f; T.CivInside = 2; T.CivStreet = 3; T.SpawnGap = 2.2f; }
+		if (H == EHardness::Hard) { T.DrillTime = 250.f; T.Jams = 3; T.WaveBase = 14; T.CarAfter = 108.f; T.CopDamage = 1.17f; T.CopHealth = 1.f; T.FirstExtra = 14; T.CopError = 0.85f; T.CopReact = 0.85f; T.LiveShooters = 6; T.PayScale = 1.5f; T.NoPage = 0.4f; T.CivInside = 4; T.CivStreet = 5; T.SpawnGap = 2.f; T.Specials = 2; T.MateDamage = 0.52f; T.Assault = 55.f; T.FirstWave = 50.f; T.LastWait = 0.f; }
 		return T;
 	}
 };

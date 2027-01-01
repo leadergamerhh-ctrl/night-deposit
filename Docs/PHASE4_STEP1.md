@@ -8,7 +8,7 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 | # | Change | State | Proof, and what is missing |
 |---|---|---|---|
 | 1 | Drill never the goal while there is work | done | `Goal` JobPeople, small steps `EStep` JobPlan. Longest time with nothing to do in the limits of `job_sim`: section 2 |
-| 2 | Break the wave by fighting | done | `EndWave`, `Fell` JobPolice. A wave breaks when 80 % of it has fallen, from 14 s on (`NerveLeast`); `Front.Nerve` is full in that moment and not before. The next pause is 8 s longer, and who needed under 30 s gets up to 12 s of what he won on top. Waves last about 14 to 35 s now, before every one lasted 30 |
+| 2 | Break the wave by fighting | done | `EndWave`, `Fell` JobPolice. A wave breaks when 80 % of it has fallen, from 14 s on (`NerveLeast`); `Front.Nerve` is full in that moment and not before. The next pause is not longer for it (repair 2): he is paid, and the next wave comes sooner. Waves last about 14 to 35 s now, before every one lasted 30 |
 | 3 | One new problem in each wave, lineman | done | `Compose` JobPolice: riot, gasser, marksman, Bulldog. The gasser comes among the first four of wave 2, throws at who has stayed 4 s in one place, and when he falls before that one more comes. Lineman after 10 s |
 | 4 | Hits stop people | done | `HurtCop` JobPolice:256 |
 | 5 | Crew helps by itself | done | `ThinkMate` JobCrew. Bulldog down in 10.3 s on average, 13.3 s at most (24 fights, before the last balance) |
@@ -29,23 +29,26 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 | 20 | Doctor's bag gives back a down | done | `UseDoctor` JobPlayer:351 |
 
 ## 2. Numbers after the join (test players)
-**Jobs after repair 1**, 60 of each plan, seeds from 300000, which nobody had used while the balance was set; in brackets what they said before phase 4. `LIMITS=1 bash Tests/run.sh` measures the seeds from 80000.
+**Jobs after repair 2**, 60 of each plan, seeds from 660000, which nobody had used while the balance was set; in brackets what they said before phase 4. `LIMITS=1 bash Tests/run.sh` measures the seeds from 80000.
 
 | | easy, clumsy | normal, decent | hard, expert |
 |---|---|---|---|
-| Leaves with the minimum | 78.3 % (100; aim 70 to 90) | 59.6 % (86; aim 55 to 75) | 50.4 % (18; aim 35 to 60) |
-| Share of the crew in the damage | 41 % (60) | 38.5 % (53; aim about 40) | 36 % (41) |
-| Best plan against the next, in pay (at most 2) | 1.7 | 1.3 | 1.3 |
-| Never drill, share of the pay of a loud job | 9 % | 34 % | 36 % |
-| Longest with nothing to do (aim 20 s) | 0 s | 17.8 s | 17.8 s |
-| Second waves over 20 s with gas | 80 % | 71 % | 73 % |
-| Length of a wave, the middle one | 25 s | 25 s | 24 s |
-| Last push for who gets away with the page, the middle one | 39 s | 52 s | 38 s |
-| Loud on the second and third night, the shop prepared | 63 % | 48 % | 43 % |
+| Leaves with the minimum | 82.1 % (100; aim 70 to 90) | 72.9 % (86; aim 55 to 75) | 54.6 % (18; aim 35 to 60) |
+| Share of the crew in the damage | 44 % (60) | 42 % (53; aim about 40) | 39 % (41) |
+| Best plan against the next, in pay (at most 2) | 1.8 | 1.3 | 1.4 |
+| Never drill, share of the pay of a loud job | 11 % | 20 % | 18 % |
+| Longest with nothing to do and nobody in sight (aim 20 s) | 13.9 s | 13.9 s | 14.0 s |
+| Seconds of pause for each second of a wave (at most 1) | 0.7 | 0.7 | 0.8 |
+| Second waves over 20 s with gas | 85 % | 76 % | 77 % |
+| Third waves in which the marksman had somebody in his sights | 75 % | 94 % | 97 % |
+| Length of a wave, the middle one | 26 s | 27 s | 25 s |
+| Last push for who gets away with the page, the middle one | 37 s | 55 s | 52 s |
+| Loud on the second and third night, the shop prepared | 73 % | 63 % | 45 % |
+| Who does only what the screen says | 80 % | 47 % | 35 % |
 
-**Hunts** of drivers who do not fight, normal, clumsy and decent, wanted level 1 to 4, 500 on new seeds: none over 6 minutes, none without an end, 10.4 s at most in the squeeze. One stood 13.0 s near an officer who was behind a wall; the check leaves such out since. In 42 of them he still ran into an officer or a police car.
-**Whole nights**, job and way home, 40 each, before the hiding places became solid: out of the shop with the minimum / home / dollars a night, loud: easy 72 % / 68 % / 276, normal 72 % / 55 % / 335, hard 55 % / 35 % / 190. Quiet: 92 / 88 / 374, 88 / 88 / 590, 60 / 40 / 428. Never drill: 90 / 78 / 98, 70 / 55 / 106, 70 / 42 / 124.
-**Weak:** staying in the back of the shop through every wave succeeds in 55, 8 and 2 % (easy, normal, hard), so it is a bad plan on normal and hard. Test players are not people: how it feels nobody has judged yet.
+**Hunts** of people who do not fight, normal, clumsy and decent, wanted level 1 to 4, half of them on foot from the start, 1,200 on three ranges of seeds: none over 6 minutes, 11.3 s at most in the squeeze. In some of them he still ran into an officer or a police car; from the third bump on the six minutes count from the last one.
+**Whole nights after repair 2**, job and way home, 40 each, seeds from 760000: out of the shop with the minimum / home / dollars a night, loud: easy 85 % / 82 % / 389, normal 50 % / 45 % / 243, hard 52 % / 52 % / 578. Quiet: 95 / 95 / 408, 98 / 98 / 505, 60 / 58 / 484. Never drill: 80 / 78 / 96, 68 / 62 / 116, 68 / 62 / 149.
+**Weak:** staying in the back of the shop through every wave succeeds in 40, 8 and 5 % (easy, normal, hard), so it is a bad plan on normal and hard. Test players are not people: how it feels nobody has judged yet.
 
 ## 3. What is ready for everybody
 - **New numbers**, only at the end, all real already where the rules know them, else 0. In `S` (188 numbers): `S.Plan` 164 to 178 (`HeistShow`, NRJobPlan.h), `S.Front` 179 to 187 (`FrontShow`, NRJobFront.h). In `S.Drive` (97): `S.Drive.Hunt` 81 to 96 (`HuntShow`, NRHunt.h). `Web/bridge_job.cpp` copies the same blocks for `game_check`, so nobody needs to touch it: fill your `Show()`. The meaning of each number stands beside it. No new number without the lead.
@@ -120,3 +123,4 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 - **Hiding places** (`Core/NRNooks.h`): thirteen, eight of them with a piece of its own (`SM_Nook_...`). A piece is solid all through; the rules put him in and he comes out at its open end. `nr_plan.py` reads the same lines and stands the pieces there, so a place moves in one file only.
 - **Balance:** `CopDamage` 1.6 and `MateDamage` 0.43 on normal.
 - **Repair 1** changed rows 2, 3, 7, 11 and the hunt above. Besides: of hiding and stealing a car the nearer one gets the key, and `Hunt.Hide` is 0 when the car wins; hiding place 10 is the corner beside the hotel steps; "same night again" keeps what the shop had prepared (`Flow::ThatReady`); the drill on hard takes 250 s.
+- **Repair 2:** pause 20 s whether the wave was broken or not; `EStep` has grown by `TieUp` and `Patch` (words in `StepTexts`); `Job::GuardPost()` gives three places to guard in turn; the last push begins with the page, the open or nearly open safe, or with the first bag in the car when no drill was ever set; the marksman stands where he sees what the police know (`BestPost()`); one bump costs a driver 10 s, the last police car turns away after 300 s; `CopDamage` 1.36 easy, 1.17 hard.

@@ -105,6 +105,7 @@ public:
 	EWay Way = EWay::BackDoor;
 	bool bLineCut = false, bPoliceCalled = false, bRaining = true, bTrain = false, bSafeOpened = false, bBell = false;
 	float Clock = 0.f, PoliceIn = 0.f;
+	float DoorAt[3] = {-9.f, -9.f, -9.f}; bool DoorWas[3] = {}; // when each door last moved, whoever moved it
 	std::vector<int> Combo;
 	std::map<int, std::set<EFact>> Learned; // what each guard will talk about afterwards
 	Pt Report; bool bReport = false;        // where somebody last saw or heard the thief; arriving police know this and nothing more
@@ -274,6 +275,7 @@ public:
 	// Tucked in behind furniture, crouched and still. Only someone standing over you or searching that spot will find you.
 	static int CoverAt(Pt P) { for (int K = 0; K < int(std::size(pawnshop::Cover)); ++K) if (ToPt(pawnshop::Cover[K]).Dist(P) < 0.45f) return K; return -1; }
 	bool Hidden() const { return Stage == EStage::Inside && Wren.bCrouched && StillFor > 0.4f && Wren.Busy == EAct::None && CoverAt(Wren.At) >= 0; }
+	bool Wanted(const Door& Dr, const Guard& G) const { for (const Guard& O : Guards) if (O.Id != G.Id && O.Up()) { const float R = Dr.At.Dist(O.At); if (R < 1.3f || (R < 3.f && !O.Path.empty() && Room::Crosses(Dr, O.At, O.Path.front()))) return true; } return false; } // another one stands in it or is on his way through: nobody shuts it in his face
 	float LightOnThief() const { return Map.LightAt(Wren.At); }
 	float Loudness() const { return Stage != EStage::Inside ? 0.f : Wren.Speed * (Wren.bCrouched ? 0.8f : Wren.bSprinting ? 2.6f : 1.8f); }
 	// 0 unseen .. 1 caught: the most suspicious guard's opinion of you.
@@ -370,7 +372,7 @@ private:
 	void GoTo(Guard& G, Pt To) { G.Path = Map.Path(G.At, To); if (G.Path.empty()) G.Path.push_back(Map.Nearest(G.At)); }
 
 	void Step(float Dt) {
-		Clock += Dt;
+		Clock += Dt; for (size_t K = 0; K < Map.Doors.size() && K < 3; ++K) if (Map.Doors[K].bOpen != DoorWas[K]) { DoorWas[K] = Map.Doors[K].bOpen; DoorAt[K] = Clock; }
 		Weather(Dt);
 		StepThief(Dt);
 		if (Over()) return;
@@ -560,8 +562,8 @@ private:
 		const Pt From = G.At, To = G.Path.front(); const float D = From.Dist(To), M = Speed * Dt;
 		if (D > 0.02f) Turn(G, Norm(To - From), Dt * (Speed > 2.f ? 9.f : 5.f));
 		for (Door& Dr : Map.Doors) {
-			if (!Dr.bOpen && Dr.At.Dist(G.At) < 0.75f && Room::Crosses(Dr, From, To)) { Dr.bOpen = true; Say(ECue::DoorOpen, G.Id, Dr.At); }
-			else if (Dr.bOpen && !Dr.bLeftByThief && G.Task == ETask::Patrol && Dr.At.Dist(G.At) > 1.f && Dr.At.Dist(G.At) < 1.2f && !Room::Crosses(Dr, From, To) && Dr.At.Dist(Wren.At) > 0.7f) { Dr.bOpen = false; Say(ECue::DoorShut, G.Id, Dr.At); }
+			if (!Dr.bOpen && Dr.At.Dist(G.At) < 0.75f && Room::Crosses(Dr, From, To)) { Dr.bOpen = true; DoorAt[&Dr - Map.Doors.data()] = Clock; Say(ECue::DoorOpen, G.Id, Dr.At); }
+			else if (Dr.bOpen && !Dr.bLeftByThief && G.Task == ETask::Patrol && Dr.At.Dist(G.At) > 1.f && Dr.At.Dist(G.At) < 1.2f && !Room::Crosses(Dr, From, To) && Dr.At.Dist(Wren.At) > 0.7f && Clock - DoorAt[&Dr - Map.Doors.data()] > 1.5f && !Wanted(Dr, G)) { Dr.bOpen = false; DoorAt[&Dr - Map.Doors.data()] = Clock; Say(ECue::DoorShut, G.Id, Dr.At); }
 		}
 		const Pt Next = D <= M ? To : From + Norm(To - From) * M;
 		if (D <= M) G.Path.erase(G.Path.begin());

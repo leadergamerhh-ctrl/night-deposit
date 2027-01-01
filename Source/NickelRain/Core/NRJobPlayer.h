@@ -117,7 +117,7 @@ inline Job::Job(const JobSetup& S) : Setup(S), T(JobTune::For(S.Level)), H(S.See
 	Me.Gun[0] = S.Gun == EGun::Alderman ? EGun::Riveter : S.Gun; Me.Gun[1] = EGun::Alderman;
 	for (int K = 0; K < 2; ++K) { Me.Mag[K] = Def(Me.Gun[K]).Magazine; Me.Reserve[K] = Def(Me.Gun[K]).Reserve; }
 	Me.Health = T.Health; Me.Armour = T.Armour; Me.Ropes = T.Ropes; Me.Kits = S.Deploy == EDeploy::None ? 0 : 1; Me.At = Me.Last = W.Nearest(Pt{7.6f, -2.2f}); Me.Yaw = 1.2f; Me.EyeH = T.Move.Eye;
-	Bit.Seconds = T.DrillTime * (S.Tricks & OiledBit ? 0.85f : 1.f) * (S.Counters.count(ECounter::ReinforcedSafe) ? 1.3f : 1.f);
+	Bit.Seconds = T.DrillTime * (S.Tricks & OiledBit ? 0.85f : 1.f) * (S.Counters.count(ECounter::ReinforcedSafe) ? T.SafePlate : 1.f);
 	const int Jams = std::max(1, T.Jams - (S.Tricks & OiledBit ? 1 : 0)); for (int K = 0; K < Jams && K < 3; ++K) Bit.JamAt[K] = (float(K) + Rng.In(0.35f, 0.85f)) / float(Jams);
 	for (const auto& G : jobmap::Shelf) Counters.push_back(Counter{G.At, G.Stand, G.Kind, G.Kind == EBag::Furs ? 1 : 0});
 	for (int K = 0; K < 2; ++K) for (const Spot& P : W.Spawns()) { float L = 0.f; Pt Q = W.Nearest(P.At); for (const Pt& N : W.Path(Q, W.Nearest(K ? jobmap::BackOut : jobmap::FrontOut))) { L += Q.Dist(N); Q = N; } WayIn[K].push_back(L > 0.f ? L : 200.f); }
