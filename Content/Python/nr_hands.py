@@ -213,12 +213,12 @@ def materials(tex, grain):
     for name, graph in todo.items():
         try:
             m = art.asset("M_" + name, HOME, unreal.Material, unreal.MaterialFactoryNew())
-            mark = RECIPE + (" " + hashlib.md5(("2" + MIRROR + OVAL).encode()).hexdigest() if name == "Hands_Mirror" else "")
-            if not art.signed(m, mark):
+            recipe = RECIPE + (" " + hashlib.md5(("2" + MIRROR + OVAL).encode()).hexdigest() if name == "Hands_Mirror" else "")
+            if not art.signed(m, recipe):
                 MEL.delete_all_material_expressions(m)
                 graph()(m)
                 MEL.recompile_material(m)
-                art.sign(m, mark)
+                art.sign(m, recipe)
             out[name] = m
         except Exception as e:
             wrong.append(f"{name} ({e})")
