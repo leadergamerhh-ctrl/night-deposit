@@ -361,7 +361,7 @@ inline void Drive::Roll(Auto& C, float Dt) {
 	if (C.Tip != 0.f || C.TipV != 0.f) { Topple(C, Dt); if (std::fabs(C.Tip) > 0.86f) return; }
 	const Pt F = Ahead(C.Yaw), L = LeftOf(F); const float U = Dot(C.V, F), Side = Dot(C.V, L), Fast = Len(C.V);
 	const Paving& G = Pavings[C.Surface]; const float Damp = W.bGray ? float(W.Wet(C.At)) : Wet, Mu = D.Grip * (bMe ? G.Dry + (G.Wet - G.Dry) * Damp : (11.2f - 2.4f * Damp) * (C.Surface == 2 ? 0.94f : 1.f)) * (C.Tip != 0.f ? 0.6f : 1.f), Drift = Fast > 3.f ? std::atan2(Side, std::max(1.f, std::fabs(U))) : 0.f;
-	const bool bAlive = (C.Health > 0.f || bMe) && C.By != EDriver::None; const Controls In = bAlive ? C.In : Controls{0.f, 0.f, C.By == EDriver::None, false};
+	const bool bAlive = (C.Health > 0.f || bMe) && C.By != EDriver::None; const Controls In = bAlive ? C.In : Controls{0.f, 0.f, C.By == EDriver::None && C.Shoved <= 0.f, false}; if (C.By == EDriver::None) C.Shoved = std::max(0.f, C.Shoved - Dt);
 	// steering: less lock at speed, and in a real slide the wheels turn into it a little by themselves
 	const float Lock = 0.6f / (1.f + U * U / 150.f), Loose = bMe ? Drift - std::clamp(Drift, -0.05f, 0.05f) : Drift; float Want = std::clamp(In.Steer, -1.f, 1.f) * Lock; if (U > 5.f && !(bMe && In.bHand)) Want += std::clamp(Loose * 0.62f, -0.42f, 0.42f);
 	C.Steer = Toward(C.Steer, std::clamp(Want, -0.62f, 0.62f), (std::fabs(Want) < std::fabs(C.Steer) ? 4.2f : 2.9f) * Dt * (1.f + std::fabs(Want - C.Steer) * 2.f));
@@ -513,7 +513,7 @@ inline void Drive::Pairs(const Pt* Old, const float* OldYaw) { // Old: where eve
 		const size_t I = size_t(Awake[Q_]); const float Px = Place[I].X - Place[K].X, Py = Place[I].Y - Place[K].Y; if (K == I || Px * Px + Py * Py > 46.f) continue; auto &A = Cars[I], &B = Cars[K]; if (B.bGhost || (Up[K] && K < I)) continue;
 		const float Dx = A.At.X - B.At.X, Dy = A.At.Y - B.At.Y; if (Dx * Dx + Dy * Dy > 41.f) continue; // two trucks touch corner to corner at 6.4 m
 		Pt N, P; float Deep; if (!Overlap(A, B, N, Deep, P)) continue;
-		for (Auto* O : {&A, &B}) if (const Auto& X = O == &A ? B : A; X.By == EDriver::Player && std::fabs(X.In.Throttle) > 0.6f && O->Role != ERole::Block) O->Shoved = 0.35f;
+		for (Auto* O : {&A, &B}) if (const Auto& X = O == &A ? B : A; X.By == EDriver::Player && std::fabs(X.In.Throttle) > 0.6f && O->Role != ERole::Block) O->Shoved = 0.35f; else if (X.By == EDriver::None && O->By == EDriver::None) O->Shoved = std::max(O->Shoved, X.Shoved - 0.05f); // one parked car passes it on to the next
 		const float Hold_ = B.bGuest ? 1e3f : 1.f; const AutoDef &Q = Def(A), &R = Def(B); const Pt Ra = P - A.At, Rb = P - B.At; const Pt V = B.V + LeftOf(Rb) * B.Spin - A.V - LeftOf(Ra) * A.Spin; const float Vn = Dot(V, N);
 		if (Vn < 0.f) {
 			const float Ga = Dot(A.V, N), Gb = -Dot(B.V, N), Ca = Cross(Ra, N), Cb = Cross(Rb, N), Km = 1.f / Q.Mass + 1.f / (R.Mass * Hold_) + Ca * Ca / Turning(Q) + Cb * Cb / (Turning(R) * Hold_), J = -(Vn < -2.5f ? 1.18f : 1.f) * Vn / Km; Push(A, P, N * -J); if (!B.bGuest) Push(B, P, N * J);

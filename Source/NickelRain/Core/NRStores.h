@@ -31,19 +31,19 @@ struct StoreDef {
 };
 constexpr StoreDef Stores[] = {
 	{"Moreau's Loans", 0, ERobbed::None, {0.f, -0.3f}, {2.2f, -1.3f}, {2.75f, 12.f}, {0.f, -1.f}, 8.f, 20.f, "Moreau", 3, "Loans on anything", "Look round. Look well.", "", "", 0, EWake::Nobody, 0, 0.f, 0.f, "", 0, {}, {}},
-	{"Canal Hardware", 4, ERobbed::Hardware, {-68.94f, -20.2f}, {-66.54f, -19.4f}, {-66.5f, -33.2f}, {0.f, 1.f}, 8.f, 18.f, "the keeper", 1, "Sights, grips, drill, picks, glass cutter", "Need a hand, or just looking?", "Shut. He sleeps upstairs.", "A till and three boxes. He sleeps right above.", 0, EWake::Upstairs, 3, 15.f, 4.f, "A lamp upstairs", 0, {-72.94f, -28.2f, -64.94f, -20.9f},
-		{{{-66.2f, -22.4f}, "the till", 60, 0, false}, {{-71.9f, -22.4f}, "a box of brass", 20, 0, false}, {{-71.9f, -25.2f}, "a box of bits", 20, 1, false}, {{-69.4f, -27.2f}, "a box of steel", 20, 1, false}}},
-	{"Ackerly, Coats and Furs", 7, ERobbed::Coats, {24.f, -20.2f}, {26.4f, -19.2f}, {26.4f, -33.2f}, {0.f, 1.f}, 9.f, 19.f, "Mrs. Ackerly", 2, "Coats and work clothes", "We have your size. We have everybody's size.", "Shut. Her window is over the door.", "Four furs. Her window is right over the back door.", 1u << 5 | 1u << 3 | 1u << 1, EWake::WindowOver, 2, 12.f, 3.5f, "A light over the door", KitCutter, {20.f, -28.2f, 28.f, -20.9f},
-		{{{21.4f, -22.f}, "the fur in the window", 60, 0, false}, {{21.4f, -25.f}, "a mink", 60, 0, false}, {{23.8f, -27.2f}, "a fox collar", 60, 0, false}, {{26.6f, -24.f}, "a sable coat", 60, 0, false}}},
+	{"Canal Hardware", 4, ERobbed::Hardware, {-68.94f, -20.2f}, {-66.54f, -19.4f}, {-66.5f, -33.2f}, {0.f, 1.f}, 8.f, 18.f, "the keeper", 1, "Sights, grips, drill, picks, glass cutter", "Need a hand, or just looking?", "Shut. He sleeps upstairs.", "A till and three boxes. He sleeps right above.", 0, EWake::Upstairs, 3, 15.f, 4.f, "A lamp upstairs", 0, {-73.63f, -27.6f, -64.25f, -20.5f},
+		{{{-68.79f, -24.8f}, "the till", 60, 0, false}, {{-70.56f, -24.8f}, "a box of brass", 20, 0, false}, {{-71.08f, -24.8f}, "a box of bits", 20, 1, false}, {{-71.64f, -24.8f}, "a box of steel", 20, 1, false}}},
+	{"Ackerly, Coats and Furs", 7, ERobbed::Coats, {24.f, -20.2f}, {26.4f, -19.2f}, {26.4f, -33.2f}, {0.f, 1.f}, 9.f, 19.f, "Mrs. Ackerly", 2, "Coats and work clothes", "We have your size. We have everybody's size.", "Shut. Her window is over the door.", "Four furs. Her window is right over the back door.", 1u << 5 | 1u << 3 | 1u << 1, EWake::WindowOver, 2, 12.f, 3.5f, "A light over the door", KitCutter, {21.8f, -27.2f, 30.2f, -20.5f},
+		{{{29.5f, -24.75f}, "a mink", 60, 0, false}, {{29.5f, -25.f}, "a fox collar", 60, 0, false}, {{29.5f, -25.65f}, "a long mink", 60, 0, false}, {{29.5f, -26.3f}, "a silver fox", 60, 0, false}}},
 	{"Halloran Radio and Camera", 8, ERobbed::Radio, {26.f, 48.24f}, {28.4f, 49.4f}, {28.4f, 35.2f}, {0.f, 1.f}, 9.f, 19.f, "Halloran", 1, "Camera, telephone tap, stethoscope", "Hear that? No hum at all.", "Shut. There is a bell wire left of the door.", "Four sets at the back. A bell, and its wire left of the door.", 1u << 2, EWake::Bell, 0, 25.f, 0.f, "The bell rings", 0, {},
 		{{{28.4f, 35.6f}, "a table radio", 50, 0, true}, {{28.4f, 35.6f}, "a table radio", 50, 0, true}, {{28.4f, 35.6f}, "a walnut set", 50, 0, true}, {{28.4f, 35.6f}, "a walnut set", 50, 0, true}}},
-	{"Low Tide Salvage", 6, ERobbed::Salvage, {62.94f, -44.32f}, {61.9f, -41.32f}, {69.f, -36.4f}, {0.f, -1.f}, 7.f, 19.f, "the salvage man", 0, "Car parts, vests, plates", "If it floats or rolls, I have it.", "Shut. Something breathes behind the gate.", "Good brass in the yard. The dog likes sausage.", 0, EWake::Dog, 0, 20.f, 0.f, "The dog barks", 0, {},
-		{{{65.2f, -36.3f}, "a brass lamp", 25, 0, false}, {{72.6f, -36.3f}, "a coil of copper", 25, 1, false}, {{76.2f, -39.4f}, "a ship's bell", 25, 1, false}, {{76.2f, -47.4f}, "a good starter", 25, 1, false}}},
+	{"Low Tide Salvage", 6, ERobbed::Salvage, {62.94f, -44.32f}, {61.9f, -41.32f}, {69.f, -36.4f}, {0.f, -1.f}, 7.f, 19.f, "the salvage man", 0, "Car parts, vests, plates", "If it floats or rolls, I have it.", "Shut. Something breathes behind the gate.", "Good brass in the yard. The dog likes sausage.", 0, EWake::Dog, 0, 12.f, 0.f, "The dog barks", 0, {},
+		{{{69.f, -36.4f}, "a brass lamp", 25, 0, false}, {{69.f, -36.4f}, "a coil of copper", 25, 1, false}, {{69.f, -36.4f}, "a ship's bell", 25, 1, false}, {{69.f, -36.4f}, "a good starter", 25, 1, false}}},
 	{"The gun seller", 5, ERobbed::None, {-64.94f, -56.44f}, {-64.94f, -55.5f}, {-64.94f, -55.5f}, {0.f, -1.f}, 21.f, 5.f, "a man with a lantern", 0, "Guns, barrels, magazines, one uniform", "Quick, before the lantern goes out.", "Put that thought away. I know all four of you.", "", 1u << 4, EWake::Nobody, 0, 0.f, 0.f, "", 0, {}, {}}};
 static_assert(std::size(Stores) == size_t(EHouse::Count));
 constexpr const StoreDef& StoreOf(EHouse H) { return Stores[H < EHouse::Count ? size_t(H) : 0]; }
 constexpr EHouse HouseOf(ERobbed R) { for (int K = 0; K < int(EHouse::Count); ++K) if (R != ERobbed::None && Stores[K].Score == R) return EHouse(K); return EHouse::Count; }
-constexpr int SausagePrice = 2; constexpr Pt SausageAt{37.7f, -1.2f}; constexpr Pt DogAt{78.f, -43.4f}; // bought at the Comet; where the dog lies
+constexpr int SausagePrice = 2; constexpr Pt SausageAt{37.7f, -1.2f}; constexpr Pt DogAt{71.5f, -36.5f}; // bought at the Comet; where the dog lies
 
 // ---- the small robberies under somebody's eyes ----
 struct SmallDef { const char* Name; const char* Idea; Pt At; float Need; int Pay; EHeat Unseen, SeenAs; int Back[3]; float From, To; }; // Back: percent of the pay one, two, three nights after the last time. From, To: when somebody is there
@@ -157,7 +157,7 @@ public:
 		float& T = Begun[At]; if (At == Door && T == 0.f) Say(EBreak::Starts, D.Back, 0.f); T += F.Dt; if (T < Need(At)) return; const int K = At; At = -1;
 		if (K == Door) { const float Loud = Kit & KitPicks ? PickSound : DoorSound; bOpen = true; Say(EBreak::DoorPried, D.Back, Loud); if (D.Wake == EWake::Bell && !bWire) ToCall = D.Call; Sound(Loud, Say); return; }
 		if (K == Wire) { bWire = true; ToCall = -1.f; Say(EBreak::WireCut, WireAt(), 0.f); return; }
-		Left &= ~(1u << K); Sound(PieceSound, Say); if (D.Goods[K].bHeavy) { Arms = K; Say(EBreak::InArms, F.Me, float(K)); } else Gain(K, F.Me, B, Night, Say);
+		Left &= ~(1u << K); Sound(PieceSound, Say); if (D.Wake == EWake::Dog && !F.bQuiet && !bAwake && Busy <= 0.f && F.Me.Dist(F.Dog) < DogWalk) { if (++Noise < 2) Say(EBreak::DogHears, F.Dog, 1.f); else Bark(F, Say); } /* brass rings: the second piece taken standing upright wakes the dog */ if (D.Goods[K].bHeavy) { Arms = K; Say(EBreak::InArms, F.Me, float(K)); } else Gain(K, F.Me, B, Night, Say);
 	}
 	template <class Say_> void Stop(Say_&& Say) { if (!bOn) return; bOn = false; At = Arms = -1; Say(EBreak::Over, Def().Back, float(Dollars)); } // he has gone. Call it too at an arrest, in the morning and when a hunt begins
 private:
@@ -166,8 +166,9 @@ private:
 	template <class Say_> void Sound(float Loud, Say_&& Say) { const StoreDef& D = Def(); if (D.Noises <= 0 || bAwake || Loud <= D.EarAt) return; if ((Kit & D.Spares) && !bSpared) { bSpared = true; return; } if (++Noise < D.Noises) return; bAwake = true; ToCall = D.Call; Say(EBreak::LampUpstairs, D.Back, D.Call); }
 	template <class Say_> void Listens(const BreakFeed& F, float Far, Say_&& Say) {
 		Busy = std::max(0.f, Busy - F.Dt); if (F.bSausage && !bAwake && F.Me.Dist(F.Dog) < DogThrow) { Busy = DogBusy; Heard = 0.f; } if (bAwake || Busy > 0.f || Far > DogRun) return; const float V = F.Me.Dist(F.Dog); const bool bHears = (F.Speed > RunSpeed && V < DogRun) || (!F.bQuiet && F.Speed > 0.3f && V < DogWalk);
-		if (!bHears) { Heard = std::max(0.f, Heard - F.Dt * 0.5f); return; } if (Heard == 0.f) Say(EBreak::DogHears, F.Dog, 0.f); Heard += F.Dt; if (Heard >= DogSure) { bAwake = true; ToCall = Def().Call; Say(EBreak::DogBarks, F.Dog, ToCall); }
+		if (!bHears) { Heard = std::max(0.f, Heard - F.Dt * 0.5f); return; } if (Heard == 0.f) Say(EBreak::DogHears, F.Dog, 0.f); Heard += F.Dt; if (Heard >= DogSure) Bark(F, Say);
 	}
+	template <class Say_> void Bark(const BreakFeed& F, Say_&& Say) { bAwake = true; ToCall = Def().Call; Say(EBreak::DogBarks, F.Dog, ToCall); }
 };
 inline float OfficerComes(EBand Here, float Chance) { const float A = Here < EBand::Count ? BandRules[size_t(Here)].Answer : 0.f; return A > 0.f ? A : 25.f + 15.f * std::clamp(Chance, 0.f, 1.f); } // seconds after a call until the nearest beat officer is there. Chance 0 to 1
 

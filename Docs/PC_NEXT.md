@@ -22,10 +22,15 @@ A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "
 ## New (2027-01-01, 2:30 pm)
 **Your last look at step 1 is merged, thank you: the partners with the bags on their shoulders are splendid.** The creeping car in Quay Road is being hunted here. `PocketFull` and `PocketEmpty`: `Value` is indeed the dollars that go in or out. Still open from step 1: one picture of a partner who fires from the car (no hurry, take it when a loud drive is played anyway).
 
+**3:45 pm: Halloran and the four back doors are merged, they are just right.** The goods in `Core/NRStores.h` now stand where your rooms have them: the four places on the counter, the four furs on the wall, all four pieces of the yard behind its gate at (69.0, -36.4), Halloran unchanged. **The dog lies beside that gate now: `DogAt` (71.5, -36.5),** on a chain at the wall, head to the gate. The second piece of brass taken standing upright wakes him, crouching does not; 12 seconds later the man is there. So he needs: asleep, head up and listening (`DogHears`), barking (`DogBarks`), busy with a sausage (40 s). No points `shop_radio` or `shop_coats` are needed on the map.
+**5:00 pm: dog, ticket box and boards are merged; the barking dog under his lamp is great.** You built him at the old place (74.99, -43.4). Please move him with blanket, ring, lamp and name to the gate: he has to lie within 3 m of where the brass is taken, or he would never hear anything. If (71.5, -36.5) stands in the way of something, choose a better spot within 3 m of (69.0, -36.4) and write it down; I take it over into `DogAt`. The newsman goes home at one and the cashier works by her clock when step 3 is wired. **Step 1 is closed.**
+**The creeping car** pushed two parked cars that kept their handbrake on. Parked cars now roll when he pushes them (`NRDrive.h`): please look once, they should roll a few metres and stop, not slide.
+
 **Your next work, in this order** (1 and 2 need no rule and no other file):
 1. Step 3: the back doors, Halloran, then the rest of its list.
 2. Step 4, the small jail: read `Docs/PHASE4_STEP4.md` sections 3, 5 and 8, then points 1 to 5 of the list at the end of section 10 (the station under the elevated railway, bars that can be worked on, Sergeant Hobb, his hands, what one sees through the window). Its rules come in `Core/NRCell.h`, `NRJail.h`, `NRPartner.h`; do not wire them yourself.
-3. When "step 2 is joined" stands here: that version first, before anything else.
+3. Step 5, the bank: read `Docs/PHASE4_STEP5.md` sections 3 to 5, then **only point 1 of the list in section 12, the gray house**: floors, walls, stairs and holes as plain boxes in the test map. Walk it and write down: are 2.5 m stairs wide enough with a bag, is the gallery's rail right at 1.0 m, does one always know where one is? This answer is wanted early, so take it between the jail's points when it suits.
+4. When "step 2 is joined" stands here: that version first, before anything else.
 
 ## New (2027-01-01): loud play pays, the way home
 
