@@ -1,6 +1,6 @@
 # What the Game designer does next
 
-Owner's order (2026-12-30): "Both chats build" (`CLAUDE.md` rule 17). This list replaces the older ones. Work through it in the shifts the owner gave you.
+Owner's order (2026-12-30): "Both chats build" (`CLAUDE.md` rule 17). This list replaces the older ones. Work through it without pauses: the owner ended the shifts on 2026-12-31.
 
 **Rules.** Branch `pc-run-3`, small commits, push often. `Tools/setup.ps1` stays unchanged without the owner's yes. Never force-push, nothing onto `main`. No personal names or paths in files, `AndroidFileServerRuntimeSettings` stays out. Stop only programs you started. No browser game (rule 16). Nothing new in the game before phase 4 (rule 15). Install nothing without asking. If a step fails twice for the same reason, write it down and go on. The PC has little memory: few helpers at once, `-Jobs 2`.
 
@@ -18,7 +18,7 @@ A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "
 
 Written 2026-12-31. The whole contract is `Docs/PHASE4_STEP1.md`: read its sections 1, 3 and 4 first. **The numbers and events below exist in the code now; most rules behind them are built by the cloud during this step.** So build your half already and see it work with the ways named here. Until its rule is finished a number stands at 0: draw nothing then. Phase 3 is closed.
 
-First pull, build, the 16 tests, then the points in this order. Push after each one. Both chats pause from 6:00 to 11:00 am Eastern.
+First pull, build, the 16 tests, then the points in this order. Push after each one. There are no pauses any more: both chats work full time (owner, 2026-12-31).
 
 **Where the numbers are** (`M` is the `Moment`, `S = M.State`): `S.Plan` (`HeistShow`, `Core/NRJobPlan.h`), `S.Front` (`FrontShow`, `NRJobFront.h`), `S.Drive.Hunt` (`HuntShow`, `NRHunt.h`), `M.Game.Day` (`DayShow`, `NRDay.h`), `M.Game.Scene` (`SceneShow`, `NRScenes.h`). Every number is explained beside its name. **New starts:** `-nrhour=12.5` sets the clock of the city, `-nrday` lets it run (a day of 12 hours in 8 minutes, a night in 16), `-nrscene=2` plays a cinematic sequence again and again (1 big target, 2 masks on, 3 safe opens, 4 first police car, 5 last car door, 6 home with the loot). With `-nrstart=roam`, `loud` or `look` as before. To see a number that is still 0, set it by hand in your own copy of the moment, never in the rules, and take it out again.
 
