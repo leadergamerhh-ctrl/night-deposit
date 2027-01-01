@@ -41,8 +41,9 @@ public:
 	std::vector<Draw> List; std::vector<Corner> Corners; std::vector<uint32_t> Index; std::vector<Turn> Turns; std::vector<Box> Cuts; // Cuts in dots
 	std::function<float(EFont, int, const std::string&)> Measure; // how wide a text is, in dots. From Slate in the game
 
+	float TryT = 0.f; // testers: another size of the words, the options stay as they are
 	void Begin(int DotsX, int DotsY, const nrg::Options& O, bool bPad_) {
-		List.clear(); Corners.clear(); Index.clear(); Turns.clear(); Cuts.clear(); TurnNow = CutNow = -1; Veil = 1.f; Opt = &O; bPad = bPad_; Family = O.PadFamily; T = O.Text; bStrong = O.bContrast;
+		List.clear(); Corners.clear(); Index.clear(); Turns.clear(); Cuts.clear(); TurnNow = CutNow = -1; Veil = 1.f; Opt = &O; bPad = bPad_; Family = O.PadFamily; T = TryT > 0.f ? TryT : O.Text; bStrong = O.bContrast;
 		// the browser shows 18 pixels at any size of the window. On a television far away that is small, so the signs grow, but slower than the picture
 		const float DX = float(std::max(DotsX, 320)), DY = float(std::max(DotsY, 240)); K = std::max(.4f, std::min(.9f + (DY - 720.f) / 1440.f, DX / 1240.f)); if (DY < 720.f) K = std::min(K, .9f * DY / 720.f); W = DX / K; H = DY / K; Side = DX / DY >= 21.f / 9.f - .02f ? W * .05f : 26.f;
 		if (Widths.size() > 6000) Widths.clear();

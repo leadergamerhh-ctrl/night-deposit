@@ -375,6 +375,8 @@ static FAutoConsoleCommand GoRoof(TEXT("nr.Roof"), TEXT("the two nearest officer
 static bool bUnhurt = false, bFrail = false; // nr.Safe: he and his crew keep their health, to look at something in peace. nr.Frail: every hit fells one of them, to see a job lost
 static FAutoConsoleCommand GoSafe(TEXT("nr.Safe"), TEXT("on or off: nobody of the crew is hurt"), FConsoleCommandDelegate::CreateLambda([] { bUnhurt = !bUnhurt; bFrail = false; }));
 static FAutoConsoleCommand GoFrail(TEXT("nr.Frail"), TEXT("on or off: every hit fells one of the crew"), FConsoleCommandDelegate::CreateLambda([] { bFrail = !bFrail; bUnhurt = false; }));
+static float TryText = 0.f; // nr.Text 1.6: the size of the words on the screen for this run, 0 as the options say
+static FAutoConsoleCommand GoText(TEXT("nr.Text"), TEXT("size of the words, 0.8 to 1.6"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryText = A.Num() ? FCString::Atof(*A[0]) : 0.f; }));
 static FString PressIt; // nr.Press options: as if this line or button of the menu had been clicked (options, tab.Play, main, again ...), nr.Press pause: the pause
 static FAutoConsoleCommand GoPress(TEXT("nr.Press"), TEXT("name of a button of the menu, or pause"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { PressIt = FString::Join(A, TEXT(" ")); }));
 #endif
@@ -468,6 +470,7 @@ void ANRScreen::Show(const nrg::Moment& M)
 		else if (L[0] == TEXT("wanted")) { nr::Drive& X = const_cast<nr::Drive&>(D); X.Crime(nr::ECrime::RamPolice, X.Spot()); X.Heat = FMath::Max(X.Heat, 2); X.Known = 1.f; X.Unseen = X.Cool = 0.f; X.bSeen = true; X.LastSeen = X.Spot(); } // also when nobody was near
 		else { const float Yaw = FMath::Atan2(-(To.X - At.X), To.Y - At.Y); G.World.Place(At.X, At.Y, Yaw); G.View.Face(Yaw); }
 	}
+	W.P.TryT = TryText;
 	if (nr::Job* J = bUnhurt ? G.World.Rules() : nullptr) { J->Me.Health = J->T.Health; for (auto& C : J->Crew) if (C.Health > 0.f) C.Health = FMath::Max(C.Health, 60.f); }
 	if (nr::Job* J = bFrail ? G.World.Rules() : nullptr) { J->Me.Armour = 0.f; J->Me.Health = FMath::Min(J->Me.Health, 2.f); for (auto& C : J->Crew) C.Health = FMath::Min(C.Health, 2.f); }
 #endif

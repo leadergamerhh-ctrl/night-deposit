@@ -657,7 +657,7 @@ Everything from sounds the game already has, no credits used. `nr.Hear 1` is new
 | Gas in the second wave | Gas in all five loud jobs, in the shop. The name "Gasser" stands there about 10 s before. The canister can be seen flying, 1.3 s; the cloud fills the corner he stands in, the picture swims; 5 m further the air is clear | Right, there is a way out. I made the trail of the canister thicker; that trail itself is not on a picture yet |
 | Hiding place 10, beside the hotel steps | From the street and from both sides at 22:30 | **Looks wrong at night**, see "For the Creative engineer" |
 | Hide or car | Walked from the car to the wall in a hunt: "Take the car" down to about 2.7 m from the wall, "Hide beside the hotel steps" from 1.5 m, then hidden | Right |
-| Names on each other | The specialist's name now looks for a free spot, also when he is in the picture | Built; the plain check `NRScreenCheck.cpp` cannot run here, please run it |
+| Names on each other | The specialist's name now looks for a free spot, also when he is in the picture. Names keep off the row of keys at the bottom too. Looked at with 1280x720 and words at 160 % (`nr.Text 1.6`, new for testers, changes no setting): gas man, three partners, goal, wave card, subtitles | Nothing lies on anything in ten pictures. The plain check `NRScreenCheck.cpp` cannot run here, please run it |
 | `NRHandsCheck.cpp` | New number: 232 nodes (145 clips as before) | Please run it |
 
 **With `009fd0a` from `main`:** built, 14 tests: 13 clean, the known warning, 0 failed. The camera behind the car is right again: the view opens from 91.5 to 98.1 degrees (before always 93.8) and leans a little.
