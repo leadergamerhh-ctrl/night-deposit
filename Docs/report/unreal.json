@@ -1,5 +1,12 @@
 [
  {
+  "id": "fixes",
+  "part": "Your garage grows, with a short film each time",
+  "status": "working",
+  "now": "The garage has five steps. At every new step a short film shows the whole room and then what is new: a stove, full shelves, trophies, and at last a shiny floor and your name in neon. When you buy a part of the Comet cafe, an old photo of you and your crew hangs on its wall. It is a real picture from the game. A new name in the city gets its own short music, but nobody has listened to it yet. Only testers can switch all this on so far: the other chat connects it next.",
+  "url": "/_blob/c73a5a9f5b98395a085b0158e98c860b"
+ },
+ {
   "id": "money",
   "part": "The page after a job, and your name in the city",
   "status": "working",
@@ -40,13 +47,6 @@
   "status": "working",
   "now": "Night watchman, telephone man with a tool bag, waiter with a tray, policeman, and a second coat of your own. The lantern of the watchman really shines now, and the apron of the waiter is tied at the back. You see the right sleeves and gloves on your own arms too. So far they only look right. Fooling people with them comes in a later step.",
   "url": "/_blob/c87e382148fa3bb11a3a94114f04ae62"
- },
- {
-  "id": "fixes",
-  "part": "Your garage grows with you, and money in the safe",
-  "status": "working",
-  "now": "The garage has five steps now. First a stove and more light, then a hoist and full shelves, then a corner by the radio with trophies, and at last a shiny floor and your name in neon. The safe opens, and the pile of money in it grows. Clean money lies in neat bundles, dirty money in a messy heap. Only testers can switch the steps so far. Buying them comes with the next step.",
-  "url": "/_blob/92966aa1426e26b02e9c3335ff30b83f"
  },
  {
   "id": "job",

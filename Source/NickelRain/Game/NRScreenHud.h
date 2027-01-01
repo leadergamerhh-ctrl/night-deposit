@@ -25,7 +25,7 @@ public:
 	void Say(const std::string& Who, const std::string& Text, float Seconds = 0.f) { // two lines at most, one for each speaker
 		if (Text.empty()) return; for (size_t I = 0; I < Subs.size();) if (Subs[I].Who == Who) Subs.erase(Subs.begin() + long(I)); else ++I; while (Subs.size() > 1) Subs.erase(Subs.begin()); Subs.push_back({Who, Clean(Text), std::max(Seconds, 1.2f + float(Text.size()) * .055f)});
 	}
-	uint32_t Shops = 0; bool bTryPlaces = false; // Shops: bits of nr::EStore that he has found (EOwn::ShopFound), for the map. bTryPlaces: a tester wants the word of every place of the garage before the rules know it
+	uint32_t Shops = 0; bool bTryPlaces = false, bBare = false; // bBare: nothing over the picture, for photographs. Shops: bits of nr::EStore that he has found (EOwn::ShopFound), for the map. bTryPlaces: a tester wants the word of every place of the garage before the rules know it
 	float RightLow(const Sheet& P, bool bGun) const { return bGun ? LowTop : P.H - 26.f - P.Em(1.3f) - 12.f; } // how far down the right edge is free
 	void Tell(const std::string& Text, int Kind = 0) { for (const Note& N : Notes) if (N.Text == Text && N.Age < 4.2f) return; Notes.push_back({Text, Kind, 0.f}); while (Notes.size() > 4) Notes.erase(Notes.begin()); } // Kind: 0 plain, 1 good, 2 bad
 	void Banner(const std::string& Head, const std::string& Below = "", float Seconds = 2.6f) { Big = Head; Under = Below; BigFor = Seconds; BigAge = 0.f; }

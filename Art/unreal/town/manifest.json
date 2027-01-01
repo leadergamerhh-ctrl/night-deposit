@@ -1098,6 +1098,27 @@
    ],
    "bytes": 195116
   },
+  "SM_Crew_Photo": {
+   "set": "crew",
+   "tris": 74,
+   "lo": [
+    -0.345,
+    -0.034,
+    -0.27
+   ],
+   "hi": [
+    0.345,
+    0.0,
+    0.27
+   ],
+   "materials": [
+    "M_TwnWheel",
+    "M_TwnCardPaint",
+    "M_TwnCrew",
+    "M_TwnBrass"
+   ],
+   "bytes": 19580
+  },
   "SM_Desk_Banker": {
    "set": "shop",
    "tris": 5764,
@@ -7829,6 +7850,9 @@
    "roughness": 0.85,
    "metallic": 0,
    "glow": 0
+  },
+  "M_TwnCrew": {
+   "own": true
   },
   "M_TwnDial": {
    "texture": null,

@@ -57,6 +57,7 @@ void ANRTown::GrowHome(const nrg::Moment& M)
 	const nrg::EDesk Desk = M.Game.Desk.Kind;
 	const int32 Home = TryHome > 0 ? TryHome : FMath::Clamp(FMath::RoundToInt32(Purse.Home), 1, 5);
 	const int32 Wash = TryWash > 0 ? TryWash : uint32(Purse.Business) & nr::CarWash ? 2 : Purse.Rank >= 6.f ? 1 : 0;
+	const int32 Comet = uint32(Purse.Business) & nr::CafeShare ? 1 : 0; // the crew on the wall of the cafe, once a part of it is his
 	const int32 Lift = TryLift >= 0 ? TryLift : Desk == nrg::EDesk::Lift ? FMath::Clamp(FMath::RoundToInt32(M.S.Drive.CarParts), 0, 15) : -1;
 	for (const nrg::Event& E : M.Events) if (E.Is(nrg::EOwn::RangeHit) && E.Who >= 0 && E.Who < 3) W->DownFor[E.Who] = 1.6f;
 	int32 Stands = 0;
@@ -66,7 +67,7 @@ void ANRTown::GrowHome(const nrg::Moment& M)
 	const bool bSafe = Desk == nrg::EDesk::Safe;
 	const int32 Dirty = TryDirty >= 0 ? TryDirty : bSafe ? Size(Purse.Dirty) : -1, Clean = TryDirty >= 0 ? TryClean : bSafe ? Size(Purse.Clean) : -1;
 	W->HomeShown = Home;
-	const int32 Things = Home + 10 * Wash + 100 * (Lift + 1) + 10000 * (Range >= 0) + 20000 * TryCell;
+	const int32 Things = Home + 10 * Wash + 100 * (Lift + 1) + 10000 * (Range >= 0) + 20000 * TryCell + 40000 * Comet;
 	if (Things != W->ThingsShown)
 	{
 		W->ThingsShown = Things;
@@ -75,7 +76,7 @@ void ANRTown::GrowHome(const nrg::Moment& M)
 			const FNRTownWork::FGrowPart& G = W->Grows[K];
 			const auto Since = [&G](int32 Now) { return G.bOnly ? Now == G.Step : Now >= G.Step; };
 			const bool bLift = Lift >= 0, bPart = bLift && (Lift >> G.Step & 1) != 0;
-			GrowParts[K]->SetVisibility(G.Group == TEXT('W') ? Since(Wash) : G.Group == TEXT('C') ? Since(TryCell) : G.Group == TEXT('L') ? bLift : G.Group == TEXT('P') ? bPart : G.Group == TEXT('T') ? bLift && !bPart : G.Group == TEXT('R') ? Since(Range >= 0) : Since(Home), true);
+			GrowParts[K]->SetVisibility(G.Group == TEXT('W') ? Since(Wash) : G.Group == TEXT('K') ? Since(Comet) : G.Group == TEXT('C') ? Since(TryCell) : G.Group == TEXT('L') ? bLift : G.Group == TEXT('P') ? bPart : G.Group == TEXT('T') ? bLift && !bPart : G.Group == TEXT('R') ? Since(Range >= 0) : Since(Home), true);
 		}
 		for (USceneComponent* P : PlateParts) P->SetVisibility(Range >= 0, true);
 	}

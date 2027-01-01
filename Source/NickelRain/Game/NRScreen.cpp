@@ -395,6 +395,7 @@ static TArray<TArray<FString>> Says;
 static FAutoConsoleCommand GoDesk(TEXT("nr.Desk"), TEXT("guns, tools, bench, or shut: a page with goods to look at; then: row number, page 1 or -1, work slot kind: the move of the bench"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("desk ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoOwn(TEXT("nr.Own"), TEXT("name value who, such as RankUp 3, MoneyIn 55, GoalDone 2 2, ShopFound 0 4: says what the rules will say"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { Says.Add(A); }));
 static FAutoConsoleCommand GoPurse(TEXT("nr.Purse"), TEXT("carried dirty clean name home business: numbers in place of those of the rules; without numbers the rules again"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("purse ") + FString::Join(A, TEXT(" ")); }));
+static FAutoConsoleCommand GoBare(TEXT("nr.Bare"), TEXT("1: no signs and words over the picture, for photographs"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("bare ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoPlaces(TEXT("nr.Places"), TEXT("1: the word of every place of the garage"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("places ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoArm(TEXT("nr.Arm"), TEXT("number 0 to 7: the rules give him this gun, loaded, until the next night"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("arm ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoPress(TEXT("nr.Press"), TEXT("name of a button of the menu, or pause"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { PressIt = FString::Join(A, TEXT(" ")); }));
@@ -469,10 +470,11 @@ void ANRScreen::Show(const nrg::Moment& M)
 		const nr::Drive& D = *G.World.Streets();
 		nr::Pt At{N(1), N(2)}, To = At + nr::Pt{0.f, 5.f};
 		const bool bNook = L[0] == TEXT("nook");
+		if (L[0] == TEXT("bare")) { W.Hud.bBare = N(1) > 0.f; return; }
 		if (L[0] == TEXT("places")) { W.Hud.bTryPlaces = N(1) > 0.f; return; }
 		if (L[0] == TEXT("purse"))
 		{
-			nrg::PurseShow& Q = W.Book.Try; Q = {}; W.Book.bTry = L.Num() > 1; NRLentPurse = W.Book.bTry ? &Q : nullptr; Q.Carried = N(1); Q.Dirty = N(2); Q.Clean = N(3); Q.Name = N(4); Q.Home = FMath::Max(1.f, N(5)); Q.Business = N(6);
+			nrg::PurseShow& Q = W.Book.Try; Q = {}; W.Book.bTry = L.Num() > 1; NRLentPurse = nrs::Cinema::Lent = W.Book.bTry ? &Q : nullptr; Q.Carried = N(1); Q.Dirty = N(2); Q.Clean = N(3); Q.Name = N(4); Q.Home = FMath::Max(1.f, N(5)); Q.Business = N(6);
 			const int32 R = nr::RankOf(int32(Q.Name)); Q.Rank = float(R); Q.RankFrom = float(nr::RankFrom[R - 1]); Q.RankTo = float(R < nr::RankCount ? nr::RankFrom[R] : nr::RankFrom[R - 1]);
 			Q.Bond[0] = 34.f; Q.Bond[1] = 12.f; Q.Bond[2] = -8.f; Q.Goal[0] = 2.f; Q.Goal[1] = 4.f; Q.Goal[2] = 9.f; Q.GoalDone[0] = 2.f; Q.GoalDone[2] = 1.f;
 			return;

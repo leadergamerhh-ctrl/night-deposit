@@ -14,7 +14,7 @@
 namespace nra
 {
 enum class EMusic : int { None = -1, Title, Calm, Tense, Warning, Assault, Pause, Chase, Paid, Lost, Count };
-enum class ESting : int { Mask, Loud, Bag, Down, Up, Page, Drill, Rise };
+enum class ESting : int { Mask, Loud, Bag, Down, Up, Page, Drill, Rise, Name };
 
 struct Dice { // the dice of the browser
 	uint32_t Seed = 1952u;
@@ -55,6 +55,8 @@ public:
 		case ESting::Down: { int I = 0; for (const int M : {57, 56, 55}) { N(P::Tbn, M, I * 0.67, I > 1 ? 3 : 0.6, 0.85, I > 1); ++I; } N(P::Floor, 0, 0, 1, 0.9); break; }
 		case ESting::Up: { int I = 0; for (const int M : {62, 65, 69, 74}) { N(I > 2 ? P::Tpt : P::TbnS, M, I * 0.33, I > 2 ? 1.6 : 0.3, 0.7); ++I; } break; }
 		case ESting::Rise: { int I = 0; for (const int M : {50, 57, 62, 65, 69, 74}) { N(I > 2 ? P::Tpt : P::Tbn, M, I * 0.33, 4.6 - I * 0.33, 0.55 + I * 0.08); ++I; } N(P::Floor, 0, 0, 1, 0.6); N(P::Crash, 0, 2, 6, 0.75); N(P::Bari, 38, 2, 3, 0.9); break; } // all lie, and one gets up: voice over voice, then the cymbal
+		case ESting::Name: { const struct { double B; double D; int M[3]; } Calls[] = {{0, .28, {57, 62, 65}}, {.67, .28, {57, 62, 65}}, {1, .9, {60, 64, 69}}, {2, 4.5, {62, 66, 74}}}; /* the city says his new name: twice short, once higher, and then the one bright chord of the whole night */
+			for (const auto& C : Calls) for (int K = 0; K < 3; ++K) N(C.D > .5 ? P::Tpt : P::TptS, C.M[K], C.B, C.D, .62 + .1 * C.B); for (const int M : {50, 57, 62, 66}) N(P::Tbn, M, 2, 4.5, .6); N(P::Bari, 38, 2, 4, .8); N(P::Floor, 0, 0, 1, .7); N(P::Floor, 0, 1, 1, .6); N(P::Crash, 0, 2, 7, .7); int I = 0; for (const int M : {74, 78, 81, 86}) N(P::Vibe, M, 2.5 + I++ * .33, 5, .5); break; }
 		case ESting::Page: { int I = 0; for (const int M : {64, 67, 71, 74, 78}) N(P::Vibe, M, I++ * 0.5, 6, 0.55); N(P::Mute, 73, 1, 4, 0.8); break; }
 		case ESting::Drill: { for (int I = 0; I < 6; ++I) N(I < 3 ? P::TbnS : P::TptS, Chords[Dm].Wide[I], 0, 0.3, 0.9); for (int I = 0; I < 6; ++I) N(I < 3 ? P::Tbn : P::Tpt, Chords[Dm].Wide[I], 0.64, 1.6, 0.9); N(P::Crash, 0, 0.64, 5, 0.7); break; }
 		}
