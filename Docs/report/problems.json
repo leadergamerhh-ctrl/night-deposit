@@ -1,5 +1,5 @@
 [
-{"id": "lastseconds", "what": "In the last seconds of a police chase you can shoot an officer and often still walk away free", "status": "open", "note": "Found by a tester on January 1. In repair, together with police who get in and out of their car again and again near the end."},
+{"id": "lastseconds", "what": "In the last seconds of a police chase you can shoot an officer and often still walk away free", "status": "fixed", "note": "Repaired on January 1 and passed by an independent tester: 444 of 444 caught."},
 {"id": "nohostage", "what": "When you start a job loud, the shop is empty: nobody to tie up, and no trade for an arrested partner", "status": "open", "note": "Found by a tester who played 369 nights. In repair: people who belong in the shop at night."},
 {"id": "loudhard", "what": "Loud alone is too hard on normal: the test player gets away in 48 of 100 jobs, the goal is 55", "status": "open", "note": "The older numbers were too good, because the test started with an open shop and the game does not. In repair."},
 {"id": "wave3", "what": "The third police wave is the easiest of the first three. It should be harder than the ones before", "status": "open", "note": "In repair."},
