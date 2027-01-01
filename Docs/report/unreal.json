@@ -14,17 +14,17 @@
  },
  {
   "id": "guns2",
-  "part": "Three more guns: Night Owl, Magistrate, Typist",
+  "part": "All ten new guns are in your hands",
   "status": "working",
-  "now": "Night Owl is a quiet pistol with an owl on its grip. Magistrate is a heavy revolver that breaks open to load. Typist is small and very fast, and its buttons are typewriter keys. All three can be held, aimed, fired and loaded. You can not buy them yet. The eight guns before them have eighty new pieces: silencers, barrels, sights, magazines and grips.",
-  "url": "/_blob/a8b6f9f8e5dff10a2b1e1abe7abe9e70"
+  "now": "The last three are made. Stevedore is a shotgun that loads itself from a small wooden crate. Ridgeback is a hunting rifle for far shots, one at a time. Foundry is a heavy machine rifle with 25 rounds. All ten can be held, aimed, loaded and carried. You can not buy the new ones yet, and nobody has listened to their sounds. At the workbench only the first eight guns take new pieces.",
+  "url": "/_blob/bee1bc898d506c96040e6ba0e378d834"
  },
  {
-  "id": "bench",
-  "part": "The workbench from close by",
-  "status": "working",
-  "now": "Your hands take the old piece off the gun and put a new one on. It works with all eight guns, and now you hear it too. Here the Riveter gets a drum with fifty rounds. Only testers can start the bench so far.",
-  "url": "/_blob/26b225de26c6485db3566a09a72cb14b"
+  "id": "cafe",
+  "part": "People in the cafe",
+  "status": "fixed",
+  "now": "The Comet cafe was empty. Now a man sits at the counter and a couple talks in the booth, at noon there are more. The waitress turns to the coffee urn from time to time: that is when you can reach into the till. Come in with a mask and a gun, and everybody puts their hands up. After closing time nobody is there.",
+  "url": "/_blob/b22d4d19c57b0d2dfd03efd1017aac47"
  },
  {
   "id": "work",
