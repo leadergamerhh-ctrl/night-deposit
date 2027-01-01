@@ -1,5 +1,12 @@
 [
  {
+  "id": "radio",
+  "part": "A radio and camera shop",
+  "status": "working",
+  "now": "Halloran Radio and Camera on Chandler Street is the third new shop. Six radios and twelve cameras stand in the window. Halloran waits behind the counter and a boy repairs a radio at the bench. At night one radio in the dark window still glows. Here you will buy your camera and the thing that taps a telephone. Like the other two, it comes into your game when the other chat has the rules ready.",
+  "url": "/_blob/e55e313d7ee9ffa8cb63394d0ea7925c"
+ },
+ {
   "id": "home",
   "part": "If they stop your car, your crew runs with the loot",
   "status": "working",
@@ -47,12 +54,5 @@
   "status": "working",
   "now": "All ten new guns can be held, aimed, loaded and carried. Since this morning the last six have pieces to put on at the workbench: barrels, sights, magazines and grips, 51 in all. The hunting rifle gets a telescope, but its glass is still black when you aim. You can not buy any of it yet.",
   "url": "/_blob/67337a4a492b399a8910b020767516fb"
- },
- {
-  "id": "cafe",
-  "part": "The cells of the police station",
-  "status": "working",
-  "now": "When the police catch you, you will wake up here. Three cells under the street, a corridor, and a desk with the keys and the bail book. New today: rain runs down the glass of your window. One brick in your wall is loose. Can you find it? So far you can only look around. Nobody sits at the desk yet, and it is silent.",
-  "url": "/_blob/886ec41087f7f298780839a90565f41d"
  }
 ]
