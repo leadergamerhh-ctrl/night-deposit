@@ -1,5 +1,12 @@
 [
  {
+  "id": "camera",
+  "part": "A camera and a telephone tap in your hands",
+  "status": "working",
+  "now": "You can hold a small camera in your hands, lift it to your eye and take a picture. The photo is real: it shows what stood in front of you, in grey, and then you turn the film. Behind Moreau's you can hang a small grey box on the telephone line and clip it on with both hands. In the phone booth you take the receiver and listen. There is also a sausage for the dog. You cannot use these in your game yet: that comes when the other chat has the rules ready. They make no sound yet.",
+  "url": "/_blob/eea1b3c4c846a1ddad5d790bd2d482b0"
+ },
+ {
   "id": "dogbox",
   "part": "A yard dog, a ticket booth and shut newsstands",
   "status": "working",
@@ -47,12 +54,5 @@
   "status": "working",
   "now": "After a job you will see one page: the money, how you share it with your crew, your name in Port Sorrow, your goals and what the crew thinks of you. A new name comes as a card on the screen. Every place in your garage says what you can do there, and the map shows the new shops with their hours. All of this was seen with test numbers only: the other chat connects the real money next. Nobody has listened to the new sounds yet.",
   "url": "/_blob/5edb052b9e14d07cfe91b2987aaf1be7"
- },
- {
-  "id": "mirror",
-  "part": "Three shops, and the page where you buy",
-  "status": "working",
-  "now": "The buying page reacts to your keys. You move up and down with the arrows, buy with Enter and leave with Escape. At the workbench the gun lies next to the list, and your hands put the piece on. All eight guns you can carry have their own picture now, taken from the real models. Prices are still only for testing: the other chat fills in the real ones next. Mouse and controller are not tried by hand yet.",
-  "url": "/_blob/f6d156a7fa10c7ee3c1f437dbde347f5"
  }
 ]
