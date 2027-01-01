@@ -6,13 +6,6 @@
   "now": "All the gun pieces are drawn: ten new ones for each of the eight guns, eighty in all. The shops where you buy them come next, as soon as the other chat has written their rules. Nobody has listened to the new sounds yet."
  },
  {
-  "id": "visit",
-  "part": "Visit the pawnshop by day",
-  "status": "done",
-  "now": "When the shop is open you can walk in as a customer and look around before you rob it. The door shows you the way out again.",
-  "url": "/_blob/330e187cc9321d6abd05f9615aaa64e7"
- },
- {
   "id": "hunt",
   "part": "The hunt and the hiding places",
   "status": "done",
@@ -23,7 +16,7 @@
   "id": "gate",
   "part": "Every night a little different",
   "status": "done",
-  "now": "I checked four nights in a row. Sometimes a laundry van blocks your car, sometimes a chain on the alley gate. The fur coats change places too. Each night the game showed the right things.",
+  "now": "I checked four nights in a row. Sometimes a laundry van blocks your car, sometimes a chain on the alley gate. The fur coats change places too. When the shop is open you can also walk in as a customer and look around first. It all worked.",
   "url": "/_blob/51d262612cf27825d28425666e885ad4"
  },
  {
@@ -39,6 +32,13 @@
   "status": "working",
   "now": "Your hands take the old piece off the gun and put a new one on. It works with all eight guns, and now you hear it too. Here the Riveter gets a drum with fifty rounds. Only testers can start the bench so far.",
   "url": "/_blob/26b225de26c6485db3566a09a72cb14b"
+ },
+ {
+  "id": "crew",
+  "part": "The crew looks better from close by",
+  "status": "fixed",
+  "now": "Hair has real strands now. Eyes look like eyes, and shoes look like leather instead of silver. The police also stop shouting at you in the pauses when nobody is there.",
+  "url": "/_blob/08de3d7cc4a2de872933b9fe78be0043"
  },
  {
   "id": "fixes",
