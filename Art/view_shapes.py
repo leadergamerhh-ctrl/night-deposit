@@ -58,7 +58,7 @@ def boards():
     """The signs of the way as Unreal gets them (SM_Way_*): what hangs together is one board. And what the rules leave out of the things on the street, from the height on where they stop knowing them."""
     man = MAN; b = P0["bounds"]; out = []
     for t in drawn.plan.signs(P0, man):
-        if t["move"] or t["n"] in ("SM_Way_Corners", "SM_Way_Chalk"): continue     # far roofs, and chalk flat on a wall
+        if t["move"] or t["n"] in ("SM_Way_Corners", "SM_Way_Chalk") or t["n"].startswith("SM_Bill_"): continue     # far roofs, and chalk and paper flat on a wall
         T = model(t["n"]) + np.array([t["x"], t["y"], t["z"]], np.float32); G = []
         for q in T[(T[:, :, 2].max(1) > Z0) & (T[:, :, 2].min(1) < Z1)]:
             g, lo, hi, rest = [q], q.min(0) - .15, q.max(0) + .15, []

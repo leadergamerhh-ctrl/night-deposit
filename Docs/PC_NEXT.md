@@ -114,6 +114,8 @@ When this is done, "Phase 4, step 2" below: its first point for you, the bench o
 - **4:50 am, the next work.** All five points are on `main` and pass here; the garage that grows and the two kinds of money are just what the owner asked for. The sizes you need in the rules stand in `Docs/PHASE4_STEP2.md` (last section) and come with the split. Until then, in this order, push after each with one picture:
   1. Parts on the driven car, step 2 of the garage and the trunk: **done and on `main`, very good**, as are the alleys and the five bills.
   2. **The next three guns, models and hands only** (approved, `Docs/JOB_SPEC.md` line 208): *Night Owl* pistol with a silencer, *Magistrate* heavy revolver, *Typist* small machine pistol. As you made the first four: five pieces each, own shapes, reload, sights. They are for step 3.
+  - **Chase repair 4 is on `main`** (7b3bb71): build it with the next round; nobody goes free by shooting an officer in the last seconds, no officer hops out and in.
+  - **After new pieces on walls, please run `trial_check` and `game_check` too** if you can, or say so in the notes: the big bills were 4 cm of paper, but `view_shapes.py` made them 70 cm thick for the camera. Repaired here (`SM_Bill_*` belongs to the wall).
   When the repair of the loud job is on `main` (watch for the commit), it comes before all of this: build, 16 tests, and one whole loud job.
 - To stand the town up again: `nr_game.run(('town',))` or `-ExecutePythonScript=nr_game.py`, not `nr_town.py`.
 
