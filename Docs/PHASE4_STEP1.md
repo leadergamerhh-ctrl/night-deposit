@@ -10,23 +10,23 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 | 1 | Drill never the goal while there is work | done | `Goal` JobPeople, small steps `EStep` JobPlan. Longest time with nothing to do in the limits of `job_sim`: section 2 |
 | 2 | Break the wave by fighting | done | `EndWave`, `Fell` JobPolice. A wave breaks when 80 % of it has fallen, from 14 s on (`NerveLeast`); `Front.Nerve` is full in that moment and not before. The next pause is not longer for it (repair 2): he is paid, and the next wave comes sooner. Waves last about 14 to 35 s now, before every one lasted 30 |
 | 3 | One new problem in each wave, lineman | done | `Compose` JobPolice: riot, gasser, marksman, Bulldog. The gasser comes among the first four of wave 2, throws at who has stayed 4 s in one place, and when he falls before that one more comes. Lineman after 10 s |
-| 4 | Hits stop people | done | `HurtCop` JobPolice:256 |
+| 4 | Hits stop people | done | `HurtCop` JobPolice |
 | 5 | Crew helps by itself | done | `ThinkMate` JobCrew. Bulldog down in 10.3 s on average, 13.3 s at most (24 fights, before the last balance) |
-| 6 | The captain telephones | done | `Trade`, `CanTrade`, `TradeNow` JobPolice and JobPeople. It rings only when a trade is possible; in the last push once more (repair 3) |
-| 7 | Last push | done | `StepWaves` JobPolice. On easy it begins with the first bag in the car when three are packed, else it was over after 7 s |
-| 8 | Car called at half the drill | done | JobPeople:64, `CallCar` JobPolice:95 |
+| 6 | The captain telephones | done | `Trade`, `CanTrade`, `TradeNow` JobPolice and JobPeople. It rings only when a trade is possible; in the last push once more (repair 3). After a quiet start the watchman is the hostage, tied up before or after the alarm, also with the line cut, and whoever is given back walks out (`LetGo`, repair 5) |
+| 7 | Last push | done | `StepWaves` JobPolice. It begins with the page, the open or nearly open safe (`NearlyOpen`), or without a drill with the first bag in the car; on easy the bags within reach count and the car is at most 15 s away |
+| 8 | Car called at half the drill | done | `StepDrill` JobPeople, `CallCar` JobPolice |
 | 9 | Slide, climb, lean | done | `StepLegs` JobPlayer:11 |
-| 10 | Ammunition and courage | done | JobPlayer:266, JobPolice:79 |
-| 11 | Arrest is not the end alone | done | `Standing` JobCrew. Every lost job has a reason, `ELoss` with its words in `Losses` (NRJobTypes.h): `JobResult::Why`, the Value of the cue `JobLost`, `why` in `ResultJson`. After he is helped up nobody fires at him for 2.5 s unless he shoots first (`UpBreath`). New: when all four lie, one of the crew gets up by himself, once in a job, not on hard (`Job::LastOne`) |
+| 10 | Ammunition and courage | done | JobPlayer, `StepWaves` JobPolice |
+| 11 | Arrest is not the end alone | done | `Standing` JobCrew. Every lost job has a reason, `ELoss` with its words in `Losses` (NRJobTypes.h): `JobResult::Why`, the Value of the cue `JobLost`, `why` in `ResultJson`. After he is helped up nobody fires at him for 2.5 s unless he shoots first (`UpBreath`). New: when all four lie, one of the crew gets up by himself, once in a job, not on hard (`Job::LastOne`). Who sat in handcuffs to the end reads why nobody was given back for him (`NoTrade`, repair 5) |
 | 12 | Specialists announce themselves | rules done | `Siege.MayAct` JobPolice: 1.5 s from the call-out to the first act, `SpecialActs`. Own sounds and the dip of the music: GD, to be heard on the PC |
 | 13 | Loud pays | done | 15 % for each wave survived, up to 60 % (easy 8 and 32, repair 3) |
 | 14 | Five things change with the seed | done | `JobPlan::Begin`: furs in 4 pairs of places, lever in 2, side of the car, first attack, marksman. `Flow::Again` keeps the seed |
 | 15 | Clear the way for the car | done | `Twist.Bar` JobPlan: a van to roll (3 s), a chained gate to cut (4 s), or nothing. After 25 s the crew does it |
 | 16 | Squads from one side | done | Side for 20 s, `SquadTurns` 3 s ahead, two sides only from wave 3: `front_tests` |
-| 17 | Quiet work counts | done | Crew inside at most 1.7 s after the alarm, guns full at most 6.7 s: `plan_tests` |
+| 17 | Quiet work counts | done | Crew inside at most 1.7 s after the alarm when he stays inside (on hard later than 8 s in 40 of 200 jobs in which he ran out to them), guns full at most 6.7 s: `plan_tests` |
 | 18 | First trespass: walked out | done | `Plan.Staff` JobPlan: 6 s warning, then alarm and a known face |
 | 19 | Recoil you can learn | done | `KickPath` Guns:40 |
-| 20 | Doctor's bag gives back a down | done | `UseDoctor` JobPlayer:351 |
+| 20 | Doctor's bag gives back a down | done | `UseDoctor` JobPlayer |
 
 ## 2. Numbers after the join (test players)
 **Jobs after repair 3** (test players; loud plans begin as the game does). `LIMITS=1 bash Tests/run.sh` measures the seeds from 80000. In brackets the rules before repair 3 with the same start.
@@ -100,7 +100,7 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 | home with the loot | Delivered, before the newspaper | never | 9, 4 s |
 
   An event whose moment is not calm within 4 s is dropped, not saved up. While one runs in a job the clocks of the police stand: no wave, no car, no bleeding goes on. Hold use 0.6 s skips; a shot at him ends it at once. A test asks `World` that no eye of a shot stands in a wall or behind one.
-- *Flow:* `Flow::DrillTime` still tells the screen 110, 150 and 190 s, the rules have 180, 240 and 250 (`Bit.Seconds`): take it from there. Save: hour, day and seen sequences are in already, old saves open (tested).
+- *Flow:* `Flow::DrillTime` takes `Bit.Seconds` of the rules. Save: hour, day and seen sequences are in already, old saves open (tested).
 
 **BOTS**
 - Test players learn what is new: the way of the car, hiding, shaking off, telling a visit from a job. They know only what a player sees. Style "attacks police" for hunts.
@@ -130,3 +130,4 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 - **Repair 3, the hunt:** a hunt ends at the latest about 281, 314 or 348 s after it began when he does not strike, whoever is after him; `World::Path` finds the way through gaps narrower than its squares (`Narrow`), so the corner in the hotel's lobby needs no change of the model; `World::Nearby` gives the nearest place to who finds no way; men get out of a police car that has not got on for 3 s within 30 m of him. `hunt_sim --circle` runs circles on all levels.
 - **Repair 4, the end of a hunt:** men get out of a police car only while nobody calls them back (`Pursuit::Lets()`) and not far outside the circle; who has just given him up lets his mask pass for 45 s (`Walker::Grace`).
 - **Repair 3, the loud job:** `JobSetup::bLoudStart` is the start of the loud plan: shop shut, clerk and late customers inside, he stands at `jobmap::LoudFrom`. `EStep` has grown by `Shout` and `Swap`, `ELoss` by six reasons. `Job::Goal()` is the sign with a memory, `Job::Want()` the bare choice of the moment: whoever shows something takes `Goal()`. The first wave comes 30 s later on normal (6 on hard) once the drill of a loud start runs (`LoudHead`). Waves rise by `WaveFirst` and `WaveRise`. On easy the last push sends more men (`PushMore` 3), so staying for everything is a risk. `Front::StepOut` sends two patrolmen to the front when nobody is to be seen. `CopDamage` 1.27 easy, 1.38 normal, 0.91 hard (before the factor of the wave).
+- **Repair 5, after the fourth testers:** (1) `Job::CanTie` and `Cop::bOut`: a watchman who was struck down in the quiet part can still be tied up when it is loud, and counts as somebody to trade; `EStep::Swap` and the offer beside him know tied policemen too. (2) `ECop::Leave` and `Job::LetGo`: who is traded gets up and walks out through the door, nobody shoots at him, he cannot be hit. (3) A partner on the floor comes before "Clear the way" and "Police where the car stops". (4) With eight bags loaded he is sent to the car only when it is there. (5) The sign leaves a bag that somebody else has taken. (6) `ELoss` has grown by `NoWatchman`, `HeldOut`, `AllTraded`, chosen by `Job::NoTrade`; "Arrested, and they will not trade" is now "The captain would not trade".

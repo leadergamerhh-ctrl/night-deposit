@@ -110,14 +110,17 @@ static void Why() { // whoever loses is told why, once, and in words
 	for (int K = 1; K < int(ELoss::Count); ++K) { T(Losses[K].Head[0] && Losses[K].Hint[0] && Losses[K].Paper[0]); T(std::string(Losses[K].Head).size() < 34); }
 	const auto Ends = [&](const std::function<void(Job&)>& Set, bool bCrew) { auto J = Start(5, EHardness::Normal, {1.9f, 7.8f}, bCrew); J->Cops.clear(); J->LastFor = 0.f; J->bLastOne = true; Set(*J); int Told = 0, V = -1; for (int K = 0; K < 30 * 90 && !J->Over(); ++K) { J->Cops.clear(); J->Queue.clear(); J->Phase = EWave::Pause; J->PhaseLeft = 30.f; J->Tick(Dt); for (const JobCue& Q : J->Cues) if (Q.What == EJobCue::JobLost) ++Told, V = int(Q.Value); J->Cues.clear(); } T(J->Over()); T(Told == 1); T(V == int(J->Result.Why)); T(J->ResultJson().find("\"why\":" + std::to_string(V)) != std::string::npos); return J->Result.Why; };
 	const auto Take = [](Job& J) { J.Me.bDown = false; J.Me.bTaken = true; J.TakenFor = 0.f; };
-	T(Ends([](Job& J) { J.Me.Downs = 9; J.DropMe(); }, false) == ELoss::PartnersTaken);
+	T(Ends([](Job& J) { J.Setup.bLoudStart = true; J.Me.Downs = 9; J.DropMe(); }, false) == ELoss::PartnersTaken); T(Ends([](Job& J) { J.Me.Downs = 9; J.DropMe(); }, false) == ELoss::NoWatchman); // after a quiet start there was nobody to tie up but the watchman
 	T(Ends([](Job& J) { for (Mate& M : J.Crew) M.Task = EMate::Follow, M.Health = 0.f, M.DownLeft = 0.5f; J.Me.Downs = 9; J.DropMe(); }, false) == ELoss::PartnersDown);
 	for (const auto& [Kind, Why_] : {std::pair{EKind::Patrolman, ELoss::NobodyUp}, std::pair{EKind::Bulldog, ELoss::ToBulldog}, std::pair{EKind::Marksman, ELoss::ToMarksman}}) { const EKind By = Kind; T(Ends([&](Job& J) { Cop& C = J.AddCop(By, J.W.Nearest({1.f, 4.f}), 0); J.Me.Downs = 9; for (int K = 0; K < 9 && !J.Me.bDown; ++K) J.HurtMe(90.f, C.Id, C.At); for (Mate& M : J.Crew) M.Health = 0.f, M.DownLeft = 0.5f; }, true) == Why_); }
 	T(Ends([](Job& J) { J.Me.Downs = 9; J.Me.Health = 0.5f; Puff G; G.At = J.Me.At; G.Radius = 2.6f; G.Left = 9.f; J.Gas.push_back(G); for (int K = 0; K < 90 && !J.Me.bDown; ++K) { J.Cops.clear(); J.Tick(Dt); } J.Cues.clear(); for (Mate& M : J.Crew) M.Health = 0.f, M.DownLeft = 0.5f; }, true) == ELoss::Gassed);
 	T(Ends([](Job& J) { J.Me.At = J.Me.Last = J.W.Nearest({12.f, -6.f}); J.Me.Downs = 9; J.DropMe(); for (Mate& M : J.Crew) M.Health = 0.f, M.DownLeft = 0.5f; }, true) == ELoss::AloneOutside);
 	T(Ends([&](Job& J) { for (Mate& M : J.Crew) M.Task = EMate::Arrested; Take(J); }, false) == ELoss::NobodyUp);
-	T(Ends([&](Job& J) { Take(J); }, true) == ELoss::NoHostage);
+	T(Ends([&](Job& J) { J.Setup.bLoudStart = true; Take(J); }, true) == ELoss::NoHostage); T(Ends([&](Job& J) { Take(J); }, true) == ELoss::NoWatchman);
 	T(Ends([&](Job& J) { Take(J); J.bCivHurt = true; }, true) == ELoss::CivilianHurt);
+	T(Ends([](Job& J) { J.Setup.bLoudStart = J.bCivHurt = true; J.Me.Downs = 9; J.DropMe(); }, false) == ELoss::CivilianHurt); /* partners in handcuffs, and why nobody came back for a hostage */
+	T(Ends([](Job& J) { J.Setup.bLoudStart = true; J.MostHeld = 2; J.Me.Downs = 9; J.DropMe(); }, false) == ELoss::AllTraded);
+	T(Ends([](Job& J) { J.Setup.bLoudStart = true; Civ V; V.Id = 950; V.At = J.W.Nearest({1.f, 4.f}); V.Task = ECiv::Tied; J.Civs.push_back(V); J.Me.Downs = 9; J.DropMe(); }, false) == ELoss::HeldOut);
 	T(Ends([&](Job& J) { Take(J); J.bTradedMe = true; }, true) == ELoss::SecondArrest);
 	{ auto J = Start(5, EHardness::Normal, {1.9f, 7.8f}); J->Stage = EJobStage::Getaway; J->GetawayLost(); T(J->Result.Why == ELoss::OnTheWay); }
 	{ auto J = Start(5, EHardness::Normal, {1.9f, 7.8f}, true); J->DropMe(); T(J->Helpers() == 3); T(std::string(J->DownSay()).find("Somebody is coming") != std::string::npos); for (Mate& M : J->Crew) M.Task = EMate::Arrested; T(J->Helpers() == 0); J->bLastOne = true; T(std::string(J->DownSay()) == "Nobody is left standing."); }

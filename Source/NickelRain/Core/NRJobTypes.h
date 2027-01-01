@@ -105,12 +105,12 @@ struct Hero {
 	Motion Go;                              // working space of the movement, NRGuns.h
 };
 
-enum class ELoss : uint8_t { None, NobodyUp, NoHostage, CivilianHurt, SecondArrest, OnTheWay, Gassed, ToBulldog, ToMarksman, AloneOutside, PartnersDown, PartnersTaken, Count }; // why a job was lost: JobResult::Why, and the Value of the JobLost cue
+enum class ELoss : uint8_t { None, NobodyUp, NoHostage, CivilianHurt, SecondArrest, OnTheWay, Gassed, ToBulldog, ToMarksman, AloneOutside, PartnersDown, PartnersTaken, NoWatchman, HeldOut, AllTraded, Count }; // why a job was lost: JobResult::Why, and the Value of the JobLost cue
 struct LossWords { const char* Head; const char* Hint; const char* Paper; };                                // Head: the banner of the last seconds. Hint: one thing to do better. Paper: the first line of the newspaper
 constexpr LossWords Losses[] = {{"", "", ""},
 	{"Nobody is left standing", "Stay close to your partners, so that one of you can always help the others up.", "All four went down at Moreau's Loans on Canal Street, and nobody was left to help the others up."},
 	{"Arrested, and nobody to trade", "Tie up a customer early. The police give one of you back for a hostage.", "One of the four was led out of Moreau's Loans in handcuffs. The gang had no hostage to offer for him."},
-	{"Arrested, and they will not trade", "Nobody trades with people who hurt customers. Keep them out of the fire.", "After a customer was hurt at Moreau's Loans, the captain hung up the telephone and sent his men in."},
+	{"The captain would not trade", "Nobody trades with people who hurt customers. Keep them out of the fire.", "After a customer was hurt at Moreau's Loans, the captain hung up the telephone and sent his men in."},
 	{"Arrested a second time", "They trade for you only once in a night. Take cover before your armour is gone.", "The captain let one of them go for a hostage, once. The second time he kept him."},
 	{"Caught on the way home", "Get out of their sight first. Then drive to the garage.", "They got away from Moreau's Loans, but not across the city. A patrol stopped them before they were home."},
 	{"The gas got you", "They throw it at whoever stays in one place. Move to the other side of the shop when you hear the hiss.", "Gas filled Moreau's Loans on Canal Street. When it cleared, the four lay on the floor."},
@@ -118,7 +118,10 @@ constexpr LossWords Losses[] = {{"", "", ""},
 	{"The marksman got you", "His rifle glints before it fires. Step away from the window when you see it.", "A single shot from across the street ended the robbery of Moreau's Loans."},
 	{"Alone in the street", "Nobody could reach you out there. Go out in a pause, or order your partners to come along.", "One of the robbers ran out into Canal Street alone. His friends could not get to him."},
 	{"Your partners fell first", "Help them up as soon as they call. One of you on the floor is a small thing, three are the end.", "One after the other went down in Moreau's Loans, and the last of the four stood alone."},
-	{"Your partners were in handcuffs", "Tie up two people at the start. The captain gives you a partner back for each of them.", "The police led the gang out of Moreau's Loans one by one, until only one was left to fight."}};
+	{"Your partners were in handcuffs", "Tie up two people at the start. The captain gives you a partner back for each of them.", "The police led the gang out of Moreau's Loans one by one, until only one was left to fight."},
+	{"Nobody to trade for you", "Strike the watchman down and tie him up. The captain gives you one of yours back for him.", "The gang came quietly to Moreau's Loans and left in handcuffs. They had nobody to offer the captain."},
+	{"Your partners were in handcuffs", "You still had a hostage. Hold out until the wave is over, then the captain gives you a partner back.", "The captain did not have to trade. He only had to wait for the last of them at Moreau's Loans."},
+	{"Your partners were in handcuffs", "You had given every hostage away. Keep one of them for the end.", "When the last hostage had left Moreau's Loans, the captain had no reason to wait any longer."}};
 static_assert(sizeof(Losses) / sizeof(Losses[0]) == size_t(ELoss::Count));
 
 struct JobResult {

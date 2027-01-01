@@ -135,7 +135,8 @@ public:
 	void OpenRoom();                              // right after the constructor, with Setup.bGray
 
 	// ---- everything below is the machinery; tests may look ----
-	static bool Fights(const Cop& C) { return C.bUp && !C.bLeft && C.Task != ECop::Surrender; }
+	static bool Fights(const Cop& C) { return C.bUp && !C.bLeft && C.Task != ECop::Surrender && C.Task != ECop::Leave; }
+	static bool CanTie(const Cop& C) { return !C.bTied && !C.bLeft && (C.bUp ? C.Task == ECop::Surrender : C.bOut); } // he has given up, or lies there since the quiet part
 	bool WatchmanUp() const { for (const Guard& G : H.Guards) if (G.Up()) return true; return false; }
 	bool ThiefUp(int I) const { return I == 0 ? !Me.bDown && !Me.bTaken : Crew[I - 1].Up() && Crew[I - 1].Task != EMate::InCar && (Loud() || bCrewIn); }
 	Pt ThiefAt(int I) const { return I == 0 ? Me.At + Pt{std::cos(Me.Yaw), std::sin(Me.Yaw)} * Me.Lean : Crew[I - 1].At; }
@@ -173,12 +174,13 @@ private:
 	static void SetPose(Body& B, EPose P) { if (B.Pose != P) { B.Pose = P; B.PoseTime = 0.f; } }
 	bool GetPath(Pt A, Pt B, std::vector<Pt>& Out);
 	bool WalkOn(Body& B, std::vector<Pt>& Path, float Speed, float Dt);
+	void LetGo(Cop& C, float Dt);
 	void Apart(float Dt);
 	void Rescue(float D); Pt Way(Pt P) const; Pt LastGood; float LostFor = 0.f, AtHome = 0.f, LookIn = 0.f; size_t Asked = 0; bool WasOpen[3] = {}; float OpenedAt[3] = {-9.f, -9.f, -9.f}; // LastGood: where the player last stood well. OpenedAt: when somebody else opened an inner door
 	void Around(float D); float Press = 0.f; // how long he has leaned on a friend or a customer who stands in his way
 	static void TurnTo(Body& B, Pt Dir, float Step);
 	bool Quietly() const { return Stage == EJobStage::Quiet || Stage == EJobStage::Look; }
-	void Lose(ELoss Why); ELoss Reason() const; ELoss FellTo = ELoss::NobodyUp; int HitBy = 0; // Reason: why nobody can go on. FellTo: what brought him down last. HitBy: who hit him last, -2 the gas
+	void Lose(ELoss Why); ELoss Reason() const; ELoss NoTrade(ELoss Never) const; int MostHeld = 0; ELoss FellTo = ELoss::NobodyUp; int HitBy = 0; // Reason: why nobody can go on. FellTo: what brought him down last. HitBy: who hit him last, -2 the gas
 	void Ears(Pt At, float Loud, int Who);
 	// player, NRJobPlayer.h
 	void StepMe(float Dt);

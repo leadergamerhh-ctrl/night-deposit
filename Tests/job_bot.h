@@ -154,7 +154,7 @@ private:
 		if (J.Bit.State == EDrill::NoPower && !M.Bag && (J.Bit.Fixed < -3.f || Me().Dist(J.H.Map.Fuse()) < 4.f)) { const Pt Box = J.H.Map.Fuse(); Doing = "power"; Work(EDo::Lever, Box, Box + Norm(Box - Pt{0.f, 9.f}) * 0.4f, Dt); return; }
 		if (J.Bit.State == EDrill::Jammed && !J.Crew[2].Up() && !M.Bag) { Doing = "fixing"; Work(EDo::FixDrill, Safe, Safe + Pt{0.f, 0.5f}, Dt); return; }
 		if (M.Bag) { Carry(Dt); return; }
-		PhoneFor = J.bPhone ? PhoneFor + Dt : 0.f; if (Step_ == EStep::Swap && !bHot && StepFor > 2.f) { Doing = "trading"; Work(EDo::Trade, J.W.Nearest(J.Twist.TaskAt), J.Twist.TaskAt, Dt, 0.9f); return; }
+		PhoneFor = J.bPhone ? PhoneFor + Dt : 0.f; if (Step_ == EStep::Swap && (!bHot || (J.OneTaken() && bIn)) && StepFor > (Level ? 0.5f : 2.f)) { Doing = "trading"; Work(EDo::Trade, J.W.Nearest(J.Twist.TaskAt), J.Twist.TaskAt, Dt, 0.9f); return; }
 		if (J.TradeNow() && !J.H.bLineCut && (!bHot || (J.OneTaken() && bIn)) && PhoneFor > (Level ? 0.5f : 4.f)) { Doing = "telephone"; Work(EDo::Trade, J.W.Nearest(ToPt(pawnshop::ShopPhone) + Pt{-0.75f, -0.35f}), ToPt(pawnshop::ShopPhone), Dt); return; }
 		if ((Style == EStyle::Rush || Style == EStyle::NoDrill || J.SecondsLoud() > 900) && J.Car == ECarState::None && OrderIn <= 0.f) { OrderIn = 5.f; J.Order(EOrder::Car); }
 		if (J.H.bSafeOpened && J.BagsLeft() > 0 && SafeLeft()) { Doing = "emptying the safe"; Work(EDo::TakeSafe, Safe, Safe + Pt{0.f, 0.5f}, Dt); return; }

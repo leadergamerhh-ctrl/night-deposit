@@ -1,5 +1,8 @@
 [
 {"id": "ue_title", "title": "The title screen in Unreal", "note": "The real game on your PC, not retouched.", "hero": 1, "url": "/_blob/ef91dc4e23e59e829fc97ce964044cca"},
+{"id": "ue_loudjob", "title": "A whole loud job, played in Unreal", "note": "Real pictures from your PC, January 1: the test player robs the pawnshop and drives home with the money.", "url": "/_blob/8100adb3a3161cd8d6f758175b0fa8a8"},
+{"id": "ue_gunparts", "title": "Parts for the new guns at the workbench", "note": "51 new parts: barrels, sights, magazines, grips and stocks. Real pictures from your PC, January 1.", "url": "/_blob/7608191d85806336148f878660c901a5"},
+{"id": "ue_disguises", "title": "Four of the five disguises", "note": "Watchman, telephone man, policeman and a second coat. The waiter still needs a better apron.", "url": "/_blob/6e911cc8b4ba8bfed5e763c28faa9e65"},
 {"id": "r9_car", "title": "Your car waits for you", "note": "Real Unreal picture from your PC, December 31: parked at the shop, back from the café on foot.", "url": "/_blob/796418e38ae555ffc01d47692693631b"},
 {"id": "r8_arrest", "title": "The arrest", "note": "Real Unreal picture from your PC, December 31: two officers, side by side.", "url": "/_blob/5f9765676b4a413606f1a2f394f14440"},
 {"id": "ue_street", "title": "The street in front of Moreau's", "note": "Real Unreal picture, in the light you kept.", "url": "/_blob/a8abe7fdbf56d9affc63c6876f401219"},
