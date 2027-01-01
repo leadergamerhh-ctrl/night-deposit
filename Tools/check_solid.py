@@ -42,9 +42,10 @@ def triangles(path):
     return np.concatenate(out).astype(np.float32)
 
 
-def write(folder):
+def write(folder, when="Open"):
     M = plan.made()["meshes"]; d = plan.load(); T = [t for t in plan.town(d, M) + plan.signs(d, plan.made()) if t["n"] in M and t["n"] not in ALIVE]
     T += [dict(plan.put(e["n"], e["x"], e["y"], e["z"], e["yaw"]), shop=1) for e in plan.shop() if e["n"] in M and not e["move"]]     # doors and drawers move: the rules know where they stand
+    T += [t for t in plan.stores(plan.made()) if t["when"] == when]     # the three shops of step 2, as they are at that hour
     lib, names, bad = {}, [], 0
     with open(folder + "/town.bin", "wb") as f:
         for i, t in enumerate(T):
@@ -60,6 +61,9 @@ def write(folder):
 
 if __name__ == "__main__":
     old = subprocess.run([sys.executable, ROOT + "/Art/view_shapes.py", "check"], capture_output=True, text=True); print((old.stdout.strip() or old.stderr.strip()).splitlines()[-1])     # new art does not slip past the eye
-    own = tempfile.mkdtemp(prefix="nr_solid_") if len(sys.argv) < 2 else sys.argv[1]; os.makedirs(own, exist_ok=True); bad = write(own); src = ROOT + "/Source/NickelRain"
+    own = tempfile.mkdtemp(prefix="nr_solid_") if len(sys.argv) < 2 else sys.argv[1]; src = ROOT + "/Source/NickelRain"; hours = ("Open", "Shut"); bad = 0
+    for w in hours: os.makedirs(f"{own}/{w}", exist_ok=True); bad += write(f"{own}/{w}", w)
     subprocess.run([os.environ.get("CXX", "g++"), "-std=c++20", "-O2", "-Wall", "-Wextra", "-Wno-misleading-indentation", "-DNR_SOLID_CHECK", f"-I{src}", f"{src}/Tests/solid_check.cpp", "-o", own + "/solid_check"], check=True)
-    end = subprocess.run([own + "/solid_check", own]).returncode; os.remove(own + "/town.bin"); sys.exit(bool(bad or end or old.returncode))
+    runs = [subprocess.Popen([own + "/solid_check", f"{own}/{w}"], stdout=subprocess.PIPE, text=True) for w in hours]; said = [r.communicate()[0] for r in runs]; end = any(r.returncode for r in runs)     # side by side
+    for w, t in zip(hours, said): print("the shops", w.lower()); print(t.strip()); os.remove(f"{own}/{w}/town.bin")
+    print("ALL PASSED: with the shops open and shut" if not (bad or end or old.returncode) else "NOT PASSED"); sys.exit(bool(bad or end or old.returncode))
