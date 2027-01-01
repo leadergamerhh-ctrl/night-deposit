@@ -55,6 +55,7 @@ struct JobTune {
 		if (H == EHardness::Hard) { T.DrillTime = 250.f; T.LoudHead = 6.f; T.Jams = 3; T.WaveBase = 14; T.CarAfter = 108.f; T.CopDamage = 0.91f; T.CopHealth = 1.f; T.FirstExtra = 14; T.CopError = 0.85f; T.CopReact = 0.85f; T.LiveShooters = 6; T.PayScale = 1.5f; T.NoPage = 0.4f; T.CivInside = 4; T.CivStreet = 5; T.SpawnGap = 2.f; T.Specials = 2; T.MateDamage = 0.52f; T.Assault = 55.f; T.FirstWave = 44.f; T.LastWait = 0.f; T.Pause = 17.f; T.WaveFirst = 0.7f; T.WaveRise = 0.14f; }
 		return T;
 	}
+	static JobTune ForRank(EHardness H, int Rank) { (void)Rank; return For(H); } // BOTS: the police grow with his name. Rank 0: none, as For
 };
 
 } // namespace nr

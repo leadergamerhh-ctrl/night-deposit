@@ -31,7 +31,8 @@ inline Pt Blend(Pt A, Pt B, float T) { return A + (B - A) * T; }
 	X(OfficerAims) X(OfficerFires) X(CrewFires) X(OfficerOut) X(BoxedIn) X(ForcedOut) X(Arrested) X(NotWhileSeen) X(Delivered) X(SignalChange) \
 	X(ScoreStart) X(EyesAway) X(EyesBack) X(ScoreTake) X(ScoreDone) X(ScoreFailed) X(TruckStops) X(TruckLeaves) \
 	X(PhoneRings) X(PhoneAnswered) X(Honk) X(TwoKnocks) X(ClockChimes) X(MysteryStep) X(MysteryWrong) X(SecretFound) \
-	X(HuntStage) X(NearlyFree) X(HuntOver) X(HideIn) X(HideOut) X(HideChecked) X(HideFound) X(CarForgotten) X(CarKnown) X(Surrounded)
+	X(HuntStage) X(NearlyFree) X(HuntOver) X(HideIn) X(HideOut) X(HideChecked) X(HideFound) X(CarForgotten) X(CarKnown) X(Surrounded) \
+	X(PocketFull) X(PocketEmpty)
 #define X(N) N,
 enum class EDriveCue : int { NR_DRIVE_CUES(X) Count };
 #undef X
@@ -260,6 +261,7 @@ public:
 	bool bRain = true, bTrain = false, bCrewAboard = false, bDispatch = true, bRoadblockExpected = false; // bDispatch off: no squad cars, and neither patrol cars nor patrolmen join in: NRJob.h sends its own police
 	float Clock = 0.f, Alpha = 1.f, Wet = 1.f;
 	bool bShutScore[4] = {};                     // stores that nobody can rob at this hour: open to customers. The flow of the game sets them from the clock of the city
+	uint32_t CarParts = 0; float Pocket = 0.f;   // phase 4, step 2, STREET: bits of ECarPart on his own car; dollars in his pocket until he is home (Road::Carried)
 	int Heat = 0; float Known = 0.f, Unseen = 99.f, Cool = 0.f; bool bSeen = false, bNewFace = false; Pt LastSeen, LastV;
 	EGetaway Getaway = EGetaway::None; Pt Hideout{-90.f, 24.f}, HideoutFace{1.f, 0.f}; float Boxed = 0.f, AtHome = 0.f, Entering = 0.f, Leaving = 0.f, ChaseFor = 0.f, Indoors = 0.f; int EnterCar = -1, LostBags = 0, Carried = 0;
 	std::vector<Track> Rails;                    // tram rails; none in the district so far

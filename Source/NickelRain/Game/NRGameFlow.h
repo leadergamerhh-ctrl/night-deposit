@@ -5,16 +5,14 @@
 //
 // The menus themselves are drawn by the screen (NRScreen). It reads Keys.Pick and calls the functions under "what a menu may do".
 #pragma once
-#include "Game/NRGameHome.h"
+#include "Game/NRGameShop.h"
 #include "Game/NRGameView.h"
 #include <functional>
 
 namespace nrg {
 
 enum class EScreen : uint8_t { Opening, Title, Board, Job, Roam, News };
-enum class ENear : uint8_t { None, Shop, Home, Bed, Store, Shut }; // where the free walk offers more. Shop: Moreau's at night, a job begins here. Home: the table of the garage, a job is planned. Bed: he can sleep, Flow::BedTo tells until when. Store: Moreau's by day, he may go in as a customer. Shut: one of these places, but not now, Flow::ShutTill tells why
 enum class EStart : uint8_t { Loud, Look, Visit }; // Options::Style, and Visit: by day, as a customer
-constexpr int GunPrice[4] = {0, 0, 350, 500}, TrickPrice[8] = {150, 300, 250, 250, 350, 150, 300, 400}; // words.js
 constexpr nr::EOrder WheelOrders[5] = {nr::EOrder::Follow, nr::EOrder::Hold, nr::EOrder::TakeBag, nr::EOrder::Car, nr::EOrder::Revive}; // the slices of the wheel, from the top to the right
 
 struct News { // the front page after a job
@@ -41,6 +39,7 @@ public:
 	Options Opt; Profile Owned; Memory City; Run World; Rig View; Input Keys;
 	nr::CityClock Clock; bool bClockRuns = true; // the clock of the city: a day in 24 minutes of the free walk. It stands in a job, in a hunt, in a sequence and in every menu
 	nr::FilmPlayer Film; nr::DayShow Day; nr::SceneShow Scene; // Day and Scene: of this picture, for everybody who draws
+	PurseShow Purse; DeskShow Desk; Shop Store{Opt, Owned, Purse, Desk}; // phase 4, step 2: money and name for the screen, the open page, and whoever sells and fits
 	std::function<void(const Moment&, nrt::Sight&)> Camera; // a cinematic sequence has its eye from NRScenes.h. Whoever draws it may move, tilt or widen it here, never replace the length
 	nr::FilmQueue Wish;                // what has happened and waits for a quiet moment to be shown
 	int Rehearse = 0; float RehearseIn = 2.f; // -nrscene=: this nr::EScene plays again and again
@@ -61,7 +60,7 @@ public:
 
 	// ---- start and save. The text goes to and comes from the save files; Unreal only carries it ----
 	void Boot(const std::string& OptionsText, const std::string& ProfileText, const std::string& Start, uint32_t Seed) { // Start: "" as usual, or title, board, loud, look, roam, gray
-		Dice = Seed | 1u; Opt = Options(); Opt.Read(OptionsText); bDamaged = bLost = false; if (!ProfileText.empty()) { if (!Owned.Read(ProfileText)) bDamaged = true; else if (!Owned.City.empty() && City.Load(Owned.City) < 0) Owned.City.clear(); } Clock.Set(Owned.Hour, Owned.Days);
+		Store.Shut(); Dice = Seed | 1u; Opt = Options(); Opt.Read(OptionsText); bDamaged = bLost = false; if (!ProfileText.empty()) { if (!Owned.Read(ProfileText)) bDamaged = true; else if (!Owned.City.empty() && City.Load(Owned.City) < 0) Owned.City.clear(); } Clock.Set(Owned.Hour, Owned.Days);
 		Style = EStart(Opt.Style); Idle(); if (Start == "loud") StartJob(EStart::Loud); else if (Start == "look") StartJob(EStart::Look); else if (Start == "roam") Roam(); else if (Start == "gray" || bOnlyGray) Gray(); else if (Start == "board") ToBoard(); else if (Start == "title" || (Opt.bSeen && Opt.bMotion)) ToTitle(); else { Screen = EScreen::Opening; Time = 0.f; Fade = 0.f; Keys.Drop(); }
 	}
 	void BootSafe(const std::string& OptionsText, const std::string& ProfileText, const std::string& Before, const std::string& Start, uint32_t Seed) { // as Boot, and when the profile is damaged with the copy before it
@@ -94,9 +93,8 @@ public:
 	void PadGone() { if (!Keys.bPad) return; Keys.bPad = false; if (Playing()) { Pause(); bLostPad = true; } } // the controller he plays with was unplugged or its battery is empty
 	void PadBack() { bLostPad = false; if (Playing()) World.Own(EOwn::PadReady); }
 	void Skip() { if (Screen == EScreen::Opening) ToTitle(); }
-	bool BuyGun(int Gun) { if (Gun < 0 || Gun > 3) return false; if (!Owned.Owns(Gun)) { if (Owned.Cash < GunPrice[Gun]) return false; Owned.Cash -= GunPrice[Gun]; Owned.Guns.push_back(Gun); Keep(); } if (Gun > 0) { Opt.Gun = Gun; KeepOptions(); } return true; } // also chooses it. false: too little money
-	bool BuyTrick(int Trick) { if (Trick < 0 || Trick > 7 || Owned.Knows(Trick)) return false; if (Owned.Cash < TrickPrice[Trick]) return false; Owned.Cash -= TrickPrice[Trick]; Owned.Tricks.push_back(Trick); Keep(); return true; }
-	void ToggleGadget(int G) { const auto I = std::find(Opt.Bag.begin(), Opt.Bag.end(), G); if (I != Opt.Bag.end()) Opt.Bag.erase(I); else { Opt.Bag.push_back(G); if (Opt.Bag.size() > 2) Opt.Bag.erase(Opt.Bag.begin()); } KeepOptions(); }
+	bool BuyGun(int Gun) { return Kept(Store.BuyGun(Gun)); } bool BuyTrick(int Trick) { return Kept(Store.BuyTrick(Trick)); } void ToggleGadget(int G) { Store.ToggleGadget(G); Kept(true); } // NRGameShop.h
+	void DeskPick(int Row) { Store.Pick(Row); Kept(true); } void DeskTurn(int By) { Store.Turn(By); Kept(true); } void DeskShut() { Store.Shut(); Kept(true); } // the open page: take this row, leaf on, leave
 	bool CanAgain() const { return Tonight != 0; } void Again() { if (!Tonight) return; bSameNight = true; StartJob(Style); } // "Try again": the same night, with everything where it was. CanAgain says whether there is one
 	void Sleep(bool bToEvening) { if (!bToEvening) NightOver(); Clock.Sleep(bToEvening); Fade = 1.f; if (nr::Job* J = World.Rules(); J && Screen == EScreen::Roam) { J->Me.Health = J->T.Health; Weather(true); } Tell(Clock.Show()); Keep(); World.Own(EOwn::Slept, 0, Clock.Hour); } // in the hideout's bed. He wakes up rested
 	bool Play(nr::EScene E, bool bAlways = false) { // a cinematic sequence. false: not now, not wanted, or no place for the eye. bAlways: whatever the settings say, and with any car that is there when the right one is not
@@ -109,7 +107,7 @@ public:
 
 	// ---- one picture ----
 	void Frame(const Device& D, float Dt, bool bFocus = true) {
-		Pace(Dt, bFocus); Dt = std::clamp(Dt, 0.f, 0.1f); Dt_ = WorldDt_ = 0.f; bPhoto_ = false; Extras_.clear(); const State& S = World.Shown(); const bool bCar = Screen == EScreen::Job || Screen == EScreen::Roam ? S.Driving() : false;
+		Purse = Store.Show(); Pace(Dt, bFocus); Dt = std::clamp(Dt, 0.f, 0.1f); Dt_ = WorldDt_ = 0.f; bPhoto_ = false; Extras_.clear(); const State& S = World.Shown(); const bool bCar = Screen == EScreen::Job || Screen == EScreen::Roam ? S.Driving() : false;
 		Sighting Q; const nrt::Sight& E = View.Last().Eye; Q.X = E.X; Q.Y = E.Y; Q.Z = E.Z; Q.Yaw = View.Yaw; Q.Pitch = View.Pitch; Q.Fov = E.Up; Q.bAiming = S.Aiming > 0.f; Foes.clear(); if (Playing() && S.Masked > 0.f && S.Down <= 0.f) for (const Person& P : S.People) if (P.Police() && P.Health > 0.f && !Lies(P.Pose)) Foes.push_back({P.Key(), P.X, P.Y, P.Z + (P.Pose == nr::EPose::Crouch ? .8f : 1.25f)});
 		Keys.Read(D, Opt, Dt, bCar, S.Slide, Q, &Foes, [this, &S](const Foe& F) { return World.Walls(S.X, S.Y, F.X, F.Y) == 0; });
 		if (Playing() && !bFocus) { Pause(); return; } if (bPaused || Screen == EScreen::Board || Screen == EScreen::News) return; // the screen has the keys now
@@ -128,6 +126,7 @@ public:
 private:
 	float ThatHour = 22.f, ThatOpen = 0.f, Bed_ = -1.f, HitAgo = 99.f, CityIn = 0.f, MeYaw = 0.f; int ThatDay = 1, SquadCar_ = -1, SquadPic_ = -1; bool bAlarm = false, bAny = false, bFar = false, bFlyIn = true, bFlyOut = true; nr::FilmSpot Spots[4];
 	uint32_t Dice = 1; bool bPushed = false, bLoad = false; float SlowFor = 0.f, FastFor = 0.f, Smooth_ = 1.f / 60.f; int Reliefs = 0; float WheelFor = 0.f, DialIn = 0.f, Stop = 0.f, Over = 0.f, Dt_ = 0.f, WorldDt_ = 0.f, Best = -1.f; int DialX = 0, Kills = 0; bool bPhoto_ = false; std::vector<Person> Extras_; std::vector<Foe> Foes; mutable Sees Stage_;
+	bool Kept(bool bDone) { if (Store.bKeep) Keep(); if (Store.bKeepOptions) KeepOptions(); Store.bKeep = Store.bKeepOptions = false; for (const Shop::News_& N : Store.Said) World.Own(N.What, N.Who, N.Value); Store.Said.clear(); return bDone; } // what the shop has changed is saved, what it has to say is told
 	uint32_t Roll() { Dice ^= Dice << 13; Dice ^= Dice >> 17; Dice ^= Dice << 5; return Dice; }
 	static bool Lies(nr::EPose P) { return P == nr::EPose::Downed || P == nr::EPose::Dead || P == nr::EPose::Tied; }
 	const Sees& Seen_() const { if (Film.On() && Playing()) return Screened(); if (Screen == EScreen::Opening || Screen == EScreen::Title) { Stage_ = Sees(); Stage_.bHands = false; Stage_.Eye = Screen == EScreen::Title ? Rig::TitleEye(Time, Opt.bMotion) : Rig::OpeningEye(Time); return Stage_; } if (Screen == EScreen::Board) { Stage_ = Sees(); Stage_.bHands = false; Stage_.Eye = Rig::PhotoEye(); return Stage_; } return View.Last(); }
@@ -138,7 +137,7 @@ private:
 		if (Rehearse > 0 && !Film.On() && (RehearseIn -= Dt) <= 0.f) { RehearseIn = 4.f; Owned.Films &= ~(1u << (Rehearse & 31)); Play(nr::EScene(Rehearse), true); }
 		const float Was = Clock.Hour; Clock.Step(Dt, !bClockRuns || (Screen != EScreen::Roam && !Visiting()) || bGray || Film.On() || Bed_ >= 0.f || World.Latest().Drive.Heat > 0.f); if (Was < nr::CityClock::RobTo && Clock.Hour >= nr::CityClock::RobTo) { NightOver(); Keep(); } Tell(Clock.Show()); if (!bGray && (Screen == EScreen::Roam || Visiting()) && (CityIn -= Dt) <= 0.f) Weather(false);
 	}
-	void Weather(bool bNow) { CityIn = .5f; uint32_t Serving = 0; for (int K = 1; K < int(nr::EStore::Count); ++K) if (!Clock.MayRob(nr::EStore(K))) Serving |= 1u << (K - 1); const nr::DayShow Q = Clock.Show(); World.City_(bClockRuns || bNow ? Q.Folk : -1.f, Clock.Rains(), Serving, Clock.Open(nr::EStore::Moreau)); if (bNow && World.Streets()) World.Streets()->Wet = Clock.Rains() ? 1.f : 0.f; } // rain and crowd by the hour, twice a second. EStore and nr::EScore: cafe, hotel, newsstand in the same order
+	void Weather(bool bNow) { CityIn = .5f; uint32_t Serving = 0; for (int K = 1; K <= int(nr::EStore::Newsstand); ++K) if (!Clock.MayRob(nr::EStore(K))) Serving |= 1u << (K - 1); const nr::DayShow Q = Clock.Show(); World.City_(bClockRuns || bNow ? Q.Folk : -1.f, Clock.Rains(), Serving, Clock.Open(nr::EStore::Moreau)); if (bNow && World.Streets()) World.Streets()->Wet = Clock.Rains() ? 1.f : 0.f; } // rain and crowd by the hour, twice a second. EStore and nr::EScore: cafe, hotel, newsstand in the same order
 	void NightOver() { City.Rest(1); Owned.Coming = 0; } // a night without a job is a night of rest: people forget, and the next one is another
 	bool Asleep(float Dt) { // it grows dark, the hour jumps, and it grows light again. Police in the garage wake him
 		if (World.Latest().Drive.Heat > 0.f) { Bed_ = -1.f; return false; } const float Was = Bed_; Bed_ += Dt; if (Was < 1.2f && Bed_ >= 1.2f) Sleep(Clock.Bright()); if (Bed_ >= 2.f) { Bed_ = -1.f; Look(); return false; } Fade = Bed_ < 1.2f ? std::max(Fade, Soft(Bed_ / 1.1f)) : 1.f; World.Wheel({}); World.Look(View.Yaw, View.Pitch); World.Hold(0, 0.f, 0.f); World.Advance(Dt); Hear(false); View.See(World, Opt, Keys, Dt); return true;
@@ -240,8 +239,8 @@ private:
 	void Photo(float Worth) { if (Worth > Best) { Best = Worth; bPhoto_ = true; } }
 	void Look() { // what the free walk offers here
 		const State& S = World.Latest(); Near = ENear::None; ShutTill = 0.f; const nr::World::Place* H = !bGray && !S.Driving() && World.Town() ? HomeNear(*World.Town(), S.X, S.Y, S.Yaw) : nullptr; if (H != HomeAt) { HomeAt = H; World.Own(EOwn::HomePlace, 0, H ? float(H - World.Town()->Places().data()) : -1.f, S.X, S.Y); }
-		if (Screen != EScreen::Roam || bGray || S.Driving() || S.Drive.Near >= 0.f) return; const bool bTable = H && !std::strcmp(H->Id, "home_table"), bBed = H && !std::strcmp(H->Id, "home_bed"), bDoor = std::hypot(S.X - 2.2f, S.Y + 1.4f) < 3.f; if (!bTable && !bBed && !bDoor) return; // a job is planned at the table, not anywhere in the garage
-		Near = ENear::Shut; if (S.Drive.Heat > 0.f) { ShutTill = -1.f; return; } if (bTable) Near = ENear::Home; else if (bBed) { Near = ENear::Bed; BedTo = Clock.Bed(); } else if (Clock.MayRob(nr::EStore::Moreau)) Near = ENear::Shop; else if (Clock.Visits()) Near = ENear::Store; else ShutTill = nr::CityClock::RobFrom;
+		if (Screen != EScreen::Roam || bGray || S.Driving() || S.Drive.Near >= 0.f) return; const ENear Here = Shop::At(H); const bool bDoor = std::hypot(S.X - 2.2f, S.Y + 1.4f) < 3.f; if (Here == ENear::None && !bDoor) return; // a job is planned at the table, not anywhere in the garage
+		Near = ENear::Shut; if (S.Drive.Heat > 0.f) { ShutTill = -1.f; return; } if (Here != ENear::None) { Near = Here; if (Here == ENear::Bed) BedTo = Clock.Bed(); } else if (Clock.MayRob(nr::EStore::Moreau)) Near = ENear::Shop; else if (Clock.Visits()) Near = ENear::Store; else ShutTill = nr::CityClock::RobFrom;
 	}
 };
 

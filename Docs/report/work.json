@@ -8,6 +8,6 @@
 {"id": "m_check", "part": "Joining and checking", "status": "done", "now": "Reviewed and repaired. The rain on the car's windows, the pause for an unplugged controller and a guard against low speed were added."},
 {"id": "unreal", "part": "Repairs after your first run", "status": "done", "now": "Your light is in and you kept it. People now come in at the right size."},
 {"id": "phase3", "part": "Phase 3: map and world", "status": "done", "now": "Finished. The city, the hideout and the traffic run in Unreal on your PC."},
-{"id": "p4s1", "part": "Phase 4, step 1: the heist and the hunt", "status": "working", "now": "Chase: passed. Loud job: five repairs are in and all checks passed. Still to do: a fairer drive home after a loud job, then the last test round."},
-{"id": "p4s2", "part": "Phase 4, step 2: money, shops, guns and upgrades", "status": "working", "now": "Only the preparation: the code is being sorted so that five builders can start side by side as soon as step 1 has passed."}
+{"id": "p4s1", "part": "Phase 4, step 1: the heist and the hunt", "status": "working", "now": "Chase: passed. Loud job: five repairs are in and all checks passed. The drive home after a loud job is still being made fairer. Then comes the last test round."},
+{"id": "p4s2", "part": "Phase 4, step 2: money, shops, guns and upgrades", "status": "working", "now": "Five builders work side by side: money and prices, guns and gear in the job, the streets and shops, the hideout and saving, and the test players. One agent then joins their parts, and three testers check everything."}
 ]

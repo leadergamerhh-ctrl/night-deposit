@@ -9,9 +9,10 @@ namespace nr {
 
 enum class EDayPart : uint8_t { Night, Morning, Day, Dusk, Count };
 constexpr const char* PartNames[] = {"Night", "Morning", "Day", "Dusk"};
-enum class EStore : uint8_t { Moreau, Cafe, Hotel, Newsstand, Count };
-struct Hours { float Open, Shut; const char* Name; bool bLate; }; // hours of the day, Shut may be after midnight. bLate: still serves somebody when it is dark, and is robbed all the same. Everything else is robbed only when it is shut
-constexpr Hours StoreHours[] = {{8.f, 20.f, "Moreau's pawnshop", false}, {6.f, 23.f, "Comet cafe", true}, {0.f, 24.f, "the hotel", true}, {6.f, 20.f, "the newsstand", false}}; // one rule for all of them: eight in the evening to five in the morning
+enum class EStore : uint8_t { Moreau, Cafe, Hotel, Newsstand, Hardware, GunSeller, Scrapyard, Count };
+struct Hours { float Open, Shut; const char* Name; bool bLate; bool bRob = true; }; // hours of the day, Shut may be after midnight. bLate: still serves somebody when it is dark, and is robbed all the same. Everything else is robbed only when it is shut. bRob: can be robbed at all
+constexpr Hours StoreHours[] = {{8.f, 20.f, "Moreau's pawnshop", false}, {6.f, 23.f, "Comet cafe", true}, {0.f, 24.f, "the hotel", true}, {6.f, 20.f, "the newsstand", false},
+	{8.f, 18.f, "the hardware shop", false, false}, {21.f, 5.f, "the gun seller", false, false}, {7.f, 19.f, "the scrapyard", false, false}}; // one rule for all that can be robbed: eight in the evening to five in the morning
 static_assert(sizeof(StoreHours) / sizeof(StoreHours[0]) == size_t(EStore::Count) && sizeof(PartNames) / sizeof(PartNames[0]) == size_t(EDayPart::Count));
 
 struct DayShow { // for screen, sky and lamps, all float
@@ -32,7 +33,7 @@ struct CityClock {
 	static float Up(float K) { K = std::clamp(K, 0.f, 1.f); return K * K * (3.f - 2.f * K); }
 	EDayPart Part() const { return Hour >= 6.f && Hour < 8.f ? EDayPart::Morning : Hour >= 8.f && Hour < 18.f ? EDayPart::Day : Hour >= 18.f && Hour < 20.f ? EDayPart::Dusk : EDayPart::Night; }
 	bool Open(EStore S) const { const Hours& Q = StoreHours[size_t(S)]; return Q.Shut - Q.Open >= 24.f || Within(Hour, Q.Open, Q.Shut); }
-	bool MayRob(EStore S) const { return Within(Hour, RobFrom, RobTo) && (StoreHours[size_t(S)].bLate || !Open(S)); }
+	bool MayRob(EStore S) const { return StoreHours[size_t(S)].bRob && Within(Hour, RobFrom, RobTo) && (StoreHours[size_t(S)].bLate || !Open(S)); }
 	float Until(float To) const { float S = 0.f, H = Hour, Far = Wrap(To - Hour); while (Far > 1e-4f) { const float Edge = H < DayFrom ? DayFrom - H : H < DayTo ? DayTo - H : 24.f - H, D = std::min(Far, std::max(Edge, 1e-3f)); S += D / Rate(H); Far -= D; H = Wrap(H + D); } return S; } // seconds of play until it is To o'clock
 	bool Visits() const { return Open(EStore::Moreau) && Until(StoreHours[0].Shut) > FewestLeft; } // he may go in as a customer
 	bool Bright() const { return Within(Hour, RobTo, RobFrom); } // the bed offers the evening, else the morning

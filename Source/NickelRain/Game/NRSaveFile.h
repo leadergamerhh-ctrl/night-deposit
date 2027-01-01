@@ -2,7 +2,7 @@
 #include "CoreMinimal.h"
 #include <string>
 
-/** Carries the texts of nrg::Options and nrg::Profile to Saved/SaveGames and back. What is in them, and whether it is whole, is decided in NRGameOptions.h. */
+/** Carries the texts of nrg::Options and nrg::Profile to Saved/SaveGames and back. What is in them, and whether it is whole, is decided in NRGameOptions.h and NRGameProfile.h. */
 struct NICKELRAIN_API FNRSaveFile
 {
 	static std::string Options();
