@@ -4,7 +4,7 @@ Owner's order (2026-12-30): "Both chats build" (`CLAUDE.md` rule 17). This list 
 
 **Rules.** Branch `pc-run-3`, small commits, push often. `Tools/setup.ps1` stays unchanged without the owner's yes. Never force-push, nothing onto `main`. No personal names or paths in files, `AndroidFileServerRuntimeSettings` stays out. Stop only programs you started. No browser game (rule 16). Nothing new in the game before phase 4 (rule 15). Install nothing without asking. If a step fails twice for the same reason, write it down and go on. The PC has little memory: few helpers at once, `-Jobs 2`.
 
-**All the time.** Work by `Docs/WORLDFORGE.md` and keep your section of the report fresh (`Docs/PC_REPORT.md`). The 30-minute updates for the owner come from the Creative engineer; push often so that they are true. After each step `git fetch`: if there is a new version on `pc-run-3`, pull, build, run the 14 tests.
+**All the time.** Work by `Docs/WORLDFORGE.md` and keep your section of the report fresh (`Docs/PC_REPORT.md`). The 30-minute updates for the owner come from the Creative engineer; push often so that they are true. After each step `git fetch`: if there is a new version on `pc-run-3`, pull, build, run the 16 tests.
 
 ## Whose files
 
@@ -18,7 +18,7 @@ A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "
 
 Written 2026-12-31. The whole contract is `Docs/PHASE4_STEP1.md`: read its sections 1, 3 and 4 first. **The numbers and events below exist in the code now; most rules behind them are built by the cloud during this step.** So build your half already and see it work with the ways named here. Until its rule is finished a number stands at 0: draw nothing then. Phase 3 is closed.
 
-First pull, build, the 14 tests, then the points in this order. Push after each one. Both chats pause from 6:00 to 11:00 am Eastern.
+First pull, build, the 16 tests, then the points in this order. Push after each one. Both chats pause from 6:00 to 11:00 am Eastern.
 
 **Where the numbers are** (`M` is the `Moment`, `S = M.State`): `S.Plan` (`HeistShow`, `Core/NRJobPlan.h`), `S.Front` (`FrontShow`, `NRJobFront.h`), `S.Drive.Hunt` (`HuntShow`, `NRHunt.h`), `M.Game.Day` (`DayShow`, `NRDay.h`), `M.Game.Scene` (`SceneShow`, `NRScenes.h`). Every number is explained beside its name. **New starts:** `-nrhour=12.5` sets the clock of the city, `-nrday` lets it run (a day of 12 hours in 8 minutes, a night in 16), `-nrscene=2` plays a cinematic sequence again and again (1 big target, 2 masks on, 3 safe opens, 4 first police car, 5 last car door, 6 home with the loot). With `-nrstart=roam`, `loud` or `look` as before. To see a number that is still 0, set it by hand in your own copy of the moment, never in the rules, and take it out again.
 
@@ -59,7 +59,7 @@ First pull, build, the 14 tests, then the points in this order. Push after each 
     - A view from above at an angle when he works there: the gun lies on the mat or in the vise, his hands rest beside it, the five pieces lie loose around it. One move for each kind of piece (barrel, sight, magazine, stock or grip, action): old piece off, new one on, two to three seconds, always to be cut short. The new piece is then seen on the gun in his hands.
     - A small paper card beside the piece with one line for what it does and one for what it costs him (the plus and the minus). Words only as an example, the real ones come with the contract of step 2.
     - A start for testers (`nr.Bench courier barrel`), nothing in the rules. Two pictures: the bench as he walks up, and a piece going on.
-    - **As soon as the commit with the joined rules is here, that goes first:** pull, build, the 14 tests, then point 14, the hiding places, and one look at everything in real play.
+    - **As soon as the commit with the joined rules is here, that goes first:** pull, build, the 16 tests, then point 14, the hiding places, and one look at everything in real play.
 
 **Your question on point 2, the shutter:** yes, as you plan it. At night outside a job only the light out and the sign turned; the shutter only where the rules put one (`M.S.Shutter`).
 
@@ -120,6 +120,20 @@ When this is done, "Phase 4, step 2" below: its first point for you, the bench o
   Not by you: the lamp before the bank's door (it is in the split, `Docs/PHASE4_STEP2.md`).
   After new pieces on walls please go on running `trial_check` and `game_check`, as you do now. Well found with the turned posters.
 - To stand the town up again: `nr_game.run(('town',))` or `-ExecutePythonScript=nr_game.py`, not `nr_town.py`.
+
+## From the Creative engineer (2027-01-01): repair 3 of the loud job is in
+
+Pull, build, the **16** tests (two have been added since the 14 of the older lists). Nothing to build again in Blender or in the town. None of it has run in Unreal yet. Please look at these and write yes or no into `Docs/PC_RUN_4.md`:
+- **People in the loud start** (`-nrstart=loud`): the clerk and two or more customers stand in the shut shop. Do they stand on the floor and not in a counter, and does one see them through the window?
+- **Two new small steps:** "Keep them in the shop" (with the key of `{shout}`) and "Trade a hostage" (`EStep::Shout`, `EStep::Swap`), and "Tie up a hostage" instead of "Tie up a customer". Do the texts fit at the largest size? Is the key filled in?
+- **The sign stays** at least a second and mostly two and a half. Does it feel calm now, or late?
+- **Six new reasons of a loss** (`ELoss`, texts in `Losses`): banner and newspaper take them by number. Does the longest hint fit?
+- **One line of yours was changed**, `NRScreenHud.h`, where the step is written: "It moves" only for van and gate while they move.
+- **The telephone** rings only when a trade is possible, and once more in the last push. Does one hear it in the fight?
+- **Two patrolmen step out** in the pauses and watch the shop without shooting. Do they look as if they watch, and not as if they were stuck?
+- **The marksman** shoots through the window when he sees nobody for 6 s. Glint, shot and glass: does one understand what happened?
+- **The safe is filmed** in a loud job only when no policeman is within 15 m.
+- **"Somebody on the street sees the mask"** is not said in the loud start: at text size 160 it lay on the banner "Moreau's Loans".
 
 ## From the Creative engineer (2027-01-01): repair 2 of the rules is in
 

@@ -28,8 +28,8 @@ inline void Job::GoLoud(int Why) {
 	if (Car == ECarState::Here && !Me.bInCar) { Car = ECarState::None; W.Leave(CarSlot); CarSlot = -1; Pull = {CarAt, 0.f, 0.f}; Say(EJobCue::CarLeaves, 0, CarAt); } // the driver pulls out of the alley before it is sealed
 	bCarInAlley = Setup.Seed % 3 != 0; Siege.Begin(*this); if (H.bSafeOpened) CallCar();
 	for (int I = 0; I < 3; ++I) { Mate& M = Crew[I]; if (!M.Up()) continue; M.Task = EMate::Follow; M.Order = EOrder::Follow; M.Flags |= FlagMasked; M.Path.clear(); M.NextThink = 0.2f * float(I); }
-	Line(1, ELine::GoingLoud, 0.f);
-	for (Civ& C : Civs) if (C.Task != ECiv::Tied && C.Task != ECiv::Floor && C.Task != ECiv::Gone) { C.Task = C.bInside ? ECiv::Frozen : ECiv::Flee; C.Left = Rng.In(6.f, 14.f); C.Path.clear(); Say(EJobCue::CivScream, C.Id, C.At); }
+	Line(1, ELine::GoingLoud, 0.f); BeatIn = Setup.bLoudStart || Why == 3 ? -1.f : T.BeatComes; // it was quiet until now: the two on their beat round the corner are here before anybody is called
+	for (Civ& C : Civs) if (C.Task != ECiv::Tied && C.Task != ECiv::Floor && C.Task != ECiv::Gone) { C.Task = C.bInside ? ECiv::Frozen : ECiv::Flee; C.Left = Rng.In(8.f, 15.f); C.Path.clear(); Say(EJobCue::CivScream, C.Id, C.At); }
 }
 
 inline void Job::Ears(Pt At, float Loud, int Who) {
@@ -51,12 +51,12 @@ inline void Job::Compose() {
 	if (V == T.GasWave || V == 3) for (size_t K = 0; K < Queue.size(); ++K) if (Queue[K] == (V == 3 ? EKind::Marksman : EKind::Gasser)) { std::swap(Queue[K], Queue[std::min<size_t>(3, Queue.size() - 1)]); break; } // the man this wave is about is with the first four
 	std::reverse(Queue.begin(), Queue.end()); Planned = Fallen = WaveFor = 0.f; bLineman = false; SquadLeft = 0; for (EKind K : Queue) Planned += float(CopDefs[int(K)].Threat);
 }
-inline int Job::SpawnSpot(int Side) const {
+inline int Job::SpawnSpot(int Side, bool bNext) const {
 	const std::vector<Spot>& S = W.Spawns(); int Best = 0; float Low = 1e9f;
 	for (size_t K = 0; K < S.size(); ++K) {
 		const float D = WayIn[Side & 1][K], Near = S[K].At.Dist(Me.At); if (D > 110.f) continue;
 		const bool bSeen = Near < 60.f && (W.Sees(Me.At, 1.62f, S[K].At, 1.5f) || W.Sees(Me.At, 1.62f, S[K].At + Pt{0.8f, 0.8f}, 1.5f));
-		const float V = D + (bSeen ? 300.f : 0.f) + (Near < 20.f ? 300.f : 0.f) + float((unsigned(Turn) * 7u + unsigned(K) * 13u) % 11u) * 1.6f; if (V < Low) { Low = V; Best = int(K); }
+		const float V = D + (bSeen ? 300.f : 0.f) + (Near < 20.f ? 300.f : 0.f) + float((unsigned(Turn) * 7u + unsigned(K) * 13u) % 11u) * (bNext ? 0.f : 1.6f); if (V < Low) { Low = V; Best = int(K); }
 	}
 	return Best;
 }
@@ -69,14 +69,14 @@ inline int Job::BestPost() { // the marksman goes where he can look at what they
 inline void Job::Spawn(float Dt) {
 	if (Queue.empty() || (SpawnIn -= Dt) > 0.f) return;
 	const bool bPush = Phase == EWave::Push; const int Most = bPush ? std::max(T.MaxAlive, std::min(T.PushMost, T.MaxAlive + T.PushMore)) : T.MaxAlive; if (PoliceAlive() >= Most) { SpawnIn = 0.6f; return; }
-	SpawnIn = (Phase == EWave::Warning || Phase == EWave::Assault ? (Wave == 1 ? T.FirstGap : T.WaveGap) : T.SpawnGap * (bPush ? T.PushGap : 1.f)) * Rng.In(0.7f, 1.3f);
+	SpawnIn = (Phase == EWave::Warning || Phase == EWave::Assault ? (Wave == 1 ? T.FirstGap : std::max(1.5f, T.WaveGap - T.WaveFaster * float(std::min(Wave, 4) - 2))) : T.SpawnGap * (bPush ? T.PushGap : 1.f)) * Rng.In(0.7f, 1.3f);
 	if (SquadLeft <= 0) { SquadLeft = 2; SquadSide = Siege.Side < 2 ? Siege.Side : 1 - SquadSide; } --SquadLeft; SpawnIn *= SquadLeft ? 0.5f : 1.5f; // four men together, then a breath. From which side: Front::Sides
-	const int Side = SquadSide; const Pt At = W.Spawns().empty() ? Pt{-28.f, -3.f} : W.Spawns()[size_t(SpawnSpot(Side))].At; int First = -1, Live = 0; for (const Cop& C : Cops) Live += Fights(C) && Special(C.Kind); const int Cap = T.Specials + (Wave > 3); bool bNew = false; // never two specialists in one breath: each is called out and shown
+	const bool bShown = Siege.Joined > 0 && Siege.bShow && (Phase == EWave::Pause || Phase == EWave::First); const int Side = bShown ? 0 : SquadSide; const Pt At = W.Spawns().empty() ? Pt{-28.f, -3.f} : W.Spawns()[size_t(SpawnSpot(Side, bShown))].At; int First = -1, Live = 0; for (const Cop& C : Cops) Live += Fights(C) && Special(C.Kind); const int Cap = T.Specials + (Wave > 3); bool bNew = false; // never two specialists in one breath: each is called out and shown
 	for (int K = 0; K < 2 && !Queue.empty() && PoliceAlive() < Most; ++K) {
 		if (Special(Queue.back()) && (bNew || (Live >= Cap && !(Wave == 3 && Queue.back() == EKind::Marksman)))) { size_t J = Queue.size(); while (J > 0 && Special(Queue[J - 1])) --J; if (J == 0) return; std::swap(Queue[J - 1], Queue.back()); } // too many specialists at once: the next plain man goes first. The third wave is about the marksman: he comes whoever else is there
-		const EKind Kind = Queue.back(); Queue.pop_back(); Live += Special(Kind); bNew |= Special(Kind); const auto Tell = [&](Cop& C) { if (Special(Kind)) { Say(EJobCue::SpecialComes, C.Id, C.At, C.Z + 1.5f, float(int(Kind))); Line(0, Kind == EKind::Gasser ? ELine::SeeGasser : Kind == EKind::Lineman ? ELine::SeeLineman : Kind == EKind::Marksman ? ELine::SeeMarksman : ELine::SeeBulldog, 0.f); bBulldogSeen |= Kind == EKind::Bulldog; Siege.Arrives(*this, C); } else if (Siege.RoofLeft > 0 && Kind == EKind::Patrolman) { --Siege.RoofLeft; C.Duty = EDuty::Roof; } else if (Siege.Joined > 0) { --Siege.Joined; if (Phase == EWave::First && Front::Cordons[int(Setup.Level)] > 1) C.Duty = EDuty::Cordon; } };
+		const EKind Kind = Queue.back(); Queue.pop_back(); Live += Special(Kind); bNew |= Special(Kind); const auto Tell = [&](Cop& C) { if (Special(Kind)) { Say(EJobCue::SpecialComes, C.Id, C.At, C.Z + 1.5f, float(int(Kind))); Line(0, Kind == EKind::Gasser ? ELine::SeeGasser : Kind == EKind::Lineman ? ELine::SeeLineman : Kind == EKind::Marksman ? ELine::SeeMarksman : ELine::SeeBulldog, 0.f); bBulldogSeen |= Kind == EKind::Bulldog; Siege.Arrives(*this, C); } else if (Siege.RoofLeft > 0 && !bShown && Kind == EKind::Patrolman) { --Siege.RoofLeft; C.Duty = EDuty::Roof; } else if (Siege.Joined > 0) { if (--Siege.Joined == 0) Siege.bShow = false; if (bShown || Phase == EWave::Pause || (Phase == EWave::First && Front::Cordons[int(Setup.Level)] > 1)) C.Duty = EDuty::Cordon; } };
 		if (Kind == EKind::Marksman) { const std::vector<Spot>& P = W.Posts(); const int Slot = BestPost();
-			if (Slot >= 0) { Cop& C = AddCop(EKind::Marksman, P[size_t(Slot)].At, 0); C.Z = P[size_t(Slot)].Z; C.Face = P[size_t(Slot)].Face; C.Spot = Slot; C.Task = ECop::Hold; C.FireIn = 3.f; C.Pose = EPose::CrouchAim; Tell(C); } continue; }
+			if (Slot >= 0) { Cop& C = AddCop(EKind::Marksman, P[size_t(Slot)].At, 0); C.Z = P[size_t(Slot)].Z; C.Face = P[size_t(Slot)].Face; C.Spot = Slot; C.Task = ECop::Hold; C.FireIn = T.MarkIn; C.Pose = EPose::CrouchAim; Tell(C); } continue; }
 		Cop& C = AddCop(Kind, W.Nearest(At + Pt{0.8f * float(K), 0.8f * float(K)}), Side); C.Task = ECop::Advance; const int Id = C.Id; Tell(C); if (First < 0) First = Id; else { C.Pair = First; for (Cop& O : Cops) if (O.Id == First) O.Pair = Id; }
 	}
 }
@@ -102,12 +102,13 @@ inline void Job::Trade(int With) {
 inline void Job::CallCar() { if (!Loud() || Car == ECarState::Coming || Car == ECarState::Here) return; Siege.bEarly = Phase == EWave::First || Phase == EWave::Warning; CarIn = T.CarAfter; Car = ECarState::Coming; CarAt = bCarInAlley ? jobmap::CarAlley : jobmap::CarStreet; Say(EJobCue::CarComing, 0, CarAt, 1.f, CarIn); Say(EJobCue::CarCalled, 102, CarAt, 1.f, bCarInAlley ? 1.f : 0.f); Line(2, ELine::CallingCar, 0.f); }
 inline void Job::StepWaves(float Dt) {
 	const float L = Clock - LoudAt - (H.bLineCut ? T.LineCutDelay : 0.f); PhaseLeft -= Dt; WaveFor += Dt; CourageIn -= Dt; Spawn(Dt);
-	const auto Warn = [&] { Siege.bGasAgain = false; Phase = EWave::Warning; PhaseLeft = T.Warning; ++Wave; bPhone = false; PhoneIn = -1.f; Compose(); SpawnIn = Front::Ahead; Say(EJobCue::WaveWarning, Wave, jobmap::FrontOut); Line(1, ELine::TheyCome, 0.f); }; // they set off during the warning and arrive with the assault
+	if (BeatIn > 0.f && (BeatIn -= Dt) <= 0.f && !W.Spawns().empty()) { const Pt At = W.Spawns()[size_t(SpawnSpot(Siege.Side))].At; int Two = -1; for (int I = 0; I < (Setup.Level == EHardness::Easy ? 1 : 2); ++I) { Cop& C = AddCop(EKind::Patrolman, W.Nearest(At + Pt{0.8f * float(I), 0.8f * float(I)}), Siege.Side); C.Task = ECop::Advance; C.Pair = Two; Two = C.Id; } Say(EJobCue::CopWhistle, Two, At); }
+	const auto Warn = [&] { Siege.bGasAgain = Siege.bMarkFired = false; Siege.MarkAgain = 0; Phase = EWave::Warning; PhaseLeft = T.Warning; ++Wave; bPhone = false; PhoneIn = -1.f; Compose(); SpawnIn = Front::Ahead; Say(EJobCue::WaveWarning, Wave, jobmap::FrontOut); Line(1, ELine::TheyCome, 0.f); }; // they set off during the warning and arrive with the assault
 	const auto Wake = [&] { for (Cop& C : Cops) if (C.Task == ECop::Fallback) { C.Task = ECop::Advance; C.Path.clear(); C.Wait = 0.f; } };
 	const auto Lineman = [&] { if (bLineman || WaveFor < T.LinemanAfter || Bit.State != EDrill::Running || Bit.Done > T.LinemanUntil) return; int Live = 0; for (const Cop& C : Cops) Live += Fights(C) && Special(C.Kind); if (Live >= T.Specials + (Wave > 3) || PoliceAlive() > T.MaxAlive) return; bLineman = true; Queue.push_back(EKind::Lineman); SpawnIn = 0.f; };
 	switch (Phase) {
 	case EWave::First: {
-		PhaseLeft = T.FirstWave + FirstMore - L;
+		PhaseLeft = T.FirstWave + (Setup.bLoudStart && Bit.bPlaced ? T.LoudHead : 0.f) + FirstMore - L;
 		if (LateSpawns == 0 && L > T.Patrolmen - Front::Ahead && Siege.Turns == 0) Siege.Call(*this, Siege.Side);
 		if (LateSpawns == 0 && L > T.Patrolmen) { ++LateSpawns; Queue.assign(size_t(Front::FirstMen[int(Setup.Level)]), EKind::Patrolman); SpawnIn = 0.f; Say(EJobCue::PoliceHere, 0, jobmap::FrontOut); }
 		if (LateSpawns == 1 && L > T.SquadCars - Front::Ahead && !Siege.bCallOut) { Siege.bCallOut = true; Siege.Call(*this, 0); }
@@ -117,7 +118,7 @@ inline void Job::StepWaves(float Dt) {
 		if (!bFirstCall && L > T.PhoneFirst) { bFirstCall = true; TradesLeft = 1; PhoneIn = 0.f; }
 		if (PhaseLeft <= 0.f) Warn(); break; }
 	case EWave::Warning: if (PhaseLeft <= 0.f) { Phase = EWave::Assault; PhaseLeft = T.Assault; WaveFor = 0.f; Say(EJobCue::WaveStart, Wave, jobmap::FrontOut); Wake(); } break;
-	case EWave::Assault: Lineman(); if (WaveFor > T.NerveLeast && (Fallen >= Planned * T.NerveBreaks || (Queue.empty() && PoliceAlive() == 0))) EndWave(true); else if (PhaseLeft <= 0.f) EndWave(false); break;
+	case EWave::Assault: if (Wave == 3 && !Siege.bMarkFired && Siege.MarkAgain < 3 && WaveFor > 5.f + 7.f * float(Siege.MarkAgain) && std::find(Queue.begin(), Queue.end(), EKind::Marksman) == Queue.end()) { int At = 0; for (const Cop& C : Cops) At += Fights(C) && C.Kind == EKind::Marksman; if (At < 2) { ++Siege.MarkAgain; Queue.push_back(EKind::Marksman); SpawnIn = 0.f; } else ++Siege.MarkAgain; } /* this wave is about the marksman: while none has fired, another takes another roof, where he sees more */  Lineman(); if (WaveFor > T.NerveLeast && (Fallen >= Planned * T.NerveBreaks || (Queue.empty() && PoliceAlive() == 0))) EndWave(true); else if (PhaseLeft <= 0.f) EndWave(false); break;
 	case EWave::Pause: if (PhaseLeft <= 0.f) Warn(); break;
 	case EWave::Push: if (!bLull) Lineman(); if (!bBulldogSeen && WaveFor > 10.f && !bLull) { bBulldogSeen = true; Queue.push_back(EKind::Bulldog); SpawnIn = 0.f; } if (Queue.empty() && !bLull) { const float P = WaveFor; const bool bMan = bLineman; Compose(); WaveFor = P; bLineman = bMan; }
 		if (PhaseLeft <= 0.f) { bLull = !bLull; PhaseLeft = bLull ? T.PushLull : T.Push; if (bLull) { Queue.clear(); Siege.Withdraw(*this); Say(EJobCue::PushLull, 0, jobmap::FrontOut); } else { Wake(); WaveFor = 0.f; bLineman = false; Say(EJobCue::PushStarts, 0, jobmap::FrontOut); } } break;
@@ -125,8 +126,9 @@ inline void Job::StepWaves(float Dt) {
 	}
 	// who never sets the drill has nothing that keeps him in the shop, and they know it: for him it begins with the first bag in the car
 	const int Got = BagsLoaded(), Made = Got > 0 || H.bSafeOpened ? int(Bags.size()) : Got; // it begins with the first bag in the car, or with the open safe, when enough bags are packed, or he would hardly see it
-	if (Phase != EWave::Push && Car == ECarState::Here && Made >= T.BagsNeeded && (bPage || H.bSafeOpened || NearlyOpen() || Me.bInCar || (Bit.State == EDrill::None && Got > 0) || (T.bPushNoPage && Got >= T.BagsNeeded))) { Phase = EWave::Push; bLull = false; PhaseLeft = T.Push; bPhone = false; PhoneIn = -1.f; Compose(); SpawnIn = 0.f; Wake(); Say(EJobCue::PushStarts, Wave, jobmap::FrontOut); Line(1, ELine::LastPush, 0.f); }
-	if (PhoneIn >= 0.f && (PhoneIn -= Dt) < 0.f && !bCivHurt) { bPhone = true; if (!H.bLineCut) { Say(EJobCue::PhoneRings, 0, ToPt(pawnshop::ShopPhone)); Line(2, ELine::PhoneRings, 0.f); } }
+	if (Phase != EWave::Push && (Phase != EWave::Assault || Wave != 3 || WaveFor > 18.f) && (Car == ECarState::Here || (Car == ECarState::Coming && CarIn < T.PushCar)) && Made + (T.bPushNoPage && NearlyOpen() ? 3 - SafeTaken : 0) >= T.BagsNeeded && (bPage || H.bSafeOpened || NearlyOpen() || Me.bInCar || (Bit.State == EDrill::None && Got > 0) || (T.bPushNoPage && Got >= T.BagsNeeded))) { Phase = EWave::Push; bLull = false; PhaseLeft = T.Push; bPhone = false; PhoneIn = -1.f; Compose(); SpawnIn = 0.f; Wake(); Say(EJobCue::PushStarts, Wave, jobmap::FrontOut); Line(1, ELine::LastPush, 0.f); }
+	if (bPhone && !CanTrade()) { bPhone = false; PhoneIn = 0.f; } if (PhoneIn >= 0.f && (PhoneIn = std::max(0.f, PhoneIn - Dt)) <= 0.f && CanTrade()) { PhoneIn = -1.f; bPhone = true; if (!H.bLineCut) { Say(EJobCue::PhoneRings, 0, ToPt(pawnshop::ShopPhone)); Line(2, ELine::PhoneRings, 0.f); } }
+	if (Phase == EWave::Push && !bLastOffer && !bPhone && OneTaken() && !Me.bTaken) { const int Had = TradesLeft; TradesLeft = std::max(1, Had); if (CanTrade()) { bLastOffer = true; PhoneIn = T.PhoneAfter; } else TradesLeft = Had; } // there is no pause any more in the last push, and that is where they are taken: the captain rings once more
 	if (Me.bTaken) { TakenFor += Dt; if (HomeIn < 0.f && !bTradedMe && !bCivHurt && Hostages() > 0 && TakenFor > T.TakenWait && (Phase == EWave::Pause || (Phase == EWave::Push && bLull) || Phase == EWave::First)) { TradesLeft = std::max(1, TradesLeft); Trade(-1); } }
 	if (HomeIn > 0.f && (HomeIn -= Dt) <= 0.f) { // the hostage walks out, one of ours walks in
 		HomeIn = -1.f; const Pt At = W.Nearest(jobmap::FrontOut);
@@ -178,7 +180,7 @@ inline void Job::LookRound(Cop& C, float Passed) {
 			const float S = L + (I == C.Target ? -3.f : 0.f) + (I == 0 ? -1.f : 0.f) + Rng.In(0.f, 2.f); if (S < Low) { Low = S; Best = I; }
 		} else if (C.Knows[I].Age < T.Forget && C.Knows[I].Age > 1.f && L > 1.f && C.At.Dist(C.Knows[I].At) < 12.f && W.Sees(C.At, Eye, C.Knows[I].At, 1.2f) && (C.Knows[I].At - C.At).X * C.Face.X + (C.Knows[I].At - C.At).Y * C.Face.Y > 0.f) C.Lead = C.Knows[I], C.Knows[I].Age = 99.f; // he looked, nobody there
 	}
-	if (Best != C.Target) { if (C.Lost > 1.2f || C.Target < 0) C.SeenFor = 0.f; if (Best >= 0 && C.Lost > 1.2f) C.FireIn = std::max(C.FireIn, D.Reaction * T.CopReact * Rng.In(0.8f, 1.3f) * (C.Duty == EDuty::WatchCar || C.Duty == EDuty::Cordon ? 0.5f : 1.f)); if (Best < 0) { if (C.SeenFor > 0.8f) Siege.Blind(*this, C); C.Tell = 0.f; C.Shots = 0; } else if (Best == 0) C.Tell = 0.f, C.Shots = 0; }
+	if (Best != C.Target) { if (C.Lost > 1.2f || C.Target < 0) C.SeenFor = 0.f; if (Best >= 0 && C.Lost > 1.2f) C.FireIn = std::max(C.FireIn, D.Reaction * T.CopReact * Rng.In(0.8f, 1.3f) * (C.Duty == EDuty::WatchCar || C.Duty == EDuty::Cordon ? 0.5f : 1.f)); if (Best < 0) { if (C.SeenFor > 0.8f || C.Kind == EKind::Marksman) Siege.Blind(*this, C); C.Tell = 0.f; C.Shots = 0; } else if (Best == 0) C.Tell = 0.f, C.Shots = 0; }
 	C.Target = Best; if (Best >= 0) { C.SeenFor += Passed; C.Lost = 0.f; C.LostAt = ThiefAt(Best); C.Blind = 0; if (!C.bMet && Special(C.Kind)) { C.bMet = true; C.Told = std::max(C.Told, 1.f); } } else C.Lost += Passed;
 	// bMet: the first time he meets them a specialist needs a moment
 }
@@ -233,9 +235,13 @@ inline void Job::Think(Cop& C) {
 	C.Spot = -1; SendTo(C, W.Nearest(Where));
 }
 inline void Job::CopFire(Cop& C, float Dt) {
-	const CopDef& D = CopDefs[int(C.Kind)]; C.FireIn = std::max(0.f, C.FireIn - Dt); if (C.Target < 0 && C.Blind > 0 && C.Recover <= 0.f) { // he fires at the place where he saw him last
+	const CopDef& D = CopDefs[int(C.Kind)]; C.FireIn = std::max(0.f, C.FireIn - Dt);
+	if (C.Kind == EKind::Marksman && C.Target < 0 && C.Blind <= 0 && C.FireIn <= 0.f && C.Recover <= 0.f && C.Lost > T.MarkWaits && Phase == EWave::Assault && Breath <= 0.f && Siege.MayAct(C)) { // nobody shows himself: he puts one through the window, as near as he can to where they were last reported. It glints before, as always
+		Pt Near = C.Lead.At; float Age = C.Lead.Age; for (const Trace& Q : C.Knows) if (Q.Age < Age) { Age = Q.Age; Near = Q.At; } float Low = 1e9f; for (const Pt Q : {Pt{-2.6f, 1.5f}, Pt{-0.6f, 1.2f}, Pt{-2.f, 3.f}, Pt{0.f, 3.f}, Pt{2.f, 3.f}, Pt{2.2f, 0.8f}}) if (const float V = Q.Dist(Near); V < Low && W.Sees(C.At, C.Z + 1.45f, Q, 1.3f)) { Low = V; C.LostAt = Q; }
+		if (Low < 1e8f) { C.Lost = 0.f; C.Blind = 1; C.FireIn = D.Reaction * T.CopReact; Siege.Acts(*this, C); Say(EJobCue::Glint, C.Id, C.At, C.Z + 1.45f, C.FireIn); } return; }
+	if (C.Target < 0 && C.Blind > 0 && C.Recover <= 0.f) { // he fires at the place where he saw him last
 		if (C.Lost > 2.5f || Siege.Calm(*this) || (Breath > 0.f && C.LostAt.Dist(Me.At) < 3.f)) { C.Blind = 0; return; } const Pt To = C.LostAt - C.At; TurnTo(C, To, Dt * 5.f); if (C.FireIn > 0.f || Siege.Shooters(*this, C) >= T.LiveShooters) return; const float E = D.Error * T.CopError * 1.6f;
-		FireRay(Ray{C.At, C.Z + 1.45f, Heading(YawOf(C.LostAt - C.At) + Rng.In(-E, E)), (Rng.In(0.9f, 1.4f) - C.Z - 1.45f) / std::max(0.8f, Len(To))}, C.Id, D.Damage * T.CopDamage, D.Damage * T.CopDamage, Guns[D.Gun]); SetPose(C, EPose::Fire); C.PoseTime = 0.f; --C.Blind; C.FireIn = C.Blind ? 0.42f : D.BurstGap; return; }
+		FireRay(Ray{C.At, C.Z + 1.45f, Heading(YawOf(C.LostAt - C.At) + Rng.In(-E, E)), (Rng.In(0.9f, 1.4f) - C.Z - 1.45f) / std::max(0.8f, Len(To))}, C.Id, D.Damage * T.CopDamage, D.Damage * T.CopDamage, Guns[D.Gun]); SetPose(C, EPose::Fire); C.PoseTime = 0.f; --C.Blind; Siege.bMarkFired |= C.Kind == EKind::Marksman; C.FireIn = C.Blind ? 0.42f : D.BurstGap; return; }
 	if (C.Target < 0 || C.Recover > 0.f) return; if (Siege.Truce(*this, C, C.Target) || (C.Target == 0 && Breath > 0.f && (C.Angry <= 0.f || C.Foe != 0))) { C.Tell = 0.f; C.Shots = 0; C.FireIn = std::max(C.FireIn, 0.4f); return; }
 	const Pt At = ThiefAt(C.Target), To = At - C.At; const float L = Len(To); if (!ThiefUp(C.Target)) { C.Tell = 0.f; C.Shots = 0; return; }
 	TurnTo(C, To, Dt * (C.Kind == EKind::Bulldog ? 2.6f : 5.f)); C.AimPitch = std::atan2(1.1f - C.Z - 1.45f, std::max(1.f, L));
@@ -243,10 +249,10 @@ inline void Job::CopFire(Cop& C, float Dt) {
 	if (C.Tell > 0.f) { if (!bFacing) return; if ((C.Tell -= Dt) > 0.f) return; C.Shots = D.Burst; C.FireIn = 0.f; }
 	if (C.Shots > 0) {
 		if (C.FireIn > 0.f) return;
-		const float Eye = C.Z + 1.45f, Body_ = ThiefTall(C.Target) * 0.62f, Aim = W.Reach(C.At, Eye, At, Body_) > 0.99f ? Body_ : ThiefTall(C.Target) - 0.2f, Moves = C.Target == 0 ? Me.Speed : Crew[C.Target - 1].Speed, E = D.Error * T.CopError * (1.f + 0.16f * Moves) * (C.SeenFor < 1.5f ? 1.35f : 1.f) * (C.SeenFor < 4.f && C.Target == 0 && Siege.BehindMe(*this, C) ? Front::BackError : 1.f) * (C.Pin > 0.5f ? 1.4f : 1.f) * (C.Target == 0 && Me.bCrouched ? 1.1f : 1.f);
+		const float Eye = C.Z + 1.45f, Body_ = ThiefTall(C.Target) * 0.62f, Aim = W.Reach(C.At, Eye, At, Body_) > 0.99f ? Body_ : ThiefTall(C.Target) - 0.2f, Moves = C.Target == 0 ? Me.Speed : Crew[C.Target - 1].Speed, E = D.Error * T.CopError / Harder() * (1.f + 0.16f * Moves) * (C.SeenFor < 1.5f ? 1.35f : 1.f) * (C.SeenFor < 4.f && C.Target == 0 && Siege.BehindMe(*this, C) ? Front::BackError : 1.f) * (C.Pin > 0.5f ? 1.4f : 1.f) * (C.Target == 0 && Me.bCrouched ? 1.1f : 1.f);
 		const float A = Rng.In(0.f, 6.2832f), R = E * std::sqrt(-2.f * std::log(std::max(1e-4f, Rng.Unit()))) * 0.8f; const int Pellets = C.Kind == EKind::Riot ? 6 : 1; const float Yaw = YawOf(N) + R * std::cos(A), Rise = (Aim - Eye) / std::max(0.8f, L);
-		for (int K = 0; K < Pellets; ++K) { Ray Q{C.At, Eye, Heading(Yaw + (Pellets > 1 ? Rng.In(-0.055f, 0.055f) : 0.f)), Rise + R * std::sin(A) + (Pellets > 1 ? Rng.In(-0.05f, 0.05f) : 0.f)}; FireRay(Q, C.Id, D.Damage * T.CopDamage, D.Damage * T.CopDamage, Guns[D.Gun]); }
-		SetPose(C, EPose::Fire); C.PoseTime = 0.f; --C.Shots; C.FireIn = C.Shots > 0 ? (C.Kind == EKind::Bulldog ? 0.1f : 0.42f) : D.BurstGap * T.CopReact * Rng.In(0.75f, 1.35f); return;
+		for (int K = 0; K < Pellets; ++K) { Ray Q{C.At, Eye, Heading(Yaw + (Pellets > 1 ? Rng.In(-0.055f, 0.055f) : 0.f)), Rise + R * std::sin(A) + (Pellets > 1 ? Rng.In(-0.05f, 0.05f) : 0.f)}; FireRay(Q, C.Id, D.Damage * T.CopDamage * Harder(), D.Damage * T.CopDamage * Harder(), Guns[D.Gun]); }
+		SetPose(C, EPose::Fire); C.PoseTime = 0.f; --C.Shots; Siege.bMarkFired |= bMarks; C.FireIn = C.Shots > 0 ? (C.Kind == EKind::Bulldog ? 0.1f : 0.42f) : D.BurstGap * T.CopReact * Rng.In(0.75f, 1.35f); return;
 	}
 	if (C.FireIn > 0.f || C.Pin > 0.7f || !bFacing || (Special(C.Kind) && !Siege.MayAct(C))) return;
 	if (!Siege.Slot(*this, C)) { C.FireIn = 0.25f; return; }
@@ -274,7 +280,7 @@ inline void Job::StepCop(Cop& C, float Dt) {
 	if (!C.Path.empty() && C.Recover <= 0.f && (!bShoots || bHeavy)) {
 		// a shut street or alley door ends the walk: it has to be forced or opened first
 		const bool bIn = W.Inside(C.At); for (int K = 0; K < 2; ++K) if (!(K ? W.bBackOpen : W.bShutterOpen) && C.At.Dist(K ? jobmap::BackDoor : jobmap::FrontDoor) < 1.3f && W.Inside(C.Path.front()) != bIn) { if (bIn) { (K ? W.bBackOpen : W.bShutterOpen) = true; Say(EJobCue::DoorOpen, C.Id, K ? jobmap::BackDoor : jobmap::FrontDoor); } else { C.Side = K; C.Path.clear(); C.Task = ECop::Breach; C.Wait = T.BreachTime; Say(EJobCue::Breach, C.Id, C.At, 1.f, 0.f); return; } }
-		const Pt F = C.Face, Was_ = C.At; const float V = D.Speed * (bShoots ? 0.5f : 1.f) * (C.Task == ECop::Fallback || (C.Target < 0 && C.At.Dist(jobmap::ShopMiddle) > 22.f) ? 1.35f : C.Target < 0 && W.Inside(C.At) ? 0.8f : 1.f);
+		const Pt F = C.Face, Was_ = C.At; const float V = D.Speed * (bShoots ? 0.5f : 1.f) * (C.Task == ECop::Fallback || (C.Target < 0 && (C.Duty == EDuty::Cordon || C.At.Dist(jobmap::ShopMiddle) > 22.f)) ? 1.35f : C.Target < 0 && W.Inside(C.At) ? 0.8f : 1.f);
 		WalkOn(C, C.Path, V, Dt); if (C.Target >= 0) { C.Face = F; } if (C.At.Dist(Was_) < V * Dt * 0.2f) { if ((C.Stuck += Dt) > 1.5f) { C.Stuck = 0.f; C.Path.clear(); C.At = W.Nearest(C.At + Pt{Rng.In(-0.3f, 0.3f), Rng.In(-0.3f, 0.3f)}); C.NextPath = 0.f; } } else C.Stuck = std::max(0.f, C.Stuck - Dt);
 	}
 	if (C.Target < 0 && C.Speed < 0.1f && C.Path.empty() && !bShoots && C.Blind <= 0 && C.Kind != EKind::Marksman) TurnTo(C, Pt{std::cos(C.Life * 0.7f + float(C.Id)), std::sin(C.Life * 0.7f + float(C.Id))} + (C.Lead.Age < 25.f ? Norm(C.Lead.At - C.At) * (C.Duty == EDuty::None ? 1.2f : 4.f) : Pt{}), Dt * (C.Duty == EDuty::None ? 1.6f : 4.f)); // he looks round, mostly to where he had him last
@@ -300,7 +306,7 @@ inline void Job::StepGas(float Dt) {
 	for (size_t K = 0; K < Grenades.size();) if ((Grenades[K].Left -= Dt) <= 0.f) { if (Gas.size() < 12) Gas.push_back(Puff{Grenades[K].Id, Grenades[K].To, 0.6f, T.GasTime}); Say(EJobCue::GasBurst, Grenades[K].Id, Grenades[K].To, 0.2f); Line(1, ELine::Gas); Facts.insert(EFact::HeardGunfire); Grenades.erase(Grenades.begin() + long(K)); } else ++K;
 	const bool bPulse = int(Clock * 2.f) != int((Clock - Dt) * 2.f);
 	for (size_t K = 0; K < Gas.size();) { Puff& P = Gas[K]; P.Radius = std::min(T.GasRadius, P.Radius + Dt * 1.6f); if ((P.Left -= Dt) <= 0.f) { Gas.erase(Gas.begin() + long(K)); continue; }
-		if (ThiefUp(0) && P.At.Dist(Me.At) < P.Radius && W.Walls(P.At, Me.At) == 0) { Me.Tear = 1.f; if (bPulse) { Say(EJobCue::Coughing, 0, Me.At); Me.HurtAgo = 0.f; if ((Me.Health -= T.GasHurt * 0.5f * T.CopDamage * 2.f) <= 0.f) { Me.Health = 0.f; DropMe(); } } }
+		if (ThiefUp(0) && P.At.Dist(Me.At) < P.Radius && W.Walls(P.At, Me.At) == 0) { Me.Tear = 1.f; if (bPulse) { Say(EJobCue::Coughing, 0, Me.At); Me.HurtAgo = 0.f; HitBy = -2; if ((Me.Health -= T.GasHurt * 0.5f * T.CopDamage * 2.f) <= 0.f) { Me.Health = 0.f; DropMe(); } } }
 		if (bPulse) for (int I = 0; I < 3; ++I) if (Crew[I].Up() && P.At.Dist(Crew[I].At) < P.Radius && W.Walls(P.At, Crew[I].At) == 0) HurtMate(I, T.GasHurt * 0.6f, -1);
 		++K; }
 }
@@ -325,9 +331,16 @@ inline float Front::Takes(const Job& J, const Cop& C, int I, float L) const { //
 	const Pt P = J.ThiefAt(I); const float Light = J.W.Inside(P) ? J.H.Map.LightAt(P) : P.Y > 11.f ? 0.45f : 0.65f, V = I == 0 ? J.Me.Speed : J.Crew[I - 1].Speed;
 	return std::clamp((L - 5.f) / 30.f, 0.f, 1.f) * (1.8f - 1.1f * std::clamp(Light, 0.f, 1.f)) * (I == 0 && J.Me.bCrouched && V < 0.5f ? 1.7f : V > 4.f ? 0.6f : 1.f) * (C.Knows[I].Age < 4.f ? C.Knows[I].bSure ? 0.3f : 0.6f : 1.f) * (C.Kind == EKind::Marksman ? 0.5f : 1.f);
 }
+inline void Front::StepOut(Job& J, bool bKnown) { // nobody to see for a while: two of them step out on the street where he can see them from the shop, and watch the front. In a pause they keep the peace as long as he does
+	const Pt From[] = {JobPlan::LookFrom[0], J.GuardPost(), bKnown ? J.Me.At : JobPlan::LookFrom[0]}; const auto Worth = [&](Pt P) { int V = 0; for (const Pt Q : From) V += J.W.Inside(Q) && J.W.Sees(Q, 1.62f, P, 1.5f); return V; };
+	J.Twist.Alone = 0.f; Bare = 0.f; int N = 0; for (; N < 2; ++N) { Cop* B = nullptr; for (Cop& C : J.Cops) if (Job::Fights(C) && (C.Duty == EDuty::None || (C.Duty == EDuty::Cordon && C.DutyFor >= 0.f)) && C.Target < 0 && C.Task != ECop::Breach && C.Task != ECop::Errand && C.Kind == EKind::Patrolman && C.Z < 1.f && C.At.Y < 2.f && !J.W.Inside(C.At) && C.At.Dist(jobmap::FrontOut) < 45.f && (!B || C.At.Dist(jobmap::FrontOut) < B->At.Dist(jobmap::FrontOut))) B = &C; if (!B) break;
+		Pt To = J.W.Nearest({N ? 3.f : -1.f, -7.f}); int Top = -1; for (int K = 0; K < 30; ++K) { const Pt P{-5.f + 2.f * float((K + 7 * N) % 6), -5.5f - 1.3f * float(K / 6)}; if (!J.W.Free(P, 0.3f)) continue; bool bTaken = false; for (const Cop& O : J.Cops) bTaken |= &O != B && Job::Fights(O) && O.Goal.Dist(P) < 1.f; if (const int V = Worth(P); V > Top && !bTaken) { Top = V; To = P; } }
+		B->Duty = EDuty::Cordon; B->DutyFor = -16.f; B->Side = 0; B->Spot = -1; B->Task = ECop::Hold; B->Wait = 0.f; J.SendTo(*B, To); }
+	if (N < 2 && J.Phase != EWave::Warning) { J.Queue.insert(J.Queue.end(), size_t(2 - N), EKind::Patrolman); Joined += 2 - N; bShow = true; J.SpawnIn = 0.f; J.Twist.Alone = Bare = -4.f; }
+}
 inline void Front::Withdraw(Job& J) { for (Cop& C : J.Cops) if (Job::Fights(C) && C.Z * float(C.Duty == EDuty::Roof) <= 0.f) { C.Task = ECop::Fallback; C.Duty = EDuty::None; C.Work = 0.f; C.Via = -1; C.Path.clear(); C.Wait = 0.f; C.Shots = C.Blind = 0; C.Tell = C.Throw = 0.f; if (J.Rng.Unit() < 0.3f) J.Say(EJobCue::CopFallsBack, C.Id, C.At); } Next = -1; SideLeft = 0.f; }
 inline void Front::Call(Job& J, int Which) { ++Turns; J.Say(EJobCue::SquadTurns, 0, Which == 1 ? jobmap::BackOut : jobmap::FrontOut, 1.5f, float(Which)); J.SquadLeft = 0; Word = int(Which == 2 ? ELine::TwoSides : Which ? ELine::FromAlley : ELine::FromFront); WordFor = 2.6f; if (J.Phase == EWave::First) Side = Which; }
-inline void Front::Blind(Job& J, Cop& C) { if ((C.Kind == EKind::Patrolman || C.Kind == EKind::Sergeant || C.Kind == EKind::Riot) && !Calm(J) && J.Rng.Unit() < BlindOdds) { C.Blind = CopDefs[int(C.Kind)].Burst; C.FireIn = std::max(C.FireIn, 0.45f); } }
+inline void Front::Blind(Job& J, Cop& C) { if (C.Kind == EKind::Marksman) { if (C.Tell > 0.f && !Calm(J)) { C.Blind = 1; C.FireIn = C.Tell; } return; } /* his rifle has glinted: he fires where he had him, and the glass breaks */ if ((C.Kind == EKind::Patrolman || C.Kind == EKind::Sergeant || C.Kind == EKind::Riot) && !Calm(J) && J.Rng.Unit() < BlindOdds) { C.Blind = CopDefs[int(C.Kind)].Burst; C.FireIn = std::max(C.FireIn, 0.45f); } }
 
 // One side for 20 s, then the other, each called out 3 s before. From wave 3 on every second turn is both at once, from wave 4 (hard: 3) with two men over the roof.
 inline void Front::Sides(Job& J, float D) {
@@ -353,9 +366,9 @@ inline void Front::HoldCar(Job& J, float D) { // nobody drives into a line of gu
 inline bool Front::Duty(Job& J, Cop& C) {
 	if (C.Duty == EDuty::CallBox) { if (C.Angry > 0.f || (C.Target >= 0 && C.At.Dist(J.ThiefAt(C.Target)) < 9.f) || C.DutyFor > 30.f || J.Phase != EWave::First) { C.Duty = EDuty::None; NextCall = float(J.SecondsLoud()) + CallAgain; return false; } C.Task = ECop::Errand; if (C.At.Dist(C.ViaAt) > 0.9f && C.Goal.Dist(C.ViaAt) > 0.3f) J.SendTo(C, C.ViaAt); return true; }
 	if (C.Duty == EDuty::WatchCar) { if (J.Car != ECarState::Here) { C.Duty = EDuty::None; return false; } if (C.Target >= 0) { C.Path.clear(); C.Task = ECop::Hold; return true; } const float L = C.At.Dist(J.CarAt); if (C.Path.empty() && (L > 14.f || L < 4.f || C.Spot < 0)) { C.Spot = J.PickCover(C, J.CarAt, false); J.SendTo(C, C.Spot >= 0 && !J.W.Inside(J.W.Cover()[size_t(C.Spot)].At) ? J.W.Cover()[size_t(C.Spot)].At : J.W.Nearest(J.CarAt + Norm(C.At - J.CarAt) * 7.f)); if (C.Spot < 0) C.Spot = 0; } C.Task = ECop::Hold; C.Lead = Trace{J.CarAt, 0.f, false}; return true; }
-	if (C.Duty == EDuty::Cordon) { if (J.Phase != EWave::First || J.W.Inside(C.At)) { C.Duty = EDuty::None; return false; } const Pt Door = C.Side ? jobmap::BackOut : jobmap::FrontOut; if (C.Target >= 0 && !J.W.Inside(J.ThiefAt(C.Target))) return false; // he is out here: now it is a fight
+	if (C.Duty == EDuty::Cordon) { if ((J.Phase != EWave::First && J.Phase != EWave::Pause && (J.Phase != EWave::Warning || C.DutyFor >= 0.f)) || J.W.Inside(C.At)) { C.Duty = EDuty::None; return false; } const Pt Door = C.Side ? jobmap::BackOut : jobmap::FrontOut; if (C.Target >= 0 && !J.W.Inside(J.ThiefAt(C.Target))) return false; // he is out here: now it is a fight
 		const auto Kept = [&] { return C.Spot >= 0 && size_t(C.Spot) < J.W.Cover().size() && C.Goal.Dist(J.W.Cover()[size_t(C.Spot)].At) < 0.6f; };
-		if (C.Path.empty() && (!Kept() || C.DutyFor > 9.f)) { C.DutyFor = J.Rng.In(0.f, 4.f); C.Spot = J.PickCover(C, Door, false); if (C.Spot >= 0 && J.W.Inside(J.W.Cover()[size_t(C.Spot)].At)) C.Spot = -1; J.SendTo(C, C.Spot >= 0 ? J.W.Cover()[size_t(C.Spot)].At : J.W.Nearest(Door + Pt{C.Id % 2 ? 6.f : -6.f, C.Side ? 2.f : -2.f})); } C.Wait = 0.f; C.Task = ECop::Hold; C.Lead = Trace{Door, 0.f, false}; return true; }
+		if (C.DutyFor < 0.f) { if (C.Path.empty() && C.Target < 0) J.TurnTo(C, Door - C.At, 1.f); } else if (C.Path.empty() && (!Kept() || C.DutyFor > 9.f)) { C.DutyFor = J.Rng.In(0.f, 4.f); C.Spot = J.PickCover(C, Door, false); if (C.Spot >= 0 && J.W.Inside(J.W.Cover()[size_t(C.Spot)].At)) C.Spot = -1; J.SendTo(C, C.Spot >= 0 ? J.W.Cover()[size_t(C.Spot)].At : J.W.Nearest(Door + Pt{C.Id % 2 ? 6.f : -6.f, C.Side ? 2.f : -2.f})); } C.Wait = 0.f; C.Task = ECop::Hold; C.Lead = Trace{Door, 0.f, false}; return true; }
 	if (C.Duty == EDuty::Roof) { if (C.Target >= 0 && C.At.Dist(jobmap::SkyOut) > 6.f && C.At.Dist(J.ThiefAt(C.Target)) < 14.f) { C.Duty = EDuty::None; return false; } C.Task = ECop::Errand; if (C.At.Dist(jobmap::SkyOut) > 0.7f && C.Goal.Dist(jobmap::SkyOut) > 0.3f) J.SendTo(C, jobmap::SkyOut); return true; }
 	return false;
 }
@@ -385,6 +398,8 @@ inline bool Front::Round(Job& J, Cop& C, Pt Where) {
 inline void Front::Step(Job& J, float D) {
 	NewIn = std::max(0.f, NewIn - D); if (!J.Loud()) return; if (J.Phase == EWave::Warning && J.PhaseLeft > J.T.Warning - 2.f * D) bRoofDone = false, RoofLeft = 0;
 	HeldAge += D; for (const Cop& C : J.Cops) if (Job::Fights(C) && C.Knows[0].bSure && C.Knows[0].Age < std::min(HeldAge, 1.f)) { HeldAge = C.Knows[0].Age; if (HeldAt.Dist(C.Knows[0].At) > J.T.CampRadius) { HeldAt = C.Knows[0].At; HeldFor = 0.f; } } if (HeldAge < J.T.CampLost) HeldFor += D; else HeldFor = 0.f; // out of their sight he is still where they had him, as far as they know
+	bool Knows = false, bSeen = false; for (const Cop& C : J.Cops) { Knows |= C.Knows[0].Age < 90.f; bSeen |= Job::Fights(C) && C.At.Dist(JobPlan::LookFrom[0]) < 45.f && J.W.Sees(JobPlan::LookFrom[0], 1.62f, C.At, C.Z + 1.5f); } Bare = bSeen ? std::min(Bare + D, 0.f) : Bare + D;
+	if ((J.Phase == EWave::Pause || J.Phase == EWave::Warning || (J.Phase == EWave::First && J.Queue.empty())) && J.PhaseLeft > 2.f && (Bare > 2.5f || (Knows && J.Twist.Alone > 2.5f))) StepOut(J, Knows); /* what he sees counts only when they know of him */
 	HoldCar(J, D); Sides(J, D); if ((NextDuty -= D) <= 0.f) { NextDuty = 0.4f; Send(J); }
 	if (Word >= 0) { WordFor -= D; if (J.SayIn <= 0.f || WordFor <= 0.f) { J.Line(0, ELine(Word), 0.f); Word = -1; } }
 }

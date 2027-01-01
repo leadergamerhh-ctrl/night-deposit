@@ -73,6 +73,7 @@ struct JobSetup {
 	bool bGray = false;            // the plain test room: see graymap in NRWorld.h
 	bool bVisit = false;           // by day: he comes as a customer. No mask, no gun, nothing to rob
 	bool bKeepStreetEmpty = false; // true when NRDrive.h supplies the passers-by
+	bool bLoudStart = false;       // the loud plan: he stands in front of the shut shop, and behind the door the clerk still serves the last customers. OpenFor does not count. Whoever starts a loud job, the game or a test, sets this and nothing else
 };
 
 struct LootBag { int Id = 0; EBag Kind = EBag::Cash; Pt At, To; float Z = 0.f, Fly = 0.f, FlyTotal = 1.f, Yaw = 0.f; int By = -2; bool bLoaded = false; }; // By: -2 on the floor, -1 the player, 0 to 2 a crew member
@@ -104,14 +105,20 @@ struct Hero {
 	Motion Go;                              // working space of the movement, NRGuns.h
 };
 
-enum class ELoss : uint8_t { None, NobodyUp, NoHostage, CivilianHurt, SecondArrest, OnTheWay, Count }; // why a job was lost: JobResult::Why, and the Value of the JobLost cue
+enum class ELoss : uint8_t { None, NobodyUp, NoHostage, CivilianHurt, SecondArrest, OnTheWay, Gassed, ToBulldog, ToMarksman, AloneOutside, PartnersDown, PartnersTaken, Count }; // why a job was lost: JobResult::Why, and the Value of the JobLost cue
 struct LossWords { const char* Head; const char* Hint; const char* Paper; };                                // Head: the banner of the last seconds. Hint: one thing to do better. Paper: the first line of the newspaper
 constexpr LossWords Losses[] = {{"", "", ""},
 	{"Nobody is left standing", "Stay close to your partners, so that one of you can always help the others up.", "All four went down at Moreau's Loans on Canal Street, and nobody was left to help the others up."},
 	{"Arrested, and nobody to trade", "Tie up a customer early. The police give one of you back for a hostage.", "One of the four was led out of Moreau's Loans in handcuffs. The gang had no hostage to offer for him."},
 	{"Arrested, and they will not trade", "Nobody trades with people who hurt customers. Keep them out of the fire.", "After a customer was hurt at Moreau's Loans, the captain hung up the telephone and sent his men in."},
 	{"Arrested a second time", "They trade for you only once in a night. Take cover before your armour is gone.", "The captain let one of them go for a hostage, once. The second time he kept him."},
-	{"Caught on the way home", "Get out of their sight first. Then drive to the garage.", "They got away from Moreau's Loans, but not across the city. A patrol stopped them before they were home."}};
+	{"Caught on the way home", "Get out of their sight first. Then drive to the garage.", "They got away from Moreau's Loans, but not across the city. A patrol stopped them before they were home."},
+	{"The gas got you", "They throw it at whoever stays in one place. Move to the other side of the shop when you hear the hiss.", "Gas filled Moreau's Loans on Canal Street. When it cleared, the four lay on the floor."},
+	{"The Bulldog got you", "His plate stops bullets from the front. Keep a counter between you, aim at his head or at his back.", "The man in the steel plate walked through the door of Moreau's Loans, and nobody stopped him."},
+	{"The marksman got you", "His rifle glints before it fires. Step away from the window when you see it.", "A single shot from across the street ended the robbery of Moreau's Loans."},
+	{"Alone in the street", "Nobody could reach you out there. Go out in a pause, or order your partners to come along.", "One of the robbers ran out into Canal Street alone. His friends could not get to him."},
+	{"Your partners fell first", "Help them up as soon as they call. One of you on the floor is a small thing, three are the end.", "One after the other went down in Moreau's Loans, and the last of the four stood alone."},
+	{"Your partners were in handcuffs", "Tie up two people at the start. The captain gives you a partner back for each of them.", "The police led the gang out of Moreau's Loans one by one, until only one was left to fight."}};
 static_assert(sizeof(Losses) / sizeof(Losses[0]) == size_t(ELoss::Count));
 
 struct JobResult {

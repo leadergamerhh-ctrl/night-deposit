@@ -28,7 +28,7 @@ struct Front {
 
 	EKind New = EKind::Watchman; int NewWho = 0; float NewIn = 0.f;
 	int Side = 0, Next = -1, Turns = 0; float SideLeft = 0.f;           // Next: the side that has been called out, -1 for none
-	bool bGasAgain = false, bRoofDone = false; int RoofLeft = 0;                           // two men of this wave
+	bool bGasAgain = false, bMarkFired = false, bShow = false; float Bare = 0.f; /* how long nobody was to be seen from the window of the shop. */ /* bShow: who was called comes along the street, where he is seen */ int MarkAgain = 0; bool bRoofDone = false; int RoofLeft = 0;                           // two men of this wave
 	bool bCarKnown = false, bCallOut = false; int Called = 0, Joined = 0; float NextCall = 0.f, NextDuty = 0.f; // Joined: called for, not yet here
 	float CarHeld = 0.f; bool bCarHeld = false, bEarly = false;         // Augie waits: police at his place. bEarly: he was called before the first wave
 	Pt HeldAt; float HeldFor = 0.f, HeldAge = 99.f;                     // how long they have had him in one place: only what they saw themselves
@@ -48,6 +48,7 @@ struct Front {
 	float Space(const Job& J, const Cop& C) const;   // how near he goes to the player, 0 when it does not matter
 	float Takes(const Job& J, const Cop& C, int I, float L) const; // seconds until he is sure of what he sees
 	bool BehindMe(const Job& J, const Cop& C) const; // out of the picture of the player
+	void StepOut(Job& J, bool bKnown);
 	void Withdraw(Job& J);
 	void Call(Job& J, int Which);                    // announce a side
 	bool Duty(Job& J, Cop& C);                       // true: he has something else to do than to fight
