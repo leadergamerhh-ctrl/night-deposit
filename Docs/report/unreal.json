@@ -21,10 +21,10 @@
  },
  {
   "id": "cafe",
-  "part": "People in the cafe",
+  "part": "People in the cafe, the hotel and the newsstand",
   "status": "fixed",
-  "now": "The Comet cafe was empty. Now a man sits at the counter and a couple talks in the booth, at noon there are more. The waitress turns to the coffee urn from time to time: that is when you can reach into the till. Come in with a mask and a gun, and everybody puts their hands up. After closing time nobody is there.",
-  "url": "/_blob/b22d4d19c57b0d2dfd03efd1017aac47"
+  "now": "These places were empty. Now guests drink coffee, a man reads the paper in the hotel, and somebody sells the news. You can rob all three, and now you can see how. In the cafe, wait until the waitress turns to the coffee urn. For the hotel, call from the phone booth: the clerk walks off to look for a guest. Come in with a mask and a gun, and everybody puts their hands up.",
+  "url": "/_blob/312dd82dd0f1f4f1e3b6ccb95763b252"
  },
  {
   "id": "work",
