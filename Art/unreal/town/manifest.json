@@ -907,6 +907,103 @@
    ],
    "bytes": 195036
   },
+  "SM_Cell_Brick": {
+   "set": "cells",
+   "tris": 76,
+   "lo": [
+    -0.1157,
+    -0.018,
+    -0.0394
+   ],
+   "hi": [
+    0.1157,
+    0.14,
+    0.0404
+   ],
+   "materials": [
+    "M_JailBrickPale",
+    "M_JailDust"
+   ],
+   "bytes": 18956
+  },
+  "SM_Cell_Door": {
+   "set": "cells",
+   "tris": 622,
+   "lo": [
+    -0.02,
+    -0.079,
+    0.02
+   ],
+   "hi": [
+    0.89,
+    0.045,
+    2.08
+   ],
+   "materials": [
+    "M_JailBar",
+    "M_JailRub",
+    "M_Brass",
+    "M_JailHole"
+   ],
+   "bytes": 31356
+  },
+  "SM_Cells": {
+   "set": "cells",
+   "tris": 44266,
+   "lo": [
+    -9.0,
+    -0.3,
+    -0.1
+   ],
+   "hi": [
+    21.0,
+    15.2,
+    5.67
+   ],
+   "materials": [
+    "M_JailFloor",
+    "M_JailCream",
+    "M_BldVitro",
+    "M_BldRedSeat",
+    "M_JailGreen",
+    "M_BldLimeDark",
+    "M_JailBar",
+    "M_JailWet",
+    "M_JailRub",
+    "M_JailTick",
+    "M_JailStripe",
+    "M_JailBlanket",
+    "M_BldChina",
+    "M_BldRust",
+    "M_BldTin",
+    "M_BldBrickSoot",
+    "M_BldTar",
+    "M_JailDust",
+    "M_JailMortar",
+    "M_JailBrickPale",
+    "M_JailBrickDark",
+    "M_JailBrick",
+    "M_JailHole",
+    "M_BldBulb",
+    "M_JailOak",
+    "M_BldWalnut",
+    "M_BldOak",
+    "M_Brass",
+    "M_BldGlobe",
+    "M_PaintMaroon",
+    "M_BldLinen",
+    "M_GlassDark",
+    "M_BldClay",
+    "M_BldBake",
+    "M_BldGold",
+    "M_BldCoatTrim",
+    "M_BldDoorWorn",
+    "M_Sidewalk",
+    "M_Asphalt",
+    "M_BldCast"
+   ],
+   "bytes": 1101516
+  },
   "SM_Chair_Banker": {
    "set": "shop",
    "tris": 3120,
@@ -5398,6 +5495,17 @@
   }
  },
  "materials": {
+  "M_Asphalt": {
+   "texture": "Asphalt",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "roughness": 1,
+   "metallic": 0,
+   "glow": 0
+  },
   "M_BldAwning": {
    "texture": null,
    "color": [
@@ -6166,6 +6274,182 @@
    ],
    "roughness": 0.42,
    "metallic": 0.7,
+   "glow": 0
+  },
+  "M_JailBar": {
+   "texture": null,
+   "color": [
+    0.03,
+    0.034,
+    0.036
+   ],
+   "roughness": 0.42,
+   "metallic": 0.55,
+   "glow": 0
+  },
+  "M_JailBlanket": {
+   "texture": null,
+   "color": [
+    0.085,
+    0.088,
+    0.08
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_JailBrick": {
+   "texture": null,
+   "color": [
+    0.115,
+    0.043,
+    0.027
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_JailBrickDark": {
+   "texture": null,
+   "color": [
+    0.075,
+    0.034,
+    0.026
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_JailBrickPale": {
+   "texture": null,
+   "color": [
+    0.15,
+    0.068,
+    0.042
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_JailCream": {
+   "texture": "Plaster",
+   "color": [
+    0.82,
+    0.76,
+    0.58
+   ],
+   "roughness": 1,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_JailDust": {
+   "texture": null,
+   "color": [
+    0.17,
+    0.15,
+    0.12
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_JailFloor": {
+   "texture": "Sidewalk",
+   "color": [
+    0.62,
+    0.6,
+    0.58
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_JailGreen": {
+   "texture": "Plaster",
+   "color": [
+    0.13,
+    0.22,
+    0.17
+   ],
+   "roughness": 0.8,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_JailHole": {
+   "texture": null,
+   "color": [
+    0.004,
+    0.004,
+    0.004
+   ],
+   "roughness": 1,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_JailMortar": {
+   "texture": null,
+   "color": [
+    0.135,
+    0.125,
+    0.105
+   ],
+   "roughness": 0.98,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_JailOak": {
+   "texture": null,
+   "color": [
+    0.135,
+    0.062,
+    0.026
+   ],
+   "roughness": 0.38,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_JailRub": {
+   "texture": null,
+   "color": [
+    0.15,
+    0.15,
+    0.15
+   ],
+   "roughness": 0.3,
+   "metallic": 0.8,
+   "glow": 0
+  },
+  "M_JailStripe": {
+   "texture": null,
+   "color": [
+    0.035,
+    0.05,
+    0.09
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_JailTick": {
+   "texture": null,
+   "color": [
+    0.4,
+    0.37,
+    0.29
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_JailWet": {
+   "texture": null,
+   "color": [
+    0.016,
+    0.017,
+    0.018
+   ],
+   "roughness": 0.08,
+   "metallic": 0,
    "glow": 0
   },
   "M_Metal": {
@@ -7190,6 +7474,17 @@
     0.013
    ],
    "roughness": 0.7,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_Sidewalk": {
+   "texture": "Sidewalk",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "roughness": 1,
    "metallic": 0,
    "glow": 0
   },

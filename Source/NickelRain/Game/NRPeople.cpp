@@ -4,6 +4,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SpotLightComponent.h"
@@ -115,6 +116,17 @@ void ANRPeople::Begin(const FNRParts& All)
 		L->RegisterComponent();
 		Torches.Add(L);
 	}
+	Lantern = NewObject<UPointLightComponent>(this);
+	Lantern->SetMobility(EComponentMobility::Movable);
+	Lantern->SetIntensityUnits(ELightUnits::Candelas);
+	Lantern->SetIntensity(9.f);
+	Lantern->SetLightColor(FLinearColor(1.f, .56f, .20f));
+	Lantern->SetAttenuationRadius(420.f);
+	Lantern->SetSourceRadius(4.f);
+	Lantern->SetCastShadows(false);
+	Lantern->SetVisibility(false);
+	Lantern->SetupAttachment(RootComponent);
+	Lantern->RegisterComponent();
 	FParse::Value(FCommandLine::Get(), TEXT("nrlineup="), W->Now.LineUp); FParse::Value(FCommandLine::Get(), TEXT("nrlinewho="), W->Now.LineWho);
 	UMaterialInterface* Dark = LoadObject<UMaterialInterface>(nullptr, ShadeName);
 	UStaticMesh* Sheet = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
@@ -240,6 +252,15 @@ void ANRPeople::Show(const nrg::Moment& M)
 		if ((I >= 0) != W->bTorch[K]) Torches[K]->SetVisibility(I >= 0);
 		W->bTorch[K] = I >= 0;
 	}
+	float Near = 45.f; // of several watchmen only the nearest throws light, the glass glows in every lantern
+	nrp::V Flame;
+	for (const nrp::Bodies::One& O : B.All)
+		if (O.bUsed && O.D < Near)
+			for (int32 H = 0; H < O.Move.HoldCount; ++H)
+				if (O.Move.Holds[H].What == nrp::EHeld::Lantern) { Near = O.D; Flame = O.Move.World(O.Move.Holds[H].At * nrp::V{0.f, -.20f, 0.f}); }
+	const bool bFlame = Near < 45.f;
+	if (bFlame) Lantern->SetWorldLocation(NRPlace::At(Flame.X, Flame.Y, Flame.Z));
+	if (bFlame != Lantern->IsVisible()) Lantern->SetVisibility(bFlame);
 	Shade(M);
 }
 

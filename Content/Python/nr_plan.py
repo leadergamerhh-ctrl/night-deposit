@@ -225,6 +225,7 @@ def dry(d):
     """Where no rain falls: under the railway, in the shop, in the hideout, under roofs one can walk below."""
     r, B = d["rail"], d["bounds"]
     out = [[-4.6, -.4, 4.6, 11.6], [r["x"] - 4.9, B[1] - 30, r["x"] + 4.9, B[3] + 30], [9, -1.9, 17.5, 1.6]]
+    out.append([CELL[0] - .2, CELL[1] - .4, CELL[0] + 13, CELL[1] + 5.75])
     inside = {"hideout": (-6.9, .1, 6.9, 11.95), "cafe": (-4.8, -1.1, 4.8, 4), "hotel": (-5.8, -1.3, 5.8, 4.7)}
     out += [area(b, *inside[b["id"]]) for b in d["buildings"] if b.get("id") in inside]
     return out + [area(p, -1.85, -1.62, 1.85, .78) for p in d["props"] if p["n"] == "SM_Newsstand"]
@@ -334,6 +335,11 @@ LIFT, WASH = ((-3.0, 7.6, 1.05), (-68.5, 27.12))      # the car on the lift (hou
 RANGE = ((6, 4.95), (9, 5.75), (12, 4.35))                  # metres from the shooter, and x in the house
 
 
+CELL = (400, 300)                                         # the cells of the police station (Art/cells.py), far outside the town, yaw 0. Lamps: x, y, z, candela, radius, colour, and for the street lamp that throws the bars of the window on the floor: to where it looks, its half angle
+CELL_LAMPS = ((1.5, 1.25, 2.86, 15, 6, (1, .70, .38)), (4.2, 1.25, 2.86, 34, 7.5, (1, .70, .38), (4.2, 2.9, 1), 80), (4.2, 3.7, 2.5, 2.6, 4, (1, .74, .46)), (1.5, 3.7, 2.5, 2.2, 4, (1, .74, .46)), (6.9, 3.7, 2.5, 2.2, 4, (1, .74, .46)), (6.9, 1.25, 2.86, 15, 6, (1, .70, .38)), (10.33, 1.59, 1.72, 6, 5, (1, .72, .42)), (10.33, 3.81, 1.72, 6, 5, (1, .72, .42)), (10.95, 2.55, 1.50, 2, 2.5, (.55, 1, .62)),
+              (7.75, 13.75, 5.3, 1300, 19, (.74, .86, 1), (4.2, 5.5, 2.5), 5.5), (3.4, 8.2, 4.2, 110, 16, (.95, .84, .70), (4.5, 15.2, 5), 70, 0), (11.0, 8.2, 4.2, 110, 16, (.95, .84, .70), (11, 15.2, 5), 70, 0))
+
+
 def at_home(x, y):
     a = math.radians(HOME[2])
     return round(HOME[0] + x * math.cos(a) - y * math.sin(a), 3), round(HOME[1] + x * math.sin(a) + y * math.cos(a), 3)
@@ -356,6 +362,10 @@ def home_things(man, always=False):
                 for n, w in (("SM_Wheel_Sedan", "T0"), ("SM_Part_Wheel", "P0")): show(n, cx - x, cy - y, up + .35, 180 if y < 0 else 0, w)
         for k, n in enumerate(("Boot", "Plates", "Pipes")): show(f"SM_Part_{n}", cx, cy, up, 180, f"P{k + 1}")
         show("SM_Wash", *WASH, 0, 0, "W1"); show("SM_Wash_Lit", *WASH, 0, 0, "W2"); show("SM_Wash_Shut", *WASH, 0, 0, "W1", "Only")
+        (cx, cy), up = CELL, 1.68
+        show("SM_Cells", cx, cy, 0, 0, "C1"); show("SM_Cell_Brick", cx + 4.767, cy + 5.3, .6805, 0, "C1"); show("SM_Lamp_Banker", cx + 10.95, cy + 2.55, 1.186, -90, "C1")
+        for x, yaw in ((.3, 0), (3.0, 0), (5.7, -76)): show("SM_Cell_Door", cx + x + .55, cy + 2.2, 0, yaw, "C1")
+        for x in (-10.3, 2.8, 15.9): show("SM_House_Tenement", cx + x, cy + 16.6, up, 0, "C1")
     return [t for t in out + [put("SM_Home_SafeDoor", *at_home(-.20, 11.01), 0, HOME[2], tags=("NRSafeDoor",))] if t["n"] in man["meshes"] or "Sedan" in t["n"]]
 
 
@@ -404,6 +414,10 @@ def town_lights(d):
             out.append(dict(x=x, y=y, z=z, color=c, cd=cd, radius=r, kind="room", far=40, step=f"H{k}"))
         for x, y, z, cd, c in ((WASH[0] - 1.5, WASH[1], 3.0, 60, (1, .90, .72)), (WASH[0] + 1.5, WASH[1], 3.0, 60, (1, .90, .72)), (WASH[0] + 4.4, WASH[1], 3.9, 22, (.25, .95, .85))):
             out.append(dict(x=x, y=y, z=z, color=c, cd=cd, radius=8, kind="room", far=60, step="W2"))
+        for x, y, z, cd, r, c, *to in CELL_LAMPS:
+            l = dict(x=CELL[0] + x, y=CELL[1] + y, z=z, color=c, cd=cd, radius=r, kind="room", far=40, step="C1")
+            if to: (u, v, w), wide, *bare = to; l.update(down=round(math.degrees(math.atan2(v - y, u - x)), 2), pitch=round(math.degrees(math.atan2(w - z, math.hypot(u - x, v - y))), 2), cone=(wide * .8, wide), shadow=not bare)
+            out.append(l)
     if "home" not in d:  # the strong bulb in the garage, BULBS in Web/src/street.js; phase 3 brings its own lamps
         out.append(dict(x=-77.5, y=23.5, z=3.3, color=(1, .70, .40), cd=80, radius=13, kind="room", far=26))
     else:  # names that have lamps drawn over them and were dark: "Moreau's, at the next corner" three times before Cannery Street, the street lamps stand behind those boards, Meridian Bank, and the four boards on Foundry Road

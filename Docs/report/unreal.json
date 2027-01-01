@@ -3,7 +3,7 @@
   "id": "shift",
   "part": "New Year: working without pauses",
   "status": "working",
-  "now": "The loud job now runs from the door to your garage in the real game. New this morning: pieces to buy for six more guns, and five disguises. Next come the cells of the police station. Nobody has listened to the new sounds yet."
+  "now": "Today: the loud job runs from the door to your garage, pieces for six more guns, five disguises, and now the police cells. Spending your money comes next, as soon as the other chat has written the rules. Nobody has listened to the new sounds yet."
  },
  {
   "id": "hunt",
@@ -21,10 +21,10 @@
  },
  {
   "id": "cafe",
-  "part": "People in the cafe, the hotel and the newsstand",
-  "status": "fixed",
-  "now": "These places were empty. Now guests drink coffee, a man reads the paper in the hotel, and somebody sells the news. You can rob all three, and now you can see how. In the cafe, wait until the waitress turns to the coffee urn. For the hotel, call from the phone booth: the clerk walks off to look for a guest. Come in with a mask and a gun, and everybody puts their hands up.",
-  "url": "/_blob/312dd82dd0f1f4f1e3b6ccb95763b252"
+  "part": "The cells of the police station",
+  "status": "working",
+  "now": "When the police catch you, you will wake up here. Three cells under the street, a corridor, and the sergeant with the keys and the bail book. One brick in your wall is loose. Can you find it? So far you can only look around. Nobody sits at the desk yet, it is silent, and you can not see the rain in the window.",
+  "url": "/_blob/631b1b93229176fb03a5e90f1752f8ad"
  },
  {
   "id": "work",
