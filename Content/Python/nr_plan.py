@@ -253,13 +253,16 @@ def panes(man):
     return [dict(n=n, piece=e) for e in shop() for n in sorted(of.get(e["n"], []))]
 
 
+BY_GAME = ("SM_Way_Ladder", "SM_Way_GrateFrame", "SM_Way_GrateLid")  # the game itself puts these in place: ANRTown::ShowWays
+
+
 def signs(d, man):
     """Landmarks and signs that lead the way: name of the model, place, turn, and what moves it. Only for the town they were painted for."""
     if not grown(d):
         return []
     out = []
     for n, m in man["meshes"].items():
-        if n.startswith("SM_Way_"):
+        if n.startswith("SM_Way_") and n not in BY_GAME:
             at = m.get("at", (0, 0, 0))
             turns = (0, 90, 180, -90) if m.get("move") in ("Hour", "Minute") else (0,)  # the Ferry House has a dial on every side
             out += [put(n, *at, yaw, move=m.get("move")) for yaw in turns]

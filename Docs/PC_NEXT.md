@@ -100,6 +100,8 @@ When this is done, "Phase 4, step 2" below: its first point for you, the bench o
 - **11 pm:** your crash repair and the mirror are on `main`. In `nr_hands.py` a variable `mark` hid the function `mark()`, so on a fresh project the bullet marks (`FX_Mark`) would have failed. It is called `recipe` now. Nothing to build again on your PC.
 - **Midnight:** the seat of the truck is in, with your numbers, on both sides (`NRTrialView.h` and `NRHandsSums.h`). Please look at it once from the seat, and at the people who sit in the truck from outside (`NRPeopleShow.h` line 46 is unchanged and yours).
 - **Midnight: hiding place 10 has moved.** It is now a dark doorway with its own model (`SM_Nook_Doorway`, 28.3, -19.68, flush with the wall of the hotel), no longer the corner under the canopy. Please stand the town up again and look at it at night: does it cover a real window or door of the hotel?
+- **The ladder and the grate stood twice (found by a check here, 1:20 am).** `nr_plan.signs` puts every model named `SM_Way_*` into the town, so a town built after your last push has a second ladder and grate at the zero point, by the front of the shop. They are left out now (`BY_GAME` in `nr_plan.py`; put the name of a new one there when the game places it). If you built the town after making them, please stand it up once more and look at that spot.
+- Your three wishes of 0:52 (the eye rises on the ladder, "Climb" is still shown inside, `S.Mine` from getting in) are mine; they come after the third repair.
 - To stand the town up again: `nr_game.run(('town',))` or `-ExecutePythonScript=nr_game.py`, not `nr_town.py`.
 
 ## From the Creative engineer (2027-01-01): repair 2 of the rules is in
