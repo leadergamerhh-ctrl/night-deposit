@@ -51,13 +51,17 @@ struct Pursuit {
 	bool Hidden() const { return Hide == EHide::In || Hide == EHide::Checked; } // the game holds him in his place while this is true
 	bool Seeks() const { return Stage == EHunt::Search || Stage == EHunt::GiveUp; }
 	bool Tired() const { return Length > T.Tire; }
-	bool Spent() const { return Length > T.Quit; } // one car stays
-	bool Over() const { return Length > T.Quit + T.LastCar; } // nobody stays: the last car and the men on their beat give him up too, and who has given up does not look for him
+	float Seize = 0.f; // he has just been thrown out of his car: for so long they are not tired of him, whatever the clock says
+	bool Spent() const { return Length > T.Quit && Seize <= 0.f; } // one car stays
+	bool Over() const { return Length > T.Quit + T.LastCar && Seize <= 0.f; } // nobody stays: the last car and the men on their beat give him up too, and who has given up does not look for him
+	bool Pinned() const { return Ring > 0.42f; } // he was told that he is surrounded and has not got out: they finish that before they go
+	bool Lets() const { return !Spent() && Stage != EHunt::GiveUp; } // men get out of their cars only while nobody calls them back
 	float Need() const { return T.Lose + T.PerHeat * float(Spent() ? 0 : std::max(1, Top) - 1); } // seconds the bar takes from empty to full
 	float Circle(const Drive& D) const;          // radius in which they look now
 	void Fresh() { const HuntTune Keep = T; *this = Pursuit(); T = Keep; }
 	float Blow = -99.f;                          // Age at his last blow; what follows within a second belongs to it: a burst, two officers on one bumper
-	void Attack() { FuryFor = T.Fury; if (Attacks > 0 && Age - Blow < 1.f) return; Length = std::min(Length, Attacks > 0 && Age - Blow < T.Grudge ? T.Again : std::max(T.Again, Length - T.Back)); ++Attacks; Blow = Age; } // one bump costs him next to nothing, who goes on striking keeps them fresh
+	void Renew() { if (Spent()) Length = T.Quit; } // a new crime before their eyes: whoever had given up begins again
+	void Attack(bool bShot = false) { FuryFor = T.Fury; if (bShot && Spent()) Length = T.Again; if (Attacks > 0 && Age - Blow < 1.f) return; Length = std::min(Length, Attacks > 0 && Age - Blow < T.Grudge ? T.Again : std::max(T.Again, Length - T.Back)); ++Attacks; Blow = Age; Renew(); } // one bump costs him next to nothing, who goes on striking keeps them fresh. A shot at them when they were about to leave costs him all of it
 	void Saw(Drive& D, bool bHit, float Rate);   // one step of the bar
 	void KnowCar(Drive& D);                      // from now on they look for the car he sits in
 	void Squeeze(Drive& D);                      // the ring round him
