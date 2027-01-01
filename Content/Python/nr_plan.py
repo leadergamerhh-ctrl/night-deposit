@@ -273,6 +273,38 @@ def stores(man):
     return [put(f"SM_Store_{n}_{w}", x, y, 0, yaw, store=k, when=w) for k, (n, x, y, yaw, _, _) in enumerate(STORES) for w in ("Open", "Shut") if f"SM_Store_{n}_{w}" in man["meshes"]]
 
 
+# The garage of Bell and Son as it grows (phase 4, step 2; Art/home_steps.py), in the frame of the house. Lamps: from which step on, x, y, z, candela, radius, colour
+HOME = (-85.94, 24.12, -90)
+HOME_LAMPS = ((2, -5.55, 1.05, .62, 7, 4, (1, .42, .12)), (3, -4.5, 8.7, 2.0, 11, 5, (1, .74, .45)), (4, 3.5, 1.6, 2.1, 13, 5, (1, .62, .32)), (5, 5.6, 2.9, 3.1, 9, 5, (.25, .95, .85)))
+LIFT, WASH = ((-3.0, 7.6, 1.05), (-68.5, 27.12))      # the car on the lift (house), the car wash (town)
+RANGE = ((6, 4.95), (9, 5.75), (12, 4.35))                  # metres from the shooter, and x in the house
+
+
+def at_home(x, y):
+    a = math.radians(HOME[2])
+    return round(HOME[0] + x * math.cos(a) - y * math.sin(a), 3), round(HOME[1] + x * math.sin(a) + y * math.cos(a), 3)
+
+
+def home_things(man, always=False):
+    """What the game shows there one after the other: name of the model, place, and its tags. A letter and a number say when: Game/NRTownHome.cpp. always: without what only testers see until the rules know it."""
+    out = [put(f"SM_Home_{k}", *HOME[:2], 0, HOME[2], tags=("NRGrows", f"H{k}")) for k in range(2, 6)] + [put(f"SM_Pile_{w}_{k}", *HOME[:2], 0, HOME[2], tags=("NRPile", w, f"H{k}")) for w in ("Dirty", "Clean") for k in range(1, 6)]
+    out.append(put("SM_Range_Old", *HOME[:2], 0, HOME[2], tags=("NRGrows", "R0", "Only")))
+    if not always:
+        show = lambda n, x, y, z, yaw, *tags: out.append(put(n, x, y, z, yaw, tags=("NRGrows",) + tags))
+        for k, (far, x) in enumerate(RANGE):
+            show(f"SM_Range_Foot_{far}", *at_home(x, 13.95 + far), 0, HOME[2], "R1")
+            out.append(put("SM_Range_Plate", *at_home(x, 13.95 + far), .13, HOME[2], tags=("NRPlate", f"R{k}")))
+        show("SM_Range_Slate", *at_home(3.78, 16.7), 0, HOME[2] + 10, "R1")
+        (cx, cy), up = at_home(*LIFT[:2]), LIFT[2]
+        show("SM_Lift_Up", cx, cy, 0, 180, "L1"); show("SM_Sedan_Body", cx, cy, up, 180, "L1")
+        for x in (-1.62, 1.62):
+            for y in (-.805, .805):
+                for n, w in (("SM_Wheel_Sedan", "T0"), ("SM_Part_Wheel", "P0")): show(n, cx - x, cy - y, up + .35, 180 if y < 0 else 0, w)
+        for k, n in enumerate(("Boot", "Plates", "Pipes")): show(f"SM_Part_{n}", cx, cy, up, 180, f"P{k + 1}")
+        show("SM_Wash", *WASH, 0, 0, "W1"); show("SM_Wash_Lit", *WASH, 0, 0, "W2"); show("SM_Wash_Shut", *WASH, 0, 0, "W1", "Only")
+    return [t for t in out + [put("SM_Home_SafeDoor", *at_home(-.20, 11.01), 0, HOME[2], tags=("NRSafeDoor",))] if t["n"] in man["meshes"] or "Sedan" in t["n"]]
+
+
 def town_lights(d):
     """Every lamp of the town. Candela and metres as on the street of the test; far: from where on it is left out."""
     kinds = {"lamp": (24, 13), "neon": (30, 8), "sign": (12, 6), "door": (12, 6), "room": (24, 9)}
@@ -306,6 +338,13 @@ def town_lights(d):
         for k, (_, x, y, yaw, lamps, _) in enumerate(STORES):  # they burn while the shop is open
             a = math.radians(yaw)
             out += [dict(x=round(x + u * math.cos(a) - v * math.sin(a), 2), y=round(y + u * math.sin(a) + v * math.cos(a), 2), z=z, color=(1, .74, .45) if k != 1 else (1, .55, .28), cd=cd, radius=r, kind="room", far=70, store=k) for u, v, z, cd, r in lamps]
+        x, y = at_home(.2, 11.12)
+        out.append(dict(x=x, y=y, z=1.10, color=(1, .84, .62), cd=1.5, radius=1.6, kind="room", far=12, safe=True))  # burns while the safe stands open
+        for k, u, v, z, cd, r, c in HOME_LAMPS:
+            x, y = at_home(u, v)
+            out.append(dict(x=x, y=y, z=z, color=c, cd=cd, radius=r, kind="room", far=40, step=f"H{k}"))
+        for x, y, z, cd, c in ((WASH[0] - 1.5, WASH[1], 3.0, 60, (1, .90, .72)), (WASH[0] + 1.5, WASH[1], 3.0, 60, (1, .90, .72)), (WASH[0] + 4.4, WASH[1], 3.9, 22, (.25, .95, .85))):
+            out.append(dict(x=x, y=y, z=z, color=c, cd=cd, radius=8, kind="room", far=60, step="W2"))
     if "home" not in d:  # the strong bulb in the garage, BULBS in Web/src/street.js; phase 3 brings its own lamps
         out.append(dict(x=-77.5, y=23.5, z=3.3, color=(1, .70, .40), cd=80, radius=13, kind="room", far=26))
     else:  # names that have lamps drawn over them and were dark: "Moreau's, at the next corner" three times before Cannery Street, the street lamps stand behind those boards, Meridian Bank, and the four boards on Foundry Road

@@ -60,6 +60,12 @@ private:
 	UPROPERTY() TObjectPtr<USkyLightComponent> Sky;
 	UPROPERTY() TObjectPtr<UDirectionalLightComponent> Sun;
 	UPROPERTY() TArray<TObjectPtr<ULightComponent>> DuskLights;
+	/** The garage as it grows, the money in its safe and the door of the safe. Game/NRTownHome.cpp */
+	UPROPERTY() TArray<TObjectPtr<USceneComponent>> GrowParts;
+	UPROPERTY() TArray<TObjectPtr<USceneComponent>> PileParts;
+	UPROPERTY() TArray<TObjectPtr<USceneComponent>> PlateParts;
+	UPROPERTY() TObjectPtr<USceneComponent> SafeDoor;
+	UPROPERTY() TObjectPtr<USceneComponent> SafeLamp;
 	/** The three shops: what is there while one is open, or while it is shut. */
 	UPROPERTY() TArray<TObjectPtr<USceneComponent>> StoreParts;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> Glows;
@@ -137,6 +143,8 @@ private:
 	// NRTownSky.cpp
 	void BeginSky();
 	void ShowHome(const nrg::Moment& M);
+	bool FindHome(AActor& A);
+	void GrowHome(const nrg::Moment& M);
 	void ShowRain(const nrg::Moment& M);
 	void ShowStorm(const nrg::Moment& M);
 	void ShowTrain(const nrg::Moment& M);

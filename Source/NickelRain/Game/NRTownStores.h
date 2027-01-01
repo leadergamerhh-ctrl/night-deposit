@@ -9,4 +9,7 @@ constexpr Store Stores[] = {{"hardware", 8.f, 18.f, -66.56f, -21.72f, .05f, 0.f}
 constexpr int StoreCount = int(sizeof(Stores) / sizeof(Stores[0]));
 constexpr int FirstKeeper = 951; // Person::Id of the first of them
 inline bool StoreOpen(int K, float Hour) { return K >= 0 && K < StoreCount && nr::CityClock::Within(Hour, Stores[K].From, Stores[K].To); }
+constexpr float HomeLight[5] = {1.f, 1.7f, 1.95f, 2.1f, 2.4f}; // the lamps of the garage at its five steps, as a share of the first
+constexpr float PileFrom[5] = {1.f, 100.f, 500.f, 1500.f, 4000.f}; // so many dollars make the money in the safe one size bigger
+constexpr int PileOf(float Dollars) { int N = 0; for (float F : PileFrom) N += Dollars >= F ? 1 : 0; return N; }
 } // namespace nrt

@@ -4,6 +4,8 @@ Hardware: frame of the cafe house. Gun seller: middle of the back door, seen fro
 import math
 import random
 from kit import buildings as B
+from nr_mesh import MATS
+MATS.setdefault("TwnRubber", (None, (.02, .02, .021), .8, 0, 0))
 T, put, M, PI = B.T, B.put, B.Mesh, math.pi
 STEEL, WOOD, DARK = "BldTin", "BldOak", "BldVitro"
 
@@ -45,7 +47,7 @@ def toolbox(m, x, y, z, mat="PaintRed"):
 
 
 def tyre(m, x, y, z, flat=True, r=.33, lean=0.0):
-    A = T(x, y, z) if flat else T(x, y, z + r, 0, 90 - lean) @ T(0, 0, -.085); B.turn(m, [(r * .60, .02), (r * .78, 0), (r * .96, .02), (r, .06), (r, .11), (r * .96, .15), (r * .78, .17), (r * .60, .15), (r * .58, .085), (r * .60, .02)], "Rubber", n=22, M=A, top=False)
+    A = T(x, y, z) if flat else T(x, y, z + r, 0, 90 - lean) @ T(0, 0, -.085); B.turn(m, [(r * .60, .02), (r * .78, 0), (r * .96, .02), (r, .06), (r, .11), (r * .96, .15), (r * .78, .17), (r * .60, .15), (r * .58, .085), (r * .60, .02)], "TwnRubber", n=22, M=A, top=False)
 
 
 def hub(m, x, y, z, r=.19, lean=12):

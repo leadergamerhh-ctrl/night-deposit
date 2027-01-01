@@ -53,6 +53,14 @@ struct FNRTownWork
 	TArray<FDusk> Dusk;
 	TArray<float> GlowFull;
 	float DayShown = -1.f, HourShown = -1.f, LampsShown = -1.f, SignsNow = -1.f, MoonShare = 1.f, MistNight = 0.f;
+	struct FPilePart { bool bDirty = false; int32 Size = 1; };
+	struct FGrowPart { TCHAR Group = TEXT('H'); int32 Step = 1; bool bOnly = false; };
+	TArray<FGrowPart> Grows;
+	struct FPlate { int32 K = 0; float Rest = 0.f, Down = 0.f, Speed = 0.f; }; // a target of the lane: 0 stands, 1 lies
+	TArray<FPlate> Plates;
+	TArray<FPilePart> Piles;
+	int32 HomeShown = -1, PileShown = -1, ThingsShown = -1;
+	float SafeOpen = 0.f, SafeRest = 0.f;
 	struct FStorePart { int32 Store = 0; bool bWhenOpen = true; };
 	TArray<FStorePart> Stores;
 	int32 StoresShown = -1;

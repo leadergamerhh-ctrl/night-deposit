@@ -1,6 +1,7 @@
 #include "Game/NRTown.h"
 #include "Game/NRTownWork.h"
 #include "Game/NRTownGroup.h"
+#include "Game/NRTownStores.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/LightComponent.h"
@@ -224,7 +225,7 @@ void ANRTown::FindThings()
 			const bool bStreet = A.ActorHasTag(TEXT("lamp"));
 			if (bStreet || A.ActorHasTag(TEXT("neon")) || A.ActorHasTag(TEXT("sign"))) W->Lamps.push_back({P.X, P.Y, P.Z, bStreet ? 9.f : 5.f});
 			if (bStreet) { StreetLights.Add(Lamp); W->Street.Add({P, false}); }
-			if (A.ActorHasTag(TEXT("room")) && nrg::State::InBox(nr::district::Home[0], P.X, P.Y)) { HomeLights.Add(Lamp); W->Home.Add({Lamp->Intensity, 1.f, P, false}); }
+			if (A.ActorHasTag(TEXT("room")) && !A.ActorHasTag(TEXT("NRGrows")) && !A.ActorHasTag(TEXT("NRSafeLamp")) && nrg::State::InBox(nr::district::Home[0], P.X, P.Y)) { HomeLights.Add(Lamp); W->Home.Add({Lamp->Intensity, 1.f, P, false}); }
 			if (A.ActorHasTag(TEXT("NRNeon"))) { NeonLights.Add(Lamp); W->NeonFull.Add(Lamp->Intensity); }
 		}
 		if (A.ActorHasTag(TEXT("NRPower")))
@@ -234,6 +235,7 @@ void ANRTown::FindThings()
 			else if (Mesh_ && A.ActorHasTag(TEXT("NRDust"))) { DustMeshes.Add(Mesh_); W->DustCircuit.Add(Circuit); }
 			else if (Mesh_) { PowerMeshes.Add(Mesh_); W->PowerCircuit.Add(Circuit); }
 		}
+		if (FindHome(A)) continue;
 		if (A.ActorHasTag(TEXT("NRStore")) && A.GetRootComponent())
 		{
 			StoreParts.Add(Lamp ? static_cast<USceneComponent*>(Lamp) : A.GetRootComponent());
@@ -368,6 +370,9 @@ void ANRTown::ShowSignals(const nrg::Moment& M)
 /** In the garage of Bell and Son the lamp at the place he stands at comes up, as in Web/src/hideout.js. */
 void ANRTown::ShowHome(const nrg::Moment& M)
 {
+	const int32 Was = W->HomeShown;
+	GrowHome(M);
+	const bool bMore = Was != W->HomeShown;
 	const nr::World* T = M.World.Town();
 	const bool bFoot = !M.Game.bGray && !M.S.Driving() && (M.Game.Screen == nrg::EScreen::Roam || M.Game.Screen == nrg::EScreen::Job);
 	const nr::World::Place* P = T && bFoot ? nrg::HomeNear(*T, M.S.X, M.S.Y, M.S.Yaw) : nullptr;
@@ -375,9 +380,9 @@ void ANRTown::ShowHome(const nrg::Moment& M)
 	{
 		FNRTownWork::FHomeLight& L = W->Home[K];
 		const float V = nrw::HomeLamp(L.On, P ? std::hypot(L.At.X - P->At.X - P->Face.X, L.At.Y - P->At.Y - P->Face.Y) : 99.f, M.WorldDt);
-		if (V == L.On) continue;
+		if (V == L.On && !bMore) continue;
 		L.On = V;
-		HomeLights[K]->SetIntensity(L.Full * V);
+		HomeLights[K]->SetIntensity(L.Full * V * nrt::HomeLight[W->HomeShown - 1]);
 	}
 }
 

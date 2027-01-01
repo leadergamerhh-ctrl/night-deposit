@@ -9,6 +9,7 @@ signs  the card in the door of the pawnshop, "Open" on one side and "Closed" on 
 night  what differs from night to night at the pawnshop: the alley gate with its chain, two fur coats, the second switch and the card on the dead fuse box
 backdoor the back door of the pawnshop alone, after a change of it in doors() of Art/kit/pawnshop.py
 nooks  one piece for each kind of hiding place, Art/kit/nooks.py
+home   the garage: money in the safe in five sizes, the door of the safe, what the steps 2 to 5 add, Art/home_steps.py. After a change of the safe run room too
 stores the three shops of phase 4, step 2, Art/stores.py: three houses of their own and what changes with the hour
 boards more of the same boards where Unreal needs them, cut out of the finished models of "ways": after ways, always run boards too
 --tree names a checkout with another version of the town; its sources are only read. Without one everything comes from here.
@@ -27,7 +28,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard", "ads", "stores"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard", "ads", "stores", "home"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -184,6 +185,12 @@ def city():
         for n in ("SM_Hideout_Room", "SM_Hideout_Lane", "SM_RugRack"): export(bare(src[n]), n, "city_New")
 
 
+def grows():
+    from kit import ground, props, pawnshop  # they know the materials
+    import home_steps as h, home_work as w
+    for m in h.models() + w.models(): export(bare(h.B.done(m)), m.name, "home")
+
+
 def stores():
     import export_district as town
     import stores as st
@@ -206,7 +213,7 @@ def room():
     import district, hideout
     from kit import ground, props, pawnshop  # they know the materials
     for o in hideout.models(district.P):
-        if o.name == "SM_Hideout_Room": export(bare(o), o.name, "city_New")
+        if o.name in ("SM_Hideout_Room", "SM_Hideout_Lane", "SM_Range_Old"): export(bare(o), o.name, "city_New")
 
 
 def crossed(name, mat, wide, low, high, tile, planes=2, spin=0):
@@ -727,7 +734,7 @@ def night():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard, "ads": ads, "stores": stores}[s]()
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard, "ads": ads, "stores": stores, "home": grows}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

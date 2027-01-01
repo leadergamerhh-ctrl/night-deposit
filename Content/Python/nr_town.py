@@ -226,7 +226,7 @@ class Town:
         """None throws a shadow here: the code gives shadows to the nearest ones."""
         rows = plan.town_lights(self.d)
         for i, l in enumerate(rows):
-            self.lamp(l, f"{l['kind'].title()}_{i}", ("NRCityLight", l["kind"]) + (("NRNeon",) if l["kind"] == "neon" else ()) + (("NRStore", f"S{l['store']}", "Open") if "store" in l else ()))
+            self.lamp(l, f"{l['kind'].title()}_{i}", ("NRCityLight", l["kind"]) + (("NRNeon",) if l["kind"] == "neon" else ()) + (("NRStore", f"S{l['store']}", "Open") if "store" in l else ("NRGrows", l["step"]) if "step" in l else ("NRSafeLamp",) if "safe" in l else ()))
         check("town_lights", rows, f"{len(rows)} lamps")
 
     def signs(self):
@@ -244,6 +244,10 @@ class Town:
                 a.tags = [*[str(x) for x in a.tags], "NRNeon"]
         for t in plan.stores(self.man) if rows else []:  # the three shops: open or shut, the game shows one of both
             self.lv.model(self.models[t["n"]], t["x"], t["y"], t["z"], t["yaw"], label=t["n"][3:], folder="Town/Stores", tags=("NRStore", f"S{t['store']}", t["when"]))
+        for t in plan.home_things(self.man) if rows else []:
+            a = self.lv.model(self.models[t["n"]], t["x"], t["y"], t["z"], t["yaw"], label=t["n"][3:], folder="Town/Hideout", tags=t["tags"])
+            if {"NRSafeDoor", "NRPlate"} & set(t["tags"]):
+                a.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
         fits = not rows or self.man.get("ways", {}).get("landmarks") == self.d.get("landmarks")
         check("town_signs", not lost and fits, (f"{len(rows)} landmarks and signs" if rows else "this town has none yet") + ("" if fits else ", painted for other places: run Art/unreal/dump_ways.mjs and make_town.py ways again") + (", missing: " + ", ".join(lost) if lost else ""))
         homes = [p for p in self.d["places"] if str(p[0]).startswith("home_")]

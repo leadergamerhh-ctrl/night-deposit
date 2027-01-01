@@ -123,8 +123,7 @@ def models(P):
     W_.vice(B, m, 1.68, 11.0, h); W_.toolbox(B, m, 3.7, 4.3, 11.25, 11.55, h)
     W_.mat(B, m, 2.24, 3.36, 10.94, 11.42, h); W_.desk(B, m, h); plate(m, "WORKBENCH", T(2.9, 11.7, 2.75))
     # safe
-    x0, x1, y0, y1, _, h = S("safe"); B.rbox(m, x0, x1, y0 + .06, y1, .08, h, .03, low); m.box(x0 + .04, x1 - .04, y0 + .1, y1, 0, .08, "Iron", "d"); B.frame(m, x0 + .07, x1 - .07, .16, h - .08, .015, y0 + .045, y0 + .06, "BldGold")
-    B.turn(m, [(.075, 0), (.07, .03), (.03, .05), (0, .052)], "Brass", n=16, M=T(.2, y0 + .055, .82, 0, 90)); s = M("w"); [s.box(-.13, .13, -.045, -.02, -.012, .012, "Chrome", "") for _ in (0,)]; [put(m, s, T(.2, y0 + .05, .52, ry=60 * k)) for k in range(3)]; plate(m, "SAFE", T(.2, 11.7, 1.75))
+    import home_steps; home_steps.safe_body(m, low); plate(m, "SAFE", T(.2, 11.7, 1.75))   # its door and the money are models of their own
     # kit shelves
     x0, x1, y0, y1, _, h = S("shelves")
     for y in (y0, (y0 + y1) / 2 - .03, y1 - .06): [m.box(x, x + .06, y, y + .06, 0, h, "Iron", "d") for x in (x0, x1 - .06) if x > x0 or abs(y - (y0 + y1) / 2) > .1]
@@ -196,11 +195,12 @@ def models(P):
     for k in range(9):
         for q in range(6): w = (x1 - x0) / 6; a = x0 + q * w + (w / 2 if k % 2 and q < 5 else 0); e = k * .255; B.rbox(m, a + .01, min(a + w - .01, x1), y0 + r.uniform(0, .05), y0 + .4, e, min(e + .25, h), .07, r.choice(["BldLinen", "BldGhost", "BldLinen", "BldCurtain"]))
     x0, x1, y0, y1, _, h = S("shooting bench"); m.box(x0, x1, y0, y1, h - .07, h, "BldOak"); m.box(x0 + .05, x1 - .05, y0 + .08, y1 - .08, 0, h - .07, "BldWalnut", "td"); m.box(3.6, 4.1, y0 + .1, y1 - .1, h, h + .1, "PaintGreen"); m.box(3.59, 4.11, y0 + .09, y1 - .09, h + .1, h + .13, "BldCast"); m.box(3.75, 3.95, y0 + .095, y0 + .1, h + .03, h + .07, "Paper", ""); m.box(4.5, 5.2, y0 + .06, y1 - .06, h, h + .008, "BldFelt", "d")
+    lane, old = m, M("SM_Range_Old")                          # the three boards are a model of their own: the game puts others in their place
     for k, n in ((5, "target 5"), (10, "target 10"), (14, "target 14")):
-        x0, x1, y0, y1, _, h = S(n); xm = (x0 + x1) / 2; [m.box(x, x + .05, y0 + .01, y1, 0, .7, "BldOak", "d") for x in (x0 + .05, x1 - .1)]; m.box(x0, x1, y0 + .01, y1, .7, h, "BldChina"); s = M("man"); B.poly(s, [(a, z * 1.05) for a, z in B.SIL["hat"]], 0, "BldVitro"); put(m, s, T(xm, y0 + .006, .72, s=1) @ B.Matrix.Scale(.9, 4)); s = M("ring"); B.turn(s, [(.085, 0), (0, .001)], "PaintRed", n=16, M=T(0, 0, 0, 0, 90)); put(m, s, T(xm, y0 + .003, 1.12))
-        y = 13.95 + k; line(m, X0, X1, y - .04, y + .04, "BldGold"); paint(m, str(k), X1 - .5 if k != 10 else X0 + .5, y - .4, .45)
+        m = old; x0, x1, y0, y1, _, h = S(n); xm = (x0 + x1) / 2; [m.box(x, x + .05, y0 + .01, y1, 0, .7, "BldOak", "d") for x in (x0 + .05, x1 - .1)]; m.box(x0, x1, y0 + .01, y1, .7, h, "BldChina"); s = M("man"); B.poly(s, [(a, z * 1.05) for a, z in B.SIL["hat"]], 0, "BldVitro"); put(m, s, T(xm, y0 + .006, .72, s=1) @ B.Matrix.Scale(.9, 4)); s = M("ring"); B.turn(s, [(.085, 0), (0, .001)], "PaintRed", n=16, M=T(0, 0, 0, 0, 90)); put(m, s, T(xm, y0 + .003, 1.12))
+        m = lane; y = 13.95 + k; line(m, X0, X1, y - .04, y + .04, "BldGold"); paint(m, str(k), X1 - .5 if k != 10 else X0 + .5, y - .4, .45)
     for _, y, z, _ in OUTSIDE[3:]: m.tube([(3.16, y, 2.5), (3.16, y, z + .35), (5.05, y, z + .35), (5.05, y, z + .15)], .022, "Iron", 6); B.turn(m, [(.22, 0), (.23, .012), (.12, .12), (.045, .18), (0, .19)], "BldCast", (5.05, y, z), 14); B.ball(m, .05, (5.05, y, z + .02), "BldBulb", 8, 5)
-    out.append(B.done(m)); return out
+    out += [B.done(lane), B.done(old)]; return out
 
 if __name__ == "__main__":
     from collections import deque
