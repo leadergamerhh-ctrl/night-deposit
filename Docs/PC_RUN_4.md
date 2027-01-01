@@ -1183,7 +1183,7 @@ Picture: `pc_pictures/s42_gun_parts.jpg`.
 | 4 policeman | blue coat, cap; the small star has no words | blue sleeves with gold braid, black leather |
 | 5 second coat | light trench coat, flat tweed cap | light sleeves, brown leather |
 
-- **The watchman and the policeman at 10 m by day: can be told apart,** black against blue, and the lantern. At night in Canal Street both are dark; not proven there.
+- **The watchman and the policeman at 10 m by day: can be told apart,** black against blue, and the lantern. At night: see the section on the lantern.
 - **The second coat at 15 m: yes,** light against dark.
 - **Weakest, repaired, seen again:** his hair came through the flat cap; his knees came through the apron; the colours of bottle and cap were mixed up. That last fault was old: the modelling tool numbered the faces wrongly as soon as a piece had a ball in it. All worn pieces were made again, also helmet, gas mask and tank of the police. Those were not photographed again.
 - The suit now has trousers of its own colour (`Art/kit/characters.py`).
@@ -1231,7 +1231,18 @@ Picture: `pc_pictures/s44_cells.jpg`.
 
 **Tests after it:** 16 ran, 15 clean, the known warning, 0 failed. `trial_check` 10,447 and `game_check` 27,693 passed, 0 failed. `check_solid`, `check_doors` and the list of shapes passed.
 
-## Where I stopped (2027-01-01, 9:55 Eastern)
+## Watchman or policeman at 10 m, at night (point 9 of step 3, 9:57 to 10:05)
+
+You asked me to say early if they can not be told apart. Canal Street, 23 o'clock, rain, both at 10 m:
+- **Before: no.** Both were black shapes, even at 4 m almost.
+- **Now: yes, by the lantern.** Its glass burns and it throws a warm pool on the wet stones, one small light without shadow (`NRPeople.cpp`). At 20 m one still sees the spark. Of several watchmen only the nearest throws light.
+- So for the rules: **the light is what people know him by at night.** A watchman who has put his lantern away should be worth no more than a stranger in a black coat.
+- The second coat is light enough at 10 m without help. Waiter with a mask and a gun at night: looked at once, nothing wrong.
+- In the first person the lantern is not seen and throws no light yet.
+
+Picture: `pc_pictures/s45_lantern.jpg`. Tests: 16 ran, 15 clean, the known warning, 0 failed; people check 9 of 9.
+
+## Where I stopped (2027-01-01, 10:05 Eastern)
 
 Points 1 to 4 of the list of 6:55 are made; the chase before a squad car is not proven. Point 5, the cells, is made for the eye, without visible rain in the window.
 

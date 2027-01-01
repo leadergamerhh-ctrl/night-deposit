@@ -40,6 +40,8 @@ private:
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Bits;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Loose;
 	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> Torches;
+	/** The lantern of the night watchman: by it one knows him from a policeman in the dark. */
+	UPROPERTY() TObjectPtr<class UPointLightComponent> Lantern;
 	/** A soft dark spot below everybody, so that nobody floats where no lamp throws his shadow. */
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Shades;
 	UPROPERTY() TObjectPtr<UMaterialInterface> Cloth;
