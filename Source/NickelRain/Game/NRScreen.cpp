@@ -370,7 +370,7 @@ static FAutoConsoleCommand GoNook(TEXT("nr.Nook"), TEXT("number [1: inside]"), F
 static FAutoConsoleCommand GoSpot(TEXT("nr.Spot"), TEXT("x y [1: inside]"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("spot ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoPlan(TEXT("nr.Plan"), TEXT("task x y left staff left warned bar done: the small step on the screen, nothing in the rules. Without numbers: off"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("plan ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoSleep(TEXT("nr.Sleep"), TEXT("[1: until evening] as in the bed of the hideout"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("sleep ") + FString::Join(A, TEXT(" ")); }));
-static FAutoConsoleCommand GoWanted(TEXT("nr.Wanted"), TEXT("[seconds] the hunt begins, or is already that old"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("wanted ") + FString::Join(A, TEXT(" ")); }));
+static FAutoConsoleCommand GoWanted(TEXT("nr.Wanted"), TEXT("[seconds] [metres] the hunt begins, or is already that old; with metres: one squad car stands so far before him, and no others come"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("wanted ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoOfficer(TEXT("nr.Officer"), TEXT("[metres] stand that far from the nearest officer and look at him"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("officer ") + FString::Join(A, TEXT(" ")); }));
 static int32 bTellHunt = 0; // nr.Hunt 1: twice a second the log says how the hunt stands and where the police are
 static FAutoConsoleVariableRef TellHuntVar(TEXT("nr.Hunt"), bTellHunt, TEXT("1: write down how the hunt stands"));
@@ -493,7 +493,14 @@ void ANRScreen::Show(const nrg::Moment& M)
 			}
 		}
 		else if (L[0] == TEXT("truck")) { nr::Drive& X = const_cast<nr::Drive&>(D); if (X.Mine >= 0) X.Cars[size_t(X.Mine)].Model = nr::EAuto::Truck; } // to look out of its cab; the rules go on with it as with any other
-		else if (L[0] == TEXT("wanted")) { nr::Drive& X = const_cast<nr::Drive&>(D); X.Crime(nr::ECrime::RamPolice, X.Spot()); X.Heat = FMath::Max(X.Heat, 2); X.Known = 1.f; X.Unseen = X.Cool = 0.f; X.bSeen = true; X.LastSeen = X.Spot(); if (L.Num() > 1) X.Trail.Length = N(1); } // also when nobody was near
+		else if (L[0] == TEXT("wanted")) { nr::Drive& X = const_cast<nr::Drive&>(D); X.Crime(nr::ECrime::RamPolice, X.Spot()); X.Heat = FMath::Max(X.Heat, 2); X.Known = 1.f; X.Unseen = X.Cool = 0.f; X.bSeen = true; X.LastSeen = X.Spot(); if (L.Num() > 1) X.Trail.Length = N(1);
+			if (L.Num() > 2) // only this one car, so that nobody on foot takes him before it is there
+			{
+				const nr::Pt Way = nr::Ahead(X.Mine >= 0 ? X.Cars[size_t(X.Mine)].Yaw : G.View.Yaw), Place = X.Spot() + Way * N(2);
+				X.bDispatch = false;
+				const int32 Made = X.AddCar(nr::EAuto::Squad, Place, nr::YawOf(Way * -1.f), nr::EDriver::Police);
+				UE_LOG(LogNRScreen, Display, TEXT("NR_WANTED squad car %d at %.1f %.1f, %.0f m before him"), Made, Place.X, Place.Y, N(2));
+			} } // also when nobody was near
 		else { const float Yaw = FMath::Atan2(-(To.X - At.X), To.Y - At.Y); G.World.Place(At.X, At.Y, Yaw); G.View.Face(Yaw); }
 	}
 	if (static double TellAt = 0.; bTellHunt && G.World.Streets() && FPlatformTime::Seconds() > TellAt)

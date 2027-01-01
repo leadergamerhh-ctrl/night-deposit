@@ -38,7 +38,27 @@ static int32 TryLost = 0;
 void LoseNow(nr::Job& J, nr::ELoss Why);
 template <void (nr::Job::*F)(nr::ELoss)> struct TOpen { friend void LoseNow(nr::Job& J, nr::ELoss Why) { (J.*F)(Why); } }; // the rules keep it to themselves, a tester may
 template struct TOpen<&nr::Job::Lose>;
-static FAutoConsoleCommand SetLost(TEXT("nr.Lost"), TEXT("1 to 11: this job is lost for that reason, to see its banner and its newspaper"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryLost = A.Num() ? FMath::Clamp(FCString::Atoi(*A[0]), 1, int32(nr::ELoss::Count) - 1) : 0; }));
+static FAutoConsoleCommand SetLost(TEXT("nr.Lost"), TEXT("1 to 14: this job is lost for that reason, to see its banner and its newspaper"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryLost = A.Num() ? FMath::Clamp(FCString::Atoi(*A[0]), 1, int32(nr::ELoss::Count) - 1) : 0; }));
+
+static int32 TryTrade = 0;
+void TradeNow(nr::Job& J, int With);
+template <void (nr::Job::*F)(int)> struct TSwap { friend void TradeNow(nr::Job& J, int With) { (J.*F)(With); } };
+template struct TSwap<&nr::Job::Trade>;
+static FAutoConsoleCommand SetTrade(TEXT("nr.Trade"), TEXT("1: a tied watchman kneels 3 m before him. 2: he is traded, and one should see him get up and walk out"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryTrade = A.Num() ? FMath::Clamp(FCString::Atoi(*A[0]), 0, 2) : 2; }));
+static void Traders(nr::Job& J, float Yaw)
+{
+	constexpr int Id = 391;
+	if (TryTrade == 1)
+	{
+		nr::Cop C;
+		C.Id = Id; C.Kind = nr::EKind::Watchman; C.At = C.Last = J.W.Nearest(J.Me.At + nr::Pt{-FMath::Sin(Yaw), FMath::Cos(Yaw)} * 3.f);
+		C.Face = nr::Norm(J.Me.At - C.At); C.bUp = false; C.bTied = true; C.Pose = nr::EPose::Tied; C.Health = 0.f;
+		J.Cops.push_back(C);
+	}
+	else if (TryTrade == 2) { J.TradesLeft = FMath::Max(J.TradesLeft, 1); TradeNow(J, Id); }
+	TryTrade = 0;
+	for (const nr::Cop& C : J.Cops) if (C.Id == Id) UE_LOG(LogTemp, Display, TEXT("NR_TRADE at %.1f %.1f, tied %d, up %d, task %d, hostages %d"), C.At.X, C.At.Y, C.bTied ? 1 : 0, C.bUp ? 1 : 0, int32(C.Task), J.Hostages());
+}
 
 namespace
 {
@@ -83,6 +103,7 @@ void NRPlayHimself(const UObject* In, const nrg::Moment& M)
 	if (!PC) return;
 	nrg::Flow& G = const_cast<nrg::Flow&>(M.Game); // a tester may
 	if (TryLost > 0 && G.Screen == nrg::EScreen::Job) { if (nr::Job* const Now = G.World.Rules()) { LoseNow(*Now, nr::ELoss(TryLost)); TryLost = 0; } }
+	if (TryTrade > 0 && G.Screen == nrg::EScreen::Job) if (nr::Job* const Now = G.World.Rules()) Traders(*Now, G.View.Yaw);
 	if (TrySkill < 0) { if (P.J) { Loose(*PC); P = FPlayer(); } return; }
 	if (P.Soon >= 0.f && (P.Soon -= M.Dt) < 0.f) { PC->ConsoleCommand(FString::Printf(TEXT("Shot showui filename=\"%s/p%02d_%s.png\""), *TryFolder, P.N++, *P.Photo)); UE_LOG(LogTemp, Display, TEXT("NR_PLAY %.1f picture %s"), P.T, *P.Photo); }
 	if (G.Screen != nrg::EScreen::Job)
