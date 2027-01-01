@@ -70,10 +70,11 @@ void ANRTown::ShowDay(const nrg::Moment& M)
 	const auto Soft = [](float K) { K = FMath::Clamp(K, 0.f, 1.f); return K * K * (3.f - 2.f * K); };
 	int32 Now = 0;
 	for (int32 K = 0; K < nrt::StoreCount; ++K) Now |= nrt::StoreOpen(K, D.Hour) ? 1 << K : 0;
+	if (W->Cafe.Ask(D.Hour, M.S.X, M.S.Y)) Now |= 1 << nrt::Comet;
 	if (Now != W->StoresShown)
 	{
 		W->StoresShown = Now;
-		for (int32 K = 0; K < StoreParts.Num(); ++K) StoreParts[K]->SetVisibility(((Now >> W->Stores[K].Store) & 1) == (W->Stores[K].bWhenOpen ? 1 : 0), true);
+		for (int32 K = 0; K < StoreParts.Num(); ++K) StoreParts[K]->SetHiddenInGame(((Now >> W->Stores[K].Store) & 1) != (W->Stores[K].bWhenOpen ? 1 : 0), true); // not its visibility: dusk switches that for the lamps over a door
 	}
 	// signs: the rule switches them, here they take three seconds
 	const float SignsWas = W->SignsNow;

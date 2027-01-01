@@ -3,6 +3,7 @@
 #include "Game/NRGameFlow.h"
 #include "Game/NRPeopleAct.h"
 #include "Game/NRPeopleRooms.h"
+#include "Game/NRTownStores.h"
 #include "Game/NRPeopleLook.h"
 #include "Game/NRScreenFilm.h"
 #include <algorithm>
@@ -39,7 +40,7 @@ public:
 	}
 
 private:
-	std::map<int, bool> TankGone; int LastMine = 0; float GuestHour = -1.f, ClerkGone = 0.f;
+	std::map<int, bool> TankGone; int LastMine = 0; nrt::CafeDoor Cafe; float GuestHour = -1.f, ClerkGone = 0.f;
 
 	static V Seat(const nrg::CarPic& C, float Ahead, float Left, float Up) { const nr::Pt F = nr::Heading(C.Yaw); return {C.X + F.X * Ahead - F.Y * Left, C.Y + F.Y * Ahead + F.X * Left, (C.Front + C.Back) * .5f + C.Heave + Up}; }
 	static bool LooksAway(const nrg::ScoreShow& S) { return S.Eyes <= 0.f && (int(S.State) < int(nr::EScoreState::Done) || S.T < 9.f); } // once it is done the rules leave the eyes as they were for minutes: nine seconds later he is back
@@ -64,9 +65,9 @@ private:
 			const nrt::Store& Q = nrt::Stores[K]; const float DX = M.S.X - Q.X, DY = M.S.Y - Q.Y; nrg::Person P; P.Id = nrt::FirstKeeper + K; P.X = Q.X; P.Y = Q.Y; P.Z = Q.Z; P.PoseTime = M.Game.Day.Hour; P.Yaw = Q.Yaw;
 			if (std::hypot(DX, DY) < 7.f) { const float To = std::remainder(std::atan2(-DX, DY) - Q.Yaw, 6.28319f); P.Yaw += std::clamp(To, -.6f, .6f); } Add(P); }
 		if (const float Off = std::hypot(M.S.X - CafeX, M.S.Y - CafeY - 1.5f); nrg::EScreen(M.Game.Screen) == nrg::EScreen::Roam && Off < 42.f) { // the cafe. Who sits there is settled when he comes near, so that nobody appears or goes before his eyes
-			const float Hour = M.Game.Day.Hour; if (GuestHour < 0.f || Off > 36.f || !CafeOpen(Hour)) GuestHour = Hour; const int N = CafeGuests(GuestHour), Who = int(M.Game.Day.Days) * 5 + int(GuestHour / 3.f); const float Fright = M.S.Masked > 0.f && M.S.Gun >= 0.f && Off < 10.f ? 1.f : 0.f;
+			const float Hour = M.Game.Day.Hour; if (GuestHour < 0.f || Off > 36.f || !Cafe.bOpen) GuestHour = Hour; const int N = Cafe.Ask(Hour, M.S.X, M.S.Y) ? CafeGuests(GuestHour) : 0, Who = int(M.Game.Day.Days) * 5 + int(GuestHour / 3.f); const float Fright = M.S.Masked > 0.f && M.S.Gun >= 0.f && Off < 10.f ? 1.f : 0.f;
 			for (int K = 0; K < N; ++K) { const CafeSeat& Q = CafeSeats[K]; Wish W; W.P.Id = FirstGuest + K; W.P.Kind = CafeKind(K, Who); W.P.Look = Who; W.P.X = CafeX + Q.X; W.P.Y = CafeY + Q.Y; W.P.Z = CafeFloor; W.P.Yaw = Q.bBack ? Pi : 0.f; W.P.PoseTime = Hour; const float G = Q.bBack ? 1.f : -1.f; W.At = {Q.bStool ? ESit::Stool : ESit::Bench, Q.Top, Q.Board, (Q.CupX - Q.X) * G, (Q.CupY - Q.Y) * G, Fright, !Q.bStool}; W.D = Far(W.P.X, W.P.Y); Wishes.push_back(W); }
-			if (CafeOpen(Hour)) { const bool bAway = LooksAway(M.S.Drive.Scores[0]) && Fright <= 0.f; nrg::Person P; P.Id = Waitress; P.Kind = nr::EKind::Woman; P.X = CafeX + (bAway ? .12f : .30f); P.Y = CafeY + (bAway ? 3.18f : 2.98f); P.Z = CafeFloor; P.PoseTime = Hour; P.Yaw = bAway ? 0.f : Pi; if (Fright > 0.f) P.Pose = nr::EPose::HandsUp; else if (bAway) P.Pose = nr::EPose::Use; else if (Off < 7.f) { const float To = std::remainder(std::atan2(-(M.S.X - P.X), M.S.Y - P.Y) - Pi, 6.28319f); P.Yaw += std::clamp(To, -.6f, .6f); } Add(P); } }
+			if (Cafe.bOpen) { const bool bAway = LooksAway(M.S.Drive.Scores[0]) && Fright <= 0.f; nrg::Person P; P.Id = Waitress; P.Kind = nr::EKind::Woman; P.X = CafeX + (bAway ? .12f : .30f); P.Y = CafeY + (bAway ? 3.18f : 2.98f); P.Z = CafeFloor; P.PoseTime = Hour; P.Yaw = bAway ? 0.f : Pi; if (Fright > 0.f) P.Pose = nr::EPose::HandsUp; else if (bAway) P.Pose = nr::EPose::Use; else if (Off < 7.f) { const float To = std::remainder(std::atan2(-(M.S.X - P.X), M.S.Y - P.Y) - Pi, 6.28319f); P.Yaw += std::clamp(To, -.6f, .6f); } Add(P); } }
 		if (nrg::EScreen(M.Game.Screen) == nrg::EScreen::Roam) { // the hotel and the newsstands
 			const float Hour = M.Game.Day.Hour; const bool bThreat = M.S.Masked > 0.f && M.S.Gun >= 0.f; const auto Towards = [&](float X, float Y, float Yaw, float Most) { return Yaw + std::clamp(std::remainder(std::atan2(-(M.S.X - X), M.S.Y - Y) - Yaw, 6.28319f), -Most, Most); };
 			if (const float Off = std::hypot(M.S.X - HotelX, M.S.Y - HotelY - 2.f); Off < 42.f) {

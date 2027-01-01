@@ -224,6 +224,26 @@ def scrap_shut():
     m = M("SM_Store_Scrap_Shut"); roller(m, .02, 23); card(m, 0, .165, 1.7, ["CLOSED", "OPEN 7 TO 7"], 1.1, .56, "BldCreamInk", "PaintRed", .15); return m
 
 
+# ---------------------------------------------------------------- the Comet from five to six, the one hour it is shut. In the frame of the cafe house
+UNLIT = {"BldGlobe": "BldChina", "BldShadeGlow": "BldChina", "BldBulb": "BldChina", "BldTube": "BldChina", "BldPrism": "BldVitro", "BldPrismDim": "BldVitro", "BldWallLit": "BldWalnut", "BldBlindLit": "BldGhost", "NeonTeal": "BldGalv", "NeonAmber": "BldGalv"}
+
+
+def chair():
+    m = M("ch"); m.box(-.20, .20, -.20, .20, .43, .46, "PaintMaroon")
+    for x in (-.17, .17): m.tube([(x, -.17, 0), (x, -.17, .43)], .014, "Chrome", 7); m.tube([(x, .19, 0), (x, .18, .46), (x, .23, .86)], .014, "Chrome", 7); m.tube([(x, -.17, .16), (x, .19, .16)], .009, "Chrome", 5)
+    m.box(-.18, .18, .20, .235, .64, .84, "PaintMaroon"); return m
+
+
+def comet_shut():
+    """Two chairs upside down on the table, a lamp at the till, a card in the window, a mop in its bucket."""
+    m = M("SM_Store_Comet_Shut"); c = chair()
+    for x, a in ((-4.36, 8), (-3.90, 176)): put(m, c, T(x, 1.80, .785 + .46, a, 0, 180))
+    card(m, -.98, .10, 1.62, ["CLOSED", "FIVE TO SIX"], .64, .34, "BldCreamInk", "PaintRed", .088); m.tube([(-1.27, .105, 1.79), (-.98, .105, 1.96), (-.69, .105, 1.79)], .004, "BldGalv", 4)
+    B.turn(m, [(.07, 0), (.072, .012), (.02, .022), (.010, .03), (.010, .20)], "Brass", (.10, 2.36, 1.05), 16); B.turn(m, [(.03, .255), (.085, .175), (.080, .173), (.028, .245)], "PaintGreen", (.10, 2.36, 1.05), 18); B.ball(m, .026, (.10, 2.36, 1.235), "BldBulb", 10, 6)
+    bucket(m, 4.47, .52, .055); m.tube([(4.47, .54, .12), (4.64, .74, 1.42)], .013, WOOD, 6); B.turn(m, [(.02, .30), (.07, .22), (.10, .12), (0, .10)], "BldLinen", (4.47, .52, .055), 9)
+    return m
+
+
 def join(a, b):
     import bpy
     bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in (a, b)]; bpy.context.view_layer.objects.active = a

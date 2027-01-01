@@ -11,6 +11,7 @@ backdoor the back door of the pawnshop alone, after a change of it in doors() of
 nooks  one piece for each kind of hiding place, Art/kit/nooks.py
 alleys over the alleys: fire escapes, washing, vents, a lamp, Art/alleys.py; and five big bills for the boards with posters
 home   the garage: money in the safe in five sizes, the door of the safe, what the steps 2 to 5 add, Art/home_steps.py. After a change of the safe run room too
+cafe   the house of the cafes, and the Comet with what changes in the one hour it is shut
 stores the three shops of phase 4, step 2, Art/stores.py: three houses of their own and what changes with the hour
 boards more of the same boards where Unreal needs them, cut out of the finished models of "ways": after ways, always run boards too
 --tree names a checkout with another version of the town; its sources are only read. Without one everything comes from here.
@@ -29,7 +30,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard", "ads", "stores", "home", "alleys"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard", "ads", "stores", "home", "alleys", "cafe"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -238,6 +239,30 @@ def stores():
     m = st.M("g"); st.put(m, st.guns_room(), st.T(3, 12, 0, 180)); export(windows(st.join(q, bare(st.B.done(m)))), "SM_House_Cafe_Guns", "stores")
     export(windows(st.scrap_house(clear, bare, src["SM_Bld_Garage"])), "SM_House_Garage_Scrap", "stores")
     for f in (st.tools_open, st.tools_shut, st.guns_open, st.guns_shut, st.scrap_open, st.scrap_shut): m = f(); export(bare(st.B.done(m)), m.name, "stores")
+
+
+def cafe():
+    """All houses of this kind, and the Comet: a house of its own, without what is there only while it is open or shut. Changed something in Art/kit/buildings.py, cafe()? Then run the sets stores too: two shops stand in the same house."""
+    import export_district as town
+    import stores as st
+    src = town.sources(); x0, x1, y0, y1, z0, z1 = town.DOORS["SM_Bld_Cafe"]; q = bare(src["SM_Bld_Cafe"])
+    clear(q, lambda f: all(x0 < v.co.x < x1 and y0 < v.co.y < y1 and z0 - .02 < v.co.z < z1 + .02 for v in f.verts)); windows(q)
+    one = lambda: bare(q)
+    def tight(o): bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS"); bm.to_mesh(o.data); bm.free(); return o     # points without a face count for the size
+    lamps = one(); export(one(), "SM_House_Cafe", "city")
+    glows = [(MATS.get(m_.name.split(".")[0][2:]) or (0,) * 5)[4] > 0 for m_ in q.data.materials]
+    def hot(f): c = f.calc_center_median(); return c.z < 4.1 and -.5 < c.y < 4.2 and glows[f.material_index]
+    def loose_(f): c = f.calc_center_median(); return 1.0505 < c.z < 1.45 and 1.93 < c.y < 2.64 and -.82 < c.x < 4.7     # cups, sugar, pie: put away at night
+    clear(q, lambda f: hot(f) or loose_(f)); export(q, "SM_House_Cafe_Comet", "cafe")
+    clear(lamps, lambda f: not (hot(f) or loose_(f))); off = bare(lamps); clear(off, lambda f: not hot(f))
+    ball = bare(off); door = lambda f: (lambda c: abs(c.x + 2.4) < .2 and abs(c.y - .45) < .2 and 2.9 < c.z < 3.2)(f.calc_center_median()); clear(ball, lambda f: not door(f)); clear(off, door)     # the one over the door burns all night
+    for i, m_ in enumerate(off.data.materials):  # the same lamps and tubes, dark
+        new = st.UNLIT.get(m_.name.split(".")[0][2:])
+        if new: off.data.materials[i] = bpy.data.materials.get("M_" + new) or bpy.data.materials.new("M_" + new)
+    sign = bare(src["SM_Name_Cafe_1"]); dark = bare(sign)
+    for i, m_ in enumerate(dark.data.materials):
+        if "Neon" in m_.name: dark.data.materials[i] = bpy.data.materials.get("M_BldGalv") or bpy.data.materials.new("M_BldGalv")
+    export(tight(st.join(lamps, sign)), "SM_Store_Comet_Open", "cafe"); m = st.comet_shut(); export(tight(st.join(st.join(st.join(off, dark), ball), bare(st.B.done(m)))), "SM_Store_Comet_Shut", "cafe")
 
 
 def velvet():
@@ -770,7 +795,7 @@ def night():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard, "ads": ads, "stores": stores, "home": grows, "alleys": alleys}[s]()
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard, "ads": ads, "stores": stores, "home": grows, "alleys": alleys, "cafe": cafe}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

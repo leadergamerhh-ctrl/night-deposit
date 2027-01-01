@@ -4,6 +4,7 @@
 #include "Game/NRGameMarks.h"
 #include "Game/NRHandsBench.h"
 #include "Game/NRScreenWords.h"
+#include "Game/NRTownStores.h"
 
 namespace nrs {
 
@@ -35,7 +36,7 @@ public:
 
 	// ---- what happened, in words ----
 	void Hear(const Moment& M) {
-		const nrg::State& S = M.World.Latest(); const bool bRoam = M.Game.Screen == EScreen::Roam; if (M.Opt.bAdvice != bTips) bTips = M.Opt.bAdvice;
+		const nrg::State& S = M.World.Latest(); const bool bRoam = M.Game.Screen == EScreen::Roam; Cafe.Ask(M.Game.Day.Hour, S.X, S.Y); if (M.Opt.bAdvice != bTips) bTips = M.Opt.bAdvice;
 		for (const nrg::Event& E : M.Events) {
 			if (E.From == nrg::EFrom::Drive) { if (S.Stage < 4.f) Streets(E, S, bRoam); continue; }
 			if (E.Is(EOwn::MyKill)) Hit(3); else if (E.Is(EOwn::LetGo)) Banner("Let go", "They had nothing on you. You are back at the garage", 3.f);
@@ -78,7 +79,7 @@ public:
 private:
 	enum EShow { ShowMe, ShowGun, ShowCrew, ShowGoal, ShowBags, ShowCount };
 	struct Line { std::string Who, Text; float Left = 0.f; }; struct Note { std::string Text; int Kind = 0; float Age = 0.f; }; struct Wound { float X = 0.f, Y = 0.f, Left = 0.f; };
-	std::vector<Line> Subs; std::vector<Note> Notes; std::string Big, Under, GoalWas, BagsWas, KeysWas; float BigFor = 0.f, BigAge = 0.f, GoalAge = 9.f, KeysFor = 0.f, Age = 0.f, Leaving = 0.f, Blink = 0.f, GoalHigh = 74.f, PromptAge = 9.f, HitFor = 0.f, PinFor = 0.f, GlintFor = 0.f, CopT = 0.f, HornFor = 0.f, TakenAt = -9.f, SleptFor = 0.f, HourWas = 22.f; static constexpr float SleptAll = 4.2f; int HitKind = 0; float Show[ShowCount] = {};
+	std::vector<Line> Subs; std::vector<Note> Notes; std::string Big, Under, GoalWas, BagsWas, KeysWas; nrt::CafeDoor Cafe; float BigFor = 0.f, BigAge = 0.f, GoalAge = 9.f, KeysFor = 0.f, Age = 0.f, Leaving = 0.f, Blink = 0.f, GoalHigh = 74.f, PromptAge = 9.f, HitFor = 0.f, PinFor = 0.f, GlintFor = 0.f, CopT = 0.f, HornFor = 0.f, TakenAt = -9.f, SleptFor = 0.f, HourWas = 22.f; static constexpr float SleptAll = 4.2f; int HitKind = 0; float Show[ShowCount] = {};
 	std::vector<nrg::MapMark> List; // what the map shows
 	Soft SGoal, SAlarm, SHunt, SHuntSay, SHide, SCrew, SDrill, SMe, SGun, SBags, SCar, SEye, SPrompt, SDown, SDial, SWheel, SMap, SKeys, SCross; std::array<Wound, 6> Wounds; nrg::Event Pin, Glint; bool bTips = true, bPadKnown = false, bMotion = true, bLastPad = false, bCustomer = false; uint32_t Told = 0; struct Spot { float X, Y, Half; }; std::vector<Spot> Placed; std::vector<Box> Spoken_; Box Shouted{}, KeysAt{} /* the row of keys */; /* the banner of the last picture: signs step aside */ float LowTop = 1e9f;
 	static Hud Fresh(const Hud& Old) { Hud N; N.bAlone = Old.bAlone; N.Dice = Old.Dice; N.bPadKnown = Old.bPadKnown; N.TryPlan = Old.TryPlan; N.Secret = Old.Secret; N.HourWas = Old.HourWas; N.bCustomer = Old.bCustomer; return N; }
@@ -120,7 +121,7 @@ private:
 	void Streets(const nrg::Event& E, const nrg::State& S, bool bRoam) {
 		using C = EDriveCue; switch (C(E.What)) {
 		case C::Horn: if (S.Driving() && std::hypot(E.X - S.Drive.X, E.Y - S.Drive.Y) < 3.f) HornFor = .3f; break; case C::HeatUp: Tell(E.Value >= 3.f ? "Every car in the district is looking for you" : "The police are looking for you", 2); break; case C::HeatDown: if (E.Value <= 0.f && Age - TakenAt > 5.f) Tell("You lost them", 1); break; case C::RoadblockSet: Tell("Roadblock ahead. Take another street", 2); break; case C::NotWhileSeen: Tell("Not while they can see you"); break; case C::NearlyFree: if (Age - TakenAt > 5.f) Tell("Nearly lost them", 1); break; case C::CarForgotten: Tell("Nobody knows this car", 1); break; case C::CarKnown: Tell("Now they know this car", 2); break; case C::Surrounded: Tell(E.Value < 3.f ? "He has your arm. Tear loose!" : "Surrounded. Break out!", 2); break; case C::HideFound: Banner("Found", "Run!", 2.f); break; case C::HideChecked: Tell("He goes on", 1); break; case C::BoxedIn: Tell("Boxed in. Break out!", 2); break;
-		case C::ForcedOut: Banner("Out of the car", "Run, or take another one"); break; case C::CarDead: Tell("The engine is finished", 2); break; case C::Arrested: TakenAt = Age; std::erase_if(Notes, [](const Note& N) { return N.Kind == 1; }); /* no good news now, nor in the next five seconds */ if (bRoam) Banner("Arrested", "They take you to the station house", 2.2f); break; case C::Delivered: Banner("Home", "Kill the lights"); break; case C::EyesAway: case C::EyesBack: { const int K = std::clamp(E.Who, 0, 3); const bool bAway = E.Is(C::EyesAway); if (bRoam && Age - TakenAt > 5.f && !S.Driving() && S.Drive.Heat < 1.f && (K == 1 || std::hypot(E.X - S.X, E.Y - S.Y) < (K == 3 ? 11.f : 6.f))) Tell(EyesWords[K][bAway ? 0 : 1], bAway ? 1 : 2); break; } /* whose eyes, and only when he stands there: in the hotel one read of the waitress next door */ // about the small jobs on the street: only for a stroll on foot, with nobody hunting
+		case C::ForcedOut: Banner("Out of the car", "Run, or take another one"); break; case C::CarDead: Tell("The engine is finished", 2); break; case C::Arrested: TakenAt = Age; std::erase_if(Notes, [](const Note& N) { return N.Kind == 1; }); /* no good news now, nor in the next five seconds */ if (bRoam) Banner("Arrested", "They take you to the station house", 2.2f); break; case C::Delivered: Banner("Home", "Kill the lights"); break; case C::EyesAway: case C::EyesBack: { const int K = std::clamp(E.Who, 0, 3); const bool bAway = E.Is(C::EyesAway); if (bRoam && Age - TakenAt > 5.f && !S.Driving() && S.Drive.Heat < 1.f && !(K == 0 && !Cafe.bOpen) && (K == 1 || std::hypot(E.X - S.X, E.Y - S.Y) < (K == 3 ? 11.f : 6.f))) Tell(EyesWords[K][bAway ? 0 : 1], bAway ? 1 : 2); break; } /* whose eyes, and only when he stands there: in the hotel one read of the waitress next door */ // about the small jobs on the street: only for a stroll on foot, with nobody hunting
 		case C::ScoreDone: Banner("Easy money", Money(int(std::lround(E.Value)))); break; case C::ScoreFailed: Tell("That did not work", 2); break; case C::SecretFound: { const std::string F = SecretText(E.Who); const size_t Cut = F.find('|'); const std::string Say = Cut == std::string::npos ? F : F.substr(Cut + 1); Banner(Cut == std::string::npos ? "Something for you" : F.substr(0, Cut), Say, 3.f + .055f * float(Say.size())); break; } default: break; }
 	}
 public:
@@ -236,7 +237,7 @@ private:
 	bool Small(const nr::Drive& R, const nrg::State& S) { // the small robberies: the till, the desk, the newsstand, the truck, and the telephone that sends the clerk away. The same distances as in Drive::SmallScores
 		const nr::Pt At{S.X, S.Y}; const bool bLoud = S.Masked > 0.f && S.Gun >= 0.f; if (S.Drive.Heat > 0.f) return false;
 		for (int K = 0; K < 4; ++K) { const nr::Score& Q = R.Scores[K]; if ((Q.State != nr::EScoreState::Ready && Q.State != nr::EScoreState::Running) || (R.bShutScore[K] && Q.State != nr::EScoreState::Running) || Q.At.Dist(At) >= (K == 3 ? 1.9f : 1.8f) || (K == 3 && Q.bEyes)) continue;
-			if (Q.bEyes && !bLoud) { PromptText = TillWatched[K]; PromptKey.clear(); } else { PromptText = TillTake[K]; bPromptHeld = true; PromptBusy = Q.Need > 0.f ? std::clamp(Q.Got / Q.Need, 0.f, 1.f) : 0.f; } return true; }
+			if (Q.bEyes && !bLoud && K == 0 && !Cafe.bOpen) return false; /* the rules still wait for the waitress here: no word that is not true */ if (Q.bEyes && !bLoud) { PromptText = TillWatched[K]; PromptKey.clear(); } else { PromptText = TillTake[K]; bPromptHeld = true; PromptBusy = Q.Need > 0.f ? std::clamp(Q.Got / Q.Need, 0.f, 1.f) : 0.f; } return true; }
 		if (const nr::Score& Q = R.Scores[1]; Q.State == nr::EScoreState::Ready && !R.bShutScore[1] && Q.bEyes && R.Booth.Dist(At) < 1.7f) { PromptText = "Telephone the hotel: the clerk will look for a guest"; bPromptHeld = true; PromptBusy = std::min(1.f, Q.Caught / 1.6f); return true; }
 		return false;
 	}
