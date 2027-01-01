@@ -70,13 +70,13 @@ static void Held(float Dt) { // under arrest in the free walk: the town goes on,
 }
 API void nj_tick(float Dt) {
 	if (!J || !D) return; BangIn -= Dt; const bool bWay = J->Stage == EJobStage::Getaway; D->bRain = J->H.bRaining; D->bTrain = J->H.bTrain; J->W.bRain = J->H.bRaining;
-	if (bWay && !bChase) { bChase = true; D->bDispatch = true; D->bCrewAboard = true; D->StartGetaway(J->CarAt, J->CarYaw, J->BagsLoaded(), J->ChaseHeat()); }
+	if (bWay && !bChase) { bChase = true; D->bDispatch = true; D->Mates = J->Aboard(); D->Late = J->LateCars(); D->StartGetaway(J->CarAt, J->CarYaw, J->BagsLoaded(), J->ChaseHeat()); }
 	if (bRoam || bWay) {
 		if (bRoam && !bWay && D->Getaway == EGetaway::Arrested) Held(Dt);
 		D->Wheel = Wheel; if (D->Mine < 0) Walk(Dt); else { D->Me.bUse = (In.Buttons & BtnUse) != 0; if ((In.Buttons & ~Was & BtnUse) && D->Settled() && D->CanLeave()) D->Leave(); } D->Tick(Dt);
 		if (D->Mine >= 0) { const Auto& C = D->Cars[size_t(D->Mine)]; Hero& M = J->Me; M.bInCar = true; M.At = M.Last = C.At; M.Z = J->W.Ground(C.At); M.V = C.V; M.Yaw = C.Yaw; M.Speed = C.Speed(); if (std::fabs(M.Speed) > 0.5f && !J->W.bGray) J->Sweep(C.At, Ahead(C.Yaw) * (M.Speed < 0.f ? -1.f : 1.f), std::fabs(M.Speed)); } else if (D->Leaving > 0.f || J->Me.bInCar) { J->Me.At = J->Me.Last = D->Me.At; J->Me.bInCar = false; }
 		if (bWay) { J->SetGetaway(D->Mine >= 0 ? D->Cars[size_t(D->Mine)].At : J->CarAt, D->Mine >= 0 ? D->Cars[size_t(D->Mine)].Yaw : J->CarYaw); J->Tick(Dt); const int All = std::max(1, J->BagsLoaded());
-			if (D->Getaway == EGetaway::Delivered) J->ReachHideout(float(std::min(D->BagsHome(), All)) / float(All)); else if (D->Getaway == EGetaway::Arrested) J->GetawayLost();
+			if (D->Getaway == EGetaway::Delivered) J->ReachHideout(float(std::min(D->BagsHome(), All)) / float(All)); else if (D->Getaway == EGetaway::Arrested) J->GetawayLost(float(std::min(D->Sent, All)) / float(All));
 			else if (D->Mine < 0 && J->HomeOnFoot(D->Hideout, D->Quiet(), Dt)) { J->ReachHideout(float(std::min(D->BagsHome(), All)) / float(All)); D->Release(); } } // without a car: what he and the crew carry comes home
 		Was = In.Buttons; return;
 	}

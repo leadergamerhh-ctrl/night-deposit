@@ -121,6 +121,7 @@ static void Why() { // whoever loses is told why, once, and in words
 	T(Ends([](Job& J) { J.Setup.bLoudStart = J.bCivHurt = true; J.Me.Downs = 9; J.DropMe(); }, false) == ELoss::CivilianHurt); /* partners in handcuffs, and why nobody came back for a hostage */
 	T(Ends([](Job& J) { J.Setup.bLoudStart = true; J.MostHeld = 2; J.Me.Downs = 9; J.DropMe(); }, false) == ELoss::AllTraded);
 	T(Ends([](Job& J) { J.Setup.bLoudStart = true; Civ V; V.Id = 950; V.At = J.W.Nearest({1.f, 4.f}); V.Task = ECiv::Tied; J.Civs.push_back(V); J.Me.Downs = 9; J.DropMe(); }, false) == ELoss::HeldOut);
+	T(Ends([](Job& J) { J.Setup.bLoudStart = true; Civ V; V.Id = 950; V.At = J.W.Nearest({1.f, 4.f}); V.Task = ECiv::Tied; J.Civs.push_back(V); J.bPhone = true; J.TradesLeft = 1; for (Mate& M : J.Crew) M.Task = EMate::Arrested; J.Me.Downs = 9; J.DropMe(); }, false) == ELoss::Unanswered); /* the captain's offer stood open when it ended */
 	T(Ends([&](Job& J) { Take(J); J.bTradedMe = true; }, true) == ELoss::SecondArrest);
 	{ auto J = Start(5, EHardness::Normal, {1.9f, 7.8f}); J->Stage = EJobStage::Getaway; J->GetawayLost(); T(J->Result.Why == ELoss::OnTheWay); }
 	{ auto J = Start(5, EHardness::Normal, {1.9f, 7.8f}, true); J->DropMe(); T(J->Helpers() == 3); T(std::string(J->DownSay()).find("Somebody is coming") != std::string::npos); for (Mate& M : J->Crew) M.Task = EMate::Arrested; T(J->Helpers() == 0); J->bLastOne = true; T(std::string(J->DownSay()) == "Nobody is left standing."); }

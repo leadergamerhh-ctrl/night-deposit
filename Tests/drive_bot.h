@@ -6,7 +6,7 @@ using namespace nr;
 // A driver who looks, decides a few times each second and is not perfect. Skill 0 is new to it, 1 is decent, 2 knows the streets.
 class Driver {
 public:
-	Drive& D; int Skill; Dice R; Flow Way; float Think = 0.f, Slack = 0.f, Err = 0.f; Pt To; bool bHome = false; std::vector<Pt> Spots; Controls Late[24]; int Head = 0;
+	Drive& D; int Skill; Dice R; Flow Way; float Think = 0.f, Slack = 0.f, Err = 0.f; Pt To; bool bHome = false; std::vector<Pt> Spots; Pt StuckAt{1e6f, 0.f}; float BackedTo = 0.f; Controls Late[24]; int Head = 0;
 	Driver(Drive& In, int InSkill, uint32_t Seed) : D(In), Skill(InSkill), R(Seed * 31u + 5u) {
 		for (const auto& L : D.Legs) if (L.bRoad) Spots.push_back(Blend(L.P[0], L.P[1], 0.5f));
 	}
@@ -18,7 +18,8 @@ public:
 			if (bCan != bHome || (!bCan && (Slack <= 0.f || C.At.Dist(To) < 16.f || !Way.Ready()))) { bHome = bCan; Slack = Skill > 1 ? R.In(8.f, 13.f) : R.In(5.f, 9.f); if (!bHome) { To = Choose(C); Way.Start(D.Map, To); Way.Finish(D.Map); } }
 		}
 		const Pt Now_ = C.At; const float Yaw = C.Yaw, Late_ = float(Lag[Skill]) * Dt * 0.85f; const Pt Then = C.At + C.V * Late_; if (D.Flat.At(Then) > 1.2f) { C.At = Then; C.Yaw += C.Spin * Late_; } // he steers for where the car will be
-		Controls O = D.Pilot(C, bHome && D.Home.Ready() ? D.Home : Way.Ready() ? Way : D.Home, bHome && C.At.Dist(D.Hideout) < 14.f ? std::max(0.f, (C.At.Dist(D.Hideout) - 1.f) * 1.2f) : Cap[Skill], Bend[Skill], Dt); C.At = Now_; C.Yaw = Yaw;
+		const bool bWasBack = C.Back > 0.f; Controls O = D.Pilot(C, bHome && D.Home.Ready() ? D.Home : Way.Ready() ? Way : D.Home, bHome && C.At.Dist(D.Hideout) < 14.f ? std::max(0.f, (C.At.Dist(D.Hideout) - 1.f) * 1.2f) : Cap[Skill], Bend[Skill], Dt); C.At = Now_; C.Yaw = Yaw;
+		if (C.Back > 0.f && !bWasBack) { if (C.At.Dist(StuckAt) < 8.f && C.BackSteer == BackedTo) C.BackSteer = -BackedTo; BackedTo = C.BackSteer; StuckAt = C.At; C.Back = 1.9f; } // stuck: back with the wheel the other way, far enough to get round, and in the same place not to the same side twice
 		if (C.Back <= 0.f) O.Steer = std::clamp(O.Steer + Err, -1.f, 1.f);
 		Late[Head] = O; const Controls Now = Late[(Head + 24 - Lag[Skill]) % 24]; Head = (Head + 1) % 24; return Now; // hands are slower than eyes
 	}
@@ -34,6 +35,7 @@ private:
 enum class EFlee : uint8_t { Drives, Runs, Swaps, Hides, Fights, Clever, Count }; // Drives: stays in the car. Runs: leaves it early and goes on foot. Swaps: takes another car. Hides: goes into a hiding place. Fights: rams and shoots. Clever: does what lies nearest
 constexpr const char* FleeNames[] = {"keeps driving", "runs on foot", "changes the car", "hides", "fights", "clever"};
 class Fugitive {
+	friend struct Homer; // night_sim.cpp: the same man, moved by the keys of the game
 public:
 	Drive& D; World& W; EFlee How; int Skill; Dice R; Driver Hands; bool bHome = false, bTaken = false, bWalks = false; float Health = 100.f, Armour = 60.f, HurtAgo = 9.f; float Bled = 0.f; int Outs = 0, Shot = 0, Swaps = 0, Hidden = 0, Found = 0, Shots = 0; const char* Doing = "";
 	Fugitive(Drive& In, World& InW, EFlee InHow, int InSkill, uint32_t Seed) : D(In), W(InW), How(InHow), Skill(InSkill), R(Seed * 13u + 1u), Hands(In, InSkill, Seed) { At0 = D.Spot(); }

@@ -19,6 +19,14 @@ Owner's order (2026-12-30): "Both chats build" (`CLAUDE.md` rule 17). This list 
 
 A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "For the Creative engineer", with what you saw and where, and push. Small and urgent, because the game does not start without it: repair it yourself and write that down too.
 
+## New (2027-01-01): loud play pays, the way home
+
+The rules are in, nothing of it has run in Unreal. In your files a few lines were changed so that the words are there; please look at them and make them yours:
+- `NRScreenHud.h`, `Hear`: "You broke them" with the danger money when a wave breaks (cue `WaveBroken`, Value: his dollars so far); "One car is after you..." when they drive off (`CarLeaves`, Value above 0: seconds the second car comes later); "Your partners run with 6 bags" (new cue `CrewRuns`, Who: partners, Value: bags); "One police car less" (`SquadWrecked`); after an arrest on the way the banner tells his share when the partners got home.
+- `NRScreenMenu.h`, newspaper page: the share and the bags of the partners also after an arrest (`JobResult::Sent`), and a line for the danger money (`JobResult::Danger`, his dollars). `NRScreenWords.h`: a headline and a sentence for that morning.
+- `NRSoundHear.h`: `CrewRuns` stands among the silent ones. Three pairs of running feet and a shout would suit it.
+- **To be seen:** up to three partners who jump out of the lost car and run off with bags. The rules only tell that it happens and where; they have no people for it. Until you draw it, they are simply gone.
+
 ## Now: phase 4, step 1, the heist and the hunt
 
 Written 2026-12-31. The whole contract is `Docs/PHASE4_STEP1.md`: read its sections 1, 3 and 4 first. **The numbers and events below exist in the code now; most rules behind them are built by the cloud during this step.** So build your half already and see it work with the ways named here. Until its rule is finished a number stands at 0: draw nothing then. Phase 3 is closed.
@@ -140,6 +148,11 @@ Only rules, nothing of yours was touched and nothing has to be built in Blender.
 - *`bScoped` for the Ridgeback:* comes with the rules of the new guns (step 5, the gun itself), not before.
 - *The waiter's apron:* the two ends of the bow hang down in the middle of the lap and look wrong there. Tie it at the back, or put the knot at the hip.
 - *Still to see:* the two patrolmen who watch in the pauses, and watchman against policeman by night in Canal Street. If they cannot be told apart there, give the watchman's lantern a light.
+
+**To your notes up to 1:13 pm (shop page, garage in five steps, vests, page after a job, the crew in the Comet).** All merged, and they are the best pictures so far. Your five wishes to HOME and those about the page after a job are with the agent who joins step 2; he brings your pages and the rules together, so please change `NRScreenShop.h`, `NRScreenAfter*` and the counter part of `NRScreen.cpp` only for real faults until "step 2 is joined" stands here. Meanwhile:
+1. **The last look at step 1** (this version, build it once): a loud job to the end and the drive home. New and never seen in Unreal: danger money on the screen and in the newspaper ("You broke them", `WaveBroken`); "One car is after you..." when you leave; partners who fire from the car (now only those who are aboard, faster); `CrewRuns`, when the car is lost the partners run with the bags (they are not drawn yet: two or three figures who run off in different directions for a few seconds would be enough); the newspaper "Caught, but paid"; the new reason `nr.Lost 15` "The captain was waiting for you". When all this is seen, step 1 is closed.
+2. Then the list of step 3 (`Docs/PHASE4_STEP3.md` section 12, row GD): the looks that need no rules: what belongs on the pin board, the camera, the two stores to rob. New rules for it (`NRSpy.h`, `NRDress.h`, `NRStreets.h`, `NRStores.h`, `NRChance.h`) are being written now.
+3. Sounds and words for `PocketFull` and `PocketEmpty`; a partner's name lies over "Hold on, they have you." while he is down.
 
 **To your notes of 11:10 am.** All merged. The page of the counters is the best screen of the game, and the chase before a squad car is proven: thank you. **"The split of step 2" is on `main` now**: `M.Game.Purse`, `M.Game.Desk`, `S.Fit`, `S.Vest`, `S.Slot2` and the price tables exist, and `Docs/PHASE4_STEP2.md` section 7 lists at its end what came. Values stay 0 until the builders have filled them, so:
 1. Connect `NRScreenShop.h` to `M.Game.Desk` and give it keys, mouse and controller. What your `struct Goods` needs of each `Offer` is a fixed task for the builders (HOME and MONEY); keep `Sample()` until the numbers come.

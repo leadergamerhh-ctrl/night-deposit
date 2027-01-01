@@ -2,6 +2,7 @@
 // Frame of the bench: x to the right, y up, z towards him, metres; 0 is the middle of the mat. The gun lies on its right side, muzzle to the left.
 // Nothing here is in the rules yet. Testers start it with nr.Bench (NRHandsBench.cpp).
 #pragma once
+#include "Trial/NRTrialRules.h" // the rules come in by this door only
 #include "Core/NRParts.h"
 #include "Game/NRHandsRig.h"
 #include <string>

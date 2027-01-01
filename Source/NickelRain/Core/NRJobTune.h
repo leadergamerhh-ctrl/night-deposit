@@ -22,7 +22,7 @@ struct JobTune {
 	// safe, bags, pay
 	float DrillPlace = 4.f, DrillTime = 240.f, SafePlate = 1.06f, FixTime = 5.f; int Jams = 2; // SafePlate: so many times longer when the shop has put a plate on the safe
 	float SmashTime = 0.6f, BagTime = 2.f, LoadReach = 3.2f; int BagsNeeded = 3;
-	int BagPay[5] = {0, 900, 1300, 380, 280}; float PayScale = 1.f, NoPage = 0.5f, WavePay = 0.15f, WavePayMost = 0.6f, CivPenalty = 0.25f, LeftPenalty = 0.1f;
+	int BagPay[5] = {0, 900, 1300, 380, 280}; float PayScale = 1.f, NoPage = 0.5f, WavePay = 1000.f, WavePayMost = 3.f, CivPenalty = 0.25f, LeftPenalty = 0.1f; float LateEach = 12.f; // WavePay: danger money in dollars, times PayScale, for every wave he has beaten back, for at most WavePayMost of them. LateEach: for every wave he has beaten back the second police car comes so many seconds later on the way home
 	// car
 	float CarAfter = 100.f, CarWait = 8.f, CallAt = 0.5f; // CallAt: how far the drill is when Augie calls
 	// police clock
@@ -51,7 +51,7 @@ struct JobTune {
 
 	static JobTune For(EHardness H) {
 		JobTune T;
-		if (H == EHardness::Easy) { T.bPushNoPage = true; T.PushMore = 3; T.PushGap = 1.8f; T.PushDrill = 0.93f; T.DrillTime = 180.f; T.LoudHead = 0.f; T.CarAfter = 86.f; T.CopDamage = 1.27f; T.WavePay = 0.08f; T.WavePayMost = 0.32f; T.CopHealth = 1.f; T.FirstWave = 46.f; T.MaxAlive = 14; T.WaveBase = 14; T.FirstExtra = 6; T.MateHealth = 116.f; T.CopError = 1.1f; T.CopReact = 1.2f; T.LiveShooters = 3; T.PayScale = 0.7f; T.CivInside = 2; T.CivStreet = 3; T.SpawnGap = 2.2f; }
+		if (H == EHardness::Easy) { T.bPushNoPage = true; T.PushMore = 3; T.PushGap = 1.8f; T.PushDrill = 0.93f; T.DrillTime = 180.f; T.LoudHead = 0.f; T.CarAfter = 86.f; T.CopDamage = 1.27f; T.CopHealth = 1.f; T.FirstWave = 46.f; T.MaxAlive = 14; T.WaveBase = 14; T.FirstExtra = 6; T.MateHealth = 116.f; T.CopError = 1.1f; T.CopReact = 1.2f; T.LiveShooters = 3; T.PayScale = 0.7f; T.CivInside = 2; T.CivStreet = 3; T.SpawnGap = 2.2f; }
 		if (H == EHardness::Hard) { T.DrillTime = 250.f; T.LoudHead = 6.f; T.Jams = 3; T.WaveBase = 14; T.CarAfter = 108.f; T.CopDamage = 0.91f; T.CopHealth = 1.f; T.FirstExtra = 14; T.CopError = 0.85f; T.CopReact = 0.85f; T.LiveShooters = 6; T.PayScale = 1.5f; T.NoPage = 0.4f; T.CivInside = 4; T.CivStreet = 5; T.SpawnGap = 2.f; T.Specials = 2; T.MateDamage = 0.52f; T.Assault = 55.f; T.FirstWave = 44.f; T.LastWait = 0.f; T.Pause = 17.f; T.WaveFirst = 0.7f; T.WaveRise = 0.14f; }
 		return T;
 	}

@@ -111,7 +111,7 @@ struct Hero {
 	Motion Go;                              // working space of the movement, NRGuns.h
 };
 
-enum class ELoss : uint8_t { None, NobodyUp, NoHostage, CivilianHurt, SecondArrest, OnTheWay, Gassed, ToBulldog, ToMarksman, AloneOutside, PartnersDown, PartnersTaken, NoWatchman, HeldOut, AllTraded, Count }; // why a job was lost: JobResult::Why, and the Value of the JobLost cue
+enum class ELoss : uint8_t { None, NobodyUp, NoHostage, CivilianHurt, SecondArrest, OnTheWay, Gassed, ToBulldog, ToMarksman, AloneOutside, PartnersDown, PartnersTaken, NoWatchman, HeldOut, AllTraded, Unanswered, Count }; // why a job was lost: JobResult::Why, and the Value of the JobLost cue
 struct LossWords { const char* Head; const char* Hint; const char* Paper; };                                // Head: the banner of the last seconds. Hint: one thing to do better. Paper: the first line of the newspaper
 constexpr LossWords Losses[] = {{"", "", ""},
 	{"Nobody is left standing", "Stay close to your partners, so that one of you can always help the others up.", "All four went down at Moreau's Loans on Canal Street, and nobody was left to help the others up."},
@@ -126,16 +126,17 @@ constexpr LossWords Losses[] = {{"", "", ""},
 	{"Your partners fell first", "Help them up as soon as they call. One of you on the floor is a small thing, three are the end.", "One after the other went down in Moreau's Loans, and the last of the four stood alone."},
 	{"Your partners were in handcuffs", "Tie up two people at the start. The captain gives you a partner back for each of them.", "The police led the gang out of Moreau's Loans one by one, until only one was left to fight."},
 	{"Nobody to trade for you", "Strike the watchman down and tie him up. The captain gives you one of yours back for him.", "The gang came quietly to Moreau's Loans and left in handcuffs. They had nobody to offer the captain."},
-	{"Your partners were in handcuffs", "You still had a hostage. Hold out until the wave is over, then the captain gives you a partner back.", "The captain did not have to trade. He only had to wait for the last of them at Moreau's Loans."},
-	{"Your partners were in handcuffs", "You had given every hostage away. Keep one of them for the end.", "When the last hostage had left Moreau's Loans, the captain had no reason to wait any longer."}};
+	{"Your partners were in handcuffs", "You still had a hostage. The captain trades in every pause and in the last charge. Be in the shop then.", "The captain did not have to trade. He only had to wait for the last of them at Moreau's Loans."},
+	{"Your partners were in handcuffs", "You had given every hostage away. Keep one of them for the end.", "When the last hostage had left Moreau's Loans, the captain had no reason to wait any longer."},
+	{"The captain was waiting for you", "He would have given a partner back for your hostage. Answer the telephone, or go to the one you have tied.", "The captain offered one of the gang for a hostage. Nobody in Moreau's Loans gave him an answer."}};
 static_assert(sizeof(Losses) / sizeof(Losses[0]) == size_t(ELoss::Count));
 
 struct JobResult {
 	EJobStage Stage = EJobStage::Look; ELoss Why = ELoss::None;
 	bool bLoud = false, bPage = false, bAllHome = true;
-	int Bags = 0, Gross = 0, Penalty = 0, Share = 0, Left = 0; int Lost = 0; // Bags: those that came home, on a lost job those in the car. Lost: loaded, but left in another car or thrown away on the way. Share: the player's part in dollars. Left: crew members left behind
+	int Bags = 0, Gross = 0, Penalty = 0, Share = 0, Left = 0; int Lost = 0, Sent = 0; // Sent: he was caught on the way, but his partners brought so many bags home; he gets his share of them. The page was on him. Bags: those that came home, on a lost job those in the car. Lost: loaded, but left in another car or thrown away on the way. Share: the player's part in dollars. Left: crew members left behind
 	int Broken = 0, CopsDown = 0, ByCrew = 0, Downs = 0, CivHurt = 0, Hostages = 0, Waves = 0, Shots = 0, Hits = 0, Heads = 0;
-	float Seconds = 0.f, CrewDamage = 0.f;                     // CrewDamage: their part of all damage done to the police, 0..1
+	float Seconds = 0.f, CrewDamage = 0.f, Danger = 0.f; // Danger: how many dollars of his share are danger money for the waves he has beaten back. CrewDamage: their part of all damage done to the police, 0..1
 	std::set<EFact> Seen;                                       // what the survivors will tell
 };
 
