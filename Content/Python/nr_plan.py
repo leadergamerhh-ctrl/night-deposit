@@ -184,7 +184,7 @@ def town(d, meshes):
         if b["kind"] in SHUT and not b.get("room") and own not in ("Tools", "Radio"):
             out.append(put("SM_Shut_" + b["kind"], b["x"], b["y"], 0, b["yaw"]))
     for p in d["props"]:
-        out.append(put(new(p["n"]), p["x"], p["y"], p["z"], p["yaw"], p.get("sx", 1), **({"j": p["j"]} if "j" in p else {})))
+        out.append(put("SM_Booth_Empty" if listens(p, d) else new(p["n"]), p["x"], p["y"], p["z"], p["yaw"], p.get("sx", 1), **({"j": p["j"]} if "j" in p else {})))
     out += [n for n in nooks() if n["n"] in meshes]
     cafe = next((b for b in d["buildings"] if b.get("id") == "cafe"), None)
     if cafe and "SM_CashRegister" in meshes:  # the till of the small robbery, on the end of the counter next to the door; she works it from behind
@@ -334,6 +334,14 @@ COMET = ("Comet", 37.7, 0, 0, ((.10, 2.20, 1.42, 5.5, 4.5), (-2.0, -.25, 2.75, 5
 STEP3 = bool(os.environ.get("NR_STEP3"))  # for testers: the stores of step 3 stand there although the map has no room for them yet
 
 
+TAPS = ((-2.6, 12.0, 180), (86.6, -33.3, 0))  # where the line of a telephone comes down a wall: Core/NRSpy.h, TapSpots
+
+
+def listens(p, d):
+    """The booth in front of Moreau's: its receiver is a thing of its own, he takes it off and listens."""
+    return p["n"] == "SM_PhoneBooth" and abs(p["x"] - 8.9) + abs(p["y"] + 2.95) < .2 and there("Box", d)
+
+
 def there(name, d=None):
     """A store of step 3 comes as soon as the map knows its room (Art/district.py, STEP3); before that he would run into an old stoop nobody sees."""
     return name not in ("Coats", "Hardware", "Radio", "Box") or STEP3 or any(b.get("room") == {"Radio": "coats", "Box": "coats"}.get(name, name.lower()) for b in (d or load())["buildings"])
@@ -412,6 +420,8 @@ def home_things(man, always=False):
         for k, q in enumerate(q for q in load()["props"] if q["n"] == "SM_Newsstand"):  # the boards of the newsstands, after one at night
             for s, n in ((1, "Shut"), (2, "Pried")): show(f"SM_News_{n}", q["x"], q["y"], 0, q["yaw"], f"Q{s}", "Only")
         if there("Box"):
+            show("SM_Booth_Receiver", 8.9, -2.95, 0, 0, "X0", "Only")
+            for k, (x, y, a) in enumerate(TAPS): out.append(put("SM_Spy_Line", x, y, 1.5, a, tags=("NRBack",))); show("SM_Spy_Tap", x, y, 1.5, a, f"V{k + 1}", "Only")
             out.append(put("SM_Ticket_Booth", 13.7, 0, 0, 0, tags=("NRBack",))); out.append(put("SM_Ticket_Roll", 13.7, 0, 0, 0, tags=("NRBack",))); show("SM_Ticket_Money", 13.7, 0, 0, 0, "M1")
         for k, (n, x, y, a, w) in enumerate(BACKS if there("Coats") else ()):
             out.append(put(f"SM_Back_{n}_Frame", x, y, 0, a, tags=("NRBack",))); show(f"SM_Back_{n}_Awake", x, y, 0, a, f"N{k}")

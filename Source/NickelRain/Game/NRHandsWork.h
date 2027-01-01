@@ -12,6 +12,7 @@ struct FNRHandsWork
 	std::vector<int> ViewNode;                        // node of each model of the view
 	std::vector<bool> ViewSeen;
 	int32 MaskNode = -1;
+	bool bHeld = false;                               // the camera or the sausage is in his hands, the arms belong to it
 	bool bMask = false, bArms = false, bArmsTold = false;
 	TArray<FTransform> Rest;                          // for each bone of SK_Arms as it came in: from its place there to how the rules' rest pose has it
 	TArray<int32> Bone;                               // which bone of nrh::Bones it is, or -1

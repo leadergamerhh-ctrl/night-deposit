@@ -46,6 +46,9 @@ private:
 	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> NewsPrint;
 	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> ShopShot;
 	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> NewsShot;
+	/** What he took with his own camera, the last one. */
+	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> PhotoShot;
+	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> PhotoPrint;
 	UPROPERTY() TObjectPtr<USceneCaptureComponent2D> Lens;
 	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> FilmLights;
 	bool bFilmOn = false;
@@ -55,7 +58,7 @@ private:
 
 	UMaterialInstanceDynamic* Dress(const TCHAR* Name);
 	UTextureRenderTarget2D* Plate(int32 X, int32 Y);
-	void Shoot(UTextureRenderTarget2D* On, const nrg::Moment& M, bool bShop);
+	void Shoot(UTextureRenderTarget2D* On, const nrg::Moment& M, bool bShop, float Brighter = 0.f);
 	void Feel();
 	void Choose(int32 To);
 	// NRScreenFilm.cpp: cinematic sequences

@@ -484,6 +484,22 @@ def street_lamp():
     return m.done()
 
 
+HANDSET = True  # False: the telephone is made without its receiver (Art/phonetap.py)
+
+
+def receiver(m):
+    """Its length is z, both shells look to -y."""
+    pipe(m, bez((0, -.012, .095), (0, .034, .05), (0, .034, -.05), (0, -.012, -.095), 10), [.0155, .0145, .0135, .013, .0128, .0128, .0128, .013, .0135, .0145, .0155], "PR_Bakelite", 10)
+    for s in (-1, 1):
+        with m.at(0, -.008, s * .097, rx=90 - s * 12):
+            turn(m, [(.012, -.02), (.026, -.012), (.031, .006), (.031, .016), (.025, .02)], "PR_Bakelite", 16, crease=50)
+            turn(m, [(.02, .0195), (.02, .0205)], "PR_Ink", 12)
+
+
+def handset(m):
+    with m.at(-.158, .085, .245, rz=-14): receiver(m)
+
+
 def payphone(m):
     """Three-slot wall telephone, front at y = 0, back at y = +.17, bottom at z = 0."""
     B = "PR_Black"
@@ -514,12 +530,7 @@ def payphone(m):
     # hook and handset on the left side
     pipe(m, [(-.09, .09, .33), (-.135, .09, .33), (-.16, .06, .335), (-.16, .02, .35)], .007, "PR_Steel", 8, .02)
     pipe(m, [(-.135, .09, .33), (-.16, .12, .335), (-.16, .15, .35)], .007, "PR_Steel", 8, .02)
-    with m.at(-.158, .085, .245, rz=-14):
-        pipe(m, bez((0, -.012, .095), (0, .034, .05), (0, .034, -.05), (0, -.012, -.095), 10), [.0155, .0145, .0135, .013, .0128, .0128, .0128, .013, .0135, .0145, .0155], "PR_Bakelite", 10)
-        for s in (-1, 1):
-            with m.at(0, -.008, s * .097, rx=90 - s * 12):
-                turn(m, [(.012, -.02), (.026, -.012), (.031, .006), (.031, .016), (.025, .02)], "PR_Bakelite", 16, crease=50)
-                turn(m, [(.02, .0195), (.02, .0205)], "PR_Ink", 12)
+    if HANDSET: handset(m)
     pipe(m, bez((-.158, .09, .14), (-.17, .08, -.16), (-.06, .05, -.17), (-.03, .09, .01), 16), .0045, "PR_Ink", 6)
 
 

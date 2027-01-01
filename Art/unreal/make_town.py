@@ -31,7 +31,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard", "ads", "stores", "home", "alleys", "cafe", "cells", "crew", "coats", "hardware", "radio", "backdoors", "dog", "ticketbox"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard", "ads", "stores", "home", "alleys", "cafe", "cells", "crew", "coats", "hardware", "radio", "backdoors", "dog", "ticketbox", "spy"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -41,7 +41,7 @@ WINDOW = {"M_BldBlindLit", "M_BldRoom", "M_BldDrapeLit", "M_BldWallLit", "M_BldS
 # texture, colour, roughness, metal, glow
 OWN = {"M_TwnCardOpen": (None, (.012, .075, .045), .3, 0, 0), "M_TwnCardShut": (None, (.16, .014, .012), .3, 0, 0), "M_TwnCardPaint": (None, (.72, .64, .46), .45, 0, 0), "M_TwnSaw": (None, (.42, .40, .34), .7, 0, 0), "M_TwnSawRed": (None, (.30, .026, .018), .7, 0, 0), "M_TwnCrate": (None, (.12, .085, .045), .85, 0, 0), "M_TwnZinc": ("Metal", (.42, .44, .46), .75, .75, 0), "M_TwnBox": (None, (.045, .05, .055), .5, .6, 0), "M_TwnBrass": (None, (.42, .28, .10), .35, 1, 0),
        "M_TwnWheel": (None, (.012, .012, .013), .35, 0, 0), "M_TwnChrome": (None, (.62, .64, .66), .18, 1, 0), "M_TwnCone": (None, (.82, .20, .03), .55, 0, 0), "M_TwnBand": (None, (.72, .72, .70), .5, 0, 0), "M_TwnRubber": (None, (.02, .02, .021), .85, 0, 0), "M_TwnTarget": (None, (.52, .10, .06), .6, 0, 0)}
-OWN.update({"M_TwnNote": (None, (.085, .115, .055), .85, 0, 0), "M_TwnDogBlack": (None, (.022, .018, .016), .62, 0, 0), "M_TwnDogTan": (None, (.20, .095, .035), .72, 0, 0), "M_TwnDogEye": (None, (.55, .30, .06), .12, 0, .5), "M_TwnDogTongue": (None, (.34, .085, .075), .35, 0, 0), "M_TwnSack": (None, (.060, .052, .042), .97, 0, 0), "M_TwnBlanketRed": (None, (.10, .018, .014), .97, 0, 0), "M_TwnSausage": (None, (.24, .06, .03), .25, 0, 0), "M_TwnSplinter": (None, (.23, .135, .06), .9, 0, 0), "M_TwnCarton": (None, (.19, .115, .055), .9, 0, 0), "M_TwnCopper": (None, (.36, .13, .055), .3, 1, 0), "M_TwnNavy": (None, (.014, .024, .056), .55, 0, 0), "M_TwnTune": (None, (.15, .105, .05), .35, 0, 0), "M_TwnTuneOn": (None, (1, .50, .14), .3, 0, 5)})  # the front of Halloran, Art/halloran.py
+OWN.update({"M_TwnTapGrey": (None, (.115, .125, .13), .5, .4, 0), "M_TwnWireRed": (None, (.28, .015, .010), .5, 0, 0), "M_TwnPaper": (None, (.34, .25, .15), .88, 0, 0), "M_TwnCamLeather": (None, (.018, .016, .015), .78, 0, 0), "M_TwnCamRed": (None, (.30, .012, .008), .55, 0, .25), "M_TwnCamGlass": (None, (.012, .018, .035), .04, 0, 0), "M_TwnNote": (None, (.085, .115, .055), .85, 0, 0), "M_TwnDogBlack": (None, (.022, .018, .016), .62, 0, 0), "M_TwnDogTan": (None, (.20, .095, .035), .72, 0, 0), "M_TwnDogEye": (None, (.55, .30, .06), .12, 0, .5), "M_TwnDogTongue": (None, (.34, .085, .075), .35, 0, 0), "M_TwnSack": (None, (.060, .052, .042), .97, 0, 0), "M_TwnBlanketRed": (None, (.10, .018, .014), .97, 0, 0), "M_TwnSausage": (None, (.105, .026, .013), .38, 0, 0), "M_TwnSplinter": (None, (.23, .135, .06), .9, 0, 0), "M_TwnCarton": (None, (.19, .115, .055), .9, 0, 0), "M_TwnCopper": (None, (.36, .13, .055), .3, 1, 0), "M_TwnNavy": (None, (.014, .024, .056), .55, 0, 0), "M_TwnTune": (None, (.15, .105, .05), .35, 0, 0), "M_TwnTuneOn": (None, (1, .50, .14), .3, 0, 5)})  # the front of Halloran, Art/halloran.py
 OWN.update({"M_TwnIron": (None, (.020, .021, .023), .55, .5, 0), "M_TwnRust": (None, (.085, .034, .014), .85, .1, 0), "M_TwnLink": (None, (.23, .235, .24), .38, 1, 0), "M_TwnMink": (None, (.052, .021, .009), 1, 0, 0), "M_TwnMinkDark": (None, (.024, .010, .005), 1, 0, 0), "M_TwnFox": (None, (.088, .085, .083), 1, 0, 0),
             "M_TwnFoxDark": (None, (.030, .031, .034), 1, 0, 0), "M_TwnSlate": (None, (.030, .032, .036), .42, 0, 0), "M_TwnTag": (None, (.52, .43, .26), .8, 0, 0), "M_TwnTagInk": (None, (.30, .012, .010), .6, 0, 0), "M_TwnGateLamp": (None, (1, .62, .28), .3, 0, 14), "M_TwnGateSign": (None, (.55, .52, .44), .45, 0, 0), "M_TwnPit": (None, (.0025, .0025, .003), 1, 0, 0), "M_TwnPaper": (None, (.74, .69, .56), .8, 0, 0), "M_TwnBake": (None, (.010, .009, .009), .28, 0, 0), "M_TwnDial": (None, (1, .90, .70), .4, 0, .9), "M_TwnFlask": (None, (.020, .060, .040), .35, .3, 0), "M_TwnTin": (None, (.50, .51, .50), .3, 1, 0)})
 OWN.update({"M_TwnAd" + k: (None, c, .9, 0, 0) for k, c in {"Cream": (.40, .34, .23), "Red": (.20, .026, .018), "Teal": (.018, .085, .080), "Navy": (.018, .028, .065), "Gold": (.36, .20, .045), "Black": (.018, .017, .018), "Green": (.022, .075, .035)}.items()})  # old paint on bricks
@@ -306,6 +306,13 @@ def ticketbox():
     """The booth of the cashier in the mouth of the movie theater: Art/ticketbox.py."""
     import ticketbox as tb
     for m in (tb.booth(), tb.opened(), tb.shut(), tb.money(), tb.tickets(), tb.boards(False), tb.boards(True)): export(bare(tb.B.done(m)), m.name, "ticketbox")
+
+
+def spy():
+    """What he spies with: Art/pocketcam.py, Art/phonetap.py."""
+    import pocketcam as pc
+    import phonetap as pt
+    for m in pc.models() + pt.models(): n = m.name; export(bare(pc.B.done(m) if hasattr(m, "mats") else m), n, "spy")  # the booth comes finished
 
 
 def dog():
@@ -903,7 +910,7 @@ def night():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "crew": crew, "coats": coats, "hardware": hardware, "radio": radio, "backdoors": backdoors, "dog": dog, "ticketbox": ticketbox, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard, "ads": ads, "stores": stores, "home": grows, "alleys": alleys, "cafe": cafe, "cells": cells}[s]()
+for s in SETS: {"shop": shop, "crew": crew, "coats": coats, "hardware": hardware, "radio": radio, "backdoors": backdoors, "dog": dog, "ticketbox": ticketbox, "spy": spy, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard, "ads": ads, "stores": stores, "home": grows, "alleys": alleys, "cafe": cafe, "cells": cells}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

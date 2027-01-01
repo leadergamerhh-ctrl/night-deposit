@@ -1508,13 +1508,47 @@ Repaired after looking: the booth was far too bright, one saw the lit magazines 
 - **The newsman still stands there at 2 h.** The joined rules let the stand be robbed until 5 (`CityClock::MayRob`), so the picture keeps him, in a dark stand. `NewsmanThere` in `Core/NRStores.h` (until 1) is not used anywhere yet. When it is, `NewsOpen` in `Game/NRPeopleRooms.h` has to ask it; then the boards come by themselves.
 - Times of the cashier (18 to 24) and her counting stand in `Game/NRTownStores.h` (`BoxDoes`, `BoxWaits`) until the rules say them. Her booth makes the lobby narrower: a solid box x 13.1 to 14.3, y -0.36 to 0.86.
 
-**Not done, not seen:** the sausage in his left hand. The dog makes no sound. The till drawer stands open behind the till, from the street one sees little of it. The cashier counting and the queue coming by the clock, and the newsman on the square serving somebody, are written but were not watched.
+**Not done, not seen:** the dog makes no sound. The till drawer stands open behind the till, from the street one sees little of it. The cashier counting and the queue coming by the clock, and the newsman on the square serving somebody, are written but were not watched.
 
 Checks on the normal map at 15:57: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
 
-## Where I stopped (2027-01-01, 16:00 Eastern)
+## Step 3, points 6 and 7, and the rest of 3: the camera, the tap, the sausage (2027-01-01, 16:00 to 16:35)
 
-Points 4 and 5 of step 3 are done, of point 3 the sausage in the hand is missing. **Next:** that, then point 6, the camera; then the small jail of step 4. "Step 2 is joined" goes before all of it when it comes.
+![The sausage in his left hand, the camera in both hands, the view through the finder with the finished photo, the clips go on the line](pc_pictures/s68_camera_tap.jpg)
+
+Seen in the game with the tester commands. Nothing of it shows in the normal game unless a tester asks for it; looked at again on the normal map.
+
+**The camera, `nr.Camera 0..6 [ring 0..1] [pictures left]`** (`Art/pocketcam.py`, `Game/NRHandsHeld.*`). In both hands, at the eye, it takes a picture, he turns the film. At the eye one sees a 4:3 frame with soft corners, the ring that fills, the pictures left. Seen by day and at 22 h.
+
+**The photo is real**: what stands before him is drawn once more, 256 x 192, grey, and comes up as a card at the lower right. Drawn in every frame, which never happens in play, it costs +0.2 and +1.1 ms by day, +1.1 and +2.5 ms at night. So it stays real.
+
+**The telephone tap** (`Art/phonetap.py`). On both walls of `TapSpots` a pipe, the open box of the line and an empty hook. `nr.Tap 0..2`: nowhere, behind Moreau's, behind the bank. `nr.TapWork [0..1]`: five seconds with both hands, the box goes up, the right hand sets two clips. `nr.Listen 1`: in the booth at (8.9, -3.9) he takes the receiver, the hook of the telephone is then empty. **30.3 ms** at the wall, **30.3 ms** in the booth.
+
+**The sausage, `nr.Sausage 1`**: in butcher paper in his left hand.
+
+All of these only show unmasked, on foot and without a gun.
+
+Repaired after looking: the lens looked the wrong way, one hardly saw the hands on the camera, the corners of the finder were wrong, the photo was first too dark and then white, map signs lay over the card, the sausage looked like a lipstick and then stood on its head, his right hand closed beside the clips, the receiver was held too low.
+
+**For the Creative engineer:** one thing feeds all of it, `nrh::Pocket_` in `Game/NRHandsHeld.h`.
+
+| From `SpyShow` | To `Pocket_` |
+|---|---|
+| `Camera` | `Want` (0 away, 1 in hands, 2 at the eye) |
+| `Film`, `Ring` | `Left`, `Ring` |
+| a picture is taken | `Snap()` |
+| the film is turned | `Wind()` |
+| `Tap` (part of the 5 s) | `Work` with `bStill = true`, below 0 when he stops |
+| where the tap hangs | `TapAt` (0, 1, 2) |
+| `Talk`, he listens | `bListen` |
+
+**Not done, not seen:** no sounds for shutter, film, clips or receiver. The tap at the second wall was not photographed, only its empty hook. The behaviour behind the clips was seen at a still moment and once in the running five seconds, not frame by frame. His glove at the clips is close to them, it does not pinch them exactly. By day the wet road is light like snow in the photo. The last change to the grip of the receiver was seen as a trial, not photographed again after the build.
+
+Checks on the normal map at 16:33: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
+
+## Where I stopped (2027-01-01, 16:35 Eastern)
+
+Points 1 to 7 of step 3 are done. **Next:** point 8, the pin board; then the rest of its list and the small jail of step 4. "Step 2 is joined" goes before all of it when it comes.
 
 ## Still open
 

@@ -3,6 +3,7 @@
 #pragma once
 #include "Game/NRGameMarks.h"
 #include "Game/NRHandsBench.h"
+#include "Game/NRHandsHeld.h"
 #include "Game/NRScreenWords.h"
 #include "Game/NRTownStores.h"
 
@@ -55,11 +56,11 @@ public:
 	void Draw(Sheet& P, const Moment& M, float Pictures) {
 		const nrg::State& S = M.S; const nrg::Flow& G = M.Game; const float Dt = M.Dt; Taken = Spoken_; if (Shouted.W > 0.f) Taken.push_back(Shouted); if (KeysAt.W > 0.f) Taken.push_back(KeysAt); KeysAt = {}; Placed.clear(); Age += Dt; const bool bRoam = G.Screen == EScreen::Roam, bCar = S.Driving(), bLoud = S.StageOf() == EJobStage::Loud, bDial = S.Dial > 0.f, bUp = S.Masked > 0.f; bMotion = !M.Opt.bMotion; bCustomer = G.Visiting();
 		if (nrh::Card_.On > .3f) { if (nrh::Card_.A > 0.f) Fitting(P, nrh::Card_); return; }
-		if (M.Opt.bFlash) Blink = std::fmod(Blink + Dt, .8f); else Blink = 0.f; if (M.View.bScoped) Scope(P); Hiding(P, M);
+		if (M.Opt.bFlash) Blink = std::fmod(Blink + Dt, .8f); else Blink = 0.f; if (M.View.bScoped) Scope(P); Finder(P, M); Hiding(P, M);
 		for (float& V : Show) V = std::max(0.f, V - Dt); if (S.HurtAgo < 6.f || S.Health < 60.f || S.Down > 0.f) Wake(ShowMe, .4f); if (bUp && (bLoud || S.Aiming > 0.f)) Wake(ShowGun, .4f); if (bLoud) Wake(ShowMe, .2f); if (G.Keys.bPad && !bPadKnown) { bPadKnown = true; Tell("Controller ready", 1); } if (S.Driving()) Leaving = Age + 1.5f;
 		Offer(M, bRoam); Aimed(P, M, !bCar && !bDial && S.Aiming <= 0.f && S.Down <= 0.f && bUp && S.Stage < 4.f); Hits(P, M);
 		Goal(P, M, bRoam, bLoud); Alarms(P, M, bLoud); Hunted(P, M, bRoam); Crew(P, M, bLoud, bCar); if (!M.bStill) for (Note& N : Notes) if (G.Scene.Id <= 0.f || N.Age > .3f) N.Age += Dt; /* what is said while a film begins waits until he can read it */ Papers(P); Drills(P, M); Me(P, M, bCar); Gun(P, M, bCar, bDial); Bags(P, M, bLoud, bCar); Dash(P, M, bCar); Keys(P, M, bRoam);
-		Prompt(P, Dt); if (M.Opt.bMarks && S.Stage < 4.f) Marks(P, M, bRoam); Eye(P, S, Dt, bCar); if (const nr::Job* J = M.World.Rules(); J && S.Down > 0.f) DownText = J->DownSay(); Down(P, S, Dt); Dial(P, S, Dt); Wheel(P, G, Dt); const float Veil = P.Veil; P.Veil = 1.f; Spoken(P, M); P.Veil = Veil; Special(P, M); Head(P, Dt); if (bRoam && !G.bGray) Watch(P, M); Map(P, M, bRoam); Sleeping(P, M); if (SleptFor <= 0.f) HourWas = G.Day.Hour;
+		const bool bFinder = nrh::Pocket_.AtEye() > .4; if (!bFinder) Prompt(P, Dt); if (M.Opt.bMarks && S.Stage < 4.f && !bFinder) Marks(P, M, bRoam); Eye(P, S, Dt, bCar); if (const nr::Job* J = M.World.Rules(); J && S.Down > 0.f) DownText = J->DownSay(); Down(P, S, Dt); Dial(P, S, Dt); Wheel(P, G, Dt); const float Veil = P.Veil; P.Veil = 1.f; Spoken(P, M); P.Veil = Veil; Special(P, M); Head(P, Dt); if (bRoam && !G.bGray) Watch(P, M); Map(P, M, bRoam); Print(P); Sleeping(P, M); if (SleptFor <= 0.f) HourWas = G.Day.Hour;
 		if (M.Opt.bPictures) P.Word(EFont::Strong, 15.f, P.W - 8.f, 18.f, Cream, std::to_string(int(Pictures + .5f)), EAt::Right, .9f);
 	}
 	void DrawSpeech(Sheet& P, const Moment& M) { for (Line& L : Subs) L.Left -= std::max(M.Dt, 0.f); Lines(P, M.Opt, P.H * .885f); } // where only voices are heard: the opening and the title
@@ -307,6 +308,25 @@ private:
 		std::vector<Point> Arc_ = Sheet::Arc(C, CY, 50.f * U, 50.f * U, 3.14159f, 6.28318f, 40); P.Fill(Arc_, Rgb(0x0c1017, .85f * A)); P.Line(Arc_, (bHorn ? 5.f : 2.5f) * U, Fade(bHorn ? Rgb(0xffc24a) : Rgb(0xc9bd9c), A)); for (int I = 0; I <= 10; ++I) { const float Q = 3.14159f + float(I) * .314159f, L = I % 5 ? 5.f : 10.f; P.Line({{C + std::cos(Q) * 49.f * U, CY + std::sin(Q) * 49.f * U}, {C + std::cos(Q) * (49.f - L) * U, CY + std::sin(Q) * (49.f - L) * U}}, 1.6f * U, Fade(Cream, A)); }
 		const float Q = std::clamp(Mph / 80.f * 3.14159f, 0.f, 3.2114f), HX = -std::cos(Q), HY = -std::sin(Q); P.Fill({{C - HX * 4.f * U, CY - HY * 4.f * U}, {C + (HX * 42.f - HY * 1.2f) * U, CY + (HY * 42.f + HX * 1.2f) * U}, {C + (HX * 42.f + HY * 1.2f) * U, CY + (HY * 42.f - HX * 1.2f) * U}}, Fade(Rgb(0xff5a45), A)); P.Line({{C, CY}, {C + HX * 40.f * U, CY + HY * 40.f * U}}, 2.6f * U, Fade(Rgb(0xff5a45), A)); P.Disc(C, CY, 5.f * U, Fade(Rgb(0xc9bd9c), A)); if (bHorn) P.Word(EFont::Heavy, F3, C, Y - 6.f, Fade(Rgb(0xffc24a), A), "Horn", EAt::Middle, .8f);
 		float YY = CY + 5.f * U; P.Word(EFont::Strong, F1, C, YY + F1 * .84f, Fade(Cream, A), std::to_string(int(std::lround(Mph))), EAt::Middle, .85f); YY += F1; P.Word(EFont::Body, F2, C, YY + F2 * .95f, Fade(Cream, A), "miles an hour", EAt::Middle, .85f); YY += F2 * 1.3f + 6.f; const bool bKnown = D.Hunt.KnowsCar > 0.f; P.Word(EFont::Body, F3, C, YY + F3 * 1.05f, Fade(D.Heat < 1.f ? Cream : bKnown ? Rgb(0xff9a8c) : Rgb(0x9fe0b4), A), D.Heat < 1.f ? "Nobody is after you" : bKnown ? "They know this car" : "Nobody knows this car", EAt::Middle, .85f); YY += F3 * 1.35f + 6.f; Bar(P, X, YY, BW, 6.f, D.Health, Rgb(0x28303d), D.Health < .3f ? Alarm : Rgb(0xc9bd9c), A); Taken.push_back({X, Y, BW, High});
+	}
+	/** What he sees through his own camera, and the picture he took. */
+	static void Finder(Sheet& P, const Moment& M) {
+		const nrh::Pocket& Q = nrh::Pocket_; const float A = float(Q.AtEye());
+		if (A > 0.f && Q.Out > 0.) {
+			const float FH = P.H * .80f, FW = FH * 4.f / 3.f, X = (P.W - FW) * .5f, Y = P.H * .07f, S = FH * .13f, MX = P.W * .5f, MY = P.H * .5f, R = P.H * .030f; const Colour D = Rgb(0x040506, A), D0 = Rgb(0x040506, 0.f);
+			P.Rect(0.f, 0.f, P.W, Y, D); P.Rect(0.f, Y + FH, P.W, P.H - Y - FH, D); P.Rect(0.f, Y, X, FH, D); P.Rect(X + FW, Y, P.W - X - FW, FH, D);
+			const auto Edge = [&](float In) { std::vector<Point> L; for (int C = 0; C < 4; ++C) { const float SX = C == 0 || C == 3 ? -1.f : 1.f, SY = C < 2 ? -1.f : 1.f, CX = MX + SX * (FW * .5f - S), CY = Y + FH * .5f + SY * (FH * .5f - S), From = 3.14159f + float(C) * 1.5708f; for (int I = 0; I <= 10; ++I) { const float G = From + float(I) * .15708f; L.push_back({CX + std::cos(G) * (S - In), CY + std::sin(G) * (S - In)}); } } return L; };
+			const std::vector<Point> Outer = Edge(0.f), Soft = Edge(S * .55f); for (size_t I = 0; I < Outer.size(); ++I) { const size_t N = (I + 1) % Outer.size(); if (I % 11 != 10) { const size_t C = I / 11; const Point Eck{C == 0 || C == 3 ? X : X + FW, C < 2 ? Y : Y + FH}; P.Four(Eck, Outer[I], Outer[N], Eck, D); } P.Four(Outer[I], Outer[N], Soft[N], Soft[I], D, D, D0, D0); } // round corners, dark and soft towards the middle
+			P.Circle(MX, MY, R, 1.6f, Rgb(0xf4ead0, .75f * A)); if (Q.Ring > 0.) P.Line(Sheet::Arc(MX, MY, R, R, -1.5708f, -1.5708f + 6.28318f * float(Q.Ring), 40), 4.f, Rgb(0xffc24a, A));
+			const float F = P.Em(1.5f), BY = Y + FH + (P.H - Y - FH) * .30f; P.Word(EFont::Strong, F, X + FW - 8.f, BY + F * .35f, Rgb(Q.Left ? 0xf4ead0 : 0xff5a45, A), std::to_string(Q.Left), EAt::Right); P.Word(EFont::Body, P.Em(.9f), X + FW - 8.f - F * .8f, BY + F * .30f, Rgb(0xc9bd9c, A), Q.Wound < 1. ? "turn the film" : Q.Left == 1 ? "picture left" : "pictures left", EAt::Right);
+		}
+		if (Q.Blink > 0.) P.Rect(0.f, 0.f, P.W, P.H, Rgb(0xfffdf4, float(Q.Blink * Q.Blink) * (M.Opt.bFlash ? .92f : .30f)));
+	}
+	/** The picture he took, on paper. */
+	static void Print(Sheet& P) {
+		const float T = float(nrh::Pocket_.Card); if (T < .55f || T > 5.f) return;
+		const auto Ease = [](float K) { K = std::clamp(K, 0.f, 1.f); return K * K * (3.f - 2.f * K); }; const float In = Ease((T - .55f) / .4f) * (1.f - Ease((T - 4.6f) / .4f)), CW = P.H * .40f, CH = CW * 7.f / 9.f, E = CW * .045f, X = P.W - CW - P.H * .05f, Y = P.H * .90f - CH + (1.f - In) * (CH + P.H * .15f), Low = E * 2.2f, Dev = Ease((T - .9f) / 1.5f);
+		P.TurnTo(.045f, 1.f, X + CW * .5f, Y + CH * .5f); P.Glow(X, Y, CW, CH, 14.f, Rgb(0x000000, .55f)); P.Rect(X, Y, CW, CH, Rgb(0xefe8d6)); P.Rect(X + E, Y + E, CW - 2.f * E, CH - E - Low, Rgb(0x2a2620)); P.Image(EImage::Photo, X + E, Y + E, CW - 2.f * E, CH - E - Low, Dev); P.TurnBack();
 	}
 	static void Scope(Sheet& P) { const float X = P.W * .5f, Y = P.H * .5f, R = P.H * .41f, Far = std::hypot(X, Y) + 20.f; std::vector<Point> C = Sheet::Arc(X, Y, 1.f, 1.f, 0.f, 6.28319f, 72); C.pop_back(); const auto Ring = [&](float A, float B, Colour In, Colour Out) { for (size_t I = 0; I < C.size(); ++I) { const Point& Q = C[I]; const Point& N = C[(I + 1) % C.size()]; P.Four({X + (Q.X - X) * A, Y + (Q.Y - Y) * A}, {X + (N.X - X) * A, Y + (N.Y - Y) * A}, {X + (N.X - X) * B, Y + (N.Y - Y) * B}, {X + (Q.X - X) * B, Y + (Q.Y - Y) * B}, In, In, Out, Out); } }; Ring(R - P.H * .006f, R + P.H * .005f, Rgb(0x050608, 0.f), Rgb(0x050608)); Ring(R + P.H * .005f, Far, Rgb(0x050608), Rgb(0x050608)); P.Rect(X - .75f, Y - R, 1.5f, 2.f * R, Rgb(0x0a0c10)); P.Rect(X - R, Y - .75f, 2.f * R, 1.5f, Rgb(0x0a0c10)); }
 

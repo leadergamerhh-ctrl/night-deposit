@@ -67,6 +67,11 @@ private:
 	UPROPERTY() TObjectPtr<USceneCaptureComponent2D> Back;
 	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> Behind;
 	float MirrorIn = 0.f;
+	/** The camera and the sausage (NRHandsHeld.cpp). */
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Held;
+	TSharedPtr<struct FNRHeldWork> HeldWork;
+	bool StepHeld(const nrg::Moment& M);
+	void ShowHeld();
 
 	UStaticMesh* Mesh(const char* Name);
 	UStaticMeshComponent* Near(const char* Name);

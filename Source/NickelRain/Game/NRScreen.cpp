@@ -238,6 +238,14 @@ void ANRScreen::Begin(const FNRParts& All)
 	NewsPrint = Dress(TEXT("M_Print"));
 	ShopShot = Plate(720, 378);
 	NewsShot = Plate(560, 360);
+	PhotoShot = Plate(256, 192);
+	PhotoPrint = Dress(TEXT("M_Print"));
+	if (PhotoPrint)
+	{
+		PhotoPrint->SetTextureParameterValue(TEXT("Shot"), ToRawPtr(PhotoShot));
+		PhotoPrint->SetScalarParameterValue(TEXT("Grey"), 1.f);
+	}
+	Give(nrs::EImage::Photo, PhotoPrint ? static_cast<UObject*>(ToRawPtr(PhotoPrint)) : static_cast<UObject*>(ToRawPtr(PhotoShot)), 256.f, 192.f);
 	if (ShopPrint) ShopPrint->SetTextureParameterValue(TEXT("Shot"), ToRawPtr(ShopShot));
 	if (NewsPrint)
 	{
@@ -294,7 +302,7 @@ void ANRScreen::NewJob(const nrg::Moment& M)
 
 // ---------------------------------------------------------------- pictures, moods, quality
 
-void ANRScreen::Shoot(UTextureRenderTarget2D* On, const nrg::Moment& M, bool bShop)
+void ANRScreen::Shoot(UTextureRenderTarget2D* On, const nrg::Moment& M, bool bShop, float Brighter)
 {
 	if (!Lens || !On || !Parts->Eye) return;
 	const nrt::Sight E = bShop ? nrg::Rig::PhotoEye() : M.View.Eye;
@@ -304,7 +312,7 @@ void ANRScreen::Shoot(UTextureRenderTarget2D* On, const nrg::Moment& M, bool bSh
 	if (Parts->Eye->Camera) Lens->PostProcessSettings = Parts->Eye->Camera->PostProcessSettings;
 	Lens->PostProcessSettings.WeightedBlendables.Array.Reset(); // what he feels is not in the photo
 	Lens->PostProcessSettings.bOverride_AutoExposureBias = true;
-	Lens->PostProcessSettings.AutoExposureBias = (Parts->Town ? Parts->Town->Stops() : 0.f) + (bShop ? 1.3f * FMath::Clamp(1.f - M.Game.Day.Sun * 2.f, 0.f, 1.f) : .5f); // paper swallows light, and the lamps alone do not fill the street
+	Lens->PostProcessSettings.AutoExposureBias = (Parts->Town ? Parts->Town->Stops() : 0.f) + (bShop ? 1.3f * FMath::Clamp(1.f - M.Game.Day.Sun * 2.f, 0.f, 1.f) : .5f) + Brighter; // paper swallows light, and the lamps alone do not fill the street
 	Lens->PostProcessBlendWeight = 1.f;
 	USkyLightComponent* const Sky = Parts->Town ? Parts->Town->SkyLamp() : nullptr; // nothing keeps the light of the sky from a wet road in a photo, and it looked like snow
 	const float Full = Sky ? Sky->Intensity : 0.f;
@@ -621,6 +629,7 @@ void ANRScreen::Show(const nrg::Moment& M)
 		if (ShopShots < 12 || (Since < 6.f && Since > Again)) { Shoot(ToRawPtr(ShopShot), M, true); ++ShopShots; W.Menu.bShopPicture = ShopShots > 3; Again = Since + .4f; }
 	}
 	else { ShopShots = 0; Since = Again = 0.f; }
+	if (nrh::Pocket_.bShoot) { nrh::Pocket_.bShoot = nrh::Pocket_.bEvery; Shoot(ToRawPtr(PhotoShot), M, false, .35f); }
 	if (M.bPhoto) { Shoot(ToRawPtr(NewsShot), M, false); W.Menu.bNewsPicture = true; }
 
 	W.Frame(G, M, H, X, Y, GetWorld()->GetDeltaSeconds(), PC->Pictures());

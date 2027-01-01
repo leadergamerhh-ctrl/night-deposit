@@ -6,7 +6,8 @@ import random
 from kit import buildings  # its materials
 from kit import props as P
 from nr_mesh import MATS
-MATS.setdefault("TwnDogBlack", (None, (.022, .018, .016), .62, 0, 0)); MATS.setdefault("TwnDogTan", (None, (.20, .095, .035), .72, 0, 0)); MATS.setdefault("TwnDogEye", (None, (.55, .30, .06), .12, 0, .5)); MATS.setdefault("TwnDogTongue", (None, (.34, .085, .075), .35, 0, 0)); MATS.setdefault("TwnSack", (None, (.060, .052, .042), .97, 0, 0)); MATS.setdefault("TwnBlanketRed", (None, (.10, .018, .014), .97, 0, 0)); MATS.setdefault("TwnSausage", (None, (.24, .06, .03), .25, 0, 0))  # as in Art/unreal/make_town.py
+MATS.setdefault("TwnDogBlack", (None, (.022, .018, .016), .62, 0, 0)); MATS.setdefault("TwnDogTan", (None, (.20, .095, .035), .72, 0, 0)); MATS.setdefault("TwnDogEye", (None, (.55, .30, .06), .12, 0, .5)); MATS.setdefault("TwnDogTongue", (None, (.34, .085, .075), .35, 0, 0)); MATS.setdefault("TwnSack", (None, (.060, .052, .042), .97, 0, 0)); MATS.setdefault("TwnBlanketRed", (None, (.10, .018, .014), .97, 0, 0)); MATS.setdefault("TwnSausage", (None, (.105, .026, .013), .38, 0, 0))  # as in Art/unreal/make_town.py
+MATS.setdefault("TwnPaper", (None, (.34, .25, .15), .88, 0, 0))
 B, T, E, TG, NOSE = "TwnDogBlack", "TwnDogTan", "TwnDogEye", "TwnDogTongue", "PR_Ink"
 ball, pipe, bez, PM = P.ball, P.pipe, P.bez, P.PM
 JOINTS = {"Body": (0, .28, .47), "Neck": (0, -.25, .53), "Head": (0, -.385, .70), "Jaw": (0, -.43, .675), "Tail": (0, .35, .55), "Tip": (0, .46, .44), "Arm": (.080, -.20, .44), "Fore": (.088, -.135, .29), "Paw": (.088, -.165, .065), "Thigh": (.072, .27, .45), "Shank": (.090, .18, .27), "Foot": (.090, .335, .145)}
@@ -121,9 +122,15 @@ def models():
 
 
 def sausage(held=True):
-    """A sausage in paper, along y; 0 is where a hand closes round it. On the ground the paper is torn open."""
-    m = PM("SM_Dog_Sausage"); pipe(m, bez((0, -.12, .008), (0, -.05, -.006), (0, .05, -.006), (0, .12, .008), 12), [.008, .017] + [.019] * 9 + [.017, .008], "TwnSausage", 12)
-    o = [(.034 * math.cos(a), .034 * math.sin(a)) for a in (2 * math.pi * k / 14 for k in range(14))]; r = random.Random(2); R = lambda y, s: [(x * s * r.uniform(.9, 1.1), y + r.uniform(-.008, .008), z * s * r.uniform(.9, 1.1)) for x, z in o]
-    a, b, c = R(-.02, .78), R(.06, .86), R(.135, .55)
-    for p, q in ((a, b), (b, c)): [m.face([p[k], p[(k + 1) % 14], q[(k + 1) % 14], q[k]], "BldCreamInk", True) for k in range(14)]; [m.face([q[k], q[(k + 1) % 14], p[(k + 1) % 14], p[k]], "BldCreamInk", True) for k in range(14)]
+    """A smoked sausage in butcher's paper, along y; 0 is where a hand closes round it, its end looks out at +y."""
+    m = PM("SM_Dog_Sausage"); r = random.Random(2); N = 20
+    path = bez((.004, -.115, 0), (-.004, -.04, 0), (-.004, .04, -.002), (.012, .128, -.010), 16); pipe(m, path, [.004, .0125, .0160] + [.0172 + .0007 * math.sin(k * 1.9) for k in range(11)] + [.0158, .0120, .0045], "TwnSausage", 16)
+    (x1, y1, z1), (x0, y0, z0) = path[-1], path[-2]; d = [(x1 - x0), (y1 - y0), (z1 - z0)]; l = math.sqrt(sum(q * q for q in d)); d = [q / l for q in d]                # the twisted end with its string
+    pipe(m, [(x1, y1, z1), tuple(q + e * .006 for q, e in zip((x1, y1, z1), d)), (x1 + d[0] * .016 + .003, y1 + d[1] * .016, z1 + d[2] * .016 - .003)], [.0042, .0024, .0046], "TwnSausage", 8); pipe(m, [(x1 + d[0] * .004 - .004, y1 + .004, z1), (x1 + d[0] * .004, y1 + .004, z1 + .0045), (x1 + .004, y1 + .004, z1), (x1 + .012, y1 + .010, z1 + .004)], .0011, "BldLinen", 6)
+    # the paper: folds run along it, the upper edge is rolled back and torn, below it is twisted shut
+    fold = [r.uniform(-.0022, .0022) for _ in range(N)]; rows = ((-.150, .012, 1.2, 0), (-.128, .0085, .8, 0), (-.108, .0185, 1.3, 0), (-.060, .0225, 1, 0), (.0, .0225, .9, 0), (.040, .0240, 1.1, .002), (.062, .0285, 1.6, .007), (.056, .0330, 1.8, .010))
+    ring = [[((q + fold[k] * w + .0012 * math.sin(k * 2.4 + y * 60)) * math.cos(2 * math.pi * k / N), y + r.uniform(-e, e), (q + fold[k] * w + .0012 * math.sin(k * 2.4 + y * 60)) * math.sin(2 * math.pi * k / N)) for k in range(N)] for y, q, w, e in rows]
+    for p, q in zip(ring, ring[1:]):
+        for k in range(N): f = [p[k], p[(k + 1) % N], q[(k + 1) % N], q[k]]; m.face(f, "TwnPaper", True); m.face(f[::-1], "TwnPaper", True)
+    for y in (-.072, -.066): pipe(m, [(.0238 * math.cos(2 * math.pi * k / 18), y, .0238 * math.sin(2 * math.pi * k / 18)) for k in range(19)], .0009, "BldLinen", 5)
     return m

@@ -4,6 +4,7 @@
 #include "Game/NRTownWork.h"
 #include "Game/NRTownStores.h"
 #include "Game/NRPeopleRooms.h"
+#include "Game/NRHandsHeld.h"
 #include "Components/LightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/Pawn.h"
@@ -21,6 +22,7 @@ static FAutoConsoleCommand SetLift(TEXT("nr.Lift"), TEXT("the car on the lift wi
 static FAutoConsoleCommand SetRange(TEXT("nr.Range"), TEXT("three times 1 or 0: which target stands; without a number the old boards"), FTry::CreateLambda([](const TArray<FString>& A) { TryRange = A.IsEmpty() ? -1 : Number(A, 0, 1, 1) + 2 * Number(A, 1, 1, 1) + 4 * Number(A, 2, 1, 1); }));
 static FAutoConsoleCommand SetBack(TEXT("nr.Back"), TEXT("hardware, coats, radio or scrap, and up to four numbers: so many of its four pieces are gone; its back door is 0 shut, 1 pried, 2 open; 1: somebody is awake over the door; 1: the wire of the bell is cut"), FTry::CreateLambda([](const TArray<FString>& A) { static const TCHAR* Names[] = {TEXT("hardware"), TEXT("coats"), TEXT("radio"), TEXT("scrap")}; for (int32 K = 0; K < 4; ++K) if (A.IsValidIndex(0) && A[0] == Names[K]) { const int32 Gone = Number(A, 1, 0, 4), Awake = Number(A, 3, 0, 1); TryLeft[K] = 4 - Gone; TryDoor[K] = A.IsValidIndex(2) ? Number(A, 2, 0, 2) : Gone ? 2 : 0; TryAwake = (TryAwake & ~(1 << K)) | Awake << K; if (K == 2) TryWire = Number(A, 4, 0, 1); } }));
 static FAutoConsoleCommand SetNews(TEXT("nr.News"), TEXT("the newsstands: 0 open, 1 boards, 2 one board pried off; without a number as the clock says"), FTry::CreateLambda([](const TArray<FString>& A) { nrt::TryNews = A.IsEmpty() ? -1 : Number(A, 0, 0, 2); }));
+static FAutoConsoleCommand SetTap(TEXT("nr.Tap"), TEXT("0: no tap, 1: on the wall behind Moreau's, 2: behind the bank"), FTry::CreateLambda([](const TArray<FString>& A) { nrh::Pocket_.TapAt = Number(A, 0, 0, 2); }));
 static FAutoConsoleCommand SetBox(TEXT("nr.Box"), TEXT("the cashier of the theater: 0 sells, 1 looks up, 2 counts with her back to the street [0 to 3 people wait] [1: the money is gone]; without numbers as the clock says"), FTry::CreateLambda([](const TArray<FString>& A) { nrt::TryBox = A.IsEmpty() ? -1 : Number(A, 0, 0, 2); nrt::TryQueue = A.IsValidIndex(1) ? Number(A, 1, 0, 3) : -1; nrt::TryBoxLeft = 1 - Number(A, 2, 0, 1); }));
 static FAutoConsoleCommand SetEye(TEXT("nr.Eye"), TEXT("x y: his eye stands so many metres beside him, to look into rooms the rules do not let him into yet; without numbers back"), FTry::CreateLambda([](const TArray<FString>& A) { TryEyeX = A.IsValidIndex(1) ? FCString::Atof(*A[0]) : 0.f; TryEyeY = A.IsValidIndex(1) ? FCString::Atof(*A[1]) : 0.f; }));
 static FAutoConsoleCommand SetCell(TEXT("nr.Cell"), TEXT("1: the cells of the police station are there and he stands in the middle one, 0: back in the street"), FTry::CreateLambda([](const TArray<FString>& A) { TryCell = Number(A, 0, 0, 1); IConsoleManager::Get().ProcessUserConsoleInput(TryCell ? TEXT("nr.At 60 -19") : TEXT("nr.At -30 4.6"), *GLog, nullptr); }));
@@ -75,7 +77,7 @@ void ANRTown::GrowHome(const nrg::Moment& M)
 	const int32 Dirty = TryDirty >= 0 ? TryDirty : bSafe ? Size(Purse.Dirty) : -1, Clean = TryDirty >= 0 ? TryClean : bSafe ? Size(Purse.Clean) : -1;
 	W->HomeShown = Home;
 	const int32 News = nrt::TryNews >= 0 ? nrt::TryNews : nrp::NewsOpen(M.Game.Day.Hour) ? 0 : 1;
-	const int64 Things = Home + 10 * Wash + 100 * (Lift + 1) + 10000 * (Range >= 0) + 20000 * TryCell + 40000 * Comet + 80000ll * (TryLeft[0] + 5 * TryLeft[1] + 25 * TryLeft[2] + 125 * TryLeft[3] + 625ll * (TryDoor[0] + 3 * TryDoor[1] + 9 * TryDoor[2] + 27 * TryDoor[3] + 81 * TryAwake + 1296 * TryWire + 2592 * nrt::TryBoxLeft + 5184 * News));
+	const int64 Things = Home + 10 * Wash + 100 * (Lift + 1) + 10000 * (Range >= 0) + 20000 * TryCell + 40000 * Comet + 80000ll * (TryLeft[0] + 5 * TryLeft[1] + 25 * TryLeft[2] + 125 * TryLeft[3] + 625ll * (TryDoor[0] + 3 * TryDoor[1] + 9 * TryDoor[2] + 27 * TryDoor[3] + 81 * TryAwake + 1296 * TryWire + 2592 * nrt::TryBoxLeft + 5184 * News + 15552 * nrh::Pocket_.TapAt + 46656 * (nrh::Pocket_.Ear > 0.)));
 	static const FString DoorLetters(TEXT("EGIJ"));
 	if (Things != W->ThingsShown)
 	{
@@ -86,7 +88,7 @@ void ANRTown::GrowHome(const nrg::Moment& M)
 			const auto Since = [&G](int32 Now) { return G.bOnly ? Now == G.Step : Now >= G.Step; };
 			const bool bLift = Lift >= 0, bPart = bLift && (Lift >> G.Step & 1) != 0;
 			int32 Door = INDEX_NONE; DoorLetters.FindChar(G.Group, Door);
-			GrowParts[K]->SetVisibility(Door != INDEX_NONE ? Since(TryDoor[Door]) : G.Group == TEXT('N') ? (TryAwake >> G.Step & 1) != 0 : G.Group == TEXT('U') ? Since(TryWire) : G.Group == TEXT('Q') ? Since(News) : G.Group == TEXT('M') ? nrt::TryBoxLeft > 0 : G.Group == TEXT('W') ? Since(Wash) : G.Group == TEXT('K') ? Since(Comet) : G.Group == TEXT('D') ? Since(TryLeft[0]) : G.Group == TEXT('F') ? Since(TryLeft[1]) : G.Group == TEXT('O') ? Since(TryLeft[2]) : G.Group == TEXT('S') ? Since(TryLeft[3]) : G.Group == TEXT('C') ? Since(TryCell) : G.Group == TEXT('L') ? bLift : G.Group == TEXT('P') ? bPart : G.Group == TEXT('T') ? bLift && !bPart : G.Group == TEXT('R') ? Since(Range >= 0) : Since(Home), true);
+			GrowParts[K]->SetVisibility(Door != INDEX_NONE ? Since(TryDoor[Door]) : G.Group == TEXT('N') ? (TryAwake >> G.Step & 1) != 0 : G.Group == TEXT('U') ? Since(TryWire) : G.Group == TEXT('V') ? Since(nrh::Pocket_.TapAt) : G.Group == TEXT('X') ? Since(nrh::Pocket_.Ear > 0. ? 1 : 0) : G.Group == TEXT('Q') ? Since(News) : G.Group == TEXT('M') ? nrt::TryBoxLeft > 0 : G.Group == TEXT('W') ? Since(Wash) : G.Group == TEXT('K') ? Since(Comet) : G.Group == TEXT('D') ? Since(TryLeft[0]) : G.Group == TEXT('F') ? Since(TryLeft[1]) : G.Group == TEXT('O') ? Since(TryLeft[2]) : G.Group == TEXT('S') ? Since(TryLeft[3]) : G.Group == TEXT('C') ? Since(TryCell) : G.Group == TEXT('L') ? bLift : G.Group == TEXT('P') ? bPart : G.Group == TEXT('T') ? bLift && !bPart : G.Group == TEXT('R') ? Since(Range >= 0) : Since(Home), true);
 		}
 		for (USceneComponent* P : PlateParts) P->SetVisibility(Range >= 0, true);
 	}
