@@ -660,6 +660,8 @@ Everything from sounds the game already has, no credits used. `nr.Hear 1` is new
 | Names on each other | The specialist's name now looks for a free spot, also when he is in the picture | Built; the plain check `NRScreenCheck.cpp` cannot run here, please run it |
 | `NRHandsCheck.cpp` | New number: 232 nodes (145 clips as before) | Please run it |
 
+**With `009fd0a` from `main`:** built, 14 tests: 13 clean, the known warning, 0 failed. The camera behind the car is right again: the view opens from 91.5 to 98.1 degrees (before always 93.8) and leans a little.
+
 Found on the way and repaired: the shadow behind a prompt had a bright hole in the middle, so words looked doubled; large words were lost in front of the lit signs, now a soft dark band lies behind them and behind "You are down"; "1 shots" in the newspaper; "They have you" could mean friends or police, for an arrest it is now "You are arrested. They must trade for you".
 
 ## Where I stopped (2026-12-31, 20:00 Eastern)

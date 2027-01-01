@@ -16,7 +16,7 @@
   "id": "hunt",
   "part": "The hunt and the hiding places",
   "status": "done",
-  "now": "The hiding places stand at their real spots in the town. The map shows them, and it shows the circle where the police search. One spot does not cover you well, so I asked the other chat to move it.",
+  "now": "The hiding places stand at their real spots in the town. The map shows them, and it shows the circle where the police search. One spot, beside the hotel steps, is too bright at night, so I asked the other chat to move it.",
   "url": "/_blob/2864b86d25469d550f9a3f71439ceb48"
  },
  {
@@ -42,10 +42,10 @@
  },
  {
   "id": "fixes",
-  "part": "Repaired tonight",
+  "part": "Loud jobs tell you more",
   "status": "fixed",
-  "now": "When you load the revolver, your sleeve no longer hides it: you see the new rounds go in. The soft ticks of the safe dial were lost before; now they all play. And at night the game runs as fast as by day.",
-  "url": "/_blob/85c02bbb6324f41187040f249002962c"
+  "now": "When the police are close to giving up, the bar turns green and says so. In the second wave they throw gas: step out of the cloud and you can breathe again. If a job is lost, the game and the newspaper now tell you why. And the view behind the car opens up again when you drive fast.",
+  "url": "/_blob/ea4bd8c0153bbc4062b2558feffec298"
  },
  {
   "id": "job",
