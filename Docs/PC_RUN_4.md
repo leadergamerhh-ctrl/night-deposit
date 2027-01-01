@@ -734,7 +734,27 @@ Tests: 15, of them 14 clean, 1 known warning, 0 failed.
 
 Picture: `pc_pictures/s22_mirror.jpg` (left before, right after).
 
-## Where I stopped (2026-12-31, 23:00 Eastern)
+## The hands at work (2026-12-31, 23:00 to 23:30)
+
+Looked at: smashing the glass, filling a bag, the back door, the drill, the office, the shop by day as a customer, the newspaper after a loud night. Weakest three:
+
+| What | Result |
+| --- | --- |
+| He pried the back door open with empty hands | Both hands on the pry bar, in heaves that grow stronger (`Arms::Pry` in `NRHandsRig.h`). The skylight and the grate use the same move; seen only at the back door |
+| The window of the back door was a flat grey plate | A real window with its bars: from the alley he sees into the lit stock room (`doors()` in `Art/kit/pawnshop.py`; `make_town.py -- backdoor` makes only this model). Only to be seen through: the rules are as they were |
+| At the drill his sleeve hid the work | The arms were crossed: the move came so from the browser. The hands change places (`Arms::Uncross`) |
+
+Tests: 16, of them 15 clean, 1 known warning, 0 failed. New: `NickelRain.Hands.Work` (both hands on the bar, arms not crossed, no jump).
+
+**For whoever runs `NRHandsCheck.cpp` against the recordings of the browser:** the jobs 3, 4, 5 and 14 differ from them now, and that is meant so. I cannot run that check on this PC, it has no compiler for it.
+
+**Seen on the way:** the line "Hey. What's with the mask?" comes, as words on the screen.
+
+**Not seen:** the mirror of the lorry; the last second of the drill move, in which the hands let go (the test holds only that it does not jump).
+
+Picture: `pc_pictures/s23_work.jpg` (left before, right after).
+
+## Where I stopped (2026-12-31, 23:30 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

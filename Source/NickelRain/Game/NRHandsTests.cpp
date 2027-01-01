@@ -59,4 +59,37 @@ bool FNRHandsNoGun::RunTest(const FString&)
 	return true;
 }
 
+/** What the hands do at work: the bar lies in both of them, and the arms do not cross. Until 2026-12-31 he pried with empty hands and set up the drill with crossed arms. */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNRHandsWorkTest, "NickelRain.Hands.Work", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter)
+
+bool FNRHandsWorkTest::RunTest(const FString&)
+{
+	for (const int32 Kind : {3, 4, 5, 14}) // back door, skylight, grate, drill
+	{
+		nrh::Rig H; nrh::Body S; S.Masked = 1; S.BusyKind = Kind; double Crossed = 9., Off = 0., Least = 9., Most = 0., Jump = 0.; nrh::V3 Was; bool bWas = false; int32 Seen = 0;
+		for (int32 P = 0; P <= 240; ++P) // four seconds of work, then whatever follows
+		{
+			S.Busy = P / 240.; H.Update(1. / 60., S);
+			if (P < 30) continue;
+			const nrh::Pose &R = H.A.Out[nrh::HandR], &L = H.A.Out[nrh::HandL], &Bar = H.A.Out[nrh::JemmyNode];
+			if (P / 60. < 3.3) Crossed = FMath::Min(Crossed, R.P.X - L.P.X);
+			if (bWas) Jump = FMath::Max(Jump, FMath::Max((R.P - Was).Length(), 0.));
+			Was = R.P; bWas = true;
+			if (Kind == 14) continue;
+			Seen += (H.A.Shown & nrh::IJemmy) != 0;
+			for (const nrh::Pose* One : {&R, &L}) { const nrh::V3 At = Bar.Back() * One->P; Off = FMath::Max(Off, FMath::Sqrt(At.X * At.X + At.Y * At.Y)); TestTrue(TEXT("the hand is on the bar, not past its end"), At.Z > -.2 && At.Z < .18); }
+			const double Turned = (Bar.Q * nrh::V3{0, 0, 1}).X; Least = FMath::Min(Least, Turned); Most = FMath::Max(Most, Turned);
+		}
+		TestTrue(FString::Printf(TEXT("job %d: right hand right of the left one, %.3f m"), Kind, Crossed), Crossed > .01);
+		TestTrue(FString::Printf(TEXT("job %d: no jump, %.3f m in a picture"), Kind, Jump), Jump < .09);
+		if (Kind != 14)
+		{
+			TestEqual(FString::Printf(TEXT("job %d: the bar is seen"), Kind), Seen, 211);
+			TestTrue(FString::Printf(TEXT("job %d: wrist beside the bar, %.3f m"), Kind, Off), Off < .09);
+			TestTrue(FString::Printf(TEXT("job %d: it moves, %.2f to %.2f"), Kind, Least, Most), Most - Least > .15);
+		}
+	}
+	return true;
+}
+
 #endif

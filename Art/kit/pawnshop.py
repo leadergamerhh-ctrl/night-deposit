@@ -1127,17 +1127,17 @@ def doors():
     # steel-clad alley door: braces, wired-glass spyhole, two slide bolts
     m, st = Part("SM_Door_Back"), "PawnSteelDark"
     a, b, h, t = .006, .944, 2.08, .026
-    m.b(a, b, -t, t, .015, h, "PawnOlive", .004)
+    c = (a + b) / 2
+    for x0, x1, z0, z1 in ((a, c - .11, .015, h), (c + .11, b, .015, h), (c - .11, c + .11, .015, 1.47), (c - .11, c + .11, 1.77, h)): m.b(x0, x1, -t, t, z0, z1, "PawnOlive", 0)  # round a real window: from the alley he sees who is inside
     for x0, x1, z0, z1 in ((a, b, .015, .13), (a, b, h - .115, h), (a, b, .98, 1.09), (a, a + .09, .13, .98), (b - .09, b, .13, .98), (a, a + .09, 1.09, h - .115), (b - .09, b, 1.09, h - .115)):
         m.b(x0, x1, -t - .006, -t + .001, z0, z1, st, .002); m.b(x0, x1, t - .001, t + .006, z0, z1, st, .002)
     for i in range(9):
         z = .07 + i * .2425
         for x in (a + .045, b - .045): m.turn([(.010, 0), (.008, .005), (.002, .007)], "PawnSteel", (x, -t - .006, z), n=8); m.turn([(.010, 0), (.008, .005), (.002, .007)], "PawnSteel", (x, t + .006, z), (0, 1, 0), 8)
-    c = (a + b) / 2
     for i in range(1, 6):
         x = a + .045 + (b - a - .09) * i / 6
         for z in (.07, 1.035, h - .057): m.turn([(.010, 0), (.008, .005), (.002, .007)], "PawnSteel", (x, -t - .006, z), n=8)
-    m.b(c - .11, c + .11, -t - .001, t + .001, 1.47, 1.77, "PawnSkyGlass", 0)
+    m.b(c - .11, c + .11, -.003, .003, 1.47, 1.77, "PawnGlass", 0)
     for s in (-1, 1): m.frame(c - .15, c + .15, 1.43, 1.81, [(0, s * -(t - .001)), (0, s * -(t + .012)), (.04, s * -(t + .012)), (.04, s * -(t - .001))], st)
     for i in range(4): m.cyl((c - .066 + i * .044, -t - .011, 1.46), (c - .066 + i * .044, -t - .011, 1.78), .006, "PawnSteel", 8)
     for z in (1.52, 1.0):       # slide bolts, drawn back

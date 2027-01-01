@@ -7,6 +7,7 @@ room   the inside of the hideout alone, after a change of Art/hideout.py or Art/
 velvet the picture house alone, after a change of velvet_hour() in Art/kit/buildings.py
 signs  the card in the door of the pawnshop, "Open" on one side and "Closed" on the other
 night  what differs from night to night at the pawnshop: the alley gate with its chain, two fur coats, the second switch and the card on the dead fuse box
+backdoor the back door of the pawnshop alone, after a change of it in doors() of Art/kit/pawnshop.py
 nooks  one piece for each kind of hiding place, Art/kit/nooks.py
 boards more of the same boards where Unreal needs them, cut out of the finished models of "ways": after ways, always run boards too
 --tree names a checkout with another version of the town; its sources are only read. Without one everything comes from here.
@@ -25,7 +26,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -128,10 +129,10 @@ def loose(me, faces):
     return [set(v) for v in out.values()]
 
 
-def shop():
+def shop(only=None):
     from kit import pawnshop as p
     by = {o.name: o for o in p.assets()}
-    for name in sorted({e["asset"] for e in p.layout()}):
+    for name in sorted({only} if only else {e["asset"] for e in p.layout()}):
         q = bare(by[name]); me = q.data; glass = [f for f in me.polygons if "Glass" in me.materials[f.material_index].name and not any(k in me.materials[f.material_index].name for k in ("Edge", "Lit", "Dim"))]
         panes = sorted(loose(me, glass), key=lambda s: [round(sum(me.polygons[i].center[k] for i in s) / len(s), 2) for k in (2, 1, 0)])
         for i, some in enumerate(panes):
@@ -535,7 +536,7 @@ def night():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks}[s]()
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back")}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])
