@@ -1,5 +1,12 @@
 [
  {
+  "id": "dogbox",
+  "part": "A yard dog, a ticket booth and shut newsstands",
+  "status": "working",
+  "now": "The movie theater has a ticket booth now. The cashier sells tickets, looks up when you step closer, and turns her back to count the money. People can line up in front of her. The scrapyard has a dog named Captain on a chain: he sleeps, listens, stands up and barks at you, but you cannot hear him yet. Newsstands can be boarded up, and one board can be pried off. All of this is ready to see but not in your game yet: it comes in when the other chat has the rules ready.",
+  "url": "/_blob/f1d2fffc1bf1c9345361ad46bb6e5e98"
+ },
+ {
   "id": "backdoors",
   "part": "Four back doors to break into",
   "status": "working",
@@ -47,12 +54,5 @@
   "status": "working",
   "now": "The buying page reacts to your keys. You move up and down with the arrows, buy with Enter and leave with Escape. At the workbench the gun lies next to the list, and your hands put the piece on. All eight guns you can carry have their own picture now, taken from the real models. Prices are still only for testing: the other chat fills in the real ones next. Mouse and controller are not tried by hand yet.",
   "url": "/_blob/f6d156a7fa10c7ee3c1f437dbde347f5"
- },
- {
-  "id": "hunt",
-  "part": "Your parts on your own car, and a car wash",
-  "status": "working",
-  "now": "Rough tires, a leather trunk, steel plates and two thick pipes now show on the car you drive, not only on the lift. Nothing blocks your view. Behind the garage stands a car wash with a neon sign. It will be yours to buy, and it makes dirty money clean. In the shooting lane three steel men fall over and stand up again. All of it is still hidden in the normal game.",
-  "url": "/_blob/af2b280e6e684b81df8f73d196d9c774"
  }
 ]
