@@ -38,7 +38,7 @@ drive_sim     |-O2|1 0 0 0 24
 hunt_sim      |-O2|$((N * 3)) 1
 hunt_sim      |-O2|--stand
 route_tests   |-O2|space
-route_tests   |-O2|jobs $N
+route_tests   |-O2|jobs $((N * 3))
 route_tests   |-O2|drives $((N * 20))"
 [ -z "${SPEED:-}" ] || List="drive_sim     |-O2|--speed" # what a step of a chase costs: only true on a quiet machine, so it is not part of the usual run
 [ -z "${LIMITS:-}" ] || List="job_sim       |-O2|--limits 0 60 80000

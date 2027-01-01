@@ -6,6 +6,7 @@
 #include <map>
 #include <memory>
 #include <set>
+#include <string>
 #define private public // the eyes of one policeman are looked at alone
 #include "NRJob.h"
 #undef private
@@ -88,5 +89,39 @@ static void Pause() { // in a pause they leave him alone, but whoever starts get
 static void Bottles() { // the bottles on a gasser's back reach up beside his neck: a hit there from behind bursts them, from in front it does not
 	for (const float Z : {1.2f, 1.55f, 1.64f}) for (const bool bBehind : {true, false}) { auto J = Start(3, EHardness::Normal, {1.9f, 7.8f}); Cop C; C.Id = J->NewId(); C.Kind = EKind::Gasser; C.At = {1.9f, 3.f}; C.Face = {0.f, bBehind ? -1.f : 1.f}; C.Health = 500.f; J->Cops.push_back(C); Ray R; R.From = {2.02f, 6.f}; R.Dir = {0.f, -1.f}; R.Z = Z; R.Rise = 0.f; J->FireRay(R, 0, 20.f, 40.f, Guns[0]); int N = 0; for (const auto& Q : J->Cues) N += Q.What == EJobCue::TankBurst; T(N == int(bBehind)); }
 }
+static Cop& Aims(Job& J, float Far, EKind Kind = EKind::Patrolman) { J.Cops.clear(); Cop& C = J.AddCop(Kind, J.Me.At + Pt{Far, 0.f}, 0); C.Face = {-1.f, 0.f}; C.Goal = C.At; C.Duty = EDuty::None; return C; }
+static void Again() { // who has lost him needs his moment again before he fires, however long he had him before
+	float Soonest = 99.f; int N = 0; for (uint32_t Seed = 1; Seed <= 6; ++Seed) { auto J = Start(Seed, EHardness::Normal, {-20.f, -10.f}); Aims(*J, 9.f); const Pt Here = J->Me.At; bool bShot = false; const auto Stay = [&] { for (Cop& P : J->Cops) P.Goal = P.At, P.Wait = 9.f, P.Path.clear(); }; for (int K = 0; K < 30 * 8 && !bShot; ++K) { Stay(); J->Phase = EWave::Assault; J->PhaseLeft = 40.f; Step(*J, 1.57f); for (const JobCue& Q : J->Cues) bShot |= Q.What == EJobCue::Shot; J->Cues.clear(); } T(bShot);
+		J->Cops.resize(1); J->Me.At = J->Me.Last = {-20.f, -60.f}; for (int K = 0; K < 30 * 5; ++K) { J->Cops.resize(1); Stay(); J->Phase = EWave::Assault; J->PhaseLeft = 40.f; Step(*J, 1.57f); J->Cues.clear(); } T(J->Cops[0].Target < 0); J->Me.At = J->Me.Last = Here; J->Cops[0].Face = {-1.f, 0.f}; float S = 0.f; bool bAgain = false, bSeen = false; for (; S < 6.f && !bAgain; S += Dt) { J->Cops.resize(1); Stay(); J->Phase = EWave::Assault; J->PhaseLeft = 40.f; Step(*J, 1.57f); bSeen |= J->Cops[0].Target == 0; if (!bSeen) S = 0.f; for (const JobCue& Q : J->Cues) bAgain |= Q.What == EJobCue::Shot; J->Cues.clear(); if (J->Clock > 60.f) break; }
+		if (bAgain) ++N, Soonest = std::min(Soonest, S); }
+	std::printf("he comes back after 5 s: the first shot %.2f s after they see him, in %d of 6\n", double(Soonest), N); T(N >= 4); T(Soonest >= 1.6f * CopDefs[int(EKind::Patrolman)].Reaction); // his reaction, and then the warning
+}
+static void Nerve() { // the bar is full in the moment the wave breaks and not before, and a quick crew ends it early
+	int Broken = 0; for (int L = 0; L < 3; ++L) { auto J = Start(4, EHardness(L), {1.9f, 7.8f}); while (J->Phase != EWave::Assault && J->Clock < 120.f) { for (Cop& C : J->Cops) if (Job::Fights(C)) J->HurtCop(C, 999.f, EPart::Body, C.At, 0); Step(*J, 0.f); } float S = 0.f, Before = 0.f, Rest = 0.f; bool bOver = false; while (S < 60.f && !bOver) { J->Cues.clear(); for (Cop& C : J->Cops) if (Job::Fights(C)) J->HurtCop(C, 999.f, EPart::Body, C.At, 0); T(J->Nerve() <= 1.f); Before = J->Nerve(); Step(*J, 0.f); S += Dt; bOver = J->Phase == EWave::Pause; if (!bOver) T(J->Nerve() < 1.f || S >= J->T.NerveLeast - Dt); for (const JobCue& Q : J->Cues) Broken += Q.What == EJobCue::WaveBroken; } Rest = J->PhaseLeft;
+		std::printf("level %d: broken after %.1f s, the bar at %.2f just before, %.0f s of rest\n", L, double(S), double(Before), double(Rest)); T(bOver); T(Before > 0.97f); T(S < J->T.NerveFull); T(Rest > J->T.Pause + 4.f); }
+	T(Broken == 3); auto J = Start(4, EHardness::Normal, {1.9f, 7.8f}); J->Phase = EWave::Assault; J->Planned = 10.f; J->Fallen = 10.f; J->WaveFor = J->T.NerveLeast * 0.5f; T(std::fabs(J->Nerve() - 0.5f) < 0.01f);
+}
+static void Breath() { // after he has been helped up they give him a moment, unless he shoots at them
+	int Shots[3] = {}; for (int Do = 0; Do < 3; ++Do) for (uint32_t Seed = 1; Seed <= 4; ++Seed) { auto J = Start(Seed, EHardness::Hard, {-20.f, -10.f}); Aims(*J, 8.f); for (int K = 0; K < 90; ++K) { J->Cops.resize(1); J->Cops[0].Goal = J->Cops[0].At; J->Cops[0].Wait = 9.f; J->Phase = EWave::Assault; J->PhaseLeft = 40.f; Step(*J, 1.57f); } if (Do) J->RaiseMe(50.f); J->Cues.clear();
+		for (int K = 0; K < int((J->T.UpBreath - 0.1f) / Dt); ++K) { J->Cops.resize(1); J->Cops[0].Goal = J->Cops[0].At; J->Cops[0].Wait = 9.f; if (Do == 2 && K == 2) J->HurtCop(J->Cops[0], 1.f, EPart::Body, J->Me.At, 0); J->Phase = EWave::Assault; J->PhaseLeft = 40.f; Step(*J, 1.57f); for (const JobCue& Q : J->Cues) Shots[Do] += Q.What == EJobCue::Shot && Q.Who >= 200; J->Cues.clear(); } }
+	std::printf("in the %.1f s after he is up: %d shots; without that %d; when he shoots first %d\n", double(JobTune().UpBreath), Shots[1], Shots[0], Shots[2]); T(Shots[1] == 0); T(Shots[0] > 3); T(Shots[2] > 0);
+}
+static void Why() { // whoever loses is told why, once, and in words
+	for (int K = 1; K < int(ELoss::Count); ++K) { T(Losses[K].Head[0] && Losses[K].Hint[0] && Losses[K].Paper[0]); T(std::string(Losses[K].Head).size() < 34); }
+	const auto Ends = [&](const std::function<void(Job&)>& Set, bool bCrew) { auto J = Start(5, EHardness::Normal, {1.9f, 7.8f}, bCrew); J->Cops.clear(); J->LastFor = 0.f; J->bLastOne = true; Set(*J); int Told = 0, V = -1; for (int K = 0; K < 30 * 90 && !J->Over(); ++K) { J->Cops.clear(); J->Queue.clear(); J->Phase = EWave::Pause; J->PhaseLeft = 30.f; J->Tick(Dt); for (const JobCue& Q : J->Cues) if (Q.What == EJobCue::JobLost) ++Told, V = int(Q.Value); J->Cues.clear(); } T(J->Over()); T(Told == 1); T(V == int(J->Result.Why)); T(J->ResultJson().find("\"why\":" + std::to_string(V)) != std::string::npos); return J->Result.Why; };
+	const auto Take = [](Job& J) { J.Me.bDown = false; J.Me.bTaken = true; J.TakenFor = 0.f; };
+	T(Ends([](Job& J) { J.Me.Downs = 9; J.DropMe(); }, false) == ELoss::NobodyUp);
+	T(Ends([&](Job& J) { for (Mate& M : J.Crew) M.Task = EMate::Arrested; Take(J); }, false) == ELoss::NobodyUp);
+	T(Ends([&](Job& J) { Take(J); }, true) == ELoss::NoHostage);
+	T(Ends([&](Job& J) { Take(J); J.bCivHurt = true; }, true) == ELoss::CivilianHurt);
+	T(Ends([&](Job& J) { Take(J); J.bTradedMe = true; }, true) == ELoss::SecondArrest);
+	{ auto J = Start(5, EHardness::Normal, {1.9f, 7.8f}); J->Stage = EJobStage::Getaway; J->GetawayLost(); T(J->Result.Why == ELoss::OnTheWay); }
+	{ auto J = Start(5, EHardness::Normal, {1.9f, 7.8f}, true); J->DropMe(); T(J->Helpers() == 3); T(std::string(J->DownSay()).find("Somebody is coming") != std::string::npos); for (Mate& M : J->Crew) M.Task = EMate::Arrested; T(J->Helpers() == 0); J->bLastOne = true; T(std::string(J->DownSay()) == "Nobody is left standing."); }
+}
+static void Gas() { // a new gasser takes the place of one who fell before he threw, once in the wave
+	auto J = Start(6, EHardness::Normal, {1.9f, 7.8f}); J->Wave = J->T.GasWave; J->Phase = EWave::Assault; J->PhaseLeft = 50.f; J->Queue.clear(); const auto Count = [&] { int N = 0; for (EKind K : J->Queue) N += K == EKind::Gasser; return N; };
+	Cop& A = J->AddCop(EKind::Gasser, J->W.Nearest(Pt{1.9f, -6.f}), 0); J->HurtCop(A, 999.f, EPart::Body, A.At, 0); T(Count() == 1); J->Queue.clear(); Cop& B = J->AddCop(EKind::Gasser, J->W.Nearest(Pt{1.9f, -6.f}), 0); J->HurtCop(B, 999.f, EPart::Body, B.At, 0); T(Count() == 0);
+	J->Siege.bGasAgain = false; Cop& C = J->AddCop(EKind::Gasser, J->W.Nearest(Pt{1.9f, -6.f}), 0); --C.Gas; J->HurtCop(C, 999.f, EPart::Body, C.At, 0); T(Count() == 0);
+}
 int main() {
-	Loud(); Skylight(); Blind(); Eyes(); Calls(); Car(); Pause(); Bottles(); std::printf("front_tests: %d passed, %d failed\n", Pass, Fail); return Fail != 0; }
+	Again(); Nerve(); Breath(); Why(); Gas(); Loud(); Skylight(); Blind(); Eyes(); Calls(); Car(); Pause(); Bottles(); std::printf("front_tests: %d passed, %d failed\n", Pass, Fail); return Fail != 0; }

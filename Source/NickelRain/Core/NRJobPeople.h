@@ -108,7 +108,9 @@ inline void Job::StepCar(float Dt) {
 	Stage = EJobStage::Getaway; Car = ECarState::Driving; W.Leave(CarSlot); CarSlot = -1; HandOver(); Say(EJobCue::CarLeaves, 0, CarAt);
 }
 inline int Job::BagsLeft() const { int N = 8; for (const LootBag& B : Bags) N -= B.bLoaded; return N; }
-inline void Job::Lose() { if (Over()) return; Stage = EJobStage::Lost; Pay(0.f); Result.Stage = Stage; Say(EJobCue::JobLost, 0, Me.At); }
+inline void Job::Lose(ELoss Why) { if (Over()) return; Stage = EJobStage::Lost; Pay(0.f); Result.Stage = Stage; Result.Why = Why; Say(EJobCue::JobLost, 0, Me.At, 1.2f, float(int(Why))); }
+inline ELoss Job::Reason() const { return !Me.bTaken || !Helpers() ? ELoss::NobodyUp : bTradedMe ? ELoss::SecondArrest : bCivHurt ? ELoss::CivilianHurt : ELoss::NoHostage; }
+inline const char* Job::DownSay() const { return Me.ReviveFor > 0.f ? "Hold on, they have you." : Helpers() ? "Your revolver still works. Somebody is coming." : Setup.Tricks & SecondWind && !bWind ? "Nobody is standing. Get your breath back, you can get up once by yourself." : LastFor > 0.f && !bLastOne ? "Nobody is standing. One of them is trying to get up." : "Nobody is left standing."; }
 inline void Job::ReachHideout(float Kept) { if (Stage != EJobStage::Getaway) return; Stage = EJobStage::Paid; Car = ECarState::Safe; Pay(std::clamp(Kept, 0.f, 1.f)); Say(EJobCue::JobPaid, 0, Me.At, 1.f, float(Result.Share)); }
 inline void Job::Pay(float Kept) {
 	JobResult& R = Result; R.Stage = Stage; { const int All = BagsLoaded(), Home_ = int(std::lround(float(All) * Kept)); R.Bags = Stage == EJobStage::Paid ? Home_ : All; R.Lost = All - Home_; } R.bPage = bPage && Stage == EJobStage::Paid; R.Seconds = Clock; R.Hostages = Hostages(); R.CrewDamage = DamageMine + DamageCrew > 0.f ? DamageCrew / (DamageMine + DamageCrew) : 0.f; R.Waves = Wave;
@@ -156,7 +158,7 @@ inline void Job::EachThing(const std::function<void(int, EThing, Pt, float, floa
 }
 inline std::string Job::ResultJson() const {
 	const JobResult& R = Result; std::string S = "{"; const auto Put = [&](const char* N, const std::string& V) { if (S.size() > 1) S += ","; S += "\"" + std::string(N) + "\":" + V; }; const auto I = [](long V) { return std::to_string(V); }; const auto B = [](bool V) { return std::string(V ? "true" : "false"); };
-	Put("won", B(Stage == EJobStage::Paid)); Put("loud", B(R.bLoud)); Put("bags", I(R.Bags)); Put("page", B(R.bPage)); Put("gross", I(R.Gross)); Put("penalty", I(R.Penalty)); Put("share", I(R.Share)); Put("left", I(R.Left)); Put("seconds", I(long(R.Seconds))); Put("waves", I(R.Waves)); Put("broken", I(R.Broken)); Put("police", I(R.CopsDown)); Put("byCrew", I(R.ByCrew)); Put("downs", I(R.Downs)); Put("civilians", I(R.CivHurt)); Put("hostages", I(R.Hostages)); Put("shots", I(R.Shots)); Put("hits", I(R.Hits)); Put("heads", I(R.Heads)); Put("crewDamage", I(long(R.CrewDamage * 100.f)));
+	Put("won", B(Stage == EJobStage::Paid)); Put("loud", B(R.bLoud)); Put("bags", I(R.Bags)); Put("page", B(R.bPage)); Put("gross", I(R.Gross)); Put("penalty", I(R.Penalty)); Put("share", I(R.Share)); Put("left", I(R.Left)); Put("seconds", I(long(R.Seconds))); Put("waves", I(R.Waves)); Put("broken", I(R.Broken)); Put("police", I(R.CopsDown)); Put("byCrew", I(R.ByCrew)); Put("downs", I(R.Downs)); Put("civilians", I(R.CivHurt)); Put("hostages", I(R.Hostages)); Put("shots", I(R.Shots)); Put("hits", I(R.Hits)); Put("heads", I(R.Heads)); Put("crewDamage", I(long(R.CrewDamage * 100.f))); Put("why", I(int(R.Why)));
 	std::string F = "["; for (EFact X : R.Seen) F += (F.size() > 1 ? "," : "") + I(int(X)); Put("seen", F + "]"); return S + "}";
 }
 inline std::string Job::NamesJson() {

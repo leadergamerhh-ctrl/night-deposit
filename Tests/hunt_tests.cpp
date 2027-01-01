@@ -47,8 +47,15 @@ static void Glimpse() { // seen for a second: a third is gone. Seen for two: eve
 		if (bLong) T(Least < 0.1f); else T(Least > Had * 0.6f && Least < Had * 0.75f); }
 }
 static void Weary() { // the clock that tires them, and what sets it back
-	Scene Q(5); Q.Foot(Lane); Q.Wanted(2, Lane); Pursuit& P = Q.D->Trail; Q.Go(); P.Length = 241.f; T(P.Tired() && !P.Spent()); P.Length = 301.f; T(P.Spent()); Q.D->Unseen = 0.f; Q.Officer(Lane + Pt{12.f, 0.f}); Q.D->Crime(ECrime::Gunfire, Lane); Q.Go(); T(P.Attacks == 1); T(P.Length < 121.f); T(!P.Tired());
-	Q.D->Crime(ECrime::Gunfire, Lane + Pt{300.f, 0.f}); T(Q.D->Trail.Attacks <= 2); // nobody is there to see it
+	Scene Q(5); Q.Foot(Lane); Q.Wanted(2, Lane); Pursuit& P = Q.D->Trail; Q.Go(); P.Length = 241.f; T(P.Tired() && !P.Spent()); P.Length = 301.f; T(P.Spent()); Q.D->Unseen = 0.f; Q.Officer(Lane + Pt{12.f, 0.f}); Q.D->Crime(ECrime::Gunfire, Lane); Q.Go(); T(P.Attacks == 1); T(std::fabs(P.Length - 301.f + P.T.Back) < 0.2f); T(!P.Spent()); Q.D->Crime(ECrime::Gunfire, Lane); Q.Go(); T(P.Attacks == 2); T(P.Length < P.T.Again + 0.1f); T(!P.Tired());
+	Q.D->Crime(ECrime::Gunfire, Lane + Pt{300.f, 0.f}); T(Q.D->Trail.Attacks <= 3); // nobody is there to see it
+}
+static void Bumper() { // an officer who runs against a slow car falls, but that is no attack: the hunt grows no longer. At speed it is one
+	for (const float V : {3.2f, 9.f}) { Scene Q(6); Drive& D = *Q.D; const Pt At{-26.f, -10.f}; const int C = D.AddCar(EAuto::Sedan, At, 1.5708f, EDriver::None); D.SeatIn(C); Q.Wanted(2, At); D.bDispatch = false; Q.Officer(At + Pt{4.5f, 0.f}); Q.Officer(At + Pt{14.f, 0.f}, 1); /* his partner sees it */ for (int K = 0; K < 120 && !Q.Heard(EDriveCue::PersonHit); ++K) { D.Cars[size_t(C)].V = {V, 0.f}; D.Wheel = {}; for (Walker& O : D.People) O.V = {}; Q.Go(); } T(Q.Heard(EDriveCue::PersonHit) == 1); T(D.People[D.People.size() - 2].Want == EWant::Down); T((D.Trail.Attacks > 0) == (V > D.T.HurtAt)); }
+}
+static void Feet() { // a hiding place at his feet and a car within reach: the nearer one gets the key, and the screen is told the same. Seen by the police there is only the car
+	const Pt P{Nooks[12].X, Nooks[12].Y}, Off{Nooks[12].OutX, Nooks[12].OutY}; for (int How = 0; How < 3; ++How) { Scene Q(7); Drive& D = *Q.D; D.bDispatch = false; const int C = D.AddCar(EAuto::Sedan, P + Off * 2.2f, YawOf(Pt{-Off.Y, Off.X}), EDriver::None); const Pt At = P + Off * (How == 1 ? 1.1f : 0.1f); Q.Foot(At); Q.Wanted(2, At + Pt{60.f, 0.f}); T(D.CarNear(At) == C); const auto Keep = [&] { D.Unseen = How == 2 ? 0.5f : 5.f; }; Keep(); Q.Go(); Keep(); T((D.Trail.Show(D).Hide > 0.f) == (How == 0));
+		for (int K = 0; K < 90 && D.Mine < 0 && !D.Trail.Hidden(); ++K) { Keep(); D.Enter(Drive::H); if (D.Mine >= 0) break; Q.Foot(At, 0.f, true); Q.Go(); } T(D.Trail.Hidden() == (How == 0)); T((D.Mine == C) == (How != 0)); }
 }
 static Pt Open(const Drive& D, Pt P, float Room) { Pt Best = P; float Near = 1e9f; for (float X = P.X - 12.f; X <= P.X + 12.f; X += 0.5f) for (float Y = P.Y - 12.f; Y <= P.Y + 12.f; Y += 0.5f) if (D.Flat.At({X, Y}) > Room && P.Dist({X, Y}) < Near) { Near = P.Dist({X, Y}); Best = {X, Y}; } return Best; } // the nearest place with so much room round it
 static void Stands() { // beside the police it comes to an end every time: standing, rocking to and fro, walking round a car, sitting in one
@@ -108,4 +115,4 @@ static void Eye() { // the camera behind the car goes over a van that stands the
 	for (int K = 0; K < 600; ++K) { auto& C = D.Cars[size_t(V)]; C.At = C.Was = At + Pt{20.f - 0.04f * float(std::min(K, 340)), 0.f}; D.Cars[size_t(D.Mine)].At = At; D.Cars[size_t(D.Mine)].V = {}; D.Wheel = {}; Was = D.Cam.EyeZ; Q.Go(); if (K > 60) Jump = std::max(Jump, std::fabs(D.Cam.EyeZ - Was)); if (D.Gap(C, D.Cam.Eye) < 0.05f) { bOver = true; Low = std::min(Low, D.Cam.EyeZ); } }
 	T(bOver); T(Low > 2.7f); T(Jump < 0.06f);
 }
-int main() { Words(); Hiding(); Unseen(); Bar(); Glimpse(); Weary(); Stands(); ThrownOut(); Grip(); Shots(); Nook_(); OtherCar(); Dark(); Searching(); Tear(); Bullets(); InAndOut(); Fury(); Theft(); Eye(); std::printf("hunt_tests: %d passed, %d failed\n", Pass, Fail); return Fail != 0; }
+int main() { Words(); Hiding(); Unseen(); Bar(); Glimpse(); Weary(); Bumper(); Feet(); Stands(); ThrownOut(); Grip(); Shots(); Nook_(); OtherCar(); Dark(); Searching(); Tear(); Bullets(); InAndOut(); Fury(); Theft(); Eye(); std::printf("hunt_tests: %d passed, %d failed\n", Pass, Fail); return Fail != 0; }

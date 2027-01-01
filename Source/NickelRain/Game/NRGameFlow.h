@@ -44,7 +44,7 @@ public:
 	std::function<void(const Moment&, nrt::Sight&)> Camera; // a cinematic sequence has its eye from NRScenes.h. Whoever draws it may move, tilt or widen it here, never replace the length
 	nr::FilmQueue Wish;                // what has happened and waits for a quiet moment to be shown
 	int Rehearse = 0; float RehearseIn = 2.f; // -nrscene=: this nr::EScene plays again and again
-	uint32_t Tonight = 0; bool bSameNight = false; // the seed of the last job, and whether this one is the same night again
+	uint32_t Tonight = 0; bool bSameNight = false; std::set<nr::ECounter> ThatReady; // the seed of the last job, and whether this one is the same night again
 
 	EScreen Screen = EScreen::Opening; bool bPaused = false, bGray = false; // bGray: the test room, it runs as Roam
 	float Time = 0.f;                  // seconds on this screen, or since the job began
@@ -80,8 +80,8 @@ public:
 	Plan Take(uint32_t Seed) const { Plan P; P.Seed = Seed; P.Level = Opt.Level; P.Gun = Owned.Owns(Opt.Gun) ? Opt.Gun : 1; P.Deploy = Opt.Kit; P.Bag = Opt.Bag; for (int T : Owned.Tricks) P.Tricks |= 1u << T; return P; }
 	void StartJob(EStart How, bool bHere = false) { // bHere: he stands in front of the shop at night. From a menu a job is planned: by day it begins at eight this evening, and who wants to look first comes just before the shop shuts
 		if (bOnlyGray) { Gray(); return; } if (How == EStart::Visit) How = EStart::Look;
-		const float X = World.Latest().X, Y = World.Latest().Y, Yaw = View.Yaw; if (bSameNight) Clock.Set(ThatHour, ThatDay); else { ThatOpen = Clock.Begin(How == EStart::Look, bHere); ThatHour = Clock.Hour; ThatDay = Clock.Days; Tonight = Coming(); Owned.Coming = 0; }
-		Leave(); Style = How; Plan P = Take(Tonight); bSameNight = false; P.OpenFor = How == EStart::Loud ? 0.f : ThatOpen;
+		const float X = World.Latest().X, Y = World.Latest().Y, Yaw = View.Yaw; if (bSameNight) Clock.Set(ThatHour, ThatDay); else { ThatOpen = Clock.Begin(How == EStart::Look, bHere); ThatHour = Clock.Hour; ThatDay = Clock.Days; Tonight = Coming(); Owned.Coming = 0; ThatReady = City.Prepared(); }
+		Leave(); Style = How; Plan P = Take(Tonight); P.bReady = true; P.Ready = ThatReady; bSameNight = false; P.OpenFor = How == EStart::Loud ? 0.f : ThatOpen;
 		Night = City.Night() + 1; Armour = Owned.Knows(1) ? 80.f : 60.f; World.Begin(P, City); DrillTime = World.Rules()->Bit.Seconds;
 		if (How == EStart::Loud) { World.Place(2.2f, -3.1f, 0.f); View.Face(0.f); } else if (bHere) { World.Place(X, Y, Yaw); View.Face(Yaw); } else View.Face(1.2f); Enter(EScreen::Job);
 	}

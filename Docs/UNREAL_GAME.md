@@ -3,6 +3,8 @@
 Owner's order, 2026-12-29: "transfer everything into Unreal Engine. Pause phase 3 for right now. Just have everything transferred over. And then resume the phases."
 Everything the browser game does and shows is written for Unreal, driven by the same rules in `Source/NickelRain/Core/`. What is not moved or is simpler stands in section 8 with its reason.
 
+**State, 2026-12-31:** the joined rules of phase 4, step 1 (`f2fa3f5`) were built in Unreal on the owner's PC with 14 tests, 0 failed (`Docs/PC_RUN_4.md`). Repair 1 after the first testers (gas, length of the waves, reasons of a loss, shorter hunts; `PROGRESS.md`) is checked outside Unreal only.
+
 **State, 2026-12-30:** the whole game with the new city of phase 3 and its repairs up to `72ebb43` was built, run and measured in Unreal 5.8.2 on the owner's PC: 14 tests, 0 failed (`Docs/PC_RUN_4.md`; earlier runs `PC_RUN_2.md`, `PC_RUN_3.md`). Repairs after that commit are checked outside Unreal until the PC builds them. Still for a person: a whole loud job, and the sound.
 
 ## 0. Steps for the owner
