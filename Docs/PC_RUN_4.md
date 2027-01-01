@@ -1591,9 +1591,36 @@ Built from your drawing and section 15: 511 plain boxes, `Content/Python/nr_rope
 
 Checks on the normal map at 17:12, with the dog and the board: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
 
-## Where I stopped (2027-01-01, 17:15 Eastern)
+## Step 3, points 10 to 12: doubt, hot streets, three buyers (2027-01-01, 17:15 to 17:50)
 
-Points 1 to 8 of step 3 and the gray house of step 5 are done. **Next:** points 9 to 16 of step 3, then the small jail of step 4. "Step 2 is joined" goes before all of it when it comes.
+![A man turns his head, his body, then steps; an officer with a hand at the belt](pc_pictures/s71_doubt.jpg)
+![Shutters half down, two officers together, the squad car at the curb, the strokes on the map](pc_pictures/s72_hot_street.jpg)
+![Mrs. Pell waits and looks through her glass, Captain Rourke, Otto](pc_pictures/s73_buyers.jpg)
+
+| Point | Seen | How |
+|---|---|---|
+| 10 Doubt | Yes | `nr.Doubt 0` to `3`, with a `1` behind it an officer. Head, then body, then one step; the officer waits, follows and stops 2.4 m away. Half a circle at .5, full and red at 1. On the picture of stage 1 only the head has turned |
+| 11 Hot streets | Yes | `nr.Heat 4 60`, `nr.Heat 4 90`. Notices, squad car, two officers on the beat of `BeatAt`, the cafe and the newsstand half and fully shut, three shades and one to three strokes on the map. The notice shows a hat and a question mark, no face |
+| 12 Three buyers | Yes | `nr.Buyer 0` to `2`, a second number for what they do. Seen: all three waiting, looking at the piece and counting, Mrs. Pell also nodding and shaking her head |
+
+**Cost:** Canal Street at 15 h from the curb by the shop, 31.4 ms calm and 30.3 ms hot: no difference that counts. The buyers and the doubting man are one body each; not measured.
+
+**Three weakest things, repaired and looked at again:** the fur looked like a cactus and the notes were white; the captain wore a stovepipe; Otto stood in the dark, because the lamps of the city are off by day. Now he has a lamp of his own while he is there.
+
+**Not seen:** the ticket box half shut (on this map its blind is down already), the second newsstand on the square, a hot street at night, Rourke at his real hours in the dark, hands up before a gun. One more officer of the usual ones stood with the two in one picture, so it was three there.
+
+**For the Creative engineer**
+- People, screen and town read `nrt::Doubted` and `nrt::Hot` in `Game/NRTownCity.h`. Please fill them from `nr::Doubts` and `nr::HotStreets` and set `bHot`; then the tester commands are no longer needed.
+- Mrs. Pell sits at (69.50, -25.12) and looks to +x. Your place for him, (69.54, -24.2), is beside her end of the bench. Better (70.7, -25.1), in front of her.
+- Otto's door is at x 13.42 and his rack at 12.15, because a stack of crates stands at 14.4.
+- The squad car and the shutters have no boxes in the rules: one walks through them.
+- Stage door, rack and the buyers by the clock come with the map of step 3. On today's map only the tester sees the buyers.
+
+Checks at 17:49 on the normal map: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
+
+## Where I stopped (2027-01-01, 17:50 Eastern)
+
+Points 1 to 8 and 10 to 12 of step 3 and the gray house of step 5 are done; of point 9 the hooks of the mask wall are open. **Next:** points 13 to 16 of step 3, then the small jail of step 4. "Step 2 is joined" goes before all of it when it comes.
 
 ## Still open
 

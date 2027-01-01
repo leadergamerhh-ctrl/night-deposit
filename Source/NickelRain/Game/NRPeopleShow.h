@@ -2,6 +2,7 @@
 #pragma once
 #include "Game/NRGameFlow.h"
 #include "Game/NRPeopleAct.h"
+#include "Game/NRPeopleCity.h"
 #include "Game/NRPeopleRooms.h"
 #include "Game/NRPeopleRun.h"
 #include "Game/NRTownStores.h"
@@ -42,7 +43,7 @@ public:
 	}
 
 private:
-	std::map<int, bool> TankGone; int LastMine = 0; nrt::CafeDoor Cafe; float GuestHour = -1.f, ClerkGone = 0.f;
+	City City_; std::map<int, bool> TankGone; int LastMine = 0; nrt::CafeDoor Cafe; float GuestHour = -1.f, ClerkGone = 0.f;
 
 	/** The newsman on the square has no rule yet: as long as somebody else stands at his boards he serves them. */
 	static bool Serves(const nrg::Moment& M, const nrg::Person& P) { for (const nrg::Person& R : M.S.People) if (R.bWalker && std::hypot(R.X - P.X, R.Y - P.Y) < 1.9f) return true; return false; }
@@ -67,6 +68,7 @@ private:
 			if (int(M.Game.Scene.Id) == int(nr::EScene::LastDoor) && !P.bWalker && P.Kind >= nr::EKind::Dot && P.Kind <= nr::EKind::Augie) continue;
 			Add(P);
 		} // between two jobs the rules have the crew at home, Job::CrewHome()
+		if (nrg::EScreen(M.Game.Screen) == nrg::EScreen::Roam) City_.Step(M, Add, [&](const nrg::Person& P, float Fright) { Wish W; W.P = P; W.At = {ESit::Bench, .47f, .62f, 0.f, 0.f, Fright, false}; W.D = Far(P.X, P.Y); Wishes.push_back(W); });
 		for (int K = 0; K < nrt::StoreCount; ++K) if (nrt::StoreOpen(K, M.Game.Day.Hour) && (K < nrt::KnownStores || (M.World.Rules() && M.World.Rules()->W.Free({26.4f, -23.f})))) { // the stores of step 3 stand there once the map has their rooms. The men behind the counters of the three shops; they look at whoever stands before them
 			const nr::Job* Map_ = K == 0 ? M.World.Rules() : nullptr; const nrt::Store& Q = Map_ && Map_->W.Free({-70.14f, -24.65f}) ? nrt::HardwareRoom : nrt::Stores[K]; const float DX = M.S.X - Q.X, DY = M.S.Y - Q.Y; nrg::Person P; P.Id = nrt::FirstKeeper + K; P.X = Q.X; P.Y = Q.Y; P.Z = Q.Z; P.PoseTime = M.Game.Day.Hour; P.Yaw = Q.Yaw;
 			if (std::hypot(DX, DY) < 7.f) { const float To = std::remainder(std::atan2(-DX, DY) - Q.Yaw, 6.28319f); P.Yaw += std::clamp(To, -.6f, .6f); }

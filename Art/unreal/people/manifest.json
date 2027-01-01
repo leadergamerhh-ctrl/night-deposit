@@ -1662,6 +1662,176 @@
     "M_People"
    ],
    "rigged": false
+  },
+  "SM_P_LadyHat": {
+   "tris": 5582,
+   "lo": [
+    -0.2918,
+    -0.2858,
+    1.7008
+   ],
+   "hi": [
+    0.2918,
+    0.3414,
+    1.8849
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Tape": {
+   "tris": 744,
+   "lo": [
+    -0.1085,
+    -0.1583,
+    0.924
+   ],
+   "hi": [
+    0.1116,
+    0.1044,
+    1.5302
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Glass": {
+   "tris": 948,
+   "lo": [
+    -0.0472,
+    -0.0095,
+    -0.0655
+   ],
+   "hi": [
+    0.0472,
+    0.0095,
+    0.1622
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Brooch": {
+   "tris": 1288,
+   "lo": [
+    -0.0266,
+    -0.02,
+    -0.001
+   ],
+   "hi": [
+    0.0266,
+    0.02,
+    0.015
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Silver": {
+   "tris": 1144,
+   "lo": [
+    -0.0841,
+    -0.0504,
+    0.0
+   ],
+   "hi": [
+    0.0841,
+    0.0504,
+    0.1524
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Fur": {
+   "tris": 9276,
+   "lo": [
+    -0.1673,
+    -0.0698,
+    -0.31
+   ],
+   "hi": [
+    0.1702,
+    0.0665,
+    0.0703
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Notes": {
+   "tris": 156,
+   "lo": [
+    -0.078,
+    -0.0358,
+    -0.005
+   ],
+   "hi": [
+    0.099,
+    0.0598,
+    0.0132
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Pipe": {
+   "tris": 528,
+   "lo": [
+    -0.0175,
+    -0.1374,
+    -0.051
+   ],
+   "hi": [
+    0.0175,
+    0.0123,
+    0.0178
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Handbag": {
+   "tris": 768,
+   "lo": [
+    -0.128,
+    -0.0546,
+    0.0
+   ],
+   "hi": [
+    0.128,
+    0.0546,
+    0.2675
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_CapSea": {
+   "tris": 3176,
+   "lo": [
+    -0.1277,
+    -0.1735,
+    1.7033
+   ],
+   "hi": [
+    0.1277,
+    0.1655,
+    1.8309
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
   }
  },
  "columns": [
@@ -1894,6 +2064,11 @@
    "Borrowed",
    89,
    5
+  ],
+  [
+   "Buyers",
+   94,
+   3
   ]
  ],
  "cells": 128

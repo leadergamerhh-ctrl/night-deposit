@@ -421,6 +421,7 @@ def home_things(man, always=False):
             for s, n in ((1, "Shut"), (2, "Pried")): show(f"SM_News_{n}", q["x"], q["y"], 0, q["yaw"], f"Q{s}", "Only")
         if there("Box"):
             out.append(put("SM_Pin_Board", HOME[0] + 5.75, HOME[1] - 4.20, 1.93, 180, tags=("NRPinBoard",)))
+            out += [put("SM_Stage_Door", 13.42, 12.0, 0, 180, tags=("NRBack",)), put("SM_Stage_Rack", 12.15, 12.78, 0, 180, tags=("NRBack",))]  # Otto, step 3, point 12: Art/hotstreet.py
             show("SM_Booth_Receiver", 8.9, -2.95, 0, 0, "X0", "Only")
             for k, (x, y, a) in enumerate(TAPS): out.append(put("SM_Spy_Line", x, y, 1.5, a, tags=("NRBack",))); show("SM_Spy_Tap", x, y, 1.5, a, f"V{k + 1}", "Only")
             out.append(put("SM_Ticket_Booth", 13.7, 0, 0, 0, tags=("NRBack",))); out.append(put("SM_Ticket_Roll", 13.7, 0, 0, 0, tags=("NRBack",))); show("SM_Ticket_Money", 13.7, 0, 0, 0, "M1")
@@ -464,6 +465,7 @@ def town_lights(d):
         if l["n"] == "SM_Ad_Lamps": a = math.radians(l["yaw"]); out += [dict(x=round(l["x"] + u * math.cos(a) + 1.7 * math.sin(a), 2), y=round(l["y"] + u * math.sin(a) - 1.7 * math.cos(a), 2), z=10.6, color=(1, .76, .50), cd=42, radius=9, kind="sign", far=75) for u in (-2.0, 2.0)]
     for l in alley_things(d):
         if l["n"] == "SM_Alley_Lamp": g = 1 if l["yaw"] == 0 else -1; out.append(dict(x=l["x"], y=l["y"] - g * 3.35, z=4.25, color=(1, .72, .42), cd=48, radius=12, kind="door", far=55))
+    if there("Box", d): out.append(dict(x=13.42, y=12.84, z=2.36, color=(1, .72, .42), cd=70, radius=8, kind="door", far=40, down=90))  # over the stage door
     for l in rail_lamps(d): out.append(dict(x=l["x"], y=l["y"], z=5.35, color=(1, .70, .40), cd=60, radius=13, kind="door", far=70))
     for b in d["buildings"]:  # what one sees through the windows of the halls, and the lamps over the gates
         for x, y, z, cd, r in {"ferry": ((-5.8, 2.4, 4.3, 26, 9), (0, 5.2, 4.3, 30, 9), (5.8, 2.4, 4.3, 26, 9)), "radio": ((-4.6, 2.4, 3.0, 12, 6), (.15, 2.6, 3.0, 13, 6), (4.6, 2.5, 3.0, 12, 6)), "pier": ((-2.4, -1.45, 5.7, 60, 11), (2.4, -1.45, 5.7, 60, 11)),

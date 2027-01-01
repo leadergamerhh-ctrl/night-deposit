@@ -1,5 +1,19 @@
 [
  {
+  "id": "hotstreet",
+  "part": "Streets that remember you, and people who get suspicious",
+  "status": "working",
+  "now": "If you make trouble in one street, you can see it there. A police car waits at the curb, two officers walk side by side, wanted notices hang on the lamp posts, and the cafe pulls its shutters down. Your map marks the street in red. When somebody thinks he knows you, he turns his head, then his body, then he comes closer, and a small circle fills up over his head. I switch this on by hand for now. The rules that do it by themselves come from the other chat.",
+  "url": "/_blob/cb7472ba07067716bdc3b0efee13876d"
+ },
+ {
+  "id": "buyers",
+  "part": "Three people who buy what you stole",
+  "status": "working",
+  "now": "Mrs. Pell sits on a bench with a big hat and looks at jewelry through a magnifying glass. Captain Rourke stands by the water with a pipe and takes silver. Otto waits at the stage door behind the theater and wants furs. Each looks at the piece, nods or shakes the head, and counts the money. You cannot sell to them yet: that comes when the other chat's rules are connected.",
+  "url": "/_blob/86df970f19e5abacf6b4e3373ba430a3"
+ },
+ {
   "id": "board",
   "part": "A pin board for planning a job",
   "status": "working",
@@ -40,19 +54,5 @@
   "status": "working",
   "now": "Halloran Radio and Camera on Chandler Street is the third new shop. Six radios and twelve cameras stand in the window. Halloran waits behind the counter and a boy repairs a radio at the bench. At night one radio in the dark window still glows. Here you will buy your camera and the thing that taps a telephone. Like the other two, it comes into your game when the other chat has the rules ready.",
   "url": "/_blob/e55e313d7ee9ffa8cb63394d0ea7925c"
- },
- {
-  "id": "home",
-  "part": "If they stop your car, your crew runs with the loot",
-  "status": "working",
-  "now": "I let a test player play one whole loud robbery, from the mask to the end. Beat back a police charge and you read \"You broke them\", with extra money for it. If your car breaks down on the way home, your three partners jump out and run off three ways with the bags. You can be caught and still get paid. The newspaper tells it. I have not yet seen your partners shoot from the car.",
-  "url": "/_blob/169cd671324ed954d276884b6d2d0463"
- },
- {
-  "id": "coats",
-  "part": "Two shops you can walk into",
-  "status": "working",
-  "now": "Canal Hardware is a real room now: paint, garden tools, a wall of little drawers, kegs of nails, and the till on the counter. Ackerly, Coats and Furs is the second one. The till, the boxes and the furs can disappear one by one. That is for the night you break in. Both shops are not in your game yet: they come in when the other chat puts them on the map.",
-  "url": "/_blob/20f374f6c7076b29df54bcc2490496c8"
  }
 ]

@@ -157,6 +157,9 @@ private:
 	void ShowHome(const nrg::Moment& M);
 	bool FindDog(AActor& A);
 	void ShowDog(const nrg::Moment& M);
+	void ShowCity(const nrg::Moment& M);
+	UPROPERTY() TObjectPtr<UPointLightComponent> StageLight; // over the stage door while Otto stands there by day; at night the lamps of the city do it
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> HotPieces; // NRTownCity.cpp: notices, squad car, shutters
 	bool FindHome(AActor& A);
 	void GrowHome(const nrg::Moment& M);
 	void CellEye(const nrg::Moment& M);

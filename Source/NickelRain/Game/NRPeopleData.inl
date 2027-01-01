@@ -20,3 +20,4 @@
 	{"Porter", 87, 1},
 	{"Waitress", 88, 1},
 	{"Borrowed", 89, 5},
+	{"Buyers", 94, 3},

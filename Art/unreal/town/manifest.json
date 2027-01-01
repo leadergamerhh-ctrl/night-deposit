@@ -3158,6 +3158,107 @@
    ],
    "bytes": 40604
   },
+  "SM_Heat_Box_Half": {
+   "set": "hotstreet",
+   "tris": 66,
+   "lo": [
+    -0.5373,
+    -0.265,
+    1.7313
+   ],
+   "hi": [
+    0.5373,
+    0.0144,
+    2.12
+   ],
+   "materials": [
+    "M_BldLinen",
+    "M_BldOak"
+   ],
+   "bytes": 18156
+  },
+  "SM_Heat_Cafe_Full": {
+   "set": "hotstreet",
+   "tris": 1292,
+   "lo": [
+    -4.602,
+    -0.15,
+    0.05
+   ],
+   "hi": [
+    4.602,
+    -0.043,
+    3.28
+   ],
+   "materials": [
+    "M_PaintMaroon",
+    "M_Iron",
+    "M_BldGalv",
+    "M_BldChina",
+    "M_BldRedSeat"
+   ],
+   "bytes": 48924
+  },
+  "SM_Heat_Cafe_Half": {
+   "set": "hotstreet",
+   "tris": 684,
+   "lo": [
+    -4.602,
+    -0.15,
+    0.05
+   ],
+   "hi": [
+    4.602,
+    -0.043,
+    3.28
+   ],
+   "materials": [
+    "M_PaintMaroon",
+    "M_Iron",
+    "M_BldGalv"
+   ],
+   "bytes": 32652
+  },
+  "SM_Heat_News_Half": {
+   "set": "hotstreet",
+   "tris": 138,
+   "lo": [
+    -1.262,
+    -0.61,
+    1.0
+   ],
+   "hi": [
+    1.262,
+    -0.53,
+    2.31
+   ],
+   "materials": [
+    "M_PaintGreen",
+    "M_Iron"
+   ],
+   "bytes": 19820
+  },
+  "SM_Heat_Notice": {
+   "set": "hotstreet",
+   "tris": 1270,
+   "lo": [
+    -0.1485,
+    -0.0882,
+    -0.21
+   ],
+   "hi": [
+    0.1485,
+    0.0882,
+    0.21
+   ],
+   "materials": [
+    "M_TwnNotice",
+    "M_BldLinen",
+    "M_BldVitro",
+    "M_BldClay"
+   ],
+   "bytes": 61276
+  },
   "SM_Hideout_Lane": {
    "set": "city_New",
    "tris": 3436,
@@ -6062,6 +6163,62 @@
     "M_TwnWireRed"
    ],
    "bytes": 43180
+  },
+  "SM_Stage_Door": {
+   "set": "hotstreet",
+   "tris": 1436,
+   "lo": [
+    -0.46,
+    -0.96,
+    -0.002
+   ],
+   "hi": [
+    0.46,
+    0.02,
+    2.7131
+   ],
+   "materials": [
+    "M_Iron",
+    "M_PaintMaroon",
+    "M_BldLimeDark",
+    "M_Brass",
+    "M_BldChina",
+    "M_BldVitro",
+    "M_BldLinen",
+    "M_BldRedSeat",
+    "M_PaintGreen",
+    "M_BldBulb"
+   ],
+   "bytes": 60060
+  },
+  "SM_Stage_Rack": {
+   "set": "hotstreet",
+   "tris": 6340,
+   "lo": [
+    -0.6831,
+    -0.3789,
+    0.002
+   ],
+   "hi": [
+    0.6779,
+    0.3872,
+    1.7696
+   ],
+   "materials": [
+    "M_Chrome",
+    "M_Iron",
+    "M_TwnSatin",
+    "M_TwnSequin",
+    "M_BldWalnut",
+    "M_BldVelvet",
+    "M_BldGold",
+    "M_BldVitro",
+    "M_BldChina",
+    "M_BldRedSeat",
+    "M_BldCoatTrim",
+    "M_BldLinen"
+   ],
+   "bytes": 195228
   },
   "SM_SteeringWheel": {
    "set": "extra",
@@ -9983,6 +10140,17 @@
    "metallic": 0,
    "glow": 0
   },
+  "M_TwnNotice": {
+   "texture": null,
+   "color": [
+    0.46,
+    0.41,
+    0.31
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "glow": 0
+  },
   "M_TwnPaper": {
    "texture": null,
    "color": [
@@ -10066,6 +10234,17 @@
    "metallic": 0,
    "glow": 0
   },
+  "M_TwnSatin": {
+   "texture": null,
+   "color": [
+    0.05,
+    0.075,
+    0.19
+   ],
+   "roughness": 0.35,
+   "metallic": 0,
+   "glow": 0
+  },
   "M_TwnSausage": {
    "texture": null,
    "color": [
@@ -10097,6 +10276,17 @@
    ],
    "roughness": 0.7,
    "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnSequin": {
+   "texture": null,
+   "color": [
+    0.4,
+    0.25,
+    0.06
+   ],
+   "roughness": 0.22,
+   "metallic": 0.8,
    "glow": 0
   },
   "M_TwnSlate": {
