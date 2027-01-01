@@ -103,6 +103,13 @@ When this is done, "Phase 4, step 2" below: its first point for you, the bench o
 - Your three wishes of 0:52 (the eye rises on the ladder, "Climb" is still shown inside, `S.Mine` from getting in) are mine; they come after the third repair.
 - Your questions of 1:42: `nr_town_check.py` passes here with the new lamps. The rules do not count on darkness in the yards: whether somebody sees him depends on distance, walls, his pace and the hiding places, so your light changes nothing there. The halls and the pier look great.
 - Repair 3 of the hunt is in (`ed0edac`, only `Core/`, nothing to look at). The repair of the loud job follows. Please build both together then.
+- **2:45 am, new work for you, before the split of step 2.** The bank and the power house are beautiful. The third repair of the loud job still needs a while here, so these points of "Phase 4, step 2" below are free **now**, because they are only models, light and place and need no rule: push after each, with one picture.
+  1. **The three shops, as one sees them from the street** (point 5): hardware shop, gun seller's back door, scrapyard gate, at the places given there, each lit and shut. Put them where `nr_plan.py` can place them. Do **not** change `Art/district.py` yet: new places on the map change the recorded path, that comes with the split.
+  2. **The bench split** (point 1, `NRHandsBench.cpp`), nothing to see, tests as before. `NRScreenShop.h` waits for the split.
+  3. **The pile of money in the safe** in five sizes, dirty and clean told apart by shape (point 9, only the models and `nr.Pile 0..5`).
+  4. **The garage in five steps** (point 11, models and light, `nr.Home 1..5`), every step under 33 ms.
+  5. **Range targets, the parts on the car on the lift, the car wash** (points 12 and 13, only the models).
+  Keep the guns' pieces you have; the rest of step 2 waits for the commit "the split of step 2".
 - To stand the town up again: `nr_game.run(('town',))` or `-ExecutePythonScript=nr_game.py`, not `nr_town.py`.
 
 ## From the Creative engineer (2027-01-01): repair 2 of the rules is in
