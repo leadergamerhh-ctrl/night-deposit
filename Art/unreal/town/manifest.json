@@ -575,7 +575,7 @@
   },
   "SM_Door_Back": {
    "set": "shop",
-   "tris": 5056,
+   "tris": 5060,
    "lo": [
     -0.011,
     -0.071,
@@ -594,7 +594,7 @@
     "M_PawnBrass",
     "M_PawnInk"
    ],
-   "bytes": 123884
+   "bytes": 123740
   },
   "SM_Door_Office": {
    "set": "shop",
@@ -1979,18 +1979,18 @@
    "tris": 12,
    "lo": [
     0.365,
-    0.003,
+    0.027,
     1.47
    ],
    "hi": [
     0.585,
-    0.057,
+    0.033,
     1.77
    ],
    "materials": [
-    "M_PawnSkyGlass"
+    "M_PawnGlass"
    ],
-   "bytes": 15852,
+   "bytes": 15836,
    "pane": "SM_Door_Back"
   },
   "SM_Pane_Door_Street_0": {
