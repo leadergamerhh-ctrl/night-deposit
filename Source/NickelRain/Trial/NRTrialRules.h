@@ -9,6 +9,7 @@
 #pragma float_control(precise, on, push)
 #endif
 #include "Core/NRJob.h"
+#include "Core/NRClimb.h"
 #define YawOf YawOfDrive
 #include "Core/NRDrive.h"
 #undef YawOf

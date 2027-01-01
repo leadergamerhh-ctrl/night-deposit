@@ -28,7 +28,7 @@ API void nj_rest(int Nights) { Settle(); City.PassTime(24.f * float(Nights)); Ni
 // Bag: one hex digit for each gadget, counted from 1. OpenFor: seconds until the shop closes, 0 when it is closed already, below 0 for the usual time.
 // Bag -9 opens the plain gray test room instead of the city: the same body, guns and car, five targets, three bags, no people.
 API void nj_begin(int Seed, int Level, int Gun, int Deploy, int Bag, int Tricks, float OpenFor) {
-	Settle(); JobSetup S; S.Seed = SeedNow = uint32_t(Seed); S.Level = EHardness(std::clamp(Level, 0, 2)); S.Gun = EGun(Gun & 3); S.Deploy = EDeploy(std::clamp(Deploy, 0, 2)); S.Tricks = uint32_t(Tricks); S.Counters = City.Counters(Shop);
+	Settle(); JobSetup S; S.Seed = SeedNow = uint32_t(Seed); S.Level = EHardness(std::clamp(Level, 0, 2)); S.Gun = GunFrom(Gun); S.Deploy = EDeploy(std::clamp(Deploy, 0, 2)); S.Tricks = uint32_t(Tricks); S.Counters = City.Counters(Shop);
 	S.bGray = Bag == -9; if (S.bGray) { S.Counters.clear(); S.bKeepStreetEmpty = true; OpenFor = 0.f; } else for (unsigned B = unsigned(Bag); B; B >>= 4) S.Bag.push_back(EGadget((B & 15) - 1));
 	if (OpenFor >= 0.f) S.OpenFor = OpenFor;
 	D.reset(); J = std::make_unique<Job>(S); D = std::make_unique<Drive>(J->W, SeedNow + 7, S.Level); D->bDispatch = false; D->bRoadblockExpected = S.Counters.count(ECounter::Roadblock) > 0;
@@ -100,7 +100,7 @@ API float* nj_state() {
 	for (int K = 0; K < 3; ++K) { const Mate& C = J->Crew[K]; Put(std::max(0.f, C.Health / J->T.MateHealth)); Put(C.Armour / J->T.MateArmour); Put(float(int(C.Task))); Put(C.DownLeft); Put(C.Bag != 0); Put(float(int(C.Order))); } // 119, 6 numbers each
 	Put(J->EyeOfMe() - M.Z); Put(M.Z); Put(M.V.X); Put(M.V.Y); Put(M.Slide); Put(M.Climb); Put(M.ClimbH); Put(M.Lean); Put(M.bAir); Put(M.Up); // 137
 	Put(J->W.Wet(M.At)); Put(J->W.bGray); Put(float(J->W.Corner(M.At, Heading(M.Yaw), M.Z))); Put(M.Go.Aim); Put(M.Go.Stride); Put(M.Go.Land); Put(M.Go.bWinded); Put(M.Pitch); // 147..154
-	for (float A : H.Map.Ajar) Put(A); Put(M.Go.FireSoon > 0.f && M.Go.Ready > 0.f); PutAll(J->Twist.Show(*J)); PutAll(J->Siege.Show(*J)); // 164..187 for Unreal, phase 4. 155..161. The last: he wants to fire and the gun is still on its way up from a run
+	for (float A : H.Map.Ajar) Put(A); Put(M.Go.FireSoon > 0.f && M.Go.Ready > 0.f); PutAll(J->Twist.Show(*J)); PutAll(J->Siege.Show(*J)); PutAll(J->ShowGear()); // 164..195 for Unreal, phase 4. 155..161. The last: he wants to fire and the gun is still on its way up from a run
 	return State;
 }
 API float* nj_people() {
@@ -117,7 +117,7 @@ API float* nj_drive() {
 	Put(V.Look.X); Put(V.Look.Y); Put(V.LookZ); Put(V.Fov); Put(V.Roll); Put(V.Shake); Put(float(D->CarNear(J->Me.At))); Put(float(C.Bags)); Put(float(C.Surface)); Put(C.Impact); // 20
 	Put(D->AtHome); Put(float(D->Pursuers())); Put(D->Block.bUp); Put(D->Block.At.X); Put(D->Block.At.Y); Put(D->T.LoseAfter); Put(float(D->LostBags)); Put(D->CanLeave()); Put(C.Throttle); Put(float(C.Id)); // 30
 	Put(D->Spot().X); Put(D->Spot().Y); Put(D->ChaseFor); Put(D->LastSeen.X); Put(D->LastSeen.Y); Put(D->T.ForceOut); Put(C.Steer); Put(D->BoothRings); Put(D->Indoors); // 40..48
-	for (const Score& S : D->Scores) { Put(float(int(S.State))); Put(S.T); Put(S.Got); Put(S.Need); Put(S.bEyes); Put(S.At.X); Put(S.At.Y); Put(float(S.Paid)); } PutAll(D->Trail.Show(*D)); // 48, 8 numbers each, then 81..96 for Unreal, phase 4
+	for (const Score& S : D->Scores) { Put(float(int(S.State))); Put(S.T); Put(S.Got); Put(S.Need); Put(S.bEyes); Put(S.At.X); Put(S.At.Y); Put(float(S.Paid)); } PutAll(D->Trail.Show(*D)); Put(float(D->CarParts)); Put(D->Pocket); // 48, 8 numbers each, then 81..98 for Unreal, phase 4
 	return Road;
 }
 API float* nj_cars() { Autos[0] = float(D->PutCars(Autos + 1, int(Drive::MostCars))); return Autos; }

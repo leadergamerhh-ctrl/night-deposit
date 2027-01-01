@@ -11,7 +11,7 @@
 
 namespace nr {
 
-enum class EScene : uint8_t { None, BigTarget, MasksOn, SafeOpens, FirstSquad, LastDoor, HomeWithLoot, Count }; // add at the end; the save file keeps them as bits
+enum class EScene : uint8_t { None, BigTarget, MasksOn, SafeOpens, FirstSquad, LastDoor, HomeWithLoot, HomeGrows, Count }; // add at the end; the save file keeps them as bits
 enum class EMark : uint8_t { Me, Shop, Safe, Car, Squad, Garage, Stop, Count }; // the player, the shop's front door, the safe, the getaway car or the one he drives, the nearest police car, the garage where the car stands, the place where that police car will stand
 struct SceneMark { EMark What; float Right, Ahead, Up; };
 struct FilmShot { float For; SceneMark From, FromEnd, To; float Fov = 40.f; bool bShort = false; }; // the eye glides from From to FromEnd and looks at To. bShort: also in the short form
@@ -24,7 +24,8 @@ constexpr ScenePlan ScenePlans[] = {
 	{"safe opens", "", {{2.2f, {EMark::Safe, 0.6f, 1.5f, 1.2f}, {EMark::Safe, 0.5f, 1.3f, 1.2f}, {EMark::Safe, 0.f, 0.f, 0.9f}, 34.f, true}, {2.8f, {EMark::Safe, -0.9f, 1.9f, 1.5f}, {EMark::Safe, -0.6f, 1.6f, 1.4f}, {EMark::Safe, 0.f, 0.f, 0.8f}, 40.f}}, 2},
 	{"first police car", "", {{5.f, {EMark::Stop, 2.4f, 6.4f, 0.75f}, {EMark::Stop, 2.f, 5.6f, 0.8f}, {EMark::Squad, 0.f, 0.f, 0.9f}, 40.f, true}}, 1},
 	{"last car door", "", {{2.5f, {EMark::Car, 3.2f, -1.5f, 1.52f}, {EMark::Car, 2.8f, -1.f, 1.62f}, {EMark::Car, 0.f, 0.1f, 1.16f}, 40.f, true}, {2.5f, {EMark::Car, 0.8f, 5.5f, 1.35f}, {EMark::Car, 0.5f, 6.5f, 1.45f}, {EMark::Car, 0.f, 0.1f, 1.16f}, 40.f}}, 2},
-	{"home with the loot", "", {{4.f, {EMark::Garage, 3.f, 5.f, 1.4f}, {EMark::Garage, 2.2f, 4.f, 1.5f}, {EMark::Garage, 0.f, 0.f, 1.2f}, 46.f, true}, {5.f, {EMark::Car, -2.4f, -3.8f, 1.6f}, {EMark::Car, -1.6f, -3.2f, 1.4f}, {EMark::Car, 0.f, -1.5f, 0.9f}, 42.f}}, 2}};
+	{"home with the loot", "", {{4.f, {EMark::Garage, 3.f, 5.f, 1.4f}, {EMark::Garage, 2.2f, 4.f, 1.5f}, {EMark::Garage, 0.f, 0.f, 1.2f}, 46.f, true}, {5.f, {EMark::Car, -2.4f, -3.8f, 1.6f}, {EMark::Car, -1.6f, -3.2f, 1.4f}, {EMark::Car, 0.f, -1.5f, 0.9f}, 42.f}}, 2},
+	{"the garage grows", "", {{2.5f, {EMark::Garage, 3.f, 5.f, 1.4f}, {EMark::Garage, 2.2f, 4.f, 1.5f}, {EMark::Garage, 0.f, 0.f, 1.2f}, 46.f, true}, {3.5f, {EMark::Garage, -3.f, 5.f, 1.6f}, {EMark::Garage, -2.2f, 4.2f, 1.8f}, {EMark::Garage, 0.f, 0.f, 1.3f}, 50.f}}, 2}}; // the last one: first shots, HOME fits them to what is new
 static_assert(sizeof(ScenePlans) / sizeof(ScenePlans[0]) == size_t(EScene::Count));
 
 // ---- where a mark is, and a place for the eye ----
@@ -55,6 +56,7 @@ struct FilmMoment { // what is going on around him
 			case EScene::SafeOpens: case EScene::FirstSquad: return !bSuspicious && !bSeenNear && !bHurt && HitAgo > 3.f;
 			case EScene::LastDoor: return !bHurt && HitAgo > 1.f;
 			case EScene::HomeWithLoot: return true;
+			case EScene::HomeGrows: return bFoot && !bWanted && !bHurt;
 			default: return false;
 		}
 	}

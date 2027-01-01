@@ -122,6 +122,7 @@ public:
 	bool Still(EGoal G) const;                    // that can still be done
 	EGoal SignIs = EGoal::None; Pt SignAt; float SignFrom = -99.f;
 	const GunDef& Gun() const { return Def(Me.Gun[Me.Slot]); }
+	GearShow ShowGear() const { GearShow S; for (int K = 0; K < FitSlots; ++K) S.Fit[K] = float(Setup.Fits[Me.Slot & 1].Kind[K]); S.Vest = float(int(Setup.Vest)); return S; }
 	bool CarHere() const { return Car == ECarState::Here && CarIn <= 0.f; }
 	void EachBody(const std::function<void(const Body&)>& F) const; // watchmen, police, crew, people; not the player
 	void EachThing(const std::function<void(int Id, EThing Kind, Pt At, float Z, float Yaw, float State)>& F) const;
@@ -197,7 +198,7 @@ private:
 	Pt Landing(float Far) const;
 	LootBag* FindBag(int Id) { for (LootBag& B : Bags) if (B.Id == Id) return &B; return nullptr; }
 	int NewBag(EBag K, Pt At);
-	float FireRay(const Ray& R, int Who, float Damage, float HeadDamage, const GunDef& G);
+	float FireRay(const Ray& R, int Who, float Damage, float HeadDamage, const GunDef& G, EGun Kind); // Kind: which gun it is, for the Shot cue. G may be a fitted copy
 	// police, NRJobPolice.h
 	void StepPolice(float Dt);
 	void StepWaves(float Dt);

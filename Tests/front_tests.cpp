@@ -87,7 +87,7 @@ static void Pause() { // in a pause they leave him alone, but whoever starts get
 }
 
 static void Bottles() { // the bottles on a gasser's back reach up beside his neck: a hit there from behind bursts them, from in front it does not
-	for (const float Z : {1.2f, 1.55f, 1.64f}) for (const bool bBehind : {true, false}) { auto J = Start(3, EHardness::Normal, {1.9f, 7.8f}); Cop C; C.Id = J->NewId(); C.Kind = EKind::Gasser; C.At = {1.9f, 3.f}; C.Face = {0.f, bBehind ? -1.f : 1.f}; C.Health = 500.f; J->Cops.push_back(C); Ray R; R.From = {2.02f, 6.f}; R.Dir = {0.f, -1.f}; R.Z = Z; R.Rise = 0.f; J->FireRay(R, 0, 20.f, 40.f, Guns[0]); int N = 0; for (const auto& Q : J->Cues) N += Q.What == EJobCue::TankBurst; T(N == int(bBehind)); }
+	for (const float Z : {1.2f, 1.55f, 1.64f}) for (const bool bBehind : {true, false}) { auto J = Start(3, EHardness::Normal, {1.9f, 7.8f}); Cop C; C.Id = J->NewId(); C.Kind = EKind::Gasser; C.At = {1.9f, 3.f}; C.Face = {0.f, bBehind ? -1.f : 1.f}; C.Health = 500.f; J->Cops.push_back(C); Ray R; R.From = {2.02f, 6.f}; R.Dir = {0.f, -1.f}; R.Z = Z; R.Rise = 0.f; J->FireRay(R, 0, 20.f, 40.f, Guns[0], EGun::Alderman); int N = 0; for (const auto& Q : J->Cues) N += Q.What == EJobCue::TankBurst; T(N == int(bBehind)); }
 }
 static Cop& Aims(Job& J, float Far, EKind Kind = EKind::Patrolman) { J.Cops.clear(); Cop& C = J.AddCop(Kind, J.Me.At + Pt{Far, 0.f}, 0); C.Face = {-1.f, 0.f}; C.Goal = C.At; C.Duty = EDuty::None; return C; }
 static void Again() { // who has lost him needs his moment again before he fires, however long he had him before

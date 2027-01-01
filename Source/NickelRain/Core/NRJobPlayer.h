@@ -108,7 +108,7 @@ inline void WalkHero(Hero& M, const World& W, const MoveTune& T, const WalkWish&
 	M.Slide = G.Sliding() ? std::clamp(1.f - G.SlideLeft / G.SlideAll, 0.001f, 1.f) : 0.f; M.Climb = G.Climbing() ? std::clamp(G.ClimbFor / G.ClimbAll, 0.001f, 1.f) : 0.f; M.ClimbH = G.Climbing() ? G.Top - G.Z0 : 0.f; M.bCrouched = G.bLow && !M.bDown; M.bSprinting = G.bRun && G.Held < 0.25f;
 }
 
-inline Job::Job(const JobSetup& S) : Setup(S), T(JobTune::For(S.Level)), H(S.Seed, S.Level, S.Bag, S.Counters), W(H.Map, S.bGray), Rng(S.Seed + 5u) {
+inline Job::Job(const JobSetup& S) : Setup(S), T(JobTune::ForRank(S.Level, S.Rank)), H(S.Seed, S.Level, S.Bag, S.Counters), W(H.Map, S.bGray), Rng(S.Seed + 5u) {
 	H.bJob = true; Cues.reserve(400); Cops.reserve(48); Civs.reserve(16); Queue.reserve(48); Words.reserve(32); Bags.reserve(12); Drops.reserve(24); Gas.reserve(16);
 	if (S.Tricks & SteelLining) T.Armour += 20.f;
 	if (S.Tricks & SpareRope) { T.Ropes += 4; T.TieTime = 1.f; }
@@ -421,12 +421,12 @@ inline void Job::Shoot() {
 	Hero& M = Me; const GunDef& G = Gun(); --M.Mag[M.Slot]; M.FireIn = std::min(0.f, M.FireIn) + 1.f / G.Rate; if (M.Go.ShotAgo > 0.4f) M.Go.Shot = 0; M.Go.ShotAgo = 0.f; ++Result.Shots;
 	if (Quietly() && !bFree) GoLoud(1);
 	bool bHit = false; const float Yaw = M.Yaw + M.RecoilYaw, Pitch = M.Pitch + M.RecoilPitch;
-	for (int K = 0; K < G.Pellets; ++K) { const float A = Rng.In(0.f, 6.2832f), R = M.Spread * std::sqrt(Rng.Unit()); const float Was_ = DamageMine; FireRay(RayAt(M.bInCar ? M.At + Heading(M.Yaw) * 2.7f : EyeOf(M), EyeOfMe() - 0.06f, Yaw + R * std::cos(A), Pitch + R * std::sin(A)), 0, G.Body, G.Head, G); bHit |= DamageMine > Was_; }
+	for (int K = 0; K < G.Pellets; ++K) { const float A = Rng.In(0.f, 6.2832f), R = M.Spread * std::sqrt(Rng.Unit()); const float Was_ = DamageMine; FireRay(RayAt(M.bInCar ? M.At + Heading(M.Yaw) * 2.7f : EyeOf(M), EyeOfMe() - 0.06f, Yaw + R * std::cos(A), Pitch + R * std::sin(A)), 0, G.Body, G.Head, G, M.Gun[M.Slot]); bHit |= DamageMine > Was_; }
 	Result.Hits += bHit; const float* Path = KickPath[M.Go.Shot++ % int(std::size(KickPath))]; const float Hold = (1.f - 0.25f * M.Go.Aim) * (1.f - 0.15f * M.Go.Posture(T.Move.Eye, T.Move.EyeLow));
 	M.RecoilPitch += G.KickPitch * Hold * (0.8f * Path[0] + 0.2f * Rng.In(0.f, 2.f)); M.RecoilYaw += G.KickYaw * Hold * (1.6f * Path[1] + 0.2f * Rng.In(-1.f, 1.f)); M.Spread = std::min(G.SpreadMax, M.Spread + G.SpreadShot); Ears(M.At, G.Loud, 0);
 }
 // One bullet from anybody. Thieves hit police and careless civilians, police hit thieves. Returns how far it went in metres.
-inline float Job::FireRay(const Ray& R, int Who, float Damage, float HeadDamage, const GunDef& G) {
+inline float Job::FireRay(const Ray& R, int Who, float Damage, float HeadDamage, const GunDef& G, EGun Kind) {
 	const float Max = G.Far * 1.4f; const bool bThief = Who < 1 || (Who >= 100 && Who < 200); RayHit Best; Cop* C = nullptr; Civ* V = nullptr; int Thief = -1;
 	if (bThief) {
 		for (Cop& Q : Cops) if (Q.bUp && !Q.bLeft && !Q.bTied && Q.Task != ECop::Leave) { RayHit K = HitPerson(R, Q.At, Q.Z, Q.Tall()); if (Q.Kind == EKind::Gasser && (R.Dir.X * Q.Face.X + R.Dir.Y * Q.Face.Y) > 0.2f) { if (K.Part == EPart::Body) K.Part = EPart::Tank; else if (const RayHit B = HitTank(R, Q.At, Q.Z); B.Part != EPart::None) K = B; } if (K.Part != EPart::None && K.Along < Best.Along && K.Along < Max) { Best = K; C = &Q; } }
@@ -436,7 +436,7 @@ inline float Job::FireRay(const Ray& R, int Who, float Damage, float HeadDamage,
 	}
 	float Go = Best.Part != EPart::None ? Best.Along : Max; if (R.Rise < -1e-3f) Go = std::min(Go, R.Z / -R.Rise);
 	const Pt To = R.From + R.Dir * Go; const float ZT = R.Z + R.Rise * Go, K = std::min(W.Reach(R.From, R.Z, To, ZT), W.Ajar(R.From, R.Z, To, ZT)), Far = Go * K; const Pt End = R.From + R.Dir * Far; const float ZE = R.Z + R.Rise * Far; const bool bLands = Best.Part != EPart::None && Go == Best.Along && (K > 0.995f || (Thief == 0 && Me.bInCar && End.Dist(Me.At) < 2.9f));
-	Say(EJobCue::Shot, Who, R.From, R.Z, float(int(&G - Guns)), End, ZE);
+	Say(EJobCue::Shot, Who, R.From, R.Z, float(int(Kind)), End, ZE);
 	if (!bLands) { if (Go * K < Max * 0.99f) Say(EJobCue::HitWall, Who, End, ZE);
 		if (!bThief && ThiefUp(0)) if (const float D = SegmentDistance(Me.At, R.From, End); D < 0.9f) Say(EJobCue::NearMiss, Who, End, ZE, D);
 		if (bThief) for (Cop& Q : Cops) if (Fights(Q) && SegmentDistance(Q.At, R.From, End) < 0.8f) Q.Pin = std::min(1.4f, Q.Pin + 0.25f); // bullets close by keep heads down

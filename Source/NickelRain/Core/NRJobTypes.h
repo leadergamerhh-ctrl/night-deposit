@@ -3,6 +3,7 @@
 #include "NRCrew.h"
 #include "NRHeist.h"
 #include "NRJobTune.h"
+#include "NRMoney.h"
 #include <string>
 
 namespace nr {
@@ -18,8 +19,6 @@ enum class EDo : uint8_t { None, MaskOn, MaskOff, PryBack, Skylight, Grate, Smas
 enum ETrick : uint32_t { SoftSoles = 1, SteelLining = 2, QuickHands = 4, MuleStraps = 8, OiledBit = 16, SpareRope = 32, OldFriend = 64, SecondWind = 128 };
 constexpr const char* TrickNames[] = {"Soft soles", "Steel lining", "Quick hands", "Mule straps", "Oiled bit", "Spare rope", "Old friend", "Second wind"};
 constexpr const char* TrickNotes[] = {"Your steps are a third quieter.", "20 more armour.", "Reload and switch guns a quarter faster.", "Bags slow you down half as much.", "The drill is 15 % faster and jams once less.", "Four more ropes, and tying takes a second.", "Augie brings the car 25 seconds sooner.", "Once in each job you get back up by yourself."};
-constexpr int TrickPrices[] = {150, 300, 250, 250, 350, 150, 300, 400};
-constexpr int GunPrices[] = {0, 0, 350, 500};
 
 enum EButton : uint32_t { BtnFire = 1, BtnAim = 2, BtnSprint = 4, BtnCrouch = 8, BtnUse = 16, BtnReload = 32, BtnShout = 64, BtnThrow = 128, BtnMask = 256, BtnMelee = 512, BtnDeploy = 1024, BtnGadget = 2048 };
 
@@ -40,7 +39,8 @@ enum EButton : uint32_t { BtnFire = 1, BtnAim = 2, BtnSprint = 4, BtnCrouch = 8,
 	X(StreetSees) X(StreetAlarm) X(GoesLoud) X(ShopCloses) X(StaffOnly) X(CrewSays) \
 	X(AmmoTaken) X(BagUsed) X(CrateUsed) X(Deployed) X(ShutterUp) X(BatteryCut) X(FrontSmashed) X(JobPaid) X(JobLost) \
 	X(PhoneRings) X(PhoneTaken) X(SpecialComes) X(WaveBroken) X(PushStarts) X(PushLull) X(Courage) X(CarCalled) X(OutOfCar) X(Slide) X(Climb) X(Land) X(StoodUp) \
-	X(StaffAlarm) X(WayBlocked) X(WayClear) X(CarFar) X(SquadTurns) X(SpecialActs) X(NotByDay)
+	X(StaffAlarm) X(WayBlocked) X(WayClear) X(CarFar) X(SquadTurns) X(SpecialActs) X(NotByDay) \
+	X(BribeWorks) X(SkillWorks)
 #define X(N) N,
 enum class EJobCue : int { NR_JOB_CUES(X) Count };
 #undef X
@@ -61,6 +61,7 @@ struct JobCue { EJobCue What; int Who = 0; Pt At; float Z = 0.f; Pt To; float ZT
 struct JobInput { float MoveX = 0.f, MoveY = 0.f, Yaw = 0.f, Pitch = 0.f; uint32_t Buttons = 0; }; // MoveX right, MoveY forward, -1..1; see Heading() for yaw
 struct JobOffer { EDo Do = EDo::None; int With = 0; float Seconds = 0.f; Pt At; };              // hold use for Seconds; 0 means at once
 
+enum class EBeginAt : uint8_t { Usual, Skylight, Alley }; // where a job begins
 struct JobSetup {
 	uint32_t Seed = 1;
 	EHardness Level = EHardness::Normal;
@@ -74,6 +75,11 @@ struct JobSetup {
 	bool bVisit = false;           // by day: he comes as a customer. No mask, no gun, nothing to rob
 	bool bKeepStreetEmpty = false; // true when NRDrive.h supplies the passers-by
 	bool bLoudStart = false;       // the loud plan: he stands in front of the shut shop, and behind the door the clerk still serves the last customers. OpenFor does not count. Whoever starts a loud job, the game or a test, sets this and nothing else
+	// phase 4, step 2. Whoever starts a job may fill these now. So far only Rank, Fits and Vest are read, and only to hand them on; HEIST makes them work
+	EGun Gun2 = EGun::Alderman; Fit Fits[2]; // the second hand, and what is on both guns. Gun2 equal to Gun: that hand is empty
+	int Rank = 0;                  // his rank 1 to 10 for JobTune::ForRank, 0: as if there were none
+	EVest Vest = EVest::None; uint32_t DrillParts = 0; bool bBigBag = false; // what he wears, bits of EDrillPart, the bigger doctor's bag
+	int Skill[3] = {}; EBribe Bribe = EBribe::None; EBeginAt From = EBeginAt::Usual; // Skill: Dot, Sal, Augie, 0 none, 1 from bond 30, 2 from bond 70
 };
 
 struct LootBag { int Id = 0; EBag Kind = EBag::Cash; Pt At, To; float Z = 0.f, Fly = 0.f, FlyTotal = 1.f, Yaw = 0.f; int By = -2; bool bLoaded = false; }; // By: -2 on the floor, -1 the player, 0 to 2 a crew member
