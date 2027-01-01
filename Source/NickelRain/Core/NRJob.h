@@ -93,7 +93,10 @@ public:
 	void SetGetaway(Pt CarNow, float Yaw) { CarAt = CarNow; CarYaw = Yaw; if (Me.bInCar) Me.At = CarNow; for (Mate& M : Crew) if (M.Task == EMate::InCar) M.At = CarNow; }
 	void ReachHideout(float LootKept = 1.f);      // pays out
 	int ChaseHeat() const { return !Result.bLoud ? 0 : Result.Broken > 0 ? 2 : 3; } // how hot the way home begins: who has beaten back a wave has fewer of them behind him
-	void GetawayLost() { if (Stage == EJobStage::Getaway) Lose(ELoss::OnTheWay); } // caught on the way
+	float LateCars() const { return T.LateEach * float(std::min(3, Result.Broken)); } // the first police car is there at once, the second so many seconds after it: the men he has beaten are not back on their feet yet
+	void GetawayLost(float Kept = 0.f) { if (Stage == EJobStage::Getaway) Lose(ELoss::OnTheWay, Kept); } // caught on the way. Kept: the part of the loot that his partners brought home without him
+	float Danger() const { return T.PayScale * T.WavePay * std::min(T.WavePayMost, float(Result.Broken)); } // danger money: a sum for every wave beaten back, paid with the loot, and like the loot a quarter of it is his
+	int Aboard() const { int N = 0; for (const Mate& M : Crew) N += M.Task == EMate::InCar; return N; } // partners who sit in the car
 
 	// ---- for the view ----
 	JobOffer Nearby() const;
@@ -178,7 +181,7 @@ private:
 	void Around(float D); float Press = 0.f; // how long he has leaned on a friend or a customer who stands in his way
 	static void TurnTo(Body& B, Pt Dir, float Step);
 	bool Quietly() const { return Stage == EJobStage::Quiet || Stage == EJobStage::Look; }
-	void Lose(ELoss Why); ELoss Reason() const; ELoss FellTo = ELoss::NobodyUp; int HitBy = 0; // Reason: why nobody can go on. FellTo: what brought him down last. HitBy: who hit him last, -2 the gas
+	void Lose(ELoss Why, float Kept = 0.f); ELoss Reason() const; ELoss FellTo = ELoss::NobodyUp; int HitBy = 0; // Reason: why nobody can go on. FellTo: what brought him down last. HitBy: who hit him last, -2 the gas
 	void Ears(Pt At, float Loud, int Who);
 	// player, NRJobPlayer.h
 	void StepMe(float Dt);

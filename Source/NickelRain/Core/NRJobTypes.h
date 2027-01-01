@@ -124,9 +124,9 @@ static_assert(sizeof(Losses) / sizeof(Losses[0]) == size_t(ELoss::Count));
 struct JobResult {
 	EJobStage Stage = EJobStage::Look; ELoss Why = ELoss::None;
 	bool bLoud = false, bPage = false, bAllHome = true;
-	int Bags = 0, Gross = 0, Penalty = 0, Share = 0, Left = 0; int Lost = 0; // Bags: those that came home, on a lost job those in the car. Lost: loaded, but left in another car or thrown away on the way. Share: the player's part in dollars. Left: crew members left behind
+	int Bags = 0, Gross = 0, Penalty = 0, Share = 0, Left = 0; int Lost = 0, Sent = 0; // Sent: he was caught on the way, but his partners brought so many bags home; he gets his share of them. The page was on him. Bags: those that came home, on a lost job those in the car. Lost: loaded, but left in another car or thrown away on the way. Share: the player's part in dollars. Left: crew members left behind
 	int Broken = 0, CopsDown = 0, ByCrew = 0, Downs = 0, CivHurt = 0, Hostages = 0, Waves = 0, Shots = 0, Hits = 0, Heads = 0;
-	float Seconds = 0.f, CrewDamage = 0.f;                     // CrewDamage: their part of all damage done to the police, 0..1
+	float Seconds = 0.f, CrewDamage = 0.f, Danger = 0.f; // Danger: how many dollars of his share are danger money for the waves he has beaten back. CrewDamage: their part of all damage done to the police, 0..1
 	std::set<EFact> Seen;                                       // what the survivors will tell
 };
 

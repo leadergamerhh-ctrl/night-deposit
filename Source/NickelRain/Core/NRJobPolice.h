@@ -87,7 +87,7 @@ inline void Job::Fell(const Cop& C, int By) {
 }
 inline void Job::EndWave(bool bBroken) {
 	Phase = EWave::Pause; Result.Waves = Wave; Result.Broken += bBroken; PhaseLeft = T.Pause + T.HostagePause * float(std::min(T.HostagesCount, Hostages())); /* who breaks a wave is paid for it (Pay) and has the next one sooner, he does not wait longer */ PauseLong = PhaseLeft; Queue.clear(); TradesLeft = T.TradesEach; PhoneIn = T.PhoneAfter;
-	Say(EJobCue::WaveEnd, Wave, jobmap::FrontOut, 1.2f, bBroken ? 1.f : 0.f); if (bBroken) Say(EJobCue::WaveBroken, Wave, jobmap::FrontOut); Line(0, bBroken ? ELine::TheyBreak : ELine::TheyRest, 0.f);
+	Say(EJobCue::WaveEnd, Wave, jobmap::FrontOut, 1.2f, bBroken ? 1.f : 0.f); if (bBroken) Say(EJobCue::WaveBroken, Wave, jobmap::FrontOut, 1.2f, Danger() / 4.f); Line(0, bBroken ? ELine::TheyBreak : ELine::TheyRest, 0.f);
 	Siege.Withdraw(*this);
 }
 // One hostage walks out. A partner under arrest comes back for it, or the police wait longer.

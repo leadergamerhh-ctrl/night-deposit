@@ -582,3 +582,30 @@ The third testers found a loud job in which nobody could be taken hostage, a thi
 - Partners are arrested often, and about three in ten come back by a trade on normal.
 - The second and third night on normal stands close to its limit (38.9, limit 35). For it the plate on the safe costs 1.06 times the time now (1.15), the steel shutter 7 s (9), and in a loud start the sergeant comes from the corner.
 - Test players are not people. How waves, marksman and the two men who step out feel nobody has judged.
+
+### Phase 4, step 1: loud play pays (2027-01-01)
+Over whole nights the loud plans earned less than the quiet one, because the way home took everything from half of those who had got out. Nothing about the hunt itself was changed. **Nothing of it has run in Unreal.**
+
+| Dollars a night, failures included, before / after | quiet | loud | greedy | mixed |
+|---|---|---|---|---|
+| Normal, tester's driver, 80 nights a plan | 448 / 454 | 302 / **711** | 455 / **885** | 213 / 522 |
+| Normal, builders' driver, 80 | 436 / 447 | 397 / **669** | 705 / **956** | 418 / 736 |
+| Easy, tester's driver, 40, only after | 469 | 369 | 728 | 496 |
+| Easy, builders', 40, only after | 393 | 580 | 922 | 396 |
+| Hard, tester's, 40, only after | 924 | 549 | 535 | 497 |
+| Hard, builders', 40, only after | 826 | 1157 | 1313 | 909 |
+
+**What changed**
+- **Danger money** instead of a percentage nobody was told about: a fixed sum for each wave beaten back, three at most (`WavePay`: 1000 dollars on normal, 700 easy, 1500 hard; a quarter is his). A fixed sum helps the plain loud job more than the greedy one. Screen and newspaper name it.
+- **The second police car comes later:** 12 s for each wave beaten, three at most (`LateEach`). The first is there at once.
+- **Partners count.** They fire from the windows only while they sit there, more of them more often, and hit harder (`CrewPause`, `CrewHurt`). Before, somebody fired although all three were under arrest. When the car is lost every man runs with two bags, and an arrest costs only what he carries himself: he is paid for the bags of his partners, at half price without the page.
+
+**The car that stood with the gas down** (seen in Unreal): it was the test driver, not the street. His nose was against a wall or a parked car and he backed up too short, always to the same side. In `Tests/drive_bot.h` he now backs up longer and not to the same side twice. 30 loud nights, 15 rides: 21.4 s a ride with the gas down and under 3 m/s before, 13.1 s after, ride 76 and 45 s; quiet 8.4 and 6.9 s. Some of it is left at the back gate of the hideout (-72, 27) and the corner at (-36, 34). It is not why loud nights did not pay: with a driver who stood still less, the old rules still lost half of the loud rides.
+
+**Test:** `Tests/night_sim.cpp`, whole nights through the steps of the game; `--limits` is part of `LIMITS=1`.
+
+On normal, 40 nights a plan from seed 90000, a loud and a greedy night together pay 1.01 times two quiet ones (at least 1.0) and 65 % get home; the old rules fail there with 0.47 and 43 %. That range is an unlucky one for getting out of the shop (48 and 45 %), so it holds only just.
+
+**Checks, run here:** `Tests/run.sh` all passed (`foot_tests` 513, with new ones for the bags, the danger money and the windows; the programs with the test driver once more after its last change), `trial_check` 10,447 (path written anew), `game_check` 27,567 with no difference to `bridge_job.cpp`, screen 13,469. **Not run to the end:** `LIMITS=1` for `job_sim` and `hunt_sim`, `night_sim --limits` on easy and hard, the sound check.
+
+**Open:** on hard, and on easy for the plain loud plan, the tester's driver still earns less loud than quiet (549 against 924, 369 against 469), the builders' driver more; 40 nights are too few to tell. Home from a loud job on normal is at the upper edge of the aim (65 to 80 %), with the builders' driver 95 %. Loud on the second and third night was not touched.
