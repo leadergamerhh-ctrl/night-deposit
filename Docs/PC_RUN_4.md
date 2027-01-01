@@ -1066,23 +1066,47 @@ Picture: `pc_pictures/s37_last_guns.jpg`.
 
 ## The cafe at night (2027-01-01, 6:20 to 6:35)
 
-- **Guests:** three in the evening: a man at the counter, a couple in the booth by the window. One in the forenoon, five at noon, one after 22:30, nobody once it is shut. Seen at 12:30, 21:30 and 23:20. Who sits there is settled while he is further than 36 m away.
+- **Guests:** three in the evening: a man at the counter, a couple in the booth by the window. One in the forenoon, five at noon, one late at night. Who sits there is settled while he is further than 36 m away.
 - **A waitress** with a white apron. She does what the rules of the till say: "Nobody is looking" and she stands at the urn with her back to him, "Eyes on you" and she looks over the counter. So he sees it now and need not read it.
 - Masked and with a gun in the room: all of them put their hands up. They calm down as soon as he puts it away or leaves.
 - **The neon sign** said CAPER. All texts of the game say Comet, so the sign does too.
-- Only a picture (`NRPeopleCafe.h`), no people of the rules: he can walk through them, they cannot be hit, they call nobody. Not during a job.
+- Only a picture (`NRPeopleRooms.h`), no people of the rules: he can walk through them, they cannot be hit, they call nobody. Not during a job.
 
 Picture: `pc_pictures/s38_cafe.jpg`.
 
 **For the Creative engineer:**
 
 - **The lamp before the door of the bank is not moved.** It comes from the loop over `segments()` in `Art/district.py` and stands at (88.54, -17.06), the middle of the bank is x 89.44. The rules know it as solid, so I cannot move it in the picture alone, and the list says not to change `district.py` yet. Please take it along with the split: in that loop go on while `abs(lx - (C[1] - 9.5)) < 6 and abs(ly - (S[1] + 3.14)) < 1`. I then build the town again.
-- The cafe shuts at 23:00 in `StoreHours`, but its door and sign say OPEN ALL NIGHT. After 23:00 it stands open, lit and empty. Either hours around the clock or I make a closed cafe.
-- "Nobody is looking" and "Eyes on you" also come after 23:00, when there is nobody.
 
 **Tests after all of this:** 16 ran, 15 clean, the known warning, 0 failed. `NRHandsCheck`: 183,429 right, 0 wrong, with 14 guns. `trial_check`: 10,447 passed, 0 failed. `view_shapes.py check`: right. `game_check` was not run again; nothing solid changed.
 
-## Where I stopped (2027-01-01, 6:37 Eastern)
+## Round on my own parts: the small robberies can be seen and understood (2027-01-01, 6:35 to 7:05)
+
+Looked at in the free walk at 19:30: hotel and newsstand. **The three weakest things:**
+
+1. **Hotel and newsstand were as empty as the cafe had been.** Now a clerk in a red suit stands at the desk, one or two men read the paper in the armchairs, and a man stands in each newsstand.
+2. **Nothing said that the small robberies exist.** At the till, the desk, the newsstand, the truck and the telephone no word and no key stood on the screen. Now: "Empty the till" with its ring, or "The till. Wait until she turns her back" while somebody looks.
+3. **"Nobody is looking" came in the hotel and meant the cafe next door.** Each place has its own words now ("The waitress turns her back", "The clerk leaves his desk"), and only within 6 m, the truck 11 m. The hotel tells it everywhere, because one telephones from the street.
+
+**Seen in one go, 21:30:** telephone, the clerk walks round his desk to the elevator and is gone, the cash drawer, "Easy money $90", and he stands at the desk again. Then the cafe and the newsstand with their words. **Not seen:** the till and the newsstand emptied to the end, the newsagent with a customer, the truck.
+
+**The cafe is open all night now**, as its sign says: waitress and newsagent are there whenever the store is open or the rules let him rob it, so only between five and six nobody. One guest until two. (This replaces what the part above says about closing time.)
+
+**A cash register** stands on the end of the counter. `check_solid` found that whoever climbs over the counter there went through it with his eye. It is let into the counter now: ALL PASSED.
+
+**Still weak:** at the thigh of some guests on the stools a small piece of leg shows through the coat.
+
+**Tests:** 16 ran, 15 clean, the known warning, 0 failed. `check_solid`: all passed. `check_ways`, `view_shapes.py check`: right. `trial_check` and `game_check` were not run again.
+
+Picture: `pc_pictures/s39_small_jobs.jpg`.
+
+**For the Creative engineer:**
+
+- **From the open front of the phone booth he can not telephone.** `Drive::SmallScores` and `Hidden` measure 1.7 m to (8.9, -2.0), which is behind the booth. The booth stops him in front at 1.75 m. It works from the side and from behind. 2.3 m would do, or the place at (8.9, -3.6).
+- After a robbery `bEyes` stays as it was until the store is ready again, up to seven minutes. In the picture I bring them back after nine seconds.
+- `StoreHours`: cafe until 23:00 and newsstand until 20:00, but both can be robbed until five with somebody's eyes on him. I put people there. If you want them shut at night, the robbery there needs no eyes.
+
+## Where I stopped (2027-01-01, 7:06 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

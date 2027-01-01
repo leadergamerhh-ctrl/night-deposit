@@ -185,6 +185,9 @@ def town(d, meshes):
     for p in d["props"]:
         out.append(put(new(p["n"]), p["x"], p["y"], p["z"], p["yaw"], p.get("sx", 1), **({"j": p["j"]} if "j" in p else {})))
     out += [n for n in nooks() if n["n"] in meshes]
+    cafe = next((b for b in d["buildings"] if b.get("id") == "cafe"), None)
+    if cafe and "SM_CashRegister" in meshes:  # the till of the small robbery, on the end of the counter next to the door; she works it from behind
+        out.append(put("SM_CashRegister", cafe["x"] - .46, cafe["y"] + 2.30, .91, 180, move=None))  # let into the counter: whoever climbs over it passes with his eye at 1.5
     if "home" in d:  # with tags: what the game shows and hides in the garage. They stand alone, never in a group
         out += home_things({"meshes": meshes}, always=True)
     return out

@@ -23,6 +23,8 @@ constexpr const char* WaveNotes[] = {"", "Shotguns come close. Keep your distanc
 constexpr const char* LoudWhy[] = {"They saw you", "They heard the shot", "The clock gave you away", "Through the front door", "The street called it in"};
 enum class ETip : uint8_t { Mask, Shoot, Order, Shout, Bag, Kit, Drive, Map, Nerve, Count };
 constexpr const char* Tips[] = {"{mask} Hold to pull the mask on. The job starts there", "{aim} Aim for a steady shot", "{order} Look at something, press once: your crew understands. Hold for more orders", "{shout} Shout: people get down, and beaten officers give up", "{bag} Throw the bag, best into the car", "{kit} Set down your kit for everybody", "{jump} Handbrake: swing the tail round", "{map} Hold for the map", "Every officer who falls fills the bar. When it is full, they run"};
+constexpr const char* EyesWords[4][2] = {{"The waitress turns her back", "The waitress looks up"}, {"The clerk leaves his desk", "The clerk comes back"}, {"He is busy with somebody", "He looks up again"}, {"The driver walks away", "The driver comes back"}}; // away, back
+constexpr const char* TillTake[4] = {"Empty the till", "Empty the cash drawer", "Take the money box", "Take goods from the truck"}, *TillWatched[4] = {"The till. Wait until she turns her back", "The cash drawer. The clerk must leave first", "The money box. Wait until he serves somebody", ""};
 constexpr const char* ScoreNames[4] = {"Caf\xC3\xA9 till", "Hotel desk", "Newsstand", "Delivery truck"};
 
 // ---- what is said when no recorded voice brings its own words ----
