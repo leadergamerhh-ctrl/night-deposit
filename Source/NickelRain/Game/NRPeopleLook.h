@@ -45,7 +45,7 @@ inline Clothes DressOf(const nrg::Person& P, bool bTankGone = false) {
 	default: if (!P.bWalker && P.Id == HotelClerk) { C.Figure = EFigure::Suit; C.Row = RowOf("Porter", 0); C.Scale = 1.01f; C.bHat = false; break; }
 		if (!P.bWalker && P.Id >= FirstNewsman && P.Id < FirstNewsman + 2) { C.Figure = EFigure::Trench; C.Row = RowOf("Trench", P.Id == FirstNewsman ? 11 : 6); C.Scale = .965f; break; }
 		if (P.Id == 400 && !P.bWalker) { C.Figure = EFigure::Suit; C.Row = RowOf("Clerk", 0); C.Scale = .97f; C.bHat = false; break; } // he works here: no hat
-		if (const int K = P.Id - nrt::FirstKeeper; !P.bWalker && K >= 0 && K < nrt::StoreCount) { C.Figure = K == 1 ? EFigure::Trench : EFigure::Suit; C.Row = K == 0 ? RowOf("Clerk", 0) : K == 1 ? RowOf("Trench", 5) : RowOf("Suit", 11); C.Scale = K == 2 ? 1.04f : K == 1 ? 1.f : .96f; C.bHat = K > 0; break; }
+		if (const int K = P.Id - nrt::FirstKeeper; !P.bWalker && K >= 0 && K < nrt::StoreCount) { C.Figure = K == 1 ? EFigure::Trench : EFigure::Suit; C.Row = K == 0 ? RowOf("Clerk", 0) : K == 1 ? RowOf("Trench", 5) : RowOf("Borrowed", 1); C.Scale = K == 2 ? 1.04f : K == 1 ? 1.f : .96f; C.bHat = K == 1; if (K == 2) { Wear(EPiece::Flat); Wear(EPiece::Bib); } break; } // the scrap dealer: overalls and a flat cap
 		C.Figure = (N & 3u) < 2u ? EFigure::Suit : EFigure::Trench; C.Row = RowOf(C.Figure == EFigure::Suit ? "Suit" : "Trench", N >> 3); C.Scale = Tall; break; }
 	return C;
 }

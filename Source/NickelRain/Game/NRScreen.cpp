@@ -386,6 +386,7 @@ static FAutoConsoleCommand GoFrail(TEXT("nr.Frail"), TEXT("on or off: every hit 
 static float TryText = 0.f; // nr.Text 1.6: the size of the words on the screen for this run, 0 as the options say
 static FAutoConsoleCommand GoText(TEXT("nr.Text"), TEXT("size of the words, 0.8 to 1.6"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryText = A.Num() ? FCString::Atof(*A[0]) : 0.f; }));
 static FString PressIt; // nr.Press options: as if this line or button of the menu had been clicked (options, tab.Play, main, again ...), nr.Press pause: the pause
+static FAutoConsoleCommand GoDesk(TEXT("nr.Desk"), TEXT("guns, tools, or shut: the page of a counter with goods to look at; then: row number, page number"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("desk ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoPress(TEXT("nr.Press"), TEXT("name of a button of the menu, or pause"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { PressIt = FString::Join(A, TEXT(" ")); }));
 #endif
 
@@ -408,6 +409,10 @@ void ANRScreen::Show(const nrg::Moment& M)
 			const float K = FMath::Clamp(M.Dt / Turning, 0.f, 1.f), Off = FMath::FindDeltaAngleRadians(G.View.Yaw, Out);
 			G.View.Face(G.View.Yaw + Off * K, G.View.Pitch * (1.f - K)); Turning -= M.Dt;
 		}
+	}
+	{ // the page of a counter stands at the right: he turns his head a little, so that the man behind it stays in sight
+		static float Turned = 0.f; const float Aim = W.Desk.bOn ? -.40f : 0.f, Step = FMath::Clamp(Aim - Turned, -2.2f * M.Dt, 2.2f * M.Dt);
+		if (Step != 0.f) { Turned += Step; G.View.Face(G.View.Yaw + Step, G.View.Pitch); }
 	}
 #if !UE_BUILD_SHIPPING
 	int32 Lost = -1; // -nrnews=2 with -nrstart=board: the paper after a loud night with so many bags lost, only to look at. Nothing of it is saved
@@ -438,6 +443,17 @@ void ANRScreen::Show(const nrg::Moment& M)
 		const nr::Drive& D = *G.World.Streets();
 		nr::Pt At{N(1), N(2)}, To = At + nr::Pt{0.f, 5.f};
 		const bool bNook = L[0] == TEXT("nook");
+		if (L[0] == TEXT("desk"))
+		{
+			const FString Word = L.IsValidIndex(1) ? L[1] : TEXT("guns");
+			nrs::Counter& C = W.Desk;
+			if (Word == TEXT("shut")) C.bOn = false;
+			else if (Word == TEXT("row")) { C.Row = FMath::Clamp(int32(N(2)), 0, int32(C.List.size()) - 1); if (C.bOn && !C.List.empty() && !C.List[size_t(C.Row)].Takes()) W.Shop.Dud(); }
+			else if (Word == TEXT("page")) C.Page = FMath::Clamp(int32(N(2)), 0, int32(C.Pages.size()) - 1);
+			else C = nrs::Sample(TCHAR_TO_UTF8(*Word));
+			UE_LOG(LogNRScreen, Display, TEXT("NR_DESK %s, %d goods"), *Word, int32(C.List.size()));
+			return;
+		}
 		if (bNook || L[0] == TEXT("spot"))
 		{
 			const nr::Nook& Q = nr::Nooks[FMath::Clamp(int32(N(1)), 0, nr::NookCount - 1)]; const nr::Pt Is = bNook ? nr::Pt{Q.X, Q.Y} : nr::Pt{N(1), N(2)}; float Best = 0.f; At = Is;

@@ -2372,7 +2372,7 @@
   },
   "SM_House_Cafe_Guns": {
    "set": "stores",
-   "tris": 42398,
+   "tris": 42512,
    "lo": [
     -5.05,
     -1.3366,
@@ -2431,7 +2431,7 @@
     "M_BldDoorWorn",
     "M_BldRust"
    ],
-   "bytes": 1069244
+   "bytes": 1072476
   },
   "SM_House_Cafe_Tools": {
    "set": "stores",
@@ -4726,7 +4726,7 @@
     "M_BldLinen",
     "M_BldRedSeat"
    ],
-   "bytes": 28060
+   "bytes": 28028
   },
   "SM_Switch_Board": {
    "set": "night",
