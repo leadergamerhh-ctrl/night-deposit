@@ -1434,7 +1434,9 @@ Picture `s64_hardware.jpg`. `Art/hardware.py`. A shop of 9.4 x 7.1 m in the cafe
 
 **For the Creative engineer:** the map of both rooms comes with `STEP3 = True` in `Art/district.py` (`SHOPS`, `ROOMS["hardware"]`, `ROOMS["coats"]`). The rules then have to: shut the front door while the shop is closed (hardware x -3.05 to -1.75, y .81; the check of the walls only fails at these two doors), shut the back door, and count both rooms in `World::Roofed`, or his steps sound wet in there. The man stands at (-70.24, -26.62) as soon as the floor at (-70.14, -24.65) is free.
 
-## Where I stopped (2027-01-01, 14:25 Eastern)
+**Checks for both parts (14:20 to 14:28, normal map, with the new rule files of step 3 merged):** the 16 tests: 15 clean, 1 known warning, 0 failed, none left out. `check_solid`, `view_shapes`, `check_doors`, `check_ways`: passed. `Content/Python/nr_town_check.py`: **not run**, it makes a link to a folder and Windows does not allow that here.
+
+## Where I stopped (2027-01-01, 14:30 Eastern)
 
 Done: every point of the list of step 2, seen with the numbers of a tester. The list of step 3 is begun (rule 18: the steps overlap).
 
