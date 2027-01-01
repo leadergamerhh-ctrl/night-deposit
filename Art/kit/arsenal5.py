@@ -4,7 +4,7 @@ Night Owl: a target pistol with its silencer built in, a flat rib over it and no
 import math
 from mathutils import Vector as V
 from kit import arsenal as a
-from kit.arsenal import AX, FING, Clip, Gun, Holder, OUT_L, REST, cartridge, curl, free, guard_bow, hull, put_hand, trigger
+from kit.arsenal import AX, FING, Clip, Gun, Holder, OUT_L, REST, cartridge, case, curl, free, guard_bow, hull, put_hand, trigger
 from kit.arsenal2 import GONE, LOST, Z, flip, grooves, panel, pistol_hold, pistol_moves, shots, tube
 from kit.arsenal3 import D, K, P, W
 from kit.gadgets import RX, RY, RZ, SC, T, TAU, ball, box, circ, cr, ext, fil, lathe, loft, rect, sweep, torus
@@ -75,7 +75,8 @@ def magistrate():
     # the cylinder is the magazine: six chambers, six hollows between them
     cy = (24, AXIS, 0); m = G.part("magazine", cy, "barrel"); way = AX(2, AXIS); holes = [(lathe([(0, -3), (6.5, -3), (6.5, 60), (0, 60)], 22), way @ RZ(30 + 60 * i) @ T(14.2, 0, 0)) for i in range(6)]; cuts = [(lathe([(0, 15), (4, 15), (6.6, 19), (6.6, 60), (0, 60)], 22), way @ RZ(60 * i) @ T(26.6, 0, 0)) for i in range(6)]
     m.add(lathe(fil([(0, 0), (22.4, 0), (22.4, 43.6), (20.6, 45.4), (0, 45.4)], .7, 2), 60), B, way, .4, 1, E, cuts=holes + cuts, cutmat="G_SteelDark", sharp=34, limit=44); [m.add(box(3.4, 2.2, 1.1, 0, 0, 0), "G_Void", way @ RZ(8 + 60 * i) @ T(21.6, 0, 7) @ RY(90)) for i in range(6)]
-    q = G.part("rounds", cy, "magazine"); [cartridge(q, AX(1.0, AXIS) @ RZ(30 + 60 * i) @ T(14.2, 0, 0), 5.9, 30, 6) for i in range(6)]
+    q = G.part("rounds", cy, "magazine"); t_ = G.part("tips", cy, "rounds")   # cases and bullets apart: what flies out after the shot has no bullet any more
+    for i in range(6): M = AX(1.0, AXIS) @ RZ(30 + 60 * i) @ T(14.2, 0, 0); case(q, M, 5.9, 30); t_.add(lathe([(0, 28), (5.3, 28), (5.25, 31.8), (4.1, 34), (2.1, 35.6), (0, 36)], 16), "G_Copper", M, sharp=70)
     e = G.part("ejector", (2, AXIS, 0), "barrel"); e.add(lathe(fil([(0, -.6), (7.4, -.6), (7.4, 1.6), (3, 1.6), (3, 24), (0, 24)], .4, 1), 24), "G_Steel", AX(1.0, AXIS)); [e.add(box(5, 3, 2.2, 10, 0, -.6), "G_Steel", AX(1.0, AXIS) @ RZ(60 * i)) for i in range(6)]
     # hammer
     k = G.part("action", (-24, -14, 0)); k.add(ext(fil([(-20, -22), (-15, -8, 2), (-13, 4, 2), (-8.5, 7, 1.5), (-10, 13, 2), (-22, 12, 3), (-32, 17, 3), (-45, 21, 3), (-48, 16, 2.4), (-37, 9, 4), (-31, 1, 5), (-29, -22)], 1.6, 3), 8, -4), "G_Steel", None, .8, 2); k.add(ext(fil([(-46.6, 15.2), (-33, 10.4), (-31, 14), (-45.4, 20.6)], 1, 2), 13, -6.5), "G_Steel", None, 1, 2); [k.add(box(1, 11, .6, 0, 0, 0), D, T(-44 + i * 2.6, 20.1 - i * 1.25, 0) @ RZ(-26) @ RX(-90)) for i in range(4)]

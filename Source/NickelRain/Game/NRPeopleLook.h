@@ -8,9 +8,9 @@ namespace nrp {
 
 enum class EFigure : uint8_t { Officer, Trench, Suit, Woman, Count };
 constexpr const char* FigureNames[] = {"SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman"}; // and _L1, _L2 further off
-enum class EPiece : uint8_t { Helmet, Plate, Tank, GasMask, Coil, StripesL, StripesR, Brim, Case, Heron, Moon, Furnace, Clock, Alderman, Harbor, Riveter, Longshore, Torch, Umbrella, Suitcase, Bag, Phone, Club, Cutters, Spanner, Grenade, Rope, Count };
+enum class EPiece : uint8_t { Helmet, Plate, Tank, GasMask, Coil, StripesL, StripesR, Brim, Case, Heron, Moon, Furnace, Clock, Alderman, Harbor, Riveter, Longshore, Torch, Umbrella, Suitcase, Bag, Phone, Club, Cutters, Spanner, Grenade, Rope, Apron, Count };
 constexpr const char* PieceNames[] = {"SM_P_Helmet", "SM_P_Plate", "SM_P_Tank", "SM_P_GasMask", "SM_P_Coil", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_Brim", "SM_P_Case", "SM_P_Mask_Heron", "SM_P_Mask_Moon", "SM_P_Mask_Furnace", "SM_P_Mask_Clock", "SM_P_Alderman", "SM_P_Harbor", "SM_P_Riveter", "SM_P_Longshore",
-	"SM_P_Torch", "SM_P_Umbrella", "SM_P_Suitcase", "SM_P_Bag", "SM_P_Phone", "SM_P_Club", "SM_P_Cutters", "SM_P_Spanner", "SM_P_Grenade", "SM_P_Rope"};
+	"SM_P_Torch", "SM_P_Umbrella", "SM_P_Suitcase", "SM_P_Bag", "SM_P_Phone", "SM_P_Club", "SM_P_Cutters", "SM_P_Spanner", "SM_P_Grenade", "SM_P_Rope", "SM_P_Apron"};
 static_assert(std::size(FigureNames) == size_t(EFigure::Count) && std::size(PieceNames) == size_t(EPiece::Count));
 
 struct Outfit { const char* Name; int First, Count; };
@@ -34,7 +34,8 @@ inline Clothes DressOf(const nrg::Person& P, bool bTankGone = false) {
 	case Bulldog: Cop("Bulldog"); C.Scale = 1.07f; if (!bBroken) Wear(EPiece::Plate); break;
 	case Gasser: Cop("Gasser"); C.bHat = false; Wear(EPiece::GasMask); if (!bTankGone) Wear(EPiece::Tank); break;
 	case Lineman: Cop("Lineman"); Wear(EPiece::Coil); break;
-	case Woman: C.Figure = EFigure::Woman; C.Row = RowOf("Woman", N); C.Scale = .935f * Tall; break;
+	case Woman: if (P.Id == 940 && !P.bWalker) { C.Figure = EFigure::Woman; C.Row = RowOf("Waitress", 0); C.Scale = .93f; C.bHat = false; Wear(EPiece::Apron); break; } // the cafe: no hat, NRPeopleCafe.h
+		C.Figure = EFigure::Woman; C.Row = RowOf("Woman", N); C.Scale = .935f * Tall; break;
 	case Dot: if (P.Id == 990) { C.Figure = EFigure::Trench; C.Row = RowOf("Wren", 0); C.Scale = 1.f; if (P.Masked()) Wear(EPiece::Heron); break; } C.Figure = EFigure::Woman; C.Row = RowOf("Dot", 0); C.Scale = .945f; if (P.Masked()) Wear(EPiece::Moon); break; // 990: the player himself in the opening
 	case Sal: C.Figure = EFigure::Trench; C.Row = RowOf("Sal", 0); C.Scale = 1.045f; if (P.Masked()) Wear(EPiece::Furnace); break;
 	case Augie: C.Figure = EFigure::Trench; C.Row = RowOf("Augie", 0); C.Scale = .975f; if (P.Masked()) Wear(EPiece::Clock); break;
@@ -43,7 +44,7 @@ inline Clothes DressOf(const nrg::Person& P, bool bTankGone = false) {
 		C.Figure = (N & 3u) < 2u ? EFigure::Suit : EFigure::Trench; C.Row = RowOf(C.Figure == EFigure::Suit ? "Suit" : "Trench", N >> 3); C.Scale = Tall; break; }
 	return C;
 }
-constexpr EBone BoneOf(EPiece W) { switch (W) { case EPiece::Plate: case EPiece::Tank: case EPiece::Case: return Spine2; case EPiece::Coil: return Spine1; case EPiece::StripesL: return UpperArmL; case EPiece::StripesR: return UpperArmR; default: return Head; } } // what a worn piece hangs on
+constexpr EBone BoneOf(EPiece W) { switch (W) { case EPiece::Plate: case EPiece::Tank: case EPiece::Case: return Spine2; case EPiece::Coil: return Spine1; case EPiece::StripesL: return UpperArmL; case EPiece::StripesR: return UpperArmR; case EPiece::Apron: return Pelvis; default: return Head; } } // what a worn piece hangs on
 constexpr EPiece PieceOf(EHeld H) { return EPiece(int(EPiece::Torch) + int(H) - int(EHeld::Torch)); } // same order in both lists
 static_assert(PieceOf(EHeld::Grenade) == EPiece::Grenade && PieceOf(EHeld::Bag) == EPiece::Bag && PieceOf(EHeld::Phone) == EPiece::Phone && PieceOf(EHeld::Spanner) == EPiece::Spanner);
 inline float SizeOf(EFigure F) { return F == EFigure::Woman ? .935f : 1.f; } // how the model was built; what is left of Clothes::Scale goes onto the component

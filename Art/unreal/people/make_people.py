@@ -16,7 +16,7 @@ import numpy as np
 from mathutils import Matrix, Vector as V
 from mathutils.bvhtree import BVHTree
 NAMES = {a for a in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]) if not a.startswith("-")}
-PLAIN = {"colours", "SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman", "SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case"}
+PLAIN = {"colours", "SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman", "SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case", "SM_P_Apron"}
 if NAMES and NAMES <= PLAIN: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # figures alone paint no picture, so Blender itself is enough:  blender -b -P Art/unreal/people/make_people.py -- SK_P_Trench
 import characters as kit
 import gadgets, pawnshop, props  # noqa: E401  they enter their colours into MATS
@@ -198,8 +198,8 @@ def mask(which):
     paint(me, ["P_White" if n == "MASK" else n for n in names], uv); second(me, [n == "MASK" for n in names], "M_Mask"); write(f"SM_P_Mask_{which.title()}", [link("m", me)])
 
 
-def body_hull(arms):
-    me, W = kit.build_mesh("hull", kit.guard(), 1.0); a = W[:, [j for j, b in enumerate(kit.ORDER) if b[-2:] in ("_l", "_r") and b.startswith(("upperarm", "lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb"))]].sum(1)
+def body_hull(arms, who="guard"):
+    me, W = kit.build_mesh("hull", getattr(kit, who)(), 1.0); a = W[:, [j for j, b in enumerate(kit.ORDER) if b[-2:] in ("_l", "_r") and b.startswith(("upperarm", "lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb"))]].sum(1)
     return BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [tuple(p.vertices) for p in me.polygons if arms or max(a[i] for i in p.vertices) < .5])
 
 
@@ -234,7 +234,7 @@ def pieces(want):
         for s in (-1, 1): c.pipe("P_Grip", [(s * .055 - .055, 0, -.13), (s * .06 - .055, 0, 0)], .013, 10); c.pipe("P_Steel", [(s * .06 - .055, 0, 0), (s * .045 - .055, 0, .20), (s * .012 - .055, 0, .30)], .009, 8); c.box("P_Steel", (s * .013 - .055, 0, .335), (.022, .018, .07), Matrix.Rotation(-s * .16, 3, "Y"))
         c.tube("P_PlateEdge", (-.055, -.014, .30), (-.055, .014, .30), .014, None, 12); piece("SM_P_Cutters", *c.done("p"))
     if go("SM_P_Spanner"): c = Clay(); c.box("P_Steel", (0, 0, .04), (.026, .009, .24)); [c.tube("P_Steel", (0, -.006, z), (0, .006, z), .027, None, 14) for z in (-.09, .17)]; c.box("P_PlateEdge", (0, 0, .19), (.020, .014, .035)); piece("SM_P_Spanner", *c.done("p"))
-    if any(go(n) for n in ("SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case")): worn(go)
+    if any(go(n) for n in ("SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case", "SM_P_Apron")): worn(go)
 
 
 def worn(go):
@@ -308,6 +308,13 @@ def worn(go):
         c = Clay(); y = shell(tree, 1.25, math.pi, .0).y + .060; A, B = V((-.30, y, .74)), V((.30, y, 1.80)); u = (B - A).normalized(); q = u.to_track_quat("Z", "Y").to_matrix(); L = (B - A).length
         c.tube("P_Case", A, A + u * L * .42, .072, .066, 16); c.tube("P_Case", A + u * L * .42, B, .066, .042, 16); c.ball("P_Case", A, .072, 16); c.ball("P_Case", B, .042, 14); [c.tube("P_BrimBand", A + u * L * k, A + u * (L * k + .03), .074 - .024 * max(0, k - .3), None, 16) for k in (.06, .40, .78)]
         c.pipe("P_Strap", [A + u * L * .30, shell(tree, 1.10, D(-120), .014), shell(tree, 1.12, D(-60), .014), shell(tree, 1.26, D(-8), .014), shell(tree, 1.40, D(38), .014), (.112, -.07, 1.485), (.116, .012, 1.522), (.112, .10, 1.48), A + u * L * .72], .010, 6); piece("SM_P_Case", *c.done("p"))
+    if go("SM_P_Apron"):  # the waitress of the cafe: a white apron round the waist, its string tied behind
+        t = body_hull(False, "citizen_woman"); c = Clay(); zs = np.linspace(1.075, .60, 9); A = np.linspace(-1, 1, 15); ring = lambda z, gap, n=29: [shell(t, z, 2 * math.pi * k / (n - 1), gap) for k in range(n)]
+        g = smooth([[shell(t, z, a * (.95 + .25 * min(1, 4 * k / 8)) * (1 if k < 7 else 1 - .05 * (k - 6) ** 2 * abs(a) ** 3), .012 + .016 * k / 8) for a in A] for k, z in enumerate(zs)], 3); c.sheet("P_White", g[::-1], .004); c.pipe("P_White", g[-1], .006, 6)
+        for z in (1.07, 1.085, 1.10): c.pipe("P_White", smooth([ring(z, .010)] * 3, 1)[1], .0085, 6, True)
+        b = shell(t, 1.085, math.pi, .022)
+        for s in (-1, 1): c.pipe("P_White", [b, b + V((s * .05, .012, .035)), b + V((s * .085, .010, .012)), b + V((s * .05, .010, -.020)), b], .0085, 6); c.pipe("P_White", [b, b + V((s * .020, .012, -.09)), b + V((s * .035, .020, -.20))], .0085, 6)
+        piece("SM_P_Apron", *c.done("p"))
     for s, name in ((1, "SM_P_Stripes_L"), (-1, "SM_P_Stripes_R")):  # three chevrons on each upper arm, in the rest pose
         if not go(name): continue
         c = Clay(); a, b = V(kit.JOINTS["upperarm_l"][1]), V(kit.JOINTS["lowerarm_l"][1]); d = (b - a).normalized(); out = V((d.z, 0, -d.x)) * -1; out = out if out.z > 0 else -out; side = d.cross(out); tree = body_hull(True)
@@ -360,6 +367,7 @@ def rows():
     R["Sal"] = [{**of("olive", 0), **coat((.030, .034, .040), (.016, .018, .022), .65), "Ch_TieDark": (.10, .012, .012)}]
     R["Augie"] = [{**of("brown", 5), **coat((.060, .050, .030), (.034, .026, .016), .65), "Ch_TieDark": (.12, .07, .012)}]
     R["Wren"] = [{**of("pale", 1), **coat((.022, .026, .034), (.012, .013, .016), .65), "Ch_TieDark": (.012, .013, .020)}]
+    R["Waitress"] = [{**of("tan", 3), **coat((.16, .30, .27), (.62, .58, .50), .8), "Ch_Lipstick": lips[2], "Ch_RibbonRed": (.3, .02, .02), "Ch_Glove": SKIN["tan"][0]}]
     return R
 
 

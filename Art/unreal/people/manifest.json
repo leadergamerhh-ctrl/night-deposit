@@ -1423,6 +1423,23 @@
     "M_People"
    ],
    "rigged": false
+  },
+  "SM_P_Apron": {
+   "tris": 1932,
+   "lo": [
+    -0.2256,
+    -0.2311,
+    0.5948
+   ],
+   "hi": [
+    0.2368,
+    0.1711,
+    1.1273
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
   }
  },
  "columns": [
@@ -1625,6 +1642,11 @@
   [
    "Wren",
    86,
+   1
+  ],
+  [
+   "Waitress",
+   87,
    1
   ]
  ],

@@ -22,11 +22,11 @@ DEFINE_LOG_CATEGORY_STATIC(LogNRHands, Log, All);
 
 #if !UE_BUILD_SHIPPING
 // nr.Gun courier: the hands hold that gun, the rules go on with their own. nr.Gun courier reload .4: its move held still at that part. Without a name: as the rules say
-static FAutoConsoleCommand SetTryGun(TEXT("nr.Gun"), TEXT("sparrow, courier, doorman, canal, nightowl, magistrate, typist, or one of the first four"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A)
+static FAutoConsoleCommand SetTryGun(TEXT("nr.Gun"), TEXT("sparrow, courier, doorman, canal, nightowl, magistrate, typist, stevedore, ridgeback, foundry, or one of the first four"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A)
 {
 	nrh::TryGun = -1;
 	nrh::TryClip = nullptr;
-	for (const char* K : {"fire", "reload", "reload_empty", "sprint", "melee", "point"}) if (A.Num() > 2 && A[1] == UTF8_TO_TCHAR(K)) nrh::TryClip = K;
+	for (const char* K : {"fire", "reload", "reload_empty", "sprint", "melee", "point", "vault", "carry", "draw"}) if (A.Num() > 2 && A[1] == UTF8_TO_TCHAR(K)) nrh::TryClip = K;
 	if (A.Num() > 2) nrh::TryAt = FCString::Atod(*A[2]);
 	for (int32 K = 0; K < int32(std::size(nrh::GunNames)); ++K) if (A.Num() && A[0] == UTF8_TO_TCHAR(nrh::GunNames[K])) nrh::TryGun = K;
 }));
