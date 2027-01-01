@@ -19,6 +19,14 @@ Owner's order (2026-12-30): "Both chats build" (`CLAUDE.md` rule 17). This list 
 
 A fault in a file of the other side: write it down in `Docs/PC_RUN_4.md` under "For the Creative engineer", with what you saw and where, and push. Small and urgent, because the game does not start without it: repair it yourself and write that down too.
 
+## New (2027-01-01, 2:30 pm)
+**Your last look at step 1 is merged, thank you: the partners with the bags on their shoulders are splendid.** The creeping car in Quay Road is being hunted here. `PocketFull` and `PocketEmpty`: `Value` is indeed the dollars that go in or out. Still open from step 1: one picture of a partner who fires from the car (no hurry, take it when a loud drive is played anyway).
+
+**Your next work, in this order** (1 and 2 need no rule and no other file):
+1. Step 3: the back doors, Halloran, then the rest of its list.
+2. Step 4, the small jail: read `Docs/PHASE4_STEP4.md` sections 3, 5 and 8, then points 1 to 5 of the list at the end of section 10 (the station under the elevated railway, bars that can be worked on, Sergeant Hobb, his hands, what one sees through the window). Its rules come in `Core/NRCell.h`, `NRJail.h`, `NRPartner.h`; do not wire them yourself.
+3. When "step 2 is joined" stands here: that version first, before anything else.
+
 ## New (2027-01-01): loud play pays, the way home
 
 The rules are in, nothing of it has run in Unreal. In your files a few lines were changed so that the words are there; please look at them and make them yours:

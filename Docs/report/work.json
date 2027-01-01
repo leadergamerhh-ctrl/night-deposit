@@ -8,7 +8,8 @@
 {"id": "m_check", "part": "Joining and checking", "status": "done", "now": "Reviewed and repaired. The rain on the car's windows, the pause for an unplugged controller and a guard against low speed were added."},
 {"id": "unreal", "part": "Repairs after your first run", "status": "done", "now": "Your light is in and you kept it. People now come in at the right size."},
 {"id": "phase3", "part": "Phase 3: map and world", "status": "done", "now": "Finished. The city, the hideout and the traffic run in Unreal on your PC."},
-{"id": "p4s1", "part": "Phase 4, step 1: the heist and the hunt", "status": "working", "now": "The last test round is over. Its one fault, a wrong hint after losing, is repaired and has a permanent test. The last checks are running, then your PC takes a final look."},
+{"id": "p4s1", "part": "Phase 4, step 1: the heist and the hunt", "status": "working", "now": "All tests passed and the final look on your PC is done. Before it closes, one fault gets repaired: the car once crept with full gas with two police cars behind it."},
 {"id": "p4s2", "part": "Phase 4, step 2: money, shops, guns and upgrades", "status": "working", "now": "Four of five parts are finished. The test players that play whole careers are still being built. Then one agent connects everything with the pages from your PC, and three testers try to break it."},
-{"id": "p4s3", "part": "Phase 4, step 3: the city between the jobs", "status": "working", "now": "First parts started early, in new files of their own: spying, disguises, streets that remember, and the stores."}
+{"id": "p4s3", "part": "Phase 4, step 3: the city between the jobs", "status": "working", "now": "Five rule files are written and tested: spying, disguises, hot streets, chance events and stores. Two shops you can walk into stand on your PC. Connecting them waits for step 2."},
+{"id": "p4s4", "part": "Phase 4, step 4: the small jail", "status": "working", "now": "The plan is finished. Bail, nights, record, and playing Dot, Sal or Augie outside are written and tested. The cell with the window bars is being built."}
 ]
