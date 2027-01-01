@@ -20,7 +20,7 @@ public:
 
 	/** The eye of a shot as the rules place it, made human: it is held by hand, and it never stands behind a wall. Asked more than once in a picture, so it only goes by the time of the shot. */
 	static void Aim(const nrg::Moment& M, nrt::Sight& E) {
-		const nrg::Flow& G = M.Game; if (!On(G)) return; const nr::FilmShot& H = Shot(G); const nr::EMark At = H.From.What; const nrg::State& S = M.S; const nr::Pt Of = Target(H, E);
+		const nrg::Flow& G = M.Game; if (!On(G)) return; if (Which(G) == nr::EScene::HomeGrows) { Grows(M, E); return; } const nr::FilmShot& H = Shot(G); const nr::EMark At = H.From.What; const nrg::State& S = M.S; const nr::Pt Of = Target(H, E);
 		if (At == nr::EMark::Me || (At == nr::EMark::Safe && std::hypot(S.X - nr::pawnshop::SafeStand.X, S.Y - nr::pawnshop::SafeStand.Y) < 2.5f) || At == nr::EMark::Car) { // from the middle of what matters to the eye nothing may stand
 			const bool bCar = At == nr::EMark::Car; const float HX = bCar ? Of.X : S.X, HY = bCar ? Of.Y : S.Y, HZ = bCar ? 1.9f : S.Floor + 1.6f; const nr::Pt F = nr::Heading(bCar && Ride(G, S) ? Ride(G, S)->Yaw : G.View.Yaw); const float VX = E.X - HX, VY = E.Y - HY, VZ = E.Z - HZ, Long = std::sqrt(VX * VX + VY * VY + VZ * VZ);
 			const auto Free = [&](float X, float Y) { const float K = M.World.Free({HX, HY}, HZ, {HX + X, HY + Y}, E.Z); return K >= .999f ? 1.f : std::max(0.f, K - .18f / std::max(Long, .2f)); };
@@ -36,6 +36,19 @@ public:
 			const nr::Pt W = nr::Heading(C->Yaw); const float TX = C->X + W.X * .1f, TY = C->Y + W.Y * .1f; E.Yaw = std::atan2(-(TX - E.X), TY - E.Y); E.Pitch = std::atan2(1.16f - E.Z, std::hypot(TX - E.X, TY - E.Y)); }
 		if (S.Car() && G.Scene.Blend < 1.f) E.Z += 8.f * (1.f - G.Scene.Blend) * std::clamp(G.Scene.Blend * 4.f, 0.f, 1.f); // on the way between the two eyes it goes over the roof of his car, not through it
 		if (!M.Opt.bMotion) { const float T = G.Scene.Time + G.Scene.Shot * 7.f; E.Yaw += .0032f * std::sin(T * 1.13f) + .0014f * std::sin(T * 2.71f); E.Pitch += .0026f * std::sin(T * .91f + 1.f) + .0012f * std::sin(T * 2.23f); E.Roll += .0040f * std::sin(T * .67f + 2.f); }
+	}
+	/** The garage has a new step: first the whole room, then what came with this step. In the frame of the house (Art/hideout.py): x to the right of whoever looks in through the front, y into the house. */
+	struct GrowShot { float From[3], End[3], To[3], Fov; };
+	static const GrowShot& GrowNow(const nrg::Moment& M) {
+		static constexpr GrowShot Room{{5.7f, 2.0f, 2.35f}, {4.9f, 2.5f, 2.2f}, {-3.f, 8.2f, 1.7f}, 52.f}, New[4] = {{{-3.5f, 3.7f, 1.55f}, {-4.1f, 3.1f, 1.5f}, {-6.35f, .9f, 1.15f}, 40.f}, {{-2.3f, 4.6f, 1.6f}, {-2.6f, 5.5f, 1.75f}, {-6.6f, 8.7f, 2.3f}, 44.f}, {{-3.3f, 4.9f, 1.75f}, {-4.0f, 5.4f, 1.9f}, {-6.7f, 6.12f, 2.1f}, 40.f}, {{-2.8f, 4.3f, 1.6f}, {-1.9f, 3.9f, 1.7f}, {6.6f, 3.7f, 2.35f}, 50.f}};
+		if (M.Game.Scene.Shot < .5f) return Room; return New[std::clamp(int((Lent ? Lent : &M.Game.Purse)->Home + .5f) - 2, 0, 3)];
+	}
+	static inline const nrg::PurseShow* Lent = nullptr; // a tester's numbers
+	static constexpr float HomeX = -85.94f, HomeY = 24.12f;
+	static void Grows(const nrg::Moment& M, nrt::Sight& E) {
+		const GrowShot& Q = GrowNow(M); const float U = std::clamp(M.Game.Scene.Along, 0.f, 1.f), K = M.Opt.bMotion ? 0.f : U * U * (3.f - 2.f * U); float P[3]; for (int I = 0; I < 3; ++I) P[I] = Q.From[I] + (Q.End[I] - Q.From[I]) * K;
+		E.X = HomeX + P[1]; E.Y = HomeY - P[0]; E.Z = P[2]; const float TX = HomeX + Q.To[1] - E.X, TY = HomeY - Q.To[0] - E.Y; E.Yaw = std::atan2(-TX, TY); E.Pitch = std::atan2(Q.To[2] - E.Z, std::hypot(TX, TY)); E.Roll = 0.f; E.Up = Q.Fov;
+		if (!M.Opt.bMotion) { const float T = M.Game.Scene.Time + M.Game.Scene.Shot * 7.f; E.Yaw += .0028f * std::sin(T * 1.13f); E.Pitch += .0022f * std::sin(T * .91f + 1.f); }
 	}
 	/** Metres from the eye of the shot to what it looks at. */
 	static float Away(const nr::FilmShot& H) { const auto D = [](float A, float B) { return A - B; }; const float X = D(H.From.Right, H.To.Right), Y = D(H.From.Ahead, H.To.Ahead), Z = D(H.From.Up, H.To.Up); return std::sqrt(X * X + Y * Y + Z * Z); }
@@ -56,6 +69,7 @@ public:
 		else if (Q == nr::EScene::LastDoor && Ride(G, S)) { const nrg::CarPic& C = *Ride(G, S); const nr::Pt W = nr::Heading(C.Yaw); const float Dash = (C.Front + C.Back) * .5f, HX = C.X - W.X * .12f - W.Y * .36f, HY = C.Y - W.Y * .12f + W.X * .36f; Lamp(1, HX, HY, Dash + 1.24f, 0.f, 0.f, 0.f, 1.1f, Warm_, 60.f, false); FilmLamp& O = L.Lamps[1]; O.X = HX + W.X * .55f + W.Y * .30f; O.Y = HY + W.Y * .55f - W.X * .30f; O.Z = Dash + 1.12f; O.Reach = 1.6f; O.Soft = 4.f; /* the dials shine on him */ Lamp(0, T.X, T.Y, .9f, -2.2f, 1.6f, 2.6f, 40.f, Cold, 46.f, false); L.Focus = Away(Shot(G)) - .4f; L.Stop = 2.8f; }
 		else if (Q == nr::EScene::FirstSquad || Q == nr::EScene::LastDoor) { Lamp(0, T.X, T.Y, .9f, -2.2f, 1.6f, 2.6f, 40.f, Cold, 46.f, false); Lamp(1, T.X, T.Y, .8f, 2.f, -2.2f, 1.2f, 16.f, Warm_, 46.f, false); L.Focus = Away(Shot(G)); L.Stop = 2.8f; }
 		else if (Q == nr::EScene::HomeWithLoot) { Lamp(0, T.X, T.Y, .8f, .6f, .4f, 3.f, Shot_ == 0 ? 90.f : 38.f, Warm_, 58.f, false); Lamp(1, T.X, T.Y, .9f, -2.4f, -1.4f, 1.6f, Shot_ == 0 ? 26.f : 14.f, Cold, 46.f, false); L.Focus = Away(Shot(G)); L.Stop = 2.8f; }
+		else if (Q == nr::EScene::HomeGrows) { const GrowShot& W = GrowNow(M); const float TX = HomeX + W.To[1], TY = HomeY - W.To[0]; if (Shot_ == 1) Lamp(0, TX, TY, W.To[2], .9f, -2.0f, 1.1f, 7.f, Warm_, 44.f, true); L.Focus = std::hypot(TX - E.X, TY - E.Y); L.Stop = Shot_ == 1 ? 2.8f : 5.6f; } // a lamp on what is new
 		else if (Q == nr::EScene::BigTarget) { L.Focus = Away(Shot(G)); L.Stop = 4.f; }
 		if (L.Stop > 0.f) L.Stop /= std::max(.04f, B * B); return L;
 	}

@@ -193,7 +193,7 @@ CODE["day_sky"] = ((("V", 3), ("T", 1), ("Bolt", 1), ("Dir", 1), ("Day", 1), ("W
 NEON = ("M_NeonRed", "M_NeonAmber", "M_NeonTeal", "M_PR_NeonGreen")
 WINDOWS = ("M_BldBlindLit", "M_BldRoom", "M_BldDrapeLit", "M_BldWallLit", "M_BldShadow", "M_BldPrism", "M_BldPrismDim", "M_BldBlock")
 CAR = {"M_VhBeam": 0, "M_VhLens": 0, "M_VhPark": 0, "M_VhTail": 1, "M_VhBeacon": 2}  # lamps of the cars: which number of the car switches them
-NIGHT = "T_Drops", "T_Splash", "T_Puff", "T_WaySigns_C", "T_WaySigns_R", "T_WayTone_C", "T_WayTone_R"  # pictures of Art/unreal/town
+NIGHT = "T_Drops", "T_Splash", "T_Puff", "T_WaySigns_C", "T_WaySigns_R", "T_WayTone_C", "T_WayTone_R", "T_Crew"  # pictures of Art/unreal/town
 
 
 def make(man, tex, stock):
@@ -367,6 +367,12 @@ def make(man, tex, stock):
         feed(times(m, c, times(m, wire(times(m, shine, shine, "R", "R"), node(m, "Multiply", const_b=way["sign_glow"])), code(m, "byday", Day=own(m, 7, 0.0), Left=node(m, "Constant", r=.15))), "RGB"), "EMISSIVE_COLOR")
         nanite(m)
 
+    def crew(m, t):
+        """The old photograph in the Comet, behind glass."""
+        feed(shown(m, "T_Crew", "COLOR"), "BASE_COLOR", "RGB")
+        feed(node(m, "Constant", r=.22), "ROUGHNESS")
+        nanite(m)
+
     def chalk(m, t):
         art.put(m, blend_mode=unreal.BlendMode.BLEND_MASKED, opacity_mask_clip_value=.04)
         feed(colour(m, .40, .39, .35), "BASE_COLOR")
@@ -396,7 +402,7 @@ def make(man, tex, stock):
         return a
 
     out, bad = {}, []
-    graphs = {"M_TwnRain": drops, "M_TwnSplash": soft("T_Splash", (.075, .085, .10)), "M_TwnPuff": soft("T_Puff", (.10, .10, .115)), "M_TwnSmoke": smoke, "M_TwnPaneRain": pane, "M_TwnCellPane": cellpane, "M_TwnBeam": beam, "M_TwnDust": dust, "M_TwnSky": sky, "M_TwnMeasure": measure, "M_TwnEarth": earth,
+    graphs = {"M_TwnRain": drops, "M_TwnSplash": soft("T_Splash", (.075, .085, .10)), "M_TwnPuff": soft("T_Puff", (.10, .10, .115)), "M_TwnSmoke": smoke, "M_TwnPaneRain": pane, "M_TwnCellPane": cellpane, "M_TwnCrew": crew, "M_TwnBeam": beam, "M_TwnDust": dust, "M_TwnSky": sky, "M_TwnMeasure": measure, "M_TwnEarth": earth,
               "M_TwnWaySign": painted, "M_TwnWayChalk": chalk, "M_TwnWindow": window, "M_TwnBrick": brick, "M_TwnGhost": ghost, "M_TwnNeon": neon, **{f"M_TwnCarLamp{i}": carlamp(i) for i in sorted(set(CAR.values()))},
               **{"M_TwnWay" + k: paint(k) for k in ("Paint", "Run", "Uplit", "Blink", "Wind", "Neon")}}
     for name, graph in graphs.items():

@@ -31,7 +31,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard", "ads", "stores", "home", "alleys", "cafe", "cells"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch", "waysin", "finds", "city", "yard", "ads", "stores", "home", "alleys", "cafe", "cells", "crew"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -236,6 +236,15 @@ def cells():
     s = Shape("SM_Cell_Pane")      # the glass behind the bars, with the rain on it; it stands where the cells stand
     for a, b in c.CELLS: u, v, y = (a + b) / 2 - c.WIN[0], (a + b) / 2 + c.WIN[0], c.BACK + .30; s.face([(u, y, c.WIN[1]), (v, y, c.WIN[1]), (v, y, c.WIN[2]), (u, y, c.WIN[2])], "M_TwnCellPane", [(0, 0), (1, 0), (1, 1), (0, 1)])
     export(s.done(30), s.name, "cells")
+
+
+def crew():
+    """The photograph of the four in the Comet, there once a part of the cafe is his. Its picture T_Crew.png is taken in the game itself: -nrlineup=3.1 -nrlinewho=2, nr.Bare 1 before the garage, then Art/unreal/crew_photo.py."""
+    s = Shape("SM_Crew_Photo"); W, H, F = .31, .235, .035
+    for a, b, c, d in ((-W - F, W + F, H, H + F), (-W - F, W + F, -H - F, -H), (-W - F, -W, -H, H), (W, W + F, -H, H)): s.box(a, b, -.030, 0, c, d, "M_TwnWheel")
+    s.box(-W, W, -.012, -.002, -H, H, "M_TwnCardPaint"); w, h = W - .035, H - .035
+    s.face([(-w, -.0135, -h), (w, -.0135, -h), (w, -.0135, h), (-w, -.0135, h)], "M_TwnCrew", [(0, 0), (1, 0), (1, 1), (0, 1)])
+    s.box(-.085, .085, -.034, -.030, -H - .028, -H - .008, "M_TwnBrass"); export(s.done(0), s.name, "crew")
 
 
 def stores():
@@ -820,7 +829,7 @@ def night():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard, "ads": ads, "stores": stores, "home": grows, "alleys": alleys, "cafe": cafe, "cells": cells}[s]()
+for s in SETS: {"shop": shop, "crew": crew, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch, "waysin": waysin, "finds": finds, "yard": yard, "ads": ads, "stores": stores, "home": grows, "alleys": alleys, "cafe": cafe, "cells": cells}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

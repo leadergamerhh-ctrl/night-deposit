@@ -1365,22 +1365,32 @@ Pictures: `s54_page_after_job.jpg`, `s55_garage_five_steps.jpg`, `s56_signs_gara
 - **The map** knows a shop from `ShopFound`. After loading a save it knows nothing: please send `ShopFound` again at the load, or put the bits into `PurseShow`.
 - `Near` is still only Home and Bed; the other words wait for it.
 
-## The vest on his body (point 12, 2027-01-01, 12:49 to 13:00)
+## The vest on his body (point 12, 2027-01-01, 12:49 to 12:56)
 
 Picture `s59_vests.jpg`. **Seen from the front and from behind:** the coat with a band of cartridges and four pouches, the padded vest of canvas, the steel vest of four strips. Models by `Art/unreal/people/make_people.py` (`SM_P_VestCoat`, `SM_P_VestPadded`, `SM_P_VestSteel`), 3,400, 16,800 and 9,400 triangles; he alone wears one, and only one. They follow `S.Vest`; under borrowed clothes nobody sees them. Tester: `nr.Vest 0..3` with `nr.Suit 0 1.5`, from behind `nr.Suit 0 -1.5`.
 
 First look: the padded one was shiny like an air mattress, the straps cut into the coat, the pouches were green. Repaired, looked at again. **Not seen:** with the mask and a gun in his hands, and while he runs.
 
-**Still open of step 2:** the photograph of the crew in the Comet, the small film when the garage grows, the music of a new rank.
+The three things that were still open of step 2 are in the next part.
 
-## Where I stopped (2027-01-01, 13:00 Eastern)
+## Step 2, the last three things (points 10, 11 and 13, 2027-01-01, 12:57 to 13:15)
 
-Done: the list of "late morning", as far as it goes without the new rules.
+- **The crew on the wall of the Comet: seen**, from the door and from close by (`s60_the_crew_in_the_comet.jpg`). It is a real picture of the game: Sal, he, Dot and Augie before the garage, turned brown and grainy by `Art/unreal/crew_photo.py`. It hangs there only while `Purse.Business` has the bit of the cafe. To see it: `nr.Purse 0 100 100 27 3 2`. First look: the four were too small in it, cut closer and looked at again.
+- **The small film when the garage grows, `EScene::HomeGrows`: seen at all four steps** (`s61_the_garage_grows.jpg`). First the whole room, then what is new: stove, shelves and tyres, trophies, floor and neon name, with a lamp on it. To see it: start with `-nrscene=7`, then `nr.Purse 0 100 100 27 2` to `5`. First look: at step 5 a man and then the hoist stood before the neon name; the eye stands elsewhere now. With "less movement" the eye stays still: built, not looked at.
+- **The music of a new rank: built, nobody has heard it yet.** Two short calls and one bright chord by the players who exist (`ESting::Name`). While no music plays the band stays silent and only the small sound of a goal comes.
+- New for testers: `nr.Bare 1` takes signs and words off the picture, `-nrlineup=3.1 -nrlinewho=2` lets the four stand together.
+- **Checks after it:** 16 tests, 15 clean, 1 with the known warning, 0 failed, none not run. `check_solid`, `check_doors`, `check_ways` and `view_shapes` fine.
+
+**For the Creative engineer:** the rules never start `EScene::HomeGrows` yet. It wants `Purse.Home` to be the new step already when it starts. With this every point of step 2 is drawn; what it still needs is the rules.
+
+## Where I stopped (2027-01-01, 13:15 Eastern)
+
+Done: every point of the list of step 2, seen with the numbers of a tester. The list of step 3 is begun (rule 18: the steps overlap).
 
 **Next, in this order:**
 
-1. Step 2, when "the split of step 2" is on `main`; then the list of step 3.
-2. Until then what is weak in my own parts.
+1. The list of step 3, in its order.
+2. Step 2 again with the real rules, when they send their numbers.
 
 ## Still open
 
