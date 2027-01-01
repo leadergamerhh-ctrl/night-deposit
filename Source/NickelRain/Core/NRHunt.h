@@ -17,7 +17,7 @@ enum class EHide : uint8_t { None, Near, GoingIn, In, Checked, Count }; // Near:
 struct HuntTune { // every number of the hunt itself; those of the cars are in NRDriveTune.h. BOTS balances both
 	float Lose = 34.f, PerHeat = 6.f;            // seconds unseen until it is over, and more for each level of heat above 1
 	float Glimpse = 1.5f;                        // seen for less than this costs a third of what he has, longer costs all of it
-	float Tire = 230.f, Quit = 270.f, Again = 120.f, Back = 40.f; // no new car and duller eyes; one car stays and the others turn away; an attack sets the clock back by Back, a second within Fury to Again
+	float Tire = 230.f, Quit = 270.f, Again = 120.f, Back = 10.f, Grudge = 45.f, LastCar = 30.f; // no new car and duller eyes; one car stays and the others turn away; one blow sets the clock back by Back, a second within Grudge seconds to Again; so long after Quit the last car turns away too
 	float Hold = 9.5f, Warn = 4.f, Near = 14.f, Round = 5.f, RoundCar = 7.5f, Grip = 1.55f, Tear = 3.6f, Slip = 0.22f; // surrounded: this long in one circle of Round metres (RoundCar in a car: creeping along between them is no way out) with police within Near, the call at Warn. Grip: from the first hand on him to the arrest. Tear: only who runs faster than this tears himself away; a walk does not. Slip: how fast their hold on him fades, in a second
 	float Look = 3.4f;                           // an officer looks at a hiding place for 1.4 s to this long; at 3 s he has him
 	int Feet = 3;                                // officers on foot who search
@@ -55,7 +55,8 @@ struct Pursuit {
 	float Need() const { return T.Lose + T.PerHeat * float(Spent() ? 0 : std::max(1, Top) - 1); } // seconds the bar takes from empty to full
 	float Circle(const Drive& D) const;          // radius in which they look now
 	void Fresh() { const HuntTune Keep = T; *this = Pursuit(); T = Keep; }
-	void Attack() { ++Attacks; Length = std::min(Length, FuryFor > 0.f ? T.Again : std::max(T.Again, Length - T.Back)); FuryFor = T.Fury; } // one blow costs him a little of what he has won, who goes on striking keeps them fresh
+	float Blow = -99.f;                          // Age at his last blow; what follows within a second belongs to it: a burst, two officers on one bumper
+	void Attack() { FuryFor = T.Fury; if (Attacks > 0 && Age - Blow < 1.f) return; Length = std::min(Length, Attacks > 0 && Age - Blow < T.Grudge ? T.Again : std::max(T.Again, Length - T.Back)); ++Attacks; Blow = Age; } // one bump costs him next to nothing, who goes on striking keeps them fresh
 	void Saw(Drive& D, bool bHit, float Rate);   // one step of the bar
 	void KnowCar(Drive& D);                      // from now on they look for the car he sits in
 	void Squeeze(Drive& D);                      // the ring round him

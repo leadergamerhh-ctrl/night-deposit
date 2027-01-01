@@ -109,6 +109,9 @@ public:
 	const char* DownSay() const;                  // the line under "You are down"
 	int PoliceAlive() const { int N = 0; for (const Cop& C : Cops) N += Fights(C); return N; }
 	int Hostages() const { int N = 0; for (const Civ& C : Civs) N += C.Task == ECiv::Tied; for (const Cop& C : Cops) N += C.bTied; return N; }
+	bool NearlyOpen() const { return Bit.State != EDrill::None && Bit.Done >= T.PushDrill; } // the last push may begin: they know how far the drill is
+	Pt GuardPost() const;                         // where he guards the drill from
+	bool Fighting() const { return (Phase == EWave::Assault || (Phase == EWave::Push && !bLull)) && PoliceAlive() > 2; }
 	EGoal Goal(Pt& At) const;                     // what to do next and where
 	const GunDef& Gun() const { return Def(Me.Gun[Me.Slot]); }
 	bool CarHere() const { return Car == ECarState::Here && CarIn <= 0.f; }
@@ -195,7 +198,7 @@ private:
 	void CallCar();
 	static bool Special(EKind K) { return K == EKind::Gasser || K == EKind::Lineman || K == EKind::Marksman || K == EKind::Bulldog; }
 	void Spawn(float Dt);
-	int SpawnSpot(int Side) const;
+	int BestPost(); int SpawnSpot(int Side) const;
 	void StepCop(Cop& C, float Dt);
 	void LookRound(Cop& C, float Passed);
 	void Think(Cop& C);

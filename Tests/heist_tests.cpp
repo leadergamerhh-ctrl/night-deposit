@@ -58,6 +58,12 @@ static void Handles() { // every door opens and shuts by hand from both sides, f
 		}
 	}
 }
+static void Rattle() { // two watchmen who meet at a door do not fight over it: nobody shuts it while another is at it, and no door moves more than three times in a second
+	int Worst = 0, Shut = 0; for (uint32_t Seed = 1; Seed <= 60; ++Seed) { Heist A(Seed, EHardness::Hard, {}); GoIn(A); std::vector<float> At[3]; for (int K = 0; K < 20 * 150 && !A.Over(); ++K) { A.Cues.clear(); A.Wren.At = ToPt(pawnshop::Ways[int(EWay::Grate)].Inside); A.Wren.bCrouched = true; for (Guard& G : A.Guards) { G.Mind.Level = 0.f; if (G.Task != ETask::Patrol) { G.Task = ETask::Patrol; G.Path.clear(); G.Wait = 0.f; } } A.Tick(0.05f);
+		for (const Cue& C : A.Cues) if (C.What == ECue::DoorOpen || C.What == ECue::DoorShut) for (int D = 0; D < 3; ++D) if (A.Map.Doors[size_t(D)].At.Dist(C.At) < 0.1f) { At[D].push_back(A.Clock); Shut += C.What == ECue::DoorShut; int N = 0; for (float S : At[D]) N += A.Clock - S < 1.f; Worst = std::max(Worst, N); } } }
+	std::printf("60 nights of 150 s with the watchmen of hard: doors shut %d times, at most %d moves of one door in a second\n", Shut, Worst); T(Worst <= 3); T(Shut > 50);
+	Heist B(7, EHardness::Hard, {}); GoIn(B); Door& D = B.Map.Doors[2]; D.bOpen = true; Guard& G = B.Guards[0]; T(!B.Wanted(D, G)); if (B.Guards.size() < 2) { B.Guards.push_back(G); B.Guards.back().Id = 99; } Guard& O = B.Guards[1]; O.Path.clear(); O.At = D.At + Pt{0.f, 0.5f}; T(B.Wanted(D, G)); O.At = D.At + (D.bAlongY ? Pt{2.f, 0.f} : Pt{0.f, 2.f}); O.Path = {D.At + (D.bAlongY ? Pt{-1.f, 0.f} : Pt{0.f, -1.f})}; T(B.Wanted(D, G)); O.Path = {O.At + (O.At - D.At)}; T(!B.Wanted(D, G));
+}
 static void Fighting() {
 	Heist A(7, EHardness::Normal, {}); GoIn(A); A.Wren.At = Pt{2.75f, 3.2f}; Guard& G = A.Guards[0]; G.At = Pt{2.75f, 4.2f}; G.Face = Pt{0.f, -1.f}; G.Path.clear(); A.Wren.Face = Pt{0.f, 1.f}; A.Wren.bCrouched = false;
 	for (int K = 0; K < 100 && G.WindUp <= 0.f; ++K) A.Tick(0.05f);
@@ -106,4 +112,4 @@ static void Fumbling() { // someone hammering every button can never break it
 	}
 	++Pass;
 }
-int main() { Places(); Sneaking(); Bell(); Line(); SafeAndLoot(); Handles(); Fighting(); Takedowns(); Traps(); Darkness(); Memory(); Same(); Fumbling(); std::printf("heist: %d passed, %d failed\n", Pass, Fail); return Fail != 0; }
+int main() { Places(); Sneaking(); Bell(); Line(); SafeAndLoot(); Handles(); Rattle(); Fighting(); Takedowns(); Traps(); Darkness(); Memory(); Same(); Fumbling(); std::printf("heist: %d passed, %d failed\n", Pass, Fail); return Fail != 0; }

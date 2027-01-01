@@ -55,7 +55,7 @@ inline void Drive::Roles() {
 	const bool bHot = Unseen < 2.5f && Known >= 1.f;
 	for (int K = 0; K < N; ++K) { Auto& C = Cars[size_t(Near[K])]; const ERole R = Heat == 0 ? ERole::None : !bHot ? ERole::Sweep : K == 0 ? ERole::Chase : K == 1 ? ERole::Pass : K == 2 ? ERole::Flank : ERole::Chase; if (R != C.Role) { C.Role = R; C.OnRole = 0.f; } const bool bOn = R != ERole::None; if (bOn != C.bSiren) { C.bSiren = bOn; Say(bOn ? EDriveCue::SirenOn : EDriveCue::SirenOff, C.Id, C.At); }
 		if (Heat == 0 && R == ERole::None && C.OnRole > 1.5f && C.Crew > 0 && !AwaitsCrew(C)) Retire(C); } // the hunt is over: back on patrol
-	if (Heat > 0 && (Trail.Stage == EHunt::GiveUp || Trail.Spent()) && N > 1 && Trail.NextGo <= 0.f) for (int K = N - 1; K >= 0; --K) if (Auto& C = Cars[size_t(Near[K])]; C.Crew > 0 && !AwaitsCrew(C)) { Trail.NextGo = 2.5f; Retire(C); break; } // car after car turns away, the furthest first, one stays
+	if (Heat > 0 && (Trail.Stage == EHunt::GiveUp || Trail.Spent()) && N > (Trail.Length > Trail.T.Quit + Trail.T.LastCar ? 0 : 1) && Trail.NextGo <= 0.f) for (int K = N - 1; K >= 0; --K) if (Auto& C = Cars[size_t(Near[K])]; C.Crew > 0 && !AwaitsCrew(C)) { Trail.NextGo = 2.5f; Retire(C); break; } // car after car turns away, the furthest first; one stays a little longer
 }
 inline void Drive::Dispatch() {
 	NextDispatch -= H; int N = 0; for (Auto& C : Cars) if (!C.bGhost && C.By == EDriver::Police) { if (C.Health > 0.f) ++N; const float D = C.At.Dist(Spot());
