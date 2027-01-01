@@ -68,6 +68,8 @@ struct FNRTownWork
 	TMap<int32, float> SmokeWait;
 	TArray<int32> CarModel;
 	bool bHandsWheel = false;
+	TWeakObjectPtr<ANRTrialCar> Fitted; // the car that wears his bought parts
+	int32 FitShown = 0, OwnId = 0; // the last car he drove counts as his own until the rules know better
 	TWeakObjectPtr<ANRTrialCar> Inside; // the car he sits in, with rain on its panes
 	// the test room
 	bool bRoomMade = false, bRoomShown = false;

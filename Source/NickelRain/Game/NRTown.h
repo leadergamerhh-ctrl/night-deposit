@@ -138,6 +138,8 @@ private:
 	void ShowSmoke(const nrg::Moment& M);
 	void ShowHorses(const nrg::Moment& M);
 	void Dress(ANRTrialCar& A, int32 Model);
+	void FitCar(ANRTrialCar* A, int32 Parts);
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> FitPieces; // trunk, plates, pipes on his own car
 	void ShowPanes(ANRTrialCar* Inside);
 
 	// NRTownSky.cpp

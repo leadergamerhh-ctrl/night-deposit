@@ -63,10 +63,32 @@ def part_wheel():
 
 def part_boot():
     """A big travelling trunk over the tail, strapped down."""
-    m = M("SM_Part_Boot"); P = [(-2.72, .80), (-2.02, .92), (-1.93, 1.20), (-2.00, 1.36), (-2.16, 1.43), (-2.50, 1.41), (-2.68, 1.30), (-2.74, 1.10)]; B.slab(m, P, -.52, .52, "BldHide", back=True)
-    for y in (-.52, .52): g = 1 if y > 0 else -1; m.tube([(x, y + g * .004, z) for x, z in P + P[:1]], .014, "Chrome", 6)
-    for y in (-.30, .30): m.tube([(x - .006 * (x < -2.3), y, z + .008) for x, z in P[2:]], .018, "BldSash", 6); m.box(-2.765, -2.735, y - .035, y + .035, 1.10, 1.17, "Brass")
-    m.box(-2.77, -2.73, -.07, .07, 1.14, 1.22, "Chrome"); m.tube([(-2.74, -.1, .98), (-2.79, -.08, .98), (-2.79, .08, .98), (-2.74, .1, .98)], .010, "Chrome", 6)
+    m = M("SM_Part_Boot"); W = .52; P = [(-2.71, .80), (-2.02, .92), (-1.94, 1.18), (-1.98, 1.30), (-2.07, 1.385), (-2.20, 1.425), (-2.36, 1.43), (-2.50, 1.41), (-2.61, 1.36), (-2.69, 1.27), (-2.73, 1.14), (-2.735, .97)]
+    # the leather as a skin with two dents: somebody once drove backwards
+    hit = lambda y, z, x: .055 * math.exp(-((y + .27) / .15) ** 2 - ((z - 1.02) / .10) ** 2) * (x < -2.6) + .030 * math.exp(-((y - .36) / .12) ** 2 - ((x + 2.30) / .13) ** 2) * (z > 1.3); ring = []
+    for (a, b), (c, d) in zip(P, P[1:] + P[:1]): n = max(1, round(math.hypot(c - a, d - b) / .06)); ring += [(a + (c - a) * k / n, b + (d - b) * k / n) for k in range(n)]
+    N, at = 20, lambda q, k: (q[0] + hit(-W + 2 * W * k / 20, q[1], q[0]) * (q[0] < -2.6), -W + 2 * W * k / 20, q[1] - hit(-W + 2 * W * k / 20, q[1], q[0]) * (q[1] > 1.3))
+    for p, q in zip(ring, ring[1:] + ring[:1]):
+        for k in range(N): m.face([at(p, k), at(p, k + 1), at(q, k + 1), at(q, k)], "BldHide", True)
+    m.face([(x, -W, z) for x, z in P], "BldHide"); m.face([(x, W, z) for x, z in P][::-1], "BldHide")
+    up = P[1:]                                   # from the front edge over the lid to the back
+    def strap(y, w, mat, out, thick):
+        """A band that lies on the trunk from the front over the lid to the back."""
+        o = [(x + (out + thick) * (x + 2.33) / max(.01, math.hypot(x + 2.33, z - 1.12)), z + (out + thick) * (z - 1.12) / max(.01, math.hypot(x + 2.33, z - 1.12))) for x, z in up]; i = [(x + (-.004) * (x + 2.33), z) for x, z in up]
+        for (a, b), (c, d), (e, f), (g, h) in zip(o, o[1:], i, i[1:]): m.face([(a, y - w, b), (c, y - w, d), (c, y + w, d), (a, y + w, b)][::-1], mat); m.face([(a, y - w, b), (e, y - w, f), (g, y - w, h), (c, y - w, d)][::-1], mat); m.face([(a, y + w, b), (c, y + w, d), (g, y + w, h), (e, y + w, f)][::-1], mat)
+        return o[-1]
+    for y in (-.17, .17): strap(y, .022, "BldOak", .0, .016)                                                # two laths of oak
+    for y in (-.335, .335):                                                                                 # two belts with buckles
+        strap(y, .026, "BldSash", .004, .010); m.box(-2.775, -2.745, y - .040, y + .040, 1.03, 1.10, "Brass", ""); m.box(-2.782, -2.765, y - .022, y + .022, 1.045, 1.085, "BldSash", ""); m.box(-2.785, -2.76, y - .004, y + .004, 1.06, 1.10, "Brass", ""); m.box(-2.765, -2.742, y - .024, y + .024, .90, 1.03, "BldSash", "")
+    for g in (-1, 1):                                                                                       # edges of brass, caps on the corners, a handle at each side
+        y = g * (W + .002); m.tube([(x, y, z) for x, z in P + P[:1]], .012, "Brass", 6)
+        for x, z in (P[0], P[1], P[3], P[9]): B.ball(m, .040, (x + .012 * (1 if x < -2.3 else -1), g * (W - .012), z - .008 * (1 if z > 1.1 else -1)), "Brass", 10, 6)
+        m.tube([(-2.44, y, 1.16), (-2.43, y + g * .04, 1.13), (-2.23, y + g * .04, 1.13), (-2.22, y, 1.16)], .012, "BldSash", 6); [m.box(x - .025, x + .025, min(y, y + g * .014), max(y, y + g * .014), 1.13, 1.19, "Brass", "") for x in (-2.44, -2.22)]
+        m.face([(-2.70, y + g * .001, 1.235), (-1.955, y + g * .001, 1.235), (-1.955, y + g * .001, 1.247), (-2.70, y + g * .001, 1.247)][::-g], "BldSash")                                                              # where the lid opens
+    m.box(-2.748, -2.70, -W, W, 1.140, 1.150, "BldSash", ""); m.box(-2.775, -2.735, -.05, .05, 1.10, 1.20, "Brass", ""); m.box(-2.782, -2.77, -.008, .008, 1.12, 1.15, "BldSash", "")
+    m.tube([(-2.735, -.1, .96), (-2.79, -.08, .95), (-2.79, .08, .95), (-2.735, .1, .96)], .013, "BldSash", 7)
+    for y, z, w, h, c, t in ((.245, 1.00, .055, .045, "Paper", 7), (.44, .93, .050, .034, "PaintRed", -9), (-.44, 1.17, .045, .035, "BldGold", 5)):   # labels of hotels
+        a = math.radians(t); m.face([(-2.743 + hit(y, z, -2.7), y + u * math.cos(a) - v * math.sin(a), z + u * math.sin(a) + v * math.cos(a)) for u, v in ((w, -h), (-w, -h), (-w, h), (w, h))], c)
     for y in (-.42, .42): m.bar((-2.66, y, .84), (-2.50, y, .56), .035, "Iron")
     m.box(-2.70, -2.30, -.50, .50, .80, .835, "Iron"); return m
 

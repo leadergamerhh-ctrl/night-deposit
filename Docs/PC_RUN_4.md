@@ -953,7 +953,7 @@ Points 3 to 5 of the list of 2:45. Point 2 (the bench in a file of its own) was 
 - Lane, lift and car wash are hidden in the normal game, because the rules know no boxes for them. Needed (house frame of `hideout.py`): targets (4.95, 19.95), (5.75, 22.95), (4.35, 25.95), each .68 wide and .1 deep, in place of "target 5, 10, 14"; the slate (3.78, 16.7), .84 wide.
 - Car wash, in the town: middle (-68.5, 27.12); six posts .24 square at x -71.4, -68.5, -65.6 and y 24.47, 29.77; a wall from x -71.4 to -65.6, y 29.84 to 29.92, 3.3 m high; pipes .07 thick at x -69.8 and -67.2, y 24.82 and 29.42; brushes .36 thick at x -71.4 and -68.5, y 24.8 and 29.44. Free between them: 4.5 m, so the way home stays open for a car. Roof at 3.45 m.
 
-## The alleys (2027-01-01, 4:13 to 4:50)
+## The alleys (2027-01-01, 4:13 to 4:46)
 
 "The split of step 2" is not on `main` yet, so one round on my own parts. 14 views of alleys and yards at 23:00 and 6:36. **The three weakest:** the long walls were bare brick beside him and overhead; several alleys were black at night; the same row of five posters hung on all 40 boards.
 
@@ -966,7 +966,20 @@ Points 3 to 5 of the list of 2:45. Point 2 (the bench in a file of its own) was 
 **Measured:** 32.0, 30.8 and 30.5 ms in three alleys at 21:00 (the limit is 33.3; the first was 30.5 before the last lamp). No failed material. 16 tests ran, 15 clean, 1 known warning, 0 failed. `check_solid`, `check_ways` and `check_doors` pass. Looked at twice more, last at 21:00. Picture: `pc_pictures/s34_alleys.jpg`.
 **Still weak:** the boards at the mouth of the alley behind the pawnshop are dark at night, and a wall right beside him without a lamp is still nearly black.
 
-## Where I stopped (2027-01-01, 4:50 Eastern)
+## Your list of 4:50, points 1, 2 and 4: parts on the driven car, step 2 of the garage, the boot (2027-01-01, 4:47 to 5:02)
+
+1. **Parts on the car he drives:** `nr.CarParts 0..15` (1 tyres, 2 boot, 4 plates, 8 engine, as `nr.Lift`). `FitCar()` in `NRTownCars.cpp`; the trunk, plates and pipes lean with the body, the tyres turn and steer. They only go on the black sedan's body. They stay on when he gets out: until the rules know his own car, it is the last one he drove (`W->OwnId`).
+   - Looked at from the chase camera, from the seat (ahead and behind), and standing beside the car. Nothing is in the way ahead. In the mirror and through the back window one sees the top of the trunk.
+   - The coarse tyre is drawn 3.5 % smaller when driving, so that it stands on the road at the height of the hub that the rules know.
+   - Not seen: the front wheel at full lock from outside.
+2. **Step 2 of the garage:** two warm lamps and a stronger glow of the stove. One sees it at once from the door. 30.5 ms.
+4. **The boot:** a leather trunk with a curved lid, laths of oak, belts with buckles, brass edges, a lock, a handle, labels of hotels and two dents.
+
+**Measured:** 30.3 ms from the seat, 30.5 ms in the garage at step 2. 16 tests ran, 15 clean, 1 known warning, 0 failed. `check_solid` passes. Picture: `pc_pictures/s35_car_parts.jpg`.
+
+**For the Creative engineer:** the split needs the car's own number, or a flag "his own", on `CarPic`, so the parts do not go to a car he only borrows.
+
+## Where I stopped (2027-01-01, 5:02 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

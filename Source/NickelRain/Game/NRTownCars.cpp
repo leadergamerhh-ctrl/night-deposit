@@ -25,6 +25,11 @@ namespace
 	}
 }
 
+static int32 TryParts = 0; // until the rules know what he has bought (phase 4, step 2)
+#if !UE_BUILD_SHIPPING
+static FAutoConsoleCommand SetParts(TEXT("nr.CarParts"), TEXT("bought parts on his own car: 1 tyres, 2 boot, 4 plates, 8 engine, added up"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryParts = A.IsEmpty() ? 0 : FMath::Clamp(FCString::Atoi(*A[0]), 0, 15); }));
+#endif
+
 void ANRTown::BeginCars()
 {
 	for (const TCHAR* Name : LampLooks)
@@ -70,8 +75,43 @@ void ANRTown::BeginCars()
 	Smoke->SetVisibility(false);
 }
 
+/** The parts of the lift (Art/home_work.py) on the car he drives: 1 tyres, 2 boot, 4 plates, 8 engine. Everything but the tyres leans with the body. */
+void ANRTown::FitCar(ANRTrialCar* A, int32 Bits)
+{
+	if (A && FCStringAnsi::Strcmp(nrt::Models[FMath::Clamp(A->Model, 0, int32(UE_ARRAY_COUNT(nrt::Models)) - 1)].Body, "SM_Sedan_Body") != 0) Bits = 0; // they are made for this body
+	if (!Bits) A = nullptr;
+	ANRTrialCar* const Was = W->Fitted.Get();
+	if (A == Was && Bits == W->FitShown) return;
+	if (Bits && FitPieces.IsEmpty())
+		for (const TCHAR* Name : {TEXT("SM_Part_Boot"), TEXT("SM_Part_Plates"), TEXT("SM_Part_Pipes")}) FitPieces.Add(Piece(Name, TEXT("Town")));
+	const auto Tyres = [this](ANRTrialCar& C, bool bRough)
+	{
+		const nrt::CarParts& P = nrt::Models[FMath::Clamp(C.Model, 0, int32(UE_ARRAY_COUNT(nrt::Models)) - 1)];
+		UStaticMesh* const Rough = bRough ? Mesh(TEXT("SM_Part_Wheel"), TEXT("Town")) : nullptr;
+		for (int32 K = 0; K < 4; ++K)
+		{
+			UStaticMesh* const M = Rough ? Rough : Mesh(UTF8_TO_TCHAR((K < 2 ? P.FrontWheel : P.BackWheel)), TEXT("Models"));
+			C.Wheels[K]->SetStaticMesh(M);
+			C.Wheels[K]->SetRelativeScale3D(FVector(Rough ? .965 : 1.)); // as high as the old ones: the rules know one height of the hub
+		}
+	};
+	if (Was && Was != A) Tyres(*Was, false);
+	W->Fitted = A;
+	W->FitShown = Bits;
+	for (int32 K = 0; K < FitPieces.Num(); ++K)
+	{
+		if (!FitPieces[K]) continue;
+		FitPieces[K]->SetVisibility(A && (Bits >> (K + 1) & 1) != 0);
+		if (!A || FitPieces[K]->GetAttachParent() == ToRawPtr(A->Springs)) continue;
+		FitPieces[K]->AttachToComponent(ToRawPtr(A->Springs), FAttachmentTransformRules::KeepRelativeTransform);
+		FitPieces[K]->SetRelativeLocationAndRotation(FVector(0., 0., -nrt::LeanAt * 100.), FRotator::ZeroRotator);
+	}
+	if (A) Tyres(*A, (Bits & 1) != 0);
+}
+
 void ANRTown::Dress(ANRTrialCar& A, int32 Model)
 {
+	if (W->Fitted.Get() == &A) FitCar(nullptr, 0);
 	const nrt::CarParts& P = nrt::Models[FMath::Clamp(Model, 0, int32(UE_ARRAY_COUNT(nrt::Models)) - 1)];
 	UStaticMesh* Body = Mesh(UTF8_TO_TCHAR(P.Body), TEXT("Models"));
 	const bool bWhole = !Body;
@@ -150,6 +190,7 @@ void ANRTown::ShowCars(const nrg::Moment& M)
 	}
 	const nrg::CarPic* Mine = nullptr;
 	ANRTrialCar* Inside = nullptr;
+	ANRTrialCar* Own = nullptr;
 	for (int32 K = 0; K < Cars.Num(); ++K)
 	{
 		ANRTrialCar* A = Cars[K];
@@ -165,6 +206,8 @@ void ANRTown::ShowCars(const nrg::Moment& M)
 		A->Shell->SetCustomPrimitiveDataFloat(1, bDead ? 0.f : (bLit ? .35f : 0.f) + FMath::Clamp(C.Braking, 0.f, 1.f));
 		A->Shell->SetCustomPrimitiveDataFloat(2, C.Has(nrg::CarSiren) && !bDead ? nrw::Beacon(W->Time, C.Id, M.Opt.bFlash) : 0.f);
 		if (M.View.bCabin && (C.Has(nrg::CarMine) || Waits(M, C))) Inside = A;
+		if (C.Has(nrg::CarMine)) W->OwnId = Id;
+		if (Id == W->OwnId) Own = A;
 		if (!C.Has(nrg::CarMine) || C.Model == nr::EAuto::Truck) continue;
 		Mine = &C;
 		USceneComponent* const On_ = ToRawPtr(A->Springs);
@@ -172,6 +215,7 @@ void ANRTown::ShowCars(const nrg::Moment& M)
 		// the rim leans towards the driver and turns seven times as far as the wheels on the road
 		Wheel->SetRelativeLocationAndRotation(FVector(31.5, -36., 102.5 - nrt::LeanAt * 100.), FRotator(-34.8, 0., 0.).Quaternion() * NRTownTo::Turned('X', -C.Steer * 7.f));
 	}
+	FitCar(Own, TryParts);
 	ShowPanes(Inside);
 	Wheel->SetVisibility(Mine && (!M.View.bCabin || !W->bHandsWheel));
 }

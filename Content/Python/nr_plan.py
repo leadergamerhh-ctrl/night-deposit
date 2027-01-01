@@ -317,7 +317,7 @@ def stores(man):
 
 # The garage of Bell and Son as it grows (phase 4, step 2; Art/home_steps.py), in the frame of the house. Lamps: from which step on, x, y, z, candela, radius, colour
 HOME = (-85.94, 24.12, -90)
-HOME_LAMPS = ((2, -5.55, 1.05, .62, 7, 4, (1, .42, .12)), (3, -4.5, 8.7, 2.0, 11, 5, (1, .74, .45)), (4, 3.5, 1.6, 2.1, 13, 5, (1, .62, .32)), (5, 5.6, 2.9, 3.1, 9, 5, (.25, .95, .85)))
+HOME_LAMPS = ((2, -5.05, 1.35, .85, 34, 6, (1, .40, .11)), (2, -4.6, 6.1, 2.9, 62, 9, (1, .70, .38)), (2, .3, 5.0, 2.9, 62, 9, (1, .70, .38)), (3, -4.5, 8.7, 2.0, 11, 5, (1, .74, .45)), (4, 3.5, 1.6, 2.1, 13, 5, (1, .62, .32)), (5, 5.6, 2.9, 3.1, 9, 5, (.25, .95, .85)))
 LIFT, WASH = ((-3.0, 7.6, 1.05), (-68.5, 27.12))      # the car on the lift (house), the car wash (town)
 RANGE = ((6, 4.95), (9, 5.75), (12, 4.35))                  # metres from the shooter, and x in the house
 

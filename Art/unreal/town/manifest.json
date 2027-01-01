@@ -3090,25 +3090,28 @@
   },
   "SM_Part_Boot": {
    "set": "home",
-   "tris": 488,
+   "tris": 3330,
    "lo": [
-    -2.8,
-    -0.5404,
+    -2.8022,
+    -0.575,
     0.5477
    ],
    "hi": [
-    -1.9135,
-    0.5404,
-    1.4538
+    -1.9242,
+    0.575,
+    1.4459
    ],
    "materials": [
     "M_BldClay",
-    "M_Chrome",
+    "M_BldOak",
     "M_BldSash",
     "M_Brass",
+    "M_BldLinen",
+    "M_BldRedSeat",
+    "M_BldGold",
     "M_Iron"
    ],
-   "bytes": 31692
+   "bytes": 102684
   },
   "SM_Part_Pipes": {
    "set": "home",
