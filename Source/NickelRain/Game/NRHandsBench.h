@@ -19,7 +19,9 @@ inline BenchCard Card_; // NRScreenHud.h draws it
 
 /** What a model of the view is: which of the five places, and 0 for the old piece, 1 and 2 for those to buy (courier_new_barrel, courier_two_barrel). Slot -1: none of them. */
 struct Piece { int Slot = -1, Kind = 0; bool bFront = false; };
+inline bool IsGun(int Gun) { return Gun >= 0 && Gun < 8; } // -1: no gun in the hands, they hold the wheel of the car or nothing
 inline Piece PieceOf(const char* View, int Gun) {
+	if (!IsGun(Gun)) return {};
 	const size_t L = std::strlen(GunNames[Gun]); if (std::strncmp(View, GunNames[Gun], L) || View[L] != '_') return {}; const char* T = View + L + 1; Piece P;
 	if (!std::strncmp(T, "new_", 4)) { P.Kind = 1; T += 4; } else if (!std::strncmp(T, "two_", 4)) { P.Kind = 2; T += 4; }
 	for (int K = 0; K < SlotCount; ++K) if (!std::strcmp(T, SlotNames[K])) P.Slot = K; if (!std::strcmp(T, "stock")) P.Slot = SlotGrip; if (!std::strcmp(T, "front")) { P.Slot = SlotSight; P.bFront = true; } if (Gun < 4 && P.Slot < 0) { if (!std::strcmp(T, "cylinder") || !std::strcmp(T, "drum") || !std::strcmp(T, "rotor")) P.Slot = SlotMagazine; if ((Gun == 0 && !std::strcmp(T, "hammer")) || (Gun == 1 && !std::strcmp(T, "slide")) || (Gun > 1 && !std::strcmp(T, "bolt"))) P.Slot = SlotAction; if (!std::strcmp(T, "ejector")) P.Slot = SlotBarrel; } // the stock of a long gun is its grip, the bead at the muzzle belongs to the sight
@@ -27,10 +29,10 @@ inline Piece PieceOf(const char* View, int Gun) {
 inline int Fitted[8][SlotCount] = {}; // what is on each gun, 0 to 2. So far only testers change it (nr.Bench, nr.Fit); the rules will say it with S.Fit
 /** Whether there is a model of this kind. */
 inline bool Made(int Gun, int Slot, int Kind) { static int All[8][SlotCount] = {}; static bool bKnown = false; if (!bKnown) { bKnown = true; for (int G = 0; G < 8; ++G) for (const char* V : Views) if (const Piece P = PieceOf(V, G); P.Slot >= 0) All[G][P.Slot] |= 1 << P.Kind; } return Gun >= 0 && Gun < 8 && Slot >= 0 && Slot < SlotCount && (All[Gun][Slot] >> Kind & 1); }
-inline int Worn(int Gun, int Slot) { const int K = Fitted[Gun][Slot]; return K && Made(Gun, Slot, K) ? K : 0; }
+inline int Worn(int Gun, int Slot) { if (!IsGun(Gun)) return 0; const int K = Fitted[Gun][Slot]; return K && Made(Gun, Slot, K) ? K : 0; }
 /** Metres that the end of the barrel lies further ahead than that of the old one: there the flash and the smoke come out, and there a bead at the muzzle stands. */
 constexpr double Reaches[8][3] = {{0, .051, -.052}, {0, .090, -.084}, {0, .070, -.050}, {0, .080, -.110}, {0, .032, .097}, {0, .045, .136}, {0, .080, -.074}, {0, .060, .164}};
-inline double Reach(int Gun) { return Reaches[Gun][Worn(Gun, SlotBarrel)]; }
+inline double Reach(int Gun) { return !IsGun(Gun) ? 0. : Reaches[Gun][Worn(Gun, SlotBarrel)]; }
 inline bool Silenced(int Gun) { return (Gun == 4 || Gun == 5 || Gun == 7) && Worn(Gun, SlotBarrel) == 2; }
 
 struct Curl { double Fingers = .2, Thumb = .2; };
