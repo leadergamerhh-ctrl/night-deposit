@@ -259,10 +259,11 @@ def town_lights(d):
     for l in yard_lamps(d):  # the pool on the ground, and a little that falls back on the wall, so that one sees where the yard ends
         q = dict(x=round(l["x"] + 1.2 * math.sin(math.radians(l["yaw"])), 2), y=round(l["y"] - 1.2 * math.cos(math.radians(l["yaw"])), 2), z=l["z"] - .1, color=(1, .74, .45), kind="door", far=60)
         out += [{**q, "cd": 110, "radius": 16, "down": l["yaw"] - 90}, {**q, "cd": 16, "radius": 9}]
-    for b in d["buildings"]:  # what one sees through the windows of the two halls, and the lamps over the gate of the pier
-        for x, y, z, cd, r in {"ferry": ((-5.8, 2.4, 4.3, 26, 9), (0, 5.2, 4.3, 30, 9), (5.8, 2.4, 4.3, 26, 9)), "radio": ((-4.6, 2.4, 3.0, 12, 6), (.15, 2.6, 3.0, 13, 6), (4.6, 2.5, 3.0, 12, 6)), "pier": ((-2.4, -1.45, 5.7, 60, 11), (2.4, -1.45, 5.7, 60, 11))}.get(b.get("id"), ()):
-            a = math.radians(b["yaw"]); q = dict(x=round(b["x"] + x * math.cos(a) - y * math.sin(a), 2), y=round(b["y"] + x * math.sin(a) + y * math.cos(a), 2), z=z, color=(1, .74, .45), cd=cd, radius=r, far=60)
-            out.append({**q, "kind": "sign", "cd": 30} if b["id"] == "pier" else {**q, "kind": "room"})
+    for b in d["buildings"]:  # what one sees through the windows of the halls, and the lamps over the gates
+        for x, y, z, cd, r in {"ferry": ((-5.8, 2.4, 4.3, 26, 9), (0, 5.2, 4.3, 30, 9), (5.8, 2.4, 4.3, 26, 9)), "radio": ((-4.6, 2.4, 3.0, 12, 6), (.15, 2.6, 3.0, 13, 6), (4.6, 2.5, 3.0, 12, 6)), "pier": ((-2.4, -1.45, 5.7, 60, 11), (2.4, -1.45, 5.7, 60, 11)),
+                            "bank": ((-3.4, 5.2, 8.2, 105, 12), (3.4, 5.2, 8.2, 105, 12), (0, 8.9, 8.6, 60, 7), (-5.6, 7.6, 3.6, 26, 7), (5.6, 7.6, 3.6, 26, 7)), "power": ((-8.1, 4.2, 11.3, 120, 13), (0, 4.2, 11.3, 120, 13), (8.1, 4.2, 11.3, 120, 13), (-1.8, -1.75, 4.6, 60, 11), (1.8, -1.75, 4.6, 60, 11), (-9, -1.75, 4.6, 40, 11), (9, -1.75, 4.6, 40, 11))}.get(b.get("id"), ()):
+            a = math.radians(b["yaw"]); q = dict(x=round(b["x"] + x * math.cos(a) - y * math.sin(a), 2), y=round(b["y"] + x * math.sin(a) + y * math.cos(a), 2), z=z, color=(1, .74, .45), cd=cd, radius=r, far=130 if b["id"] in ("bank", "power") and y > 0 else 60)  # these two are seen down a whole street
+            out.append({**q, "kind": "sign", "cd": cd / 2} if y < 0 else {**q, "kind": "room"})
     if "home" not in d:  # the strong bulb in the garage, BULBS in Web/src/street.js; phase 3 brings its own lamps
         out.append(dict(x=-77.5, y=23.5, z=3.3, color=(1, .70, .40), cd=80, radius=13, kind="room", far=26))
     else:  # names that have lamps drawn over them and were dark: "Moreau's, at the next corner" three times before Cannery Street, the street lamps stand behind those boards, Meridian Bank, and the four boards on Foundry Road

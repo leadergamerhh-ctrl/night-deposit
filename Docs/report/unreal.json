@@ -35,10 +35,10 @@
  },
  {
   "id": "mirror",
-  "part": "Two ways into the shop, and the film at the car",
+  "part": "The bank and the power house have an inside",
   "status": "fixed",
-  "now": "The game told you to climb to the skylight, but there was only a bare wall. Now there is an iron ladder. It told you to lift the cellar grate, but there was only pavement. Now there is a grate, and it opens. And when the last car door shuts, you see all four of you in the car. Before, it was empty and a trash container stood in the way. On the ladder only your hands move so far, you do not rise yet.",
-  "url": "/_blob/6c0c7f8f083b9a70071e7836b99931b0"
+  "now": "Look up at the tall windows of the bank: inside are chandeliers, columns, and the big round door of the vault. In the power house stand three huge generators under a red crane, and a wall of glowing dials. Before, all these windows were only pale paper. You can not go in yet. The power house also has lamps, a gate and a door now. By day its name is still hard to read.",
+  "url": "/_blob/12ed46d7a95e7f887b80c302f194956e"
  },
  {
   "id": "fixes",

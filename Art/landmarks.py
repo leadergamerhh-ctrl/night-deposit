@@ -35,11 +35,89 @@ def sill_light(m, x, y, w, d, z, mat="NeonAmber", t=.07):
     for a, L, D in ((0, w, d), (90, d, w), (180, w, d), (-90, d, w)): s = M("l"); s.box(-L / 2, L / 2, -.12, 0, z, z + t, mat, "b"); put(m, s, T(x, y, 0, a) @ T(0, -D / 2))
 
 
+def gate_lamp(s, x, z, y=0.0):
+    """A big enamel lamp on an arm over a gate; z: where the arm leaves the wall."""
+    s.tube([(x, y - .02, z), (x, y - .55, z + .35), (x, y - 1.25, z + .35), (x, y - 1.45, z + .13)], .035, "Iron", 8); B.turn(s, [(.05, z + .15), (.12, z + .07), (.30, z - .11), (.31, z - .15), (.27, z - .12), (.05, z + .03)], "BldCast", (x, y - 1.45, 0), 20); B.ball(s, .075, (x, y - 1.45, z - .09), "BldBulb", 12, 7)
+
+
+def banking_hall(m, W, D):
+    """Meridian Bank behind its tall windows: tellers under a gallery, the stairs up to it, and on it the round door of the vault. One looks in from two streets and from the square."""
+    e, X, yb, z0, h, BR, WA = .56, W / 2 - .56, 11.3, .6, 12.4, "BldDoorBrass", "BldWalnut"; PL = "BldPlasterWarm"
+    def inner(L_, spots, at, w):                        # the wall from inside, with the same windows
+        s = M("in"); hs = [(x - w_ / 2, x + w_ / 2, a, b) for x, w_, a, b in spots]; B.wall(s, -w, w, z0, h, hs, PL); [B.reveal(s, *q, e - .34, "BldLimeDark") for q in hs]
+        for a, b in zip([-w] + [q[1] for q in hs], [q[0] for q in hs] + [w]): s.box(a, b, -.05, 0, 2.3, 2.38, BR, "b"); s.box(a, b, -.04, 0, z0, 2.3, WA, "b")
+        put(m, s, at)
+    inner(W, [(-7.6, 1.9, 2.6, 11), (-3.8, 1.9, 2.6, 11), (0, 3.0, 6.6, 11), (3.8, 1.9, 2.6, 11), (7.6, 1.9, 2.6, 11)], T(0, e, 0, 180), X)
+    for g in (-1, 1): inner(D, [(y, 2.0, 2.6, 11) for y in (-4, 0, 4)], T(g * X, D / 2, 0, -90 * g), D / 2 - e)
+    s = M("bw"); B.wall(s, -X, X, z0, h, [], PL); put(m, s, T(0, yb, 0))
+    m.face([(-X, e, z0), (X, e, z0), (X, yb, z0), (-X, yb, z0)], "BldTileDark"); checker(m, -X, X, e, yb, z0 + .004, .9); m.face([(-X, e, h), (-X, yb, h), (X, yb, h), (X, e, h)], "BldLime")
+    for x in (-X + .2, -5.7, -1.9, 1.9, 5.7, X - .2): m.box(x - .2, x + .2, e, yb, h - .5, h, PL, "t"); m.box(x - .07, x + .07, e, yb, h - .54, h - .5, "BldGold", "t")
+    for y in (e + .2, 3.4, 5.8, 8.2, yb - .2): m.box(-X, X, y - .2, y + .2, h - .42, h, PL, "t")
+    for x in (-5.7, 5.7):                               # columns
+        for y in (3.4, 8.2): m.box(x - .6, x + .6, y - .6, y + .6, z0, z0 + .5, "BldVitro"); B.turn(m, [(.52, 1.1), (.55, 1.22), (.44, 1.4), (.40, 10.9), (.46, 10.95), (.62, 11.45)], "BldTile", (x, y, 0), 20); B.turn(m, [(.47, 10.8), (.47, 10.95)], "BldGold", (x, y, 0), 20); m.box(x - .66, x + .66, y - .66, y + .66, 11.45, h - .5, "BldGold")
+    # the gallery, and the tellers under it
+    gz, gy = 5.0, 8.7; m.box(-X, X, gy, yb, gz - .5, gz, WA); m.box(-X, X, gy - .05, gy, gz - .08, gz, BR); m.box(-X, X, gy - .05, gy, gz - .5, gz - .44, BR)
+    for g, t in ((-1, "PAYING"), (1, "RECEIVING")):
+        B.letters(m, t, g * 5.6, gy - .04, gz - .4, .26, "BldGold", w=.18, gap=.42, t=.04, dep=.02); a, b = sorted((g * 1.75, g * X)); m.box(a, b, gy - .5, gy + .3, z0, 1.75, WA); m.box(a, b, gy - .58, gy + .36, 1.75, 1.82, "BldVitro"); m.box(a, b, gy - .45, gy - .41, 3.4, 3.46, BR)
+        for k in range(int((b - a) / .2)): x = a + .1 + k * .2; m.box(x - .012, x + .012, gy - .44, gy - .42, 1.82, 3.4, BR, "bd")
+        for k in range(3): x = g * (2.9 + k * 2.2); B.lampstand(m, x, gy - .1, 1.82, 1.0)
+        m.box(a, b, gy - .03, gy + .0, gz + .95, gz + 1.02, BR)
+        for k in range(int((b - a) / .24)): x = a + .12 + k * .24; m.box(x - .012, x + .012, gy - .025, gy - .005, gz, gz + .95, BR, "bd")
+        m.box(*sorted((g * 4.0, g * 5.4)), yb - .08, yb, gz, gz + 2.5, WA, "b"); B.frame(m, *sorted((g * 3.9, g * 5.5)), gz, gz + 2.6, .1, yb - .12, yb, BR); B.ball(m, .05, (g * 4.15, yb - .12, gz + 1.1), "BldGold", 8, 5)
+        B.frame(m, *sorted((g * 6.4, g * 8.2)), gz + 1.0, gz + 2.5, .09, yb - .09, yb, "BldGold"); m.box(*sorted((g * 6.48, g * 8.12)), yb - .04, yb, gz + 1.08, gz + 2.42, "BldFelt" if g < 0 else "BldCoat", "b"); B.poly(m, [(g * 7.3 + .3 * math.cos(2 * PI * k / 18), gz + 1.85 + .36 * math.sin(2 * PI * k / 18)) for k in range(18)], yb - .05, "BldHide"); B.poly(m, [(g * 7.3 - .55, gz + 1.08), (g * 7.3 + .55, gz + 1.08), (g * 7.3 + .3, gz + 1.5), (g * 7.3 - .3, gz + 1.5)], yb - .048, "BldVitro")
+    for k in range(22): y = 4.3 + k * .2; m.box(-1.5, 1.5, y, gy, z0 + k * .2, z0 + (k + 1) * .2, "BldTile" if k % 2 else "BldLime", "db")
+    m.box(-.9, .9, 4.28, 4.3, z0, z0 + .2, "BldRedSeat"); [m.box(-.9, .9, 4.29 + k * .2, 4.5 + k * .2, z0 + (k + 1) * .2, z0 + (k + 1) * .2 + .012, "BldRedSeat", "d") for k in range(22)]
+    for g in (-1.6, 1.6): m.tube([(g, 4.2, z0 + 1.0), (g, gy, gz + 1.0)], .05, BR, 8); [m.bar((g, 4.3 + k * .4, z0 + k * .4), (g, 4.3 + k * .4, z0 + 1.1 + k * .4), .03, BR) for k in range(11)]; m.box(g - .14, g + .14, 4.06, 4.34, z0, z0 + 1.3, "BldVitro"); B.ball(m, .2, (g, 4.2, z0 + 1.5), "BldGlobe", 16, 9)
+    # the round door of the vault
+    vz, V = gz + 2.05, T(0, yb, gz + 2.05, 0, 90); B.turn(m, [(2.02, 0), (2.02, .14), (1.86, .22), (1.80, .1)], BR, n=40, M=V, top=False); B.turn(m, [(1.80, 0), (1.80, .26), (1.70, .36), (1.34, .36), (1.30, .42), (.62, .42), (.58, .5), (0, .5)], "BldGalv", n=40, M=V); B.turn(m, [(1.34, .355), (1.32, .375), (1.26, .43)], "BldGold", n=40, M=V, top=False)
+    for k in range(16): a = 2 * PI * (k + .5) / 16; B.ball(m, .07, (1.52 * math.cos(a), yb - .37, vz + 1.52 * math.sin(a)), "Chrome", 8, 5)
+    for k in range(5): a = 2 * PI * k / 5 + .3; m.tube([(0, yb - .62, vz), (.5 * math.cos(a), yb - .62, vz + .5 * math.sin(a))], .03, "BldGold", 6); B.ball(m, .06, (.56 * math.cos(a), yb - .62, vz + .56 * math.sin(a)), "BldGold", 8, 5)
+    m.tube([(.5 * math.cos(2 * PI * k / 24), yb - .62, vz + .5 * math.sin(2 * PI * k / 24)) for k in range(25)], .028, "BldGold", 6); m.tube([(0, yb - .45, vz), (0, yb - .66, vz)], .09, "Chrome", 10)
+    for g in (-1, 1): m.box(1.6, 2.2, yb - .34, yb, vz + g * .8 - .16, vz + g * .8 + .16, "Chrome")
+    B.letters(m, "SAFE DEPOSIT", 0, yb - .03, 9.4, .42, "BldGold", w=.27, gap=.42, t=.07, dep=.04); B.clock_face(m, .55, yb, 10.75, 8.9, BR)
+    for x in (-3.4, 3.4):                               # two chandeliers
+        y, z = 5.6, 8.9; m.tube([(x + 1.0 * math.cos(2 * PI * k / 24), y + 1.0 * math.sin(2 * PI * k / 24), z) for k in range(25)], .05, BR, 6); m.tube([(x, y, z + .9), (x, y, h)], .03, BR, 6); B.turn(m, [(0, z - .35), (.16, z - .2), (.1, z + .3), (.14, z + .9)], BR, (x, y, 0), 12)
+        for k in range(8): a = 2 * PI * k / 8; c, d = x + math.cos(a), y + math.sin(a); m.tube([(x, y, z + .7), (x + .5 * math.cos(a), y + .5 * math.sin(a), z + .35), (c, d, z)], .018, BR, 5); B.ball(m, .15, (c, d, z + .2), "BldGlobe", 14, 8)
+    for x in (-3.6, 3.6): m.box(x - .9, x + .9, 2.5, 3.5, z0 + .72, z0 + .8, WA); [m.box(x + a, x + a + .1, b, b + .1, z0, z0 + .72, WA) for a in (-.85, .75) for b in (2.55, 3.35)]; B.lampstand(m, x, 3.0, z0 + .8, .8)
+    for x, y in ((-8.2, 1.3), (8.2, 1.3), (-2.4, 7.6), (2.4, 7.6)): put(m, B.palm(random.Random(int(x * 10 + y))), T(x, y, z0, x * 20))
+
+
+def turbine_hall(m, W):
+    """Sorrow Electric behind its high windows: three generators, the crane over them, the switchboard on its gallery. The sills are high, so most of it stands high."""
+    X, y0, yb, h, BR, GR = W / 2 - .35, .34, 11.6, 15.0, "BldDoorBrass", "PaintGreen"; B.inbox(m, -X, X, y0, yb, .03, h, "BldPlasterWarm", "BldPlasterWarm", "BldTileDark", "BldTin")
+    m.box(-X, X, yb - .05, yb, .03, 7.6, "BldTile", "b"); m.box(-X, X, yb - .08, yb, 7.3, 7.6, GR, "b")
+    for g in (-1, 1): m.box(*sorted((g * X, g * (X - .05))), y0, yb, .03, 7.6, "BldTile"); m.box(*sorted((g * X, g * (X - .08))), y0, yb, 7.3, 7.6, GR)
+    for x in (-10.8, -5.4, 0, 5.4, 10.8):                # roof trusses
+        m.bar((x, y0, 13.0), (x, yb, 13.0), .16, "Iron"); m.bar((x, y0, 14.7), (x, yb, 14.7), .16, "Iron"); n = 8; q = (yb - y0) / n
+        for k in range(n): a, b = (13.0, 14.7)[::1 if k % 2 else -1]; m.bar((x, y0 + k * q, a), (x, y0 + (k + 1) * q, b), .09, "Iron")
+    for x in (-7.2, 0.0, 7.2):                           # the generators
+        y = 5.2; B.turn(m, [(2.1, 0), (2.1, .5), (1.75, .6), (1.75, 5.0), (1.95, 5.1), (1.95, 5.5), (1.7, 5.9), (1.0, 6.5), (.95, 7.6), (1.05, 7.7), (1.05, 8.0), (.62, 8.3), (.58, 9.1), (.3, 9.35), (0, 9.4)], GR, (x, y, 0), 28)
+        for r, a, b in ((1.97, 5.2, 5.4), (1.77, 3.0, 3.12), (1.07, 7.78, 7.92), (.62, 8.62, 8.72)): B.turn(m, [(r, a), (r, b)], BR, (x, y, 0), 28)
+        for k in range(12): t = 2 * PI * k / 12; B.ball(m, .07, (x + 1.83 * math.cos(t), y + 1.83 * math.sin(t), 5.62), "Chrome", 6, 4); m.box(x + .97 * math.cos(t) - .05, x + .97 * math.cos(t) + .05, y + .97 * math.sin(t) - .05, y + .97 * math.sin(t) + .05, 6.7, 7.5, "BldVitro")
+        m.tube([(x + .5, y, 8.9), (x + 1.5, y + .3, 9.3), (x + 1.7, y + 2.4, 9.9), (x + 1.7, yb - .3, 10.6), (x + 1.7, yb - .3, 12.6)], .09, "BldCopper", 8)
+    for z, r, c in ((12.3, .32, "BldTin"), (11.65, .16, "BldCopper")):
+        B.turn(m, [(r, 0), (r, 2 * X)], c, n=16, M=T(-X, yb - .5, z, 90, 90)) if 0 else m.tube([(-X, yb - .5, z), (X, yb - .5, z)], r, c, 14)
+        for k in range(9): m.tube([(-X + 1.4 + k * 2.8, yb - .5, z), (-X + 1.55 + k * 2.8, yb - .5, z)], r * 1.25, "BldCast", 14)
+    # the switchboard on its gallery: black slate, dials that glow, small lamps
+    gz, gy = 7.7, 9.6; m.box(-X, X, gy, yb, gz - .2, gz, "Iron"); m.box(-X, X, gy - .02, gy + .02, gz + .95, gz + 1.0, BR); m.box(-X, X, gy - .01, gy + .01, gz + .48, gz + .51, BR); [m.box(-X + .4 + k * 1.0 - .02, -X + .4 + k * 1.0 + .02, gy - .02, gy + .02, gz, gz + .95, BR, "d") for k in range(25)]
+    for k in range(13):
+        x = -10.8 + k * 1.8; m.box(x - .84, x + .84, yb - .35, yb, gz, gz + 3.3, "BldVitro", "b"); B.frame(m, x - .86, x + .86, gz, gz + 3.34, .05, yb - .38, yb - .3, BR)
+        for a in (-.42, .42): B.turn(m, [(.3, 0), (.3, .03), (.26, .05)], BR, n=20, M=T(x + a, yb - .35, gz + 2.72, 0, 90), top=False); B.poly(m, [(x + a + .26 * math.cos(2 * PI * q / 20), gz + 2.72 + .26 * math.sin(2 * PI * q / 20)) for q in range(20)], yb - .36, "BldDial"); t = (k * 37 + (a > 0) * 61) % 120 - 60; s = M("n"); s.box(-.012, .012, -.005, 0, -.05, .2, "BldVitroRed", "b"); put(m, s, T(x + a, yb - .365, gz + 2.72, ry=t))
+        for q in range(5): B.ball(m, .045, (x - .56 + q * .28, yb - .37, gz + 2.2), "NeonRed" if (k * 3 + q) % 4 == 0 else "NeonTeal" if (k + q) % 3 else "BldVitroRed", 8, 5)
+        for q in range(3): m.box(x - .5 + q * .42, x - .42 + q * .42, yb - .5, yb - .35, gz + 1.25, gz + 1.33, "BldCopper"); m.bar((x - .46 + q * .42, yb - .5, gz + 1.3), (x - .46 + q * .42, yb - .55, gz + 1.72), .05, "BldCast")
+    B.clock_face(m, .7, yb - .03, 13.6, 9.0, BR, x=3.0)
+    # the crane that lifts a generator
+    for y in (y0 + .9, gy - .6): m.box(-X, X, y - .12, y + .12, 10.75, 11.05, "Iron")
+    for x in (-3.9, -2.9): m.box(x - .12, x + .12, y0 + .7, gy - .4, 11.05, 11.75, "BldRedSeat")
+    m.box(-4.2, -2.6, 4.4, 6.0, 11.75, 12.35, "BldRedSeat"); B.turn(m, [(.3, 0), (.3, 1.2)], "BldCast", n=14, M=T(-4.0, 5.2, 12.5, 90, 90)) if 0 else None; [m.tube([(-3.4 + g * .14, 5.2, 11.75), (-3.4 + g * .05, 5.2, 9.6)], .018, "Chrome", 6) for g in (-1, 1)]; m.box(-3.6, -3.2, 5.05, 5.35, 9.2, 9.65, "BldGold"); m.tube([(-3.4, 5.2, 9.2), (-3.4, 5.2, 8.95), (-3.22, 5.2, 8.78), (-3.4, 5.2, 8.6), (-3.58, 5.2, 8.75)], .05, "Iron", 8)
+    for x in (-10.8, -5.4, 0, 5.4, 10.8): m.tube([(x, 3.4, 13.0), (x, 3.4, 12.2)], .025, "Iron", 6); B.turn(m, [(.08, 12.2), (.14, 12.08), (.5, 11.8), (.52, 11.76), (.46, 11.79), (.06, 12.0)], GR, (x, 3.4, 0), 20); B.ball(m, .15, (x, 3.4, 11.84), "BldBulb", 12, 7)
+
+
 def bank(top, tower):
     m, r = M("SM_Bld_Bank"), random.Random(77); W, D, L, LD, BR = 19.0, 12.0, "BldLime", "BldLimeDark", "BldDoorBrass"; tx, ty, tz = tower
     def flank(s, L_, n, door=None):                     # tall windows between flat pillars
-        bw = L_ / n; xs = [-L_ / 2 + bw * (k + .5) for k in range(n)]; spots = [(x, 2.6) for x in xs if door is None or abs(x - door) > bw * .4]; holes = panes(s, spots, bw * .5, 8.4, r, .75, (4, 9), .34, BR); hole = [(door - 1.5, door + 1.5, .6, 5.2)] if door is not None else []
-        if hole: holes += panes(s, [(door, 6.6)], 3.0, 4.4, r, 1, (6, 5), .34, BR)
+        bw = L_ / n; xs = [-L_ / 2 + bw * (k + .5) for k in range(n)]; spots = [(x, 2.6) for x in xs if door is None or abs(x - door) > bw * .4]; holes = panes(s, spots, bw * .5, 8.4, r, .75, (4, 9), .34, BR, glass=False); hole = [(door - 1.5, door + 1.5, .6, 5.2)] if door is not None else []
+        if hole: holes += panes(s, [(door, 6.6)], 3.0, 4.4, r, 1, (6, 5), .34, BR, glass=False)
         up = [(x, 14.4) for x in xs]; B.wall(s, -L_ / 2, L_ / 2, 0, top, holes + hole + panes(s, up, bw * .42, 1.7, r, .35, (2, 2), .2), L); s.box(-L_ / 2 - .06, L_ / 2 + .06, -.14, 0, 0, 1.1, "BldVitro", "bd"); s.box(-L_ / 2 - .1, L_ / 2 + .1, -.2, 0, 1.1, 1.3, LD, "b")
         for k in range(n + 1):
             x = -L_ / 2 + bw * k; p = .52
@@ -66,6 +144,7 @@ def bank(top, tower):
         if sg > 0:                                      # night safe on the square
             s.box(-.62, .62, -.3, 0, .7, 2.3, "BldBronze", "b"); B.frame(s, -.62, .62, .7, 2.3, .08, -.34, -.3, "BldGold"); s.box(-.36, .36, -.33, -.3, 1.15, 1.55, "Chrome", "b"); s.tube([(-.2, -.35, 1.3), (0, -.4, 1.3), (.2, -.35, 1.3)], .02, "BldGold", 6); B.letters(s, "NIGHT SAFE", 0, -.335, 1.86, .13, "BldGold", w=.08, t=.02); B.goose_lamp(s, 0, -.3, 2.6, .4)
         put(m, s, T(sg * W / 2, D / 2, 0, 90 * sg))
+    banking_hall(m, W, D)
     s = M("rear"); door = (1.7, 4.3, 0, 3.0); B.wall(s, -W / 2, W / 2, 0, top, [door] + panes(s, [(x, z) for x in (-7.6, -4.6, -1.6, 7.4) for z in (4.6, 8.4, 12.2)], 1.1, 2.0, r, .3), "BrickTan"); B.reveal(s, *door, .25, LD, floor=False)   # delivery door in the alley
     for k in range(17): s.box(1.72, 4.28, .16, .2, .02 + k * .175, .185 + k * .175, "BldGalv", "b")
     s.box(1.5, 4.5, -.1, .1, 3.0, 3.25, "Iron", "b"); B.letters(s, "DELIVERIES", 3, -.02, 3.4, .26, "BldChina", w=.17, t=.04); B.goose_lamp(s, 3, -.02, 3.9, .7); put(m, s, T(0, D, 0, 180))
@@ -182,9 +261,14 @@ def ferry(top, tower):
 
 def power(top, tower):
     m, r = M("SM_Bld_Power"), random.Random(8); W, D = 26.0, 12.0; _, ty, tz = tower; BK = "BrickDark"
-    s = M("front"); xs = [-10.8, -7.2, -3.6, 0, 3.6, 7.2, 10.8]; gate = (-2.0, 2.0, 0, 4.4); B.wall(s, -W / 2, W / 2, 0, top, [gate] + panes(s, [(x, 5.4) for x in xs], 2.0, 6.6, r, .8, (4, 8), .3, "Iron"), BK); B.reveal(s, *gate, .3, "BldBrickSoot"); [s.box(-2, 2, .22, .28, .02 + k * .22, .23 + k * .22, "BldTin", "b") for k in range(20)]
+    s = M("front"); xs = [-10.8, -7.2, -3.6, 0, 3.6, 7.2, 10.8]; gate = (-2.0, 2.0, 0, 4.4); B.wall(s, -W / 2, W / 2, 0, top, [gate] + panes(s, [(x, 5.4) for x in xs], 2.0, 6.6, r, .8, (4, 8), .3, "Iron", glass=False), BK); turbine_hall(m, W); B.reveal(s, *gate, .3, "BldBrickSoot"); [s.box(-2, 2, .22, .28, .02 + k * .22, .23 + k * .22, "BldTin", "b") for k in range(20)]
     for k in range(8): x = -12.6 + k * 3.6; s.box(x - .45, x + .45, -.3, 0, 0, 13.0, "BldBrickSoot", "bd"); s.box(x - .55, x + .55, -.4, 0, 13.0, 13.5, "BldLimeDark", "b")
-    s.box(-13.1, 13.1, -.35, 0, top - .6, top, "BldLimeDark", "b"); s.box(-9.6, 9.6, -.5, -.3, 13.3, 15.3, "Enamel", "b"); B.letters(s, "SORROW ELECTRIC", 0, -.56, 13.65, 1.3, "NeonTeal", w=.82, gap=.42, tube=.07); put(m, s, T())
+    s.box(-13.1, 13.1, -.35, 0, top - .6, top, "BldLimeDark", "b"); s.box(-9.6, 9.6, -.5, -.3, 13.3, 15.3, "BldTar", "b"); B.letters(s, "SORROW ELECTRIC", 0, -.56, 13.65, 1.3, "NeonTeal", w=.82, gap=.42, tube=.07)
+    for x in (-9.0, -1.8, 1.8, 9.0): gate_lamp(s, x, 4.9, -.3)                             # the foot of the house: the gate with its number, the door of the night shift, a warning
+    B.letters(s, "1", 0, .212, 1.9, 1.7, "BldChina", w=.8, gap=.3, t=.2); [B.poly(s, [(a, .02), (a + .2, .02), (a + .32, .24), (a + .12, .24)], .21, "BldGold") for a in [-1.32 + k * .4 for k in range(6)]]
+    s.box(-4.15, -3.05, -.05, 0, 0, 2.25, "PaintGreen", "bd"); B.frame(s, -4.25, -2.95, 0, 2.35, .1, -.08, 0, "BldCast"); B.ball(s, .045, (-3.2, -.07, 1.05), "BldGold", 8, 5); s.box(-3.95, -3.25, -.06, -.05, 1.35, 1.95, "BldWallLit", "b"); [s.box(-3.95, -3.25, -.07, -.06, z, z + .03, "BldCast", "b") for z in (1.54, 1.73)]; [s.box(x, x + .03, -.07, -.06, 1.35, 1.95, "BldCast", "b") for x in (-3.73, -3.5)]; B.letters(s, "NIGHT SHIFT", -3.6, -.03, 2.5, .2, "BldChina", w=.1, gap=.42, t=.03)
+    s.box(2.7, 4.5, -.05, 0, 1.2, 2.6, "BldChina", "b"); B.frame(s, 2.7, 4.5, 1.2, 2.6, .07, -.07, 0, "BldRedSeat"); [B.letters(s, t, 3.6, -.058, z, h_, c, w=w_, gap=.42, t=t_) for t, z, h_, c, w_, t_ in (("DANGER", 2.1, .28, "BldRedSeat", .17, .05), ("HIGH VOLTAGE", 1.77, .17, "BldVitro", .09, .025), ("KEEP OUT", 1.42, .17, "BldVitro", .1, .025))]
+    put(m, s, T())
     for sg in (-1, 1): s = M("side"); B.wall(s, -D / 2, D / 2, 0, top, [], BK); put(m, s, T(sg * W / 2, D / 2, 0, 90 * sg))
     m.face([(-W / 2, 0, top), (W / 2, 0, top), (W / 2, D, top), (-W / 2, D, top)], "BldTar")
     for q, x in enumerate((-8.2, 0.0, 8.2)):
@@ -215,7 +299,7 @@ def pier(top, tower):
     m, r = M("SM_Bld_Pier"), random.Random(5); W, D, BK = 20.0, 12.0, "BldTin"; tx, ty, tz = tower
     s = M("front"); gate = (-4, 4, 0, 5.6); B.wall(s, -W / 2, W / 2, 0, top, [gate] + panes(s, [(x, 4.2) for x in (-8, -5.6, 5.6, 8)], 1.6, 1.8, r, .6), "BrickDark"); B.reveal(s, *gate, .4, "BldBrickSoot"); [s.box(-4 + k * .5, -3.52 + k * .5, .3 - .03 * (k % 2), .4, 0, 5.6, "PaintGreen", "bd") for k in range(16)]
     B.slab(s, [(-10, top), (10, top), (3.4, top + 2.6), (-3.4, top + 2.6)], 0, .4, "BrickDark", back=True); s.box(-4.4, 4.4, -.2, 0, 5.6, 6.1, "Iron", "b"); s.box(-3.4, 3.4, -.24, 0, 7.0, 9.6, "Enamel", "b"); B.letters(s, "PIER 9", 0, -.3, 7.4, 1.8, "NeonAmber", w=1.0, gap=.34, tube=.08); [B.goose_lamp(s, x, -.02, 6.3, .8) for x in (-7, 7)]
-    for x in (-2.4, 2.4): s.tube([(x, -.2, 5.95), (x, -.55, 6.3), (x, -1.25, 6.3), (x, -1.45, 6.08)], .035, "Iron", 8); B.turn(s, [(.05, 6.1), (.12, 6.02), (.30, 5.84), (.31, 5.80), (.27, 5.83), (.05, 5.98)], "BldCast", (x, -1.45, 0), 20); B.ball(s, .075, (x, -1.45, 5.86), "BldBulb", 12, 7)   # two big lamps over the gate
+    for x in (-2.4, 2.4): gate_lamp(s, x, 5.95)   # two big lamps over the gate
     for g in (-1, 1): B.letters(s, "9", g * 2.0, .262, 2.6, 1.7, "BldChina", w=1.0, gap=.3, t=.2); s.box(g * .05 - .03, g * .05 + .03, .2, .27, 0, 5.6, "Iron", "bd"); [s.box(*sorted((g * .1, g * 3.9)), .23, .27, z, z + .14, "BldCast", "b") for z in (.25, 4.9)]; s.box(g * .32 - .05, g * .32 + .05, .18, .27, 1.15, 1.45, "Iron", "b")
     for k in range(20): a = -3.96 + k * .4; B.poly(s, [(a, .02), (a + .2, .02), (a + .32, .22), (a + .12, .22)], .258, "BldGold")   # a striped foot, so that no truck backs into it
     for x in (-4.45, 4.45): B.turn(s, [(.15, 0), (.15, .75), (.11, .86), (0, .9)], "BldCast", (x, -.03, 0), 18); B.turn(s, [(.155, .45), (.155, .6)], "BldGold", (x, -.03, 0), 18)   # close to the wall: the rules know only the wall

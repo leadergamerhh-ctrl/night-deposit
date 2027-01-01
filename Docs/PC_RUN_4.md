@@ -870,9 +870,27 @@ The check passes: 0 spots in all five questions. `Art/view_shapes.py` was run to
 
 - `nr_town_check.py` does not run on this PC (it makes links, which Windows does not allow here). Please run it once with the 459 lamps.
 - With more light in the yards, please check that the rules about being seen do not count on darkness there. I changed only what one sees.
-- The windows of the bank on the square and of Sorrow Electric are still flat. I do them next.
+- The windows of the bank on the square and of Sorrow Electric were still flat here; done in the next part.
 
-## Where I stopped (2027-01-01, 1:58 Eastern)
+## The bank and the power house (2027-01-01, 2:03 to 2:20)
+
+No new list and no split of step 2 yet. Photographed at nine in the evening: the bank from its street and from Lantern Square, Sorrow Electric from near and from far, the map. The three weakest things:
+
+1. **Meridian Bank had pale paper in its tall windows.** Now one sees the banking hall: columns, two chandeliers, tellers behind brass bars, stairs to a gallery, and up there the round door of the vault under "SAFE DEPOSIT".
+   From two streets and from the square. `banking_hall()` in `Art/landmarks.py`.
+2. **Sorrow Electric had the same.** Now a turbine hall: three green generators, a red crane, pipes, the switchboard with its dials on a gallery. `turbine_hall()`.
+3. **The foot of Sorrow Electric was a black wall.** Now four lamps, the gate with a big 1, the door of the night shift with light behind its glass, a warning sign. The name has a dull board, so the moon no longer makes a white blotch on "SORROW".
+
+Both halls are for looking; nobody can go in. Their lamps are seen from 130 m away, because one drives towards them down a whole street.
+
+Seen at night and by day, twice at night. `check_solid.py`: 0 spots in all five questions. Speed at night: 29.4 ms at the bank, 30.3 before Sorrow Electric, 30.6 from 60 m away.
+Tests: 16 ran, 15 clean, 1 known warning (Metrics), 0 failed. Not good yet: by day the name of Sorrow Electric is hard to read, because its tubes are dark and the board shines grey.
+
+![The bank and the power house](pc_pictures/s29_bank.jpg)
+
+**For the Creative engineer:** the vault in the bank is only a picture of a promise. If a bank job comes one day, the hall is 17.9 by 10.7 m, its floor lies at 0.6, the gallery at 5.0, the door of the vault in the middle of the back wall.
+
+## Where I stopped (2027-01-01, 2:20 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 
