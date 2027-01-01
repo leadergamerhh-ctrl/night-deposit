@@ -16,7 +16,7 @@ import numpy as np
 from mathutils import Matrix, Vector as V
 from mathutils.bvhtree import BVHTree
 NAMES = {a for a in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]) if not a.startswith("-")}
-PLAIN = {"colours", "SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman", "SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case", "SM_P_Apron", "SM_P_Paper", "SM_P_Cap", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long", "SM_P_Lantern", "SM_P_Tray", "SM_P_Toolbag"}
+PLAIN = {"colours", "SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman", "SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case", "SM_P_Apron", "SM_P_Paper", "SM_P_Cap", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long", "SM_P_VestCoat", "SM_P_VestPadded", "SM_P_VestSteel", "SM_P_Lantern", "SM_P_Tray", "SM_P_Toolbag"}
 if NAMES and NAMES <= PLAIN: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # figures alone paint no picture, so Blender itself is enough:  blender -b -P Art/unreal/people/make_people.py -- SK_P_Trench
 import characters as kit
 import gadgets, pawnshop, props  # noqa: E401  they enter their colours into MATS
@@ -249,7 +249,7 @@ def pieces(want):
                         if z > -.185 and not (a and s > 0 and x < .17 and z > -.06) and not (a and s < 0 and x > .16 and z < 0): c.box("P_Half", at(x + .003, y, z), (.064 - .012 * ((k * 7 + q * 5) % 4 == 0), .0008, .006), t)
         piece("SM_P_Paper", *c.done("p"))
     if go("SM_P_Spanner"): c = Clay(); c.box("P_Steel", (0, 0, .04), (.026, .009, .24)); [c.tube("P_Steel", (0, -.006, z), (0, .006, z), .027, None, 14) for z in (-.09, .17)]; c.box("P_PlateEdge", (0, 0, .19), (.020, .014, .035)); piece("SM_P_Spanner", *c.done("p"))
-    if any(go(n) for n in ("SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case", "SM_P_Apron", "SM_P_Cap", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long")): worn(go)
+    if any(go(n) for n in ("SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case", "SM_P_Apron", "SM_P_Cap", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long", "SM_P_VestCoat", "SM_P_VestPadded", "SM_P_VestSteel")): worn(go)
     hang = lambda h: Matrix(((0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 0, 0), (0, 0, 0, 1))) @ Matrix.Translation((0, 0, -h))  # as the suitcase hangs: built upright and along x, held at the height h
     if go("SM_P_Lantern"):  # the night watchman: a railroad lantern, 27 cm high, with a wire bail
         c = Clay(); c.tube("P_Can", (0, 0, 0), (0, 0, .055), .066, .060, 20); c.tube("P_Can", (0, 0, .055), (0, 0, .070), .060, .040, 20); c.tube("G_Bulb", (0, 0, .070), (0, 0, .110), .036, .047, 18); c.tube("G_Bulb", (0, 0, .110), (0, 0, .158), .047, .034, 18); c.tube("P_Can", (0, 0, .158), (0, 0, .172), .046, .046, 20); c.tube("P_Can", (0, 0, .172), (0, 0, .215), .040, .022, 18); c.tube("P_Can", (0, 0, .215), (0, 0, .225), .030, .030, 18)
@@ -383,6 +383,52 @@ def worn(go):
         b = shell(t, 1.05, math.pi, .026)
         for s in (-1, 1): c.pipe("P_White", [b, b + V((s * .040, .012, .026)), b + V((s * .070, .010, .006)), b + V((s * .040, .010, -.018)), b], .007, 6); c.pipe("P_White", [b, b + V((s * .016, .012, -.08)), b + V((s * .028, .018, -.17))], .007, 6)
         piece("SM_P_Long", *c.done("p"))
+    if any(go(n) for n in ("SM_P_VestCoat", "SM_P_VestPadded", "SM_P_VestSteel")):  # what he buys at the hardware shop and takes from the shelves (nr::EVest), over his own coat
+        t = body_hull(False, "detective")
+        def over(c, s, x, out, r, lo=1.36, col="P_Strap"):  # a strap over the shoulder, from the breast to the back. Both edges lie on the cloth; its ends go under the vest
+            def edge(d):
+                w = d / .17; rows = [shell(t, lo - .03, s * D(x) + s * w, .012), shell(t, lo, s * D(x) + s * w, out), shell(t, 1.425, s * D(x) + s * w, out)]
+                for y in np.linspace(-.085, .100, 8):
+                    hit = t.ray_cast(V((s * (.118 + d), y, 1.60)), V((0, 0, -1))); rows.append(V((s * (.118 + d), y, (hit[0].z if hit[0] else 1.50) + .012)))
+                return rows + [shell(t, z, math.pi - s * D(x - 2) - s * w, q) for z, q in ((1.425, out), (lo, out), (lo - .03, .012))]
+            g = np.array([[p[:] for p in edge(d)] for d in np.linspace(-r, r, 4)])
+            for _ in range(2): g[:, 1:-1] = .5 * g[:, 1:-1] + .25 * (g[:, :-2] + g[:, 2:])
+            g[:, 3:-3, 2] += .005; c.sheet(col, g[::1 if s > 0 else -1], .006)
+        loop = lambda z, gap, n=33: smooth([[shell(t, z, 2 * math.pi * k / (n - 1), gap) for k in range(n)]] * 3, 2)[1]
+        if go("SM_P_VestCoat"):  # a band of cartridges across the breast and four pouches on the belt
+            c = Clay(); P = [shell(t, z, D(a), .014) for z, a in ((1.44, 40), (1.37, 27), (1.29, 9), (1.21, -12), (1.13, -36), (1.07, -66))] + [shell(t, z, D(a), .014) for z, a in ((1.08, -110), (1.17, -150), (1.28, 180), (1.38, 150), (1.45, 138))] + [V((.112, .070, 1.515)), V((.116, .005, 1.535)), V((.108, -.065, 1.508))]
+            for k in (11, 12, 13):
+                hit = t.ray_cast(V((P[k].x, P[k].y, 1.60)), V((0, 0, -1)))
+                if hit[0]: P[k].z = hit[0].z + .012
+            c.pipe("P_Strap", P, .0155, 8, True); L = [P[i].lerp(P[i + 1], q) for i in range(5) for q in (.1, .35, .6, .85)]
+            for i, p in enumerate(L):  # the cartridges stand in loops, points down
+                out = (V((p.x, p.y - .012, 0))).normalized(); q = p + out * .018; c.tube("P_TankBand", q + V((0, 0, .026)), q - V((0, 0, .020)), .0068, None, 10); c.tube("P_Plate", q - V((0, 0, .020)), q - V((0, 0, .033)), .0062, .0025, 10); c.box("P_Strap", q + out * .001 - V((0, 0, .002)), (.019, .017, .013), Matrix.Rotation(math.atan2(out.x, -out.y), 3, "Z"))
+            for z in (1.005, 1.022, 1.039): c.pipe("P_Strap", loop(z, .012)[:-1], .010, 6, True)
+            f = shell(t, 1.022, 0, .026); c.box("P_Steel", f, (.050, .008, .046)); c.box("P_Strap", f + V((0, -.002, 0)), (.030, .009, .028))
+            for a in (30, 56, -30, -56):
+                p = shell(t, 1.015, D(a), .034); R = Matrix.Rotation(D(a), 3, "Z"); c.box("P_Case", p, (.074, .042, .092), R); c.box("P_Case", p + R @ V((0, -.004, .030)), (.080, .046, .040), R); c.ball("P_TankBand", p + R @ V((0, -.028, .018)), .0055, 8)
+            piece("SM_P_VestCoat", *c.done("p"))
+        if go("SM_P_VestPadded"):  # thick canvas with wool in it, sewn in bands, laced at the sides
+            c = Clay(); zs = np.linspace(1.415, 1.025, 45); puff = lambda k: .018 + .0065 * abs(math.sin(math.pi * k / 44 * 11)) ** .7
+            for mid, half in ((0, D(80)), (math.pi, D(80))):
+                g = [[shell(t, z, mid + a * half * (.60 + .40 * min(1, k / 15)), puff(k)) + V((0, 0, .030 * abs(a) ** 2 * (k == 0))) for a in np.linspace(-1, 1, 23)] for k, z in enumerate(zs)]; q = np.array([[p[:] for p in r] for r in g])
+                q[:, 1:-1] = .5 * q[:, 1:-1] + .25 * (q[:, :-2] + q[:, 2:]); g = q; c.sheet("P_Hood", g[::-1], .008); [c.pipe("P_HoodSeam", g[k], .0016, 5) for k in range(4, 44, 4)]
+                for row in (g[0], g[-1], [r[0] for r in g], [r[-1] for r in g]): c.pipe("P_HoodSeam", row, .0050, 6)
+            for s in (-1, 1):
+                over(c, s, 27, .022, .030, 1.40, "P_Hood")
+                for z in (1.235, 1.150, 1.065): c.pipe("P_Strap", [shell(t, z, s * D(q), .026) for q in (70, 82, 98, 110)], .0075, 6); c.box("P_Steel", shell(t, z, s * D(69), .032), (.024, .010, .026), Matrix.Rotation(s * D(69), 3, "Z"))
+            piece("SM_P_VestPadded", *c.done("p"))
+        if go("SM_P_VestSteel"):  # four strips of steel over each other on canvas, riveted; lighter than the plate of the Bulldogs
+            c = Clay()
+            for mid in (0, math.pi):
+                g = smooth([[shell(t, z, mid + a * D(74) * (.58 if z > 1.33 else .58 + .42 * min(1, (1.33 - z) * 9)), .014) for a in np.linspace(-1, 1, 19)] for z in np.linspace(1.43, 1.00, 13)], 2); c.sheet("P_Can", g[::-1], .006); c.pipe("P_Strap", g[-1], .0055, 6)
+                for j, (hi, lo) in enumerate(((1.418, 1.300), (1.318, 1.205), (1.223, 1.110), (1.128, 1.015))):
+                    w = D((40, 60, 66, 66)[j]); g = smooth([[shell(t, z, mid + a * w, .024 + .007 * k / 4 + .002 * (3 - j)) for a in np.linspace(-1, 1, 17)] for k, z in enumerate(np.linspace(hi, lo, 5))], 2); c.sheet("P_Plate", g[::-1], .005); c.pipe("P_PlateEdge", g[-1], .0042, 6)
+                    for q in (1, 5, 11, 15): c.ball("P_PlateEdge", V(g[3][q]), .0068, 8)
+            for s in (-1, 1):
+                over(c, s, 24, .020, .021, 1.405)
+                for z in (1.215, 1.075): c.pipe("P_Strap", [shell(t, z, s * D(q), .028) for q in (60, 78, 102, 120)], .010, 6); c.box("P_Steel", shell(t, z, s * D(76), .038), (.032, .010, .034), Matrix.Rotation(s * D(76), 3, "Z"))
+            piece("SM_P_VestSteel", *c.done("p"))
     if go("SM_P_Bow"):  # the waiter: a black bow tie under his chin
         t = body_hull(False, "citizen_man"); c = Clay(); o = shell(t, 1.497, 0, .006)
         for s in (-1, 1): c.sheet("P_Bow", [[o + V((s * x, -.004 - .006 * math.sin(math.pi * min(1, x / .050)) + .05 * x * x / .05, h * (.008 + .016 * min(1, x / .034)) - .10 * x * x)) for x in np.linspace(.004, .052, 9)] for h in np.linspace(-1, 1, 6)][::s], .006)

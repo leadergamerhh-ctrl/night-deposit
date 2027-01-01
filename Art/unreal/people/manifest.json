@@ -1611,6 +1611,57 @@
     "M_People"
    ],
    "rigged": false
+  },
+  "SM_P_VestCoat": {
+   "tris": 3432,
+   "lo": [
+    -0.2004,
+    -0.1854,
+    0.969
+   ],
+   "hi": [
+    0.2054,
+    0.1742,
+    1.5358
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_VestPadded": {
+   "tris": 16800,
+   "lo": [
+    -0.22,
+    -0.1627,
+    1.0176
+   ],
+   "hi": [
+    0.22,
+    0.1757,
+    1.5916
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_VestSteel": {
+   "tris": 9416,
+   "lo": [
+    -0.2215,
+    -0.1714,
+    0.9952
+   ],
+   "hi": [
+    0.2219,
+    0.1839,
+    1.5342
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
   }
  },
  "columns": [

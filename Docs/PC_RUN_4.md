@@ -1365,7 +1365,15 @@ Pictures: `s54_page_after_job.jpg`, `s55_garage_five_steps.jpg`, `s56_signs_gara
 - **The map** knows a shop from `ShopFound`. After loading a save it knows nothing: please send `ShopFound` again at the load, or put the bits into `PurseShow`.
 - `Near` is still only Home and Bed; the other words wait for it.
 
-## Where I stopped (2027-01-01, 12:47 Eastern)
+## The vest on his body (point 12, 2027-01-01, 12:49 to 13:00)
+
+Picture `s59_vests.jpg`. **Seen from the front and from behind:** the coat with a band of cartridges and four pouches, the padded vest of canvas, the steel vest of four strips. Models by `Art/unreal/people/make_people.py` (`SM_P_VestCoat`, `SM_P_VestPadded`, `SM_P_VestSteel`), 3,400, 16,800 and 9,400 triangles; he alone wears one, and only one. They follow `S.Vest`; under borrowed clothes nobody sees them. Tester: `nr.Vest 0..3` with `nr.Suit 0 1.5`, from behind `nr.Suit 0 -1.5`.
+
+First look: the padded one was shiny like an air mattress, the straps cut into the coat, the pouches were green. Repaired, looked at again. **Not seen:** with the mask and a gun in his hands, and while he runs.
+
+**Still open of step 2:** the photograph of the crew in the Comet, the small film when the garage grows, the music of a new rank.
+
+## Where I stopped (2027-01-01, 13:00 Eastern)
 
 Done: the list of "late morning", as far as it goes without the new rules.
 

@@ -25,6 +25,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogNRHands, Log, All);
 // nr.Gun courier: the hands hold that gun, the rules go on with their own. nr.Gun courier reload .4: its move held still at that part. Without a name: as the rules say
 // nr.Suit 2: he wears the clothes of the telephone man: 0 his own, 1 night watchman, 2 telephone man, 3 waiter, 4 policeman, 5 his second coat. nr.Suit 2 2.1: and sees himself 2.1 m away, as in a tall mirror
 static FAutoConsoleCommand SetSuit(TEXT("nr.Suit"), TEXT("0 to 5 [metres: he stands so far before himself]"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { nrp::Borrowed = A.Num() ? FMath::Clamp(FCString::Atoi(*A[0]), 0, 5) : 0; nrp::ShowHim = A.Num() > 1 ? FCString::Atof(*A[1]) : 0.f; }));
+static FAutoConsoleCommand SetVest(TEXT("nr.Vest"), TEXT("0 none, 1 coat with cartridges, 2 padded, 3 steel; without a number as the rules say. See it with nr.Suit 0 2.1"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { nrp::TryVest = A.Num() ? FMath::Clamp(FCString::Atoi(*A[0]), 0, 3) : -1; }));
 static FAutoConsoleCommand SetTryGun(TEXT("nr.Gun"), TEXT("sparrow, courier, doorman, canal, nightowl, magistrate, typist, stevedore, ridgeback, foundry, or one of the first four"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A)
 {
 	nrh::TryGun = -1;
