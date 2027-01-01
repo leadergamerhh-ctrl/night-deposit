@@ -1013,7 +1013,23 @@ One shot of the Typist moves for 0.13 s; quicker than that and the next one cuts
 
 `NRHandsCheck` outside of Unreal: 181,465 right, 0 wrong, with all eleven guns. 16 tests ran: 15 clean, the known warning, 0 failed. Picture: `pc_pictures/s36_three_guns.jpg`.
 
-## Where I stopped (2027-01-01, 5:28 Eastern)
+## Repair 4, the end of a hunt (`7b3bb71`), in Unreal (2027-01-01, 5:33 to 5:40)
+
+Built, 16 tests. Then three hunts at 3 pm, normal, in which the clock was set by a tester command, so nobody had to run for four minutes first. **One try each.**
+
+| What was tried | What happened | Repair |
+|---|---|---|
+| An officer shot with the pump gun from 9 m, clock at 285.6 s (giving up begins at 270 s) | the clock stood at 120.6 s half a second later, a second car came, officers round him, arrested 18 s after the start | **right** |
+| Hidden in place 3 with the mask on, clock at 275 s | over 13 s later, both cars gone. Then he came out and stood there masked: no new hunt for 50 s | over: **right**. The mask: the nearest officer was 32 m away, so this says little about the 45 s of mercy |
+| Officers getting out and in again | their number on foot went up when a car arrived and down when it left, nothing in between | **nothing wrong seen**, in these three hunts only |
+
+**Not tried:** thrown out of his car in the last seconds. In the run meant for it he was arrested before I set the clock.
+
+**New for testers:** `nr.Hunt 1` writes twice a second how the hunt stands and how near the police are, `nr.Wanted 285` begins a hunt that is already that old, `nr.Officer 9` puts him nine metres in front of the nearest officer, `nr.Officer` only turns him there. Not in the finished game.
+
+**Seen on the way:** in the hiding place he holds the long gun up across the narrow gap through which he looks out. It should be down. Mine, not done yet.
+
+## Where I stopped (2027-01-01, 5:40 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

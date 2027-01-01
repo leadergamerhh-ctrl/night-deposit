@@ -370,7 +370,10 @@ static FAutoConsoleCommand GoNook(TEXT("nr.Nook"), TEXT("number [1: inside]"), F
 static FAutoConsoleCommand GoSpot(TEXT("nr.Spot"), TEXT("x y [1: inside]"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("spot ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoPlan(TEXT("nr.Plan"), TEXT("task x y left staff left warned bar done: the small step on the screen, nothing in the rules. Without numbers: off"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("plan ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoSleep(TEXT("nr.Sleep"), TEXT("[1: until evening] as in the bed of the hideout"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("sleep ") + FString::Join(A, TEXT(" ")); }));
-static FAutoConsoleCommand GoWanted(TEXT("nr.Wanted"), TEXT("the hunt begins"), FConsoleCommandDelegate::CreateLambda([] { GoTo = TEXT("wanted"); }));
+static FAutoConsoleCommand GoWanted(TEXT("nr.Wanted"), TEXT("[seconds] the hunt begins, or is already that old"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("wanted ") + FString::Join(A, TEXT(" ")); }));
+static FAutoConsoleCommand GoOfficer(TEXT("nr.Officer"), TEXT("[metres] stand that far from the nearest officer and look at him"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("officer ") + FString::Join(A, TEXT(" ")); }));
+static int32 bTellHunt = 0; // nr.Hunt 1: twice a second the log says how the hunt stands and where the police are
+static FAutoConsoleVariableRef TellHuntVar(TEXT("nr.Hunt"), bTellHunt, TEXT("1: write down how the hunt stands"));
 static FAutoConsoleCommand GoWave(TEXT("nr.Wave"), TEXT("number: this wave is called out now"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("wave ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoPush(TEXT("nr.Push"), TEXT("[1: without the page] enough bags are in the car and it rolls in: the last push"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("push ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoPost(TEXT("nr.Post"), TEXT("number: the marksman goes to this place"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("post ") + FString::Join(A, TEXT(" ")); }));
@@ -476,9 +479,33 @@ void ANRScreen::Show(const nrg::Moment& M)
 		else if (L[0] == TEXT("push")) { if (nr::Job* J = G.World.Rules()) { if (!J->Loud()) J->GoLoud(1); for (int32 K = J->BagsLoaded(); K < J->T.BagsNeeded; ++K) { nr::LootBag B; B.Id = 9000 + K; B.At = J->CarAt; B.bLoaded = true; J->Bags.push_back(B); } J->bPage = N(1) == 0.f; J->bCarInAlley = true; J->CarAt = nr::jobmap::CarAlley; J->Car = nr::ECarState::Coming; J->CarIn = nr::Job::CarRoll + 1.f; } }
 		else if (L[0] == TEXT("find")) { nr::Drive& R = *G.World.Streets(); const int32 K = FMath::Clamp(int32(N(1)), 0, 4); if (K == 1) R.BoothRings = 16.f; else { R.Secrets[K].bFound = true; R.Say(nr::EDriveCue::SecretFound, K, R.Secrets[K].At); } }
 		else if (L[0] == TEXT("post")) { if (nr::Job* J = G.World.Rules()) for (nr::Cop& C : J->Cops) if (C.Kind == nr::EKind::Marksman && nr::Job::Fights(C)) { const std::vector<nr::Spot>& P = J->W.Posts(); const int32 K = FMath::Clamp(int32(N(1)), 0, int32(P.size()) - 1); C.At = C.Last = P[size_t(K)].At; C.Z = P[size_t(K)].Z; C.Face = P[size_t(K)].Face; C.Spot = K; } }
+		else if (L[0] == TEXT("officer"))
+		{
+			const nr::Walker* Who = nullptr;
+			for (const nr::Walker& P : D.People) if (P.Kind == 1 && P.Want != nr::EWant::Down && (!Who || P.At.Dist(D.Spot()) < Who->At.Dist(D.Spot()))) Who = &P;
+			if (Who)
+			{
+				const float Far = L.Num() > 1 ? N(1) : 8.f;
+				nr::Pt Best = D.Spot(); float Free = L.Num() > 1 ? 0.f : 1e9f; // without a number he stays where he is and only turns
+				for (int32 K = 0; K < 24 && L.Num() > 1; ++K) { const nr::Pt Way{FMath::Cos(K * PI / 12.f), FMath::Sin(K * PI / 12.f)}; float Go = .6f; while (Go < Far && D.Flat.At(Who->At + Way * Go) > .3f) Go += .2f; if (Go > Free) { Free = Go; Best = Who->At + Way * (Go - .3f); } }
+				const float Yaw = FMath::Atan2(-(Who->At.X - Best.X), Who->At.Y - Best.Y); G.World.Place(Best.X, Best.Y, Yaw); G.View.Face(Yaw);
+				UE_LOG(LogNRScreen, Display, TEXT("NR_OFFICER %d at %.1f %.1f, %.1f m, wound %.0f"), Who->Id, Who->At.X, Who->At.Y, Who->At.Dist(Best), Who->Wound);
+			}
+		}
 		else if (L[0] == TEXT("truck")) { nr::Drive& X = const_cast<nr::Drive&>(D); if (X.Mine >= 0) X.Cars[size_t(X.Mine)].Model = nr::EAuto::Truck; } // to look out of its cab; the rules go on with it as with any other
-		else if (L[0] == TEXT("wanted")) { nr::Drive& X = const_cast<nr::Drive&>(D); X.Crime(nr::ECrime::RamPolice, X.Spot()); X.Heat = FMath::Max(X.Heat, 2); X.Known = 1.f; X.Unseen = X.Cool = 0.f; X.bSeen = true; X.LastSeen = X.Spot(); } // also when nobody was near
+		else if (L[0] == TEXT("wanted")) { nr::Drive& X = const_cast<nr::Drive&>(D); X.Crime(nr::ECrime::RamPolice, X.Spot()); X.Heat = FMath::Max(X.Heat, 2); X.Known = 1.f; X.Unseen = X.Cool = 0.f; X.bSeen = true; X.LastSeen = X.Spot(); if (L.Num() > 1) X.Trail.Length = N(1); } // also when nobody was near
 		else { const float Yaw = FMath::Atan2(-(To.X - At.X), To.Y - At.Y); G.World.Place(At.X, At.Y, Yaw); G.View.Face(Yaw); }
+	}
+	if (static double TellAt = 0.; bTellHunt && G.World.Streets() && FPlatformTime::Seconds() > TellAt)
+	{
+		TellAt = FPlatformTime::Seconds() + .5;
+		const nr::Drive& D = *G.World.Streets();
+		const nr::Pt Me = D.Spot();
+		int32 Feet = 0, Cars = 0;
+		float FootBy = 999.f, CarBy = 999.f;
+		for (const nr::Walker& P : D.People) if (P.Kind == 1) { ++Feet; FootBy = FMath::Min(FootBy, P.At.Dist(Me)); }
+		for (const nr::Auto& C : D.Cars) if (C.By == nr::EDriver::Police) { ++Cars; CarBy = FMath::Min(CarBy, C.At.Dist(Me)); }
+		UE_LOG(LogNRScreen, Display, TEXT("NR_HUNT stage %d clock %.1f age %.1f spent %d seen %d heat %d ring %.2f mask %d | on foot %d nearest %.1f | cars %d nearest %.1f | at %.1f %.1f"), int32(D.Trail.Stage), D.Trail.Length, D.Trail.Age, D.Trail.Spent() ? 1 : 0, D.bSeen ? 1 : 0, int32(D.Heat), D.Trail.Ring, D.Me.bMasked ? 1 : 0, Feet, FootBy, Cars, CarBy, Me.X, Me.Y);
 	}
 	W.P.TryT = TryText;
 	if (nr::Job* J = bUnhurt ? G.World.Rules() : nullptr) { J->Me.Health = J->T.Health; for (auto& C : J->Crew) if (C.Health > 0.f) C.Health = FMath::Max(C.Health, 60.f); }
