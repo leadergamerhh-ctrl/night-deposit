@@ -23,7 +23,7 @@ public:
 	int Shown = -1; bool bSilencer = false; struct { bool bOpen = false; int Gun = 0, Slot = -1; double T = 0.; } Mat;              // told by whoever draws his hands: a gun in place of that of the rules, a silencer on it, and the workbench
 	int Unknown = 0;                                                                                      // cues that have neither a sound nor a reason
 
-	void NewNight() { Mix.Reset(); Stings.clear(); Bell = false; Phone = 0.f; PhoneNext = 0.f; Squad.clear(); Flying.clear(); Lying.clear(); MaskFor = 0.f; CopWait = 0.f; WallWait = 0.f; PumpIn = ReloadIn = -1.f; bFresh = true; }
+	void NewNight() { Mix.Reset(); Stings.clear(); Bell = false; Phone = 0.f; PhoneNext = 0.f; Squad.clear(); Flying.clear(); Lying.clear(); MaskFor = 0.f; CopWait = 0.f; RunFor = 0.f; WallWait = 0.f; PumpIn = ReloadIn = -1.f; bFresh = true; }
 
 	// Bolt: 0..1, how bright the lightning of the town is just now; below 0 when nobody makes any.
 	void Hear(const nrg::Moment& M, float Bolt) {
@@ -141,16 +141,18 @@ public:
 		case C::OfficerFires: case C::CrewFires: { const Spot Q{E.X, E.Y, 1.3f}, To = Mix.Ear; Mix.Gun(0, &Q, &To, false, C(E.What) == C::OfficerFires, 3000 + E.Who); return true; }
 		case C::PersonHit: case C::RunOver: Fx(ESound::Bump); Fx(ESound::Fall); return true; case C::SirenOn: Fx(ESound::SirenBlip); return true; case C::Arrested: Fx(ESound::Cuffs); return true; case C::CallBox: Fx(ESound::PhoneUp); return true;
 		case C::ScoreTake: Fx(ESound::Coins); return true; case C::ScoreDone: Fx(ESound::Loot); return true; case C::MysteryStep: Fx(ESound::Pick); return true; case C::MysteryWrong: Mix.Play(ESound::Deny, nullptr); return true; case C::SecretFound: Mix.Play(ESound::Objective, nullptr); return true; case C::TruckStops: Fx(ESound::Screech, 0.4f); return true; case C::TruckLeaves: Fx(ESound::CarStart); return true;
+		case C::CrewRuns: RunWho = std::clamp(E.Who, 0, 3); RunFor = RunWho ? 4.2f : 0.f; RunAt = At; RunFoot = 0; RunIn = 0.3f; if (RunWho) { Fx(ESound::CarDoor); if (!(RunWho > 1 && Mix.Speak("sal", "go", &At, 101))) Mix.Speak("dot", "go", &At, 100); } return true; // doors, a shout, then their feet
+		case C::PocketFull: Mix.Play(ESound::Coins, nullptr, {0.5f, 0.86f}); Mix.Play(ESound::BagTake, nullptr, {0.35f, 1.3f, 0.12f}); return true; // into the coat
+		case C::PocketEmpty: Mix.Play(ESound::BagTake, nullptr, {0.35f, 1.1f}); Mix.Play(ESound::Coins, nullptr, {0.55f, 0.72f, 0.18f}); return true; // out of it again, a tone lower
 		default: return Silent_(C(E.What));
 		}
 	}
 	static bool Silent_(nr::EDriveCue C_) {
 		using C = nr::EDriveCue; switch (C_) {
 		case C::EngineStop: case C::SirenOff: return true;                                                 // the loops end by themselves
-		case C::CarTaken: case C::OfficerOut: case C::ForcedOut: case C::CrewRuns: return true;                              // the door is heard
+		case C::CarTaken: case C::OfficerOut: case C::ForcedOut: return true;                              // the door is heard
 		case C::PersonDives: case C::PersonScreams: case C::PersonGreets: case C::PersonCalls: case C::CallDone: case C::CallStopped: return true; // no voices recorded yet
 		case C::HeatUp: case C::HeatDown: case C::OutOfSight: case C::SeenAgain: case C::Tip: case C::SquadJoins: case C::RoadblockSet: case C::OfficerAims: case C::BoxedIn: case C::NotWhileSeen: case C::Delivered: case C::ScoreStart: case C::EyesAway: case C::EyesBack: case C::ScoreFailed: return true; // words on the screen; sirens and the band say the rest
-		case C::PocketFull: case C::PocketEmpty: return true;                                              // step 2: silent until they have a sound
 		default: return false; }
 	}
 	bool OnOwn(const nrg::Moment& M, const nrg::Event& E) {
@@ -177,7 +179,7 @@ public:
 
 private:
 	struct Rolling { int Id; Spot At; float Left; }; struct Tool { int Kind; Spot At; float Left; float Tick = 0.f; };
-	nrg::EScreen Was = nrg::EScreen::Opening; bool Bell = false; float OpenAt = -1.f, Phone = 0.f, PhoneNext = 0.f, CopWait = 0.f, WallWait = 0.f, PowerWait = 0.f, PumpIn = -1.f, ReloadIn = -1.f, Time = 0.f, BoltWas = 0.f, BoltIn = -1.f, NoBolt = 0.f, SceneIn = 9.f, Rail = 53.f; int PumpGun = 0, ReloadGun = 0; bool bMatWas = false; double MatT = 0.; Spot PhoneAt; std::vector<Rolling> Squad; std::vector<Tool> Flying, Lying; float MaskFor = 0.f; int MaskWho = -1; Spot MaskAt;
+	nrg::EScreen Was = nrg::EScreen::Opening; bool Bell = false; float RunFor = 0.f, RunIn = 0.f; int RunWho = 0, RunFoot = 0; Spot RunAt{}; float OpenAt = -1.f, Phone = 0.f, PhoneNext = 0.f, CopWait = 0.f, WallWait = 0.f, PowerWait = 0.f, PumpIn = -1.f, ReloadIn = -1.f, Time = 0.f, BoltWas = 0.f, BoltIn = -1.f, NoBolt = 0.f, SceneIn = 9.f, Rail = 53.f; int PumpGun = 0, ReloadGun = 0; bool bMatWas = false; double MatT = 0.; Spot PhoneAt; std::vector<Rolling> Squad; std::vector<Tool> Flying, Lying; float MaskFor = 0.f; int MaskWho = -1; Spot MaskAt;
 	static bool Same(const char* A, const char* B) { return std::strcmp(A, B) == 0; } static bool Woman(const nrg::State& S, int Id) { const nrg::Person* P = S.Find(Id); return P && P->Kind == nr::EKind::Woman; }
 
 	void Leave_() { Mix.Reset(); Squad.clear(); Flying.clear(); Lying.clear(); MaskFor = 0.f; Bell = false; Phone = 0.f; PumpIn = ReloadIn = -1.f; }
@@ -231,6 +233,7 @@ private:
 		if (MaskFor > 0.f) { MaskFor -= W; if (const nrg::Person* P = M.S.Find(MaskWho)) MaskAt = {P->X, P->Y, P->Z + 1.6f}; const float T = 2.9f - MaskFor - 0.35f, Beat = std::fmod(std::max(0.f, T), 1.25f) / 1.25f, Air = T < 0.f ? 0.f : Beat < 0.42f ? std::sin(Beat / 0.42f * 3.1416f) : Beat > 0.5f && Beat < 0.95f ? 0.7f * std::sin((Beat - 0.5f) / 0.45f * 3.1416f) : 0.f; if (MaskFor > 0.f) Mix.Loop(31, ESound::LGas, &MaskAt, 3.2f * Air + 0.004f, Beat < 0.46f ? 0.62f : 0.48f, 0.05f, 0.04f, Beat < 0.46f ? 1300.f : 800.f, 7.f, 0.3f); else Mix.Off(31, 0.2f); } // in, out, in, out
 		if (PumpIn >= 0.f && (PumpIn -= W) < 0.f) { PumpIn = -1.f; if (M.S.ReloadLeft <= 0.f) Mix.Play(PumpGun == 1 ? ESound::Rl1Pump : ESound::Rl3Bolt, nullptr); Mix.Shell(PumpGun, M.S.Inside()); }
 		if (ReloadIn >= 0.f && (ReloadIn -= W) < 0.f) { ReloadIn = -1.f; if (M.S.ReloadLeft > 0.f) Mix.Play(Loads[ReloadGun].In, nullptr, {1.f, Loads[ReloadGun].High}); }
+		if (RunFor > 0.f) { RunFor -= W; if ((RunIn -= W) < 0.f) { const int K = RunFoot++ % RunWho; const float Gone = 4.2f - RunFor, A = 2.1f * float(K); RunIn += 0.27f / float(RunWho); const Spot At{RunAt.X + 5.5f * Gone * std::cos(A), RunAt.Y + 5.5f * Gone * std::sin(A), 0.1f}; Foot_(M.S, &At, 0.95f, false); } } // his partners run off on three sides
 		Bench_();
 		for (float* T : {&CopWait, &WallWait, &PowerWait}) *T = std::max(-0.01f, *T - W); for (Tool& T : Flying) if ((T.Left -= W) <= 0.f) { Mix.Play(ESound::Drop, &T.At, {0.5f}); } Flying.erase(std::remove_if(Flying.begin(), Flying.end(), [](const Tool& T) { return T.Left <= 0.f; }), Flying.end());
 		for (Tool& T : Lying) { T.Left -= W; if ((T.Tick -= W) <= 0.f) { T.Tick = T.Kind == 1 ? 0.22f : 0.5f; Mix.Play(T.Kind == 1 ? ESound::Gate : ESound::Tick, &T.At); } } Lying.erase(std::remove_if(Lying.begin(), Lying.end(), [](const Tool& T) { return T.Left <= 0.f; }), Lying.end());

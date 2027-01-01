@@ -172,13 +172,13 @@ def town(d, meshes):
     for b in d["buildings"]:
         s, home = seed(b), b.get("id") == "hideout"
         name = new("SM_Bld_Hideout") if home else ("SM_House_" if b["kind"] in OWN_HOUSES else "SM_Bld_") + b["kind"]
-        own = "Comet" if b.get("id") == "cafe" and "SM_House_Cafe_Comet" in meshes else next((q[0] for q in STORES if q[5] == (b["x"], b["y"]) and there(q[0], d) and f"SM_House_{b['kind']}_{q[0]}" in meshes), "")  # one of the three shops: a house of its own, Art/stores.py
+        own = "Comet" if b.get("id") == "cafe" and "SM_House_Cafe_Comet" in meshes else next((q[0] for q in shops(d) if q[5] == (b["x"], b["y"]) and f"SM_House_{b['kind']}_{q[0]}" in meshes), "")  # one of the three shops: a house of its own, Art/stores.py
         if own:
             name = f"SM_House_{b['kind']}_{own}"
         out.append(put(name, b["x"], b["y"], 0, b["yaw"], 1, TOPS.get("SM_Bld_" + b["kind"], 1) if not home else 1, seed=s))
         if home and "home" in d:
             out += [put(n, b["x"], b["y"], 0, b["yaw"]) for n in ("SM_Hideout_Room", "SM_Hideout_Lane")]
-        if b["kind"] in NAMED and own not in ("Tools", "Comet"):
+        if b["kind"] in NAMED and own not in ("Tools", "Hardware", "Comet"):
             out.append(put(f"SM_Name_{b['kind']}_{sign(b)}", b["x"], b["y"], 0, b["yaw"], seed=s))
         if b["kind"] in SHUT and not b.get("room") and own != "Tools":
             out.append(put("SM_Shut_" + b["kind"], b["x"], b["y"], 0, b["yaw"]))
@@ -226,7 +226,7 @@ def dry(d):
     r, B = d["rail"], d["bounds"]
     out = [[-4.6, -.4, 4.6, 11.6], [r["x"] - 4.9, B[1] - 30, r["x"] + 4.9, B[3] + 30], [9, -1.9, 17.5, 1.6]]
     out.append([CELL[0] - .2, CELL[1] - .4, CELL[0] + 13, CELL[1] + 5.75])
-    inside = {"hideout": (-6.9, .1, 6.9, 11.95), "cafe": (-4.8, -1.1, 4.8, 4), "hotel": (-5.8, -1.3, 5.8, 4.7)}
+    inside = {"hideout": (-6.9, .1, 6.9, 11.95), "cafe": (-4.8, -1.1, 4.8, 4), "hotel": (-5.8, -1.3, 5.8, 4.7), "coats": (-6.2, .05, 2.2, 11.8), "hardware": (-4.7, -.3, 4.7, 11.8)}
     out += [area(b, *inside[b["id"]]) for b in d["buildings"] if b.get("id") in inside]
     return out + [area(p, -1.85, -1.62, 1.85, .78) for p in d["props"] if p["n"] == "SM_Newsstand"]
 
@@ -317,7 +317,7 @@ def alley_things(d):
 STORES = (("Tools", -68.94, -20.2, 180, ((-2.4, 1.5, 2.5, 13, 6), (.6, 1.3, 2.4, 15, 7), (3.3, 1.3, 2.4, 15, 7), (-4.0, 1.5, 2.3, 6, 5), (-2.4, -.25, 2.7, 4, 4)), (-68.94, -20.2)),
           ("Guns", -64.94, -56.44, 180, ((.05, .40, 2.08, 5, 4), (0, .05, 1.75, 2.2, 3)), (-67.94, -68.44)),
           ("Scrap", 62.94, -41.32, -90, ((-1.2, 2.4, 3.05, 26, 8), (1.2, 2.2, 3.05, 26, 8), (.1, 4.2, 2.9, 20, 7)), (62.94, -44.32)),
-          ("Coats", 24, -20.2, 180, ((-3.6, 2.6, 2.40, 10, 7), (.1, 2.9, 2.40, 10, 7), (-.2, 5.5, 2.2, 6, 5), (-5.0, 5.2, 2.5, 6, 4.5), (.25, .45, 2.5, 8, 4), (-2.4, .3, 2.7, 4, 4), (-2.7, 9.2, 2.1, 7, 5)), (24, -20.2)))  # Ackerly, step 3: Art/coats.py
+          ("Coats", 24, -20.2, 180, ((-3.6, 2.6, 2.40, 10, 7), (.1, 2.9, 2.40, 10, 7), (-.2, 5.5, 2.2, 6, 5), (-5.0, 5.2, 2.5, 6, 4.5), (.25, .45, 2.5, 8, 4), (-2.4, .3, 2.7, 4, 4), (-2.7, 9.2, 2.1, 11, 6)), (24, -20.2)))  # Ackerly, step 3: Art/coats.py
 FURS = [(-6.08, y, 2.06, n) for y, n in ((4.15, "SM_Fur_Mink"), (4.80, "SM_Fur_Fox"), (5.45, "SM_Fur_Mink"), (6.10, "SM_Fur_Fox"))]   # as HOOKS in Art/coats.py
 
 
@@ -330,12 +330,21 @@ STEP3 = bool(os.environ.get("NR_STEP3"))  # for testers: the stores of step 3 st
 
 def there(name, d=None):
     """A store of step 3 comes as soon as the map knows its room (Art/district.py, STEP3); before that he would run into an old stoop nobody sees."""
-    return name not in ("Coats",) or STEP3 or any(b.get("room") == name.lower() for b in (d or load())["buildings"])
+    return name not in ("Coats", "Hardware") or STEP3 or any(b.get("room") == name.lower() for b in (d or load())["buildings"])
+
+
+HARDWARE = ("Hardware", -68.94, -20.2, 180, ((-3.1, 2.6, 2.5, 12, 7), (1.6, 2.65, 2.5, 14, 7.5), (-3.1, 5.6, 2.5, 9, 6), (1.3, 5.35, 2.5, 13, 7), (1.6, .45, 2.45, 7, 4), (-2.4, -.25, 2.7, 4, 4), (-2.7, 9.2, 2.1, 11, 6)), (-68.94, -20.2))  # the same shop as a real room: Art/hardware.py
+PIECES = ((-.15, 5.36, 180, "SM_Hard_Till"), (1.62, 5.38, 172, "SM_Hard_Box"), (2.14, 5.40, 185, "SM_Hard_Box"), (2.70, 5.37, 178, "SM_Hard_Box"))   # as in Art/hardware.py
+
+
+def shops(d=None):
+    """The stores that stand in the town, in the order of nrt::Stores. None in the place of one that still waits for its room."""
+    return [HARDWARE if k == 0 and there("Hardware", d) else q if there(q[0], d) else (None,) * 6 for k, q in enumerate(STORES)]
 
 
 def stores(man):
     """What changes at the three shops and the cafe with the hour: name of the model, place, which shop, open or shut."""
-    return [put(f"SM_Store_{n}_{w}", x, y, 0, yaw, store=k, when=w) for k, (n, x, y, yaw) in enumerate([q[:4] for q in STORES] + [COMET[:4]]) for w in ("Open", "Shut") if there(n) and f"SM_Store_{n}_{w}" in man["meshes"]]
+    return [put(f"SM_Store_{n}_{w}", x, y, 0, yaw, store=k, when=w) for k, (n, x, y, yaw) in enumerate([q[:4] for q in shops()] + [COMET[:4]]) for w in ("Open", "Shut") if n and f"SM_Store_{n}_{w}" in man["meshes"]]
 
 
 # The garage of Bell and Son as it grows (phase 4, step 2; Art/home_steps.py), in the frame of the house. Lamps: from which step on, x, y, z, candela, radius, colour
@@ -373,6 +382,7 @@ def home_things(man, always=False):
         for k, n in enumerate(("Boot", "Plates", "Pipes")): show(f"SM_Part_{n}", cx, cy, up, 180, f"P{k + 1}")
         show("SM_Wash", *WASH, 0, 0, "W1"); show("SM_Wash_Lit", *WASH, 0, 0, "W2"); show("SM_Wash_Shut", *WASH, 0, 0, "W1", "Only")
         for k, (x, y, z, n) in enumerate(FURS if there("Coats") else ()): show(n, 24 - x, -20.2 - y, z, 270, f"F{k + 1}")  # the four furs of Ackerly go one by one
+        for k, (x, y, a, n) in enumerate(PIECES if there("Hardware") else ()): show(n, -68.94 - x, -20.2 - y, 1.045, 180 + a, f"D{k + 1}")  # the till and three boxes of Canal Hardware
         show("SM_Crew_Photo", COMET[1] - 2.45, COMET[2] + 3.955, 1.72, 0, "K1")  # on the back wall, straight ahead of whoever comes in
         (cx, cy), up = CELL, 1.68
         show("SM_Cells", cx, cy, 0, 0, "C1"); show("SM_Cell_Pane", cx, cy, 0, 0, "C1"); show("SM_Cell_Brick", cx + 4.767, cy + 5.3, .6805, 0, "C1"); show("SM_Lamp_Banker", cx + 10.95, cy + 2.55, 1.186, -90, "C1")
@@ -413,8 +423,8 @@ def town_lights(d):
             a = math.radians(b["yaw"]); q = dict(x=round(b["x"] + x * math.cos(a) - y * math.sin(a), 2), y=round(b["y"] + x * math.sin(a) + y * math.cos(a), 2), z=z, color=(1, .74, .45), cd=cd, radius=r, far=130 if b["id"] in ("bank", "power") and y > 0 else 60)  # these two are seen down a whole street
             out.append({**q, "kind": "sign", "cd": cd / 2} if y < 0 else {**q, "kind": "room"})
     if "home" in d:
-        for k, (n, x, y, yaw, lamps, _) in enumerate(STORES):  # they burn while the shop is open
-            if not there(n, d): continue
+        for k, (n, x, y, yaw, lamps, _) in enumerate(shops(d)):  # they burn while the shop is open
+            if not n: continue
             a = math.radians(yaw)
             out += [dict(x=round(x + u * math.cos(a) - v * math.sin(a), 2), y=round(y + u * math.sin(a) + v * math.cos(a), 2), z=z, color=(1, .55, .28) if k == 1 else (1, .82, .60) if k == 3 else (1, .74, .45), cd=cd, radius=r, kind="room", far=70, store=k) for u, v, z, cd, r in lamps]
         for o in out:

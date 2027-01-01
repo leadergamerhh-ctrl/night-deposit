@@ -3,6 +3,7 @@
 #include "Game/NRPeopleShow.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "HAL/IConsoleManager.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/PoseableMeshComponent.h"
@@ -15,6 +16,8 @@
 #include "Materials/MaterialInterface.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogNRPeople, Log, All);
+static int32 TryRuns = 0, TryRunBags = 0;
+static FAutoConsoleCommand SetRuns(TEXT("nr.Runs"), TEXT("1 to 3 [bags]: so many partners run off from the car beside him, only to look at"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryRuns = A.Num() ? FMath::Clamp(FCString::Atoi(*A[0]), 0, 3) : 3; TryRunBags = A.Num() > 1 ? FCString::Atoi(*A[1]) : TryRuns; }));
 
 namespace
 {
@@ -202,6 +205,7 @@ void ANRPeople::NewJob(const nrg::Moment& M)
 void ANRPeople::Show(const nrg::Moment& M)
 {
 	nrp::Bodies& B = W->Now;
+	if (TryRuns) { B.Away.Test = TryRuns; B.Away.TestBags = TryRunBags; TryRuns = 0; }
 	B.Step(M);
 	for (int32 K = 0; K < nrp::MostBodies; ++K)
 	{

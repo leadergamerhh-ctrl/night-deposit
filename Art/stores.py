@@ -84,23 +84,25 @@ def shade(m, x, y, top, z):
 
 
 # ---------------------------------------------------------------- the hardware shop
-def tools_house(clear, bare):
-    """The cafe house at Canal Street with another shop in it."""
+def tools_front(clear, bare):
+    """The cafe house at Canal Street without its room, green instead of red, and the letters of the hardware store."""
     import bpy
     keep, B.letters = B.letters, (lambda *a, **k: 0)
     try: q = bare(B.cafe())
     finally: B.letters = keep
     me = q.data; name = lambda f: me.materials[f.material_index].name.split(".")[0]
     def wrong(f):
-        c = f.calc_center_median(); return (.30 < c.y < 4.3 and c.z < 3.36 and abs(c.x) < 4.72 and not (-3.25 < c.x < -1.55 and c.y < .95)) or name(f) in ("M_NeonAmber", "M_NeonTeal") or (c.y < -.165 and 3.38 < c.z < 4.0 and abs(c.x - 2.02) < .4)
+        c = f.calc_center_median(); return (-2.99 < c.x < -1.81 and .68 < c.y < .90 and .055 < c.z < 2.43) or (name(f) == "M_BldTile" and .3 < c.y < .9 and c.z < .1) or (.30 < c.y < 4.3 and c.z < 3.36 and abs(c.x) < 4.72 and not (-3.25 < c.x < -1.55 and c.y < .95)) or name(f) in ("M_NeonAmber", "M_NeonTeal") or (c.y < -.165 and 3.38 < c.z < 4.0 and abs(c.x - 2.02) < .4)
     clear(q, wrong)
     for a, b in (("PaintMaroon", "PaintGreen"), ("BldRedSeat", "BldLeaf")):
         for i, m_ in enumerate(me.materials):
             if m_.name.split(".")[0] == "M_" + a: me.materials[i] = bpy.data.materials.get("M_" + b) or bpy.data.materials.new("M_" + b)
-    m, r = M("tools"), random.Random(7); fas = 3.35
+    m = M("front"); fas = 3.35
     B.letters(m, "CANAL HARDWARE", 0, -.20, fas + .15, .44, "BldGold", w=.31, gap=.46, t=.07, dep=.035)
-    B.letters(m, "TOOLS * LOCKS * ROPE".replace("*", "-"), 0, -.006, 11.02, .50, "BldGhost", w=.29, gap=.46, t=.075)
-    y0, yb = .31, 3.3; B.inbox(m, -4.69, 4.69, y0, yb, .052, 3.34, "BldPlasterWarm", "BldRoom", WOOD, "BldPlasterWarm")
+    B.letters(m, "TOOLS * LOCKS * ROPE".replace("*", "-"), 0, -.006, 11.02, .50, "BldGhost", w=.29, gap=.46, t=.075); return join(q, bare(B.done(m)))
+
+
+def tools_window(m, r):
     # the window, big and small: a low stage with what is new
     for a, b in ((-4.6, -3.42), (-1.38, 4.6)): m.box(a, b, .15, .95, .60, .64, WOOD, "b"); m.box(a, b, .93, .95, .05, .60, "BldWalnut", "")
     for k in range(6): tin(m, -4.35 + .19 * (k % 3), .45 + .2 * (k // 3), .64, ("PaintRed", "PaintGreen", "BldDenim", "BldCreamInk", "PaintRed", "BldGold")[k])
@@ -113,6 +115,12 @@ def tools_house(clear, bare):
     for k in range(4): x = 2.25 + .2 * k; B.turn(m, [(.07, 0), (.075, .03), (.05, .05), (.055, .17), (.035, .20), (.02, .26), (0, .26)], "BldGalv", (x, .5 + .1 * (k % 2), .64), 12); B.turn(m, [(.045, .055), (.045, .165)], "BldPrismDim", (x, .5 + .1 * (k % 2), .64), 12, top=False)
     m.box(3.22, 4.02, .35, .8, .64, 1.02, WOOD); card(m, 3.66, .345, .83, ["NAILS"], .6, .26, "BldCreamInk", "PaintRed", .13); toolbox(m, 3.55, .55, 1.02); coil(m, 4.28, .6, .64, .2, "Iron")
     for k in range(4): saw(m, .05 + 1.02 * k, .22, 2.16 + .02 * (k % 2), .52); m.tube([(.0 + 1.02 * k, .22, 2.3), (.0 + 1.02 * k, .22, 2.62)], .003, "Iron", 4); m.tube([(.55 + 1.02 * k, .22, 2.28), (.55 + 1.02 * k, .22, 2.62)], .003, "Iron", 4)
+
+
+def tools_house(clear, bare):
+    """The cafe house with another shop in it: only a counter in the door. Art/hardware.py is the same shop as a room."""
+    q = tools_front(clear, bare); m, r = M("tools"), random.Random(7); tools_window(m, r)
+    y0, yb = .31, 3.3; B.inbox(m, -4.69, 4.69, y0, yb, .052, 3.34, "BldPlasterWarm", "BldRoom", WOOD, "BldPlasterWarm")
     # back wall: a board full of tools over a hundred small drawers
     m.box(-4.68, 4.68, yb - .42, yb, .052, 1.5, "BldWalnut", "bd"); m.box(-4.68, 4.68, yb - .46, yb, 1.5, 1.54, WOOD, "b"); m.box(-4.68, 4.68, yb - .03, yb, 1.54, 3.0, "BldGhost", "b")
     for i in range(30):

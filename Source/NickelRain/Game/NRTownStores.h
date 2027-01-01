@@ -7,6 +7,7 @@
 namespace nrt {
 struct Store { const char* Name; float X, Y, Z, Yaw; }; // X, Y, Yaw: the man behind the counter
 constexpr Store Stores[] = {{"hardware", -66.56f, -21.72f, .05f, 0.f}, {"guns", -64.94f, -57.52f, .02f, 0.f}, {"scrap", 64.66f, -42.35f, .015f, 1.5708f}, {"coats", 23.65f, -26.35f, .05f, 0.f}};
+constexpr Store HardwareRoom{"hardware", -70.24f, -26.62f, .052f, 0.f}; // where he stands once the map has his shop as a room
 constexpr int StoreCount = int(sizeof(Stores) / sizeof(Stores[0]));
 constexpr int FirstKeeper = 951; // Person::Id of the first of them
 constexpr int KnownStores = 3; // the rules know the hours of so many; the stores of step 3 open from 9 to 19 until "the split of step 3"

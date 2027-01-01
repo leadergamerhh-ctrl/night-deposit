@@ -36,15 +36,27 @@ static FAutoConsoleCommand SetPlay(TEXT("nr.Play"), TEXT("skill 0 to 2 [quiet lo
 
 static int32 TryLost = 0;
 void LoseNow(nr::Job& J, nr::ELoss Why);
-template <void (nr::Job::*F)(nr::ELoss)> struct TOpen { friend void LoseNow(nr::Job& J, nr::ELoss Why) { (J.*F)(Why); } }; // the rules keep it to themselves, a tester may
+template <void (nr::Job::*F)(nr::ELoss, float)> struct TOpen { friend void LoseNow(nr::Job& J, nr::ELoss Why) { (J.*F)(Why, 0.f); } }; // the rules keep it to themselves, a tester may
 template struct TOpen<&nr::Job::Lose>;
-static FAutoConsoleCommand SetLost(TEXT("nr.Lost"), TEXT("1 to 14: this job is lost for that reason, to see its banner and its newspaper"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryLost = A.Num() ? FMath::Clamp(FCString::Atoi(*A[0]), 1, int32(nr::ELoss::Count) - 1) : 0; }));
+static FAutoConsoleCommand SetLost(TEXT("nr.Lost"), TEXT("1 to 15: this job is lost for that reason, to see its banner and its newspaper"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryLost = A.Num() ? FMath::Clamp(FCString::Atoi(*A[0]), 1, int32(nr::ELoss::Count) - 1) : 0; }));
 
 static int32 TryTrade = 0;
 void TradeNow(nr::Job& J, int With);
 template <void (nr::Job::*F)(int)> struct TSwap { friend void TradeNow(nr::Job& J, int With) { (J.*F)(With); } };
 template struct TSwap<&nr::Job::Trade>;
 static FAutoConsoleCommand SetTrade(TEXT("nr.Trade"), TEXT("1: a tied watchman kneels 3 m before him. 2: he is traded, and one should see him get up and walk out"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryTrade = A.Num() ? FMath::Clamp(FCString::Atoi(*A[0]), 0, 2) : 2; }));
+static bool bTryWreck = false;
+static FAutoConsoleCommand SetWreck(TEXT("nr.Wreck"), TEXT("the engine of his car is finished: on the way home his partners run off with the bags"), FConsoleCommandDelegate::CreateLambda([] { bTryWreck = true; }));
+static int32 TryAway = -1, TryAwayBags = 8;
+static FAutoConsoleCommand SetAway(TEXT("nr.Away"), TEXT("[beaten waves 0 to 5] [bags]: during a loud job all four sit in the car with the bags and the way home begins"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryAway = A.Num() ? FMath::Clamp(FCString::Atoi(*A[0]), 0, 5) : 3; TryAwayBags = A.Num() > 1 ? FMath::Clamp(FCString::Atoi(*A[1]), 1, 8) : 8; }));
+static void GoAway(nr::Job& J)
+{
+	if (TryAway < 0 || J.Stage != nr::EJobStage::Loud) return;
+	if (J.Car != nr::ECarState::Here) { if (J.Car != nr::ECarState::Coming) { J.Car = nr::ECarState::Coming; J.bCarInAlley = false; J.CarAt = nr::jobmap::CarStreet; } J.CarIn = FMath::Min(J.CarIn, .02f); return; }
+	for (int32 K = J.BagsLoaded(); K < TryAwayBags; ++K) { nr::LootBag B; B.Id = 9200 + K; B.At = J.CarAt; B.bLoaded = true; J.Bags.push_back(B); }
+	for (nr::Mate& M : J.Crew) { M.Health = J.T.MateHealth; M.Task = nr::EMate::InCar; M.At = J.CarAt; M.Path.clear(); }
+	J.Result.Broken = TryAway; J.Me.At = J.CarAt; J.Me.bInCar = true; J.CarIn = 0.f; TryAway = -1;
+}
 static int32 TryFloor = -1; static float FloorLeft = 22.f;
 static FAutoConsoleCommand SetFloor(TEXT("nr.Floor"), TEXT("0 to 2 [seconds he has left]: this partner falls 5 m before him while the bags are in, the car is on its way and the van stands in its place"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryFloor = A.Num() ? FMath::Clamp(FCString::Atoi(*A[0]), 0, 2) : 0; FloorLeft = A.Num() > 1 ? FMath::Clamp(FCString::Atof(*A[1]), 2.f, 60.f) : 22.f; }));
 static void Floored(nr::Job& J, float Yaw)
@@ -119,7 +131,8 @@ void NRPlayHimself(const UObject* In, const nrg::Moment& M)
 	if (!PC) return;
 	nrg::Flow& G = const_cast<nrg::Flow&>(M.Game); // a tester may
 	if (TryLost > 0 && G.Screen == nrg::EScreen::Job) { if (nr::Job* const Now = G.World.Rules()) { LoseNow(*Now, nr::ELoss(TryLost)); TryLost = 0; } }
-	if (G.Screen == nrg::EScreen::Job) if (nr::Job* const Now = G.World.Rules()) { if (TryTrade > 0) Traders(*Now, G.View.Yaw); Floored(*Now, G.View.Yaw); }
+	if (G.Screen == nrg::EScreen::Job) if (nr::Job* const Now = G.World.Rules()) { if (TryTrade > 0) Traders(*Now, G.View.Yaw); Floored(*Now, G.View.Yaw); GoAway(*Now); }
+	if (bTryWreck) { bTryWreck = false; if (nr::Drive* const D = G.World.Streets(); D && D->Mine >= 0) { D->Cars[size_t(D->Mine)].Health = 0.f; UE_LOG(LogTemp, Display, TEXT("NR_PLAY the engine is finished, %d partners aboard, %d bags"), D->Mates, D->Cars[size_t(D->Mine)].Bags); } }
 	if (TrySkill < 0) { if (P.J) { Loose(*PC); P = FPlayer(); } return; }
 	if (P.Soon >= 0.f && (P.Soon -= M.Dt) < 0.f) { PC->ConsoleCommand(FString::Printf(TEXT("Shot showui filename=\"%s/p%02d_%s.png\""), *TryFolder, P.N++, *P.Photo)); UE_LOG(LogTemp, Display, TEXT("NR_PLAY %.1f picture %s"), P.T, *P.Photo); }
 	if (G.Screen != nrg::EScreen::Job)

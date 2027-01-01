@@ -3,6 +3,7 @@
 #include "Game/NRGameFlow.h"
 #include "Game/NRPeopleAct.h"
 #include "Game/NRPeopleRooms.h"
+#include "Game/NRPeopleRun.h"
 #include "Game/NRTownStores.h"
 #include "Game/NRPeopleLook.h"
 #include "Game/NRScreenFilm.h"
@@ -24,13 +25,14 @@ public:
 	One All[MostBodies]; Loose Flying[MostFlying]; int Torch[MostTorches] = {-1, -1, -1};
 	std::vector<Wish> Wishes;
 
-	void Clear() { for (One& O : All) O = One(); for (Loose& L : Flying) L = Loose(); for (int& T : Torch) T = -1; TankGone.clear(); LastMine = 0; GuestHour = -1.f; }
+	void Clear() { for (One& O : All) O = One(); for (Loose& L : Flying) L = Loose(); for (int& T : Torch) T = -1; TankGone.clear(); LastMine = 0; GuestHour = -1.f; Away.Clear(); }
+	Runaways Away; // his partners, when the car is lost
 	One* Find(int Key) { for (One& O : All) if (O.bUsed && O.Key == Key) return &O; return nullptr; }
 	const One* Find(int Key) const { return const_cast<Bodies*>(this)->Find(Key); }
 
 	float LineUp = 0.f, LineWho = 0.f, LineX = 0.f, LineY = 0.f, LineYaw = 0.f, LineAge = 0.f;
 	void Step(const nrg::Moment& M) {
-		Gather(M); Choose(M); Hear(M); const float Dt = M.WorldDt; int Turn = 0;
+		Away.Step(M); Gather(M); Choose(M); Hear(M); const float Dt = M.WorldDt; int Turn = 0;
 		for (One& O : All) { O.bMoved = false; if (!O.bUsed) continue; ++Turn; const Wish* W = nullptr; for (const Wish& X : Wishes) if (X.Key() == O.Key) { W = &X; break; } if (!W) continue; O.P = W->P; O.D = W->D; O.Rest += Dt; const float Every = O.D < 14.f ? 0.f : O.D < 35.f ? 1.f / 30.f : 1.f / 12.f;
 			if (O.bNew || (Dt > 0.f && O.Rest >= Every - .002f)) { O.Move.Rounds = O.Detail == 0 ? 3 : O.Detail == 1 ? 1 : 0; const float T = std::min(O.Rest, .12f); if (W->At.How != ESit::No) O.Move.Sits(W->P, W->At, O.bNew ? .5f : T); else if (W->bSeat) O.Move.Seat(O.Key, W->P.Kind, W->Eye, W->CarYaw, W->Steer, W->bDrives, W->bDucks, O.bNew ? .5f : T); else O.Move.Step(W->P, O.bNew ? 0.f : T, M.View.Eye.X, M.View.Eye.Y, O.Dress.bHat && !O.Dress.WornCount); O.Rest = O.bNew ? .012f * float(Turn % 7) : 0.f; O.bMoved = true; O.bNew = false; O.ShownX = O.Move.X; O.ShownY = O.Move.Y; O.ShownZ = O.Move.Z; }
 			else if (!W->bSeat && Dt > 0.f) { O.ShownX = W->P.X; O.ShownY = W->P.Y; } // between two moves he still goes on
@@ -64,7 +66,7 @@ private:
 			Add(P);
 		} // between two jobs the rules have the crew at home, Job::CrewHome()
 		for (int K = 0; K < nrt::StoreCount; ++K) if (nrt::StoreOpen(K, M.Game.Day.Hour)) { // the men behind the counters of the three shops; they look at whoever stands before them
-			const nrt::Store& Q = nrt::Stores[K]; const float DX = M.S.X - Q.X, DY = M.S.Y - Q.Y; nrg::Person P; P.Id = nrt::FirstKeeper + K; P.X = Q.X; P.Y = Q.Y; P.Z = Q.Z; P.PoseTime = M.Game.Day.Hour; P.Yaw = Q.Yaw;
+			const nr::Job* Map_ = K == 0 ? M.World.Rules() : nullptr; const nrt::Store& Q = Map_ && Map_->W.Free({-70.14f, -24.65f}) ? nrt::HardwareRoom : nrt::Stores[K]; const float DX = M.S.X - Q.X, DY = M.S.Y - Q.Y; nrg::Person P; P.Id = nrt::FirstKeeper + K; P.X = Q.X; P.Y = Q.Y; P.Z = Q.Z; P.PoseTime = M.Game.Day.Hour; P.Yaw = Q.Yaw;
 			if (std::hypot(DX, DY) < 7.f) { const float To = std::remainder(std::atan2(-DX, DY) - Q.Yaw, 6.28319f); P.Yaw += std::clamp(To, -.6f, .6f); } Add(P); }
 		if (const float Off = std::hypot(M.S.X - CafeX, M.S.Y - CafeY - 1.5f); nrg::EScreen(M.Game.Screen) == nrg::EScreen::Roam && Off < 42.f) { // the cafe. Who sits there is settled when he comes near, so that nobody appears or goes before his eyes
 			const float Hour = M.Game.Day.Hour; if (GuestHour < 0.f || Off > 36.f || !Cafe.bOpen) GuestHour = Hour; const int N = Cafe.Ask(Hour, M.S.X, M.S.Y) ? CafeGuests(GuestHour) : 0, Who = int(M.Game.Day.Days) * 5 + int(GuestHour / 3.f); const float Fright = M.S.Masked > 0.f && M.S.Gun >= 0.f && Off < 10.f ? 1.f : 0.f;
@@ -84,7 +86,8 @@ private:
 		}
 		// in the cars: the crew with the player or before they leave, and a driver in the cars close by
 		const nr::Job* J = M.World.Rules(); if (const nrg::CarPic* C = M.S.Car()) LastMine = C->Id; const nrg::CarPic* Ours = nullptr; for (const nrg::CarPic& C : M.S.Cars) if (C.Id == 10599 || C.Id == 10598 || (LastMine && C.Id == LastMine)) { Ours = &C; if (C.Id == LastMine) break; }
-		if (J && Ours && Ours->Tip == 0.f) for (int I = 0; I < 3; ++I) if (J->Crew[size_t(I)].Task == nr::EMate::InCar || int(M.Game.Scene.Id) == int(nr::EScene::LastDoor)) { // when the last door shuts all of them are in
+		for (const Runaways::One& O : Away.All) if (O.Wait <= 0.f) Add(O.P);
+		if (J && Ours && Ours->Tip == 0.f && !Away.bGone) for (int I = 0; I < 3; ++I) if (J->Crew[size_t(I)].Task == nr::EMate::InCar || int(M.Game.Scene.Id) == int(nr::EScene::LastDoor)) { // when the last door shuts all of them are in
 			const float D = Far(Ours->X, Ours->Y); if (D < 40.f) Sit(M, *Ours, nr::EKind(int(nr::EKind::Dot) + I), 100 + I, M.S.Masked > 0.f ? nr::FlagMasked : 0, 1 + I, std::max(D, .8f)); }
 		std::vector<std::pair<float, const nrg::CarPic*>> Near; for (const nrg::CarPic& C : M.S.Cars) if (C.By != nr::EDriver::None && C.By != nr::EDriver::Player && !C.Has(nrg::CarMine) && !C.Has(nrg::CarDead) && C.Tip == 0.f) { const float D = Far(C.X, C.Y); if (D < 26.f) Near.push_back({D, &C}); }
 		std::sort(Near.begin(), Near.end(), [](const auto& A, const auto& B) { return A.first < B.first; }); for (size_t I = 0; I < Near.size() && I < 4; ++I) { const nrg::CarPic& C = *Near[I].second; const bool bLaw = C.By == nr::EDriver::Police; Sit(M, C, bLaw ? nr::EKind::Patrolman : (C.Id * 7) % 5 < 2 ? nr::EKind::Woman : nr::EKind::Man, 1000 + C.Id % 9000 * 2, 0, 0, Near[I].first + 6.f); if (bLaw && I < 2) Sit(M, C, nr::EKind::Patrolman, 1001 + C.Id % 9000 * 2, 0, 1, Near[I].first + 6.f); }

@@ -1400,7 +1400,41 @@ Picture `s62_ackerly.jpg`. **Seen by day and at night, from the street and from 
 
 **Checks:** 16 tests, 15 clean, 1 with the known warning, 0 failed; `check_solid` all passed with the normal map.
 
-## Where I stopped (2027-01-01, 13:35 Eastern)
+## The last look at step 1: a loud job to the end and the way home (2027-01-01, 13:40 to 14:10)
+
+Picture `s63_way_home.jpg`. One whole loud job played by the test player (normal, skill 2), and the end of it several times with two new words for testers: `nr.Away [beaten waves] [bags]` puts all four with the bags into the car during a loud job, `nr.Wreck` finishes the engine of the car he sits in.
+
+| Asked for | In Unreal |
+|---|---|
+| Danger money on the screen | **seen**: "You broke them. Danger money: $350 for you, once the loot is home" |
+| Danger money in the newspaper | **seen**: "you beat back 3 police charges. $394 of your share is for that" |
+| "One car is after you" | **was never readable, repaired.** It was said while the film of the last door ran and was gone before the film was over. What is said while a film begins now waits for its end. Seen twice |
+| The partners run with the bags | **drawn now** (`NRPeopleRun.h`): they jump out one after the other, each takes his own way around walls and cars, away from police cars, a bag on the shoulder of as many as there are bags, and they are gone once nobody sees them. All three seen. Nobody sits in the lost car any more. Sal shouts "Run! Run like it's rent day!", doors and three pairs of feet |
+| "Caught, but paid" | **seen**, $866 with 6 bags brought home by the partners. The played job ended that way too, by itself: caught after 403 seconds, $326 |
+| `nr.Lost 15` | **seen**, banner and newspaper |
+| A partner's name over "Hold on, they have you." | **repaired**, seen: whoever kneels over him has no name for that time |
+| Partners who fire from the car | in the played job two police cars were behind him, but no picture of a shot was taken: **not seen** |
+| `PocketFull`, `PocketEmpty` | words and sounds are in ("$22 in your pocket", "$22 into the safe", after an arrest "They emptied your pockets"). **I guessed what `Value` is:** the dollars that go in or out. Not seen, the rules do not say them yet |
+
+**For the Creative engineer:** the car of the test player crept again at 1 to 2 m/s with full gas for 20 seconds, this time in Quay Road from (-101.5, 19.7) to (-99, 34), health of the car 0.28, two police cars behind him. And `nr::Job::Lose` has two parameters now, so my test player did not build any more; repaired on my side.
+
+## Canal Hardware had two doors (repaired)
+
+The cafe house brought its own closed door along. So in the open shop a shut door stood in the middle of the counter, and at night two doors stood in each other. Taken away (`tools_front` in `Art/stores.py`).
+
+## Step 3, point 1: Canal Hardware as a real room (2027-01-01, 14:00 to 14:25)
+
+Picture `s64_hardware.jpg`. `Art/hardware.py`. A shop of 9.4 x 7.1 m in the cafe house at (-68.94, -20.2): a rack of paint, garden tools, a wall of drawers with the tools above it, a table, three kegs of nails, the counter with the till. Through the window one sees the street. A way in the back wall leads to the storeroom, where the back door will be.
+
+- **Seen** in Unreal by day (walked in, to the counter, into the storeroom) and closed at 22 h from outside. **30.8 ms** towards the counter, **30.6 ms** towards the window (limit 35).
+- The till and three boxes go one by one: `nr.Back hardware 0..4` (2 seen). The same word takes `coats`, `radio` and `scrap`; radio and scrap have nothing to show yet.
+- Repaired while looking: it rained inside both new shops, the walls of both storerooms were made of window glass and dark, two bright tiles lay in the doorway, and the neon of the cafe hung over the name.
+- **It is not in the normal game yet**, as with Ackerly: models, lamps and the man behind the counter wait until the map has the room. To try it: `NR_STEP3=1` before `Art/district.py` and before the import.
+- **Not done:** the back doors themselves (point 2), day customers, the sound of a shop door.
+
+**For the Creative engineer:** the map of both rooms comes with `STEP3 = True` in `Art/district.py` (`SHOPS`, `ROOMS["hardware"]`, `ROOMS["coats"]`). The rules then have to: shut the front door while the shop is closed (hardware x -3.05 to -1.75, y .81; the check of the walls only fails at these two doors), shut the back door, and count both rooms in `World::Roofed`, or his steps sound wet in there. The man stands at (-70.24, -26.62) as soon as the floor at (-70.14, -24.65) is free.
+
+## Where I stopped (2027-01-01, 14:25 Eastern)
 
 Done: every point of the list of step 2, seen with the numbers of a tester. The list of step 3 is begun (rule 18: the steps overlap).
 

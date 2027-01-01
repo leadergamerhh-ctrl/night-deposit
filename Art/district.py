@@ -38,12 +38,13 @@ def box(x, y, yaw, hx, hy, h, z0=0.0, kind=0, see=False):
     P["boxes"].append([round(v, 3) for v in (x, y, yaw, hx, hy, z0, h)] + [kind, int(see)])
 
 
-STEP3 = bool(os.environ.get("NR_STEP3"))   # the coat shop of Ackerly as a room one walks into (Art/coats.py). Set it to True when the rules want it; until then the map stays as it is
+STEP3 = bool(os.environ.get("NR_STEP3"))   # the coat shop of Ackerly and Canal Hardware as rooms one walks into (Art/coats.py, Art/hardware.py). Set it to True when the rules want them; until then the map stays as it is
+SHOPS = {(24.0, -20.2): "coats", (-68.94, -20.2): "hardware"}
 
 
 def building(kind, x, y, yaw, variant=0, solid=True, wide=0, **k):
     """x, y: middle of the front wall; yaw 0 looks south, 90 east, 180 north, -90 west."""
-    if STEP3 and (kind, round(x, 2), y) == ("Tenement", 24.0, -20.2): k.update(room="coats", id="coats"); solid = True
+    if STEP3 and (round(x, 2), y) in SHOPS: k.update(room=SHOPS[round(x, 2), y], id=SHOPS[round(x, 2), y]); solid = True
     b = {"kind": kind, "x": round(x, 3), "y": round(y, 3), "yaw": yaw, "v": variant, **k}; P["buildings"].append(b)
     w, top = WIDTH[kind] / 2 + wide, TOPS[kind]; whole = (-w, w, 0, DEPTH, 0, top, 0, 0); a, c, d, z = PORCH.get(kind, (0, 0, 0, 0)); first = len(P["boxes"])
     for q in ROOMS[k["room"]] if "room" in k else () if not solid else [whole] if not d else [(-w, a, 0, DEPTH, 0, top, 0, 0), (c, w, 0, DEPTH, 0, top, 0, 0), (a, c, d, DEPTH, 0, top, 0, 0), (a, c, 0, d, z, top, 0, 0)]:
@@ -74,6 +75,10 @@ ROOMS = {
               (-6.5, -3.1, 7.0, 7.15, 0, 3.34, 0, 0), (-3.1, -2.74, 6.98, 7.17, 0, 2.3, 1, 0), (-1.9, 2.2, 7.0, 7.15, 0, 3.34, 0, 0), (-3.18, -3.04, .17, .88, 0, 3.34, 1, 1), (-1.76, -1.62, .17, .88, 0, 3.34, 1, 1), (-2.99, -2.83, .88, 2.05, 0, 2.42, 2, 1), (-6.2, -3.48, .17, .66, 0, 1.15, 1, 1),
               (-1.05, 1.75, 5.0, 5.62, 0, 1.03, 1, 0), (1.5, 2.2, 1.5, 4.5, 0, 1.75, 1, 0), (-6.2, -5.56, 1.45, 3.6, 0, 1.75, 1, 0), (-4.91, -4.09, 4.34, 5.16, 0, .46, 1, 0), (-5.3, -5.0, 3.9, 4.2, 0, 1.6, 2, 1), (-1.5, 2.0, 6.66, 7.0, 1.4, 2.9, 1, 0),
               (-6.5, -4.6, 7.15, 12, 0, 3.34, 0, 0), (-.9, 2.2, 7.15, 12, 0, 3.34, 0, 0), (-4.6, -.9, 11.7, 12, 0, 3.34, 0, 0), (-1.4, -.9, 7.6, 10.2, 0, 2.5, 1, 0), (-4.5, -3.85, 8.4, 9.6, 0, 1.1, 1, 0), (-4.1, -3.7, 10.3, 10.7, 0, 1.6, 1, 0)],
+    # Canal Hardware, the cafe house at (-68.94, -20.2): a shop of 9.4 x 7.1 m, behind it the storeroom with the back door at x -2.4
+    "hardware": [(-5, 5, 0, 12, 3.34, 19.1, 0, 0), (-5, -4.6, 0, 12, 0, 3.34, 0, 0), (4.6, 5, 0, 12, 0, 3.34, 0, 0), (-4.7, -4.6, .31, 7.4, 0, 3.34, 0, 0), (-4.62, -3.38, -.08, 1.0, 0, .67, 1, 0), (-4.62, -3.38, -.08, .17, .67, 3.34, 1, 1), (-4.6, -3.42, .17, .95, .67, 2.3, 1, 1), (-3.44, -2.98, -.12, .90, 0, 3.34, 0, 1), (-1.82, -1.36, -.12, .90, 0, 3.34, 0, 1),
+                 (-1.42, 4.62, -.08, 1.0, 0, .67, 1, 0), (-1.42, 4.62, -.08, .17, .67, 3.34, 1, 1), (-1.36, 4.6, .17, .95, .67, 2.3, 1, 1), (-2.99, -2.83, .88, 2.07, 0, 2.42, 2, 1), (-4.69, -4.22, 1.27, 5.64, 0, 2.4, 1, 0), (4.20, 4.69, 1.3, 4.6, 0, 1.9, 1, 0), (.15, 3.05, 2.2, 3.1, 0, 1.3, 1, 0), (.22, 1.84, 3.36, 3.88, 0, .62, 1, 0), (-.68, 3.28, 4.98, 5.72, 0, 1.05, 1, 0),
+                 (-5, -3.1, 7.4, 7.55, 0, 3.34, 0, 0), (-3.1, -2.98, 7.34, 7.55, 0, 2.3, 1, 0), (-1.9, 5, 7.4, 7.55, 0, 3.34, 0, 0), (-1.72, 4.69, 6.93, 7.4, 0, 1.54, 1, 0), (3.70, 4.24, 6.74, 7.0, 0, 2.7, 2, 1), (-5, -4.6, 7.55, 12, 0, 3.34, 0, 0), (-.9, 5, 7.55, 12, 0, 3.34, 0, 0), (-4.6, -.9, 11.7, 12, 0, 3.34, 0, 0), (-1.37, -.9, 7.68, 10.62, 0, 2.5, 1, 0), (-4.6, -3.92, 8.28, 9.82, 0, 1.15, 1, 0)],
     "hideout": home.build()["boxes"],
 }
 
