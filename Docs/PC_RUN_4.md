@@ -907,7 +907,29 @@ Seen twice at night and twice by day. 497 lamps. Speed at night: 29.6 ms in fron
 
 ![Neon by day and at night](pc_pictures/s30_neon.jpg)
 
-## Where I stopped (2027-01-01, 2:41 Eastern)
+## The looks of step 2, before the split: the three shops (2027-01-01, 2:41 to 3:21)
+
+The new list of 2:45. **Point 1, the three shops: seen,** open and shut, by day and at night. New: `Art/stores.py`, set `stores` of `make_town.py`, `STORES` in `nr_plan.py`, `Game/NRTownStores.h`.
+
+- **Canal Hardware** (-68.94, -20.2): its own front in green, two windows full of tools, a wall of hammers over a hundred small drawers, the counter in the doorway. 8 to 18.
+- **The gun seller** (-64.94, -56.44): a steel door without a sign. By day a shut hatch with a slit, at night the hatch is down, a red shade burns, guns on the wall and on a crate. 21 to 5.
+- **Low Tide Salvage** (62.94, -41.32): the roller half up, a plank over three drums right across the gate, tires, a heap, steel plates, car doors, an engine on a chain. 7 to 19.
+
+A man stands behind each counter while it is open (ids 951 to 953) and turns to whoever comes near. Shut: the leaf or the roller with a card that names the hours.
+Repaired after the first look: too much light inside, text wider than its card, a heap that was a shiny blob. `check_solid.py` found a gate with nothing in it that stopped him, and two counters one could lean into; now 0 spots with everything open and 0 with everything shut.
+Speed: hardware 28.4 to 29.0 ms, gun seller 29.6 to 31.5, scrapyard 29.9 to 30.1. Tests: 16 ran, 15 clean, 1 known warning (Metrics), 0 failed.
+
+**Point 2, the bench split: was done already.** The bench is in `NRHandsBench.cpp` (218 lines) and `NRHands.cpp` only calls `ShowBench`.
+
+**For the Creative engineer:**
+- `Tools/check_doors.py` says "missing SM_Shut_Cafe at -68.9, -20.2": that is the hardware shop, please take it out of its list.
+- `Tools/check_solid.py` does not know what changes with the hour: `plan.stores(man)` in `nr_plan.py` has it, `when` is Open or Shut. I ran it both ways here.
+- The hours stand in `NRTownStores.h` until `CityClock` knows `EStore::Hardware`, `GunSeller` and `Scrapyard`; then `StoreOpen()` asks it. `Art/district.py` is not touched.
+- At the hardware shop he can step 31 cm into the doorway; the counter begins 68 cm in, so he is within reach at about (-66.54, -19.9).
+
+![The three shops](pc_pictures/s31_stores.jpg)
+
+## Where I stopped (2027-01-01, 3:21 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

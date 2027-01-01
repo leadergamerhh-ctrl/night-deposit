@@ -53,6 +53,9 @@ struct FNRTownWork
 	TArray<FDusk> Dusk;
 	TArray<float> GlowFull;
 	float DayShown = -1.f, HourShown = -1.f, LampsShown = -1.f, SignsNow = -1.f, MoonShare = 1.f, MistNight = 0.f;
+	struct FStorePart { int32 Store = 0; bool bWhenOpen = true; };
+	TArray<FStorePart> Stores;
+	int32 StoresShown = -1;
 	int32 SlatsShown = -1;
 	TMap<int32, float> SmokeWait;
 	TArray<int32> CarModel;

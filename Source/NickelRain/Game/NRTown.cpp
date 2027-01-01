@@ -234,6 +234,11 @@ void ANRTown::FindThings()
 			else if (Mesh_ && A.ActorHasTag(TEXT("NRDust"))) { DustMeshes.Add(Mesh_); W->DustCircuit.Add(Circuit); }
 			else if (Mesh_) { PowerMeshes.Add(Mesh_); W->PowerCircuit.Add(Circuit); }
 		}
+		if (A.ActorHasTag(TEXT("NRStore")) && A.GetRootComponent())
+		{
+			StoreParts.Add(Lamp ? static_cast<USceneComponent*>(Lamp) : A.GetRootComponent());
+			W->Stores.Add({TagNumber(A, TEXT('S')), A.ActorHasTag(TEXT("Open"))});
+		}
 		if (!Mesh_) continue;
 		if (A.ActorHasTag(TEXT("NRNeon"))) NeonMeshes.Add(Mesh_);
 		if (A.ActorHasTag(TEXT("NRSignal")))

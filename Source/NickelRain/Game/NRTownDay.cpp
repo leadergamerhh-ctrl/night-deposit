@@ -1,6 +1,7 @@
 // The hour of the city: sky, sun, mist, street lamps and signs. The clock is a rule (Core/NRDay.h); here it is only shown. The numbers were tried and measured in Content/Python/nr_day_trial.py.
 #include "Game/NRTownWork.h"
 #include "Game/NRTownGroup.h"
+#include "Game/NRTownStores.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
@@ -67,6 +68,13 @@ void ANRTown::ShowDay(const nrg::Moment& M)
 {
 	const nr::DayShow& D = M.Game.Day;
 	const auto Soft = [](float K) { K = FMath::Clamp(K, 0.f, 1.f); return K * K * (3.f - 2.f * K); };
+	int32 Now = 0;
+	for (int32 K = 0; K < nrt::StoreCount; ++K) Now |= nrt::StoreOpen(K, D.Hour) ? 1 << K : 0;
+	if (Now != W->StoresShown)
+	{
+		W->StoresShown = Now;
+		for (int32 K = 0; K < StoreParts.Num(); ++K) StoreParts[K]->SetVisibility(((Now >> W->Stores[K].Store) & 1) == (W->Stores[K].bWhenOpen ? 1 : 0), true);
+	}
 	// signs: the rule switches them, here they take three seconds
 	const float SignsWas = W->SignsNow;
 	W->SignsNow = SignsWas < 0.f ? D.Signs : FMath::FInterpConstantTo(SignsWas, D.Signs, M.WorldDt, .33f);

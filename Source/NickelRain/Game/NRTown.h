@@ -60,6 +60,8 @@ private:
 	UPROPERTY() TObjectPtr<USkyLightComponent> Sky;
 	UPROPERTY() TObjectPtr<UDirectionalLightComponent> Sun;
 	UPROPERTY() TArray<TObjectPtr<ULightComponent>> DuskLights;
+	/** The three shops: what is there while one is open, or while it is shut. */
+	UPROPERTY() TArray<TObjectPtr<USceneComponent>> StoreParts;
 	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> Glows;
 	UPROPERTY() TObjectPtr<UExponentialHeightFogComponent> Mist;
 

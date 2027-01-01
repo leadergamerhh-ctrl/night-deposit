@@ -58,6 +58,9 @@ private:
 			if (int(M.Game.Scene.Id) == int(nr::EScene::LastDoor) && !P.bWalker && P.Kind >= nr::EKind::Dot && P.Kind <= nr::EKind::Augie) continue;
 			Add(P);
 		} // between two jobs the rules have the crew at home, Job::CrewHome()
+		for (int K = 0; K < nrt::StoreCount; ++K) if (nrt::StoreOpen(K, M.Game.Day.Hour)) { // the men behind the counters of the three shops; they look at whoever stands before them
+			const nrt::Store& Q = nrt::Stores[K]; const float DX = M.S.X - Q.X, DY = M.S.Y - Q.Y; nrg::Person P; P.Id = nrt::FirstKeeper + K; P.X = Q.X; P.Y = Q.Y; P.Z = Q.Z; P.PoseTime = M.Game.Day.Hour; P.Yaw = Q.Yaw;
+			if (std::hypot(DX, DY) < 7.f) { const float To = std::remainder(std::atan2(-DX, DY) - Q.Yaw, 6.28319f); P.Yaw += std::clamp(To, -.6f, .6f); } Add(P); }
 		if (M.Game.Scene.Id > 0.f) { // in a cinematic sequence he sees himself
 			const nr::EScene Q = nr::EScene(int(M.Game.Scene.Id)); const int Mask = M.S.Masked > 0.f || Q == nr::EScene::MasksOn ? nr::FlagMasked : 0; const nrg::CarPic* C = M.S.Car(); if (Q == nr::EScene::LastDoor && !C) for (const nrg::CarPic& A : M.S.Cars) if (A.Id == 10599) { C = &A; break; } /* still a thing of the job */ if (C) Sit(M, *C, nr::EKind::Dot, Mover::Himself, Mask, 0, std::max(Far(C->X, C->Y), .8f));
 			else { nrg::Person P; P.Id = Mover::Himself; P.Kind = nr::EKind::Dot; P.X = M.S.X; P.Y = M.S.Y; P.Z = M.S.Floor; P.Yaw = M.Game.View.Yaw; P.PoseTime = M.Game.Scene.Time; P.Flags = Mask | (Q == nr::EScene::MasksOn && M.Game.Scene.Shot <= 0.f && M.Game.Scene.Time < 1.4f ? Mover::PutsMaskOn : 0); Wish W; W.P = P; W.D = std::min(Far(P.X, P.Y), 1.f); Wishes.push_back(W); }

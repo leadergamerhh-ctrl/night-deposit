@@ -2,6 +2,7 @@
 #pragma once
 #include "Game/NRPeopleAct.h"
 #include "Game/NRGameState.h"
+#include "Game/NRTownStores.h"
 
 namespace nrp {
 
@@ -38,6 +39,7 @@ inline Clothes DressOf(const nrg::Person& P, bool bTankGone = false) {
 	case Sal: C.Figure = EFigure::Trench; C.Row = RowOf("Sal", 0); C.Scale = 1.045f; if (P.Masked()) Wear(EPiece::Furnace); break;
 	case Augie: C.Figure = EFigure::Trench; C.Row = RowOf("Augie", 0); C.Scale = .975f; if (P.Masked()) Wear(EPiece::Clock); break;
 	default: if (P.Id == 400 && !P.bWalker) { C.Figure = EFigure::Suit; C.Row = RowOf("Clerk", 0); C.Scale = .97f; C.bHat = false; break; } // he works here: no hat
+		if (const int K = P.Id - nrt::FirstKeeper; !P.bWalker && K >= 0 && K < nrt::StoreCount) { C.Figure = K == 1 ? EFigure::Trench : EFigure::Suit; C.Row = K == 0 ? RowOf("Clerk", 0) : K == 1 ? RowOf("Trench", 5) : RowOf("Suit", 11); C.Scale = K == 2 ? 1.04f : K == 1 ? 1.f : .96f; C.bHat = K > 0; break; }
 		C.Figure = (N & 3u) < 2u ? EFigure::Suit : EFigure::Trench; C.Row = RowOf(C.Figure == EFigure::Suit ? "Suit" : "Trench", N >> 3); C.Scale = Tall; break; }
 	return C;
 }

@@ -167,12 +167,15 @@ def town(d, meshes):
     for b in d["buildings"]:
         s, home = seed(b), b.get("id") == "hideout"
         name = new("SM_Bld_Hideout") if home else ("SM_House_" if b["kind"] in OWN_HOUSES else "SM_Bld_") + b["kind"]
+        own = next((q[0] for q in STORES if q[5] == (b["x"], b["y"]) and f"SM_House_{b['kind']}_{q[0]}" in meshes), "")  # one of the three shops: a house of its own, Art/stores.py
+        if own:
+            name = f"SM_House_{b['kind']}_{own}"
         out.append(put(name, b["x"], b["y"], 0, b["yaw"], 1, TOPS.get("SM_Bld_" + b["kind"], 1) if not home else 1, seed=s))
         if home and "home" in d:
             out += [put(n, b["x"], b["y"], 0, b["yaw"]) for n in ("SM_Hideout_Room", "SM_Hideout_Lane")]
-        if b["kind"] in NAMED:
+        if b["kind"] in NAMED and own != "Tools":
             out.append(put(f"SM_Name_{b['kind']}_{b['v'] % 3}", b["x"], b["y"], 0, b["yaw"], seed=s))
-        if b["kind"] in SHUT and not b.get("room"):
+        if b["kind"] in SHUT and not b.get("room") and own != "Tools":
             out.append(put("SM_Shut_" + b["kind"], b["x"], b["y"], 0, b["yaw"]))
     for p in d["props"]:
         out.append(put(new(p["n"]), p["x"], p["y"], p["z"], p["yaw"], p.get("sx", 1), **({"j": p["j"]} if "j" in p else {})))
@@ -258,6 +261,18 @@ def rail_lamps(d):
     return [put("SM_RailLamp", q["x"], q["y"], 6.3, 90, move=None) for q in d["props"] if q["n"] == "SM_Elevated_Bay" and d["bounds"][1] - 12 < q["y"] < d["bounds"][3] + 12]
 
 
+# The three shops of phase 4, step 2. Name; where its front or its door stands, and how it is turned; the house it belongs to; its lamps in its own frame: x, y, z, candela, radius.
+# Docs/PHASE4_STEP2.md, section 6. The order is that of Game/NRTownStores.h, which knows the hours and who stands behind the counter
+STORES = (("Tools", -68.94, -20.2, 180, ((-2.4, 1.5, 2.5, 13, 6), (.6, 1.3, 2.4, 15, 7), (3.3, 1.3, 2.4, 15, 7), (-4.0, 1.5, 2.3, 6, 5), (-2.4, -.25, 2.7, 4, 4)), (-68.94, -20.2)),
+          ("Guns", -64.94, -56.44, 180, ((.05, .8, 2.02, 10, 4), (0, .05, 1.75, 3.2, 3)), (-67.94, -68.44)),
+          ("Scrap", 62.94, -41.32, -90, ((-1.2, 2.4, 3.05, 26, 8), (1.2, 2.2, 3.05, 26, 8), (.1, 4.2, 2.9, 20, 7)), (62.94, -44.32)))
+
+
+def stores(man):
+    """What changes at the three shops with the hour: name of the model, place, which shop, open or shut."""
+    return [put(f"SM_Store_{n}_{w}", x, y, 0, yaw, store=k, when=w) for k, (n, x, y, yaw, _, _) in enumerate(STORES) for w in ("Open", "Shut") if f"SM_Store_{n}_{w}" in man["meshes"]]
+
+
 def town_lights(d):
     """Every lamp of the town. Candela and metres as on the street of the test; far: from where on it is left out."""
     kinds = {"lamp": (24, 13), "neon": (30, 8), "sign": (12, 6), "door": (12, 6), "room": (24, 9)}
@@ -287,6 +302,10 @@ def town_lights(d):
                             "bank": ((-3.4, 5.2, 8.2, 105, 12), (3.4, 5.2, 8.2, 105, 12), (0, 8.9, 8.6, 60, 7), (-5.6, 7.6, 3.6, 26, 7), (5.6, 7.6, 3.6, 26, 7)), "power": ((-8.1, 4.2, 11.3, 120, 13), (0, 4.2, 11.3, 120, 13), (8.1, 4.2, 11.3, 120, 13), (-1.8, -1.75, 4.6, 60, 11), (1.8, -1.75, 4.6, 60, 11), (-9, -1.75, 4.6, 40, 11), (9, -1.75, 4.6, 40, 11))}.get(b.get("id"), ()):
             a = math.radians(b["yaw"]); q = dict(x=round(b["x"] + x * math.cos(a) - y * math.sin(a), 2), y=round(b["y"] + x * math.sin(a) + y * math.cos(a), 2), z=z, color=(1, .74, .45), cd=cd, radius=r, far=130 if b["id"] in ("bank", "power") and y > 0 else 60)  # these two are seen down a whole street
             out.append({**q, "kind": "sign", "cd": cd / 2} if y < 0 else {**q, "kind": "room"})
+    if "home" in d:
+        for k, (_, x, y, yaw, lamps, _) in enumerate(STORES):  # they burn while the shop is open
+            a = math.radians(yaw)
+            out += [dict(x=round(x + u * math.cos(a) - v * math.sin(a), 2), y=round(y + u * math.sin(a) + v * math.cos(a), 2), z=z, color=(1, .74, .45) if k != 1 else (1, .55, .28), cd=cd, radius=r, kind="room", far=70, store=k) for u, v, z, cd, r in lamps]
     if "home" not in d:  # the strong bulb in the garage, BULBS in Web/src/street.js; phase 3 brings its own lamps
         out.append(dict(x=-77.5, y=23.5, z=3.3, color=(1, .70, .40), cd=80, radius=13, kind="room", far=26))
     else:  # names that have lamps drawn over them and were dark: "Moreau's, at the next corner" three times before Cannery Street, the street lamps stand behind those boards, Meridian Bank, and the four boards on Foundry Road
