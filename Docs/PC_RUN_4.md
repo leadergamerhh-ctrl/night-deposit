@@ -845,7 +845,30 @@ Tests: 16 ran, 15 clean, 1 known warning (Metrics), 0 failed. No material failed
 - At 21:30 nobody sits in the café.
 - A street lamp stands right before the door of the bank.
 
-## Where I stopped (2027-01-01, 1:12 Eastern)
+## The ends of the long streets and the back yards (2027-01-01, 1:19 to 1:42)
+
+**From the list:** the ladder and the grate stood twice. The town was built again with `BY_GAME` and the spot at the zero point looked at: nothing stands there any more.
+
+Sixteen new places photographed at eight in the evening. The three weakest things:
+
+1. **The Ferry House and Radio Sorrow had flat yellow paper behind their windows.** Now one looks into a waiting hall (benches, ticket counter, the board with the next boats, clock, posters, the gate to the boats)
+   and into a studio (piano, microphone, music stands, "ON AIR"), a lobby with a desk and two lifts, and a waiting room. They are for looking; nobody can go in. `hall()` and `lobby()` in `Art/landmarks.py`.
+2. **The back yards were black at night.** Every house has a lamp over its back door, but most gave no light. They shine now, and fifteen yard lamps (`SM_YardLamp`) hang on the walls (`yard_lamps` in `nr_plan.py`).
+   They read the hiding places from `NRNooks.h` and keep 6.5 m away from them; two hiding places were looked at and are still dark.
+3. **Pier 9 was a dark door.** Two lamps over the gate, big numbers, a striped foot, bollards, a sign.
+
+Seen at night and by day. Speed at night: 30.6 to 31.2 ms in the yard, in the lane behind it, at the Ferry House and in the street of the shop, so the new lamps cost nothing one could measure there.
+Tests: 16 ran, 15 clean, 1 known warning (Metrics), 0 failed. On the way my own helper hid `nooks()` in `nr_plan.py`, and the town was built without its houses; seen in the next pictures, renamed, built again.
+
+![The halls, the pier, a yard](pc_pictures/s28_halls.jpg)
+
+**For the Creative engineer:**
+
+- `nr_town_check.py` does not run on this PC (it makes links, which Windows does not allow here). Please run it once with the 459 lamps.
+- With more light in the yards, please check that the rules about being seen do not count on darkness there. I changed only what one sees.
+- The windows of the bank on the square and of Sorrow Electric are still flat. I do them next.
+
+## Where I stopped (2027-01-01, 1:42 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

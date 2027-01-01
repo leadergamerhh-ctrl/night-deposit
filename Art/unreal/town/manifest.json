@@ -167,7 +167,7 @@
   },
   "SM_Bld_Ferry": {
    "set": "city_New",
-   "tris": 6582,
+   "tris": 14018,
    "lo": [
     -9.45,
     -0.45,
@@ -181,22 +181,33 @@
    "materials": [
     "M_BrickTan",
     "M_BldLimeDark",
-    "M_BldPrism",
     "M_Iron",
     "M_BldLime",
     "M_NeonAmber",
+    "M_BldPlasterWarm",
+    "M_BldVitro",
+    "M_BldTile",
+    "M_BldCast",
+    "M_BldDoorBrass",
+    "M_BldWalnut",
+    "M_BldShadeGlow",
+    "M_BldGold",
+    "M_BldChina",
+    "M_BldLeaf",
+    "M_BldRedSeat",
+    "M_BldClay",
+    "M_Brass",
+    "M_BldOak",
+    "M_BldGlobe",
     "M_BldBlindLit",
     "M_BldSash",
     "M_BldWallLit",
     "M_GlassDark",
     "M_BldTar",
     "M_BldBronze",
-    "M_BldDial",
-    "M_BldVitro",
-    "M_BldLeaf",
-    "M_BldShadeGlow"
+    "M_BldDial"
    ],
-   "bytes": 174604
+   "bytes": 365932
   },
   "SM_Bld_Hideout_New": {
    "set": "city_New",
@@ -237,10 +248,10 @@
   },
   "SM_Bld_Pier": {
    "set": "city_New",
-   "tris": 1958,
+   "tris": 3622,
    "lo": [
     -15.4,
-    -0.9541,
+    -1.76,
     -0.0187
    ],
    "hi": [
@@ -260,6 +271,8 @@
     "M_NeonAmber",
     "M_BldCast",
     "M_BldBulb",
+    "M_BldChina",
+    "M_BldGold",
     "M_BldTin",
     "M_BldTar",
     "M_BldWallLit",
@@ -268,7 +281,7 @@
     "M_TailGlow",
     "M_BldShadeGlow"
    ],
-   "bytes": 83596
+   "bytes": 126028
   },
   "SM_Bld_Power": {
    "set": "city_New",
@@ -303,7 +316,7 @@
   },
   "SM_Bld_Radio": {
    "set": "city_New",
-   "tris": 11116,
+   "tris": 17682,
    "lo": [
     -7.16,
     -1.0,
@@ -324,16 +337,30 @@
     "M_BldLime",
     "M_BldBronze",
     "M_BldTar",
+    "M_BldPlasterWarm",
+    "M_BldVitro",
+    "M_BldTile",
+    "M_BldRedSeat",
+    "M_BldWalnut",
     "M_BldDoorBrass",
-    "M_BldPrism",
+    "M_BldCurtain",
+    "M_BldLeaf",
     "M_NeonRed",
+    "M_BldChina",
+    "M_Chrome",
     "M_Iron",
     "M_BldLinen",
+    "M_BldDial",
+    "M_BldGold",
+    "M_Brass",
+    "M_BldShadeGlow",
+    "M_BldVelvet",
+    "M_BldBake",
+    "M_BldGlobe",
     "M_BldGalv",
-    "M_BldRedSeat",
     "M_TailGlow"
    ],
-   "bytes": 271164
+   "bytes": 444524
   },
   "SM_Cage_Cashier": {
    "set": "shop",
@@ -3748,6 +3775,26 @@
     33
    ],
    "move": "Wheel"
+  },
+  "SM_YardLamp": {
+   "set": "yard",
+   "tris": 722,
+   "lo": [
+    -0.275,
+    -1.475,
+    -2.1
+   ],
+   "hi": [
+    0.275,
+    0.0,
+    0.3217
+   ],
+   "materials": [
+    "M_TwnIron",
+    "M_TwnSlate",
+    "M_TwnGateLamp"
+   ],
+   "bytes": 35132
   },
   "SM_Yards_New": {
    "set": "city_New",
