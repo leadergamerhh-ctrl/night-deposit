@@ -156,4 +156,5 @@ Sources: `Docs/PC_RUN_4.md`, 2:41 to 4:12. The split takes these in; then the la
 - **Safe:** edges of the piles in `nrt::PileOf(Dollars)`, `NRTownStores.h`. **Lift:** bits 1 tyres, 2 boot, 4 plates, 8 engine, the same order as `CarParts`.
 - **The car:** `CarPic` tells his own car (a flag, or its number), so that bought parts do not show on a car he only borrows (`FitCar()` in `NRTownCars.cpp`).
 - **The lamp before the bank's door:** in the loop over `segments()` of `Art/district.py` go on while `abs(lx - (C[1] - 9.5)) < 6 and abs(ly - (S[1] + 3.14)) < 1`. Then the PC builds the town again.
-- **The Comet** shuts at 23:00 (owner: open by day, robbed at night). After that no words about "Eyes on you" and "Nobody is looking" there, unless somebody is inside.
+- **The Comet is open all night** (`StoreHours`: shut only from five to six), the newsstands as long as they can be robbed: both are quiet robberies under somebody's eyes, and need that somebody. After a robbery `bEyes` comes back after about nine seconds, as the picture shows it.
+- **The phone booth:** from its open front he cannot telephone, `SmallScores` and `Hidden` measure 1.7 m to (8.9, -2.0) behind it. Measure from (8.9, -3.6) or 2.3 m.
