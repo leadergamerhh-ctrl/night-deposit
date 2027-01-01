@@ -157,7 +157,7 @@ public:
 		float& T = Begun[At]; if (At == Door && T == 0.f) Say(EBreak::Starts, D.Back, 0.f); T += F.Dt; if (T < Need(At)) return; const int K = At; At = -1;
 		if (K == Door) { const float Loud = Kit & KitPicks ? PickSound : DoorSound; bOpen = true; Say(EBreak::DoorPried, D.Back, Loud); if (D.Wake == EWake::Bell && !bWire) ToCall = D.Call; Sound(Loud, Say); return; }
 		if (K == Wire) { bWire = true; ToCall = -1.f; Say(EBreak::WireCut, WireAt(), 0.f); return; }
-		Left &= ~(1u << K); Sound(PieceSound, Say); if (D.Goods[K].bHeavy) { Arms = K; Say(EBreak::InArms, F.Me, float(K)); } else Gain(K, F.Me, B, Night, Say);
+		Left &= ~(1u << K); Sound(PieceSound, Say); if (D.Wake == EWake::Dog && !F.bQuiet && !bAwake && Busy <= 0.f && F.Me.Dist(F.Dog) < DogWalk) { if (++Noise < 2) Say(EBreak::DogHears, F.Dog, 1.f); else Bark(F, Say); } /* brass rings: the second piece taken standing upright wakes the dog */ if (D.Goods[K].bHeavy) { Arms = K; Say(EBreak::InArms, F.Me, float(K)); } else Gain(K, F.Me, B, Night, Say);
 	}
 	template <class Say_> void Stop(Say_&& Say) { if (!bOn) return; bOn = false; At = Arms = -1; Say(EBreak::Over, Def().Back, float(Dollars)); } // he has gone. Call it too at an arrest, in the morning and when a hunt begins
 private:
@@ -166,8 +166,9 @@ private:
 	template <class Say_> void Sound(float Loud, Say_&& Say) { const StoreDef& D = Def(); if (D.Noises <= 0 || bAwake || Loud <= D.EarAt) return; if ((Kit & D.Spares) && !bSpared) { bSpared = true; return; } if (++Noise < D.Noises) return; bAwake = true; ToCall = D.Call; Say(EBreak::LampUpstairs, D.Back, D.Call); }
 	template <class Say_> void Listens(const BreakFeed& F, float Far, Say_&& Say) {
 		Busy = std::max(0.f, Busy - F.Dt); if (F.bSausage && !bAwake && F.Me.Dist(F.Dog) < DogThrow) { Busy = DogBusy; Heard = 0.f; } if (bAwake || Busy > 0.f || Far > DogRun) return; const float V = F.Me.Dist(F.Dog); const bool bHears = (F.Speed > RunSpeed && V < DogRun) || (!F.bQuiet && F.Speed > 0.3f && V < DogWalk);
-		if (!bHears) { Heard = std::max(0.f, Heard - F.Dt * 0.5f); return; } if (Heard == 0.f) Say(EBreak::DogHears, F.Dog, 0.f); Heard += F.Dt; if (Heard >= DogSure) { bAwake = true; ToCall = Def().Call; Say(EBreak::DogBarks, F.Dog, ToCall); }
+		if (!bHears) { Heard = std::max(0.f, Heard - F.Dt * 0.5f); return; } if (Heard == 0.f) Say(EBreak::DogHears, F.Dog, 0.f); Heard += F.Dt; if (Heard >= DogSure) Bark(F, Say);
 	}
+	template <class Say_> void Bark(const BreakFeed& F, Say_&& Say) { bAwake = true; ToCall = Def().Call; Say(EBreak::DogBarks, F.Dog, ToCall); }
 };
 inline float OfficerComes(EBand Here, float Chance) { const float A = Here < EBand::Count ? BandRules[size_t(Here)].Answer : 0.f; return A > 0.f ? A : 25.f + 15.f * std::clamp(Chance, 0.f, 1.f); } // seconds after a call until the nearest beat officer is there. Chance 0 to 1
 
