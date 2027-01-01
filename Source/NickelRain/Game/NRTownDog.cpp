@@ -16,7 +16,7 @@ namespace NRDog
 	// JOINTS in Art/dog.py: across, along (nose to -y), up; he stands
 	const FVector JBody(0, .28, .47), JNeck(0, -.25, .53), JHead(0, -.385, .70), JJaw(0, -.43, .675), JTail(0, .35, .55), JTip(0, .46, .44), JArm(.080, -.20, .44), JFore(.088, -.135, .29), JPaw(.088, -.165, .065), JThigh(.072, .27, .45), JShank(.090, .18, .27), JFoot(.090, .335, .145);
 	const FVector Ring(0, -.134, -.026); // of his collar, in the frame of the neck
-	const nrw::V3 Hook{74.99f, -43.4f, .46f}; const FVector2D Spot(78., -43.4); // the ring in the wall, and the sack he lies on: DogAt in Core/NRStores.h
+	const nrw::V3 Hook{73.f, -37.27f, .46f}; const FVector2D Spot(71.5, -36.5); // the ring in the wall beside the side gate, and the sack he lies on: DogAt in Core/NRStores.h
 	constexpr float Roam = 1.15f, Link = .25f;
 	// height of the hip, then degrees: body, neck, head (as the world has it), jaw, tail, its tip; where front and hind feet stand, and how the hind foot lies
 	constexpr float Poses[6][12] = {
@@ -51,7 +51,7 @@ void ANRTown::ShowDog(const nrg::Moment& M)
 	D.Time += Dt;
 	int32 Now = TryDog >= 0 ? TryDog : Far < 3.4 ? 2 : Far < 8. ? 1 : 0;
 	if (D.bPlaced && Now != 3 && Now != 4 && (Spot - D.At).Size() > .12) Now = 2; // first back to his blanket, then he lies down
-	if (!D.bPlaced) { FMemory::Memcpy(D.Pose, Poses[Now], sizeof D.Pose); D.At = Spot; D.Face = -2.3f; }
+	if (!D.bPlaced) { FMemory::Memcpy(D.Pose, Poses[Now], sizeof D.Pose); D.At = Spot; D.Face = 2.9f; }
 
 	// where he wants to be: on his sack, or as near to the stranger as he likes, held by the chain
 	const bool bUp = Now == 2 || Now == 3; const FVector2D ToHim = Him - D.At;

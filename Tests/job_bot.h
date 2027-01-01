@@ -12,10 +12,22 @@ constexpr const char* StyleNames[] = {"quiet", "loud", "mixed", "camp in back", 
 // How a job of this plan begins: one place for every test, and the same flag that the game sets (nrg::Flow::StartJob). Who looks first comes at closing time, as from the table in the hideout, or at night from the street, when the shop is shut and empty.
 inline JobSetup StartOf(EStyle S, uint32_t Seed, int Level) { JobSetup P; P.Seed = Seed; P.Level = EHardness(Level); P.bLoudStart = S != EStyle::Quiet && S != EStyle::Mixed; P.OpenFor = P.bLoudStart || Seed % 2 == 0 ? 0.f : CityClock::LastGuests; return P; }
 
+// What he brings. Nothing: the revolver alone, a name nobody knows; this is the player for whom the targets of the balance are made. Half: rank 5 with a long gun and some parts. All: rank 10 with everything. Which long gun and which parts a seed has is chance, as people differ.
+enum class EOwned : uint8_t { Nothing, Half, All, Old, Count }; // Old: a long gun and no rank, as the jobs were measured before phase 4, step 2
+constexpr const char* OwnedNames[] = {"nothing", "half", "everything", "a long gun, no rank"};
+inline void Equip(JobSetup& S, EOwned O, uint32_t Seed) {
+	constexpr EGun Long[] = {EGun::Riveter, EGun::Harbor, EGun::Canal, EGun::Longshore}; const uint32_t Q = Seed * 2654435761u >> 8; S.Rank = O == EOwned::Nothing ? 1 : O == EOwned::Half ? 5 : O == EOwned::All ? 10 : 0; S.Gun2 = EGun::Alderman; S.Gun = EGun::Alderman; if (O == EOwned::Nothing) return;
+	if (O == EOwned::Old) { S.Gun = Seed % 5 == 0 ? EGun::Harbor : Seed % 5 == 1 ? EGun::Longshore : EGun::Riveter; return; }
+	const bool bAll = O == EOwned::All; S.Gun = Long[Q % (bAll ? 4 : 2)]; S.Gun2 = bAll || Q / 4 % 2 ? EGun::Courier : EGun::Alderman; for (int K = 0; K < 2; ++K) for (int I = 0; I < FitSlots; ++I) if (bAll || (Q >> (4 + I + 5 * K)) % 3 == 0) S.Fits[K].Kind[I] = uint8_t(bAll ? 1 + (Q >> (4 + I + 5 * K)) % 2 : 1);
+	S.Vest = bAll ? EVest(1 + Q / 7 % 3) : Q % 2 ? EVest::Coat : EVest::None; S.DrillParts = bAll ? 7u : 2u; S.bBigBag = bAll; S.Tricks = bAll ? 255u : uint32_t(SoftSoles | QuickHands | MuleStraps | SpareRope); for (int& K : S.Skill) K = bAll ? 2 : 1;
+}
+
 enum class EWayIn : uint8_t { Own, Front, Back, Skylight, Grate }; // Own: what the style does by itself
 
 struct Skill { float React, AimError, Turn, LeadHead, Think, Calm; }; // Calm: how early he takes cover, 0..1
 constexpr Skill Skills[] = {{0.45f, 0.045f, 4.5f, 0.05f, 0.30f, 0.20f}, {0.35f, 0.022f, 7.5f, 0.2f, 0.18f, 0.65f}, {0.25f, 0.011f, 11.f, 0.45f, 0.1f, 0.85f}};
+
+template <class Q> const GunDef& InHand(const Q& J, int S) { if constexpr (requires { J.GunIn(S); }) return J.GunIn(S); else return Def(J.Me.Gun[S]); } // his gun with its parts
 
 class JobBot {
 public:
@@ -84,8 +96,10 @@ private:
 	}
 
 	// ---- fighting ----
+	float Reach() const { const GunDef& G = J.Gun(); return G.Pellets > 1 ? G.Near * 1.78f : std::clamp(G.Near * 1.4f, 38.f, 70.f); } // from so far he fires at all
+	float Worth(int S, float L) const { const Hero& M = J.Me; if (M.Mag[S] <= 0) return 0.f; const GunDef& G = InHand(J, S); return G.Body * (G.Pellets > 1 ? float(G.Pellets) * std::clamp(2.f - L / G.Near, 0.15f, 1.f) : 1.f) * Falloff(G, L) * std::min(G.Rate, 4.5f); } // roughly what he knows of his two guns at this distance
 	const Known* Pick() {
-		const Known* B = nullptr; float Low = 1e9f; for (const auto& P : Seen) { const Known& Q = P.second; if (!Q.bNow || Age - Q.First < K.React) continue; const float L = Q.At.Dist(Me()); if (L > (J.Me.Gun[0] == EGun::Longshore ? 70.f : J.Me.Gun[0] == EGun::Harbor ? 16.f : 38.f)) continue; float V = L - (P.first == Target ? 4.f : 0.f) - (Q.Kind == EKind::Marksman ? 15.f : 0.f); if (Q.Kind == EKind::Bulldog) V += 3.f; if (V < Low) { Low = V; B = &Q; Target = P.first; } }
+		const Known* B = nullptr; float Low = 1e9f; for (const auto& P : Seen) { const Known& Q = P.second; if (!Q.bNow || Age - Q.First < K.React) continue; const float L = Q.At.Dist(Me()); if (L > Reach()) continue; float V = L - (P.first == Target ? 4.f : 0.f) - (Q.Kind == EKind::Marksman ? 15.f : 0.f); if (Q.Kind == EKind::Bulldog) V += 3.f; if (V < Low) { Low = V; B = &Q; Target = P.first; } }
 		return B;
 	}
 	bool Danger(Pt P) const { for (const auto& Q : Seen) if (Age - Q.second.Last < 3.f && J.W.Sees(Q.second.At, Q.second.Z + 1.5f, P, 1.1f)) return true; return false; }
@@ -96,7 +110,7 @@ private:
 		Hero& M = J.Me; const Known* T = Pick(); const GunDef& G = J.Gun(); const bool bWeak = M.Armour < 8.f && (M.Health < 45.f + 40.f * K.Calm || M.HurtAgo < 1.f);
 		if (bHiding) { HideFor += Dt; if ((M.Armour > J.T.Armour * 0.8f && HideFor > 1.f) || HideFor > 9.f) bHiding = false; }
 		else if (bWeak && R.Unit() < Dt * 6.f * K.Calm) { bHiding = true; HideFor = 0.f; HideAt = Shelter(); }
-		if (M.Mag[M.Slot] == 0 && M.Reserve[M.Slot] == 0) J.SwitchGun(1 - M.Slot); else if (M.Slot == 1 && M.Mag[0] + M.Reserve[0] > 0 && !T) J.SwitchGun(0); else if (T && M.Slot == 0 && M.Mag[0] == 0 && T->At.Dist(Me()) < 8.f && Level > 0) J.SwitchGun(1);
+		if (M.Mag[M.Slot] == 0 && M.Reserve[M.Slot] == 0) J.SwitchGun(1 - M.Slot); else if (M.Slot == 1 && M.Mag[0] + M.Reserve[0] > 0 && !T) J.SwitchGun(0); else if (T && Level > 0 && M.Switch <= 0.f && T->At.Dist(Me()) < (M.Mag[M.Slot] ? 12.f : 20.f) && Worth(1 - M.Slot, T->At.Dist(Me())) > (M.Mag[M.Slot] ? 2.2f * Worth(M.Slot, T->At.Dist(Me())) : 0.f) && (M.ReloadLeft <= 0.f || T->At.Dist(Me()) < 8.f)) J.SwitchGun(1 - M.Slot);
 		if (T) {
 			const float L = T->At.Dist(Me()), Z = T->Z + T->Tall - (R.Unit() < K.LeadHead ? 0.14f : 0.55f); LookAt(T->At, bHead ? T->Z + T->Tall - 0.14f : Z); if (R.Unit() < Dt) bHead = R.Unit() < K.LeadHead; LookYaw -= M.RecoilYaw * K.Calm; LookPitch -= M.RecoilPitch * K.Calm;
 			const float Off = std::fabs(WrapAngle(YawOf(T->At - Me()) - In.Yaw)); if (L > 5.f) In.Buttons |= BtnAim; const float Need = std::max(0.02f, 0.3f / L) + K.AimError;
@@ -111,7 +125,7 @@ private:
 		return false;
 	}
 	bool bHead = false;
-	void Down(float) { Doing = "down"; const Known* T = Pick(); if (T) { LookAt(T->At, 1.2f); if (std::fabs(WrapAngle(YawOf(T->At - Me()) - In.Yaw)) < 0.08f && !bLastFire) In.Buttons |= BtnFire; bLastFire = !bLastFire; } else if (J.Me.Mag[1] == 0) In.Buttons |= BtnReload; }
+	void Down(float) { Doing = "down"; const Known* T = Pick(); if (T) { LookAt(T->At, 1.2f); if (std::fabs(WrapAngle(YawOf(T->At - Me()) - In.Yaw)) < 0.08f && !bLastFire) In.Buttons |= BtnFire; bLastFire = !bLastFire; } else if (J.Me.Mag[J.Me.Slot] == 0) In.Buttons |= BtnReload; }
 
 	// ---- what a player does who knows only the screen: the small step first, then the goal; he walks to the marker, looks at it and holds use when something is offered there; he shoots whom he sees ----
 	void Follow(float Dt) {
@@ -136,15 +150,15 @@ private:
 		const bool bIn = J.W.Inside(Me()); const int Loaded = J.BagsLoaded(), Lying = LooseBags();
 		for (int I = 0; I < 3; ++I) if (J.Crew[I].Down() && MateFor[I] > 6.f - 2.f * float(Level) && !MateHelped(I) && (!bHot || J.Crew[I].At.Dist(Me()) < 4.f || J.Crew[I].DownLeft < 25.f)) { Doing = "helping up"; Work(EDo::Revive, J.Crew[I].At, J.Crew[I].At, Dt, 1.f); return; }
 		if (M.Kits > 0 && bIn && J.H.bSafeOpened == false && Me().Dist(Safe) < 3.f) In.Buttons |= BtnDeploy;
-		for (const Kit& Q : J.Kits) if (Q.Left > 0 && !bHot && ((Q.Kind == EDeploy::DoctorsBag && (M.Health < 60.f || M.Downs > 1) ) || (Q.Kind == EDeploy::AmmoCrate && M.Reserve[0] < Def(M.Gun[0]).Magazine)) && !M.Bag) { Work(Q.Kind == EDeploy::DoctorsBag ? EDo::UseDoctor : EDo::UseCrate, Q.At, Q.At, Dt, 1.f); Doing = "patching up"; return; }
+		for (const Kit& Q : J.Kits) if (Q.Left > 0 && !bHot && ((Q.Kind == EDeploy::DoctorsBag && (M.Health < 60.f || M.Downs > 1) ) || (Q.Kind == EDeploy::AmmoCrate && M.Reserve[0] < InHand(J, 0).Magazine)) && !M.Bag) { Work(Q.Kind == EDeploy::DoctorsBag ? EDo::UseDoctor : EDo::UseCrate, Q.At, Q.At, Dt, 1.f); Doing = "patching up"; return; }
 		if (Step_ == EStep::Drops && !bHot && StepFor > 6.f - 2.f * float(Level)) { Doing = "ammunition"; GoTo(J.W.Nearest(J.Twist.TaskAt), Dt, 0.4f); return; }
 		if (Step_ == EStep::Scout && !bHot && !M.Bag && StepFor > 9.f - 4.f * float(Level)) { Doing = "looking out"; if (GoTo(J.W.Nearest(J.Twist.TaskAt), Dt, 0.7f)) LookAt(J.Twist.TaskAt + Pt{0.f, J.Twist.TaskAt.Y < 7.f ? -6.f : 6.f}, 1.5f); return; }
 		if (Step_ == EStep::TieUp && !bHot && !M.Bag && StepFor > 6.f - 2.f * float(Level)) { Doing = "tying"; Work(EDo::Tie, J.W.Nearest(J.Twist.TaskAt), J.Twist.TaskAt, Dt, 0.9f); return; }
 		if ((Step_ == EStep::RollVan || Step_ == EStep::CutGate) && !M.Bag && !bHot && StepFor > 12.f - 5.f * float(Level) && !Holding()) { Doing = "clearing the way"; Work(Step_ == EStep::RollVan ? EDo::RollVan : EDo::CutGate, J.W.Nearest(J.Twist.TaskAt), J.Twist.TaskAt, Dt, 0.8f); return; }
-		if (!bHot && !M.Bag && M.Reserve[0] < Def(M.Gun[0]).Magazine * 2) { const Drop* B = nullptr; for (const Drop& Q : J.Drops) if (Q.At.Dist(Me()) < 9.f && J.W.Inside(Q.At) == bIn && (!B || Q.At.Dist(Me()) < B->At.Dist(Me()))) B = &Q; if (B) { Doing = "ammunition"; if (!GoTo(B->At, Dt, 0.5f)) return; } }
+		if (!bHot && !M.Bag && M.Reserve[0] < InHand(J, 0).Magazine * 2) { const Drop* B = nullptr; for (const Drop& Q : J.Drops) if (Q.At.Dist(Me()) < 9.f && J.W.Inside(Q.At) == bIn && (!B || Q.At.Dist(Me()) < B->At.Dist(Me()))) B = &Q; if (B) { Doing = "ammunition"; if (!GoTo(B->At, Dt, 0.5f)) return; } }
 		if (!bHot && M.ReloadLeft <= 0.f && M.Mag[M.Slot] < J.Gun().Magazine * 3 / 4 && M.Reserve[M.Slot] > 0) In.Buttons |= BtnReload;
 		// time to go?
-		const bool bGreed = Style == EStyle::Greedy, bSafeSoon = !J.bPage && J.Bit.Done > 0.5f && M.Downs < 2 && Style != EStyle::Rush && Style != EStyle::NoDrill, // whoever has bored so far does not leave the safe behind
+		const bool bGreed = Style == EStyle::Greedy, bSafeSoon = !J.bPage && J.Bit.Done > (M.Downs < 2 ? 0.5f : 0.8f) && Style != EStyle::Rush && Style != EStyle::NoDrill, // whoever has bored so far does not leave the safe behind
 			bEnough = !bSafeSoon && (Loaded >= std::min(8, Want) || (Loaded >= 3 && (M.Downs >= 2 || (!bGreed && J.Wave >= 3 + Level) || Style == EStyle::Rush)) || (Loaded >= 3 && Lying == 0 && Nothing()));
 		if (J.CarHere() && bEnough && !M.Bag && !(J.bLastOffer && J.TradeNow() && !J.H.bLineCut && bIn && M.Downs < 2)) { if (OrderIn <= 0.f && J.Crew[0].Order != EOrder::Car) { OrderIn = 5.f; J.Order(EOrder::Car, J.CarAt); } Doing = "to the car"; Work(EDo::EnterCar, J.CarAt + Norm(Me() - J.CarAt) * 1.7f, J.CarAt, Dt, 0.5f); return; }
 		if (!bIn && !M.Bag && Style != EStyle::Rush && !J.H.bSafeOpened && J.Bit.State == EDrill::None && Lying == 0) { Doing = "going in"; GoTo(J.W.bShutterOpen || !J.W.bBackOpen ? jobmap::FrontIn : jobmap::BackIn, Dt, 0.4f, true); return; }

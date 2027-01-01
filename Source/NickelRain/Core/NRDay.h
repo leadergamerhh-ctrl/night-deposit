@@ -11,9 +11,14 @@ enum class EDayPart : uint8_t { Night, Morning, Day, Dusk, Count };
 constexpr const char* PartNames[] = {"Night", "Morning", "Day", "Dusk"};
 enum class EStore : uint8_t { Moreau, Cafe, Hotel, Newsstand, Hardware, GunSeller, Scrapyard, Count };
 struct Hours { float Open, Shut; const char* Name; bool bLate; bool bRob = true; }; // hours of the day, Shut may be after midnight. bLate: still serves somebody when it is dark, and is robbed all the same. Everything else is robbed only when it is shut. bRob: can be robbed at all
-constexpr Hours StoreHours[] = {{8.f, 20.f, "Moreau's pawnshop", false}, {6.f, 23.f, "Comet cafe", true}, {0.f, 24.f, "the hotel", true}, {6.f, 20.f, "the newsstand", false},
-	{8.f, 18.f, "the hardware shop", false, false}, {21.f, 5.f, "the gun seller", false, false}, {7.f, 19.f, "the scrapyard", false, false}}; // one rule for all that can be robbed: eight in the evening to five in the morning
+constexpr Hours StoreHours[] = {{8.f, 20.f, "Moreau's pawnshop", false}, {6.f, 5.f, "Comet cafe", true}, {0.f, 24.f, "the hotel", true}, {6.f, 5.f, "the newsstand", true},
+	{8.f, 18.f, "the hardware shop", false, false}, {21.f, 5.f, "the gun seller", false, false}, {7.f, 19.f, "the scrapyard", false, false}}; // one rule for all that can be robbed: eight in the evening to five in the morning. The Comet and the newsstand rest only from five to six: the quiet way to rob them needs somebody who looks away
 static_assert(sizeof(StoreHours) / sizeof(StoreHours[0]) == size_t(EStore::Count) && sizeof(PartNames) / sizeof(PartNames[0]) == size_t(EDayPart::Count));
+
+// Where one buys. He stands before the counter in the open door and looks at Face. The car wash is his own place (EBusiness::CarWash) and keeps no hours: its Store is Count. The map has the same places, kind 9, and comes first (Drive::ShopNear)
+struct StoreSpot { EStore Store; const char* Id; float X, Y, FaceX, FaceY; static constexpr float Reach = 1.6f; };
+constexpr StoreSpot StoreSpots[] = {{EStore::Hardware, "shop_tools", -66.54f, -19.4f, 0.f, -1.f}, {EStore::GunSeller, "shop_guns", -64.94f, -55.5f, 0.f, -1.f}, {EStore::Scrapyard, "shop_scrap", 61.9f, -41.32f, 1.f, 0.f}, {EStore::Count, "shop_wash", -62.f, 27.f, -1.f, 0.f}};
+struct StoreFront { int Store = -1; bool bWash = false, bOpen = false, bWanted = false; float OpensAt = 0.f, X = 0.f, Y = 0.f; explicit operator bool() const { return Store >= 0 || bWash; } }; // the counter he stands at: EStore, or -1 and the car wash or none. bWanted: the police look for him, nobody sells him anything. OpensAt: the hour, for who comes too early
 
 struct DayShow { // for screen, sky and lamps, all float
 	float Hour = 22.f, Days = 1.f, Part = 0.f;       // 0 to 24; which day; EDayPart

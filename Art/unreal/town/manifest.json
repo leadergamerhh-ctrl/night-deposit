@@ -1546,6 +1546,60 @@
    ],
    "bytes": 444524
   },
+  "SM_Booth_Empty": {
+   "set": "spy",
+   "tris": 7204,
+   "lo": [
+    -0.525,
+    -0.525,
+    0.0
+   ],
+   "hi": [
+    0.525,
+    0.525,
+    2.625
+   ],
+   "materials": [
+    "M_PR_Concrete",
+    "M_PR_Oak",
+    "M_PR_Cast",
+    "M_PR_WoodDark",
+    "M_PR_Steel",
+    "M_PR_Brass",
+    "M_PR_SignLit",
+    "M_PR_Black",
+    "M_PR_Ink",
+    "M_PR_Bulb",
+    "M_PR_Cream",
+    "M_PR_PrCream",
+    "M_PR_Void",
+    "M_PR_NewsEdge",
+    "M_PR_PrBlue",
+    "M_PR_PrAmber",
+    "M_PR_PrRed",
+    "M_PR_Half"
+   ],
+   "bytes": 214028
+  },
+  "SM_Booth_Receiver": {
+   "set": "spy",
+   "tris": 616,
+   "lo": [
+    -0.1938,
+    0.2654,
+    1.3144
+   ],
+   "hi": [
+    -0.1313,
+    0.3346,
+    1.5756
+   ],
+   "materials": [
+    "M_PR_Bakelite",
+    "M_PR_Ink"
+   ],
+   "bytes": 32668
+  },
   "SM_Cage_Cashier": {
    "set": "shop",
    "tris": 8324,
@@ -2136,22 +2190,23 @@
   },
   "SM_Dog_Sausage": {
    "set": "dog",
-   "tris": 420,
+   "tris": 1560,
    "lo": [
-    -0.0285,
-    -0.1214,
-    -0.0294
+    -0.0346,
+    -0.15,
+    -0.0381
    ],
    "hi": [
-    0.0289,
-    0.1411,
-    0.0308
+    0.0364,
+    0.1461,
+    0.0353
    ],
    "materials": [
     "M_TwnSausage",
-    "M_BldCreamInk"
+    "M_BldLinen",
+    "M_TwnPaper"
    ],
-   "bytes": 26796
+   "bytes": 60956
   },
   "SM_Dog_Shank": {
    "set": "dog",
@@ -3102,6 +3157,107 @@
     "M_BldRedSeat"
    ],
    "bytes": 40604
+  },
+  "SM_Heat_Box_Half": {
+   "set": "hotstreet",
+   "tris": 66,
+   "lo": [
+    -0.5373,
+    -0.265,
+    1.7313
+   ],
+   "hi": [
+    0.5373,
+    0.0144,
+    2.12
+   ],
+   "materials": [
+    "M_BldLinen",
+    "M_BldOak"
+   ],
+   "bytes": 18156
+  },
+  "SM_Heat_Cafe_Full": {
+   "set": "hotstreet",
+   "tris": 1292,
+   "lo": [
+    -4.602,
+    -0.15,
+    0.05
+   ],
+   "hi": [
+    4.602,
+    -0.043,
+    3.28
+   ],
+   "materials": [
+    "M_PaintMaroon",
+    "M_Iron",
+    "M_BldGalv",
+    "M_BldChina",
+    "M_BldRedSeat"
+   ],
+   "bytes": 48924
+  },
+  "SM_Heat_Cafe_Half": {
+   "set": "hotstreet",
+   "tris": 684,
+   "lo": [
+    -4.602,
+    -0.15,
+    0.05
+   ],
+   "hi": [
+    4.602,
+    -0.043,
+    3.28
+   ],
+   "materials": [
+    "M_PaintMaroon",
+    "M_Iron",
+    "M_BldGalv"
+   ],
+   "bytes": 32652
+  },
+  "SM_Heat_News_Half": {
+   "set": "hotstreet",
+   "tris": 138,
+   "lo": [
+    -1.262,
+    -0.61,
+    1.0
+   ],
+   "hi": [
+    1.262,
+    -0.53,
+    2.31
+   ],
+   "materials": [
+    "M_PaintGreen",
+    "M_Iron"
+   ],
+   "bytes": 19820
+  },
+  "SM_Heat_Notice": {
+   "set": "hotstreet",
+   "tris": 1270,
+   "lo": [
+    -0.1485,
+    -0.0882,
+    -0.21
+   ],
+   "hi": [
+    0.1485,
+    0.0882,
+    0.21
+   ],
+   "materials": [
+    "M_TwnNotice",
+    "M_BldLinen",
+    "M_BldVitro",
+    "M_BldClay"
+   ],
+   "bytes": 61276
   },
   "SM_Hideout_Lane": {
    "set": "city_New",
@@ -5200,6 +5356,29 @@
    ],
    "bytes": 94508
   },
+  "SM_Pin_Board": {
+   "set": "pinboard",
+   "tris": 732,
+   "lo": [
+    -0.835,
+    -0.07,
+    -0.562
+   ],
+   "hi": [
+    0.835,
+    0.042,
+    2.76
+   ],
+   "materials": [
+    "M_TwnCork",
+    "M_BldWalnut",
+    "M_BldOak",
+    "M_Iron",
+    "M_Brass",
+    "M_BldRedSeat"
+   ],
+   "bytes": 37580
+  },
   "SM_Puff": {
    "set": "extra",
    "tris": 2,
@@ -5875,6 +6054,171 @@
     "M_TwnSplash"
    ],
    "bytes": 15324
+  },
+  "SM_Spy_Camera": {
+   "set": "spy",
+   "tris": 1880,
+   "lo": [
+    -0.0182,
+    -0.0722,
+    -0.0385
+   ],
+   "hi": [
+    0.079,
+    0.0722,
+    0.0555
+   ],
+   "materials": [
+    "M_TwnCamLeather",
+    "M_Chrome",
+    "M_PR_Ink",
+    "M_TwnCamGlass",
+    "M_TwnCamRed"
+   ],
+   "bytes": 65340
+  },
+  "SM_Spy_Knob": {
+   "set": "spy",
+   "tris": 586,
+   "lo": [
+    -0.0101,
+    -0.0101,
+    -0.002
+   ],
+   "hi": [
+    0.0101,
+    0.0101,
+    0.0078
+   ],
+   "materials": [
+    "M_Chrome",
+    "M_PR_Ink",
+    "M_TwnCamRed"
+   ],
+   "bytes": 28684
+  },
+  "SM_Spy_Line": {
+   "set": "spy",
+   "tris": 968,
+   "lo": [
+    -0.012,
+    -0.0483,
+    -1.45
+   ],
+   "hi": [
+    0.2873,
+    0.0,
+    1.75
+   ],
+   "materials": [
+    "M_PR_Steel",
+    "M_PR_Galv",
+    "M_Iron",
+    "M_PR_Ink",
+    "M_BldChina",
+    "M_Brass",
+    "M_TwnWireRed",
+    "M_BldLinen"
+   ],
+   "bytes": 45132
+  },
+  "SM_Spy_Receiver": {
+   "set": "spy",
+   "tris": 792,
+   "lo": [
+    -0.031,
+    -0.1034,
+    -0.4638
+   ],
+   "hi": [
+    0.3029,
+    0.0083,
+    0.1306
+   ],
+   "materials": [
+    "M_PR_Bakelite",
+    "M_PR_Ink"
+   ],
+   "bytes": 36588
+  },
+  "SM_Spy_Tap": {
+   "set": "spy",
+   "tris": 810,
+   "lo": [
+    -0.0615,
+    -0.061,
+    -0.0632
+   ],
+   "hi": [
+    0.1049,
+    -0.0038,
+    0.082
+   ],
+   "materials": [
+    "M_TwnTapGrey",
+    "M_PR_Steel",
+    "M_BldChina",
+    "M_PR_Ink",
+    "M_TwnCamRed",
+    "M_TwnWireRed"
+   ],
+   "bytes": 43180
+  },
+  "SM_Stage_Door": {
+   "set": "hotstreet",
+   "tris": 1436,
+   "lo": [
+    -0.46,
+    -0.96,
+    -0.002
+   ],
+   "hi": [
+    0.46,
+    0.02,
+    2.7131
+   ],
+   "materials": [
+    "M_Iron",
+    "M_PaintMaroon",
+    "M_BldLimeDark",
+    "M_Brass",
+    "M_BldChina",
+    "M_BldVitro",
+    "M_BldLinen",
+    "M_BldRedSeat",
+    "M_PaintGreen",
+    "M_BldBulb"
+   ],
+   "bytes": 60060
+  },
+  "SM_Stage_Rack": {
+   "set": "hotstreet",
+   "tris": 6340,
+   "lo": [
+    -0.6831,
+    -0.3789,
+    0.002
+   ],
+   "hi": [
+    0.6779,
+    0.3872,
+    1.7696
+   ],
+   "materials": [
+    "M_Chrome",
+    "M_Iron",
+    "M_TwnSatin",
+    "M_TwnSequin",
+    "M_BldWalnut",
+    "M_BldVelvet",
+    "M_BldGold",
+    "M_BldVitro",
+    "M_BldChina",
+    "M_BldRedSeat",
+    "M_BldCoatTrim",
+    "M_BldLinen"
+   ],
+   "bytes": 195228
   },
   "SM_SteeringWheel": {
    "set": "extra",
@@ -7329,17 +7673,6 @@
    "metallic": 0,
    "glow": 0
   },
-  "M_BldCreamInk": {
-   "texture": null,
-   "color": [
-    0.46,
-    0.4,
-    0.28
-   ],
-   "roughness": 0.6,
-   "metallic": 0,
-   "glow": 0
-  },
   "M_BldCurtain": {
    "texture": null,
    "color": [
@@ -8176,6 +8509,28 @@
    "metallic": 0,
    "glow": 9
   },
+  "M_PR_Bakelite": {
+   "texture": null,
+   "color": [
+    0.011,
+    0.009,
+    0.009
+   ],
+   "roughness": 0.2,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_Black": {
+   "texture": null,
+   "color": [
+    0.009,
+    0.01,
+    0.013
+   ],
+   "roughness": 0.27,
+   "metallic": 0.1,
+   "glow": 0
+  },
   "M_PR_Brass": {
    "texture": null,
    "color": [
@@ -8186,6 +8541,17 @@
    "roughness": 0.34,
    "metallic": 1,
    "glow": 0
+  },
+  "M_PR_Bulb": {
+   "texture": null,
+   "color": [
+    1,
+    0.54,
+    0.18
+   ],
+   "roughness": 0.3,
+   "metallic": 0,
+   "glow": 8
   },
   "M_PR_CanvasCream": {
    "texture": null,
@@ -8281,6 +8647,17 @@
     2.9,
     3.1,
     3.4
+   ],
+   "roughness": 1,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_PR_Oak": {
+   "texture": "Wood",
+   "color": [
+    2.3,
+    2.7,
+    2.9
    ],
    "roughness": 1,
    "metallic": 0,
@@ -8384,6 +8761,17 @@
    "roughness": 1,
    "metallic": 0.4,
    "glow": 0
+  },
+  "M_PR_SignLit": {
+   "texture": null,
+   "color": [
+    1,
+    0.66,
+    0.33
+   ],
+   "roughness": 0.4,
+   "metallic": 0,
+   "glow": 2.2
   },
   "M_PR_Steel": {
    "texture": null,
@@ -9435,6 +9823,39 @@
    "metallic": 1,
    "glow": 0
   },
+  "M_TwnCamGlass": {
+   "texture": null,
+   "color": [
+    0.012,
+    0.018,
+    0.035
+   ],
+   "roughness": 0.04,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnCamLeather": {
+   "texture": null,
+   "color": [
+    0.018,
+    0.016,
+    0.015
+   ],
+   "roughness": 0.78,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnCamRed": {
+   "texture": null,
+   "color": [
+    0.3,
+    0.012,
+    0.008
+   ],
+   "roughness": 0.55,
+   "metallic": 0,
+   "glow": 0.25
+  },
   "M_TwnCardOpen": {
    "texture": null,
    "color": [
@@ -9513,6 +9934,17 @@
    ],
    "roughness": 0.3,
    "metallic": 1,
+   "glow": 0
+  },
+  "M_TwnCork": {
+   "texture": null,
+   "color": [
+    0.36,
+    0.2,
+    0.095
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
    "glow": 0
   },
   "M_TwnCrate": {
@@ -9708,6 +10140,17 @@
    "metallic": 0,
    "glow": 0
   },
+  "M_TwnNotice": {
+   "texture": null,
+   "color": [
+    0.46,
+    0.41,
+    0.31
+   ],
+   "roughness": 0.9,
+   "metallic": 0,
+   "glow": 0
+  },
   "M_TwnPaper": {
    "texture": null,
    "color": [
@@ -9791,14 +10234,25 @@
    "metallic": 0,
    "glow": 0
   },
+  "M_TwnSatin": {
+   "texture": null,
+   "color": [
+    0.05,
+    0.075,
+    0.19
+   ],
+   "roughness": 0.35,
+   "metallic": 0,
+   "glow": 0
+  },
   "M_TwnSausage": {
    "texture": null,
    "color": [
-    0.24,
-    0.06,
-    0.03
+    0.105,
+    0.026,
+    0.013
    ],
-   "roughness": 0.25,
+   "roughness": 0.38,
    "metallic": 0,
    "glow": 0
   },
@@ -9822,6 +10276,17 @@
    ],
    "roughness": 0.7,
    "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnSequin": {
+   "texture": null,
+   "color": [
+    0.4,
+    0.25,
+    0.06
+   ],
+   "roughness": 0.22,
+   "metallic": 0.8,
    "glow": 0
   },
   "M_TwnSlate": {
@@ -9869,6 +10334,17 @@
    ],
    "roughness": 0.6,
    "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnTapGrey": {
+   "texture": null,
+   "color": [
+    0.115,
+    0.125,
+    0.13
+   ],
+   "roughness": 0.5,
+   "metallic": 0.4,
    "glow": 0
   },
   "M_TwnTarget": {
@@ -9958,6 +10434,17 @@
     0.013
    ],
    "roughness": 0.35,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnWireRed": {
+   "texture": null,
+   "color": [
+    0.28,
+    0.015,
+    0.01
+   ],
+   "roughness": 0.5,
    "metallic": 0,
    "glow": 0
   },

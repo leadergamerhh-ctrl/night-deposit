@@ -16,6 +16,7 @@ namespace nr {
 
 namespace jobmap { // where the work is, in the shop's frame
 constexpr Pt BackOut{2.75f, 12.05f}, BackIn{2.75f, 10.1f}, BackDoor{2.75f, 11.1f}, FrontOut{2.2f, -1.1f}, FrontIn{2.2f, 0.75f}, FrontDoor{2.2f, -0.2f};
+constexpr Pt AlleyFrom{2.75f, 12.5f}; // where a job may begin from rank 8 on, beside SkyOut
 constexpr Pt SkyOut{5.6f, 7.0f}, GrateOut{-3.3f, -1.0f}, ClockStand{1.2f, 10.15f}, Battery{-3.65f, 6.0f};
 constexpr Pt PileBack{2.3f, 9.6f}, PileFront{2.3f, 1.5f}, CarAlley{4.9f, 14.8f}, CarStreet{0.4f, -8.0f}, ShopMiddle{1.6f, 3.0f}, ClerkAt{-2.5f, 3.4f}, LoudFrom{2.2f, -3.1f}; // LoudFrom: where the loud plan begins
 struct Goods { Pt At, Stand; EBag Kind; };
@@ -95,6 +96,8 @@ public:
 	int ChaseHeat() const { return !Result.bLoud ? 0 : Result.Broken > 0 ? 2 : 3; } // how hot the way home begins: who has beaten back a wave has fewer of them behind him
 	float LateCars() const { return T.LateEach * float(std::min(3, Result.Broken)); } // the first police car is there at once, the second so many seconds after it: the men he has beaten are not back on their feet yet
 	void GetawayLost(float Kept = 0.f) { if (Stage == EJobStage::Getaway) Lose(ELoss::OnTheWay, Kept); } // caught on the way. Kept: the part of the loot that his partners brought home without him
+	float Silence() const { return !Result.bLoud && bPage && Stage == EJobStage::Paid ? T.PayScale * T.QuietPay : 0.f; } // nobody heard it: the same as one wave beaten back, so that a quiet hand earns as well
+	float Fined() const { return std::min(0.9f, T.CivPenalty * float(Result.CivHurt) + T.LeftPenalty * float(Result.Left)); } // the part of the pay that is taken off for hurt customers and partners left behind
 	float Danger() const { return T.PayScale * T.WavePay * std::min(T.WavePayMost, float(Result.Broken)); } // danger money: a sum for every wave beaten back, paid with the loot, and like the loot a quarter of it is his
 	int Aboard() const { int N = 0; for (const Mate& M : Crew) N += M.Task == EMate::InCar; return N; } // partners who sit in the car
 
@@ -124,8 +127,25 @@ public:
 	EGoal Want(Pt& At) const;                     // the same without that: what is right at this very moment
 	bool Still(EGoal G) const;                    // that can still be done
 	EGoal SignIs = EGoal::None; Pt SignAt; float SignFrom = -99.f;
-	const GunDef& Gun() const { return Def(Me.Gun[Me.Slot]); }
-	GearShow ShowGear() const { GearShow S; for (int K = 0; K < FitSlots; ++K) S.Fit[K] = float(Setup.Fits[Me.Slot & 1].Kind[K]); S.Vest = float(int(Setup.Vest)); return S; }
+	const GunDef& Gun() const { return Arms[Me.Slot & 1]; }                        // the gun in his hands with everything that is on it. Which gun it is: Me.Gun[Me.Slot]
+	const GunDef& GunIn(int Slot) const { return Arms[Slot & 1]; }
+	bool HasSecond() const { return !Lane.bOn && Me.Gun[1] != Me.Gun[0]; }       // one gun and an empty hand: so he begins
+	int LowSlot() const { return HasSecond() && (IsPistol(Me.Gun[1]) || !IsPistol(Me.Gun[0])) ? 1 : 0; }                           // what he shoots with when he lies on the ground
+	GearShow ShowGear() const { GearShow S; for (int K = 0; K < FitSlots; ++K) S.Fit[K] = float(Lane.bOn ? Lane.Slates[1].F.Kind[K] : Setup.Fits[Me.Slot & 1].Kind[K]); S.Vest = float(int(Setup.Vest)); S.Slot2 = HasSecond(); S.Skill = float(SkillNow(0) | SkillNow(1) << 1 | SkillNow(2) << 2); return S; }
+	int SkillOf(int I) const { return std::clamp(Setup.Skill[I], 0, 2); }
+	bool SkillNow(int I) const { return SkillOf(I) > 0 && Crew[I].Up() && !bFree && !Over() && (I < 2 || (Mended < SkillJams[SkillOf(2)] && Bit.State != EDrill::Done)); } // he is on his feet, and there is still something in it
+	// ---- what he carries. In the free walk it may change: at the bench, at the shelves and in the shooting lane
+	bool Refit(const JobSetup& S);                // Gun, Gun2, Fits, Vest, Tricks and Rank of S, full magazines. Only in the free walk
+	struct Range { // the shooting lane behind the garage: no mask, no alarm, rounds for nothing. Whoever runs the streets tells them nothing of these shots
+		static constexpr Pt From{-71.99f, 19.72f}, Boards[3] = {{-65.99f, 19.17f}, {-62.99f, 18.37f}, {-59.99f, 19.77f}}; static constexpr float Yaw = -1.5708f, Step = 1.f, Low = 0.65f, High = 1.85f, Wide = 0.3f, Neck = 1.48f, Head = 0.13f, Again = 1.3f; // 6, 9 and 12 m. Step: so far he may walk. Again: then the target stands again
+		bool bOn = false; Slate Slates[2]; int Hit = -1; float Beside = 0.f, Age = 9.f, Down[3] = {}, Left[3] = {}; // Slates: 0 the fit before, 1 this one. Hit: the target hit last, Beside: metres from its middle, Age: seconds ago. Down: seconds until it stands again
+		int Up() const { return (Down[0] <= 0.f) | (Down[1] <= 0.f) << 1 | (Down[2] <= 0.f) << 2; } // bits of those that stand
+		float First = 0.f, Last = -9.f; int Row = 0; bool bHit = false, bHead = false, bVoid = false; std::vector<Pt> Holes; EGun Gun = EGun::Alderman, Second = EGun::Alderman; int Mag[2] = {}, Reserve[2] = {}, Slot = 0; // his own things while he is here
+	} Lane;
+	bool OpenLane(EGun G, const Fit& F);          // he steps to the line with this gun. false: not in the free walk
+	void LaneGun(EGun G, const Fit& F);           // another gun or another fit; the slate so far stays to compare
+	void ShutLane();
+
 	bool CarHere() const { return Car == ECarState::Here && CarIn <= 0.f; }
 	void EachBody(const std::function<void(const Body&)>& F) const; // watchmen, police, crew, people; not the player
 	void EachThing(const std::function<void(int Id, EThing Kind, Pt At, float Z, float Yaw, float State)>& F) const;
@@ -162,6 +182,13 @@ private:
 	JobInput In; uint32_t Was = 0;
 	Dice Rng;
 	bool bDialling = false, bClosing = false, bStaff = false, bBattery = false, bCivHurt = false, bHalf = false, bNear = false, bAsked = false, bLeverUsed = false, bOffered = false, bWind = false, bLineman = false, bBulldogSeen = false, bTradedMe = false, bFirstCall = false;
+	GunDef Arms[2];               // both guns as they are fitted
+	static constexpr float OneGun = 1.6f, LendWait = 1.5f, LendAgain = 12.f; float LendIn = 0.f; // OneGun: who has only one finds so much more for it. Lend: he has nothing left, and a partner helps out
+	int Mended = 0, KitMost = BagUses[0]; bool bSeenHim = false, bBribed = false; float Stood = 0.f; // Mended: jams Augie has mended from afar. bSeenHim: the watchman or the street has seen him before the safe was open
+	void Dress();                 // vest, tricks and fitted guns from Setup
+	void Arm();
+	void StepLane(float Dt);
+	int LaneHit(const Ray& R, float& Far, bool& bHead) const;
 	int GadgetSlot = 0, NextId = 600, NextCop = 200, PathsLeft = 2, SafeTaken = 0, Misses = 0, SideTurn = 0, SquadLeft = 0, SquadSide = 0, Turn = 0, LateSpawns = 0;
 	size_t ToolsRead = 0;
 	float MissLeft = -1.f, SpawnIn = 0.f, StepNoise = 0.f, DrillNoise = 0.f, HomeIn = -1.f, GasIn = 0.f, SayIn = 0.f, WhistleIn = 0.f, SirenAt = -1.f, PhoneIn = -1.f, TakenFor = 0.f, InDoor = 0.f, Guest = 0.f, CourageIn = 0.f, Planned = 0.f, Fallen = 0.f, WaveFor = 0.f, PauseLong = 0.f, FirstMore = 0.f, JamFor = 0.f, BeatIn = -1.f;
@@ -251,9 +278,9 @@ inline void Job::Hinged(float Dt) { // doors, the safe, the fuse box and the gra
 inline void Job::OnFoot(float Dt) {
 	bFree = true; if (W.bGray) { W.Rolls(0, {}); W.Stands(0, {}); } // people and cars of the job who only stand there are still solid
 	for (Dt = std::clamp(Dt, 0.f, 0.5f); Dt > 1e-6f; Dt -= 0.05f) {
-		const float D = std::min(Dt, 0.05f); if (Stage != EJobStage::Getaway) Clock += D; ++Turn; if (!W.bGray) Around(D); StepMe(D); Hinged(D); StepBags(D);
+		const float D = std::min(Dt, 0.05f); if (Stage != EJobStage::Getaway) Clock += D; ++Turn; if (!W.bGray) Around(D); StepMe(D); if (Lane.bOn) StepLane(D); Hinged(D); StepBags(D);
 		if (!W.bGray) { Apart(D); Rescue(D); if (bCrewHome) HomeAgain(D); continue; }
-		for (int K = 0; K < 2; ++K) Me.Reserve[K] = Def(Me.Gun[K]).Reserve;
+		for (int K = 0; K <= LowSlot(); ++K) Me.Reserve[K] = Arms[K].Reserve;
 		for (size_t K = 0; K < Cops.size(); ++K) { Cop& C = Cops[K]; C.PoseTime += D; C.HitAgo += D; if (C.bUp) { Fallen_[K] = 2.f; continue; } if ((Fallen_[K] -= D) <= 0.f) { C.bUp = true; C.Health = 75.f; C.Pose = EPose::Stand; C.PoseTime = 0.f; } }
 		Drops.clear();
 	}

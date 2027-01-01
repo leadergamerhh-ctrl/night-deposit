@@ -73,6 +73,17 @@ def photo(m, tex):
     feed(code(m, "Print", PRINT, Shot=shot, Grey=scalar(m, "Grey", 0.0)), "EMISSIVE_COLOR")
 
 
+def pinned(m, tex):
+    """What hangs on the pin board in the garage: the same drawing as on the page, lit by the lamps there."""
+    put(m, material_domain=unreal.MaterialDomain.MD_SURFACE, blend_mode=unreal.BlendMode.BLEND_OPAQUE)
+    shot = node(m, "TextureSampleParameter2D", parameter_name="Shot", sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+    dim = node(m, "Multiply", const_b=.7)  # the lamp over the table stands close
+    unreal.MaterialEditingLibrary.connect_material_expressions(shot, "RGB", dim, "A")
+    feed(dim, "BASE_COLOR")
+    feed(node(m, "Constant", r=.82), "ROUGHNESS")
+    feed(node(m, "Constant", r=.25), "SPECULAR")
+
+
 def make(name, graph, tex):
     with open(__file__, "rb") as f:
         mark = hashlib.md5((f.read().decode("utf-8") + text("opening.hlsl") + text("moods.hlsl")).replace("\r", "").encode()).hexdigest()
@@ -93,11 +104,11 @@ def build():
 
     tex = family("screen_pictures", [os.path.join(HERE, f"T_{n}.png") for n in ("Coin", "Sign")], FOLDER, finish=plain, kind=unreal.Texture2D)
     wrong = []
-    for name, graph in (("M_Opening", opening), ("M_Mood", mood), ("M_Print", photo)):
+    for name, graph in (("M_Opening", opening), ("M_Mood", mood), ("M_Print", photo), ("M_Pinned", pinned)):
         try:
             make(name, graph, tex)
         except Exception as e:
             wrong.append(f"{name} ({type(e).__name__}: {e})")
-    art.tally("screen_materials", 3, wrong)
+    art.tally("screen_materials", 4, wrong)
     there = [os.path.basename(f)[:-4] for f in glob.glob(os.path.join(ROOT, "Content", "Slate", "Fonts", "*.ttf"))]
     art.tally("screen_letters", len(FONTS), [f for f in FONTS if f not in there])

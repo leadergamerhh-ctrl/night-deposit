@@ -1,6 +1,7 @@
 // Drives the getaway again and again and reports what happened.
 // Ends with 1 when a car stood in a wall or his in another car, or when more than a quarter of 20 or more chases found no end. --speed: what one step costs.
 // Usage: drive_sim [runs] [level 0-2, -1 all] [skill 0-2, -1 all] [side 0 street, 1 alley, -1 both] [first seed]
+//        CAR=1 to 15 before it: parts on his car (tyres 1, boot 2, plates 4, engine 8)
 //        drive_sim --trace seed level skill side     one run, a line every half second, then the track as numbers
 //        drive_sim --stuck [hours] [first seed]      somebody presses anything; from every place he reaches, held gas and held reverse are tried in a copy of the program (Linux and Mac). Ends with 1 when neither frees the car in ten seconds
 #include "drive_bot.h"
@@ -16,7 +17,7 @@ using namespace nr;
 
 struct Tally { int Runs = 0, Home = 0, Lost = 0, Dead = 0, Boxed = 0, Slow = 0, Blocks = 0, Broke = 0, InWall = 0, InCar = 0, Lifts = 0, Wrecks = 0; float Time = 0.f, Least = 1e9f, Most = 0.f, Fast = 0.f, Hurt = 0.f; std::vector<float> Times; double Ms = 0., Worst = 0.; long Steps = 0; std::vector<double> Each; Pt Where; float WhereYaw = 0.f; uint32_t WhereSeed = 0; };
 static void Play(uint32_t Seed, int Level, int Skill, int Side, Tally& T, bool bTrace = false) {
-	Heist H(Seed, EHardness(Level), {}); World W(H.Map); auto Own = std::make_unique<Drive>(W, Seed, EHardness(Level)); Drive& D = *Own; D.Mates = 3; D.SetFoot({2.f, -2.f}, {0.f, -1.f}, 0.f, false, false);
+	Heist H(Seed, EHardness(Level), {}); World W(H.Map); auto Own = std::make_unique<Drive>(W, Seed, EHardness(Level)); Drive& D = *Own; D.CarParts = OwnParts(); D.Mates = 3; D.SetFoot({2.f, -2.f}, {0.f, -1.f}, 0.f, false, false);
 	for (int K = 0; K < 60 * 8; ++K) { D.Step(); D.Cues.clear(); }
 	D.StartGetaway(Side ? Pt{-3.5f, 14.15f} : Pt{-2.f, -7.6f}, 1.5708f, 5, 3); Driver Me(D, Skill, Seed); float Next = 0.f, Slow = 0.f; bool bLift = false, bOut = false, bBoxed = false, bBlock = false;
 	while (D.Getaway == EGetaway::Running && D.ChaseFor < 300.f) {

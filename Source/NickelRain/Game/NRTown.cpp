@@ -184,6 +184,7 @@ void ANRTown::Show(const nrg::Moment& M)
 	ShowFinds(M);
 	ShowHome(M);
 	ShowDog(M);
+	ShowCity(M);
 	ShowRain(M);
 	ShowSignals(M);
 	ShowTrain(M);

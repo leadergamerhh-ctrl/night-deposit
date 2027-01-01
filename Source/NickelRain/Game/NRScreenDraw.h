@@ -16,7 +16,7 @@ constexpr Colour Ink = Rgb(0x0a0c11), Amber = Rgb(0xf2a541), Paper = Rgb(0xe9e0c
 
 enum class EFont : uint8_t { Body, Strong, Heavy, Head, News, NewsBold, NewsItalic, Count };
 constexpr const char* FontFiles[] = {"BarlowCondensed-Medium", "BarlowCondensed-SemiBold", "BarlowCondensed-Bold", "Limelight-Regular", "OldStandardTT-Regular", "OldStandardTT-Bold", "OldStandardTT-Italic"}; // Content/Slate/Fonts/<name>.ttf
-enum class EImage : uint8_t { Opening, Shop, News, Count };    // Opening: the material of the first shot. Shop, News: pictures taken in the game
+enum class EImage : uint8_t { Opening, Shop, News, Photo, Count };    // Opening: the material of the first shot. Shop, News: pictures taken in the game
 enum class EAt : uint8_t { Left, Middle, Right };
 
 struct Point { float X = 0.f, Y = 0.f; };

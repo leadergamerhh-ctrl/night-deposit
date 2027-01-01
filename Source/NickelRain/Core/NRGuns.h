@@ -22,16 +22,18 @@ struct GunDef {
 	float AimIn, Ready;    // seconds to bring it to the eye, and to have it up again after a sprint or a climb
 };
 constexpr GunDef Guns[] = {
-	{"Alderman revolver", 6, 36, 45.f, 110.f, 2.6f, 18.f, 40.f, 0.45f, 2.2f, 1, false, false, 0.022f, 0.004f, 0.020f, 0.016f, 0.07f, 0.030f, 0.008f, 45.f, 0.15f, 0.12f},
+	{"Alderman revolver", 6, 48, 58.f, 135.f, 2.8f, 22.f, 44.f, 0.45f, 1.9f, 1, false, false, 0.022f, 0.004f, 0.020f, 0.016f, 0.07f, 0.030f, 0.008f, 45.f, 0.15f, 0.12f},
 	{"Harbor pump gun", 6, 30, 16.f, 26.f, 1.1f, 9.f, 26.f, 0.12f, 0.55f, 8, true, false, 0.050f, 0.036f, 0.012f, 0.010f, 0.09f, 0.055f, 0.012f, 55.f, 0.20f, 0.18f},
 	{"Riveter submachine gun", 40, 160, 19.f, 40.f, 10.5f, 14.f, 34.f, 0.45f, 2.8f, 1, false, true, 0.026f, 0.010f, 0.022f, 0.005f, 0.065f, 0.0085f, 0.006f, 45.f, 0.18f, 0.15f},
-	{"Longshore rifle", 5, 35, 80.f, 220.f, 1.3f, 50.f, 80.f, 0.7f, 2.6f, 1, false, false, 0.040f, 0.0008f, 0.040f, 0.020f, 0.09f, 0.048f, 0.010f, 60.f, 0.26f, 0.22f},
+	{"Longshore rifle", 5, 40, 105.f, 240.f, 1.7f, 50.f, 80.f, 0.7f, 2.3f, 1, false, false, 0.040f, 0.0008f, 0.040f, 0.020f, 0.09f, 0.048f, 0.010f, 60.f, 0.26f, 0.22f},
 	{"Sparrow pocket pistol", 7, 63, 34.f, 88.f, 5.f, 14.f, 32.f, 0.40f, 1.5f, 1, false, false, 0.024f, 0.007f, 0.012f, 0.012f, 0.06f, 0.016f, 0.006f, 30.f, 0.10f, 0.08f},
 	{"Courier army pistol", 8, 64, 48.f, 118.f, 4.2f, 22.f, 44.f, 0.45f, 1.75f, 1, false, false, 0.023f, 0.005f, 0.018f, 0.014f, 0.07f, 0.024f, 0.008f, 45.f, 0.14f, 0.11f},
 	{"Doorman double barrel", 2, 40, 34.f, 50.f, 3.f, 8.f, 22.f, 0.10f, 2.f, 9, false, false, 0.085f, 0.070f, 0.010f, 0.010f, 0.12f, 0.085f, 0.020f, 60.f, 0.13f, 0.11f},
 	{"Canal carbine", 15, 105, 38.f, 98.f, 5.2f, 28.f, 60.f, 0.55f, 2.1f, 1, false, false, 0.028f, 0.003f, 0.026f, 0.010f, 0.07f, 0.017f, 0.007f, 48.f, 0.20f, 0.17f},
 };
 static_assert(sizeof(Guns) / sizeof(Guns[0]) == size_t(EGun::Count));
+constexpr bool IsPistol(EGun G) { return G == EGun::Alderman || G == EGun::Sparrow || G == EGun::Courier; }
+constexpr bool FitsSecond(EGun G, int Rank) { return Rank >= 9 || IsPistol(G) || G == EGun::Doorman; } // what goes into the second hand
 constexpr EGun GunFrom(int K) { return K >= 0 && K < int(EGun::Count) ? EGun(K) : EGun::Alderman; } // a number from a file or a screen
 inline const GunDef& Def(EGun G) { return Guns[int(GunFrom(int(G)))]; }
 inline float Falloff(const GunDef& G, float D) { return D <= G.Near ? 1.f : std::max(G.Least, 1.f - (1.f - G.Least) * (D - G.Near) / (G.Far - G.Near)); }

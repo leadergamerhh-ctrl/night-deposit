@@ -16,7 +16,7 @@ import numpy as np
 from mathutils import Matrix, Vector as V
 from mathutils.bvhtree import BVHTree
 NAMES = {a for a in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]) if not a.startswith("-")}
-PLAIN = {"colours", "SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman", "SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case", "SM_P_Apron", "SM_P_Paper", "SM_P_Cap", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long", "SM_P_VestCoat", "SM_P_VestPadded", "SM_P_VestSteel", "SM_P_Lantern", "SM_P_Tray", "SM_P_Toolbag"}
+PLAIN = {"colours", "SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman", "SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case", "SM_P_Apron", "SM_P_Paper", "SM_P_Cap", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long", "SM_P_VestCoat", "SM_P_VestPadded", "SM_P_VestSteel", "SM_P_Lantern", "SM_P_Tray", "SM_P_Toolbag", "SM_P_Glass", "SM_P_Brooch", "SM_P_Silver", "SM_P_Fur", "SM_P_Notes", "SM_P_Pipe", "SM_P_Handbag", "SM_P_LadyHat", "SM_P_Tape", "SM_P_CapSea"}
 if NAMES and NAMES <= PLAIN: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # figures alone paint no picture, so Blender itself is enough:  blender -b -P Art/unreal/people/make_people.py -- SK_P_Trench
 import characters as kit
 import gadgets, pawnshop, props  # noqa: E401  they enter their colours into MATS
@@ -99,7 +99,7 @@ def write(name, objs, rig=False):
         objs[0].name = "Armature"
     bpy.context.scene.unit_settings.scale_length = .01 if rig else 1; select(*objs)
     bpy.ops.export_scene.fbx(filepath=f"{HERE}/{name}.fbx", use_selection=True, object_types={"MESH", "ARMATURE"}, use_mesh_modifiers=False, mesh_smooth_type="FACE", axis_forward="Y", axis_up="Z", path_mode="STRIP", add_leaf_bones=False, bake_anim=False)
-    big = max(b - a for a, b in zip(FACTS[name]["lo"], FACTS[name]["hi"])); assert .1 < big < 2, f"{name} is {big} m"
+    big = max(b - a for a, b in zip(FACTS[name]["lo"], FACTS[name]["hi"])); assert .05 < big < 2, f"{name} is {big} m"
     print("WROTE", name, FACTS[name]["tris"], os.path.getsize(f"{HERE}/{name}.fbx") // 1024, "KB")
 
 
@@ -249,7 +249,34 @@ def pieces(want):
                         if z > -.185 and not (a and s > 0 and x < .17 and z > -.06) and not (a and s < 0 and x > .16 and z < 0): c.box("P_Half", at(x + .003, y, z), (.064 - .012 * ((k * 7 + q * 5) % 4 == 0), .0008, .006), t)
         piece("SM_P_Paper", *c.done("p"))
     if go("SM_P_Spanner"): c = Clay(); c.box("P_Steel", (0, 0, .04), (.026, .009, .24)); [c.tube("P_Steel", (0, -.006, z), (0, .006, z), .027, None, 14) for z in (-.09, .17)]; c.box("P_PlateEdge", (0, 0, .19), (.020, .014, .035)); piece("SM_P_Spanner", *c.done("p"))
-    if any(go(n) for n in ("SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case", "SM_P_Apron", "SM_P_Cap", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long", "SM_P_VestCoat", "SM_P_VestPadded", "SM_P_VestSteel")): worn(go)
+    if any(go(n) for n in ("SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case", "SM_P_Apron", "SM_P_Cap", "SM_P_CapSea", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long", "SM_P_VestCoat", "SM_P_VestPadded", "SM_P_VestSteel", "SM_P_LadyHat", "SM_P_Tape")): worn(go)
+    # the three buyers of phase 4, step 3: what they look at, and what they have with them
+    ring = lambda r, z0=0, y=0, n=24: [(r * math.cos(a), y, z0 + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, n, endpoint=False)]
+    if go("SM_P_Glass"):  # a magnifying glass; one looks along y through an open ring
+        c = Clay(); c.tube("P_Walnut", (0, 0, -.055), (0, 0, .050), .0085, .0070, 12); c.ball("G_Brass", (0, 0, -.056), .0095); c.tube("G_Brass", (0, 0, .050), (0, 0, .072), .0055, None, 10); c.pipe("G_Brass", ring(.043, .115), .0042, 8, True); c.pipe("G_NickelBright", ring(.0385, .115), .0018, 6, True); piece("SM_P_Glass", *c.done("p"))
+    if go("SM_P_Brooch"):  # lies on the palm: its back is at 0
+        c = Clay(); c.ball("G_Brass", (0, 0, .004), (.027, .020, .005), 18); c.ball("G_RedDeep", (0, 0, .009), (.012, .009, .006), 14); [c.ball("G_NickelBright", (.0205 * math.cos(a), .0145 * math.sin(a), .008), .0036, 8) for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)]; piece("SM_P_Brooch", *c.done("p"))
+    if go("SM_P_Silver"):  # a silver cup with two handles, 15 cm; it stands on its foot at 0
+        c = Clay()
+        for a, b, r, q in ((0, .008, .036, .034), (.008, .020, .030, .010), (.020, .046, .008, .008), (.046, .062, .010, .034), (.062, .100, .034, .043), (.100, .150, .043, .048)): c.tube("G_NickelBright", (0, 0, a), (0, 0, b), r, q, 26)
+        c.tube("P_PlateEdge", (0, 0, .1495), (0, 0, .1505), .044, None, 26); c.pipe("G_NickelBright", [(.048 * math.cos(a), .048 * math.sin(a), .150) for a in np.linspace(0, 2 * math.pi, 26, endpoint=False)], .0028, 6, True)
+        for s in (-1, 1): c.pipe("G_NickelBright", [(s * .044, 0, .132), (s * .072, 0, .138), (s * .080, 0, .112), (s * .064, 0, .084), (s * .038, 0, .074)], .0042, 7)
+        piece("SM_P_Silver", *c.done("p"))
+    if go("SM_P_Fur"):  # a mink collar over the hand: both ends hang down; the top of the hand is at 0
+        rng = np.random.default_rng(5); c = Clay(); P0 = [(-.115, -.02, -.26), (-.120, -.01, -.13), (-.090, 0, -.015), (-.035, 0, .028), (.035, 0, .030), (.090, 0, -.012), (.122, .01, -.12), (.116, .02, -.23)]
+        c.pipe("Ch_HairBrown", P0, .040, 12); [c.ball("Ch_HairBrown", P0[k], (.040, .040, .050), 12) for k in (0, -1)]
+        for k in range(1100):
+            i = rng.integers(0, 7); t = rng.random(); p = V(P0[i]).lerp(V(P0[i + 1]), t); d = (V(P0[i + 1]) - V(P0[i])).normalized(); a = rng.random() * 2 * math.pi; n = d.cross(V((math.cos(a), math.sin(a), .3))).normalized(); q = p + n * .037; f = (d if p.x > 0 else -d); c.tube("Ch_HairBrown", q - n * .004, q + n * (.007 + .006 * rng.random()) + f * .020 + V((0, 0, -.008)), .0055, .0004, 4, False)
+        piece("SM_P_Fur", *c.done("p"))
+    if go("SM_P_Notes"):  # a bundle in the left hand: flat, x is its long side, 0 its middle; the top ones are fanned
+        c = Clay(); c.box("A_Canvas", (0, 0, 0), (.156, .066, .010)); t = lambda k: Matrix.Rotation(.05 * k, 3, "Z"); [c.box("A_Canvas", (.004 * k, .003 * k, .0058 + .0016 * k), (.156, .066, .0008), t(k)) for k in range(5)]; top = V((.016, .012, .0129)); [c.box("A_Olive", top + t(4) @ V(p), q, t(4)) for p, q in (((0, .026, 0), (.140, .004, .0006)), ((0, -.026, 0), (.140, .004, .0006)), ((-.068, 0, 0), (.004, .056, .0006)), ((.068, 0, 0), (.004, .056, .0006)), ((0, 0, 0), (.034, .042, .0006)), ((-.045, .012, 0), (.018, .014, .0006)), ((.045, -.012, 0), (.018, .014, .0006)))]; piece("SM_P_Notes", *c.done("p"))
+    if go("SM_P_Pipe"):  # the end between his lips is at 0, the bowl hangs before his chin
+        c = Clay(); c.pipe("P_Bakelite", [(0, .012, .001), (0, -.030, -.002), (0, -.068, -.012)], .0045, 8); c.pipe("P_Walnut", [(0, -.066, -.011), (0, -.095, -.024), (0, -.112, -.026)], .0075, 10); c.tube("P_Walnut", (0, -.116, -.036), (0, -.120, .016), .0150, .0175, 16); c.ball("P_Walnut", (0, -.116, -.036), .0150, 14); c.tube("P_Ink", (0, -.1200, .0155), (0, -.1201, .0168), .0125, None, 14); c.pipe("G_NickelBright", [(.0078 * math.cos(a), -.068, -.0115 + .0078 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)], .0016, 5, True); piece("SM_P_Pipe", *c.done("p"))
+    if go("SM_P_Handbag"):  # stands on her knees
+        c = Clay(); side = lambda x, k: [(x, .046 * k * y, .165 * z) for y, z in ((-1, 0), (-1.1, .35), (-.8, .8), (-.22, 1), (.22, 1), (.8, .8), (1.1, .35), (1, 0), (-1, 0))]
+        c.sheet("PawnLeather", [side(x, k) for x, k in ((-.128, .82), (-.118, 1), (0, 1.08), (.118, 1), (.128, .82))], .005); [c.box("PawnLeather", (s * .121, 0, .078), (.006, .074, .140)) for s in (-1, 1)]; c.box("PawnLeather", (0, 0, .004), (.240, .088, .008))
+        for s in (-1, 1): c.tube("G_Brass", (-.118, s * .008, .167), (.118, s * .008, .167), .0048, None, 10)
+        c.ball("G_Brass", (-.007, -.004, .177), .008); c.ball("G_Brass", (.007, .004, .177), .008); c.pipe("PawnLeather", [(-.085, 0, .168), (-.080, 0, .225), (-.040, 0, .262), (.040, 0, .262), (.080, 0, .225), (.085, 0, .168)], .0058, 8); piece("SM_P_Handbag", *c.done("p"))
     hang = lambda h: Matrix(((0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 0, 0), (0, 0, 0, 1))) @ Matrix.Translation((0, 0, -h))  # as the suitcase hangs: built upright and along x, held at the height h
     if go("SM_P_Lantern"):  # the night watchman: a railroad lantern, 27 cm high, with a wire bail
         c = Clay(); c.tube("P_Can", (0, 0, 0), (0, 0, .055), .066, .060, 20); c.tube("P_Can", (0, 0, .055), (0, 0, .070), .060, .040, 20); c.tube("G_Bulb", (0, 0, .070), (0, 0, .110), .036, .047, 18); c.tube("G_Bulb", (0, 0, .110), (0, 0, .158), .047, .034, 18); c.tube("P_Can", (0, 0, .158), (0, 0, .172), .046, .046, 20); c.tube("P_Can", (0, 0, .172), (0, 0, .215), .040, .022, 18); c.tube("P_Can", (0, 0, .215), (0, 0, .225), .030, .030, 18)
@@ -338,6 +365,34 @@ def worn(go):
         c.sheet("P_Brim", [[at + V((math.sin(a) * rx * (1 - .10 * (z > 1.79) * max(0, math.cos(4 * a + math.pi)) ** 2), -math.cos(a) * ry * (1 - .10 * (z > 1.79) * max(0, math.cos(4 * a + math.pi)) ** 2), z)) for a in np.linspace(-math.pi, math.pi, 33)] for z, rx, ry in L][::-1], .004); c.ball("P_Brim", (0, .012, 1.909), (.022, .026, .008), 12)
         c.sheet("P_Brim", [[at + V((math.sin(a) * rx, -math.cos(a) * ry, z + (rx > .13) * ((rx - .10) * .20 * math.sin(a) ** 2 - (ry - .12) * .16 * math.cos(a) ** 2))) for a in np.linspace(-math.pi, math.pi, 41)] for z, rx, ry in ((1.734, .098, .120), (1.727, .150, .172), (1.728, .205, .225), (1.733, .245, .258))][::-1], .013); c.pipe("P_BrimBand", [at + V((math.sin(a) * .245, -math.cos(a) * .258, 1.727 + .029 * math.sin(a) ** 2 - .022 * math.cos(a) ** 2)) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)], .009, 6, True)  # curled up at the sides and thick at its edge: seen from the front a flat one is a line
         c.sheet("P_BrimBand", [[at + V((math.sin(a) * .1035, -math.cos(a) * .1255, z)) for a in np.linspace(-math.pi, math.pi, 33)] for z in (1.756, 1.732)], .003); c.pipe("P_Strap", [(.088, .0, 1.73), (.078, -.028, 1.64), (.044, -.062, 1.566), (0, -.074, 1.552), (-.044, -.062, 1.566), (-.078, -.028, 1.64), (-.088, 0, 1.73)], .004, 6); piece("SM_P_Brim", *c.done("p"))
+    if go("SM_P_LadyHat"):  # Mrs. Pell: a hat from before the war, wider than her shoulders, with a ribbon, roses and a feather
+        c = Clay(); at = V((0, .016, 0)); turn = np.linspace(-math.pi, math.pi, 41)
+        c.sheet("Ch_FeltDark", [[at + V((math.sin(a) * rx, -math.cos(a) * ry, z)) for a in turn] for z, rx, ry in ((1.742, .108, .128), (1.790, .112, .130), (1.836, .106, .122), (1.858, .078, .092), (1.862, .010, .012))][::-1], .004); c.ball("Ch_FeltDark", (0, .016, 1.860), (.020, .024, .004), 12)
+        edge = lambda a, k: .016 * k * math.sin(2 * a + .7) + .020 * k * math.cos(a - .5)
+        c.sheet("Ch_FeltDark", [[at + V((math.sin(a) * rx, -math.cos(a) * ry, z + edge(a, k))) for a in turn] for z, rx, ry, k in ((1.746, .104, .124, 0), (1.742, .160, .180, .4), (1.738, .225, .240, .8), (1.730, .285, .295, 1))][::-1], .008); c.pipe("Ch_FeltDark", [at + V((math.sin(a) * .285, -math.cos(a) * .295, 1.727 + edge(a, 1))) for a in np.linspace(0, 2 * math.pi, 48, endpoint=False)], .0068, 6, True)
+        c.sheet("Ch_RibbonRed", [[at + V((math.sin(a) * .1155, -math.cos(a) * .1345, z)) for a in turn] for z in (1.784, 1.750)], .003)
+        for x, y, z, r, n in ((-.105, -.070, 1.776, .034, "M_CoralDark"), (-.128, -.020, 1.772, .028, "G_RedDeep"), (-.078, -.112, 1.770, .026, "G_RedDeep")):  # roses on her right side
+            c.ball(n, (x, y, z), (r, r, r * .8), 12); [c.ball(n, (x + r * .62 * math.cos(a), y + r * .62 * math.sin(a), z - .004), (r * .55, r * .55, r * .5), 8) for a in np.linspace(0, 2 * math.pi, 6, endpoint=False)]
+        quill = [V((-.110, .010, 1.782)), V((-.150, .080, 1.850)), V((-.150, .170, 1.880)), V((-.120, .270, 1.862)), V((-.085, .340, 1.820))]; c.pipe("Ch_FeltDark", quill, .0026, 5)
+        for k in range(60):
+            t = k / 60 * 3.999; i = int(t); p = quill[i].lerp(quill[i + 1], t - i); d = (quill[i + 1] - quill[i]).normalized(); w = .052 * math.sin(math.pi * min(1, .15 + k / 64)) + .008
+            for s in (-1, 1): u = (d * .7 + V((s * .7, 0, -.15))).normalized(); c.tube("M_CoralDark", p, p + u * w, .0042, .0008, 4)
+        piece("SM_P_LadyHat", *c.done("p"))
+    if go("SM_P_Tape"):  # Otto: a tape measure round his neck, both ends hang over the jacket
+        c = Clay()
+        for s, low in ((-1, 1.02), (1, .93)):
+            line = [(0, .098, 1.512), (s * .060, .085, 1.514), (s * .098, .030, 1.520), (s * .100, -.030, 1.495)] + [tuple(shell(tree, z, D(s * a), .012)) for z, a in ((1.44, 40), (1.36, 33), (1.26, 28), (1.16, 25), (1.08, 25), (low, 26))]
+            out = [V((0, 1, .5)), V((s * .5, .8, .5)), V((s, .1, .4)), V((s * .7, -.6, .4))] + [V((s * .45, -.9, 0))] * 6; L = [V(p) for p in line]; rail = []
+            for i, p in enumerate(L):
+                d = (L[min(i + 1, len(L) - 1)] - L[max(i - 1, 0)]).normalized(); w = d.cross(out[i].normalized()).normalized() * .0105; rail.append((p - w, p + w))
+            g = [[q + out[i].normalized() * .002 for q in rail[i]] for i in range(len(L))]
+            for i in range(len(L) - 1):
+                a, b, e, f = (c.bm.verts.new(q) for q in (*g[i], *g[i + 1][::-1])); c.bm.faces.new((a, b, e, f)); a, b, e, f = (c.bm.verts.new(q) for q in (*[q - out[j].normalized() * .002 for j, q in ((i, g[i][1]), (i, g[i][0]))], *[q - out[i + 1].normalized() * .002 for q in g[i + 1]])); c.bm.faces.new((a, b, e, f))
+            c.add("P_Stripe", None); n = 0
+            for i in range(3, len(L) - 1):
+                for t in np.arange(0, 1, .025 / (L[i + 1] - L[i]).length): p = L[i].lerp(L[i + 1], t) + out[i].normalized() * .0055; w = (rail[i][1] - rail[i][0]) * (.5 if n % 4 == 0 else .28); q = rail[i][0].lerp(rail[i + 1][0], t) + out[i].normalized() * .0055; c.tube("P_Ink", q, q + w, .0011, None, 4); n += 1
+            c.box("G_Brass", L[-1] + out[-1].normalized() * .002, (.024, .006, .012))
+        piece("SM_P_Tape", *c.done("p"))
     if go("SM_P_Case"):  # and the long leather case of his rifle across the back, from the hip to above the other shoulder
         c = Clay(); y = shell(tree, 1.25, math.pi, .0).y + .060; A, B = V((-.30, y, .74)), V((.30, y, 1.80)); u = (B - A).normalized(); q = u.to_track_quat("Z", "Y").to_matrix(); L = (B - A).length
         c.tube("P_Case", A, A + u * L * .42, .072, .066, 16); c.tube("P_Case", A + u * L * .42, B, .066, .042, 16); c.ball("P_Case", A, .072, 16); c.ball("P_Case", B, .042, 14); [c.tube("P_BrimBand", A + u * L * k, A + u * (L * k + .03), .074 - .024 * max(0, k - .3), None, 16) for k in (.06, .40, .78)]
@@ -349,11 +404,12 @@ def worn(go):
         b = shell(t, 1.085, math.pi, .022)
         for s in (-1, 1): c.pipe("P_White", [b, b + V((s * .05, .012, .035)), b + V((s * .085, .010, .012)), b + V((s * .05, .010, -.020)), b], .0085, 6); c.pipe("P_White", [b, b + V((s * .020, .012, -.09)), b + V((s * .035, .020, -.20))], .0085, 6)
         piece("SM_P_Apron", *c.done("p"))
-    for name, top, band, tall, wide in (("SM_P_Cap", "P_Cap", "P_CapBand", 1., 1.), ("SM_P_CapDark", "P_CapDark", "P_CapPeak", 1.16, 1.04)):  # telephone man: a soft cap with eight seams, a button and a short peak. Night watchman: the same in black with a peak that shines
+    for name, top, band, tall, wide in (("SM_P_Cap", "P_Cap", "P_CapBand", 1., 1.), ("SM_P_CapDark", "P_CapDark", "P_CapPeak", 1.16, 1.04), ("SM_P_CapSea", "P_CapDark", "P_CapPeak", .94, 1.13)):  # telephone man: a soft cap with eight seams, a button and a short peak. Night watchman: the same in black with a peak that shines
         if not go(name): continue
         c = Clay(); at = V((0, .012, 0)); up = lambda z: 1.728 + (z - 1.728) * tall; ring = lambda rx, ry, z, lean=0.: [at + V((math.sin(a) * rx * (1 - .03 * max(0, math.cos(8 * a)) ** 6), -math.cos(a) * ry * (1 - .03 * max(0, math.cos(8 * a)) ** 6), up(z) + lean * math.cos(a))) for a in np.linspace(-math.pi, math.pi, 65)]
         c.sheet(top, [ring(.099, .121, 1.728), ring(.103, .125, 1.752), ring(.114 * wide, .137 * wide, 1.776, -.006), ring(.113 * wide, .136 * wide, 1.795, -.010), ring(.092, .112, 1.815, -.012), ring(.052, .064, 1.826, -.010), ring(.010, .012, 1.829, -.008)][::-1], .004); c.ball(band, (0, .010, up(1.832)), (.010, .010, .005), 10)
         c.sheet(band, [ring(.1010, .1230, 1.750), ring(.0998, .1218, 1.726)], .003)
+        if name == "SM_P_CapSea": c.ball("G_Brass", (0, -.118, 1.752), (.015, .005, .012), 10); c.pipe("G_Brass", [at + V((math.sin(a) * .103, -math.cos(a) * .126, 1.737)) for a in np.linspace(-1.1, 1.1, 21)], .0032, 6)  # the captain: lower and wider, a badge, a cord of brass over the peak
         peak = lambda k: [at + V((math.sin(a) * (.100 + .012 * k), -math.cos(a) * (.122 + .062 * k * max(0, math.cos(a * 1.35)) ** .6), 1.733 - .020 * k - .012 * math.sin(a) ** 2)) for a in np.linspace(-1.12, 1.12, 25)]
         c.sheet(band, [peak(k) for k in (0, .35, .7, 1)][::-1], .005); piece(name, *c.done("p"))
     if go("SM_P_Flat"):  # his second coat: a flat tweed cap, drawn forward over a small peak
@@ -493,6 +549,9 @@ def rows():
                      {**him, **coat((.60, .58, .53), None, .92), "Ch_Trouser": black, "Ch_TieRed": (.55, .54, .50), "Ch_TieDark": (.55, .54, .50), "Ch_Glove": (.56, .54, .50)},
                      {**him, **coat(navy), "Ch_Glove": black},
                      {**him, **coat((.230, .165, .090), None, .7), "Ch_Trouser": (.050, .046, .042), "Ch_TieRed": (.020, .045, .060), "Ch_TieDark": (.020, .045, .060)}]
+    R["Buyers"] = [{**of("pale", 2), **coat((.085, .022, .050), (.03, .008, .02), .6), "Ch_Lipstick": lips[1], "Ch_RibbonRed": (.03, .008, .02), "Ch_Stocking": (.05, .045, .045), "Ch_Glove": (.030, .010, .020)},  # Mrs. Pell, Captain Rourke, Otto
+                   {**of("ruddy", 2), **coat((.011, .016, .030), None, .8), "Ch_Trouser": (.030, .028, .026), "Ch_Shirt": (.020, .024, .034), "Ch_TieRed": (.020, .024, .034), "Ch_TieDark": (.020, .024, .034), "Ch_Glove": SKIN["ruddy"][0]},
+                   {**of("olive", 0), **coat((.085, .020, .026), None, .6), "Ch_Trouser": (.022, .020, .022), "Ch_TieRed": (.30, .17, .03), "Ch_TieDark": (.30, .17, .03), "Ch_Glove": SKIN["olive"][0]}]
     return R
 
 

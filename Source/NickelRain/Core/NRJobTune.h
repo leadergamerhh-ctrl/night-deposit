@@ -22,7 +22,7 @@ struct JobTune {
 	// safe, bags, pay
 	float DrillPlace = 4.f, DrillTime = 240.f, SafePlate = 1.06f, FixTime = 5.f; int Jams = 2; // SafePlate: so many times longer when the shop has put a plate on the safe
 	float SmashTime = 0.6f, BagTime = 2.f, LoadReach = 3.2f; int BagsNeeded = 3;
-	int BagPay[5] = {0, 900, 1300, 380, 280}; float PayScale = 1.f, NoPage = 0.5f, WavePay = 1000.f, WavePayMost = 3.f, CivPenalty = 0.25f, LeftPenalty = 0.1f; float LateEach = 12.f; // WavePay: danger money in dollars, times PayScale, for every wave he has beaten back, for at most WavePayMost of them. LateEach: for every wave he has beaten back the second police car comes so many seconds later on the way home
+	int BagPay[5] = {0, 900, 1300, 380, 280}; float PayScale = 1.f, NoPage = 0.5f, WavePay = 1000.f, WavePayMost = 3.f, QuietPay = 1000.f, CivPenalty = 0.25f, LeftPenalty = 0.1f; float LateEach = 12.f; // QuietPay: what silence is worth, times PayScale, for a job nobody heard from the first step to the garage, with the page. WavePay: danger money in dollars, times PayScale, for every wave he has beaten back, for at most WavePayMost of them. LateEach: for every wave he has beaten back the second police car comes so many seconds later on the way home
 	// car
 	float CarAfter = 100.f, CarWait = 8.f, CallAt = 0.5f; // CallAt: how far the drill is when Augie calls
 	// police clock
@@ -55,7 +55,18 @@ struct JobTune {
 		if (H == EHardness::Hard) { T.DrillTime = 250.f; T.LoudHead = 6.f; T.Jams = 3; T.WaveBase = 14; T.CarAfter = 108.f; T.CopDamage = 0.91f; T.CopHealth = 1.f; T.FirstExtra = 14; T.CopError = 0.85f; T.CopReact = 0.85f; T.LiveShooters = 6; T.PayScale = 1.5f; T.NoPage = 0.4f; T.CivInside = 4; T.CivStreet = 5; T.SpawnGap = 2.f; T.Specials = 2; T.MateDamage = 0.52f; T.Assault = 55.f; T.FirstWave = 44.f; T.LastWait = 0.f; T.Pause = 17.f; T.WaveFirst = 0.7f; T.WaveRise = 0.14f; }
 		return T;
 	}
-	static JobTune ForRank(EHardness H, int Rank) { (void)Rank; return For(H); } // BOTS: the police grow with his name. Rank 0: none, as For
+	// ---- the police grow with him (phase 4, step 2) ----
+	// Easy, normal and hard above are made for a man with a long gun and a revolver. Who has less meets easier policemen, who has more meets better ones; his name adds a little. Each thing he buys is worth more than what it brings against him; a better drill, quiet soles and ropes bring nothing against him.
+	// Begin: how hard they hit a man with the revolver alone, times CopDamage. Full: so many times as hard again at Force 1 (everything there is comes to 0.77). Name: for each rank above the first
+	static constexpr float Begin[3] = {0.80f, 1.02f, 0.92f}, Full[3] = {1.85f, 2.15f, 2.7f}, Name = 0.005f;
+	static constexpr float TrickForce[8] = {0.f, 0.10f, 0.06f, 0.01f, 0.01f, 0.f, 0.03f, 0.10f}, VestForce[4] = {0.f, 0.06f, 0.10f, 0.15f}, SecondForce = 0.07f, LongForce = 0.06f, PartForce = 0.013f, SkillForce = 0.008f; // ETrick by bits, EVest, a second gun, a gun for two hands, each piece on them, each step of a partner's skill
+	template <class Setup> static float Force(const Setup& S) { // 0: the revolver alone, about 0.77: everything there is
+		const bool bTwo = S.Gun2 != S.Gun; float F = bTwo ? SecondForce : 0.f; if (S.Gun != EGun::Alderman && S.Gun != EGun::Sparrow && S.Gun != EGun::Courier) F += LongForce; for (int G = 0; G < (bTwo ? 2 : 1); ++G) for (int K : S.Fits[G].Kind) F += K ? PartForce : 0.f;
+		for (int K = 0; K < 8; ++K) if (S.Tricks >> K & 1u) F += TrickForce[K]; for (int K = 0; K < 3; ++K) F += SkillForce * float(S.Skill[K]); return std::min(1.f, F + VestForce[int(S.Vest) & 3]);
+	}
+	template <class Setup> static JobTune ForSetup(const Setup& S) { // what a job runs with. Rank 0: as For, for tests and the plain room
+		JobTune T = For(S.Level); if (S.Rank > 0) T.CopDamage *= Begin[int(S.Level)] * (1.f + (Full[int(S.Level)] - 1.f) * Force(S)) * (1.f + Name * float(S.Rank - 1)); return T;
+	}
 };
 
 } // namespace nr

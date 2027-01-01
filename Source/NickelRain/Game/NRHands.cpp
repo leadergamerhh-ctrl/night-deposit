@@ -69,7 +69,7 @@ UStaticMesh* ANRHands::Mesh(const char* Name)
 {
 	const FName Key(UTF8_TO_TCHAR(Name));
 	if (const TObjectPtr<UStaticMesh>* Known = Meshes.Find(Key)) return ToRawPtr(*Known);
-	UStaticMesh* M = NRPlace::Model(UTF8_TO_TCHAR(Name), TEXT("Hands")); // tells the log once when it is missing
+	UStaticMesh* M = NRPlace::Model(UTF8_TO_TCHAR(Name), !std::strncmp(Name, "SM_Spy_", 7) || !std::strncmp(Name, "SM_Dog_", 7) ? TEXT("Town") : TEXT("Hands")); // tells the log once when it is missing
 	Meshes.Add(Key, M);
 	return M;
 }
@@ -227,7 +227,8 @@ void ANRHands::Show(const nrg::Moment& M)
 		if (Parts && Parts->Fx) Parts->Fx->Burst(FName(UTF8_TO_TCHAR(Kind)), NRPlace::At(float(At.X), float(At.Y), float(At.Z)), FVector(0, 0, 1), float(Much));
 	});
 	ShowLens(M);
-	if (!ShowBench(M)) ShowHands(M);
+	W->bHeld = StepHeld(M);
+	if (!ShowBench(M)) { ShowHands(M); ShowHeld(); }
 	ShowThings(M);
 	ShowCord(M);
 	ShowMirror(M);
@@ -276,8 +277,8 @@ void ANRHands::ShowHands(const nrg::Moment& M)
 	W->bMask = bMask;
 	const bool bArms = bSeen && W->bArms;
 	if (bArms) ShowArms();
-	if (bArms != Arms->IsVisible()) Arms->SetVisibility(bArms);
-	if (bSeen != Shine->IsVisible()) Shine->SetVisibility(bSeen);
+	if (bArms != Arms->IsVisible() && !W->bHeld) Arms->SetVisibility(bArms);
+	if (bSeen != Shine->IsVisible() && !W->bHeld) Shine->SetVisibility(bSeen);
 }
 
 void ANRHands::ShowArms() { Borrow(nrp::Borrowed); PutArms({W->Now.R.A, W->Now.R.Root}); }

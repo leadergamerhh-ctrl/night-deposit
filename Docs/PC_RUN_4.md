@@ -1493,7 +1493,7 @@ Checks on the normal map at 15:22: build and import passed, 16 tests: 15 clean, 
 
 Seen in the game on the trial map (`NR_STEP3=1`) with the tester commands. In the normal game the dog, the booth and the boards do not show yet, looked at again at 2 h.
 
-**The dog, `nr.Dog 0..5`** (`Art/dog.py`, `Game/NRTownDog.cpp`). He lies, lifts his head, stands, barks, eats the sausage, sleeps. All six seen by day and at 23 h. He walks back to his blanket before he lies down. The chain hangs from a ring in the wall at (74.99, -43.4). Without a number he goes by distance: under 8 m he lifts his head, under 3.4 m he stands. **30.8 ms** while he barks by day.
+**The dog, `nr.Dog 0..5`** (`Art/dog.py`, `Game/NRTownDog.cpp`). He lies, lifts his head, stands, barks, eats the sausage, sleeps. All six seen by day and at 23 h. He walks back to his blanket before he lies down. The chain hangs from a ring in the wall (first at (74.99, -43.4), since 16:50 beside the gate, see below). Without a number he goes by distance: under 8 m he lifts his head, under 3.4 m he stands. **30.8 ms** while he barks by day.
 
 **The ticket box, `nr.Box 0..2 [people who wait 0..3] [1: money gone]`** (`Art/ticketbox.py`). A booth in the mouth of the lobby. The cashier sells, looks up when he stands before her, or counts at the shelf with her back to the street. Seen: all three, the queue of three, the board with 8 PM and 10 PM, the money gone. **30.1 ms** before the glass. The old painted ticket window beside it is shut with a blind.
 
@@ -1508,13 +1508,119 @@ Repaired after looking: the booth was far too bright, one saw the lit magazines 
 - **The newsman still stands there at 2 h.** The joined rules let the stand be robbed until 5 (`CityClock::MayRob`), so the picture keeps him, in a dark stand. `NewsmanThere` in `Core/NRStores.h` (until 1) is not used anywhere yet. When it is, `NewsOpen` in `Game/NRPeopleRooms.h` has to ask it; then the boards come by themselves.
 - Times of the cashier (18 to 24) and her counting stand in `Game/NRTownStores.h` (`BoxDoes`, `BoxWaits`) until the rules say them. Her booth makes the lobby narrower: a solid box x 13.1 to 14.3, y -0.36 to 0.86.
 
-**Not done, not seen:** the sausage in his left hand. The dog makes no sound. The till drawer stands open behind the till, from the street one sees little of it. The cashier counting and the queue coming by the clock, and the newsman on the square serving somebody, are written but were not watched.
+**Not done, not seen:** the dog makes no sound. The till drawer stands open behind the till, from the street one sees little of it. The cashier counting and the queue coming by the clock, and the newsman on the square serving somebody, are written but were not watched.
 
 Checks on the normal map at 15:57: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
 
-## Where I stopped (2027-01-01, 16:00 Eastern)
+## Step 3, points 6 and 7, and the rest of 3: the camera, the tap, the sausage (2027-01-01, 16:00 to 16:35)
 
-Points 4 and 5 of step 3 are done, of point 3 the sausage in the hand is missing. **Next:** that, then point 6, the camera; then the small jail of step 4. "Step 2 is joined" goes before all of it when it comes.
+![The sausage in his left hand, the camera in both hands, the view through the finder with the finished photo, the clips go on the line](pc_pictures/s68_camera_tap.jpg)
+
+Seen in the game with the tester commands. Nothing of it shows in the normal game unless a tester asks for it; looked at again on the normal map.
+
+**The camera, `nr.Camera 0..6 [ring 0..1] [pictures left]`** (`Art/pocketcam.py`, `Game/NRHandsHeld.*`). In both hands, at the eye, it takes a picture, he turns the film. At the eye one sees a 4:3 frame with soft corners, the ring that fills, the pictures left. Seen by day and at 22 h.
+
+**The photo is real**: what stands before him is drawn once more, 256 x 192, grey, and comes up as a card at the lower right. Drawn in every frame, which never happens in play, it costs +0.2 and +1.1 ms by day, +1.1 and +2.5 ms at night. So it stays real.
+
+**The telephone tap** (`Art/phonetap.py`). On both walls of `TapSpots` a pipe, the open box of the line and an empty hook. `nr.Tap 0..2`: nowhere, behind Moreau's, behind the bank. `nr.TapWork [0..1]`: five seconds with both hands, the box goes up, the right hand sets two clips. `nr.Listen 1`: in the booth at (8.9, -3.9) he takes the receiver, the hook of the telephone is then empty. **30.3 ms** at the wall, **30.3 ms** in the booth.
+
+**The sausage, `nr.Sausage 1`**: in butcher paper in his left hand.
+
+All of these only show unmasked, on foot and without a gun.
+
+Repaired after looking: the lens looked the wrong way, one hardly saw the hands on the camera, the corners of the finder were wrong, the photo was first too dark and then white, map signs lay over the card, the sausage looked like a lipstick and then stood on its head, his right hand closed beside the clips, the receiver was held too low.
+
+**For the Creative engineer:** one thing feeds all of it, `nrh::Pocket_` in `Game/NRHandsHeld.h`.
+
+| From `SpyShow` | To `Pocket_` |
+|---|---|
+| `Camera` | `Want` (0 away, 1 in hands, 2 at the eye) |
+| `Film`, `Ring` | `Left`, `Ring` |
+| a picture is taken | `Snap()` |
+| the film is turned | `Wind()` |
+| `Tap` (part of the 5 s) | `Work` with `bStill = true`, below 0 when he stops |
+| where the tap hangs | `TapAt` (0, 1, 2) |
+| `Talk`, he listens | `bListen` |
+
+**Not done, not seen:** no sounds for shutter, film, clips or receiver. The tap at the second wall was not photographed, only its empty hook. The behaviour behind the clips was seen at a still moment and once in the running five seconds, not frame by frame. His glove at the clips is close to them, it does not pinch them exactly. By day the wet road is light like snow in the photo. The last change to the grip of the receiver was seen as a trial, not photographed again after the build.
+
+Checks on the normal map at 16:33: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
+
+## The dog at the gate, and parked cars that roll (2027-01-01, 16:40 to 16:50)
+
+- **The dog lies at `DogAt` (71.5, -36.5)**, the ring is in the wall at (73.0, -37.27), the lamp over it. Looked at by 15 h and 23 h: he lies, barks and sleeps there and nothing stands in his way. One can see him from the alley at (74.5, -33.6) and (69, -35.9). 30.8 ms while he barks. **`DogAt` can stay as it is.**
+- **Parked cars.** A taxi pushed two parked cars in a row (28.4 and 35.2 on its lane). When the gas was let go all three rolled on for 3 to 4 m, straight, and stood still. No sliding sideways, no shaking.
+
+## Step 3, point 8: the pin board (2027-01-01, 16:40 to 17:10)
+
+![The page with five pins, two facts joined by a string, the empty board with its newspaper, the board over the planning table](pc_pictures/s69_pin_board.jpg)
+
+One drawing, two places: 1.6 x 1.0 m over the planning table (`Art/pinboard.py`) and the same as a page (`Game/NRScreenBoard.h`). `nr.Board bits [which card] [-1: only the board in the garage]` uses the rules' own `nr::Notebook`.
+
+- Twelve places, photographs or lined notes each with a small drawing, five red pins, grey ones for what is known but not chosen, strokes for the nights that are left or "tonight only", a string with its name between two facts that belong together, and one line "With this: ...".
+- Empty it has a newspaper cutting about Moreau's safe and the line "Tonight as always."
+- It is drawn again only when something changes. At the table **30.1 ms**.
+- Repaired after looking: a word ran off its card, the newspaper was blank behind the cards, the board in the garage was first empty and then much too bright.
+- Seen with the normal letters and with the bigger ones (`nr.Text 1.4`). From the table one reads which cards hang there and which are pinned; the small print needs the page. A click on a card pins it or takes it down; that was not tried by hand. **Not looked at in 1280 x 720, and the darker paint was not photographed again.**
+
+**For the Creative engineer:** `BoardShow::Of(Notebook, night)` fills it, `Pins.Under(mouse)` says which card, `Board.Pick` is the one that is marked; the rules decide whether it may be pinned. E at the table opens it. Until then it only shows on the trial map (`NR_STEP3=1`) and with the command.
+
+## Step 5, point 1: the gray house of the bank (2027-01-01, 17:00 to 17:06)
+
+![Stairs, the view over the rail, behind the counter, the two corridors that look the same, the roof](pc_pictures/s70_gray_bank.jpg)
+
+Built from your drawing and section 15: 511 plain boxes, `Content/Python/nr_rope_gray.py`, map `/Game/NickelRain/Trial/L_RopeGray`, no part of the game. Walked from the cellar to the roof and back down one floor. **How:** the walking man of version 1, set to 0.54 m wide, eye at 1.62 and 0.98 m, led by a script. The rules did not run there, nobody had a bag in the hand, and the others were dolls that stand still.
+
+**1. Are stairs of 2.5 m wide enough? Yes, but only just.**
+- A lane is 1.25 m, less a 5 cm rail: 1.20 m. With a doll 0.54 m wide at the wall the man of 0.54 m gets past, 12 cm are left. Tried on both stairs.
+- With 0.68 m instead of 0.54 he is stuck, on both. So **a bag must not make anybody wider on stairs**, and whoever comes the other way must walk or stand at the wall. In the middle of the lane he shuts it.
+- If that cannot be promised: 2.8 m instead of 2.5.
+
+**2. Is the rail right at 1.0 m? Yes, keep it.** Tried at 0.9, 1.0 and 1.1.
+- Standing one sees the whole hall but for the 3 m just below. At 1.1 a man in the middle of the hall is gone, at 0.9 one sees him to the chest, at 1.0 his head.
+- Crouched (eye 0.98) one sees nothing of the hall, only the tall windows, and from the hall nobody sees him. It is cover like the counter.
+
+**3. Does one always know where one is? No: not in the two corridors at the back stairs.** Ground floor and upper floor give the same picture: the same doors, the same cupboard at the end. Hall, gallery, cellar and roof are clear at once. I can paint a big floor number on each landing and give each floor its own colour up to the hip. It would help if one of the two corridors had its first door on the other side.
+
+**What else shows only when one walks it**
+- **A hole is missing upstairs at the west stairs.** Over the lane that goes up, the plan has floor (u 0.35 to 1.6, w 7.45 to 11.65). Then only 1.4 m are left over the landing and he hits his head. I left it open, with a rail at w 7.45. In the tables: nobody can walk there.
+- **Behind the counter** the way between counter and desks is 1.6 m, good to move in. But from the door at the east end one man shoots down its whole length, and of the three desks only the last is high enough to hide behind. Please raise the middle one (u 5.2 to 6.6) to 1.1 as well.
+- **Gallery:** beside the two cupboards 1.0 m is left, so two men do not pass there.
+- **Cellar corridor:** 1.4 m, no trouble. From its door one sees the thick wall and the buttress, not the vault; the door of the vault comes as a surprise four steps later. I would keep that.
+- **Under the west stairs in the cellar** is a dark corner, 1.25 m wide and 4.2 m deep. It is a hiding place by itself, or it must be walled up.
+
+Checks on the normal map at 17:12, with the dog and the board: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
+
+## Step 3, points 10 to 12: doubt, hot streets, three buyers (2027-01-01, 17:15 to 17:50)
+
+![A man turns his head, his body, then steps; an officer with a hand at the belt](pc_pictures/s71_doubt.jpg)
+![Shutters half down, two officers together, the squad car at the curb, the strokes on the map](pc_pictures/s72_hot_street.jpg)
+![Mrs. Pell waits and looks through her glass, Captain Rourke, Otto](pc_pictures/s73_buyers.jpg)
+
+| Point | Seen | How |
+|---|---|---|
+| 10 Doubt | Yes | `nr.Doubt 0` to `3`, with a `1` behind it an officer. Head, then body, then one step; the officer waits, follows and stops 2.4 m away. Half a circle at .5, full and red at 1. On the picture of stage 1 only the head has turned |
+| 11 Hot streets | Yes | `nr.Heat 4 60`, `nr.Heat 4 90`. Notices, squad car, two officers on the beat of `BeatAt`, the cafe and the newsstand half and fully shut, three shades and one to three strokes on the map. The notice shows a hat and a question mark, no face |
+| 12 Three buyers | Yes | `nr.Buyer 0` to `2`, a second number for what they do. Seen: all three waiting, looking at the piece and counting, Mrs. Pell also nodding and shaking her head |
+
+**Cost:** Canal Street at 15 h from the curb by the shop, 31.4 ms calm and 30.3 ms hot: no difference that counts. The buyers and the doubting man are one body each; not measured.
+
+**Three weakest things, repaired and looked at again:** the fur looked like a cactus and the notes were white; the captain wore a stovepipe; Otto stood in the dark, because the lamps of the city are off by day. Now he has a lamp of his own while he is there.
+
+**Not seen:** the ticket box half shut (on this map its blind is down already), the second newsstand on the square, a hot street at night, Rourke at his real hours in the dark, hands up before a gun. One more officer of the usual ones stood with the two in one picture, so it was three there.
+
+**For the Creative engineer**
+- People, screen and town read `nrt::Doubted` and `nrt::Hot` in `Game/NRTownCity.h`. Please fill them from `nr::Doubts` and `nr::HotStreets` and set `bHot`; then the tester commands are no longer needed.
+- Mrs. Pell sits at (69.50, -25.12) and looks to +x. Your place for him, (69.54, -24.2), is beside her end of the bench. Better (70.7, -25.1), in front of her.
+- Otto's door is at x 13.42 and his rack at 12.15, because a stack of crates stands at 14.4.
+- The squad car and the shutters have no boxes in the rules: one walks through them.
+- Stage door, rack and the buyers by the clock come with the map of step 3. On today's map only the tester sees the buyers.
+
+Checks at 17:49 on the normal map: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
+
+## Where I stopped (2027-01-01, 17:50 Eastern)
+
+Points 1 to 8 and 10 to 12 of step 3 and the gray house of step 5 are done; of point 9 the hooks of the mask wall are open. **Next:** points 13 to 16 of step 3, then the small jail of step 4. "Step 2 is joined" goes before all of it when it comes.
 
 ## Still open
 

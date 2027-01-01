@@ -1,7 +1,10 @@
 // The test driver of drive_sim, and the man on the run of hunt_sim and job_sim.
 #pragma once
 #include "NRDrive.h"
+#include <cstdlib>
 using namespace nr;
+
+inline uint32_t OwnParts() { static const uint32_t Bits = [] { const char* E = std::getenv("CAR"); return E ? uint32_t(std::atoi(E)) & 15u : 0u; }(); return Bits; } // CAR=15: the same chases with parts on his car, bits of ECarPart
 
 // A driver who looks, decides a few times each second and is not perfect. Skill 0 is new to it, 1 is decent, 2 knows the streets.
 class Driver {

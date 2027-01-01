@@ -11,6 +11,7 @@
 #pragma warning(push)
 #pragma warning(disable : 4244 4267 4305 4456 4457 4458 4459 4701 4703 4996)
 #endif
+#include "Trial/NRTrialRules.h"
 #include "Core/NRSave.h"
 #if defined(_MSC_VER)
 #pragma warning(pop)
@@ -27,7 +28,7 @@ namespace nrg {
 // What the city knows about the crew. It outlives the jobs and is what the save file keeps.
 class Memory {
 public:
-	static constexpr int Shop = 0, OwnerId = 90, Line = 1;
+	static constexpr int Shop = 0, OwnerId = 90, Line = 1, Long = 1000; // Long: the old form of the save counts nights one by one and holds 64; from night 61 on it is one number above this
 	Memory() { Settle(); }
 	void Forget() { City = nr::GossipNet(); Night_ = 0; Settle(); }
 	int Counters() { Settle(); int M = 0; for (nr::ECounter C : City.Counters(Shop)) M |= 1 << int(C); return M; } // how the shop has prepared, bits of nr::ECounter
@@ -35,9 +36,9 @@ public:
 	int Night() const { return Night_; }
 	void Rest(int Nights) { Settle(); City.PassTime(24.f * float(Nights)); Night_ += Nights; }
 	int Finish(nr::Job& J) { Settle(); const int Seen = J.SpreadWord(City, Shop, Night_, OwnerId, Line); ++Night_; return Seen; } // once after a job: the survivors talk. Bits of nr::EFact
-	std::string Save(int Cash) const { nr::SaveGame S; S.Cash = Cash; for (int K = 0; K < std::min(Night_, 60); ++K) S.VaultsRobbed.insert(K); for (const auto& P : City.All()) if (!P.second.Knows.empty()) S.Memory[P.first] = P.second.Knows; return nr::WriteSave(S); }
+	std::string Save(int Cash) const { nr::SaveGame S; S.Cash = Cash; if (Night_ > 60) S.VaultsRobbed.insert(Long + Night_); else for (int K = 0; K < Night_; ++K) S.VaultsRobbed.insert(K); for (const auto& P : City.All()) if (!P.second.Knows.empty()) S.Memory[P.first] = P.second.Knows; return nr::WriteSave(S); }
 	int Load(const std::string& Text) { // the cash, or -1 when the text is damaged; then nothing changes
-		nr::SaveGame S; if (!nr::ReadSave(Text, S)) return -1; City = nr::GossipNet(); Settle(); Night_ = int(S.VaultsRobbed.size());
+		nr::SaveGame S; if (!nr::ReadSave(Text, S)) return -1; City = nr::GossipNet(); Settle(); Night_ = !S.VaultsRobbed.empty() && *S.VaultsRobbed.rbegin() > Long ? *S.VaultsRobbed.rbegin() - Long : int(S.VaultsRobbed.size());
 		for (const auto& P : S.Memory) { if (!City.Find(P.first)) { City.Add(P.first, Shop, Line); City.Silence(P.first); } City.Find(P.first)->Knows = P.second; } return S.Cash;
 	}
 	int Alarmed(nr::Job& J) { Settle(); return J.SpreadWord(City, Shop, Night_, OwnerId, Line); } // by day somebody was thrown out of the shop: they talk, but no night has passed
@@ -55,6 +56,7 @@ struct Plan { // how a world begins
 	bool bGray = false;            // the plain test room
 	bool bVisit = false;           // by day, as a customer
 	bool bLoud = false;            // the loud plan: nr::JobSetup::bLoudStart says what that means
+	bool bHis = false; nr::Career His; int Gun2 = -1, From = 0; // bHis: the guns, parts, vest, tricks and bonds are those of His (nr::Pack), Gun and Gun2 the two he takes. From: nr::EBeginAt. Without it a world is as it was before phase 4, step 2
 	bool bReady = false; std::set<nr::ECounter> Ready; // the same night again: the shop has prepared as it had then, not as it would now
 };
 
@@ -65,7 +67,7 @@ public:
 	void Begin(const Plan& P, Memory& City) { // nj_begin
 		using namespace nr; JobSetup S; S.Seed = P.Seed; S.Level = EHardness(std::clamp(P.Level, 0, 2)); S.Gun = GunFrom(P.Gun); S.Deploy = EDeploy(std::clamp(P.Deploy, 0, 2)); S.Tricks = P.Tricks; S.bVisit = P.bVisit; S.bLoudStart = P.bLoud; S.Counters = P.bReady ? P.Ready : City.Prepared(); float Open = P.OpenFor;
 		S.bGray = P.bGray; if (S.bGray) { S.Counters.clear(); S.bKeepStreetEmpty = true; Open = 0.f; } else for (int B : P.Bag) S.Bag.push_back(EGadget(B));
-		if (Open >= 0.f) S.OpenFor = Open;
+		if (Open >= 0.f) S.OpenFor = Open; if (P.bHis) { Pack(S, P.His, P.Gun, P.Gun2); if (!P.bLoud && !P.bVisit) S.From = EBeginAt(std::clamp(P.From, 0, 2)); }
 		KeptD.reset(); KeptJ.reset(); D.reset(); J = std::make_unique<Job>(S); bFilm = false; FilmAge = 0.f; D = std::make_unique<nr::Drive>(J->W, P.Seed + 7u, S.Level); bServes = false; D->bDispatch = false; D->bRoadblockExpected = S.Counters.count(ECounter::Roadblock) > 0;
 		if (const World::Place* H = J->W.Find("hideout")) { D->Hideout = H->At; D->HideoutFace = H->Face; }
 		bRoam = S.bGray; bChase = false; HeldFor = BangIn = 0.f; In = {}; Was = Taps = 0; Wheel_ = {};
@@ -73,6 +75,10 @@ public:
 		Rest = 0.f; Steps = 0; Heard.clear(); Feet.clear(); Turned_.clear(); FootWas = -1; ++Worlds; Fresh(); Own(EOwn::Begin); StageWas = J->Stage;
 	}
 	void Roam(bool bOn, float X, float Y, float Yaw) { bRoam = J->bFree = bOn; D->bDispatch = bRoam && !J->W.bGray; HeldFor = 0.f; if (bRoam) { J->HandOver(); J->CrewHome(); Put({X, Y}, Yaw); D->SetFoot(J->Me.At, nr::Heading(Yaw), 0.f, false, false); } Fresh(); } // walking about without a job
+	// The lane at home and another gun in the hand, both of the rules. In the lane nobody in the street hears a shot
+	bool Chased() const { return bChase; } // the getaway has begun in this job
+	bool InLane() const { return J && J->Lane.bOn; } void OpenLane(int Gun, const nr::Fit& F) { J->OpenLane(nr::GunFrom(Gun), F); In.Yaw = J->Me.Yaw; Fresh(); } void LaneGun(int Gun, const nr::Fit& F) { J->LaneGun(nr::GunFrom(Gun), F); } void ShutLane() { if (InLane()) J->ShutLane(); }
+	bool Refit(const Plan& P) { if (!Ready() || !bRoam || J->W.bGray || InLane()) return false; nr::JobSetup S = J->Setup; nr::Pack(S, P.His, P.Gun, P.Gun2); return J->Refit(S); } // he has fitted, bought or chosen something in the free walk
 	void Place(float X, float Y, float Yaw) { Put({X, Y}, Yaw); Fresh(); }  // the front door when the job begins loud
 	bool Ready() const { return J && D; }
 	void Visit(const Plan& P, Memory& City) { auto OldJ = std::move(J); auto OldD = std::move(D); Begin(P, City); KeptJ = std::move(OldJ); KeptD = std::move(OldD); } // he steps into the shop by day. The street outside waits with his car in it
@@ -142,7 +148,7 @@ private:
 	void Walk(float Dt) {
 		using namespace nr; Hero& M = J->Me; if (D->Leaving > 0.f) { M.At = M.Last = D->Me.At; M.Z = J->W.Floor(M.At, 0.3f); }
 		const bool bWas = M.bMasked; M.bInCar = false; const size_t Old = J->Cues.size(); if (D->Trail.Hidden()) { In.MoveX = In.MoveY = 0.f; In.Buttons &= BtnUse; } J->Input(In); J->OnFoot(Dt); if (D->Trail.Hidden()) M.At = M.Last = D->Me.At; if (M.bMasked != bWas) D->MaskChanged(M.bMasked);
-		for (size_t K = Old; K < J->Cues.size(); ++K) if (const JobCue& C = J->Cues[K]; C.What == EJobCue::Shot && C.Who == 0) { const Pt L = C.To - C.At; D->ShootAt(C.At, Norm(L), Len(L), J->Gun().Body, true); if (BangIn <= 0.f) { D->Gunshot(C.At, true); BangIn = 0.1f; } }
+		for (size_t K = Old; K < J->Cues.size(); ++K) if (const JobCue& C = J->Cues[K]; C.What == EJobCue::Shot && C.Who == 0 && !J->Lane.bOn) { const Pt L = C.To - C.At; D->ShootAt(C.At, Norm(L), Len(L), J->Gun().Body, true); if (BangIn <= 0.f) { D->Gunshot(C.At, true); BangIn = 0.1f; } }
 		const bool bUse = (In.Buttons & BtnUse) != 0; D->SetFoot(M.At, Heading(M.Yaw), M.Speed, M.bMasked, M.bMasked, bUse);
 		if (bUse && M.Busy.Do == EDo::None && J->Nearby().Do == EDo::None && D->CarNear(M.At) >= 0) D->Enter(Dt); else D->Entering = 0.f;
 		J->StreetShots(*D);
@@ -211,7 +217,7 @@ private:
 		S.Cars.clear(); S.Mine = -1;
 		for (size_t K = 0; K < D->Cars.size(); ++K) {
 			const Auto& C = D->Cars[K]; if (C.bGhost || C.bGuest) continue; const bool bMe = int(K) == D->Mine; if (bMe) S.Mine = int(S.Cars.size()); CarPic P; P.Id = C.Id; P.Model = C.Model; P.By = C.By; P.X = C.At.X; P.Y = C.At.Y; P.Yaw = C.Yaw; P.Speed = C.Speed(); P.Steer = C.Steer; P.WheelTurn = C.WheelTurn; P.WheelTurnBack = C.TurnR; P.Roll = C.Roll; P.Pitch = C.Pitch; P.Heave = C.Heave; P.Front = C.ZF; P.Back = C.ZR; P.Tip = C.Tip;
-			P.Slip = C.Slip; P.FrontSlip = C.FrontSlip; P.Throttle = C.Throttle; P.Rpm = C.Rpm; P.Impact = C.Impact; P.FromX = C.ImpactFrom.X; P.FromY = C.ImpactFrom.Y; P.Braking = C.Braking; P.Health = C.Health; P.VX = C.V.X; P.VY = C.V.Y; P.Spin = C.Spin; P.Gear = C.Gear; P.Surface = C.Surface; P.Bags = C.Bags; P.bHand = C.In.bHand && C.By == EDriver::Player;
+			P.Slip = C.Slip; P.FrontSlip = C.FrontSlip; P.Throttle = C.Throttle; P.Rpm = C.Rpm; P.Impact = C.Impact; P.FromX = C.ImpactFrom.X; P.FromY = C.ImpactFrom.Y; P.Braking = C.Braking; P.Health = C.Health; P.VX = C.V.X; P.VY = C.V.Y; P.Spin = C.Spin; P.Gear = C.Gear; P.Surface = C.Surface; P.Bags = C.Bags; P.bHand = C.In.bHand && C.By == EDriver::Player; P.bOwn = nr::Drive::His(C);
 			P.Flags = (C.bLamps && C.Health > 0.f ? CarLamps : 0) | (C.bSiren ? CarSiren : 0) | (C.Health < 0.35f ? CarSmokes : 0) | (C.Health <= 0.f ? CarDead : 0) | (bMe ? CarMine : 0) | (C.Tell > 0.f ? CarTells : 0) | (C.Role == ERole::Block ? CarBlocks : 0) | (C.Mood == EMood::Duck ? CarDucks : 0); S.Cars.push_back(P);
 		}
 		if (S.Plan.Bar == float(int(EBar::Van))) { // the van that stands in the way of the crew's car: a car like the others until the street takes it over
@@ -221,7 +227,7 @@ private:
 		S.Things.clear();
 		J->EachThing([&](int Id, EThing K, Pt At, float Z, float Yaw, float V) {
 			if (K == EThing::SquadCar || K == EThing::GetawayCar) { // they drive up as things of the job. Here they are cars like all the others, with wheels that turn
-				CarPic P; P.Id = 10000 + Id; P.bJob = true; P.Model = K == EThing::SquadCar ? EAuto::Squad : EAuto::Getaway; P.X = At.X; P.Y = At.Y; P.Yaw = Yaw; P.Heave = P.Front = P.Back = -0.13f; P.Flags = CarLamps | (K == EThing::SquadCar ? CarSiren : 0);
+				CarPic P; P.Id = 10000 + Id; P.bJob = true; P.Model = K == EThing::SquadCar ? EAuto::Squad : EAuto::Getaway; P.bOwn = K == EThing::GetawayCar; P.X = At.X; P.Y = At.Y; P.Yaw = Yaw; P.Heave = P.Front = P.Back = -0.13f; P.Flags = CarLamps | (K == EThing::SquadCar ? CarSiren : 0);
 				if (Dt > 0.f) for (const CarPic& Q : (&S == &Now ? Before : Now).Cars) if (Q.Id == P.Id) { const Pt Go{At.X - Q.X, At.Y - Q.Y}; if (Len(Go) < 1.5f) { P.VX = Go.X / Dt; P.VY = Go.Y / Dt; P.Speed = Dot(Go, Ahead(Yaw)) / Dt; } }
 				float& A = Turned_[P.Id]; A = std::remainder(A + P.Speed * Dt / 0.35f, 6.2831853f); P.WheelTurn = P.WheelTurnBack = A; S.Cars.push_back(P); return;
 			}

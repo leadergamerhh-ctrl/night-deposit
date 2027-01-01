@@ -182,6 +182,28 @@ static void Boxed_() { // held by a squad car: whoever hops out and in again is 
 static void View_() { // the view behind the car opens with the speed, leans in a turn and shakes after a hit (a comment in the middle of the line once swallowed all three)
 	Bench B(true); B.Sit(EAuto::Getaway, false); for (int K = 0; K < 240; ++K) B.Go(0.f); T(B.D->Cam.Fov < 62.f); for (int K = 0; K < 900 && B.Car().Speed() < 20.f; ++K) B.Go(1.f); for (int K = 0; K < 90; ++K) B.Hold(20.f, 0.f); T(B.D->Cam.Fov > 70.f); for (int K = 0; K < 40; ++K) B.Hold(20.f, 0.5f); T(std::fabs(B.D->Cam.Roll) > 0.005f); B.Car().Impact = 6.f; B.Go(0.f); T(B.D->Cam.Shake > 0.2f);
 }
+static void Parts() { // what he buys for his own sedan: felt from the next step on, each with a price at the wheel, and on no other car
+	Bench B(true); Drive& D = *B.D; struct Feel { float To, Top, Wet, Turn, Bags, Hurt; }; const EAuto G = EAuto::Getaway;
+	const auto Wall = [&](EAuto M) { Auto& C = B.Sit(M, false, {60.f - AutoDefs[size_t(M)].Long - 4.f, 200.f}, -1.5708f, 16.f); for (int K = 0; K < 60; ++K) B.Go(0.f); return 1.f - C.Health; };
+	const auto Loaded = [&](EAuto M) { Auto& C = B.Sit(M, false); C.Bags = 8; float S = 0.f; while (C.Speed() < 40.f * Mph && S < 30.f) { B.Go(1.f); S += H; } C.Bags = 0; return S; };
+	const auto Hold = [&](EAuto M) { Auto& C = B.Sit(M, true, {-20.f, 200.f}, 0.f, 15.f); float V = 0.f, W = 0.f; for (int K = 0; K < 60 * 5; ++K) { B.Hold(15.f, 1.f); if (K > 120) { V += Len(C.V); W += std::fabs(C.Spin); } } return 2.f * V / std::max(.01f, W); };
+	const auto Try = [&](EAuto M) { return Feel{To40(B, M, false), TopSpeed(B, M), StopFrom(B, M, true, 20.f), Hold(M), Loaded(M), Wall(M)}; };
+	std::printf("\n| His sedan | 0 to 40 mph, dry | the same with 8 bags | top speed | 45 mph to a stop, wet | tightest circle at 34 mph, wet | a wall at 36 mph costs |\n|---|---|---|---|---|---|---|\n"); Feel F[6]; const uint32_t Bits[6] = {0, CarTyres, CarBoot, CarPlates, CarEngine, 15}; const char* Name[6] = {"as it is", "tyres", "boot", "plates", "engine", "all four"};
+	for (int K = 0; K < 6; ++K) { D.CarParts = Bits[K]; D.Step(); F[K] = Try(G); std::printf("| %s | %.2f s | %.2f s | %.1f mph | %.1f m | %.1f m | %.0f %% |\n", Name[K], double(F[K].To), double(F[K].Bags), double(F[K].Top / Mph), double(F[K].Wet), double(F[K].Turn), double(F[K].Hurt * 100.f)); }
+	T(F[1].Wet < F[0].Wet * .96f); T(F[1].Turn < F[0].Turn * .96f); T(F[1].Top < F[0].Top - .8f); // tyres: stops and turns better, not as fast
+	T(F[2].Bags < F[0].Bags * .97f); T(F[2].Wet > F[0].Wet); // boot: eight bags weigh less, it holds the road less
+	T(F[3].Hurt < F[0].Hurt * .8f); T(F[3].To > F[0].To * 1.02f); // plates: it takes more, it starts slower
+	T(F[4].To < F[0].To * .96f); T(F[4].Top > F[0].Top + 1.f); T(F[4].Hurt > F[0].Hurt * 1.05f); // engine
+	T(F[5].Hurt < F[0].Hurt); for (const EAuto M : {EAuto::Sedan, EAuto::Taxi}) { D.CarParts = 0; D.Step(); const Feel A = Try(M); D.CarParts = 15; D.Step(); const Feel Z = Try(M); T(!std::memcmp(&A, &Z, sizeof(Feel))); } // a borrowed car drives as it was built
+	D.CarParts = 0; D.Step(); const Feel Off = Try(G); T(!std::memcmp(&Off, &F[0], sizeof(Feel))); // taken off again: as before
+	{ Auto& C = B.Sit(G, false, {}, 0.f, 10.f); B.Go(1.f); const float A = C.Speed(); B.Go(1.f); const float One = C.Speed() - A; D.CarParts = CarEngine; const float Q = C.Speed(); B.Go(1.f); T(C.Speed() - Q > One * 1.05f); D.CarParts = 0; } // while he drives
+}
+static void OwnCar() { // his own sedan waits in the yard: he gets in and it is no theft, and it stands in nobody's way
+	Bench B(false, true); Drive& D = *B.D; D.SetFoot(D.Hideout, D.HideoutFace, 0.f, false, false); const int I = D.BringOwnCar(); T(I >= 0); if (I < 0) return; const Pt At = D.Cars[size_t(I)].At; T(Drive::His(D.Cars[size_t(I)])); T(D.BringOwnCar() == I); T(D.HisCar == D.Cars[size_t(I)].Id); T(D.KindOf(At) == 2); T(D.Home.Far(D.Map.Of(At)) < 1e8f); T(!B.W.Path(D.Hideout, At + Pt{0.f, -2.f}).empty());
+	for (int K = 0; K < 60 * 90; ++K) { D.Step(); } T(!D.Cars[size_t(I)].bGhost); T(D.Cars[size_t(I)].At.Dist(At) < .05f); D.Cues.clear(); D.SetFoot(B.W.Nearest(At + Pt{0.f, -1.5f}), {0.f, 1.f}, 0.f, false, false); for (int K = 0; K < 100 && D.Mine < 0; ++K) { D.Step(); D.Enter(H); } T(D.Mine == I); bool bTheft = false; for (const DriveCue& C : D.Cues) bTheft |= C.What == EDriveCue::CarTaken; T(!bTheft); T(D.Heat == 0); D.Wheel = {}; for (int K = 0; K < 90; ++K) D.Step();
+	const auto Goes = [&](Pt To) { Flow F; F.Start(D.Map, To); F.Finish(D.Map); return F.Far(D.Map.Of(At)); }; for (const StoreSpot& Q : StoreSpots) { const float Far = Goes({Q.X, Q.Y}); std::printf("from the yard by car to %s: %.0f\n", Q.Id, double(Far)); T(Far < 1e8f); }
+	D.Leave(); for (int K = 0; K < 60; ++K) D.Step(); D.Cars[size_t(I)].Health = .1f; T(D.Wrecked()); const int N = D.BringOwnCar(); T(N >= 0 && D.Cars[size_t(N)].Health == 1.f); T(!D.Wrecked()); int His_ = 0; for (const Auto& C : D.Cars) His_ += !C.bGhost && Drive::His(C); T(His_ == 1);
+}
 static void Pushing() { // Quay Road, the real run of 2027-01-01: full gas, a hurt engine and eight bags behind two parked cars in a row. He pushes them out of the way, he does not creep behind them at walking pace
 	float Worst[2] = {}; int Runs = 0, Far = 0; for (int Law = 0; Law < 2; ++Law) for (const float X : {-101.6f, -101.f, -100.4f}) for (const float Turn : {-0.35f, 0.f, 0.35f, 0.7f}) {
 		Bench B(false, true); Drive& D = *B.D; { Auto& C = B.Sit(EAuto::Getaway, true, {X, 11.5f}, Turn); C.Health = 0.28f; C.Bags = 8; } if (Law) for (int K = 0; K < 2; ++K) { Auto& O = D.Cars[size_t(D.AddCar(EAuto::Squad, {K ? -98.f : -101.f, 4.5f - 6.5f * float(K)}, 0.f, EDriver::Police))]; O.Crew = 2; }
@@ -191,6 +213,6 @@ static void Pushing() { // Quay Road, the real run of 2027-01-01: full gas, a hu
 }
 int main(int Argc, char** Argv) {
 	Bench Field(true); Table(Field); if (Argc > 1 && !std::strcmp(Argv[1], "--table")) return 0; std::printf("\n");
-	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Wedged(); Blind(); Touching(); Standing(); Gray(); Corner(); NookTest(); Penned(); Halfway(); Doors(); Boxed_(); View_(); Pushing();
+	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Wedged(); Blind(); Touching(); Standing(); Gray(); Corner(); NookTest(); Penned(); Halfway(); Doors(); Boxed_(); View_(); Parts(); OwnCar(); Pushing();
 	std::printf("drive_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }

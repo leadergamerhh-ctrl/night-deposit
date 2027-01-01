@@ -9,6 +9,7 @@ class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class USceneCaptureComponent2D;
 class USpotLightComponent;
+class UStaticMeshComponent;
 class UTexture2D;
 class UTextureRenderTarget2D;
 struct FNRScreenInside;
@@ -46,6 +47,16 @@ private:
 	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> NewsPrint;
 	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> ShopShot;
 	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> NewsShot;
+	/** What he took with his own camera, the last one. */
+	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> PhotoShot;
+	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> PhotoPrint;
+	/** The pin board in the garage: what hangs on it, painted once whenever it changes. */
+	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> BoardShot;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> BoardFace;
+	TSharedPtr<FNRScreenInside> BoardIn;
+	TSharedPtr<SNRSheet> BoardSheet;
+	TSharedPtr<class FWidgetRenderer> BoardPaint;
+	void HangBoard();
 	UPROPERTY() TObjectPtr<USceneCaptureComponent2D> Lens;
 	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> FilmLights;
 	bool bFilmOn = false;
@@ -55,7 +66,7 @@ private:
 
 	UMaterialInstanceDynamic* Dress(const TCHAR* Name);
 	UTextureRenderTarget2D* Plate(int32 X, int32 Y);
-	void Shoot(UTextureRenderTarget2D* On, const nrg::Moment& M, bool bShop);
+	void Shoot(UTextureRenderTarget2D* On, const nrg::Moment& M, bool bShop, float Brighter = 0.f);
 	void Feel();
 	void Choose(int32 To);
 	// NRScreenFilm.cpp: cinematic sequences

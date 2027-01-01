@@ -15,6 +15,8 @@
 #undef YawOf
 #include "Core/NRDay.h"
 #include "Core/NRScenes.h"
+#include "Core/NRStores.h" // step 3, until now only for what the city and the pin board show
+#include "Core/NRSpy.h"
 #if defined(_MSC_VER)
 #pragma float_control(pop)
 #pragma warning(pop)

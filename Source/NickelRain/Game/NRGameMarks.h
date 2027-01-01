@@ -5,7 +5,7 @@
 
 namespace nrg {
 
-enum class EMapMark : uint8_t { Rob, Visit, Shut, Home, Bed, HisCar, Search, LastSeen, Hide, Roadblock, Till, Task, Goal, CrewCar, Way, Count };
+enum class EMapMark : uint8_t { Rob, Visit, Shut, Home, Bed, HisCar, Search, LastSeen, Hide, Roadblock, Till, Task, Goal, CrewCar, Way, Shop, Wash, Count }; // Shop: a counter he knows, Value: the hour it opens, 0 while it is open. Wash: his own car wash
 struct MapMark {
 	EMapMark What; float X = 0.f, Y = 0.f;
 	float Round = 0.f;             // metres, for a circle on the ground: the search. 0: a point
@@ -23,10 +23,12 @@ inline void MarksOf(const Flow& G, std::vector<MapMark>& L) {
 		if (const nr::World::Place* B = G.World.Town()->Find("home_bed"); B && !bWanted) Add(EMapMark::Bed, B->At.X, B->At.Y, "Your bed");
 		for (int K = 0; K < 4; ++K) if (D.Scores[K].State == float(int(nr::EScoreState::Ready)) && (K == 3 || G.Clock.MayRob(nr::EStore(K + 1)))) Add(EMapMark::Till, D.Scores[K].X, D.Scores[K].Y, TillName(K));
 	}
+	if (bRoam && !bWanted) for (const nr::StoreSpot& Q : nr::StoreSpots) { const bool bWash = Q.Store == nr::EStore::Count; if (bWash ? !(G.Owned.Business & nr::CarWash) : !(G.Owned.Shops >> int(Q.Store) & 1u)) continue; const auto* P = G.World.Town()->Find(Q.Id); const bool bOpen = bWash || G.Clock.Open(Q.Store); Add(bWash ? EMapMark::Wash : EMapMark::Shop, P ? P->At.X : Q.X, P ? P->At.Y : Q.Y, bWash ? "Your car wash" : Q.Store == nr::EStore::Hardware ? "Hardware shop" : Q.Store == nr::EStore::GunSeller ? "The gun seller, a back door" : "Scrapyard", 0.f, bOpen ? 0.f : nr::StoreHours[size_t(Q.Store)].Open); }
 	if (const nr::Drive* R = G.World.Streets(); (bRoam || bWay) && R && !S.Driving() && R->HisCar >= 0) for (const CarPic& C : S.Cars) if (C.Id == R->HisCar && !C.Has(CarDead)) { Add(EMapMark::HisCar, C.X, C.Y, "Your car"); break; }
 	if (bWanted && (bRoam || bWay)) {
 		if (H.SearchR > 0.f) Add(EMapMark::Search, H.SearchX, H.SearchY, "They look for you here", H.SearchR, H.Close); else if (D.Seen <= 0.f) Add(EMapMark::LastSeen, D.LastX, D.LastY, "They saw you here last");
 		if (!S.Driving()) for (const nr::Nook& Q : nr::Nooks) if (std::hypot(Q.X - S.X, Q.Y - S.Y) < 90.f) Add(EMapMark::Hide, Q.X, Q.Y, Q.Name, 0.f, std::hypot(Q.X - H.HideX, Q.Y - H.HideY) < 1.f ? H.HideCheck : 0.f);
+		if (const nr::Drive* R = G.World.Streets(); R && R->bCafe && !S.Driving() && std::hypot(nr::CafeNook.X - S.X, nr::CafeNook.Y - S.Y) < 90.f) Add(EMapMark::Hide, nr::CafeNook.X, nr::CafeNook.Y, nr::CafeNook.Name, 0.f, std::hypot(nr::CafeNook.X - H.HideX, nr::CafeNook.Y - H.HideY) < 1.f ? H.HideCheck : 0.f);
 		if (D.Block > 0.f) Add(EMapMark::Roadblock, D.BlockX, D.BlockY, "Roadblock");
 	}
 	if (!bRoam && !bWay && !G.Visiting()) {

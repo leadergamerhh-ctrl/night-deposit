@@ -28,6 +28,8 @@ struct Front {
 
 	EKind New = EKind::Watchman; int NewWho = 0; float NewIn = 0.f;
 	int Side = 0, Next = -1, Turns = 0; float SideLeft = 0.f;           // Next: the side that has been called out, -1 for none
+	int Early = -1;                                                     // the side of the coming wave, when Dot has called it before the others know
+	int Turn(const Job& J, int Wave) const;                            // the side they take next
 	bool bGasAgain = false, bMarkFired = false, bShow = false; float Bare = 0.f; /* how long nobody was to be seen from the window of the shop. */ /* bShow: who was called comes along the street, where he is seen */ int MarkAgain = 0; bool bRoofDone = false; int RoofLeft = 0;                           // two men of this wave
 	bool bCarKnown = false, bCallOut = false; int Called = 0, Joined = 0; float NextCall = 0.f, NextDuty = 0.f; // Joined: called for, not yet here
 	float CarHeld = 0.f; bool bCarHeld = false, bEarly = false;         // Augie waits: police at his place. bEarly: he was called before the first wave

@@ -5,7 +5,7 @@
 #   CORES=1 bash Tests/run.sh     one at a time, when others need the machine
 #   SAFE=1 bash Tests/run.sh      the big tests also look for memory errors (minutes to build)
 #   SPEED=1 bash Tests/run.sh     only what one step of a car chase costs
-#   LIMITS=1 bash Tests/run.sh    only the aims of the balance: 60 jobs of each plan on each level, 100 hunts on normal (about three minutes)
+#   LIMITS=1 bash Tests/run.sh    only the aims of the balance: 60 jobs of each plan on each level for who owns nothing, careers of 25 jobs, builds against each other, 100 hunts on normal (on four free cores about ten minutes; LIMITS=1 bash Tests/run.sh career for the careers alone)
 #   RUNS=10 bash Tests/run.sh     ten times as many simulated heists, jobs and chases
 # What each program printed is in Tests/build/<name>.txt
 set -uo pipefail
@@ -16,6 +16,9 @@ Strict="-std=c++20 -Wall -Wextra -Wshadow -Werror -Wno-misleading-indentation -I
 List="core_tests    |$Safe|
 day_tests     |$Safe|
 scene_tests   |$Safe|
+money_tests   |$Safe|
+parts_tests   |$Safe|
+climb_tests   |$Safe|
 spy_tests     |$Deep -O1|
 dress_tests   |$Safe|
 streets_tests |$Safe -O1|
@@ -42,6 +45,9 @@ job_sim       |-O2|$N 0
 job_sim       |-O2|$N 1
 job_sim       |-O2|$N 2
 job_sim       |-O2|--visit 36
+career_sim    |-O2|$N 0 0
+career_sim    |-O2|$N 1 0
+career_sim    |-O2|$N 2 0
 night_sim     |-O2 -I../Source/NickelRain|$((N * 2))
 drive_sim     |-O2|$((N * 2))
 drive_sim     |-O2|1 0 0 0 24
@@ -54,6 +60,14 @@ route_tests   |-O2|drives $((N * 20))"
 [ -z "${LIMITS:-}" ] || List="job_sim       |-O2|--limits 0 60 80000
 job_sim       |-O2|--limits 1 60 80000
 job_sim       |-O2|--limits 2 60 80000
+career_sim    |-O2|--limits 0 0 6
+career_sim    |-O2|--limits 1 0 6
+career_sim    |-O2|--limits 2 0 6
+career_sim    |-O2|--limits 1 1 3
+career_sim    |-O2|--limits 1 2 3
+career_sim    |-O2|--builds 20 0
+career_sim    |-O2|--builds 20 1
+career_sim    |-O2|--builds 20 2
 night_sim     |-O2 -I../Source/NickelRain|--limits 0 40 90000
 night_sim     |-O2 -I../Source/NickelRain|--limits 1 40 90000
 night_sim     |-O2 -I../Source/NickelRain|--limits 2 40 90000
