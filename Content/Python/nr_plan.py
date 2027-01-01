@@ -172,13 +172,13 @@ def town(d, meshes):
     for b in d["buildings"]:
         s, home = seed(b), b.get("id") == "hideout"
         name = new("SM_Bld_Hideout") if home else ("SM_House_" if b["kind"] in OWN_HOUSES else "SM_Bld_") + b["kind"]
-        own = next((q[0] for q in STORES if q[5] == (b["x"], b["y"]) and f"SM_House_{b['kind']}_{q[0]}" in meshes), "")  # one of the three shops: a house of its own, Art/stores.py
+        own = "Comet" if b.get("id") == "cafe" and "SM_House_Cafe_Comet" in meshes else next((q[0] for q in STORES if q[5] == (b["x"], b["y"]) and f"SM_House_{b['kind']}_{q[0]}" in meshes), "")  # one of the three shops: a house of its own, Art/stores.py
         if own:
             name = f"SM_House_{b['kind']}_{own}"
         out.append(put(name, b["x"], b["y"], 0, b["yaw"], 1, TOPS.get("SM_Bld_" + b["kind"], 1) if not home else 1, seed=s))
         if home and "home" in d:
             out += [put(n, b["x"], b["y"], 0, b["yaw"]) for n in ("SM_Hideout_Room", "SM_Hideout_Lane")]
-        if b["kind"] in NAMED and own != "Tools":
+        if b["kind"] in NAMED and own not in ("Tools", "Comet"):
             out.append(put(f"SM_Name_{b['kind']}_{sign(b)}", b["x"], b["y"], 0, b["yaw"], seed=s))
         if b["kind"] in SHUT and not b.get("room") and own != "Tools":
             out.append(put("SM_Shut_" + b["kind"], b["x"], b["y"], 0, b["yaw"]))
@@ -318,9 +318,13 @@ STORES = (("Tools", -68.94, -20.2, 180, ((-2.4, 1.5, 2.5, 13, 6), (.6, 1.3, 2.4,
           ("Scrap", 62.94, -41.32, -90, ((-1.2, 2.4, 3.05, 26, 8), (1.2, 2.2, 3.05, 26, 8), (.1, 4.2, 2.9, 20, 7)), (62.94, -44.32)))
 
 
+# The cafe is number 3: it shuts for one hour before six (nrt::CafeDoor in Game/NRTownStores.h). Its own lamps in the plan, those within its walls and before its front, burn while it is open; then, in its own frame, one small lamp at the till and the one over the door, which also falls on the card in the window and the chairs on the table
+COMET = ("Comet", 37.7, 0, 0, ((.10, 2.20, 1.42, 5.5, 4.5), (-2.0, -.25, 2.75, 5, 3.6), (-3.3, 1.5, 2.3, 2.2, 3)))
+
+
 def stores(man):
-    """What changes at the three shops with the hour: name of the model, place, which shop, open or shut."""
-    return [put(f"SM_Store_{n}_{w}", x, y, 0, yaw, store=k, when=w) for k, (n, x, y, yaw, _, _) in enumerate(STORES) for w in ("Open", "Shut") if f"SM_Store_{n}_{w}" in man["meshes"]]
+    """What changes at the three shops and the cafe with the hour: name of the model, place, which shop, open or shut."""
+    return [put(f"SM_Store_{n}_{w}", x, y, 0, yaw, store=k, when=w) for k, (n, x, y, yaw) in enumerate([q[:4] for q in STORES] + [COMET[:4]]) for w in ("Open", "Shut") if f"SM_Store_{n}_{w}" in man["meshes"]]
 
 
 # The garage of Bell and Son as it grows (phase 4, step 2; Art/home_steps.py), in the frame of the house. Lamps: from which step on, x, y, z, candela, radius, colour
@@ -390,6 +394,9 @@ def town_lights(d):
         for k, (_, x, y, yaw, lamps, _) in enumerate(STORES):  # they burn while the shop is open
             a = math.radians(yaw)
             out += [dict(x=round(x + u * math.cos(a) - v * math.sin(a), 2), y=round(y + u * math.sin(a) + v * math.cos(a), 2), z=z, color=(1, .74, .45) if k != 1 else (1, .55, .28), cd=cd, radius=r, kind="room", far=70, store=k) for u, v, z, cd, r in lamps]
+        for o in out:
+            if o["kind"] in ("room", "sign", "neon") and abs(o["x"] - COMET[1]) < 5 and -1.5 < o["y"] - COMET[2] < 4.2 and o["z"] < 4: o["store"] = len(STORES)
+        out += [dict(x=COMET[1] + u, y=COMET[2] + v, z=z, color=(1, .66, .34), cd=cd, radius=r, kind="room", far=40, store=len(STORES), when="Shut") for u, v, z, cd, r in COMET[4]]
         x, y = at_home(.2, 11.12)
         out.append(dict(x=x, y=y, z=1.10, color=(1, .84, .62), cd=1.5, radius=1.6, kind="room", far=12, safe=True))  # burns while the safe stands open
         for k, u, v, z, cd, r, c in HOME_LAMPS:

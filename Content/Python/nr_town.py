@@ -226,7 +226,7 @@ class Town:
         """None throws a shadow here: the code gives shadows to the nearest ones."""
         rows = plan.town_lights(self.d)
         for i, l in enumerate(rows):
-            self.lamp(l, f"{l['kind'].title()}_{i}", ("NRCityLight", l["kind"]) + (("NRNeon",) if l["kind"] == "neon" else ()) + (("NRStore", f"S{l['store']}", "Open") if "store" in l else ("NRGrows", l["step"]) if "step" in l else ("NRSafeLamp",) if "safe" in l else ()))
+            self.lamp(l, f"{l['kind'].title()}_{i}", ("NRCityLight", l["kind"]) + (("NRNeon",) if l["kind"] == "neon" else ()) + (("NRStore", f"S{l['store']}", l.get("when", "Open")) if "store" in l else ("NRGrows", l["step"]) if "step" in l else ("NRSafeLamp",) if "safe" in l else ()))
         check("town_lights", rows, f"{len(rows)} lamps")
 
     def signs(self):

@@ -1106,7 +1106,19 @@ Picture: `pc_pictures/s39_small_jobs.jpg`.
 - After a robbery `bEyes` stays as it was until the store is ready again, up to seven minutes. In the picture I bring them back after nine seconds.
 - `StoreHours`: cafe until 23:00 and newsstand until 20:00, but both can be robbed until five with somebody's eyes on him. I put people there. If you want them shut at night, the robbery there needs no eyes.
 
-## Where I stopped (2027-01-01, 7:06 Eastern)
+## The Comet has one dark hour (2027-01-01, 7:10 to 7:50)
+
+The list of 6:55 said: shut at eleven, sign TILL ELEVEN. That was built and seen, then the list took it back. **What stays of it:** the cafe has a house of its own (`SM_House_Cafe_Comet`), and what is only there while it is open or shut is apart: `SM_Store_Comet_Open` (lamps, neon, cups) and `SM_Store_Comet_Shut` (the same lamps dark, chairs on the table, a small lamp at the till, a card CLOSED, FIVE TO SIX, a mop). The signs say ALL NIGHT again. Made by the set `cafe` of `make_town.py`.
+
+- **When:** `nrt::CafeDoor` in `NRTownStores.h`. Open while the store is open or the rules let him rob it, so dark only from five to six. A change of `StoreHours` or `RobTo` is enough to move it. It never changes while he stands within 13 m, so nobody vanishes before his eyes: seen at eleven with the first version, he stayed in it until 23:10, went across the street, came back and it was dark.
+- **No word about the waitress** while nobody is there.
+- The lamps of all shops are now hidden instead of switched off, because dusk switches the same lamps. Looked at: cafe 5:20, 13:30, 21:30, 23:30; hardware shop 5:20 and 13:30.
+
+**Tests, with the chase repair of `main` (be69ff2):** 16 ran, 15 clean, the known warning, 0 failed; `check_solid` all passed; `trial_check` 10,447 and `game_check` 27,454 passed, 0 failed. The chase repair itself was not played.
+
+Picture: `pc_pictures/s40_comet_shut.jpg`.
+
+## Where I stopped (2027-01-01, 7:50 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

@@ -15,10 +15,9 @@ constexpr int Waitress = 940, FirstGuest = 941, HotelClerk = 930, FirstReader = 
 struct CafeSeat { float X, Y, Top, Board, CupX, CupY; bool bStool, bBack; }; // in the frame of the house. bBack: he looks towards the street
 constexpr CafeSeat CafeSeats[] = {{.57f, 1.465f, .755f, 1.00f, .72f, 2.15f, true, false}, {-4.10f, 1.02f, .47f, .73f, -4.00f, 1.65f, false, false}, {-4.10f, 2.58f, .47f, .73f, -4.20f, 1.98f, false, true}, {3.03f, 1.465f, .755f, 1.00f, 3.05f, 2.15f, true, false}, {2.21f, 1.465f, .755f, 1.00f, 2.40f, 2.15f, true, false}};
 constexpr int CafeSeatCount = int(sizeof(CafeSeats) / sizeof(CafeSeats[0]));
-// Somebody stands there while the store is open, and while the rules let him be robbed: those eyes must belong to somebody. So the cafe is what its sign says, open all night but for the hour before six
+// Somebody stands there while the store is open, and while the rules let him be robbed: those eyes must belong to somebody. The cafe has nrt::CafeDoor for that
 inline bool Manned(nr::EStore Which, float Hour) { nr::CityClock C; C.Hour = Hour; return C.Open(Which) || C.MayRob(Which); }
-inline bool CafeOpen(float Hour) { return Manned(nr::EStore::Cafe, Hour); }
-inline int CafeGuests(float Hour) { return !CafeOpen(Hour) ? 0 : Hour >= 11.5f && Hour < 14.f ? 5 : Hour >= 9.f && Hour < 11.5f ? 1 : Hour >= 2.f && Hour < 6.5f ? 0 : Hour >= 22.5f || Hour < 2.f ? 1 : 3; } // full at noon, one who can not sleep after half past ten
+inline int CafeGuests(float Hour) { return Hour >= 11.5f && Hour < 14.f ? 5 : Hour >= 9.f && Hour < 11.5f ? 1 : Hour >= 2.f && Hour < 6.5f ? 0 : Hour >= 22.5f || Hour < 2.f ? 1 : 3; } // full at noon, one who can not sleep after half past ten
 inline nr::EKind CafeKind(int Seat, int Who) { return Seat == 2 ? nr::EKind::Woman : Seat == 1 ? nr::EKind::Man : (Who * 7 + Seat * 3) % 5 < 2 ? nr::EKind::Woman : nr::EKind::Man; } // in the booth a couple
 
 // The hotel. The clerk stands between his desk and the keys; when he goes looking he walks round the desk to the elevator and is gone

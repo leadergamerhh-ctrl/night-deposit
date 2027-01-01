@@ -64,7 +64,7 @@
  "meshes": {
   "SM_Ad_Comet": {
    "set": "ads",
-   "tris": 1561,
+   "tris": 1631,
    "lo": [
     -4.2,
     -0.022,
@@ -80,7 +80,7 @@
     "M_TwnAdCream",
     "M_TwnAdGold"
    ],
-   "bytes": 61244
+   "bytes": 62444
   },
   "SM_Ad_Fish": {
    "set": "ads",
@@ -2205,9 +2205,60 @@
    ],
    "bytes": 1012556
   },
+  "SM_House_Cafe_Comet": {
+   "set": "cafe",
+   "tris": 35880,
+   "lo": [
+    -5.05,
+    -1.3366,
+    0.0
+   ],
+   "hi": [
+    5.05,
+    12.3462,
+    20.82
+   ],
+   "materials": [
+    "M_Brick",
+    "M_BldSash",
+    "M_GlassDark",
+    "M_BldLimeDark",
+    "M_BldLinen",
+    "M_BldWalnut",
+    "M_BldWallLit",
+    "M_BldBlindLit",
+    "M_BldShadow",
+    "M_BldCurtain",
+    "M_Iron",
+    "M_BldBulb",
+    "M_BldTar",
+    "M_BldSashCream",
+    "M_BldRoom",
+    "M_Chrome",
+    "M_BldShadeGlow",
+    "M_BldDrapeLit",
+    "M_BldTile",
+    "M_BldBrickNew",
+    "M_BldGhost",
+    "M_BldLeaf",
+    "M_BldVitro",
+    "M_BldChina",
+    "M_BldGalv",
+    "M_PaintMaroon",
+    "M_BldPrismDim",
+    "M_BldPlasterWarm",
+    "M_BldRedSeat",
+    "M_BldClay",
+    "M_BldSpruce",
+    "M_BldCoat",
+    "M_BldCoatTrim",
+    "M_BldAwning"
+   ],
+   "bytes": 904012
+  },
   "SM_House_Cafe_Guns": {
    "set": "stores",
-   "tris": 42512,
+   "tris": 42398,
    "lo": [
     -5.05,
     -1.3366,
@@ -2266,7 +2317,7 @@
     "M_BldDoorWorn",
     "M_BldRust"
    ],
-   "bytes": 1072476
+   "bytes": 1069244
   },
   "SM_House_Cafe_Tools": {
    "set": "stores",
@@ -4355,6 +4406,67 @@
     "M_TwnChrome"
    ],
    "bytes": 52860
+  },
+  "SM_Store_Comet_Open": {
+   "set": "cafe",
+   "tris": 4868,
+   "lo": [
+    -4.6,
+    -0.27,
+    1.03
+   ],
+   "hi": [
+    4.7,
+    3.666,
+    4.0023
+   ],
+   "materials": [
+    "M_BldLinen",
+    "M_BldWalnut",
+    "M_BldWallLit",
+    "M_Chrome",
+    "M_BldShadeGlow",
+    "M_BldChina",
+    "M_NeonAmber",
+    "M_NeonTeal",
+    "M_BldGalv",
+    "M_BldPrism",
+    "M_BldPrismDim",
+    "M_BldSpruce",
+    "M_BldTube",
+    "M_BldGlobe"
+   ],
+   "bytes": 141644
+  },
+  "SM_Store_Comet_Shut": {
+   "set": "cafe",
+   "tris": 3794,
+   "lo": [
+    -4.6,
+    -0.27,
+    0.055
+   ],
+   "hi": [
+    4.6529,
+    3.666,
+    4.0023
+   ],
+   "materials": [
+    "M_BldLinen",
+    "M_BldWalnut",
+    "M_BldChina",
+    "M_Chrome",
+    "M_BldVitro",
+    "M_BldGalv",
+    "M_PaintMaroon",
+    "M_BldRedSeat",
+    "M_BldBulb",
+    "M_BldShadeGlow",
+    "M_Brass",
+    "M_PaintGreen",
+    "M_BldOak"
+   ],
+   "bytes": 119836
   },
   "SM_Store_Guns_Open": {
    "set": "stores",

@@ -3,6 +3,7 @@
 #include "Game/NRTown.h"
 #include "Game/NRGameFlow.h"
 #include "Game/NRTownPlan.h"
+#include "Game/NRTownStores.h"
 #include "Trial/NRTrialLight.h"
 #include "Trial/NRTrialMath.h"
 #include "Trial/NRTrialStreet.h"
@@ -64,6 +65,7 @@ struct FNRTownWork
 	struct FStorePart { int32 Store = 0; bool bWhenOpen = true; };
 	TArray<FStorePart> Stores;
 	int32 StoresShown = -1;
+	nrt::CafeDoor Cafe;
 	int32 SlatsShown = -1;
 	TMap<int32, float> SmokeWait;
 	TArray<int32> CarModel;
