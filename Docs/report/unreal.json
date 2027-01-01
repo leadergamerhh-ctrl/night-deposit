@@ -1,5 +1,12 @@
 [
  {
+  "id": "coats",
+  "part": "A coat shop you can walk into",
+  "status": "working",
+  "now": "Ackerly, Coats and Furs stands on Canal Street. Three figures in new coats look out of the window. Inside are rails full of coats, a wall of hats, a carpet, and Mrs. Ackerly behind her counter. Four furs hang on the wall, and they can disappear one by one. That is for the night you break in. You can not find the shop in your game yet: the map needs its room first, and the other chat puts it there.",
+  "url": "/_blob/e962d53f1eb5aa417bd8a347312bc56d"
+ },
+ {
   "id": "fixes",
   "part": "Your garage grows, with a short film each time",
   "status": "working",
@@ -47,12 +54,5 @@
   "status": "working",
   "now": "Night watchman, telephone man with a tool bag, waiter with a tray, policeman, and a second coat of your own. The lantern of the watchman really shines now, and the apron of the waiter is tied at the back. You see the right sleeves and gloves on your own arms too. So far they only look right. Fooling people with them comes in a later step.",
   "url": "/_blob/c87e382148fa3bb11a3a94114f04ae62"
- },
- {
-  "id": "job",
-  "part": "The whole loud job, played in the real game",
-  "status": "working",
-  "now": "A test player played three whole loud jobs on your PC. He won two, with eight bags and $1,740 each. The first time he was caught on the way home. Along the way I repaired three things: flashes that turned the room white, a gunstock that turned white, and too many small signs for bags. He can not hear or have fun, so your own try still counts most.",
-  "url": "/_blob/5ff6e1762253b58c26cd3dab8b696193"
  }
 ]

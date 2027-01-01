@@ -1383,13 +1383,30 @@ The three things that were still open of step 2 are in the next part.
 
 **For the Creative engineer:** the rules never start `EScene::HomeGrows` yet. It wants `Purse.Home` to be the new step already when it starts. With this every point of step 2 is drawn; what it still needs is the rules.
 
-## Where I stopped (2027-01-01, 13:15 Eastern)
+## Step 3, point 1: Ackerly, Coats and Furs (2027-01-01, 13:16 to 13:35)
+
+Picture `s62_ackerly.jpg`. **Seen by day and at night, from the street and from inside:** a house of its own at (24, -20.2), black glass with gold letters, the window of 3.5 x 2.2 m with three figures and a fur on a stand, a real room of 8.4 x 6.7 m: counter, shelves of hats and boxes, two rails of coats, a table of hats, a round mirror, four furs with price tags, Mrs. Ackerly behind the counter, behind a curtain the workroom up to the back wall. At night a grating before the window, the globes dark, a card "Closed". Models: `Art/coats.py`.
+
+- **The four furs go one by one:** `nr.Back coats 2`, seen with two gone.
+- **Speed inside, 1920 x 1080:** 31.0 ms on average looking at the door, 31.5 ms looking through the whole room at the window; the slowest of a hundred 47 ms. So the room may stay (limit 35).
+- **First look:** the red coat shone like plastic, the chair was broken, the panes over the window glowed at night, the light was orange. Repaired, looked at again twice.
+- **Not as in the list:** no second small window left of the door, because the hiding doorway (27.92, -20.2) of `NRNooks.h` stands right before it. The mirror does not show him.
+- **Nobody sees it in the normal game yet.** The map still has the stoop of the old house there, and he would run into air (`check_solid` found it). So the shop comes by itself as soon as the map knows its room; testers set `NR_STEP3=1` before the import. To look inside without the rules: `nr.At 26.4 -17.6`, then `nr.Eye 0 -5.2`.
+
+**For the Creative engineer:**
+- The room is ready for the map: `Art/district.py`, `ROOMS["coats"]`, and the switch `STEP3`. Set it to True and run the script; the picture follows. I tried it with a map of my own and put the old one back: he can walk in, `check_solid` only complains about the locked door, because **the rules must shut the door at night** (x -3.05 to -1.75, y .81 in the frame of the house), as well as the back door.
+- The back of the newsstand (21.6, -17.0) hides the right half of the window from across the street. Four metres further west would be better; it is a place of the rules, so I left it.
+- `nrt::StoreOpen` takes 9 to 19 of my own until `StoreHours` has the two new stores.
+
+**Checks:** 16 tests, 15 clean, 1 with the known warning, 0 failed; `check_solid` all passed with the normal map.
+
+## Where I stopped (2027-01-01, 13:35 Eastern)
 
 Done: every point of the list of step 2, seen with the numbers of a tester. The list of step 3 is begun (rule 18: the steps overlap).
 
 **Next, in this order:**
 
-1. The list of step 3, in its order.
+1. The list of step 3: Canal Hardware as a real room, Halloran, then the back doors and the rest in order.
 2. Step 2 again with the real rules, when they send their numbers.
 
 ## Still open
