@@ -168,7 +168,7 @@ struct Body { // what the hands have to know in one picture
 	double Masked = 0, Mask = 0, Roam = 0, Gray = 0, Aiming = 0, AimIn = 0, Climb = 0, Slide = 0, Down = 0, InCar = 0, Dial = 0, Stage = 1, Taken = 0, Stun = 0, Crouched = 0, BagKind = 0, Wait = 0, Air = 0, Speed = 0, VelX = 0, VelY = 0, EyeH = 1.62, Floor = 0, Lean = 0, Stride = 0, Sprinting = 0, Busy = 0, ReloadLeft = 0, ReloadTime = 1, Mag = 1;
 	int Gun = 0, BusyKind = 0; double LookX = 0, LookY = 0, Ahead = 9, MaskOver = 0, Yaw = 0, Pitch = 0, Roll = 0; // Look: what the mouse turned in this picture, radians. MaskOver: 0..1 how far the mask still slides over the eyes. Yaw Pitch Roll: of the eye
 	double Entering = 0, Into = 1, Steer = 0, WheelX = 0, WheelY = 0, WheelZ = 0, WheelYaw = 0, WheelPitch = 0, WheelRoll = 0, EyeX = 0, EyeY = 0, EyeZ = 0; bool bDrives = false, bSeat = true; // Wheel: the driver's head at rest, bolted to the car, in the world of the browser (y up, z south); Eye the same for the camera
-	bool bLess = false, bBob = true; };
+	bool bLess = false, bBob = true, bHid = false; };
 struct Feel { double Kick[3], Weight, Low; }; // Kick: back, up and roll that a shot adds to its clip. Weight: how far the gun trails behind the body. Low: length that has to fit in front of a wall, metres
 constexpr Feel Feels[11] = {{{.020, .060, .05}, .8, .62}, {{.034, .050, .035}, 1.15, .98}, {{.009, .013, .012}, 1.2, .92}, {{.030, .045, .03}, 1.25, 1.0}, {{.012, .030, .03}, .6, .50}, {{.018, .050, .04}, .85, .64}, {{.038, .070, .05}, 1.0, .72}, {{.018, .026, .02}, 1.05, .92}, {{.007, .015, .015}, .75, .72}, {{.032, .095, .07}, 1.1, .68}, {{.010, .016, .020}, .8, .62}};
 struct Job { const char* Clip; double How, Up; }; // How: 0 the clip repeats, 1 it follows the job from end to end, over 1 that many blows, the last one lands as the job ends, below 0 the job is the part of the clip from a quarter to there. What is left of the clip then plays out by itself. Up: how far up they are held
@@ -212,7 +212,7 @@ private:
 	double Any() { return Dice() * 2 - 1; }
 	static double Swing(double U) { return U < .25 ? .20 * Smooth(U * 4) : U < .85 ? Lerp(.20, -.12, Smooth((U - .25) / .6)) : -.12 * (1 - (U - .85) / .15); } // between two blows: through, back up, down again
 	static double Bump(double T_, double A_, double B_) { return T_ > 0 && T_ < 1 ? Smooth(T_ / A_) * (1 - Smooth((T_ - B_) / (1 - B_))) : 0; }
-	const char* Want(const Body& S) const { // what the hands should be doing: "gun", a free clip, or nothing
+	const char* Want(const Body& S) const { if (S.bHid) return ""; /* in a hiding place the gun would stand in the gap he looks out of */ // what the hands should be doing: "gun", a free clip, or nothing
 		if (S.bDrives && S.bSeat) return "steer"; if (S.bDrives || S.InCar > 0 || S.Dial > 0 || S.Stage > 3 || S.Taken > 0) return ""; const bool bM = S.Masked > 0; const double V = S.MaskOver;
 		if (S.Mask > 0 && (!bM || S.Roam > 0 || S.Gray > 0)) return bM ? "mask_off" : "mask_on"; if ((V > 0 && V < .5 && !(bM && S.Aiming > 0)) || (!bM && MaskP > .02)) return bM || Is("mask_on") ? "mask_on" : "";
 		if (S.Entering > .04 && !(S.Climb > 0) && !(S.Aiming > 0)) return "use"; const Job* J = S.BusyKind > 2 ? JobOf(S.BusyKind) : nullptr;

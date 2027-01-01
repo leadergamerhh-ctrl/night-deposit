@@ -58,15 +58,15 @@ def boards():
     """The signs of the way as Unreal gets them (SM_Way_*): what hangs together is one board. And what the rules leave out of the things on the street, from the height on where they stop knowing them."""
     man = MAN; b = P0["bounds"]; out = []
     for t in drawn.plan.signs(P0, man):
-        if t["move"] or t["n"] in ("SM_Way_Corners", "SM_Way_Chalk"): continue     # far roofs, and chalk flat on a wall
-        T = model(t["n"]) + np.array([t["x"], t["y"], t["z"]], np.float32); G = []
+        if t["move"] or t["n"] in ("SM_Way_Corners", "SM_Way_Chalk") or t["n"].startswith("SM_Bill_"): continue     # far roofs, and what lies flat on a wall: chalk and posters
+        T = model(t["n"]) * np.array([t.get("sx", 1), t.get("sy", 1), 1], np.float32) + np.array([0, 0, t["z"]], np.float32); G = []; c, s = np.cos(np.radians(t["yaw"])), np.sin(np.radians(t["yaw"]))     # in its own frame; its place and turn go into the list
         for q in T[(T[:, :, 2].max(1) > Z0) & (T[:, :, 2].min(1) < Z1)]:
             g, lo, hi, rest = [q], q.min(0) - .15, q.max(0) + .15, []
             for h in G:
                 if (h[1] <= hi).all() and (h[2] >= lo).all(): g += h[0]; lo, hi = np.minimum(lo, h[1]), np.maximum(hi, h[2])
                 else: rest.append(h)
             G = rest + [(g, lo, hi)]
-        for g, lo, hi in G: x, y = np.round((lo + hi)[:2] / 2, 2); out.append((x, y, 0, grains(np.array(g) - np.array([x, y, 0], np.float32))))
+        for g, lo, hi in G: x, y = np.round((lo + hi)[:2] / 2, 2); out.append((round(float(t["x"] + x * c - y * s), 2), round(float(t["y"] + x * s + y * c), 2), t["yaw"], grains(np.array(g) - np.array([x, y, 0], np.float32))))
     for n, low in ABOVE.items():
         new = n + "_New" if n + "_New" in man["meshes"] else n
         for sx in sorted({p.get("sx", 1) for p in P0["props"] if p["n"] == n}): row = grains(model(new) * np.array([sx, 1, 1], np.float32), low); out += [(p["x"], p["y"], p["yaw"], row) for p in P0["props"] if p["n"] == n and p.get("sx", 1) == sx and p["z"] < 1]

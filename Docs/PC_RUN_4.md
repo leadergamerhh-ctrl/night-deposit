@@ -1027,9 +1027,18 @@ Built, 16 tests. Then three hunts at 3 pm, normal, in which the clock was set by
 
 **New for testers:** `nr.Hunt 1` writes twice a second how the hunt stands and how near the police are, `nr.Wanted 285` begins a hunt that is already that old, `nr.Officer 9` puts him nine metres in front of the nearest officer, `nr.Officer` only turns him there. Not in the finished game.
 
-**Seen on the way:** in the hiding place he holds the long gun up across the narrow gap through which he looks out. It should be down. Mine, not done yet.
+**Seen on the way, repaired and seen again:** in the hiding place he held the long gun up across the narrow gap through which he looks out. He puts it down now and takes it up again as he comes out (place 3; the other places were not looked at again).
 
-## Where I stopped (2027-01-01, 5:40 Eastern)
+## The two camera checks that failed (reported in `PROGRESS.md`): repaired (5:54)
+
+**My fault, not the alley pieces themselves.** `Art/view_shapes.py` put everything it gets from `signs()` into the eye's list without its turn. All signs of the way stand straight, so nobody noticed. The posters on the boards of the side streets are turned by a quarter, and became walls of 4.5 m across the street that nobody could see; the camera behind the car went round them or stood in them.
+
+- Every piece now goes into the list with its own turn and mirror. Posters are left out: they lie flat on a wall the rules know.
+- `trial_check`: 1 of 18,286 places inside something (35 before, 18 are allowed), 10,447 passed, 0 failed.
+- `game_check`: in and out of the car at 1,500 narrow places, never through anything (2 before in my run), 27,454 passed, 0 failed.
+- Both run here now. I run them, with `check_ways`, whenever something new hangs in the streets.
+
+## Where I stopped (2027-01-01, 5:54 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 
