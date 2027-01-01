@@ -179,8 +179,11 @@ static void Boxed_() { // held by a squad car: whoever hops out and in again is 
 		for (int K = 0; K < 60 * 60 && !bOut; ++K) { D.Heat = 3; D.Known = 1.f; D.Cars[size_t(Q)].V = {}; D.Cars[size_t(Q)].At = {-40.f, -12.f}; if (D.Mine >= 0) In += H; const bool bSat = D.Mine >= 0; B.Go(0.f); bOut = bSat && D.Mine < 0; if (!bOut && Hop) { if (D.Mine >= 0 && K % 150 == 149) D.Leave(); else if (D.Mine < 0 && K % 150 == 30) D.SeatIn(I); } } Took[Hop] = bOut ? In : 99.f; }
 	std::printf("boxed in: out of the car after %.1f s seated, %.1f s when he hops out and in\n", double(Took[0]), double(Took[1])); T(Took[0] < 10.f); T(Took[1] < Took[0] + 1.f);
 }
+static void View_() { // the view behind the car opens with the speed, leans in a turn and shakes after a hit (a comment in the middle of the line once swallowed all three)
+	Bench B(true); B.Sit(EAuto::Getaway, false); for (int K = 0; K < 240; ++K) B.Go(0.f); T(B.D->Cam.Fov < 62.f); for (int K = 0; K < 900 && B.Car().Speed() < 20.f; ++K) B.Go(1.f); for (int K = 0; K < 90; ++K) B.Hold(20.f, 0.f); T(B.D->Cam.Fov > 70.f); for (int K = 0; K < 40; ++K) B.Hold(20.f, 0.5f); T(std::fabs(B.D->Cam.Roll) > 0.005f); B.Car().Impact = 6.f; B.Go(0.f); T(B.D->Cam.Shake > 0.2f);
+}
 int main(int Argc, char** Argv) {
 	Bench Field(true); Table(Field); if (Argc > 1 && !std::strcmp(Argv[1], "--table")) return 0; std::printf("\n");
-	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Wedged(); Blind(); Touching(); Standing(); Gray(); Corner(); NookTest(); Penned(); Halfway(); Doors(); Boxed_();
+	Metrics(Field); Rates(); Body(Field); City(); Lanes(); Wedged(); Blind(); Touching(); Standing(); Gray(); Corner(); NookTest(); Penned(); Halfway(); Doors(); Boxed_(); View_();
 	std::printf("drive_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }
