@@ -1,7 +1,7 @@
 [
  {
   "id": "shift",
-  "part": "December 31, evening: working without pauses",
+  "part": "The night to January 1: working without pauses",
   "status": "working",
   "now": "All the gun pieces are drawn: ten new ones for each of the eight guns, eighty in all. The shops where you buy them come next, as soon as the other chat has written their rules. Nobody has listened to the new sounds yet."
  },
@@ -9,7 +9,7 @@
   "id": "hunt",
   "part": "The hunt, and every night a little different",
   "status": "done",
-  "now": "The map shows the hiding places and the circle where the police search. One spot, beside the hotel steps, is too bright at night, so I asked the other chat to move it. Each night something changes: a laundry van blocks your car, or a chain hangs on the alley gate. By day you can walk into the pawnshop as a customer.",
+  "now": "The map shows the hiding places and the circle where the police search. One spot, beside the hotel steps, was too bright at night. It is a dark doorway now. Each night something changes: a laundry van blocks your car, or a chain hangs on the alley gate. By day you can walk into the pawnshop as a customer.",
   "url": "/_blob/2864b86d25469d550f9a3f71439ceb48"
  },
  {
@@ -37,15 +37,15 @@
   "id": "mirror",
   "part": "A crash fixed, and a real mirror in the car",
   "status": "fixed",
-  "now": "If you looked from inside the car before you had drawn a gun, the game crashed. That came in with my work this evening, and now it is fixed. The mirror was a blank plate. Now you see in it who is behind you. The glaring dials are softer too. The game is just as fast as before. In the truck you still sit too high and see no mirror. I found out why and tried a better seat, and asked the other chat to put it in. Left is before, right is now.",
+  "now": "If you looked from inside the car before you had drawn a gun, the game crashed. That came in with my work this evening, and now it is fixed. The mirror was a blank plate. Now you see in it who is behind you. The glaring dials are softer too. The game is just as fast as before. In the truck you sat too high and saw no mirror at all. That is fixed too. Left is before, right is now.",
   "url": "/_blob/6bcd52969bcd13dc6dff7639c2f219be"
  },
  {
   "id": "fixes",
-  "part": "Loud jobs tell you more",
+  "part": "The loud job: the rifle, the dark and the last push",
   "status": "fixed",
-  "now": "When the police are close to giving up, the bar turns green and says so. In the second wave they throw gas: step out of the cloud and you can breathe again. If a job is lost, the game and the newspaper now tell you why. And the view behind the car opens up again when you drive fast.",
-  "url": "/_blob/ea4bd8c0153bbc4062b2558feffec298"
+  "now": "The marksman stood on thin air in front of a wall. Now he stands on an iron balcony, and light flashes on his rifle before he shoots. When the police cut the power, the shop went black. Now a little light comes in from the street. And the last push has its own headline that tells you where your car is. I tested these one by one, not yet in one whole job. Top: the marksman by day and his flash at night. Below: the dark shop before and now.",
+  "url": "/_blob/541a7c77376ce8bafbedfbb5669b2c3e"
  },
  {
   "id": "job",
