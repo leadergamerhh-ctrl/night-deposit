@@ -180,6 +180,8 @@ def town(d, meshes):
     for p in d["props"]:
         out.append(put(new(p["n"]), p["x"], p["y"], p["z"], p["yaw"], p.get("sx", 1), **({"j": p["j"]} if "j" in p else {})))
     out += [n for n in nooks() if n["n"] in meshes]
+    if "home" in d:  # with tags: what the game shows and hides in the garage. They stand alone, never in a group
+        out += home_things({"meshes": meshes}, always=True)
     return out
 
 

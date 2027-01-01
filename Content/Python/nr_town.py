@@ -153,7 +153,7 @@ class Town:
     def groups(self):
         """Every model once, with all its places."""
         kind = unreal.load_class(None, GROUP)
-        everything = plan.town(self.d, self.man["meshes"])
+        everything = [t for t in plan.town(self.d, self.man["meshes"]) if "tags" not in t]
         rows, copies, wrong = plan.together(everything), 0, []
         for name, all_ in sorted(rows.items()):
             if name not in self.models:

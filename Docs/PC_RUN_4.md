@@ -942,7 +942,7 @@ Points 3 to 5 of the list of 2:45. Point 2 (the bench in a file of its own) was 
 - **The car wash** (`nr.Wash 1` dark and for sale, `nr.Wash 2` his): a roof over the way from the yard gate, a tiled wall with hose, wax and brushes, prices, neon.
 
 **Speed:** garage 30.3, 30.5, 30.1, 31.7 and 30.5 ms at steps 1 to 5 (limit 33), lane 29.0, lift 30.3, car wash 30.3 ms.
-**Checks:** `check_solid` with the safe and all five steps in it PASSED, shops open and shut. 16 tests ran, 15 clean, 1 known warning, 0 failed.
+**Checks:** `Tools/check_solid.py` (it sees the safe and all five steps now, they are in `plan.town()`), `check_doors.py` and `check_ways.py` PASSED. 16 tests ran, 15 clean, 1 known warning, 0 failed.
 
 **Weakest, and repaired:** boards, a kettle and a bell stood within 3 cm of his eyes (found by `check_solid`); tyres pale in the glare of a lamp; foam like coins; the slate cut off by the fence; the price board behind a brush. My safe door first had the name of the pawnshop's safe door (`SM_Safe_Door`) and replaced it for some minutes; it was never committed, mine is `SM_Home_SafeDoor`.
 **Still weak:** the trunk on the tail is a plain block; "DIRTY" on the lip of the safe is half hidden from above.

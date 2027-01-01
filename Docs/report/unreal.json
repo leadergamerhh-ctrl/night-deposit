@@ -3,14 +3,14 @@
   "id": "shift",
   "part": "The night to January 1: working without pauses",
   "status": "working",
-  "now": "All the gun pieces are drawn: ten new ones for each of the eight guns, eighty in all. The shops where you buy them come next, as soon as the other chat has written their rules. Nobody has listened to the new sounds yet."
+  "now": "Everything for the next step that one can see is made: eighty gun pieces, three shops, the growing garage, the car parts and the car wash. Spending your money comes next, as soon as the other chat has written the rules. Nobody has listened to the new sounds yet."
  },
  {
   "id": "hunt",
-  "part": "Look through the windows: the ends of the long streets",
-  "status": "fixed",
-  "now": "The Ferry House and Radio Sorrow had only yellow paper behind their windows. Now you look into a waiting hall with benches, tickets and a board with the next boats, and into a radio studio with a piano. You can not go in. Pier 9 has lamps and big numbers on its gate. And the back yards were pitch black at night. Now lamps hang there, but the hiding places stay dark.",
-  "url": "/_blob/729e8587d2554a70f3edc7e5c9d441b3"
+  "part": "Car on the lift, a car wash, and targets that fall",
+  "status": "working",
+  "now": "The car goes up on the lift, and you see every part on it: rough tires, a big trunk, steel plates over the doors and lamps, two thick pipes. Behind the garage stands a car wash with a neon sign. It will be yours to buy, and it makes dirty money clean. In the shooting lane three steel men fall over and stand up again. All three are still hidden in the normal game.",
+  "url": "/_blob/b05eeb53b091cf8b55edc04a6f20f3a6"
  },
  {
   "id": "guns2",
@@ -42,10 +42,10 @@
  },
  {
   "id": "fixes",
-  "part": "Old painted advertisements, and light under the railway",
-  "status": "fixed",
-  "now": "The sides of many houses were huge empty brick walls. Now twelve of them have old painted advertisements: Owl Cocoa, Comet Coffee, Neptune Sardines and more, all our own. Some have lamps over them. Under the railway it was pitch black at night, now lamps hang there. And by day you can read the neon names now, before they were nearly invisible.",
-  "url": "/_blob/86c9214cb5d5b7bbc2aff5064d25b3ba"
+  "part": "Your garage grows with you, and money in the safe",
+  "status": "working",
+  "now": "The garage has five steps now. First a stove and more light, then a hoist and full shelves, then a corner by the radio with trophies, and at last a shiny floor and your name in neon. The safe opens, and the pile of money in it grows. Clean money lies in neat bundles, dirty money in a messy heap. Only testers can switch the steps so far. Buying them comes with the next step.",
+  "url": "/_blob/92966aa1426e26b02e9c3335ff30b83f"
  },
  {
   "id": "job",
