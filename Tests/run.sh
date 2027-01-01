@@ -16,6 +16,11 @@ Strict="-std=c++20 -Wall -Wextra -Wshadow -Werror -Wno-misleading-indentation -I
 List="core_tests    |$Safe|
 day_tests     |$Safe|
 scene_tests   |$Safe|
+spy_tests     |$Deep -O1|
+dress_tests   |$Safe|
+streets_tests |$Safe -O1|
+stores_tests  |$Safe -O1|
+chance_tests  |$Safe -O1|
 plan_tests    |$Deep -O1|
 front_tests   |-O2|
 hunt_tests    |-O2|
