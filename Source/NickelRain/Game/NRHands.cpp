@@ -69,7 +69,7 @@ UStaticMesh* ANRHands::Mesh(const char* Name)
 {
 	const FName Key(UTF8_TO_TCHAR(Name));
 	if (const TObjectPtr<UStaticMesh>* Known = Meshes.Find(Key)) return ToRawPtr(*Known);
-	UStaticMesh* M = NRPlace::Model(UTF8_TO_TCHAR(Name), !std::strncmp(Name, "SM_Spy_", 7) || !std::strncmp(Name, "SM_Dog_", 7) ? TEXT("Town") : TEXT("Hands")); // tells the log once when it is missing
+	UStaticMesh* M = NRPlace::Model(UTF8_TO_TCHAR(Name), !std::strncmp(Name, "SM_Spy_", 7) || !std::strncmp(Name, "SM_Dog_", 7) || !std::strncmp(Name, "SM_Ch_", 6) ? TEXT("Town") : TEXT("Hands")); // tells the log once when it is missing
 	Meshes.Add(Key, M);
 	return M;
 }

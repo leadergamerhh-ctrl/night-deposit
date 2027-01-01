@@ -8,9 +8,9 @@ namespace nrp {
 
 enum class EFigure : uint8_t { Officer, Trench, Suit, Woman, Count };
 constexpr const char* FigureNames[] = {"SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman"}; // and _L1, _L2 further off
-enum class EPiece : uint8_t { Helmet, Plate, Tank, GasMask, Coil, StripesL, StripesR, Brim, Case, Heron, Moon, Furnace, Clock, Alderman, Harbor, Riveter, Longshore, Torch, Umbrella, Suitcase, Bag, Phone, Club, Cutters, Spanner, Grenade, Paper, Lantern, Tray, Toolbag, Glass, Brooch, Silver, Fur, Notes, Pipe, Handbag, Rope, Apron, Cap, Bow, CapDark, Flat, Bib, Long, VestCoat, VestPadded, VestSteel, LadyHat, Tape, CapSea, Sparrow, Courier, Doorman, Canal, Count }; // the last four are the models of the hands, in the folder Hands
+enum class EPiece : uint8_t { Helmet, Plate, Tank, GasMask, Coil, StripesL, StripesR, Brim, Case, Heron, Moon, Furnace, Clock, Alderman, Harbor, Riveter, Longshore, Torch, Umbrella, Suitcase, Bag, Phone, Club, Cutters, Spanner, Grenade, Paper, Lantern, Tray, Toolbag, Glass, Brooch, Silver, Fur, Notes, Pipe, Handbag, Envelope, Extra, Bundle, Rope, Apron, Cap, Bow, CapDark, Flat, Bib, Long, VestCoat, VestPadded, VestSteel, LadyHat, Tape, CapSea, HatSailor, Sparrow, Courier, Doorman, Canal, Count }; // the last four are the models of the hands, in the folder Hands
 constexpr const char* PieceNames[] = {"SM_P_Helmet", "SM_P_Plate", "SM_P_Tank", "SM_P_GasMask", "SM_P_Coil", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_Brim", "SM_P_Case", "SM_P_Mask_Heron", "SM_P_Mask_Moon", "SM_P_Mask_Furnace", "SM_P_Mask_Clock", "SM_P_Alderman", "SM_P_Harbor", "SM_P_Riveter", "SM_P_Longshore",
-	"SM_P_Torch", "SM_P_Umbrella", "SM_P_Suitcase", "SM_P_Bag", "SM_P_Phone", "SM_P_Club", "SM_P_Cutters", "SM_P_Spanner", "SM_P_Grenade", "SM_P_Paper", "SM_P_Lantern", "SM_P_Tray", "SM_P_Toolbag", "SM_P_Glass", "SM_P_Brooch", "SM_P_Silver", "SM_P_Fur", "SM_P_Notes", "SM_P_Pipe", "SM_P_Handbag", "SM_P_Rope", "SM_P_Apron", "SM_P_Cap", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long", "SM_P_VestCoat", "SM_P_VestPadded", "SM_P_VestSteel", "SM_P_LadyHat", "SM_P_Tape", "SM_P_CapSea", "SM_Gun_Sparrow", "SM_Gun_Courier", "SM_Gun_Doorman", "SM_Gun_Canal"};
+	"SM_P_Torch", "SM_P_Umbrella", "SM_P_Suitcase", "SM_P_Bag", "SM_P_Phone", "SM_P_Club", "SM_P_Cutters", "SM_P_Spanner", "SM_P_Grenade", "SM_P_Paper", "SM_P_Lantern", "SM_P_Tray", "SM_P_Toolbag", "SM_P_Glass", "SM_P_Brooch", "SM_P_Silver", "SM_P_Fur", "SM_P_Notes", "SM_P_Pipe", "SM_P_Handbag", "SM_P_Envelope", "SM_P_Extra", "SM_P_Bundle", "SM_P_Rope", "SM_P_Apron", "SM_P_Cap", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long", "SM_P_VestCoat", "SM_P_VestPadded", "SM_P_VestSteel", "SM_P_LadyHat", "SM_P_Tape", "SM_P_CapSea", "SM_P_HatSailor", "SM_Gun_Sparrow", "SM_Gun_Courier", "SM_Gun_Doorman", "SM_Gun_Canal"};
 inline int Borrowed = 0; // what he himself wears: 0 his own coat, 1 night watchman, 2 telephone man, 3 waiter, 4 policeman, 5 his second coat. nr.Suit sets it until the rules know it
 inline int Vest = 0, TryVest = -1; // nr::EVest: what he wears over his own coat, from the rules. nr.Vest 0 to 3 sets another one
 inline int VestOn() { const int V = TryVest >= 0 ? TryVest : Vest; return V > 0 && V < int(nr::EVest::Count) ? V : 0; }
@@ -21,6 +21,7 @@ struct Outfit { const char* Name; int First, Count; };
 constexpr Outfit Outfits[] = {
 #include "Game/NRPeopleData.inl"
 };
+constexpr int FirstScene = 900; // the people of chance, NRPeopleCity.h: 0 her with the purse, 1 the driver, 2 and 3 who quarrel, 4 the sailor, 5 the man in the doorway, 6 of the tow truck, 7 the boy, 8 the officer at the counter
 constexpr int FirstBuyer = 920; // Person::Id of Mrs. Pell, Captain Rourke and Otto
 constexpr int PaletteRows = 128;
 constexpr bool Same(const char* A, const char* B) { while (*A && *A == *B) { ++A; ++B; } return *A == *B; }
@@ -34,6 +35,10 @@ inline Clothes DressOf(const nrg::Person& P, bool bTankGone = false) {
 	 const unsigned N = Mixed_(unsigned(P.Key()) * 31u + unsigned(P.Look) * 7u + unsigned(P.Kind)); const float Tall = .965f + .07f * float((N >> 9) & 255u) / 255.f; const auto Wear = [&](EPiece W) { C.Worn[C.WornCount++] = W; };
 	const auto Cop = [&](const char* Row) { C.Figure = EFigure::Officer; C.Row = RowOf(Row, N); C.Scale = .98f + .05f * float((N >> 9) & 255u) / 255.f; };
 	if (const int K = P.Id - FirstBuyer; !P.bWalker && K >= 0 && K < 3) { C.Figure = K ? EFigure::Suit : EFigure::Woman; C.Row = RowOf("Buyers", unsigned(K)); C.Scale = K == 0 ? .915f : K == 1 ? 1.02f : .96f; C.bHat = false; Wear(K == 0 ? EPiece::LadyHat : K == 1 ? EPiece::CapSea : EPiece::Tape); return C; } // phase 4, step 3
+	if (const int K = P.Id - FirstScene; !P.bWalker && K >= 0 && K < 9) { // phase 4, step 3, point 13
+		if (K == 8) { C.Figure = EFigure::Officer; C.Row = RowOf("Patrolman", 2); C.Scale = 1.01f; C.bHat = false; return C; } // his cap lies on the counter
+		C.Figure = K == 0 ? EFigure::Woman : K == 2 || K == 4 || K == 5 ? EFigure::Trench : EFigure::Suit; C.bHat = K != 4 && K != 6 && K != 7; C.Scale = K == 0 ? .93f : K == 7 ? .79f : K == 2 ? 1.04f : K == 4 ? 1.02f : .98f;
+		C.Row = K == 0 ? RowOf("Woman", 5) : K == 4 ? RowOf("Borrowed", 0) : K == 6 ? RowOf("Borrowed", 1) : K == 7 ? RowOf("Suit", 9) : C.Figure == EFigure::Suit ? RowOf("Suit", unsigned(K * 5)) : RowOf("Trench", unsigned(K * 3)); if (K == 4) Wear(EPiece::HatSailor); if (K == 6) { Wear(EPiece::Flat); Wear(EPiece::Bib); } if (K == 7) Wear(EPiece::Flat); return C; }
 	switch (P.Kind) {
 	case Watchman: Cop("Watchman"); break; case Patrolman: Cop("Patrolman"); break; case nr::EKind::Marksman: Cop("Marksman"); C.bHat = false; Wear(EPiece::Brim); Wear(EPiece::Case); break; case Sergeant: Cop("Sergeant"); C.Scale = 1.02f; Wear(EPiece::StripesL); Wear(EPiece::StripesR); break;
 	case Riot: Cop("Riot"); C.bHat = false; if (!bBroken) Wear(EPiece::Helmet); break;
@@ -55,7 +60,7 @@ inline Clothes DressOf(const nrg::Person& P, bool bTankGone = false) {
 }
 constexpr EBone BoneOf(EPiece W) { switch (W) { case EPiece::Plate: case EPiece::Tank: case EPiece::Case: return Spine2; case EPiece::Bow: case EPiece::Bib: case EPiece::VestPadded: case EPiece::VestSteel: return Spine2; case EPiece::VestCoat: return Spine1; case EPiece::Long: return Pelvis; case EPiece::Tape: return Spine2; case EPiece::Coil: return Spine1; case EPiece::StripesL: return UpperArmL; case EPiece::StripesR: return UpperArmR; case EPiece::Apron: return Pelvis; default: return Head; } } // what a worn piece hangs on
 constexpr EPiece PieceOf(EHeld H) { return EPiece(int(EPiece::Torch) + int(H) - int(EHeld::Torch)); } // same order in both lists
-static_assert(PieceOf(EHeld::Grenade) == EPiece::Grenade && PieceOf(EHeld::Bag) == EPiece::Bag && PieceOf(EHeld::Phone) == EPiece::Phone && PieceOf(EHeld::Spanner) == EPiece::Spanner && PieceOf(EHeld::Toolbag) == EPiece::Toolbag && PieceOf(EHeld::Handbag) == EPiece::Handbag);
+static_assert(PieceOf(EHeld::Grenade) == EPiece::Grenade && PieceOf(EHeld::Bag) == EPiece::Bag && PieceOf(EHeld::Phone) == EPiece::Phone && PieceOf(EHeld::Spanner) == EPiece::Spanner && PieceOf(EHeld::Toolbag) == EPiece::Toolbag && PieceOf(EHeld::Bundle) == EPiece::Bundle);
 inline float SizeOf(EFigure F) { return F == EFigure::Woman ? .935f : 1.f; } // how the model was built; what is left of Clothes::Scale goes onto the component
 
 } // namespace nrp

@@ -635,7 +635,7 @@ def sedan_shapes():
 WX, WY, WZ = 1.62, .805, .35
 
 
-def sedan_body(name="SM_Sedan_Body", lamps=True):
+def sedan_body(name="SM_Sedan_Body", lamps=True, bay=None):  # bay: a hole in the hood, Art/chance.py
     m = VMesh(name); A, B, F, R = sedan_shapes(); mk = m.mark()
     lin = lambda a, b, s: np.linspace(a, b, max(2, int(round(abs(b - a) / s)) + 1))
     side = lambda S, pts, box=None: S.inv(pts, (0, 2), box)
@@ -653,7 +653,7 @@ def sedan_body(name="SM_Sedan_Body", lamps=True):
                      A.inv(dense(rounded([(.455, .90), (.44, .60), (0, .585)], [0, .10, 0]), .06, False), (1, 2), (-2.555, -2.2, .3, 2.0))])
     lid[0, 1] = 0
     hood = np.array([(u, .90) for u in lin(.96, 2.384, .1)]); cowl = np.array([(.96, v) for v in np.linspace(0, .90, 8)])
-    trim(m, A, us, vs, "body", holes=[hu, au, fr], zones=[(dense(np.vstack([(drop(.62, 1.085, .392)), drop(-.33, 1.085, .392)[::-1]]), .2), "door"), (np.array([(-2.6, 1.62), (2.5, 1.62), (2.5, 2.1), (-2.6, 2.1)]), "VhChassis")],
+    trim(m, A, us, vs, "body", holes=[hu, au, fr] + ([] if bay is None else [bay]), zones=[(dense(np.vstack([(drop(.62, 1.085, .392)), drop(-.33, 1.085, .392)[::-1]]), .2), "door"), (np.array([(-2.6, 1.62), (2.5, 1.62), (2.5, 2.1), (-2.6, 2.1)]), "VhChassis")],
          grooves=[(drop(.62, 1.085, .392), .006, False), (drop(-.33, 1.085, .392), .006, False), (drop(-1.09, 1.085, .80), .006, False), (sill, .006, False),
                   (lid, .006, False), (hood, .006, False), (cowl, .006, False)])
     # ---- greenhouse
@@ -703,7 +703,7 @@ def sedan_body(name="SM_Sedan_Body", lamps=True):
     G = Surf(gfn, 1, (0, .72, 0, 3), .3)
     op = np.array([(-.02, .49), (.26, .492), (.44, .52), (.515, .60), (.50, .69), (.40, .755), (.22, .79), (-.02, .80)])
     op = G.inv(dense(rounded(op, [0, .06, .08, .07, .06, .06, .06, 0]), .05), (1, 2), (-.05, .72, 0, 2))
-    trim(m, G, lin(0, .70, .07), [0, .2, .45, .7, .9, 1.0, 1.2, 1.4, 1.6, 1.8, 2, 2.4, 3], "body", holes=[op])
+    trim(m, G, lin(0, .70, .07), [0, .2, .45, .7, .9, 1.0, 1.2, 1.4, 1.6, 1.8, 2] + ([2.4, 3] if bay is None else []), "body", holes=[op])
     trim(m, G, lin(0, .56, .14), [.1, .5, 1, 1.5, 1.95], "VhGap", off=-.055)
     oh = op[op[:, 0] > .004]; k = int(np.argmax(np.linalg.norm(np.diff(np.vstack([oh, oh[:1]]), axis=0) * (1, .3), axis=1))); oh = np.roll(oh, -k - 1, 0); oh = np.vstack([[(0, oh[0, 1])], oh, [(0, oh[-1, 1])]])
     reveal(m, G, oh, 0, -.055, "body", closed=False); bead(m, G, oh, .018, .010, "VhChrome")
@@ -769,10 +769,10 @@ def sedan_body(name="SM_Sedan_Body", lamps=True):
     # ---- single parts on the centre line
     cen = lambda pts: np.array(pts, float)
     us_ = np.concatenate([lin(.98, 1.9, .12), [2.0, 2.1, 2.2, 2.28, 2.33, 2.36, 2.375]]); P, N, *_ = frame(A, np.stack([us_, np.full(len(us_), 0.0)], 1)); N[:, 1] = 0
-    m.sweep(P, N, [(-.011, -.004), (-.008, .008), (0, .013), (.008, .008), (.011, -.004)], "VhChrome", sharp=60)
+    if bay is None: m.sweep(P, N, [(-.011, -.004), (-.008, .008), (0, .013), (.008, .008), (.011, -.004)], "VhChrome", sharp=60)
     z = np.linspace(.80, .475, 8); m.sweep(np.stack([2.300 + .008 - np.where(z > .71, .12 * (1 - np.sqrt(np.clip(1 - ((z - .71) / .125) ** 2, 0, 1))), .05 * np.clip((.71 - z) / .28, 0, 1) ** 3), 0 * z, z], 1), (1, 0, 0),
                                            [(-.020, -.02), (-.016, .008), (0, .016), (.016, .008), (.020, -.02)], "VhChrome", sharp=60)
-    ornament(m, A)
+    if bay is None: ornament(m, A)
     for s, S, uu, vc in ((1, B, np.array([.875, .82, .74, .66, .58, .50, .465]), 0), (-1, B, np.array([-1.40, -1.5, -1.6, -1.7, -1.80]), 0)):   # screen centre posts
         P, N, *_ = frame(S, np.stack([uu, 0 * uu + 1e-6], 1)); N[:, 1] = 0; m.sweep(P, N, [(-.017, -.02), (-.012, .008), (.012, .008), (.017, -.02)], "VhChrome" if s > 0 else "roof", sharp=60)
     plate(m, (-2.585, 0, .665), -1); plate(m, (2.635, .0, .475), 1)

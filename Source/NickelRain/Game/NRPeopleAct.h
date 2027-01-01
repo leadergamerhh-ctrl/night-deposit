@@ -6,7 +6,7 @@
 
 namespace nrp {
 
-enum class EHeld : uint8_t { None, Torch, Umbrella, Suitcase, Bag, Phone, Club, Cutters, Spanner, Grenade, Paper, Lantern, Tray, Toolbag, Glass, Brooch, Silver, Fur, Notes, Pipe, Handbag, Count };
+enum class EHeld : uint8_t { None, Torch, Umbrella, Suitcase, Bag, Phone, Club, Cutters, Spanner, Grenade, Paper, Lantern, Tray, Toolbag, Glass, Brooch, Silver, Fur, Notes, Pipe, Handbag, Envelope, Extra, Bundle, Count };
 struct Held { EHeld What = EHeld::None; Spot At; };
 
 // ---- what lies in a fist. A held thing has its grip at 0, z runs to the thumb, -y the way the fingers point
@@ -45,7 +45,7 @@ public:
 	void Hit(float DirX, float DirY, float K) { const V L = Rz(-Face) * V{DirX, DirY, 0.f}; const float N = std::hypot(L.X, L.Y); if (N < 1e-4f) return; PushX = L.X / N; PushY = L.Y / N; Fx.S += PushX * K * 7.f; Fy.S += PushY * K * 7.f; Fx.S = Clamp(Fx.S, -9.f, 9.f); Fy.S = Clamp(Fy.S, -9.f, 9.f); } // Dir: the way the shot flies, in the frame of the rules
 
 	// Tick is nrg::Person as it is in this picture. EyeX, EyeY: the player, whom people near him look at. bHat: his hat can fall off
-	static constexpr int Himself = 990, PutsMaskOn = 128, ShowsDoor = 256, Doubts = 512 /* times 1 to 3: he looks at him, turns to him, goes at him */, AtBelt = 2048, Deals = 4096 /* one of the three buyers, times 1 to 5: waits, looks at the piece, nods, shakes the head, counts notes. Person::Look says which of them */; static constexpr float OutX = 3.1f, OutY = 6.75f; /* the way out of the back room */ // the player as a person, seen only in cinematic sequences and in the opening; and the flag while he lifts the mask to his face
+	static constexpr int Himself = 990, PutsMaskOn = 128, ShowsDoor = 256, Doubts = 512 /* times 1 to 3: he looks at him, turns to him, goes at him */, AtBelt = 2048, Deals = 4096 /* one of the three buyers, times 1 to 5: waits, looks at the piece, nods, shakes the head, counts notes. Person::Look says which of them */, Plays = 32768 /* one of the small scenes of chance, times 1 to 7: waves, holds on to a post, quarrels, waits in a doorway, hands over an envelope, sells papers, pushes a car. nrt::Scene */; static inline float PostX = 0.f, PostY = 0.f; /* what the sailor holds on to */ static constexpr float OutX = 3.1f, OutY = 6.75f; /* the way out of the back room */ // the player as a person, seen only in cinematic sequences and in the opening; and the flag while he lifts the mask to his face
 	float MaskK = 1.f;                                    // 0 the mask is still in his hands before the chest, 1 on his face
 	V MaskFrom() const { return V{0.f, -.17f - .06f * MaskK, -.40f} * (1.f - MaskK); } // how far it is from its place
 	void Step(const nrg::Person& P, float Dt, float EyeX, float EyeY, bool bHat = true) {
@@ -105,7 +105,7 @@ public:
 private:
 	static float Drop(float Ducked) { return .985f - .45f * Ducked; } // from the eyes of somebody in a car down to its floor
 	enum class EMain : uint8_t { Up, Struck, Punch, Knees, Tied, Kneel, Wounded, Fallen, Cower, Drive }; // bodies that do not share their legs. Up: everything on two feet
-	enum class ECarry : uint8_t { Free, Gun, HandsUp, Phone, Use, Throw, Behind, Neck, Help, Wound, Shield, Rest, Mask, Point, Deal, Belt }; // what the arms are for
+	enum class ECarry : uint8_t { Free, Gun, HandsUp, Phone, Use, Throw, Behind, Neck, Help, Wound, Shield, Rest, Mask, Point, Deal, Belt, Play }; // what the arms are for
 	EMain Main = EMain::Up; ECarry Arms_ = ECarry::Free;
 	Pose FromC, LastC; Grip FromG[2], LastG[2]; Spot FromGun, LastGun; Coat Tails;
 	struct Off { V At; float Yaw = 0.f, Pitch = 0.f, Toe = 0.f, Free = 0.f; V Knee; } Away[2], Began[2]; float LockX[2] = {}, LockY[2] = {}, LockYaw[2] = {}, StepT[2] = {-1.f, -1.f}, StepFor[2] = {.3f, .3f}; bool Was[2] = {}, bPlaced = false;
@@ -120,6 +120,7 @@ private:
 	static ECarry CarryOf(const nrg::Person& P) {
 		if (P.Flags & PutsMaskOn) return ECarry::Mask;
 		if (DealOf(P) && P.Pose == nr::EPose::Stand) return ECarry::Deal;
+		if (PlayOf(P) && (P.Pose == nr::EPose::Stand || P.Pose == nr::EPose::Walk)) return ECarry::Play;
 		if (P.Flags & AtBelt && P.Gun < 0 && (P.Pose == nr::EPose::Stand || P.Pose == nr::EPose::Walk)) return ECarry::Belt;
 		if (P.Flags & ShowsDoor && P.Gun < 0 && (P.Pose == nr::EPose::Stand || P.Pose == nr::EPose::Walk)) return ECarry::Point; // the clerk sends somebody out
 		using enum nr::EPose; switch (P.Pose) { case nr::EPose::HandsUp: return ECarry::HandsUp; case nr::EPose::Phone: return ECarry::Phone; case nr::EPose::Use: return ECarry::Use; case nr::EPose::Throw: return ECarry::Throw; case nr::EPose::Tied: return ECarry::Behind; case nr::EPose::Knees: return ECarry::Neck; case Revive: return ECarry::Help; case Downed: return P.Crew() ? ECarry::Wound : ECarry::Free; case nr::EPose::Cower: return ECarry::Shield; case nr::EPose::Drive: return ECarry::Rest;
@@ -167,7 +168,7 @@ private:
 		if (P.Pose == nr::EPose::Throw) { const float T_ = P.PoseTime; C.ChestYaw += -34.f * Smooth(0.f, .34f, T_) + 62.f * Smooth(.40f, .58f, T_) - 28.f * Smooth(.72f, 1.05f, T_); C.ChestPitch += -7.f * Smooth(0.f, .34f, T_) + 22.f * Smooth(.40f, .58f, T_) - 15.f * Smooth(.72f, 1.05f, T_); } // the shoulders turn with the arm
 		if (TellFor > 0.f) { const float K = std::sin(Pi * Clamp1(TellFor / .38f)); C.ChestPitch += 4.5f * K; C.Z -= .022f * K; }
 		if (TalkK > 0.f && Main == EMain::Up) { C.HeadPitch += TalkK * (3.2f * Swing(Clock * 1.7f) + 2.f * Swing(Clock * 2.9f)); C.HeadYaw += TalkK * 5.f * Swing(Clock * .63f); if (Arms_ == ECarry::Free && !P.bWalker) { Arm& L = C.A[0]; L.Flex = Mix(L.Flex, 24.f + 13.f * Swing(Clock * 1.15f), TalkK); L.Elbow = Mix(L.Elbow, 78.f + 17.f * Swing(Clock * 1.45f + .2f), TalkK); L.In = Mix(L.In, 4.f + 12.f * Swing(Clock * .8f), TalkK); L.Curl = Mix(L.Curl, 16.f, TalkK); } }
-		const bool bLooks = Main == EMain::Up && AimK < .2f && P.Id != Himself && P.Pose != nr::EPose::Phone && P.Pose != nr::EPose::Use; float Ly = 0.f; const float D = std::hypot(EyeX - X, EyeY - Y); if (bLooks && D < 9.f && D > .3f) { const V L = Rz(-Face) * V{EyeX - X, EyeY - Y, 0.f}; const float A = std::atan2(L.X, -L.Y); if (std::fabs(A) < 1.2f) Ly = A / Deg * (.55f + .3f * TalkK) * Smooth(9.f, 6.f, D); } if (const int Q_ = DoubtOf(P); bLooks && Q_ && D > .3f) { /* his eyes do not leave him: the head first, then the shoulders; the body itself is turned by whoever asks for it */ const V L = Rz(-Face) * V{EyeX - X, EyeY - Y, 0.f}; Ly = Clamp(std::atan2(L.X, -L.Y) / Deg, -78.f, 78.f); C.ChestYaw += (LookY * .28f) * (1.f - .5f * WalkK); Ly *= .80f; C.HeadPitch += Q_ > 1 ? 3.f : 0.f; } DealHead(P, C, Dt); LookY += (Ly - LookY) * Ease(5.f, Dt); C.HeadYaw = C.HeadYaw * (1.f - .8f * Clamp1(std::fabs(LookY) / 20.f)) + LookY;
+		const bool bLooks = Main == EMain::Up && AimK < .2f && P.Id != Himself && P.Pose != nr::EPose::Phone && P.Pose != nr::EPose::Use; float Ly = 0.f; const float D = std::hypot(EyeX - X, EyeY - Y); if (bLooks && D < 9.f && D > .3f) { const V L = Rz(-Face) * V{EyeX - X, EyeY - Y, 0.f}; const float A = std::atan2(L.X, -L.Y); if (std::fabs(A) < 1.2f) Ly = A / Deg * (.55f + .3f * TalkK) * Smooth(9.f, 6.f, D); } if (const int Q_ = DoubtOf(P); bLooks && Q_ && D > .3f) { /* his eyes do not leave him: the head first, then the shoulders; the body itself is turned by whoever asks for it */ const V L = Rz(-Face) * V{EyeX - X, EyeY - Y, 0.f}; Ly = Clamp(std::atan2(L.X, -L.Y) / Deg, -78.f, 78.f); C.ChestYaw += (LookY * .28f) * (1.f - .5f * WalkK); Ly *= .80f; C.HeadPitch += Q_ > 1 ? 3.f : 0.f; } DealHead(P, C, Dt); PlayBody(P, C, Ly); LookY += (Ly - LookY) * Ease(5.f, Dt); C.HeadYaw = C.HeadYaw * (1.f - .8f * Clamp1(std::fabs(LookY) / 20.f)) + LookY;
 	}
 
 	// Feet stay where they have come down. T is where the pose wants them; Away is how far they are from that, and only a foot in the air may make it up
@@ -226,6 +227,7 @@ private:
 		case ECarry::Point: { V D = Rz(-Face) * V{OutX - X, OutY - Y, 0.f}; D = Unit(V{Clamp(D.X, -9.f, 9.f), std::min(D.Y, .15f * std::fabs(D.X)), .02f}); const float Jab = .035f * std::max(0.f, Swing(Clock * 1.1f)); const int Q = D.X > 0.f ? 0 : 1; const float K = Q ? -1.f : 1.f; G[Q] = HandAt(Q, (Q ? ShR : ShL) + D * (.50f + Jab) + V{0.f, 0.f, -.02f}, D, {0.f, -.2f, -1.f}, {K * .5f, .3f, -.8f}); C.A[Q].Curl = 14.f; C.A[Q].Thumb = 10.f; break; } // with the arm on the side of the door
 		case ECarry::Belt: { G[1] = HandAt(1, B.On(Pelvis, {-.215f, -.045f, 1.000f}), {.22f, -.62f, -.75f}, {-.95f, -.25f, -.05f}, {-.75f, .85f, -.1f}); C.A[1].Curl = 38.f; C.A[1].Thumb = 4.f; break; }
 		case ECarry::Deal: DealHands(P, C, G, Give); break;
+		case ECarry::Play: PlayHands(P, C, G, Give); break;
 		case ECarry::Neck: for (int S = 0; S < 2; ++S) { const float K = S ? -1.f : 1.f; G[S] = HandAt(S, B.On(Head, {K * .105f, .075f, 1.665f}), {-K * .82f, .42f, .22f}, {K * .35f, .9f, .1f}, {K, .05f, -.05f}); C.A[S].Curl = 34.f; } break;
 		case ECarry::Behind: for (int S = 0; S < 2; ++S) { const float K = S ? -1.f : 1.f; G[S] = HandAt(S, B.On(Spine1, {K * .055f, .185f, 1.03f - (S ? .03f : 0.f)}), {-K * .75f, .10f, -.66f}, {K * .1f, -.95f, 0.f}, {K * .75f, .8f, -.2f}); C.A[S].Curl = 38.f; } break;
 		case ECarry::Phone: { const Spot Ph{B.On(Head, {-.112f, -.030f, 1.640f}), B.D[Head] * Upright({0.f, .38f, 1.f}, {1.f, -.10f, 0.f})}; G[1] = GripOn(1, {Ph.At + Ph.Turn * V{0.f, .012f, 0.f}, Ph.Turn}, {-.75f, -.45f, -.8f}); Give(EHeld::Phone, Ph); C.A[1].Curl = 62.f; C.A[1].Thumb = 34.f; C.HeadRoll -= 4.f; if (P.bWalker) { G[0] = HandAt(0, B.On(Spine3, {.10f, -.36f, 1.30f + .02f * Swing(Clock * .7f)}), {-.55f, -.62f, .35f}, {.45f, .2f, .8f}, OutL, .9f); C.A[0].Curl = 20.f; } break; }
@@ -251,6 +253,37 @@ private:
 		if (Fist != EHeld::None) { const Spot F = InFist(B, FistOf); Give(Fist, F); bTorchLit = Fist == EHeld::Torch; } if (Fist2 >= 0) { Give(Hung, InFist(B, Fist2)); Fist2 = -1; Hung = EHeld::Suitcase; }
 	}
 	int Fist2 = -1; EHeld Hung = EHeld::Suitcase;
+
+	// ---- the small scenes of chance, phase 4, step 3, point 13 ----
+	static int PlayOf(const nrg::Person& P) { return (P.Flags / Plays) & 7; }
+	static float Row(float T, float From, float To) { return Smooth(From, From + .35f, T) - Smooth(To - .35f, To, T); } // up and down again
+	void PlayBody(const nrg::Person& P, Pose& C, float& Ly) { // what hips, back and head do
+		const int Act = PlayOf(P); if (!Act) return; const float T = Clock;
+		if (Act == 1) { C.ChestPitch -= 2.f; C.ChestYaw += 5.f * Swing(T * .9f); }
+		else if (Act == 2) { const float A = Swing(T * .31f), B_ = Swing(T * .47f + .3f); C.X += .075f * A; C.Y += .030f * B_; C.Roll += 3.5f * A; C.ChestRoll += 9.f * A + 3.f * B_; C.ChestPitch += 13.f + 5.f * B_; C.HeadPitch += 12.f + 9.f * Swing(T * .23f); C.HeadRoll += 11.f * Swing(T * .37f + .1f); C.Z -= .030f + .012f * B_; Ly *= .6f; }
+		else if (Act == 3) { const float K = std::fmod(T * .36f + (P.Id & 1 ? .5f : 0.f), 1.f), On = Row(K * 2.8f, .05f, 1.5f); C.ChestPitch += 4.f + 7.f * On + 2.f * On * Swing(T * 2.3f); C.HeadPitch += 5.f * On * Swing(T * 2.9f); C.ChestYaw += 7.f * On * Swing(T * 1.1f); C.HeadYaw += (1.f - On) * 9.f * Swing(T * 1.3f); }
+		else if (Act == 4) { C.ChestPitch += 5.f; C.HeadPitch += 7.f; if (std::fabs(Ly) < 3.f) Ly = 52.f * Clamp(2.2f * Swing(T * .19f), -1.f, 1.f); C.ChestRoll += 2.f; } // along the street, one way and the other
+		else if (Act == 5) { C.ChestPitch += 6.f; C.HeadPitch += 3.f; C.HeadYaw *= .15f; C.ChestYaw *= .2f; } // he looks at whom he gives it to
+		else if (Act == 6) { C.ChestPitch -= 4.f; C.HeadPitch -= 7.f + 4.f * Swing(T * 1.1f); C.ChestYaw += 9.f * Swing(T * .33f); }
+		else if (Act == 7) { C.Pitch += 21.f; C.ChestPitch += 31.f + 3.f * Swing(Phase * 2.f); C.HeadPitch -= 2.f; C.Z -= .09f; C.Y += .10f; }
+	}
+	template <class Give_> void PlayHands(const nrg::Person& P, Pose& C, Grip (&G)[2], Give_&& Give) {
+		const int Act = PlayOf(P); const float T = Clock; const V ShL = B.P[UpperArmL], ShR = B.P[UpperArmR], M = Mix(ShL, ShR, .5f), OutL{.75f, .35f, -.8f}, OutR{-.75f, .35f, -.8f};
+		const auto Fingers = [&](int S, float Curl, float Thumb) { C.A[S].Curl = Curl; C.A[S].Thumb = Thumb; }; const auto Pocket = [&](int S) { const float K = S ? -1.f : 1.f; G[S] = HandAt(S, B.On(Pelvis, {K * .215f, -.065f, .955f}), {-K * .18f, -.42f, -.88f}, {-K * .95f, -.15f, .1f}, {K * .75f, .8f, -.2f}); Fingers(S, 30.f, 10.f); };
+		if (Act == 1) { // over his head, for a car a long way off
+			const float W = Swing(T * 1.35f); G[1] = HandAt(1, ShR + V{-.10f - .17f * W, -.10f, .50f - .05f * W * W}, {-.45f * W - .05f, -.08f, 1.f}, {0.f, -1.f, .1f}, {-1.f, .15f, -.2f}); Fingers(1, 8.f, 4.f); G[0] = HandAt(0, B.On(Pelvis, {.205f, .010f, 1.010f}), {-.55f, -.55f, -.55f}, {-.75f, .1f, -.35f}, {1.f, .35f, .1f}); Fingers(0, 40.f, 14.f); }
+		else if (Act == 2) { // one arm round the post, the other hand flat against it
+			const float C_ = std::cos(-Face), S_ = std::sin(-Face), Dx = (PostX - X) / Scale, Dy = (PostY - Y) / Scale; const V At{Dx * C_ - Dy * S_, Dx * S_ + Dy * C_, 0.f}; const V To = Unit(At); const int Q_ = At.X > 0.f ? 0 : 1; const float K = Q_ ? -1.f : 1.f;
+			G[Q_] = HandAt(Q_, V{At.X, At.Y, 1.50f} - To * .115f, {-K * .15f, -.25f, 1.f}, To, {K * .6f, .1f, -.9f}); Fingers(Q_, 30.f, 24.f); G[1 - Q_] = HandAt(1 - Q_, V{At.X, At.Y, 1.20f} - To * .125f + V{0.f, -.02f, 0.f}, {K * .55f, -.45f, .70f}, To, {-K * .5f, -.2f, -1.f}); Fingers(1 - Q_, 22.f, 16.f); }
+		else if (Act == 3) { const float K = std::fmod(T * .36f + (P.Id & 1 ? .5f : 0.f), 1.f), On = Row(K * 2.8f, .05f, 1.5f), Off = 1.f - On, J = Swing(T * 2.6f);
+			if (P.Id & 1) { for (int S = 0; S < 2; ++S) { const float Q_ = S ? -1.f : 1.f; G[S] = HandAt(S, (S ? ShR : ShL) + V{Q_ * (.06f + .17f * On), -.27f - .06f * On, -.24f + .15f * On + .03f * J * On}, {Q_ * (.15f + .5f * On), -.9f, .15f}, {Q_ * .1f, -.25f * Off, On - .35f * Off}, {Q_ * .6f, .4f, -.8f}); Fingers(S, 46.f - 34.f * On, 14.f); } } // what do you want of me
+			else { const V Car = V{-.30f, -.52f, -.06f + .06f * J}; G[1] = HandAt(1, ShR + Mix(V{-.03f, -.20f, -.34f}, Car, On), {-.25f * On, -1.f, .1f * J}, {.25f, -.1f, -.95f}, {-.7f, .4f, -.7f}); Fingers(1, 54.f - 30.f * On, 30.f); G[0] = HandAt(0, B.On(Pelvis, {.205f, .010f, 1.010f}), {-.55f, -.55f, -.55f}, {-.75f, .1f, -.35f}, {1.f, .35f, .1f}); Fingers(0, 40.f, 14.f); } } // look at that
+		else if (Act == 4) { Pocket(0); Pocket(1); }
+		else if (Act == 5) { Pocket(0); const float In = Smooth(.1f, .9f, P.PoseTime); const V At = M + Mix(V{-.10f, -.17f, -.20f}, V{-.05f, -.50f, -.15f}, In); const Spot En{At + V{.02f, -.075f, .006f}, Rz(.12f) * Rx(-.10f)}; G[1] = HandAt(1, At, {.15f, -1.f, .05f}, {.9f, .05f, -.30f}, OutR); Fingers(1, 34.f, 26.f); Give(EHeld::Envelope, En); }
+		else if (Act == 6) { const float W = Swing(T * .8f); const Spot Ex{ShR + V{-.07f + .05f * W, -.16f, .44f + .02f * Swing(T * 1.6f)}, Rz(.10f + .22f * W) * Rx(-.05f)}; G[1] = HandAt(1, Ex * V{-.045f, .020f, .035f}, {.10f, -.05f, 1.f}, Ex.Turn * V{0.f, -1.f, 0.f}, {-1.f, .2f, -.25f}); Fingers(1, 24.f, 30.f); Give(EHeld::Extra, Ex);
+			const Spot Bu{B.On(Spine2, {.245f, -.045f, 1.175f}), Rz(.06f) * Rx(.30f)}; G[0] = HandAt(0, Bu * V{.046f, -.085f, -.175f}, {-.35f, -.62f, .42f}, {-.95f, 0.f, .2f}, {.85f, .55f, -.2f}); Fingers(0, 40.f, 10.f); Give(EHeld::Bundle, Bu); }
+		else for (int S = 0; S < 2; ++S) { const float K = S ? -1.f : 1.f; G[S] = HandAt(S, {K * .215f, -.86f, 1.000f}, {K * .12f, -.30f, 1.f}, {0.f, -1.f, -.25f}, {K * .9f, .2f, -.5f}); Fingers(S, 6.f, 2.f); } // both hands on the lid of the trunk
+	}
 
 	// ---- the three buyers of phase 4, step 3: Mrs. Pell on her bench, Captain Rourke at the harbour, Otto at the stage door ----
 	float DealT = 0.f; int DealAct = -1;

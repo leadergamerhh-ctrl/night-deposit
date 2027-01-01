@@ -1832,6 +1832,74 @@
     "M_People"
    ],
    "rigged": false
+  },
+  "SM_P_HatSailor": {
+   "tris": 2340,
+   "lo": [
+    -0.119,
+    -0.137,
+    1.7172
+   ],
+   "hi": [
+    0.127,
+    0.157,
+    1.8374
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Envelope": {
+   "tris": 192,
+   "lo": [
+    -0.0525,
+    -0.1975,
+    -0.0035
+   ],
+   "hi": [
+    0.0525,
+    0.0275,
+    0.007
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Extra": {
+   "tris": 372,
+   "lo": [
+    -0.15,
+    -0.0041,
+    -0.01
+   ],
+   "hi": [
+    0.15,
+    0.0041,
+    0.39
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
+  },
+  "SM_P_Bundle": {
+   "tris": 160,
+   "lo": [
+    -0.0347,
+    -0.154,
+    -0.19
+   ],
+   "hi": [
+    0.0347,
+    0.154,
+    0.193
+   ],
+   "materials": [
+    "M_People"
+   ],
+   "rigged": false
   }
  },
  "columns": [

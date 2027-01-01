@@ -207,6 +207,14 @@ void ANRPeople::Show(const nrg::Moment& M)
 	nrp::Bodies& B = W->Now;
 	if (TryRuns) { B.Away.Test = TryRuns; B.Away.TestBags = TryRunBags; TryRuns = 0; }
 	B.Step(M);
+#if !UE_BUILD_SHIPPING
+	if (nrt::TryCrowd >= 0 && int32(M.Game.Time) / 4 != int32(M.Game.Time - M.Dt) / 4) // what a measure with nr.Crowd is worth: how many are drawn, how many of them in the picture
+	{
+		int32 Used = 0, Front = 0;
+		for (const nrp::Bodies::One& O : B.All) if (O.bUsed) { ++Used; const nr::Pt F = nr::Heading(M.View.Eye.Yaw); const float DX = O.ShownX - M.View.Eye.X, DY = O.ShownY - M.View.Eye.Y; Front += DX * F.X + DY * F.Y > .6f * FMath::Sqrt(DX * DX + DY * DY); }
+		UE_LOG(LogNRPeople, Display, TEXT("NR_CROWD asked %d, drawn %d, before him %d, relief %d, quality %d"), nrt::TryCrowd, Used, Front, int32(M.Game.bRelief), int32(M.Opt.Quality));
+	}
+#endif
 	for (int32 K = 0; K < nrp::MostBodies; ++K)
 	{
 		const nrp::Bodies::One& O = B.All[K];

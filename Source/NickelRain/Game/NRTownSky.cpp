@@ -140,8 +140,11 @@ void ANRTown::ShowSteam(const nrg::Moment& M)
 	std::vector<nrw::Close> Near;
 	for (size_t K = 0; K < W->Vents.size(); ++K)
 		if (const float D = float(std::hypot(W->Vents[K].X - E.X, W->Vents[K].Y - E.Y)); D < 60.f) Near.push_back({D, int(K)});
-	nrw::Nearest(Near, VentsSeen);
-	const bool bAny = !Near.empty();
+	FVector Motor[2];
+	float Small = 1.f, Tall = 1.f;
+	const int32 Motors = SceneSteam(Motor, Small, Tall);
+	nrw::Nearest(Near, VentsSeen - Motors);
+	const bool bAny = !Near.empty() || Motors;
 	if (bAny != Puffs->IsVisible()) Puffs->SetVisibility(bAny);
 	if (!bAny) return;
 	const FVector Eye = NRPlace::At(E.X, E.Y, E.Z);
@@ -154,6 +157,14 @@ void ANRTown::ShowSteam(const nrg::Moment& M)
 			const FVector P = NRTownTo::At(A.P);
 			L.Add(FTransform((Eye - P).Rotation().Quaternion(), P, FVector(A.Size * 2.)));
 			Much.Add(A.Much);
+		}
+	for (int32 Q = 0; Q < Motors; ++Q)
+		for (int32 K = 0; K < Puffs_; ++K)
+		{ // the same cloud, smaller, from a motor
+			nrw::Puff A = nrw::Steam({0.f, 0.f, 0.f}, K, W->Time * 1.9f);
+			const FVector P = NRTownTo::At({float(Motor[Q].X) + A.P.X * Small, float(Motor[Q].Y) + A.P.Y * Small, float(Motor[Q].Z) + A.P.Z * Tall});
+			L.Add(FTransform((Eye - P).Rotation().Quaternion(), P, FVector(A.Size * 2. * Small)));
+			Much.Add(FMath::Min(1.f, A.Much * (Small < .3f ? .8f : 2.6f)));
 		}
 	Put(Puffs, L);
 	for (int32 K = 0; K < Much.Num(); ++K) Puffs->SetCustomDataValue(K, 0, Much[K], K == Much.Num() - 1);

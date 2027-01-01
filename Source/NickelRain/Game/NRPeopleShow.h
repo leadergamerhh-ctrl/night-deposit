@@ -14,7 +14,7 @@
 
 namespace nrp {
 
-constexpr int MostBodies = 24, MostTorches = 3, MostFlying = 4; // the budget of Docs/UNREAL_GAME.md
+constexpr int MostBodies = 36, MostTorches = 3, MostFlying = 4; // while he walks without a mask; with one 24 at most, the budget of Docs/UNREAL_GAME.md
 constexpr float FarOff = 85.f, TooClose = .4f, ArmsOnly = 1.05f, MaskOff = 45.f;
 
 struct Wish { nrg::Person P; float D = 0.f; bool bSeat = false, bDrives = false, bDucks = false; V Eye; float CarYaw = 0.f, Steer = 0.f; SitAt At; int Key() const { return bSeat ? 30000 + P.Id : P.Key(); } }; // somebody who should be seen. D: metres from the eye, less through a scope and more behind the back
@@ -68,7 +68,7 @@ private:
 			if (int(M.Game.Scene.Id) == int(nr::EScene::LastDoor) && !P.bWalker && P.Kind >= nr::EKind::Dot && P.Kind <= nr::EKind::Augie) continue;
 			Add(P);
 		} // between two jobs the rules have the crew at home, Job::CrewHome()
-		if (nrg::EScreen(M.Game.Screen) == nrg::EScreen::Roam) City_.Step(M, Add, [&](const nrg::Person& P, float Fright) { Wish W; W.P = P; W.At = {ESit::Bench, .47f, .62f, 0.f, 0.f, Fright, false}; W.D = Far(P.X, P.Y); Wishes.push_back(W); });
+		if (nrg::EScreen(M.Game.Screen) == nrg::EScreen::Roam) City_.Step(M, Add, [&](const nrg::Person& P, const SitAt& At) { Wish W; W.P = P; W.At = At; W.D = Far(P.X, P.Y); Wishes.push_back(W); });
 		for (int K = 0; K < nrt::StoreCount; ++K) if (nrt::StoreOpen(K, M.Game.Day.Hour) && (K < nrt::KnownStores || (M.World.Rules() && M.World.Rules()->W.Free({26.4f, -23.f})))) { // the stores of step 3 stand there once the map has their rooms. The men behind the counters of the three shops; they look at whoever stands before them
 			const nr::Job* Map_ = K == 0 ? M.World.Rules() : nullptr; const nrt::Store& Q = Map_ && Map_->W.Free({-70.14f, -24.65f}) ? nrt::HardwareRoom : nrt::Stores[K]; const float DX = M.S.X - Q.X, DY = M.S.Y - Q.Y; nrg::Person P; P.Id = nrt::FirstKeeper + K; P.X = Q.X; P.Y = Q.Y; P.Z = Q.Z; P.PoseTime = M.Game.Day.Hour; P.Yaw = Q.Yaw;
 			if (std::hypot(DX, DY) < 7.f) { const float To = std::remainder(std::atan2(-DX, DY) - Q.Yaw, 6.28319f); P.Yaw += std::clamp(To, -.6f, .6f); }
@@ -103,7 +103,7 @@ private:
 		std::sort(Near.begin(), Near.end(), [](const auto& A, const auto& B) { return A.first < B.first; }); for (size_t I = 0; I < Near.size() && I < 4; ++I) { const nrg::CarPic& C = *Near[I].second; const bool bLaw = C.By == nr::EDriver::Police; Sit(M, C, bLaw ? nr::EKind::Patrolman : (C.Id * 7) % 5 < 2 ? nr::EKind::Woman : nr::EKind::Man, 1000 + C.Id % 9000 * 2, 0, 0, Near[I].first + 6.f); if (bLaw && I < 2) Sit(M, C, nr::EKind::Patrolman, 1001 + C.Id % 9000 * 2, 0, 1, Near[I].first + 6.f); }
 	}
 	void Choose(const nrg::Moment& M) {
-		const int Q_ = std::clamp(M.Opt.Quality, 0, 2); const size_t Most = Q_ == 0 || M.Game.bRelief ? 14 : Q_ == 1 ? 20 : size_t(MostBodies); const int Full = Q_ == 0 || M.Game.bRelief ? 4 : Q_ == 1 ? 6 : 8; const float One_ = Q_ == 0 ? 5.f : 7.f, Two = Q_ == 0 ? 14.f : 22.f;
+		const int Q_ = std::clamp(M.Opt.Quality, 0, 2); const bool bWalks = nrg::EScreen(M.Game.Screen) == nrg::EScreen::Roam && M.S.Masked <= 0.f; /* without a job there is room for more, measured with nr.Crowd on 2027-01-01 */ const size_t Most = nrt::TryCrowd >= 0 ? size_t(std::clamp(nrt::TryCrowd, 14, MostBodies)) : Q_ == 0 || M.Game.bRelief ? 14 : Q_ == 1 ? bWalks ? 30 : 20 : bWalks ? MostBodies : 24; const int Full = Q_ == 0 || M.Game.bRelief ? 4 : Q_ == 1 ? 6 : 8; const float One_ = Q_ == 0 ? 5.f : 7.f, Two = Q_ == 0 ? 14.f : 22.f;
 		std::stable_sort(Wishes.begin(), Wishes.end(), [&](const Wish& A, const Wish& B) { return A.D * (Find(A.Key()) ? .92f : 1.f) < B.D * (Find(B.Key()) ? .92f : 1.f); }); if (Wishes.size() > Most) Wishes.resize(Most);
 		for (One& O : All) if (O.bUsed) { bool bStays = false; for (const Wish& W : Wishes) bStays |= W.Key() == O.Key; if (!bStays) { O.bUsed = false; O.Key = -1; } }
 		int Rank = 0; for (const Wish& W : Wishes) { One* O = Find(W.Key()); const int Look = (W.P.Flags & (nr::FlagMasked | nr::FlagBroken)) | int(W.P.Kind) << 8 | W.P.Look << 16 | (W.P.Id == Mover::Himself && !W.P.bWalker ? VestOn() << 24 : 0); const bool bTank = !W.bSeat && TankGone.count(W.Key());

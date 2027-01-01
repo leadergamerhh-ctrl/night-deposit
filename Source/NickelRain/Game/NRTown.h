@@ -158,6 +158,17 @@ private:
 	bool FindDog(AActor& A);
 	void ShowDog(const nrg::Moment& M);
 	void ShowCity(const nrg::Moment& M);
+	void ShowChance(const nrg::Moment& M);
+	int32 SceneSteam(FVector (&At)[2], float& Size, float& Tall) const;
+	UPROPERTY() TObjectPtr<UPointLightComponent> SceneLight; // the small scenes of chance
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> ScenePieces;
+	UPROPERTY() TObjectPtr<UStaticMeshComponent> Parcel; // what he hid, in its nook
+	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> Beacon; // the lamp on the tow truck
+	bool bSceneDark = false;
+	void DarkLamps(int32 Street);
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> DarkPosts;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> DarkGlass;
+	TArray<float> DarkFull;
 	UPROPERTY() TObjectPtr<UPointLightComponent> StageLight; // over the stage door while Otto stands there by day; at night the lamps of the city do it
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> HotPieces; // NRTownCity.cpp: notices, squad car, shutters
 	bool FindHome(AActor& A);

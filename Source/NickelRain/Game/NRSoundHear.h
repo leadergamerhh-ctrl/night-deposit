@@ -5,6 +5,7 @@
 #include "Game/NRGameFlow.h"
 #include "Game/NRSoundBand.h"
 #include "Game/NRSoundDesk.h"
+#include "Game/NRTownCity.h"
 
 namespace nra
 {
@@ -262,7 +263,7 @@ private:
 		if (bGray) Air_(0.f, 0.f, 0.1f, false, 0.f, 0.f, 0); else { Air_(S.Rain, S.Train, bRoom ? 0.2f : 0.7f, bIn, S.Power, S.Skylight, Cover); Thunder_(Dt, Bolt, S.Rain > 0.5f, bRoom ? 0.45f : bCar ? 0.6f : 0.8f);
 			if ((SceneIn -= Dt) < 0.f) { SceneIn = 14.f + 26.f * Mix.Roll(); const float A = Mix.Roll() * 6.2831853f, X = Mix.Roll(), G = bRoom ? 0.45f : 1.f; const Spot P{Mix.Ear.X + std::cos(A) * 60.f, Mix.Ear.Y + std::sin(A) * 60.f, 4.f}; if (X < 0.3f) Mix.Play(ESound::Foghorn, &P, {G}); else if (X < 0.55f) Mix.Play(ESound::CarHorn, &P, {G * 0.5f, 0.9f + 0.2f * Mix.Roll(), 0.f, 14.f}); else if (X < 0.75f) Mix.Play(ESound::Dog, &P, {G}); } }
 		// bell, telephone, drill, gas
-		if (Bell) { const Spot P{0.f, 5.f, 2.6f}; Mix.Loop(4, ESound::LBell, &P, 1.f, 1.f, 0.01f); } else Mix.Off(4, 0.3f); if (Phone > 0.f) { Phone -= Dt; if ((PhoneNext -= Dt) <= 0.f) { PhoneNext = 5.f; if (Slot* R = Mix.Play(ESound::Ring, &PhoneAt)) R->Key = 5; } } else if (PhoneNext > 0.f) { PhoneNext = 0.f; Mix.Off(5, 0.08f); }
+		if (Bell) { const Spot P{0.f, 5.f, 2.6f}; Mix.Loop(4, ESound::LBell, &P, 1.f, 1.f, 0.01f); } else Mix.Off(4, 0.3f); if (nrt::Chanced.Is(nr::EChance::BoothRings) && nrt::Chanced.Choice < 0) { if (Phone <= 0.f) PhoneNext = 0.f; Phone = 1.f; PhoneAt = {8.9f, -2.95f, 1.5f}; } /* the booth, by chance */ if (Phone > 0.f) { Phone -= Dt; if ((PhoneNext -= Dt) <= 0.f) { PhoneNext = 5.f; if (Slot* R = Mix.Play(ESound::Ring, &PhoneAt)) R->Key = 5; } } else if (PhoneNext > 0.f) { PhoneNext = 0.f; Mix.Off(5, 0.08f); }
 		Spot Drill{-2.9f, 10.05f, 1.f}; int Clouds = 0; for (const nrg::Thing& T : S.Things) { if (T.Kind == nr::EThing::Drill) Drill = {T.X, T.Y, T.Z}; if (T.Kind == nr::EThing::Gas && Clouds < 3) { const Spot P{T.X, T.Y, T.Z + 0.3f}; ++Clouds; Mix.Loop(20 + T.Id % 40, ESound::LGas, &P, 1.f, 1.f, 0.3f); } } const nr::EDrill Dr = S.DrillOf(); Mix.Drill(S.Over() ? 0 : Dr == nr::EDrill::Running ? 1 : Dr == nr::EDrill::Jammed ? 2 : Dr == nr::EDrill::NoPower ? 3 : 0, Drill, 0.6f + 0.4f * std::sin(Time));
 		// sirens: the squad cars that roll up for nine seconds, and the nearest that hunts him
 		for (Rolling& R : Squad) { R.Left -= Dt; for (const nrg::CarPic& C : S.Cars) if (C.Id == 10000 + R.Id) R.At = {C.X, C.Y, 1.5f}; if (R.Left > 0.f && &R - Squad.data() < 2) Mix.Siren(R.Id, R.At); } Squad.erase(std::remove_if(Squad.begin(), Squad.end(), [](const Rolling& R) { return R.Left <= 0.f; }), Squad.end());

@@ -3,6 +3,7 @@
 #pragma once
 #include "Core/NRStores.h"
 #include "Core/NRStreets.h"
+#include "Core/NRChance.h"
 #include <vector>
 
 namespace nrt {
@@ -11,6 +12,18 @@ inline std::vector<DoubtMark> Doubted;
 inline nr::HotStreets Hot; inline bool bHot = false; // bHot: somebody has filled it
 inline int TryDoubt = -1, TryDoubtWho = 0, TryBuyer = -1, TryBuyerDoes = -1, DoubtAsked = 0; // TryDoubt: 0 to 3; Who: 0 a man, 1 an officer. TryBuyerDoes: 0 waits, 1 looks at the piece, 2 nods, 3 shakes the head, 4 counts notes
 constexpr float PairApart = .9f; // metres between two officers, as in nr::HotStreets::BeatAt
+
+/** What has happened by chance (point 13). The rules fill it from ChanceSay: Begins, Chosen, Ends; until then nr.Chance. Roll: how far the stalled car has been pushed. */
+struct Scene {
+	static constexpr float Pace = .42f, Push = 6.f; int Who = -1, Choice = -1; nr::Pt At, Face, Other; float T = 0.f, Since = 0.f; bool bTry = false; // Since: the T at which he chose. bTry: a tester asked, so there is no car of his under the hook
+	bool On() const { return Who >= 0; } bool Is(nr::EChance E) const { return Who == int(E); } bool Rolls() const { return Choice == 0 && T - Since < Push; }
+	float Roll() const { return Choice == 0 ? Pace * std::min(Push, std::max(0.f, T - Since)) : 0.f; }
+	/** Lamps of the dark street: they flicker, then they are out. */
+	bool Lit(float Number) const { const float L = T * 7.f + Number * 3.7f; return T < 2.6f && std::fmod(std::fabs(std::sin(std::floor(L) * 12.99f) * 43758.5f), 1.f) > .18f + .28f * T; }
+};
+inline Scene Chanced;
+inline int TryCrowd = -1; // nr.Crowd: so many people in Canal Street in the evening and so many bodies drawn at once; -1: as the rules and the settings say
+inline int StashAt = -1; // the hiding place in which his parcel lies, a number in nr::Nooks; -1 none. The rules will set it, until then nr.Stash
 
 /** Where the three stand or sit; the man himself stands at nr::Buyers[K].At. Yaw: the way they look. */
 struct BuyerSpot { float X, Y, Yaw; bool bSits; };

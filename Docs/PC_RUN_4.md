@@ -1618,9 +1618,56 @@ Checks on the normal map at 17:12, with the dog and the board: build and import 
 
 Checks at 17:49 on the normal map: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
 
-## Where I stopped (2027-01-01, 17:50 Eastern)
+## Step 3, points 13, 14 and 16: small scenes, the street in the evening, the parcel (2027-01-01, 17:50 to 18:53)
 
-Points 1 to 8 and 10 to 12 of step 3 and the gray house of step 5 are done; of point 9 the hooks of the mask wall are open. **Next:** points 13 to 16 of step 3, then the small jail of step 4. "Step 2 is joined" goes before all of it when it comes.
+![A hood that steams, two drivers who quarrel, the tow truck at night, the street whose lamps fail](pc_pictures/s74_chance.jpg)
+![He holds the parcel, it lies in the dark doorway, people in front of the theater at 21 h](pc_pictures/s75_parcel_evening.jpg)
+
+| Point | Seen | How |
+|---|---|---|
+| 13 Small scenes | Yes, all twelve of `nr.Chance 0..11`, a second number for what he chose | New: `Art/chance.py` (car with an open hood, tow truck 6.3 m, crate whole and burst, purse), envelope, papers, bundle, sailor's hat. In the dark street the glass of the street lamps goes dark too, not only their light |
+| 14 The living street | In part | `nr.Crowd 24`, `30`, `36`: pairs on both pavements who stop at the lit windows, groups at the theater. That people step **out of a door** I did not catch in a picture. It is only my stand-in: `nr::LiveStreet` is not connected to the walkers yet |
+| 16 The parcel | Yes | `nr.Nook 3`, then `nr.Stash 1` and `nr.Stash 0`; a second number 0 to 1 holds the hand still. 1.5 s. It then lies behind the crates or in the doorway. Seen at places 3 and 10, not at the other eleven |
+
+**The three numbers of point 14.** Canal Street in front of the theater, 21 h, 1920 x 1080, medium, sharpness fixed at 75 percent, 9 seconds each, in changing order:
+
+| People asked for | Bodies drawn | First round | Second | Third |
+|---|---|---|---|---|
+| none more | 14 | 32.4 ms | 32.0 | 31.9 |
+| 24 | 24 | 33.5 ms | 32.3 | |
+| 30 | 30 | 33.6 ms | 32.6 | |
+| 36 | 36 | 32.8 ms | 32.8 | 32.6 |
+
+5 to 20 of them were before him, the rest behind him. **36 holds** (limit 35 ms); the people cost about 1 ms. With the sharpness at 60 percent, the lowest the game goes to at medium, it is 25.3 ms with 36. So I raised how many bodies are drawn while he walks without a mask: 30 at medium (was 20), 36 at high (was 24). With a mask nothing changed.
+
+**A correction to my own numbers.** The game lowers the sharpness by itself as soon as a picture takes longer than 32 ms. So an average of 28 to 32 ms without the words "sharpness fixed" only says that the game keeps its speed there. It does **not** say that a new thing costs nothing. That is true for most speeds written down in this file, also for "no difference that counts" at the hot street. Also, "slowest of a hundred: 47 ms" was wrong: my stop watch only knew steps of 15.6 ms. It is exact from today. Measured again with the sharpness fixed at 75 percent, Canal Street, 21 h, two rounds:
+
+| | First | Second |
+|---|---|---|
+| Nothing special | 32.9 ms | 31.3 ms |
+| Stalled car | 29.1 | 29.3 |
+| Two drivers quarrel | 28.3 | 29.5 |
+| Tow truck | 31.3 | 31.5 |
+| Lamps fail | 31.6 | 31.0 |
+| Hot street | 31.1 | 31.7 |
+
+None of them is slower than the empty street. Two are faster, I do not know why; perhaps what drives by was different. The parcel was not measured this way.
+
+**Three weakest things, repaired and looked at again:** the bulbs still glowed in the dark street; the steam was too thin; the amber lamp of the tow truck did not show. The lamp is still small from behind.
+
+**Pin board:** the quote on "What he says at the clock" stays inside its card now. Seen with `nr.Board 4095 11`.
+
+**For the Creative engineer**
+- Fill `nrt::Chanced` (`Game/NRTownCity.h`) from `ChanceSay`: who, where, which way, choice, and T from the moment of the choice. Fill `nrt::StashAt` with the number of the hiding place, -1 for none; start the hand with `nrh::Pocket_.Stash = 0` and `bTakes`.
+- `LiveStreet::Full` may stay at 30. 36 would hold too.
+- The sailor looks for a post within 7 m. At (-36.4, -1.5), (-36.4, -69.9) and (-88, -45) there is none within 4 m.
+- Traffic does not go round the cars of these scenes, and they have no boxes: one walks through them. The car with the motor running has no sound.
+
+Checks at 18:52 on the normal map: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
+
+## Where I stopped (2027-01-01, 18:55 Eastern)
+
+Points 1 to 8, 10 to 13 and 16 of step 3 and the gray house of step 5 are done. Point 14 is measured and waits for the rules. Of point 9 the hooks of the mask wall are open. **Next:** point 15 (pieces for the three guns), the hooks, then the small jail of step 4. "Step 2 is joined" goes before all of it when it comes.
 
 ## Still open
 

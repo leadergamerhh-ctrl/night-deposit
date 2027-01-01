@@ -16,7 +16,7 @@ import numpy as np
 from mathutils import Matrix, Vector as V
 from mathutils.bvhtree import BVHTree
 NAMES = {a for a in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]) if not a.startswith("-")}
-PLAIN = {"colours", "SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman", "SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case", "SM_P_Apron", "SM_P_Paper", "SM_P_Cap", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long", "SM_P_VestCoat", "SM_P_VestPadded", "SM_P_VestSteel", "SM_P_Lantern", "SM_P_Tray", "SM_P_Toolbag", "SM_P_Glass", "SM_P_Brooch", "SM_P_Silver", "SM_P_Fur", "SM_P_Notes", "SM_P_Pipe", "SM_P_Handbag", "SM_P_LadyHat", "SM_P_Tape", "SM_P_CapSea"}
+PLAIN = {"colours", "SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman", "SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case", "SM_P_Apron", "SM_P_Paper", "SM_P_Cap", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long", "SM_P_VestCoat", "SM_P_VestPadded", "SM_P_VestSteel", "SM_P_Lantern", "SM_P_Tray", "SM_P_Toolbag", "SM_P_Glass", "SM_P_Brooch", "SM_P_Silver", "SM_P_Fur", "SM_P_Notes", "SM_P_Pipe", "SM_P_Handbag", "SM_P_LadyHat", "SM_P_Tape", "SM_P_CapSea", "SM_P_HatSailor", "SM_P_Envelope", "SM_P_Extra", "SM_P_Bundle"}
 if NAMES and NAMES <= PLAIN: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # figures alone paint no picture, so Blender itself is enough:  blender -b -P Art/unreal/people/make_people.py -- SK_P_Trench
 import characters as kit
 import gadgets, pawnshop, props  # noqa: E401  they enter their colours into MATS
@@ -249,7 +249,20 @@ def pieces(want):
                         if z > -.185 and not (a and s > 0 and x < .17 and z > -.06) and not (a and s < 0 and x > .16 and z < 0): c.box("P_Half", at(x + .003, y, z), (.064 - .012 * ((k * 7 + q * 5) % 4 == 0), .0008, .006), t)
         piece("SM_P_Paper", *c.done("p"))
     if go("SM_P_Spanner"): c = Clay(); c.box("P_Steel", (0, 0, .04), (.026, .009, .24)); [c.tube("P_Steel", (0, -.006, z), (0, .006, z), .027, None, 14) for z in (-.09, .17)]; c.box("P_PlateEdge", (0, 0, .19), (.020, .014, .035)); piece("SM_P_Spanner", *c.done("p"))
-    if any(go(n) for n in ("SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case", "SM_P_Apron", "SM_P_Cap", "SM_P_CapSea", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long", "SM_P_VestCoat", "SM_P_VestPadded", "SM_P_VestSteel", "SM_P_LadyHat", "SM_P_Tape")): worn(go)
+    if any(go(n) for n in ("SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case", "SM_P_Apron", "SM_P_Cap", "SM_P_CapSea", "SM_P_Bow", "SM_P_CapDark", "SM_P_Flat", "SM_P_Bib", "SM_P_Long", "SM_P_VestCoat", "SM_P_VestPadded", "SM_P_VestSteel", "SM_P_LadyHat", "SM_P_Tape", "SM_P_HatSailor")): worn(go)
+    if go("SM_P_Envelope"):  # point 13, the wrong man: held at its near end, which is at 0; the long side goes to -y
+        c = Clay(); c.box("A_Canvas", (0, -.085, 0), (.105, .225, .007)); c.box("P_Stripe", (0, -.085, .0038), (.004, .215, .0006)); c.box("P_Walnut", (0, .012, .0038), (.100, .003, .0006)); c.box("P_Walnut", (0, -.050, .0038), (.003, .120, .0006)); c.ball("G_RedDeep", (0, -.050, .004), (.011, .011, .003), 12); piece("SM_P_Envelope", *c.done("p"))
+    if go("SM_P_Extra"):  # the boy's sheet, folded once: its lower edge is at 0, the front looks to -y
+        c = Clay(); c.box("P_White", (0, 0, .19), (.300, .006, .400)); f = -.0036; bar = lambda x0, z0, x1, z1, w=.013: c.box("P_Ink", ((x0 + x1) / 2, f, (z0 + z1) / 2), (w, .001, math.hypot(x1 - x0, z1 - z0) + w * .6), Matrix.Rotation(math.atan2(x1 - x0, z1 - z0), 3, "Y"))
+        h, lo = .078, .262
+        for k, L in enumerate(("E", "X", "T", "R", "A")):
+            x = -.112 + .056 * k; g = lambda a, b, p, q: bar(x - .017 + .034 * a, lo + h * b, x - .017 + .034 * p, lo + h * q)
+            for s in {"E": ((0, 0, 0, 1), (0, 1, 1, 1), (0, .5, .8, .5), (0, 0, 1, 0)), "X": ((0, 0, 1, 1), (0, 1, 1, 0)), "T": ((0, 1, 1, 1), (.5, 0, .5, 1)), "R": ((0, 0, 0, 1), (0, 1, .9, 1), (1, .9, 1, .6), (0, .5, .9, .5), (.35, .5, 1, 0)), "A": ((0, 0, .5, 1), (.5, 1, 1, 0), (.2, .36, .8, .36))}[L]: g(*s)
+        c.box("P_Ink", (0, f, .368), (.270, .001, .004)); c.box("P_Ink", (0, f, .235), (.270, .001, .012)); c.box("P_Half", (-.068, f, .130), (.130, .001, .150))
+        for k in range(10): c.box("P_Half", (.070, f, .200 - k * .0165), (.128 - .02 * (k % 4 == 3), .001, .006))
+        c.box("P_Half", (0, .0036, .19), (.262, .001, .340)); piece("SM_P_Extra", *c.done("p"))
+    if go("SM_P_Bundle"):  # under his left arm: the middle is at 0, x is the thickness, the folds look down
+        c = Clay(); [c.box("P_White" if k % 2 else "A_Canvas", (-.027 + .009 * k, .004 * ((k * 5) % 3 - 1), .003 * ((k * 7) % 3 - 1)), (.0085, .300, .380 if k % 3 else .372)) for k in range(7)]; [c.box("P_Ink", (.0318, 0, z), (.001, .250, t)) for z, t in ((.135, .040), (.095, .014))]; c.box("P_Half", (.0318, -.06, .01), (.001, .125, .120)); c.pipe("P_Walnut", [(x, y, 0) for x, y in ((.033, -.152), (.033, .152), (-.033, .152), (-.033, -.152))], .0022, 5, True); piece("SM_P_Bundle", *c.done("p"))
     # the three buyers of phase 4, step 3: what they look at, and what they have with them
     ring = lambda r, z0=0, y=0, n=24: [(r * math.cos(a), y, z0 + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, n, endpoint=False)]
     if go("SM_P_Glass"):  # a magnifying glass; one looks along y through an open ring
@@ -412,6 +425,10 @@ def worn(go):
         if name == "SM_P_CapSea": c.ball("G_Brass", (0, -.118, 1.752), (.015, .005, .012), 10); c.pipe("G_Brass", [at + V((math.sin(a) * .103, -math.cos(a) * .126, 1.737)) for a in np.linspace(-1.1, 1.1, 21)], .0032, 6)  # the captain: lower and wider, a badge, a cord of brass over the peak
         peak = lambda k: [at + V((math.sin(a) * (.100 + .012 * k), -math.cos(a) * (.122 + .062 * k * max(0, math.cos(a * 1.35)) ** .6), 1.733 - .020 * k - .012 * math.sin(a) ** 2)) for a in np.linspace(-1.12, 1.12, 25)]
         c.sheet(band, [peak(k) for k in (0, .35, .7, 1)][::-1], .005); piece(name, *c.done("p"))
+    if go("SM_P_HatSailor"):  # the white round hat of a sailor: a crown of four cuts, its brim turned up all round, worn to one side
+        c = Clay(); at = V((.004, .010, 0)); ring = lambda rx, ry, z, lean=.012: [at + V((math.sin(a) * rx, -math.cos(a) * ry, z + lean * math.sin(a) - .008 * math.cos(a))) for a in np.linspace(-math.pi, math.pi, 49)]
+        c.sheet("P_White", [ring(.100, .122, 1.738), ring(.101, .123, 1.775), ring(.094, .115, 1.800), ring(.066, .082, 1.817), ring(.012, .016, 1.823)][::-1], .004)
+        c.sheet("P_White", [ring(.101, .123, 1.737), ring(.111, .133, 1.742), ring(.117, .140, 1.765), ring(.117, .141, 1.790), ring(.113, .137, 1.794)], .006); c.pipe("P_Stripe", ring(.1185, .1415, 1.752), .0012, 4); piece("SM_P_HatSailor", *c.done("p"))
     if go("SM_P_Flat"):  # his second coat: a flat tweed cap, drawn forward over a small peak
         c = Clay(); at = V((0, .012, 0)); ring = lambda rx, ry, z, fall=0., fwd=0.: [at + V((math.sin(a) * rx, -math.cos(a) * ry - fwd, z - fall * (.5 + .5 * math.cos(a)))) for a in np.linspace(-math.pi, math.pi, 49)]
         def soft(G, n=4):  # a round shape through a few rings
