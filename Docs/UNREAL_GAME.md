@@ -25,7 +25,8 @@ What to look at first, because nobody could see it here: colours of the cards an
 |---|---|---|
 | `NRGameState.h` | `State` (every number of the browser's `s` and `d` under the same names, plus `People Cars Things Horses`), `Event` | no |
 | `NRGameRun.h` | `Run` steps the rules exactly as `Web/bridge_job.cpp`, blends pictures; `Memory` is what the city knows | no |
-| `NRGameOptions.h` `NRGameControls.h` | all settings, save texts; the 29 acts, their keys, changing them, sticks, aim help | no |
+| `NRGameProfile.h` `NRGameShop.h` | what is kept between nights, as text for the save; buying, tricks, gadgets, the places of the garage and the open page (`Shop`, owned by `Flow`) | no |
+| `NRGameOptions.h` `NRGameControls.h` | all settings and their text; the 29 acts, their keys, changing them, sticks, aim help | no |
 | `NRGameView.h` `NRGameFlow.h` | the eye in all situations, rumble; screens, start and end of a night, orders, dial, buying; `Moment` | no |
 | `NRShopBoxes.h` | the 252 boxes of the shop's models: what a shot meets, how near the eye may come | no |
 | `NRGamePart.h` | `FNRPart` (Begin, NewJob, Show, End), `FNRParts`, `NRPlace` (places and turns into Unreal, models by name) | yes |

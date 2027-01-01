@@ -82,7 +82,7 @@ inline void Job::MateFire(int I, float Dt) {
 	const Pt To = C->At - M.At; const float L = std::max(0.6f, Len(To)); const Pt N = To * (1.f / L); TurnTo(M, To, Dt * 7.f); M.AimPitch = std::atan2(C->Z - 0.3f, L); if (M.React > 0.f || M.FireIn > 0.f || N.X * M.Face.X + N.Y * M.Face.Y < 0.97f) return;
 	if (SegmentDistance(Me.At, M.At, C->At) < 0.5f && !Me.bCrouched && Me.At.Dist(M.At) < L) { M.FireIn = 0.2f; if (!Me.bInCar) { M.Aside = 0.4f; M.AsideTo = M.At + Pt{N.Y, -N.X} * (I % 2 ? 1.f : -1.f); } return; } // never through the player
 	const float E = T.MateError * (I == 0 ? 0.45f : 1.f) * (M.Speed > 1.f ? 1.6f : 1.f), Eye = 1.45f, Aim = C->Z + C->Tall() * 0.62f; const float Yaw = YawOf(N), Rise = (Aim - Eye) / L; const float A = Rng.In(0.f, 6.2832f), R = E * std::sqrt(-2.f * std::log(std::max(1e-4f, Rng.Unit()))) * 0.8f;
-	for (int K = 0; K < G.Pellets; ++K) FireRay(Ray{M.At, Eye, Heading(Yaw + R * std::cos(A) + (G.Pellets > 1 ? Rng.In(-G.Spread, G.Spread) : 0.f)), Rise + R * std::sin(A) + (G.Pellets > 1 ? Rng.In(-G.Spread, G.Spread) : 0.f)}, M.Id, G.Body * T.MateDamage, G.Body * T.MateDamage * 1.6f, G);
+	for (int K = 0; K < G.Pellets; ++K) FireRay(Ray{M.At, Eye, Heading(Yaw + R * std::cos(A) + (G.Pellets > 1 ? Rng.In(-G.Spread, G.Spread) : 0.f)), Rise + R * std::sin(A) + (G.Pellets > 1 ? Rng.In(-G.Spread, G.Spread) : 0.f)}, M.Id, G.Body * T.MateDamage, G.Body * T.MateDamage * 1.6f, G, EGun(M.Gun));
 	--M.Mag; SetPose(M, EPose::Fire); M.PoseTime = 0.f; Ears(M.At, G.Loud, I + 1); if (G.bAuto) { if (++M.Shots >= 5) { M.Shots = 0; M.FireIn = T.MateBurst * Rng.In(0.8f, 1.4f); } else M.FireIn = 0.1f; } else M.FireIn = (1.f / G.Rate + 0.35f + T.MateBurst * 0.5f) * Rng.In(0.8f, 1.3f);
 }
 inline void Job::StepMate(int I, float Dt) {

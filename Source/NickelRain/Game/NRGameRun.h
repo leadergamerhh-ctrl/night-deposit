@@ -63,7 +63,7 @@ public:
 	static constexpr float StepTime = 1.f / 60.f, Most = 0.1f; // Most: after a longer stop the rules do not run after the clock
 
 	void Begin(const Plan& P, Memory& City) { // nj_begin
-		using namespace nr; JobSetup S; S.Seed = P.Seed; S.Level = EHardness(std::clamp(P.Level, 0, 2)); S.Gun = EGun(P.Gun & 3); S.Deploy = EDeploy(std::clamp(P.Deploy, 0, 2)); S.Tricks = P.Tricks; S.bVisit = P.bVisit; S.bLoudStart = P.bLoud; S.Counters = P.bReady ? P.Ready : City.Prepared(); float Open = P.OpenFor;
+		using namespace nr; JobSetup S; S.Seed = P.Seed; S.Level = EHardness(std::clamp(P.Level, 0, 2)); S.Gun = GunFrom(P.Gun); S.Deploy = EDeploy(std::clamp(P.Deploy, 0, 2)); S.Tricks = P.Tricks; S.bVisit = P.bVisit; S.bLoudStart = P.bLoud; S.Counters = P.bReady ? P.Ready : City.Prepared(); float Open = P.OpenFor;
 		S.bGray = P.bGray; if (S.bGray) { S.Counters.clear(); S.bKeepStreetEmpty = true; Open = 0.f; } else for (int B : P.Bag) S.Bag.push_back(EGadget(B));
 		if (Open >= 0.f) S.OpenFor = Open;
 		KeptD.reset(); KeptJ.reset(); D.reset(); J = std::make_unique<Job>(S); bFilm = false; FilmAge = 0.f; D = std::make_unique<nr::Drive>(J->W, P.Seed + 7u, S.Level); bServes = false; D->bDispatch = false; D->bRoadblockExpected = S.Counters.count(ECounter::Roadblock) > 0;
@@ -189,13 +189,13 @@ private:
 		S.Roam = F(bRoam); S.Foot = F(bFoot); S.Entering = D->Entering; S.Armoured = F(M.Armour > 0.f || J->T.Armour <= 0.f); S.Skylight = F(H.WayOpened[1]); S.Grate = F(H.WayOpened[2]); S.Loud = F(J->Result.bLoud);
 		for (size_t K = 0; K < 3; ++K) { const Mate& C = J->Crew[K]; S.Crew[K] = {std::max(0.f, C.Health / J->T.MateHealth), C.Armour / J->T.MateArmour, F(int(C.Task)), C.DownLeft, F(C.Bag != 0), F(int(C.Order))}; }
 		S.EyeH = J->EyeOfMe() - M.Z; S.Floor = M.Z; S.VelX = M.V.X; S.VelY = M.V.Y; S.Slide = M.Slide; S.Climb = M.Climb; S.ClimbH = M.ClimbH; S.Lean = M.Lean; S.Air = F(M.bAir); S.Rise = M.Up;
-		S.Wet = F(J->W.Wet(M.At)); S.Gray = F(J->W.bGray); S.Corner = F(J->W.Corner(M.At, Heading(M.Yaw), M.Z)); S.AimIn = M.Go.Aim; S.Stride = M.Go.Stride; S.Landing = M.Go.Land; S.Breath = F(M.Go.bWinded); S.LookUp = M.Pitch; for (size_t K = 0; K < 8; ++K) S.Leaf[K] = H.Map.Ajar[K]; S.Wait = F(M.Go.FireSoon > 0.f && M.Go.Ready > 0.f); S.Plan = J->Twist.Show(*J); S.Front = J->Siege.Show(*J);
+		S.Wet = F(J->W.Wet(M.At)); S.Gray = F(J->W.bGray); S.Corner = F(J->W.Corner(M.At, Heading(M.Yaw), M.Z)); S.AimIn = M.Go.Aim; S.Stride = M.Go.Stride; S.Landing = M.Go.Land; S.Breath = F(M.Go.bWinded); S.LookUp = M.Pitch; for (size_t K = 0; K < 8; ++K) S.Leaf[K] = H.Map.Ajar[K]; S.Wait = F(M.Go.FireSoon > 0.f && M.Go.Ready > 0.f); S.Plan = J->Twist.Show(*J); S.Front = J->Siege.Show(*J); { const GearShow Q = J->ShowGear(); for (int K = 0; K < FitSlots; ++K) S.Fit[K] = Q.Fit[K]; S.Vest = Q.Vest; S.Skill = Q.Skill; S.Slot2 = Q.Slot2; }
 
 		Road& R = S.Drive; const bool bIn = D->Mine >= 0; static const Auto None; const Auto& C = bIn ? D->Cars[size_t(D->Mine)] : None; const ChaseCam& V = D->Cam;
 		R.In = F(bIn); R.Speed = C.Speed(); R.Rpm = C.Rpm; R.Gear = F(C.Gear); R.Shift = C.Shift; R.Slip = C.Slip; R.Health = C.Health; R.Heat = F(D->Heat); R.Known = F(D->Known); R.Seen = F(D->bSeen); R.Unseen = D->Unseen; R.Getaway = F(int(D->Getaway)); R.HomeX = D->Hideout.X; R.HomeY = D->Hideout.Y; R.Boxed = D->Boxed; R.Entering = D->Entering; R.Leaving = D->Leaving;
 		R.EyeX = V.Eye.X; R.EyeY = V.Eye.Y; R.EyeZ = V.EyeZ; R.LookX = V.Look.X; R.LookY = V.Look.Y; R.LookZ = V.LookZ; R.Fov = V.Fov; R.Roll = V.Roll; R.Shake = V.Shake; R.Near = F(D->CarNear(M.At)); R.Bags = F(C.Bags); R.Surface = F(C.Surface); R.Impact = C.Impact;
 		R.AtHome = D->AtHome; R.Pursuers = F(D->Pursuers()); R.Block = F(D->Block.bUp); R.BlockX = D->Block.At.X; R.BlockY = D->Block.At.Y; R.LoseAfter = D->T.LoseAfter; R.Lost = F(D->LostBags); R.CanLeave = F(D->CanLeave()); R.Throttle = C.Throttle; R.Id = F(C.Id); const Pt At = D->Spot(); R.X = At.X; R.Y = At.Y; R.ChaseFor = D->ChaseFor; R.LastX = D->LastSeen.X; R.LastY = D->LastSeen.Y; R.ForceOut = D->T.ForceOut; R.Steer = C.Steer; R.Booth = F(D->BoothRings); R.Indoors = D->Indoors;
-		for (size_t K = 0; K < 4; ++K) { const Score& Q = D->Scores[K]; R.Scores[K] = {F(int(Q.State)), Q.T, Q.Got, Q.Need, F(Q.bEyes), Q.At.X, Q.At.Y, F(Q.Paid)}; } R.Hunt = D->Trail.Show(*D);
+		for (size_t K = 0; K < 4; ++K) { const Score& Q = D->Scores[K]; R.Scores[K] = {F(int(Q.State)), Q.T, Q.Got, Q.Need, F(Q.bEyes), Q.At.X, Q.At.Y, F(Q.Paid)}; } R.Hunt = D->Trail.Show(*D); R.CarParts = F(D->CarParts); R.Carried = D->Pocket;
 	}
 	// ----
 

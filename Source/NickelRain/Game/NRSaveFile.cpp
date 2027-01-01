@@ -1,5 +1,5 @@
 #include "Game/NRSaveFile.h"
-#include "Game/NRGameOptions.h"
+#include "Game/NRGameProfile.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"

@@ -122,6 +122,7 @@ public:
 		case C::CopTell: return true;                                                                      // a tell for the eye only, as in the browser
 		case C::MateBack: case C::Traded: case C::Courage: case C::StoodUp: return true;  // they say it themselves, or steps follow
 		case C::CivDown: case C::CivRuns: case C::CivTells: return true;                                   // no voices recorded yet
+		case C::BribeWorks: case C::SkillWorks: return true;                                               // step 2: silent until they have a sound
 		default: return false; }
 	}
 
@@ -149,6 +150,7 @@ public:
 		case C::CarTaken: case C::OfficerOut: case C::ForcedOut: return true;                              // the door is heard
 		case C::PersonDives: case C::PersonScreams: case C::PersonGreets: case C::PersonCalls: case C::CallDone: case C::CallStopped: return true; // no voices recorded yet
 		case C::HeatUp: case C::HeatDown: case C::OutOfSight: case C::SeenAgain: case C::Tip: case C::SquadJoins: case C::RoadblockSet: case C::OfficerAims: case C::BoxedIn: case C::NotWhileSeen: case C::Delivered: case C::ScoreStart: case C::EyesAway: case C::EyesBack: case C::ScoreFailed: return true; // words on the screen; sirens and the band say the rest
+		case C::PocketFull: case C::PocketEmpty: return true;                                              // step 2: silent until they have a sound
 		default: return false; }
 	}
 	bool OnOwn(const nrg::Moment& M, const nrg::Event& E) {
@@ -160,6 +162,7 @@ public:
 		case C::Stage: case C::MyKill: case C::LetGo: case C::PadReady: case C::HomePlace: return true;   // the band; CopDown; the picture; words on the screen; phase 4 gives the places of the garage a voice
 		case C::SceneStarts: case C::SceneEnds: case C::DayPart: case C::StoreOpens: return true; // the picture says it: the bars, the light, the card in the door
 		case C::Slept: Mix.Play(ESound::Gate, nullptr, {0.5f, 0.8f}); Mix.Play(ESound::Gate, nullptr, {0.4f, 0.8f, 1.1f}); return true; case C::NotNow: Mix.Play(ESound::Deny, nullptr); return true;
+		case C::MoneyIn: case C::MoneyLost: case C::Cleaned: case C::TinTaken: case C::Costs: case C::Bought: case C::TooDear: case C::Locked: case C::PartOff: case C::Fitted: case C::RankUp: case C::HalfRank: case C::GoalDone: case C::BondUp: case C::BondLow: case C::HomeGrows: case C::GunGone: case C::GunBack: case C::ShopFound: case C::Gift: case C::DeskOpen: case C::DeskShut: case C::RangeHit: return true; // step 2: silent until they have a sound
 		default: return false; }
 	}
 
