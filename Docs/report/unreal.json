@@ -1,9 +1,16 @@
 [
  {
+  "id": "mirror",
+  "part": "Three shops, and the page where you buy",
+  "status": "working",
+  "now": "New today: the buying page reacts to your keys. You move up and down with the arrows, buy with Enter and leave with Escape. At the workbench the gun lies next to the list, and your hands put the piece on. All eight guns you can carry have their own picture now, taken from the real models. Prices are still only for testing: the other chat fills in the real ones next. Mouse and controller are not tried by hand yet.",
+  "url": "/_blob/f6d156a7fa10c7ee3c1f437dbde347f5"
+ },
+ {
   "id": "shift",
   "part": "New Year: working without pauses",
   "status": "working",
-  "now": "New today: the map has names for streets and big buildings. In your car the needle on the dashboard moves with your speed, and the round mirror at your door shows the street behind you. The photo of the shop on the planning board no longer looks like it snowed. The garage window gets dark in the evening. Spending money comes next, when the other chat has written the rules. Nobody has listened to the new sounds yet.",
+  "now": "New today: the map has names for streets and big buildings. In your car the needle on the dashboard moves with your speed, and the round mirror at your door shows the street behind you. The photo of the shop on the planning board no longer looks like it snowed. The garage window gets dark in the evening. Nobody has listened to the new sounds yet.",
   "url": "/_blob/c26bc4b373ed5d1c62e2f42365caf9b7"
  },
  {
@@ -33,13 +40,6 @@
   "status": "working",
   "now": "Night watchman, telephone man with a tool bag, waiter with a tray, policeman, and a second coat of your own. The lantern of the watchman really shines now, and the apron of the waiter is tied at the back. You see the right sleeves and gloves on your own arms too. So far they only look right. Fooling people with them comes in a later step.",
   "url": "/_blob/c87e382148fa3bb11a3a94114f04ae62"
- },
- {
-  "id": "mirror",
-  "part": "Three shops, and the page where you buy",
-  "status": "working",
-  "now": "New today: the page for buying. It shows what a gun does better, what it does worse, the price, and whether you need clean or dirty money. You can not press Buy yet, and the prices in the picture are only for testing, as is the gun list in the tool shop. The gun seller, the tool shop and the scrapyard also got better light and clothes.",
-  "url": "/_blob/801f372de10b63c3ce6874955072be42"
  },
  {
   "id": "fixes",

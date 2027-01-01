@@ -391,7 +391,11 @@ static FAutoConsoleCommand GoFrail(TEXT("nr.Frail"), TEXT("on or off: every hit 
 static float TryText = 0.f; // nr.Text 1.6: the size of the words on the screen for this run, 0 as the options say
 static FAutoConsoleCommand GoText(TEXT("nr.Text"), TEXT("size of the words, 0.8 to 1.6"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryText = A.Num() ? FCString::Atof(*A[0]) : 0.f; }));
 static FString PressIt; // nr.Press options: as if this line or button of the menu had been clicked (options, tab.Play, main, again ...), nr.Press pause: the pause
+static TArray<TArray<FString>> Says;
 static FAutoConsoleCommand GoDesk(TEXT("nr.Desk"), TEXT("guns, tools, bench, or shut: a page with goods to look at; then: row number, page 1 or -1, work slot kind: the move of the bench"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("desk ") + FString::Join(A, TEXT(" ")); }));
+static FAutoConsoleCommand GoOwn(TEXT("nr.Own"), TEXT("name value who, such as RankUp 3, MoneyIn 55, GoalDone 2 2, ShopFound 0 4: says what the rules will say"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { Says.Add(A); }));
+static FAutoConsoleCommand GoPurse(TEXT("nr.Purse"), TEXT("carried dirty clean name home business: numbers in place of those of the rules; without numbers the rules again"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("purse ") + FString::Join(A, TEXT(" ")); }));
+static FAutoConsoleCommand GoPlaces(TEXT("nr.Places"), TEXT("1: the word of every place of the garage"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("places ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoArm(TEXT("nr.Arm"), TEXT("number 0 to 7: the rules give him this gun, loaded, until the next night"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("arm ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoPress(TEXT("nr.Press"), TEXT("name of a button of the menu, or pause"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { PressIt = FString::Join(A, TEXT(" ")); }));
 #endif
@@ -451,6 +455,13 @@ void ANRScreen::Show(const nrg::Moment& M)
 		if (Was < 2.42f && B.T >= 2.42f) G.World.Own(nrg::EOwn::Fitted, B.Gun, float(B.Slot * 10 + B.Kind));
 		if (B.T >= 2.9f) { B.T = -1.f; B.Slot = -1; bLentWork = false; }
 	}
+	for (const TArray<FString>& A : Says)
+	{
+		static const TCHAR* Names[] = {TEXT("MoneyIn"), TEXT("MoneyLost"), TEXT("Cleaned"), TEXT("TinTaken"), TEXT("Costs"), TEXT("Bought"), TEXT("TooDear"), TEXT("Locked"), TEXT("PartOff"), TEXT("Fitted"), TEXT("RankUp"), TEXT("HalfRank"), TEXT("GoalDone"), TEXT("BondUp"), TEXT("BondLow"), TEXT("HomeGrows"), TEXT("GunGone"), TEXT("GunBack"), TEXT("ShopFound"), TEXT("Gift"), TEXT("DeskOpen"), TEXT("DeskShut"), TEXT("RangeHit")};
+		static_assert(UE_ARRAY_COUNT(Names) == int32(nrg::EOwn::Count) - int32(nrg::EOwn::MoneyIn));
+		for (int32 K = 0; K < int32(UE_ARRAY_COUNT(Names)); ++K) if (A.Num() && A[0].Equals(Names[K], ESearchCase::IgnoreCase)) G.World.Own(nrg::EOwn(int32(nrg::EOwn::MoneyIn) + K), A.IsValidIndex(2) ? FCString::Atoi(*A[2]) : 0, A.IsValidIndex(1) ? FCString::Atof(*A[1]) : 0.f);
+	}
+	Says.Reset();
 	if (!GoTo.IsEmpty() && G.World.Ready() && G.World.Streets()) // the commands of the testers, below
 	{
 		TArray<FString> L; GoTo.ParseIntoArrayWS(L); GoTo.Reset();
@@ -458,6 +469,14 @@ void ANRScreen::Show(const nrg::Moment& M)
 		const nr::Drive& D = *G.World.Streets();
 		nr::Pt At{N(1), N(2)}, To = At + nr::Pt{0.f, 5.f};
 		const bool bNook = L[0] == TEXT("nook");
+		if (L[0] == TEXT("places")) { W.Hud.bTryPlaces = N(1) > 0.f; return; }
+		if (L[0] == TEXT("purse"))
+		{
+			nrg::PurseShow& Q = W.Book.Try; Q = {}; W.Book.bTry = L.Num() > 1; NRLentPurse = W.Book.bTry ? &Q : nullptr; Q.Carried = N(1); Q.Dirty = N(2); Q.Clean = N(3); Q.Name = N(4); Q.Home = FMath::Max(1.f, N(5)); Q.Business = N(6);
+			const int32 R = nr::RankOf(int32(Q.Name)); Q.Rank = float(R); Q.RankFrom = float(nr::RankFrom[R - 1]); Q.RankTo = float(R < nr::RankCount ? nr::RankFrom[R] : nr::RankFrom[R - 1]);
+			Q.Bond[0] = 34.f; Q.Bond[1] = 12.f; Q.Bond[2] = -8.f; Q.Goal[0] = 2.f; Q.Goal[1] = 4.f; Q.Goal[2] = 9.f; Q.GoalDone[0] = 2.f; Q.GoalDone[2] = 1.f;
+			return;
+		}
 		if (L[0] == TEXT("arm"))
 		{
 			if (nr::Job* J = G.World.Rules()) { nr::Hero& H = J->Me; H.Gun[H.Slot] = nr::GunFrom(int32(N(1))); H.Mag[H.Slot] = nr::Def(H.Gun[H.Slot]).Magazine; H.Reserve[H.Slot] = nr::Def(H.Gun[H.Slot]).Reserve; const int32 Is = H.Slot; H.Slot = 1 - Is; J->SwitchGun(Is); }
@@ -470,6 +489,13 @@ void ANRScreen::Show(const nrg::Moment& M)
 			else if (Word == TEXT("row")) W.Hand.Row = int32(N(2));
 			else if (Word == TEXT("work")) { G.Desk.Kind = nrg::EDesk::Bench; G.Desk.Bench = {5, FMath::Clamp(int32(N(2)), 0, nr::FitSlots - 1), FMath::Clamp(int32(N(3)), 0, 2), 0.f}; bLentWork = true; } // the move of the workbench, with the clock of the tester in place of the rules
 			else if (Word == TEXT("page")) G.DeskTurn(int32(N(2)));
+			else if (Word == TEXT("safe") || Word == TEXT("lift")) { G.Desk = {}; G.Desk.Kind = Word == TEXT("safe") ? nrg::EDesk::Safe : nrg::EDesk::Lift; }
+			else if (Word == TEXT("after") || Word == TEXT("range"))
+			{
+				G.Desk = {}; G.Desk.Kind = Word == TEXT("range") ? nrg::EDesk::Range : nrg::EDesk::After;
+				if (Word == TEXT("range")) { nrg::Offer O; O.Name = "Courier, long barrel"; O.N = 4; O.Pairs[0] = {"Hits", 5.f, 7.f}; O.Pairs[1] = {"Shots", 8.f, 8.f}; O.Pairs[2] = {"Rounds a minute", 148.f, 162.f}; O.Pairs[3] = {"Spread, cm", 11.f, 6.5f, true}; G.Desk.Offers.push_back(O); }
+				else for (const auto& [Name, Price] : {std::pair<const char*, int>{"Fair", 486}, {"Generous", 389}, {"Greedy", 632}}) { nrg::Offer O; O.Name = Name; O.Price = Price; G.Desk.Offers.push_back(O); }
+			}
 			else G.Desk = nrs::Lent(nrs::Sample(TCHAR_TO_UTF8(*Word)), Word == TEXT("tools") ? nrg::EDesk::Hardware : Word == TEXT("bench") ? nrg::EDesk::Bench : nrg::EDesk::GunSeller), G.Desk.Bench.Gun = 5;
 			UE_LOG(LogNRScreen, Display, TEXT("NR_DESK %s, %d goods, page %d of %d"), *Word, int32(G.Desk.Offers.size()), G.Desk.Page + 1, G.Desk.Pages);
 			return;

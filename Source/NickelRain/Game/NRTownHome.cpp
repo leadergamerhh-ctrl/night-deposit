@@ -1,5 +1,5 @@
 // The garage of Bell and Son as it grows, and the money in its safe (phase 4, step 2). Models: Art/home_steps.py. Places: home_things() in Content/Python/nr_plan.py.
-// The numbers come from the rules once M.Game.Purse is there (Home 1 to 5, Dirty, Clean); until then only testers set them: nr.Home 3, nr.Pile 4, nr.Pile 2 5.
+// The numbers come from the rules, M.Game.Purse (Home 1 to 5, Dirty, Clean, Business) and the open page; testers say others: nr.Home 3, nr.Pile 4, nr.Pile 2 5.
 // The lane (nr.Range 1 0 1), the car on the lift with its parts (nr.Lift 15) and the car wash (nr.Wash 2), Art/home_work.py, are hidden until the rules have boxes for them. So are the cells of the police station (nr.Cell 1), Art/cells.py.
 #include "Game/NRTownWork.h"
 #include "Game/NRTownStores.h"
@@ -8,11 +8,11 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 
-static int32 TryHome = 1, TryDirty = -1, TryClean = -1, TryWash = 0, TryLift = -1, TryRange = -1, TryCell = 0;
+static int32 TryHome = 0, TryDirty = -1, TryClean = -1, TryWash = 0, TryLift = -1, TryRange = -1, TryCell = 0;
 #if !UE_BUILD_SHIPPING
 static int32 Number(const TArray<FString>& A, int32 K, int32 Without, int32 Most) { return A.IsValidIndex(K) ? FMath::Clamp(FCString::Atoi(*A[K]), 0, Most) : Without; }
 using FTry = FConsoleCommandWithArgsDelegate;
-static FAutoConsoleCommand SetHome(TEXT("nr.Home"), TEXT("1 to 5: how far the garage has grown"), FTry::CreateLambda([](const TArray<FString>& A) { TryHome = FMath::Max(1, Number(A, 0, 1, 5)); }));
+static FAutoConsoleCommand SetHome(TEXT("nr.Home"), TEXT("1 to 5: how far the garage has grown; without a number as the rules say"), FTry::CreateLambda([](const TArray<FString>& A) { TryHome = Number(A, 0, 0, 5); }));
 static FAutoConsoleCommand SetPile(TEXT("nr.Pile"), TEXT("dirty [clean], 0 to 5: the money in the open safe; without a number the safe is shut"), FTry::CreateLambda([](const TArray<FString>& A) { TryDirty = Number(A, 0, -1, 5); TryClean = Number(A, 1, TryDirty, 5); }));
 static FAutoConsoleCommand SetWash(TEXT("nr.Wash"), TEXT("0 no car wash, 1 for sale, 2 his"), FTry::CreateLambda([](const TArray<FString>& A) { TryWash = Number(A, 0, 0, 2); }));
 static FAutoConsoleCommand SetLift(TEXT("nr.Lift"), TEXT("the car on the lift with its parts: 1 tyres, 2 boot, 4 plates, 8 engine, added up; without a number the lift is down"), FTry::CreateLambda([](const TArray<FString>& A) { TryLift = Number(A, 0, -1, 15); }));
@@ -52,8 +52,21 @@ bool ANRTown::FindHome(AActor& A)
 
 void ANRTown::GrowHome(const nrg::Moment& M)
 {
-	W->HomeShown = TryHome;
-	const int32 Things = TryHome + 10 * TryWash + 100 * (TryLift + 1) + 10000 * (TryRange >= 0) + 20000 * TryCell;
+	// the rules, unless a tester has said something else
+	const nrg::PurseShow& Purse = NRLentPurse ? *NRLentPurse : M.Game.Purse;
+	const nrg::EDesk Desk = M.Game.Desk.Kind;
+	const int32 Home = TryHome > 0 ? TryHome : FMath::Clamp(FMath::RoundToInt32(Purse.Home), 1, 5);
+	const int32 Wash = TryWash > 0 ? TryWash : uint32(Purse.Business) & nr::CarWash ? 2 : Purse.Rank >= 6.f ? 1 : 0;
+	const int32 Lift = TryLift >= 0 ? TryLift : Desk == nrg::EDesk::Lift ? FMath::Clamp(FMath::RoundToInt32(M.S.Drive.CarParts), 0, 15) : -1;
+	for (const nrg::Event& E : M.Events) if (E.Is(nrg::EOwn::RangeHit) && E.Who >= 0 && E.Who < 3) W->DownFor[E.Who] = 1.6f;
+	int32 Stands = 0;
+	for (int32 K = 0; K < 3; ++K) { W->DownFor[K] = FMath::Max(0.f, W->DownFor[K] - M.WorldDt); Stands |= (W->DownFor[K] <= 0.f) << K; }
+	const int32 Range = TryRange >= 0 ? TryRange : Desk == nrg::EDesk::Range ? Stands : -1;
+	const auto Size = [](float Money) { return Money < 1.f ? 0 : Money < 100.f ? 1 : Money < 500.f ? 2 : Money < 1500.f ? 3 : Money < 4000.f ? 4 : 5; };
+	const bool bSafe = Desk == nrg::EDesk::Safe;
+	const int32 Dirty = TryDirty >= 0 ? TryDirty : bSafe ? Size(Purse.Dirty) : -1, Clean = TryDirty >= 0 ? TryClean : bSafe ? Size(Purse.Clean) : -1;
+	W->HomeShown = Home;
+	const int32 Things = Home + 10 * Wash + 100 * (Lift + 1) + 10000 * (Range >= 0) + 20000 * TryCell;
 	if (Things != W->ThingsShown)
 	{
 		W->ThingsShown = Things;
@@ -61,15 +74,15 @@ void ANRTown::GrowHome(const nrg::Moment& M)
 		{
 			const FNRTownWork::FGrowPart& G = W->Grows[K];
 			const auto Since = [&G](int32 Now) { return G.bOnly ? Now == G.Step : Now >= G.Step; };
-			const bool bLift = TryLift >= 0, bPart = bLift && (TryLift >> G.Step & 1) != 0;
-			GrowParts[K]->SetVisibility(G.Group == TEXT('W') ? Since(TryWash) : G.Group == TEXT('C') ? Since(TryCell) : G.Group == TEXT('L') ? bLift : G.Group == TEXT('P') ? bPart : G.Group == TEXT('T') ? bLift && !bPart : G.Group == TEXT('R') ? Since(TryRange >= 0) : Since(TryHome), true);
+			const bool bLift = Lift >= 0, bPart = bLift && (Lift >> G.Step & 1) != 0;
+			GrowParts[K]->SetVisibility(G.Group == TEXT('W') ? Since(Wash) : G.Group == TEXT('C') ? Since(TryCell) : G.Group == TEXT('L') ? bLift : G.Group == TEXT('P') ? bPart : G.Group == TEXT('T') ? bLift && !bPart : G.Group == TEXT('R') ? Since(Range >= 0) : Since(Home), true);
 		}
-		for (USceneComponent* P : PlateParts) P->SetVisibility(TryRange >= 0, true);
+		for (USceneComponent* P : PlateParts) P->SetVisibility(Range >= 0, true);
 	}
 	for (int32 K = 0; K < PlateParts.Num(); ++K) // hit, he falls on his back and bounces a little; a spring puts him up again
 	{
 		FNRTownWork::FPlate& P = W->Plates[K];
-		const bool bDown = TryRange >= 0 && !(TryRange >> P.K & 1);
+		const bool bDown = Range >= 0 && !(Range >> P.K & 1);
 		if (bDown ? P.Down >= 1.f && P.Speed == 0.f : P.Down <= 0.f) continue;
 		const float Dt = FMath::Min(M.WorldDt, .05f);
 		P.Speed = bDown ? P.Speed + 16.f * Dt : -2.6f;
@@ -78,8 +91,8 @@ void ANRTown::GrowHome(const nrg::Moment& M)
 		if (P.Down <= 0.f) { P.Down = 0.f; P.Speed = 0.f; }
 		PlateParts[K]->SetRelativeRotation(FRotator(0., PlateParts[K]->GetRelativeRotation().Yaw, 0.).Quaternion() * FQuat(FVector(1., 0., 0.), FMath::DegreesToRadians(PlateFall * 86. * P.Down)));
 	}
-	const bool bOpen = TryDirty >= 0;
-	const int32 Want = bOpen ? TryDirty * 10 + TryClean : 0;
+	const bool bOpen = Dirty >= 0;
+	const int32 Want = bOpen ? Dirty * 10 + Clean : 0;
 	if (bOpen || W->SafeOpen <= 0.f) // the money goes when the door is shut
 		if (Want != W->PileShown)
 		{
