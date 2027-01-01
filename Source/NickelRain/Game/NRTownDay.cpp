@@ -86,7 +86,11 @@ void ANRTown::ShowDay(const nrg::Moment& M)
 	const float S = D.Sun;
 	if (S == W->DayShown && (S <= 0.f || D.Hour == W->HourShown)) return;
 	W->DayShown = S;
-	for (UMaterialInstanceDynamic* P : DayPanes) P->SetScalarParameterValue(TEXT("Glow"), FMath::Max(.01f, PaneMost * S));
+	for (UMaterialInstanceDynamic* P : DayPanes)
+	{
+		P->SetScalarParameterValue(TEXT("Glow"), FMath::Max(.01f, PaneMost * S));
+		P->SetVectorParameterValue(TEXT("Color"), FMath::Lerp(FLinearColor(.014f, .018f, .028f), FLinearColor(.66f, .74f, .82f), FMath::Clamp(S * 6.f, 0.f, 1.f))); // at night the glass is dark, or the lamps of the room paint it white
+	}
 	if (!PaneLight)
 	{
 		PaneLight = Bulb(FLinearColor(.80f, .90f, 1.f), 0.f, 900.f); // what falls through the big window of the garage

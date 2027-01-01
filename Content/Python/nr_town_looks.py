@@ -43,6 +43,11 @@ float r = frac(sin(floor(UV.x * 256.0) * 12.9898 + floor(Seed * 997.0) * 78.233)
 float on = UV.y > 0.5 ? 1.0 : step(0.46, r) * (0.55 + 1.1 * frac(r * 17.0));
 float3 warm = frac(r * 53.0) > 0.86 ? float3(0.62, 0.95, 1.25) : lerp(float3(1.12, 0.92, 0.72), float3(0.95, 1.04, 1.12), frac(r * 29.0));
 return on * (UV.y > 0.5 ? float3(1.0, 1.0, 1.0) : warm);"""),
+    # By day nobody has a lamp on (NRTownDay.cpp takes Glow down): dark glass with the sky in it, and only a little of the blind behind it
+    "dayglass": ((("C", 3), ("Glow", 1)), 3, """
+return lerp(float3(0.030, 0.037, 0.045) + C * 0.07, C * 0.35, saturate(Glow * 4.0 - 0.1));"""),
+    "gloss": ((("Glow", 1),), 1, """
+return lerp(0.13, 0.35, saturate(Glow * 4.0 - 0.1));"""),
     # No two houses have the same brick
     "brick": ((("Seed", 1), ("P", 3)), 3, """
 // weather over several metres, so that the picture of the bricks does not repeat: patches, and runs that come down
@@ -198,9 +203,10 @@ def make(man, tex, stock):
 
     def window(m, t):
         lit, c = code(m, "window", UV=corner(m), Seed=each(m, 0, .37)), tint(m)
-        feed(wire(times(m, c, lit), node(m, "Multiply", const_b=.35)), "BASE_COLOR")
-        feed(node(m, "Constant", r=.35), "ROUGHNESS")
-        feed(times(m, times(m, c, scalar(m, "Glow", .5)), lit), "EMISSIVE_COLOR")
+        glow = scalar(m, "Glow", .5)
+        feed(code(m, "dayglass", C=times(m, c, lit), Glow=glow), "BASE_COLOR")
+        feed(code(m, "gloss", Glow=glow), "ROUGHNESS")
+        feed(times(m, times(m, c, glow), lit), "EMISSIVE_COLOR")
         nanite(m), copies(m)
 
     def brick(m, t):

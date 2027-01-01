@@ -702,7 +702,19 @@ Looked at: the first shot picture by picture, a fight on the street, the first t
 | Brick beside a lamp | The edges of the bricks glared white. The relief is half as deep now, the glare is gone |
 | Muzzle flash, case, loading, sight, wave card, gas | Right, nothing to repair |
 
-## Where I stopped (2026-12-31, 21:15 Eastern)
+## Streets, hideout, menus and a hunt (2026-12-31, 21:50 to 22:05)
+
+Looked at from a player's view: six streets by day and at night, the hideout, the shooting lane, the map, the pause, the settings, a drive with a hunt. The three weakest things, repaired and looked at again:
+
+| What | Result |
+| --- | --- |
+| Windows by day | They were flat orange boards. By day they are dark glass now, at night they glow as before (`dayglass`, `gloss` in `nr_town_looks.py`) |
+| The clock of the Ferry House | It always showed twenty to twelve. It follows the hour of the game now: seen at 3:00 pm, 8:15 pm and 9:00 pm (`NRTownSky.cpp`) |
+| The garage window at night | It glowed white as at noon. It is dark glass at night now (`NRTownDay.cpp`) |
+
+`M_TwnBrick` with the new `place(m)`: made again, no `Failed to compile Material` in the log of the game. Tests: 13 clean, 1 known warning, 0 failed. Speed not measured again. Picture: `pc_pictures/s21_windows.jpg` (left before, right after).
+
+## Where I stopped (2026-12-31, 22:05 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

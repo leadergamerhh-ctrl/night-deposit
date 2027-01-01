@@ -166,7 +166,11 @@ void ANRTown::ShowSigns(const nrg::Moment& M)
 		FQuat Turn;
 		if (Q.Move == FName(TEXT("Bell"))) Turn = FQuat(FVector(.70710678, .70710678, 0.), -nrw::BellAt(W->Time));
 		else if (Q.Move == FName(TEXT("Wheel"))) Turn = NRTownTo::Turned('Z', nrw::WheelAt(W->Time));
-		else Turn = NRTownTo::Turned('Y', Q.Move == FName(TEXT("Hour")) ? nrw::HourHand(W->Time) : nrw::MinuteHand(W->Time));
+		else
+		{
+			const float T = (M.Game.Day.Hour - 23.66f) * 3600.f; // the hands count from twenty to twelve, when the story begins
+			Turn = NRTownTo::Turned('Y', Q.Move == FName(TEXT("Hour")) ? nrw::HourHand(T) : nrw::MinuteHand(T));
+		}
 		SignMeshes[K]->SetWorldRotation(Q.Rest.GetRotation() * Turn);
 	}
 }
