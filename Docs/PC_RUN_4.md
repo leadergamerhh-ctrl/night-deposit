@@ -526,11 +526,11 @@ In `Docs/pc_pictures/phase3/`, names with `r4_`, for parts 6 and 7 `r5_` and for
 
 ## For the Creative engineer
 
-**New, 2026-12-31, 21:20: hiding place 10 is the brightest corner of the street.** At (34.55, -19.75) he stands under the lit canopy, one step from the globe lamp on the steps and the lamp at the door, before a lit window. It works, but nobody would believe it. My proposal: about 5 m further west, before the dark end of the hotel and the dark doorway next to it (about x = 28 to 29.5), or leave it out.
+**New, 2026-12-31, 20:10: hiding place 10 is the brightest corner of the street.** At (34.55, -19.75) he stands under the lit canopy, one step from the globe lamp on the steps and the lamp at the door, before a lit window. It works, but nobody would believe it. My proposal: about 5 m further west, before the dark end of the hotel and the dark doorway next to it (about x = 28 to 29.5), or leave it out.
 
-**Small:** in a loud job the watchman still calls "Hey! You! Stay right there!" in every wave and in the pauses, and policemen call "Freeze!" in the pause, while nobody is in sight. It sounds as if somebody stood behind him. My wish: no such call through walls in the pause.
+**Nothing to do any more:** the calls "Hey! You!" and "Freeze!" with nobody in sight. That was my own sound layer, not the rules, and it is repaired (see "Shouting, hair and shoes").
 
-**New, 2026-12-31, 19:15: a comment swallows half of the camera behind the car** (`Core/NRDrive.h` line 1119, since `a094ee9`). `// over the roof of a van, not through it` stands in the middle of the line, so `Cam.Fov`, `Cam.Roll` and `Cam.Shake` after it are never counted. Measured in the game: the view stays at 93.8 degrees from standing to 42 miles an hour, the lean at most 0.5 degrees, and a hit does not shake. Repair: put a line break after `not through it` (or move the comment to the end). Nothing else is needed; the view reads all three already (`NRGameRun.h` 194, `NRGameView.h` 161). A test that drives at 20 m a second and asks for `Cam.Fov > 70` would have caught it. I did not change it, the file is yours.
+**Done with `009fd0a`, checked here. 2026-12-31, 19:15: a comment swallows half of the camera behind the car** (`Core/NRDrive.h` line 1119, since `a094ee9`). `// over the roof of a van, not through it` stands in the middle of the line, so `Cam.Fov`, `Cam.Roll` and `Cam.Shake` after it are never counted. Measured in the game: the view stays at 93.8 degrees from standing to 42 miles an hour, the lean at most 0.5 degrees, and a hit does not shake. Repair: put a line break after `not through it` (or move the comment to the end). Nothing else is needed; the view reads all three already (`NRGameRun.h` 194, `NRGameView.h` 161). A test that drives at 20 m a second and asks for `Cam.Fov > 70` would have caught it. I did not change it, the file is yours.
 
 **2026-12-31, evening. The owner said: "Your working full time now do not stop."** So this chat makes no more pauses until they say otherwise.
 
@@ -648,7 +648,7 @@ Everything from sounds the game already has, no credits used. `nr.Hear 1` is new
 
 **Not heard by a person yet.** The log proves which sound, when and how loud, not whether it sounds good.
 
-### After repair 1 of the rules (20:15 to 21:20)
+### After repair 1 of the rules (until 20:30)
 
 | What | Looked at in the game | Result |
 |---|---|---|
@@ -664,7 +664,21 @@ Everything from sounds the game already has, no credits used. `nr.Hear 1` is new
 
 Found on the way and repaired: the shadow behind a prompt had a bright hole in the middle, so words looked doubled; large words were lost in front of the lit signs, now a soft dark band lies behind them and behind "You are down"; "1 shots" in the newspaper; "They have you" could mean friends or police, for an arrest it is now "You are arrested. They must trade for you".
 
-## Where I stopped (2026-12-31, 20:00 Eastern)
+### Shouting, hair and shoes (20:30 to 21:00)
+
+| What | Before | Now, seen or heard in the game |
+| --- | --- | --- |
+| Police shouting in the pause | "Freeze!" and "Hey! You!" with nobody in sight | In a loud job of 3 minutes: no police line from 124 to 163 s, the whole pause. Before the alarm a patrolman who sees the mask should now say "Hey. What's with the mask?" in place of "Drop it!"; **not heard yet**, in two tries he did not walk past |
+| "Sully" under a policeman's words | The line is lent from the watchman, his name came with it | It says "Policeman" |
+| Hair | Smooth, with pale blotches; the back of a woman's head was a chequer of blocks | Strands from the crown down, waves without blocks, no glare. The material draws the strands (`nr_people.py`), the model lost the lobes that made the blocks (`characters.py`, only `SK_P_Woman` made anew) |
+| Eyes, skin | The eyes of dark faces were white spots; pale squares on the cheeks | The iris is there, the squares are gone. From 2 m away the whites are still a little strong on dark faces |
+| Shoes | Silver | Brown and black leather |
+
+For testers: `-nrlineup=2.2 -nrlinewho=1` puts the crew and people of the city side by side, after six seconds from behind. `nr.Hear 1` now writes down every spoken line with the phase of the job too (`NR SAID`).
+
+14 tests: 13 clean, the known warning, 0 failed. After the tests only the shine of the shoes changed.
+
+## Where I stopped (2026-12-31, 21:00 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

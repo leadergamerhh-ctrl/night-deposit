@@ -122,7 +122,7 @@ private:
 	Slot* Room_(float Rank) { Slot* Weak = nullptr; for (Slot& S : Slots) { if (!S.bOn) return &S; if (S.Line < 0 && (!Weak || S.Rank - (S.bLeaving ? 5.f : 0.f) < Weak->Rank - (Weak->bLeaving ? 5.f : 0.f))) Weak = &S; } if (!Weak || Weak->Rank - (Weak->bLeaving ? 5.f : 0.f) >= Rank) return nullptr; ++Cut_; return Weak; }
 	bool Free(ESide S) const { if (Mouths[int(S)].Left > 0.f) return false; int N = 0; for (const Mouth& M : Mouths) N += M.Left > 0.25f; return N < 2; } // two sides may talk at once, a third waits
 	void Begin_(ESide S, const Asked& A) {
-		const LineRow& L = Lines[A.Line]; Heard[size_t(A.Line)] = HeardUse[A.Both] = Clock; Mouths[int(S)] = {L.Length + 0.15f, A.Prio}; Said.push_back({L.Name, L.Text, L.Length});
+		const LineRow& L = Lines[A.Line]; Heard[size_t(A.Line)] = HeardUse[A.Both] = Clock; Mouths[int(S)] = {L.Length + 0.15f, A.Prio}; Said.push_back({A.Both.starts_with("cop:") ? "Policeman" : L.Name, L.Text, L.Length}); // the watchman lent them a line, not his name
 		if (L.bRecorded) { const bool bHorn = S == ESide::Horn && std::strncmp(L.Id, "sergeant", 8) == 0; if (Slot* V = Room_(20.f)) { *V = Slot{}; V->bOn = V->bNew = true; V->Line = A.Line; V->bPlaced = A.bPlaced; V->At = A.At; if (A.Follow >= 0) V->At.Z = 1.6f; V->Follow = A.Follow; V->Bus = EBus::Voice; V->Level = L.Gain; V->Reach = bHorn ? 16.f : L.Priority > 2 ? 6.f : 3.2f; V->Rank = 20.f; V->Room = bHorn ? 0.6f : 0.22f; V->Left = L.Length + 0.12f; V->WallAt = -1.f; ++Played; } if (L.Priority > 1) Hush(L.Priority > 3 ? 0.5f : 0.62f, 0.62f, L.Priority > 3 ? 0.78f : 0.9f, L.Length); }
 		else if (S == ESide::Law && A.Prio > 2) Play(ESound::PoliceWhistle, A.bPlaced ? &A.At : nullptr, {0.7f});
 	}

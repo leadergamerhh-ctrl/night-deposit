@@ -115,7 +115,7 @@ void ANRPeople::Begin(const FNRParts& All)
 		L->RegisterComponent();
 		Torches.Add(L);
 	}
-	FParse::Value(FCommandLine::Get(), TEXT("nrlineup="), W->Now.LineUp);
+	FParse::Value(FCommandLine::Get(), TEXT("nrlineup="), W->Now.LineUp); FParse::Value(FCommandLine::Get(), TEXT("nrlinewho="), W->Now.LineWho);
 	UMaterialInterface* Dark = LoadObject<UMaterialInterface>(nullptr, ShadeName);
 	UStaticMesh* Sheet = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
 	if (!Dark) UE_LOG(LogNRPeople, Warning, TEXT("NR_GAME material missing: People/M_PeopleShade"));

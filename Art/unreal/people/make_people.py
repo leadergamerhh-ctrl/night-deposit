@@ -16,7 +16,7 @@ import numpy as np
 from mathutils import Matrix, Vector as V
 from mathutils.bvhtree import BVHTree
 NAMES = {a for a in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]) if not a.startswith("-")}
-PLAIN = {"SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman", "SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case"}
+PLAIN = {"colours", "SK_P_Officer", "SK_P_Trench", "SK_P_Suit", "SK_P_Woman", "SM_P_Plate", "SM_P_Tank", "SM_P_Coil", "SM_P_Helmet", "SM_P_Stripes_L", "SM_P_Stripes_R", "SM_P_GasMask", "SM_P_Brim", "SM_P_Case"}
 if NAMES and NAMES <= PLAIN: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # figures alone paint no picture, so Blender itself is enough:  blender -b -P Art/unreal/people/make_people.py -- SK_P_Trench
 import characters as kit
 import gadgets, pawnshop, props  # noqa: E401  they enter their colours into MATS
@@ -32,6 +32,7 @@ OWN = {  # colour, roughness, metal
     "P_Walnut": ((.085, .036, .016), .42, 0), "P_Helmet": ((.020, .026, .040), .42, .2), "P_HelmetEdge": ((.010, .012, .016), .5, .2), "P_Plate": ((.15, .155, .165), .36, 1), "P_PlateEdge": ((.045, .046, .05), .42, 1),
     "P_Strap": ((.040, .020, .010), .62, 0), "P_Tank": ((.10, .125, .055), .40, .1), "P_TankBand": ((.36, .24, .03), .45, 0), "P_Rubber": ((.012, .012, .013), .72, 0), "P_Glass": ((.05, .065, .07), .08, .3), "P_Can": ((.075, .085, .05), .5, .2),
     "P_Cable": ((.018, .018, .02), .55, 0), "P_Copper": ((.50, .20, .09), .34, 1), "P_Steel": ((.30, .31, .33), .32, 1), "P_Grip": ((.17, .018, .014), .5, 0), "P_Stripe": ((.42, .29, .07), .6, 0), "P_Bakelite": ((.012, .010, .010), .22, 0), "P_White": ((.55, .53, .48), .6, 0),
+    "Ch_EyeWhite": ((.14, .13, .117), .5, 0), "Ch_Pupil": ((.002, .002, .002), .38, 0), "Ch_Lipstick": ((.28, .012, .016), .42, 0), "Ch_IrisBlue": ((.05, .10, .14), .42, 0), "Ch_IrisBrown": ((.055, .025, .010), .42, 0), "Ch_Leather": ((.012, .009, .008), .54, 0), "Ch_LeatherBrown": ((.045, .019, .009), .54, 0),  # no glare from the eyes in the shade of a brim, no silver on wet shoes
     "P_Hood": ((.20, .175, .095), .8, 0), "P_HoodSeam": ((.085, .072, .038), .8, 0), "P_Pole": ((.27, .16, .055), .5, 0), "P_Brim": ((.115, .080, .045), .75, 0), "P_BrimBand": ((.030, .018, .010), .6, 0), "P_Case": ((.085, .036, .014), .48, 0)}
 CLOTH = ("Ch_Trench", "Ch_Overcoat", "Ch_Uniform", "Ch_Suit", "Ch_Woman", "Ch_Trouser", "Ch_Shirt", "Ch_Felt", "Ch_Lining", "A_Canvas", "PR_Umbrella")
 
@@ -365,7 +366,7 @@ def rows():
 def palette():
     R = rows(); flat = [o for l in R.values() for o in l]; assert len(flat) <= MAX, len(flat); C, M = np.zeros((MAX, MAX, 3)), np.zeros((MAX, MAX, 3))  # no alpha: Unreal would paint over whatever is under an alpha of 0
     for x, n in enumerate(COLUMNS):
-        c, r, m = look(n); C[:, x], M[:, x] = c, (r, m, float(n.startswith(CLOTH)))
+        c, r, m = look(n); C[:, x], M[:, x] = c, (r, m, 1. if n.startswith(CLOTH) else .5 if n.startswith("Ch_Hair") else .25 if n.startswith(("Ch_Skin", "Ch_Eye", "Ch_Iris", "Ch_Pupil", "Ch_Lip", "Ch_Leather")) else 0.)  # cloth 1, hair a half: the material draws its strands; skin, eyes and wet shoes a quarter: they mirror less
         for y, o in enumerate(flat):
             if n in o: C[y, x] = o[n]
     C = srgb(C); big = lambda a: a.repeat(CELL, 0).repeat(CELL, 1)

@@ -10,7 +10,7 @@ from nr_assets import GAME, MEL, ROOT, check, feed, node, picture, put, scalar, 
 
 HERE = os.path.join(ROOT, "Art", "unreal", "people")
 HOME = f"{GAME}/People"
-RECIPE = "1"  # change it when a material below changes
+RECIPE = "3"  # change it when a material below changes
 FIRST = "SK_P_Officer"  # its bones are those of all
 TWILL = .045  # metres of cloth on one picture of the weave
 
@@ -45,17 +45,42 @@ def usage(m, *names):
         MEL.set_material_usage(m, getattr(unreal.MaterialUsage, "MATUSAGE_" + n))
 
 
+STRANDS = """// R: cloth 1, hair a half. Strands run down from the crown; x: how light this one is, y: is it hair
+float Is = saturate(1 - abs(R.b - .5) * 5), A = atan2(P.x, P.y), W = A * 30 + .9 * sin(P.z * .8 + A * 2) + .5 * sin(P.z * 2.1 + A * 5), S = 0, K = .6;
+for (int I = 0; I < 2; I++) { float C = floor(W), F = W - C; F = F * F * (3 - 2 * F); float U = frac(sin(C * 12.9898) * 43758.5453), V = frac(sin((C + 1) * 12.9898) * 43758.5453), Fade = saturate(1.3 - fwidth(W) * 1.3); S += K * lerp(.5, lerp(U, V, F), Fade); W *= 3.1; K = .4; }
+return float2(S, Is);"""
+
+
+def strands(m, other):
+    at = wire(node(m, "PreSkinnedPosition"), node(m, "VertexInterpolator")); ins = []
+    for n in ("R", "P"):
+        i = unreal.CustomInput(); i.set_editor_property("input_name", n); ins.append(i)
+    x = node(m, "Custom", code=STRANDS, inputs=ins, description="strands", output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT2)
+    wire(other, x, "R"); wire(at, x, "P"); return x
+
+
+def told(m, text, kind, **given):
+    ins = []
+    for n in given:
+        i = unreal.CustomInput(); i.set_editor_property("input_name", n); ins.append(i)
+    x = node(m, "Custom", code=text, inputs=ins, description="hair", output_type=getattr(unreal.CustomMaterialOutputType, kind))
+    for n, a in given.items(): wire(a, x, n)
+    return x
+
+
 def people(m, tex):
     """The second picture frame says which column of the palette, the parameter Row which person's colours. The game writes Row: (1, height in the palette)."""
     row = wire(node(m, "VectorParameter", parameter_name="Row", default_value=unreal.LinearColor(1, .5 / 128, 0, 0)), node(m, "ComponentMask", r=True, g=True, b=False, a=False))
     spot = times(m, node(m, "TextureCoordinate", coordinate_index=1), row)
-    feed(wire(spot, picture(m, "Colour", tex["T_People_C"], "COLOR")), "BASE_COLOR")
-    other = wire(spot, picture(m, "Rough", tex["T_People_R"], "LINEAR_COLOR"))  # R roughness, G metal, B cloth
+    other = wire(spot, picture(m, "Rough", tex["T_People_R"], "LINEAR_COLOR"))  # R roughness, G metal, B cloth 1 and hair .5
+    hair = strands(m, other)
+    feed(told(m, "return C.rgb * lerp(1, .35 + 1.5 * H.x, H.y);", "CMOT_FLOAT3", C=wire(spot, picture(m, "Colour", tex["T_People_C"], "COLOR")), H=hair), "BASE_COLOR")
+    feed(told(m, "return lerp(abs(R.b - .25) < .1 ? .16 : .5, .05 + .42 * H.x * H.x, H.y);", "CMOT_FLOAT1", H=hair, R=other), "SPECULAR")
     feed(times(m, other, scalar(m, "Wet", .86), "R"), "ROUGHNESS")  # everybody has been out in the rain
     feed(other, "METALLIC", "G")
     weave = wire(node(m, "Constant3Vector", constant=unreal.LinearColor(0, 0, 1, 1)), node(m, "LinearInterpolate"))
     wire(wire(node(m, "TextureCoordinate", u_tiling=1 / TWILL, v_tiling=1 / TWILL), picture(m, "Weave", tex["T_People_Twill_N"], "NORMAL")), weave, "B")
-    feed(wire(other, weave, "Alpha", "B"), "NORMAL")
+    feed(wire(told(m, "return step(.75, R.b);", "CMOT_FLOAT1", R=other), weave, "Alpha"), "NORMAL")
     usage(m, "SKELETAL_MESH")
 
 

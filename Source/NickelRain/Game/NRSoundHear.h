@@ -65,7 +65,7 @@ public:
 		case C::MateDown: Sting_(ESting::Down); Fx(ESound::Fall, P); return true; case C::MateTaken: Fx(ESound::Cuffs, E.Who ? P : nullptr); return true; case C::Reviving: Fx(ESound::Rope, P, 0.6f); return true;
 		// the police
 		case C::CopDown: if (E.Value == 0.f) Fx(ESound::KillMark, nullptr); Fx(ESound::Fall, P); Fx(ESound::Drop, P, 0.7f); return true;
-		case C::CopSees: Cop_("spot", E); return true; case C::CopShout: Cop_("stop", E); return true; case C::CopGivesUp: CopWait = 0.f; Cop_("surrender", E); return true; case C::CopFallsBack: Cop_("fallback", E); return true; case C::CopWhistle: Fx(ESound::PoliceWhistle, P); return true;
+		case C::CopSees: Cop_(M.S.StageOf() == nr::EJobStage::Loud ? "spot" : "odd_mask", E); return true; /* before the alarm he only wonders */ case C::CopShout: { const nr::EWave Ph = M.S.PhaseOf(); if (M.S.StageOf() == nr::EJobStage::Loud && (Ph == nr::EWave::Pause || Ph == nr::EWave::Warning)) return true; /* they wait in the street and have nothing to shout at him */ Cop_(E.Value <= 0.f && std::hypot(E.X - M.S.X, E.Y - M.S.Y) < 14.f ? "stop" : "spot", E); return true; } /* near him: at him. Else he tells the others what he sees */ case C::CopGivesUp: CopWait = 0.f; Cop_("surrender", E); return true; case C::CopFallsBack: Cop_("fallback", E); return true; case C::CopWhistle: Fx(ESound::PoliceWhistle, P); return true;
 		case C::HelmetOff: case C::PlateGone: Mix.Impact(ESound::HitSteel, P); return true; case C::TankBurst: Fx(ESound::GasPop, P); return true;
 		case C::SquadCar: Squad.push_back({E.Who, At, 9.f}); return true; case C::CarStops: Fx(ESound::Screech, P); return true;
 		case C::WaveWarning: { static constexpr const char* Use[] = {"wave_1", "wave_2", "wave_3", "wave_4", "wave_5"}; const Spot Horn{0.f, -8.f, 1.5f}; Fx(ESound::Click, &Horn); Mix.Speak("sergeant", Use[std::min(4, std::max(0, E.Who - 1))], &Horn); Squad.clear(); return true; }
@@ -170,7 +170,7 @@ private:
 
 	void Leave_() { Mix.Reset(); Squad.clear(); Flying.clear(); Lying.clear(); MaskFor = 0.f; Bell = false; Phone = 0.f; PumpIn = ReloadIn = -1.f; }
 	void Foot_(const nrg::State& S, const Spot* P, float Loud, bool bHeavy) { const nrg::EUnder U = P ? S.Under(P->X, P->Y) : S.Under(); static constexpr ESound Bare[] = {ESound::StepStone, ESound::StepWet, ESound::StepWood, ESound::StepTile}; Mix.Foot(P, Loud, Bare[int(U)], bHeavy); }
-	void Cop_(const char* Use, const nrg::Event& E) { if (CopWait > 0.f) return; const Spot At{E.X, E.Y, 1.6f}; CopWait = 3.f + 3.f * Mix.Roll(); Mix.Speak("cop", Use, &At, E.Who); }
+	void Cop_(const char* Use, const nrg::Event& E) { if (CopWait > 0.f) return; const Spot At{E.X, E.Y, 1.6f}; CopWait = 5.f + 4.f * Mix.Roll(); Mix.Speak("cop", Use, &At, E.Who); }
 	void Guard_(const char* Use, const nrg::Event& E) { if (E.Who < 1 || E.Who > 99) return; const Spot At{E.X, E.Y, 1.6f}; if (E.Who % 2 == 0 && Mix.Speak("dobbs", Use, &At, E.Who)) return; Mix.Speak("sully", Use, &At, E.Who); }
 	void Crew_(const nrg::Event& E) {
 		using L = nr::ELine; const char* Use = nullptr; switch (L(int(E.Value))) {

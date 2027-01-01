@@ -443,7 +443,7 @@ def hair_waved(P, mat, tris=3000):
         b = smin(b, ell(ax, q, h, (.030, -.074, .085), (.055, .036, .070)), .020)
         r = chain(ax, q, h, [(.0800, .018, .056), (.0860, -.022, .042), (.0660, -.072, .034), (.0300, -.098, .032), (0, -.102, .032)], [.0165, .0215, .0245, .0250, .0250], .008)
         b = smin(b, r, .018) - .0018 * wave * sstep(.045, .07, h)
-        strand = .0012 * np.sin(a * 26 + 1.3 * np.sin(h * 70)) + .0020 + .0004 * np.sin(a * 61 + 2.0 * np.sin(h * 55))
+        strand = .0020 + .0003 * np.sin(a * 26 + 1.3 * np.sin(h * 70))  # hardly any: across the waves they made a chequer; the material draws the strands
         roll = ell(x, q, h, (.026, .070, .1940), (.046, .024, .0140), roll=.12)       # swept roll over the forehead
         d = smin(smin(d, b, .012), roll, .010)
         return d - strand

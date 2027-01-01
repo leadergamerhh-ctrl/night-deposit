@@ -193,6 +193,9 @@ void ANRSound::Show(const nrg::Moment& M)
 	Room();
 	Copy();
 	Play(float(FApp::GetDeltaTime()));
+#if !UE_BUILD_SHIPPING
+	if (HearAll) for (const nra::Caption& C : E.Mix.Said) UE_LOG(LogTemp, Display, TEXT("NR SAID %.2f wave %d %s: %s"), FPlatformTime::Seconds() - GStartTime, int32(M.S.PhaseOf()), UTF8_TO_TCHAR(C.Who), UTF8_TO_TCHAR(C.Text));
+#endif
 	for (const nra::Caption& C : E.Mix.Said)
 		if (Parts && Parts->Screen) Parts->Screen->Say(FString(UTF8_TO_TCHAR(C.Who)), FString(UTF8_TO_TCHAR(C.Text)), C.Seconds);
 	E.Mix.Said.clear();
