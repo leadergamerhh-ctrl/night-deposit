@@ -1434,9 +1434,31 @@ Picture `s64_hardware.jpg`. `Art/hardware.py`. A shop of 9.4 x 7.1 m in the cafe
 
 **For the Creative engineer:** the map of both rooms comes with `STEP3 = True` in `Art/district.py` (`SHOPS`, `ROOMS["hardware"]`, `ROOMS["coats"]`). The rules then have to: shut the front door while the shop is closed (hardware x -3.05 to -1.75, y .81; the check of the walls only fails at these two doors), shut the back door, and count both rooms in `World::Roofed`, or his steps sound wet in there. The man stands at (-70.24, -26.62) as soon as the floor at (-70.14, -24.65) is free.
 
+**The places of the goods in `Core/NRStores.h` are not those of my rooms.** Where he can really stand (measured against the boxes of the rooms, at least .38 m free; he needs .27):
+
+| | Room (x0, y0, x1, y1) | The four pieces, in the order in which `nr.Back` takes them |
+|---|---|---|
+| Canal Hardware | -73.63, -27.6, -64.25, -20.5 | till (-68.79, -24.8), box (-70.56, -24.8), box (-71.08, -24.8), box (-71.64, -24.8): all on the counter |
+| Ackerly | 21.8, -27.2, 30.2, -20.5 | furs on the wall: (29.5, -24.75), (29.5, -25.0), (29.5, -25.65), (29.5, -26.3): mink, fox, mink, fox. There is no fur in the window |
+
+The storerooms behind are x -68.04 to -64.34, y -31.9 to -27.75, and x 24.9 to 28.6, y -31.9 to -27.35. If you want the pieces elsewhere, say where, then I move the things.
+
+## Step 3, point 1: Halloran Radio and Camera (2027-01-01, 14:30 to 14:45)
+
+Picture `s65_halloran.jpg`. `Art/halloran.py`, in the cafe house at (26, 48.24), front on Chandler Street: a blue shop with an open door and a counter in it. In the window six sets, one of them plays and is the only light in the shop at night, twelve cameras on dark cloth, a camera for portraits, a small mast. Halloran stands behind the counter, his boy repairs a set at the bench and turns his head now and then. 9 to 19. **Seen** by day and at 22 h. **30.4 ms** before the window.
+
+- It comes into the normal game together with the two rooms (`STEP3`), since nothing can be bought there yet.
+- No point `shop_radio` or `shop_coats` of kind 9 is in `Art/district.py` yet: the rules have the places themselves (`StoreDef::Front`). Say if you need them in the map too.
+- Repaired: all dials shone (a name of a material was used twice), the floor was plain orange.
+- **Not done:** the four sets at the back door (point 2). The left window is narrow, one hardly sees the camera on its three legs.
+
+With this **point 1 is done**, as far as it can be seen without the rules.
+
 **Checks for both parts (14:20 to 14:28, normal map, with the new rule files of step 3 merged):** the 16 tests: 15 clean, 1 known warning, 0 failed, none left out. `check_solid`, `view_shapes`, `check_doors`, `check_ways`: passed. `Content/Python/nr_town_check.py`: **not run**, it makes a link to a folder and Windows does not allow that here.
 
-## Where I stopped (2027-01-01, 14:30 Eastern)
+**Again at 14:50 with Halloran:** the 16 tests 15 clean, 1 known warning, 0 failed; `check_solid`, `view_shapes`, `check_doors`, `check_ways` passed.
+
+## Where I stopped (2027-01-01, 14:55 Eastern)
 
 Done: every point of the list of step 2, seen with the numbers of a tester. The list of step 3 is begun (rule 18: the steps overlap).
 

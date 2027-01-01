@@ -178,9 +178,9 @@ def town(d, meshes):
         out.append(put(name, b["x"], b["y"], 0, b["yaw"], 1, TOPS.get("SM_Bld_" + b["kind"], 1) if not home else 1, seed=s))
         if home and "home" in d:
             out += [put(n, b["x"], b["y"], 0, b["yaw"]) for n in ("SM_Hideout_Room", "SM_Hideout_Lane")]
-        if b["kind"] in NAMED and own not in ("Tools", "Hardware", "Comet"):
+        if b["kind"] in NAMED and own not in ("Tools", "Hardware", "Radio", "Comet"):
             out.append(put(f"SM_Name_{b['kind']}_{sign(b)}", b["x"], b["y"], 0, b["yaw"], seed=s))
-        if b["kind"] in SHUT and not b.get("room") and own != "Tools":
+        if b["kind"] in SHUT and not b.get("room") and own not in ("Tools", "Radio"):
             out.append(put("SM_Shut_" + b["kind"], b["x"], b["y"], 0, b["yaw"]))
     for p in d["props"]:
         out.append(put(new(p["n"]), p["x"], p["y"], p["z"], p["yaw"], p.get("sx", 1), **({"j": p["j"]} if "j" in p else {})))
@@ -317,7 +317,8 @@ def alley_things(d):
 STORES = (("Tools", -68.94, -20.2, 180, ((-2.4, 1.5, 2.5, 13, 6), (.6, 1.3, 2.4, 15, 7), (3.3, 1.3, 2.4, 15, 7), (-4.0, 1.5, 2.3, 6, 5), (-2.4, -.25, 2.7, 4, 4)), (-68.94, -20.2)),
           ("Guns", -64.94, -56.44, 180, ((.05, .40, 2.08, 5, 4), (0, .05, 1.75, 2.2, 3)), (-67.94, -68.44)),
           ("Scrap", 62.94, -41.32, -90, ((-1.2, 2.4, 3.05, 26, 8), (1.2, 2.2, 3.05, 26, 8), (.1, 4.2, 2.9, 20, 7)), (62.94, -44.32)),
-          ("Coats", 24, -20.2, 180, ((-3.6, 2.6, 2.40, 10, 7), (.1, 2.9, 2.40, 10, 7), (-.2, 5.5, 2.2, 6, 5), (-5.0, 5.2, 2.5, 6, 4.5), (.25, .45, 2.5, 8, 4), (-2.4, .3, 2.7, 4, 4), (-2.7, 9.2, 2.1, 11, 6)), (24, -20.2)))  # Ackerly, step 3: Art/coats.py
+          ("Coats", 24, -20.2, 180, ((-3.6, 2.6, 2.40, 10, 7), (.1, 2.9, 2.40, 10, 7), (-.2, 5.5, 2.2, 6, 5), (-5.0, 5.2, 2.5, 6, 4.5), (.25, .45, 2.5, 8, 4), (-2.4, .3, 2.7, 4, 4), (-2.7, 9.2, 2.1, 11, 6)), (24, -20.2)),
+          ("Radio", 26, 48.24, 180, ((-2.4, 1.5, 2.6, 12, 6), (-.2, 1.9, 2.5, 13, 7), (2.0, 1.9, 2.5, 13, 7), (3.9, 1.9, 2.5, 9, 6), (1.6, .45, 2.5, 6, 4), (-2.4, -.25, 2.7, 4, 4)), (26, 48.24)))  # Ackerly, step 3: Art/coats.py
 FURS = [(-6.08, y, 2.06, n) for y, n in ((4.15, "SM_Fur_Mink"), (4.80, "SM_Fur_Fox"), (5.45, "SM_Fur_Mink"), (6.10, "SM_Fur_Fox"))]   # as HOOKS in Art/coats.py
 
 
@@ -330,7 +331,7 @@ STEP3 = bool(os.environ.get("NR_STEP3"))  # for testers: the stores of step 3 st
 
 def there(name, d=None):
     """A store of step 3 comes as soon as the map knows its room (Art/district.py, STEP3); before that he would run into an old stoop nobody sees."""
-    return name not in ("Coats", "Hardware") or STEP3 or any(b.get("room") == name.lower() for b in (d or load())["buildings"])
+    return name not in ("Coats", "Hardware", "Radio") or STEP3 or any(b.get("room") == {"Radio": "coats"}.get(name, name.lower()) for b in (d or load())["buildings"])
 
 
 HARDWARE = ("Hardware", -68.94, -20.2, 180, ((-3.1, 2.6, 2.5, 12, 7), (1.6, 2.65, 2.5, 14, 7.5), (-3.1, 5.6, 2.5, 9, 6), (1.3, 5.35, 2.5, 13, 7), (1.6, .45, 2.45, 7, 4), (-2.4, -.25, 2.7, 4, 4), (-2.7, 9.2, 2.1, 11, 6)), (-68.94, -20.2))  # the same shop as a real room: Art/hardware.py

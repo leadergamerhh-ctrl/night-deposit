@@ -2554,6 +2554,63 @@
    ],
    "bytes": 1830876
   },
+  "SM_House_Cafe_Radio": {
+   "set": "radio",
+   "tris": 44083,
+   "lo": [
+    -5.05,
+    -1.3366,
+    0.0
+   ],
+   "hi": [
+    5.05,
+    12.3462,
+    20.82
+   ],
+   "materials": [
+    "M_Brick",
+    "M_BldSash",
+    "M_GlassDark",
+    "M_BldLimeDark",
+    "M_BldLinen",
+    "M_BldWalnut",
+    "M_BldWallLit",
+    "M_BldBlindLit",
+    "M_BldShadow",
+    "M_BldCurtain",
+    "M_Iron",
+    "M_BldBulb",
+    "M_BldTar",
+    "M_BldSashCream",
+    "M_BldRoom",
+    "M_Chrome",
+    "M_BldShadeGlow",
+    "M_BldDrapeLit",
+    "M_BldTile",
+    "M_BldBrickNew",
+    "M_BldGhost",
+    "M_BldLeaf",
+    "M_BldVitro",
+    "M_BldGalv",
+    "M_TwnNavy",
+    "M_BldPrism",
+    "M_BldPrismDim",
+    "M_BldPlasterWarm",
+    "M_BldChina",
+    "M_BldClay",
+    "M_BldSpruce",
+    "M_BldAwning",
+    "M_BldGold",
+    "M_BldOak",
+    "M_Brass",
+    "M_TwnTune",
+    "M_BldBake",
+    "M_TwnTuneOn",
+    "M_BldRedSeat",
+    "M_BldTin"
+   ],
+   "bytes": 1089532
+  },
   "SM_House_Cafe_Tools": {
    "set": "stores",
    "tris": 41930,
@@ -4910,6 +4967,58 @@
     "M_BldBulb"
    ],
    "bytes": 53676
+  },
+  "SM_Store_Radio_Open": {
+   "set": "radio",
+   "tris": 1890,
+   "lo": [
+    -2.9899,
+    0.68,
+    0.05
+   ],
+   "hi": [
+    4.0182,
+    2.0207,
+    3.34
+   ],
+   "materials": [
+    "M_TwnNavy",
+    "M_Brass",
+    "M_BldWalnut",
+    "M_BldOak",
+    "M_BldVitro",
+    "M_BldLinen",
+    "M_BldRedSeat",
+    "M_BldBake",
+    "M_TwnTuneOn",
+    "M_BldLeaf",
+    "M_Chrome",
+    "M_BldChina",
+    "M_BldGlobe"
+   ],
+   "bytes": 74380
+  },
+  "SM_Store_Radio_Shut": {
+   "set": "radio",
+   "tris": 1266,
+   "lo": [
+    -2.98,
+    0.7405,
+    0.05
+   ],
+   "hi": [
+    4.0182,
+    2.0152,
+    3.34
+   ],
+   "materials": [
+    "M_TwnNavy",
+    "M_Brass",
+    "M_BldGhost",
+    "M_BldLinen",
+    "M_BldRedSeat"
+   ],
+   "bytes": 46700
   },
   "SM_Store_Scrap_Open": {
    "set": "stores",
@@ -8230,6 +8339,17 @@
    "metallic": 0,
    "glow": 0
   },
+  "M_TwnNavy": {
+   "texture": null,
+   "color": [
+    0.014,
+    0.024,
+    0.056
+   ],
+   "roughness": 0.55,
+   "metallic": 0,
+   "glow": 0
+  },
   "M_TwnPaper": {
    "texture": null,
    "color": [
@@ -8392,6 +8512,28 @@
    "roughness": 0.3,
    "metallic": 1,
    "glow": 0
+  },
+  "M_TwnTune": {
+   "texture": null,
+   "color": [
+    0.15,
+    0.105,
+    0.05
+   ],
+   "roughness": 0.35,
+   "metallic": 0,
+   "glow": 0
+  },
+  "M_TwnTuneOn": {
+   "texture": null,
+   "color": [
+    1,
+    0.5,
+    0.14
+   ],
+   "roughness": 0.3,
+   "metallic": 0,
+   "glow": 5
   },
   "M_TwnTyre": {
    "texture": null,

@@ -84,8 +84,8 @@ def shade(m, x, y, top, z):
 
 
 # ---------------------------------------------------------------- the hardware shop
-def tools_front(clear, bare):
-    """The cafe house at Canal Street without its room, green instead of red, and the letters of the hardware store."""
+def shop_front(clear, bare, paint, awning, title, old):
+    """The cafe house without its room, in other colours and with another name. title: the letters, how high and how wide each. old: a faded line on the bricks above."""
     import bpy
     keep, B.letters = B.letters, (lambda *a, **k: 0)
     try: q = bare(B.cafe())
@@ -94,12 +94,15 @@ def tools_front(clear, bare):
     def wrong(f):
         c = f.calc_center_median(); return (-2.99 < c.x < -1.81 and .68 < c.y < .90 and .055 < c.z < 2.43) or (name(f) == "M_BldTile" and .3 < c.y < .9 and c.z < .1) or (.30 < c.y < 4.3 and c.z < 3.36 and abs(c.x) < 4.72 and not (-3.25 < c.x < -1.55 and c.y < .95)) or name(f) in ("M_NeonAmber", "M_NeonTeal") or (c.y < -.165 and 3.38 < c.z < 4.0 and abs(c.x - 2.02) < .4)
     clear(q, wrong)
-    for a, b in (("PaintMaroon", "PaintGreen"), ("BldRedSeat", "BldLeaf")):
+    for a, b in (("PaintMaroon", paint), ("BldRedSeat", awning)):
         for i, m_ in enumerate(me.materials):
             if m_.name.split(".")[0] == "M_" + a: me.materials[i] = bpy.data.materials.get("M_" + b) or bpy.data.materials.new("M_" + b)
     m = M("front"); fas = 3.35
-    B.letters(m, "CANAL HARDWARE", 0, -.20, fas + .15, .44, "BldGold", w=.31, gap=.46, t=.07, dep=.035)
-    B.letters(m, "TOOLS * LOCKS * ROPE".replace("*", "-"), 0, -.006, 11.02, .50, "BldGhost", w=.29, gap=.46, t=.075); return join(q, bare(B.done(m)))
+    B.letters(m, title[0], 0, -.20, fas + .15, title[1], "BldGold", w=title[2], gap=.46, t=.07, dep=.035)
+    B.letters(m, old, 0, -.006, 11.02, .50, "BldGhost", w=.29, gap=.46, t=.075); return join(q, bare(B.done(m)))
+
+
+def tools_front(clear, bare): return shop_front(clear, bare, "PaintGreen", "BldLeaf", ("CANAL HARDWARE", .44, .31), "TOOLS - LOCKS - ROPE")
 
 
 def tools_window(m, r):
