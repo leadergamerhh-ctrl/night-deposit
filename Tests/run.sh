@@ -33,6 +33,7 @@ job_sim       |-O2|$N 0
 job_sim       |-O2|$N 1
 job_sim       |-O2|$N 2
 job_sim       |-O2|--visit 36
+night_sim     |-O2 -I../Source/NickelRain|$((N * 2))
 drive_sim     |-O2|$((N * 2))
 drive_sim     |-O2|1 0 0 0 24
 hunt_sim      |-O2|$((N * 3)) 1
@@ -44,6 +45,9 @@ route_tests   |-O2|drives $((N * 20))"
 [ -z "${LIMITS:-}" ] || List="job_sim       |-O2|--limits 0 60 80000
 job_sim       |-O2|--limits 1 60 80000
 job_sim       |-O2|--limits 2 60 80000
+night_sim     |-O2 -I../Source/NickelRain|--limits 0 40 90000
+night_sim     |-O2 -I../Source/NickelRain|--limits 1 40 90000
+night_sim     |-O2 -I../Source/NickelRain|--limits 2 40 90000
 hunt_sim      |-O2|--limits 20 3000
 hunt_sim      |-O2|--turn
 hunt_sim      |-O2|--thrown
@@ -53,7 +57,7 @@ Side() { # name of the job, command: runs it in the background as soon as a core
 	{ local S=$SECONDS; if eval "$2" > "build/$1.txt" 2>&1; then echo ok; else echo "FAILED"; fi > "build/$1.end"; echo $((SECONDS - S)) >> "build/$1.end"; } &
 }
 Done() { sed -n 1p "build/$1.end" 2>/dev/null; }
-Stale() { [ "$(cat "build/$1.how" 2>/dev/null)" = "$2" ] || return 0; [ ! -x "build/$1" ] || [ -n "$(find . $Core -maxdepth 1 \( -name '*.h' -o -name "$1.cpp" -o -name run.sh \) -newer "build/$1" -print -quit)" ]; }
+Stale() { [ "$(cat "build/$1.how" 2>/dev/null)" = "$2" ] || return 0; [ ! -x "build/$1" ] || [ -n "$(find . $Core ../Source/NickelRain/Game -maxdepth 1 \( -name '*.h' -o -name "$1.cpp" -o -name run.sh \) -newer "build/$1" -print -quit)" ]; }
 List=$(grep -- "$Only" <<< "$List"); [ -n "$List" ] || { echo "No test has \"$Only\" in its name."; exit 2; }; rm -f build/*.end; Bad=0
 while IFS='|' read -r P F _; do P=${P// /}; if [ ! -f "$P.cpp" ]; then echo FAILED > "build/make_$P.end"; echo "Tests/$P.cpp is missing" > "build/make_$P.txt"; elif [ ! -e "build/make_$P.end" ]; then : > "build/make_$P.end"; if Stale "$P" "$F"; then Side "make_$P" "$CXX $Strict $F $P.cpp -o build/$P.new && mv build/$P.new build/$P && echo '$F' > build/$P.how"; else echo ok > "build/make_$P.end"; fi; fi; done <<< "$List"
 wait; Built=$((SECONDS - Start))

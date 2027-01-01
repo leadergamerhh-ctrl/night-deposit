@@ -147,7 +147,7 @@ public:
 	static bool Silent_(nr::EDriveCue C_) {
 		using C = nr::EDriveCue; switch (C_) {
 		case C::EngineStop: case C::SirenOff: return true;                                                 // the loops end by themselves
-		case C::CarTaken: case C::OfficerOut: case C::ForcedOut: return true;                              // the door is heard
+		case C::CarTaken: case C::OfficerOut: case C::ForcedOut: case C::CrewRuns: return true;                              // the door is heard
 		case C::PersonDives: case C::PersonScreams: case C::PersonGreets: case C::PersonCalls: case C::CallDone: case C::CallStopped: return true; // no voices recorded yet
 		case C::HeatUp: case C::HeatDown: case C::OutOfSight: case C::SeenAgain: case C::Tip: case C::SquadJoins: case C::RoadblockSet: case C::OfficerAims: case C::BoxedIn: case C::NotWhileSeen: case C::Delivered: case C::ScoreStart: case C::EyesAway: case C::EyesBack: case C::ScoreFailed: return true; // words on the screen; sirens and the band say the rest
 		case C::PocketFull: case C::PocketEmpty: return true;                                              // step 2: silent until they have a sound

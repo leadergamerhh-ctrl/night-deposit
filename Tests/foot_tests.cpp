@@ -163,16 +163,28 @@ static void Dragged() { // his car is stuck and an officer stands beside it. Thr
 		int Out = 0, In = 0; float T_ = 0.f; for (; T_ < 180.f && D.Getaway != EGetaway::Arrested; T_ += Drive::H) { D.Heat = 3; D.Known = 1.f; D.Unseen = 0.f; D.Wheel = {}; if (D.Mine < 0) { if (D.Leaving <= 0.f) D.SetFoot(D.Me.At, {1.f, 0.f}, 0.f, true, true, true); const bool b = D.Mine >= 0; D.Enter(Drive::H); In += !b && D.Mine >= 0; } D.Step(); for (const auto& C : D.Cues) Out += C.What == EDriveCue::ForcedOut; D.Cues.clear(); D.Meets.clear(); }
 		std::printf("thrown out of the same car, hardness %d: %d times out, %d times in again, %s after %.0f s\n", int(Hard), Out, In, D.Getaway == EGetaway::Arrested ? "arrested" : "still going on", double(T_)); T(D.Getaway == EGetaway::Arrested); T(In == 3); T(Out == 4); }
 }
-static void Bags() { // eight bags in the car: paid, and named in the paper, is what comes home with him
+static void Bags() { // eight bags in the car and two hands for each man: paid, and named in the paper, is what comes home with him or with a partner
 	int Full = 0; for (int How = 0; How < 6; ++How) {
-		JobSetup S; S.Seed = 77; S.Level = EHardness::Easy; Job J(S); Drive D(J.W, 84, EHardness::Easy); D.bDispatch = false; for (int B = 0; B < 8; ++B) { LootBag L; L.Id = 900 + B; L.bLoaded = true; J.Bags.push_back(L); } J.bPage = true; J.Stage = EJobStage::Getaway;
+		JobSetup S; S.Seed = 77; S.Level = EHardness::Easy; Job J(S); Drive D(J.W, 84, EHardness::Easy); D.bDispatch = false; D.Mates = How == 5 ? 1 : 3; for (int B = 0; B < 8; ++B) { LootBag L; L.Id = 900 + B; L.bLoaded = true; J.Bags.push_back(L); } J.bPage = true; J.Stage = EJobStage::Getaway;
 		const int Old = D.StartGetaway({-20.f, -8.2f}, 0.f, 8, 0); const auto Calm = [&](int N) { for (int K = 0; K < N; ++K) { D.Heat = 0; D.Unseen = 99.f; D.Step(); D.Cues.clear(); } }; const auto Home = [&] { Auto& C = D.Cars[size_t(D.Mine)]; C.At = C.Was = D.Hideout; C.V = {}; };
-		if (How == 1 || How == 2 || How == 5) { T(D.Leave()); T(D.Carried == 4); Calm(60); D.SeatIn(How == 2 ? Old : D.AddCar(EAuto::Sedan, {-50.f, -8.2f}, 0.f, EDriver::None)); } // 1 another car, 2 out and in again
-		if (How == 3 || How == 4) { D.Cars[size_t(Old)].Health = 0.f; Calm(120); T(D.Mine < 0 && D.LostBags == 4); if (How == 4) D.SeatIn(D.AddCar(EAuto::Sedan, {-50.f, -8.2f}, 0.f, EDriver::None)); } // the car dies: 3 he walks, 4 he takes another one
-		if (How == 5) { T(D.Leave()); Calm(60); D.SeatIn(Old); } // 5: another car with four, out of it with them, back to the first: all eight
-		if (D.Mine >= 0) Home(); const int Want = How == 0 || How == 2 ? 8 : 4, Got = D.BagsHome(); J.ReachHideout(float(Got) / 8.f); const JobResult& R = J.Result; if (!How) Full = R.Gross;
-		std::printf("bags home, way %d: %d came home, %d lost, $%d of $%d\n", How, R.Bags, R.Lost, R.Gross, Full); T(Got == (How == 5 ? 8 : Want) && R.Bags == Got && R.Lost == 8 - Got && std::abs(R.Gross - Full * Got / 8) <= 1); }
+		if (How == 1 || How == 2 || How == 5) { T(D.Leave()); T(D.Carried == (How == 5 ? 4 : 8)); Calm(60); D.SeatIn(How == 2 ? Old : D.AddCar(EAuto::Sedan, {-50.f, -8.2f}, 0.f, EDriver::None)); } // 1 another car, 2 out and in again
+		if (How == 3 || How == 4) { D.Cars[size_t(Old)].Health = 0.f; Calm(120); T(D.Mine < 0 && D.LostBags == 0 && D.Carried == 2 && D.Sent == 6 && D.Mates == 0); if (How == 4) D.SeatIn(D.AddCar(EAuto::Sedan, {-50.f, -8.2f}, 0.f, EDriver::None)); } // the car dies: 3 he walks, 4 he takes another one. Either way his partners are off with six
+		if (How == 5) { T(D.Leave()); Calm(60); D.SeatIn(Old); } // 5: only one partner, so another car with four, out of it with them, back to the first: all eight
+		if (D.Mine >= 0) Home(); const int Got = D.BagsHome(); J.ReachHideout(float(Got) / 8.f); const JobResult& R = J.Result; if (!How) Full = R.Gross;
+		std::printf("bags home, way %d: %d came home, %d lost, $%d of $%d\n", How, R.Bags, R.Lost, R.Gross, Full); T(Got == 8 && R.Bags == Got && R.Lost == 8 - Got && std::abs(R.Gross - Full * Got / 8) <= 1); }
 	{ JobSetup S; Job J(S); LootBag L; L.Id = 900; L.bLoaded = true; J.Bags.push_back(L); J.Stage = EJobStage::Getaway; J.GetawayLost(); T(J.Result.Bags == 1 && J.Result.Lost == 1 && J.Result.Share == 0); } // caught: the paper names what was in the car
+	for (int Mates = 0; Mates < 4; ++Mates) for (const int All : {3, 5, 8}) { // thrown out with so many partners, then caught: every partner runs with two at most, the rest stays in the car, and he is paid for what they bring, at half the price, because the page was on him
+		JobSetup S; S.Seed = 77; Job J(S); Drive D(J.W, 84, EHardness::Normal); D.bDispatch = false; D.Mates = Mates; for (int B = 0; B < All; ++B) { LootBag L; L.Id = 900 + B; L.Kind = EBag::Cash; L.bLoaded = true; J.Bags.push_back(L); } J.bPage = true; J.Stage = EJobStage::Getaway;
+		D.StartGetaway({-20.f, -8.2f}, 0.f, All, 2); T(D.Sent == 0); D.Cars[size_t(D.Mine)].Health = 0.f; int Ran = 0; for (int K = 0; K < 60; ++K) { D.Step(); for (const DriveCue& C : D.Cues) if (C.What == EDriveCue::CrewRuns) { ++Ran; T(C.Who == Mates && int(C.Value) == D.Sent); } D.Cues.clear(); }
+		const int Out = std::min(All, 2 * (1 + Mates)), His = D.Carried; T(Ran == (Mates > 0)); T(D.Mates == 0 && His + D.Sent == Out && D.LostBags == All - Out && His <= 2 && (His > 0) && D.Sent <= 2 * Mates); D.ShotDown(); T(D.Getaway == EGetaway::Arrested);
+		J.Result.Broken = Mates; J.GetawayLost(float(D.Sent) / float(All)); const float Part = J.Danger() * float(D.Sent) / float(All); const int Due = int(900.f * float(D.Sent) * J.T.PayScale * J.T.NoPage + Part); T(std::fabs(J.Result.Danger - Part / 4.f) < 0.5f); // and the same part of the danger money
+		 T(J.Stage == EJobStage::Lost && J.Result.Sent == D.Sent && std::abs(J.Result.Gross - Due) <= 1 && J.Result.Share == J.Result.Gross / 4 && !J.Result.bPage); }
+}
+static void Windows() { // whoever still sits in the car fires from its windows, more of them more often, and an empty seat never does. Nobody in it: nobody fires
+	int Shots[4] = {}; for (int Mates = 0; Mates < 4; ++Mates) for (uint32_t Seed = 1; Seed < 5; ++Seed) { JobSetup S; S.Seed = Seed; Job J(S); for (int K = 0; K < 3; ++K) J.Crew[size_t(K)].Task = K < Mates ? EMate::InCar : EMate::Hold; T(J.Aboard() == Mates);
+		Drive D(J.W, Seed, EHardness::Normal); D.bDispatch = false; D.Mates = J.Aboard(); const Pt At{-20.f, -8.2f}; D.StartGetaway(At, 0.f, 4, 2); const int Law = D.AddCar(EAuto::Squad, At + Pt{-9.f, 0.f}, 0.f, EDriver::Police); T(Law >= 0);
+		for (int K = 0; K < 60 * 8; ++K) { D.Heat = 2; D.Known = 1.f; D.Cars[size_t(Law)].Health = 1.f; D.Cars[size_t(Law)].At = At + Pt{-9.f, 0.f}; D.Cars[size_t(Law)].V = {}; D.Wheel = {}; D.Step(); for (const DriveCue& C : D.Cues) Shots[Mates] += C.What == EDriveCue::CrewFires; D.Cues.clear(); if (D.Mine < 0) break; } }
+	std::printf("shots from the windows in four times 8 s with 0, 1, 2, 3 partners in the car: %d, %d, %d, %d\n", Shots[0], Shots[1], Shots[2], Shots[3]); T(Shots[0] == 0); T(Shots[1] > 3 && Shots[2] > Shots[1] && Shots[3] > Shots[2]);
 }
 static void RoundCars() { // his car stands between him and two officers on foot: they run round it, from both sides, and no faster than before. Whoever runs away in time still gets away
 	int N_ = 0, Taken = 0, Both = 0, Away_ = 0, Runs = 0; float Most = 0.f, Fast = 0.f, Near_ = 9.f; int Inside = 0, Close_ = 0; const Pt Spots[] = {{-29.8f, 8.f}, {-26.f, 30.f}, {0.f, -10.f}, {20.f, -10.f}, {-94.f, -30.f}, {51.f, -40.f}, {80.f, -10.f}, {-60.f, 58.f}, {109.f, 20.f}, {30.f, -78.f}};
@@ -198,7 +210,7 @@ static void Ring() { // four cars stand so close round him that nobody gets in o
 		D.LastSeen = At; D.Unseen = 0.f; D.Getaway = EGetaway::OnFoot; float T_ = 0.f; for (; T_ < 60.f && D.Getaway != EGetaway::Arrested; T_ += Drive::H) { D.SetFoot(At, {0.f, 1.f}, 0.f, true, false); D.Heat = 3; D.Step(); D.Cues.clear(); }
 		std::printf("a ring of cars round him%s: %s after %.1f s\n", bOpen ? ", open on one side" : "", D.Getaway == EGetaway::Arrested ? "arrested" : "still going on", double(T_)); T(D.Getaway == EGetaway::Arrested); T(T_ < 20.f); }
 }
-int main() { Bags(); Dragged(); RoundCars(); OutAndIn(); Ring();
+int main() { Bags(); Windows(); Dragged(); RoundCars(); OutAndIn(); Ring();
 	OneTown(); Standers(); BackAgain(); LetGo(); Traffic(); Crossing(); Arrivals(); BackDoor(); People(); Friends(); Taps(); Shells(); Slides(); Fronts(); Pockets(); Openings(); DrillShown(); Besieged();
 	std::printf("foot_tests: %d passed, %d failed\n", Pass, Fail); return Fail ? 1 : 0;
 }

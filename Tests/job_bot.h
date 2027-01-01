@@ -20,6 +20,7 @@ constexpr Skill Skills[] = {{0.45f, 0.045f, 4.5f, 0.05f, 0.30f, 0.20f}, {0.35f, 
 class JobBot {
 public:
 	const char* Doing = "looking"; EWayIn WayIn = EWayIn::Own; bool bFollow = false; // bFollow: once it is loud he knows nothing of his own, he does only what the words and the marker on the screen say
+	const JobInput& Keys() const { return In; } // what his hands do, for a game that takes keys
 	JobBot(Job& InJ, EStyle InS, int InSkill, uint32_t Seed) : J(InJ), Style(InS), K(Skills[InSkill]), Level(InSkill), R(Seed * 31u + 7u) { Want = Style == EStyle::Greedy ? 8 : Style == EStyle::Rush ? 3 : Level == 0 ? 3 + R.Below(3) : 4 + R.Below(5); Face = J.Me.Yaw; bDialPlan = Style == EStyle::Quiet && R.Unit() < 0.5f;
 		bLooks = J.Setup.bVisit || (J.Setup.OpenFor > 25.f && (Style == EStyle::Quiet || Style == EStyle::Mixed)); bCurious = R.Unit() < (J.Setup.bVisit ? 0.5f : 0.35f - 0.1f * float(Level)); bDeaf = Level == 0 && R.Unit() < 0.3f; }
 	bool Left() const { return !bLooks; } // a customer has seen enough and is outside again

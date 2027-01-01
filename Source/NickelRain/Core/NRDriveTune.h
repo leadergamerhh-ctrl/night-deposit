@@ -6,6 +6,8 @@ namespace nr {
 
 struct DriveTune {
 	int Traffic = 12, People = 24, Beat = 2, FirstCars = 2, GateHeat = 2, Squads = 3; // GateHeat: the garage opens at this heat or less. Squads: police cars after you at the same time
+	float CrewPause[3] = {1.5f, 0.75f, 0.5f}; // one, two or three partners in the car: so many times longer between two shots from its windows
+	float CrewHurt = 0.15f, CrewHits = 0.42f; // what one hit of theirs takes from a police car, and how often they hit from close by
 	float HurtAt = 5.f; // m/s: a slower bumper throws an officer down but is no attack on him
 	float Pace = 1.f, Room = 4.f, BoxNear = 9.f, Dispatch = 6.f, Sight = 50.f, Ram = 1.f, AimTell = 0.7f, HitChance = 0.34f, CarHurt = 1.f, LoseAfter = 15.f, OutBefore = 5.f, ForceOut = 8.f, Away = 90.f, ShutAfter = 8.f, BlockEvery = 38.f, Corner = 7.3f, React = 0.35f, Shock = 1.1f, Slips = 0.25f, Top = 20.5f;
 	static DriveTune For(EHardness H) {

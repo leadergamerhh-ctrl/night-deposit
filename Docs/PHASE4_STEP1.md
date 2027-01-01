@@ -19,7 +19,7 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 | 10 | Ammunition and courage | done | JobPlayer, `StepWaves` JobPolice |
 | 11 | Arrest is not the end alone | done | `Standing` JobCrew. Every lost job has a reason, `ELoss` with its words in `Losses` (NRJobTypes.h): `JobResult::Why`, the Value of the cue `JobLost`, `why` in `ResultJson`. After he is helped up nobody fires at him for 2.5 s unless he shoots first (`UpBreath`). New: when all four lie, one of the crew gets up by himself, once in a job, not on hard (`Job::LastOne`). Who sat in handcuffs to the end reads why nobody was given back for him (`NoTrade`, repair 5) |
 | 12 | Specialists announce themselves | rules done | `Siege.MayAct` JobPolice: 1.5 s from the call-out to the first act, `SpecialActs`. Own sounds and the dip of the music: GD, to be heard on the PC |
-| 13 | Loud pays | done | 15 % for each wave survived, up to 60 % (easy 8 and 32, repair 3) |
+| 13 | Loud pays | done | Danger money: a fixed sum for every wave he has beaten back, for three at most, 1000 dollars on normal, 700 easy, 1500 hard, a quarter of it his (`Job::Danger`). It is paid only with loot that comes home. Before: 15 % of the loot for each wave, which the screen never told |
 | 14 | Five things change with the seed | done | `JobPlan::Begin`: furs in 4 pairs of places, lever in 2, side of the car, first attack, marksman. `Flow::Again` keeps the seed |
 | 15 | Clear the way for the car | done | `Twist.Bar` JobPlan: a van to roll (3 s), a chained gate to cut (4 s), or nothing. After 25 s the crew does it |
 | 16 | Squads from one side | done | Side for 20 s, `SquadTurns` 3 s ahead, two sides only from wave 3: `front_tests` |
@@ -50,7 +50,19 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 | Sign changed five times within three seconds | 0 | 0 | 0 |
 
 **Hunts** of people who do not fight, normal, clumsy and decent, wanted level 1 to 4, half of them on foot from the start, 1,200 on three ranges of seeds: none over 6 minutes, 11.3 s at most in the squeeze. In some of them he still ran into an officer or a police car; from the third bump on the six minutes count from the last one.
-**Whole nights**, job and way home, were last measured after repair 2 (the table there is in `PROGRESS.md` of 2027-01-01, commit `2bbdf9f`); not measured again after repair 3.
+**Whole nights**, job and way home, measured with the danger money, seeds from 180000000 on normal, from 180010000 on easy and hard (one mean is good to about 10 % on normal, 15 to 30 % on easy and hard):
+
+| Dollars a night, failures included, before / after | quiet | loud | greedy | mixed |
+|---|---|---|---|---|
+| Normal, tester's driver, 80 nights a plan | 448 / 454 | 302 / **711** | 455 / **885** | 213 / 522 |
+| Normal, builders' driver, 80 | 436 / 447 | 397 / **669** | 705 / **956** | 418 / 736 |
+| Easy, tester's, 40, only after | 469 | 369 | 728 | 496 |
+| Easy, builders', 40, only after | 393 | 580 | 922 | 396 |
+| Hard, tester's, 40, only after | 924 | 549 | 535 | 497 |
+| Hard, builders', 40, only after | 826 | 1157 | 1313 | 909 |
+
+On normal he gets home from 82 of 100 loud and 78 of 100 greedy jobs he got out of (before 53 and 54), tester's driver. `night_sim --limits` watches it.
+
 **Weak:** staying in the back of the shop through every wave succeeds in 44, 29 and 31 % (easy, normal, hard), more often than before repair 3 (40, 5, 5 with the same start). Test players are not people: how it feels nobody has judged yet.
 
 ## 3. What is ready for everybody
@@ -122,7 +134,8 @@ Core files without the `NR` and `.h`. "Done" means: the rule is there. How well 
 ## 6. What the join changed in the design
 - **Who shoots at the police in the city has furious police.** For 10 s after a shot at them (25 m) their officers fire every 0.4 to 0.9 s, cars every 0.9 to 1.7 s, and hit harder (`HuntTune` Fury...). One of them falls after two hits. Before, a shoot-out was the safest way home, because they hardly ever fired.
 - **A watchman who is striking does not press the alarm.** Before, the first fist fight always ended a quiet job.
-- **Who has beaten back a wave has fewer cars behind him** on the way home (`Job::ChaseHeat`).
+- **Who has beaten back a wave has fewer cars behind him** on the way home (`Job::ChaseHeat`), and the second car comes 12 s later for each of them, three at most (`Job::LateCars`). The first is there at once.
+- **Partners on the way home:** they fire from the windows as long as they sit in the car (`Drive::Mates`), three of them faster than one. When the car is lost, every man runs with two bags, the partners each by another street (`Drive::Part`, cue `CrewRuns`, `Drive::Sent`). Is he caught, he still gets his quarter of what they bring (`JobResult::Sent`), at half price, because the ledger page was on him.
 - **Hiding places** (`Core/NRNooks.h`): thirteen, eight of them with a piece of its own (`SM_Nook_...`). A piece is solid all through; the rules put him in and he comes out at its open end. `nr_plan.py` reads the same lines and stands the pieces there, so a place moves in one file only.
 - **Balance:** `CopDamage` 1.6 and `MateDamage` 0.43 on normal.
 - **Repair 1** changed rows 2, 3, 7, 11 and the hunt above. Besides: of hiding and stealing a car the nearer one gets the key, and `Hunt.Hide` is 0 when the car wins; hiding place 10 is the corner beside the hotel steps; "same night again" keeps what the shop had prepared (`Flow::ThatReady`); the drill on hard takes 250 s.

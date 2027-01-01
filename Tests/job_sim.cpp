@@ -108,9 +108,9 @@ static int Limits(int L, int N, int First) {
 }
 // ---- the whole night ----
 static void Ride(Job& J, int L, uint32_t Seed, float& Time) {
-	Drive D(J.W, Seed + 7u, EHardness(L)); D.bCrewAboard = true; D.bDispatch = false; D.SetFoot(J.CarAt + Pt{0.f, 3.f}, {1.f, 0.f}, 0.f, false, false); for (int K = 0; K < 60 * 6; ++K) { D.Step(); D.Cues.clear(); D.Meets.clear(); }
+	Drive D(J.W, Seed + 7u, EHardness(L)); D.Mates = J.Aboard(); D.Late = J.LateCars(); D.bDispatch = false; D.SetFoot(J.CarAt + Pt{0.f, 3.f}, {1.f, 0.f}, 0.f, false, false); for (int K = 0; K < 60 * 6; ++K) { D.Step(); D.Cues.clear(); D.Meets.clear(); }
 	const int All = std::max(1, J.BagsLoaded()); D.bDispatch = true; D.StartGetaway(J.CarAt, J.CarYaw, All, J.ChaseHeat()); Fugitive Me(D, J.W, EFlee::Clever, L, Seed); for (Time = 0.f; Time < 900.f && !Me.Done(); Time += Drive::H) { Me.Step(); D.Cues.clear(); D.Meets.clear(); }
-	if (Me.bHome) J.ReachHideout(float(std::min(D.BagsHome(), All)) / float(All)); else J.GetawayLost();
+	if (Me.bHome) J.ReachHideout(float(std::min(D.BagsHome(), All)) / float(All)); else J.GetawayLost(float(std::min(D.Sent, All)) / float(All));
 }
 static int Night(int N, int L0, int First) {
 	std::printf("%-7s %-13s %6s %6s %6s %7s %7s %8s %8s\n", "level", "plan", "out", "home", "loud", "job s", "ride s", "$ a night", "$ an hour"); for (int L = 0; L < 3; ++L) if (L0 < 0 || L == L0) for (EStyle Y : {EStyle::Quiet, EStyle::Loud, EStyle::Greedy, EStyle::NoDrill}) {
