@@ -72,6 +72,8 @@ private:
 	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> Tails;
 	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> Beacons;
 	UPROPERTY() TObjectPtr<UPointLightComponent> Dash;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Perches;
+	UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> Gloom;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> Wheel;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> RainNear;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> RainFar;

@@ -26,7 +26,7 @@ sys.path[:0] = [TREE + "/Art", TREE + "/Art/kit", TREE + "/Web", ROOT + "/Conten
 import bpy  # before bmesh, which comes with it
 import bmesh
 import numpy as np
-if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
+if set(SETS) <= {"boards", "room", "signs", "velvet", "night", "nooks", "backdoor", "perch"}: sys.modules.setdefault("PIL", type(sys)("PIL")); sys.modules["PIL"].Image = None  # paints no picture, so Blender itself is enough:  blender -b -P Art/unreal/make_town.py -- boards
 from PIL import Image
 from nr_mesh import MATS
 
@@ -435,6 +435,25 @@ def rod(s, a, b, r, mat, n=8, r1=None):
     if r1 > 1e-4: s.face([q(b, k, r1) for k in range(n)], mat)
 
 
+def perch():
+    """A small iron balcony high on a wall, for the marksman: 0 is where he stands, he looks towards -y. The wall is behind him, from about y .1 on."""
+    s, I, R = Shape("SM_Perch"), "M_TwnIron", "M_TwnRust"; W, F, B, H = .92, -.72, .30, .98
+    for k in range(13): y = F + .03 + (B - F - .03) * k / 12; s.box(-W, W, y - .022, y + .022, -.030, -.008, I)   # slats with gaps, he can be seen from below through them
+    for x in (-W, -.3, .3, W): s.box(x - .025, x + .025, F, B, -.085, -.030, R if abs(x) < .5 else I)
+    s.box(-W - .02, W + .02, F - .025, F + .012, -.095, .035, I)
+    for x in (-W, W):
+        s.box(x - .012, x + .012, F, B, -.02, .035, I)
+        for y in (F, .08): rod(s, (x, y, -.03), (x, y, H), .017, I, 8); s.turn([(.017, H), (.030, H + .02), (.030, H + .035), (0, H + .055)], I, 10, (x, y, 0))
+        for z, r in ((H - .02, .017), (.12, .010), (.80, .010)): rod(s, (x, F, z), (x, B, z), r, I, 8)
+        for k in range(1, 7): y = F + .80 * k / 7; rod(s, (x, y, .12), (x, y, .80), .0075, I, 6)
+        rod(s, (x, F + .10, -.06), (x, B, -.78), .020, I, 8); s.box(x - .05, x + .05, B - .22, B, -.86, -.70, R)          # bracket below
+        rod(s, (x, F + .02, H), (x, B, 2.05), .011, I, 6); s.box(x - .05, x + .05, B - .22, B, 1.99, 2.11, R)               # stay above
+    for z, r in ((H - .02, .017), (.12, .010), (.80, .010)): rod(s, (-W, F, z), (W, F, z), r, I, 8)
+    for k in range(1, 16): x = -W + 2 * W * k / 16; rod(s, (x, F, .12), (x, F, .80), .0075, I, 6)
+    for k in range(8): x = -W + 2 * W * (k + .5) / 8; rod(s, (x - .05, F, .89), (x + .05, F, .89), .007, I, 5); rod(s, (x, F, .80), (x, F, H - .02), .007, I, 5)
+    export(s.done(), "SM_Perch", "perch")
+
+
 def nooks():
     from kit import nooks as n
     for o in n.all_of_them(): export(bare(o), o.name, "nooks")
@@ -536,7 +555,7 @@ def night():
 
 # ----------------------------------------------------------------
 os.makedirs(OUT, exist_ok=True); path = f"{OUT}/manifest.json"; have = json.load(open(path)) if os.path.exists(path) else {"meshes": {}, "materials": {}}; alpha, facts = {}, {}
-for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back")}[s]()
+for s in SETS: {"shop": shop, "city": city, "extra": extra, "ways": ways, "boards": boards, "room": room, "signs": signs, "velvet": velvet, "night": night, "nooks": nooks, "backdoor": lambda: shop("SM_Door_Back"), "perch": perch}[s]()
 made = {v["set"] for v in info.values()} & set(SETS + ["city_New"] * ("city" in SETS)); meshes = {**{k: v for k, v in have["meshes"].items() if v["set"] not in made}, **info}; mats = dict(have["materials"])
 for k in sorted(mats_used):
     row = OWN.get(k) or MATS.get(k[2:])

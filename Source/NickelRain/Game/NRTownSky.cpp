@@ -28,6 +28,8 @@ void ANRTown::BeginSky()
 	RainFar = Many(TEXT("SM_RainColumn"), 2);
 	Splashes = Many(TEXT("SM_Splash"), 1);
 	Puffs = Many(TEXT("SM_Puff"), 1);
+	Perches = Many(TEXT("SM_Perch"), 0, true); // the marksman's places high on a wall: without these he stood on air
+	for (const nr::district::SpotDef& Q : nr::district::Posts) if (Q.At.Y < 0.f && Q.Z < 20.f) Perches->AddInstance(FTransform(NRTownTo::Turned('Z', PI), NRPlace::At(Q.At.X, Q.At.Y, Q.Z)), true);
 	for (UInstancedStaticMeshComponent* C : {ToRawPtr(RainNear), ToRawPtr(RainFar), ToRawPtr(Splashes), ToRawPtr(Puffs)}) C->SetVisibility(false);
 	if (W->Rails.Gap > 0.f)
 		for (int32 K = 0; K < 4; ++K)

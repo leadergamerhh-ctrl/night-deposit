@@ -75,6 +75,11 @@ public:
 		Light(P + Dir * (Lamp < 1.f ? .6f : 0.f), {9.f * Size * Lamp, 5.4f * Size * Lamp, 2.2f * Size * Lamp}, .055f + .02f * Size, 11.f + 3.f * Size); if (Small <= 0.f) return; const float H = .4f + .6f * Dim; Add(ECard::Star, P + Dir * .05f, {}, .045f, .20f * Size * Small, {9.f * H, 5.2f * H, 2.f * H}).Drag = 0.f;
 		for (int I = 0; I < 3; ++I) { const P3 V = (Ball() * .35f + Dir).Unit(); Puff& Q = Add(ECard::Spark, P + V * .10f, V, .04f, .022f * Size * Small, {11.f * H, 6.2f * H, 2.3f * H}); Q.Drag = 0.f; Q.Fix = .22f * Size * Small * Any(.6f, 1.2f); }
 		Smoky O; O.Dir = Dir; O.bDir = true; O.Push = 2.2f; O.Grow = 5.f; O.A = bOutside ? .10f : .16f; O.Spread = .02f; Smoke(P, 3.f * Size, .035f, .8f, O); Sparky S; S.Speed = 9.f; S.Wide = .3f; S.Life = .5f; Sparks(P, 3.f * Size * Small, Dir, S); }
+	void Glint(const P3& P, float Lasts, const P3& Look) { const float Far = Look.Length(); // light on the glass of his rifle while he takes aim: it flares twice and then stays until the shot. Far away it is drawn larger, or nobody would see it
+		const float H = .45f + .55f * Dim, Wide = std::clamp(Far * .022f, .22f, .9f), T = std::clamp(Lasts, .4f, 1.6f); const auto Put = [&](ECard K, float In, float Life, float Size, float Hot) { Puff& Q = Add(K, P, {}, Life, Size, {Hot * .86f * H, Hot * .95f * H, Hot * H}); Q.Delay = In; Q.Drag = 0.f; };
+		Put(ECard::Glow, 0.f, .22f, Wide * .25f, 9.f); Put(ECard::Glow, .20f, T, Wide * .35f, 12.f); Put(ECard::Glow, .20f, T, Wide * 1.2f, .5f); const P3 Side = P3{Look.Y, -Look.X, 0.f}.Unit();
+		for (const P3& W : {Side, P3{0.f, 0.f, 1.f}}) { Puff& Q = Add(ECard::Spark, P, W * .001f, T, Wide * .05f, {12.f * H, 13.f * H, 14.f * H}); Q.Delay = .20f; Q.Drag = 0.f; Q.Fix = Wide * (W.Z > .5f ? 1.3f : 2.2f); }
+	}
 	void Answer(const Touch& H, const P3& Dir, float Power) { // a bullet has arrived: the answer of the material
 		const P3 N = H.N, P = H.At, R = Dir - N * (2.f * Dir.Dot(N)), Back = (R * .5f + N * .5f).Unit(); Smoky O; O.Dir = N; O.bDir = true; const auto Put = [&](float Size, int Kind) { if (H.bMark) Hole(P, N, Size, Kind); };
 		switch (H.Kind) {
@@ -127,6 +132,7 @@ private:
 			else if (E.Is(CarHit) && Near < 60.f) { Sparky O; O.Speed = 7.f; Sparks({E.X, E.Y, FloorAt(At) + .8f}, 6.f, {0.f, 0.f, .5f}, O); } else if (E.Is(CarDead) && Near < 60.f) { Smoky O; O.C = {.05f, .05f, .055f}; O.A = .4f; O.Rise = 1.2f; O.Spread = .4f; Smoke({E.X, E.Y, 1.f}, 10.f, .5f, 2.2f, O); } return; }
 		if (E.From != nrg::EFrom::Job) return;
 		switch (nr::EJobCue(E.What)) {
+			case nr::EJobCue::Glint: { P3 Mz = At; if (L.Gun) L.Gun(E.Who, Mz); Glint(Mz + (Eye - Mz).Unit() * .25f, E.Value, Eye - Mz); break; }
 			case nr::EJobCue::Shot: { const int G = std::clamp(int(E.Value), 0, 3); P3 Mz = At; const bool bOut = !S.Inside();
 				if (E.Who == 0) { const bool bUp = L.Muzzle && L.Muzzle(Mz); if (E.bFirst) { if (bUp) { P3 F = Mz; const float Far = (Mz - Eye).Length(), K = std::min(1.f, std::max(.06f, M.View.Ahead - .10f) / std::max(.01f, Far)); if (K < 1.f) F = Eye + (Mz - Eye) * K; const bool bHushed = L.Hushed && L.Hushed(); Muzzle(F, Ahead, Big[G] * K * K * K * (bHushed ? .4f : 1.f), M.View.bScoped ? 0.f : (bHushed ? .25f : 1.f) * (1.f - .72f * M.View.Ads), bOut, bHushed ? .12f : 1.f); } else Light(At + Ahead * .4f, {9.f, 5.4f, 2.2f}, .07f, 12.f); // your own flash stays on this side of the wall in front of the barrel, and small there: it must not blind
 						if (LateShell[G] == 0.f) Eject(M, L, G); else if (LateShell[G] > 0.f) { Late = LateShell[G]; LateGun = G; } } if (!bUp) Mz = At + Ahead * .4f + P3{0.f, 0.f, -.08f}; }

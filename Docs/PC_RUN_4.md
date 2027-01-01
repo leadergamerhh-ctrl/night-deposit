@@ -776,7 +776,26 @@ Before and after: `pc_pictures/s24_hands.jpg`.
 
 With it: dashboard, mirror with the street behind him, and a wide window. Left as it is, right the trial: `pc_pictures/s24_truck.jpg`.
 
-## Where I stopped (2026-12-31, 23:50 Eastern)
+## Repair 2 of the rules, looked at in the game (2027-01-01, 0:00 to 0:35)
+
+| Your question | Answer |
+| --- | --- |
+| "Tie up a customer", "Patch yourself up": do the words fit at the largest size? | **Yes**, at 160 % in three lines, nothing cut off. Shown with `nr.Plan`, not yet met by themselves in a job |
+| Does the marker glide or jump? | It jumped. **Now it glides** and a ring opens round it; to a place more than 12 m away it still jumps (`Glide` in `NRScreenHud.h`). The marker on the policeman at the car uses the same code, not seen yet |
+| The marksman: glint and name in time? | Name and call-out come about 2 s before the wave. **There was no glint**, only a small triangle for half a second. Now light flares on his rifle and stays until the shot (`Glint` in `NRFxSums.h`), the triangle stands above it. From behind the window blind he is hidden, there only the triangle helps |
+| Pause of 20 s: does anything promise more? | The bar counted from 40 s and began half empty. It begins full now, also with hostages |
+| Does "Get in the car" stand out? | It did not: no headline at all, and an empty bar. Now "The last push. Get in the car, in the alley, behind the shop", the bar runs down, then "They catch their breath. 0:08" |
+
+Found on the way and repaired:
+
+- **The marksman stood on air.** Five of his seven places (`Posts` 0 to 4) are in front of a bare wall. A small iron balcony hangs there now (`SM_Perch`, set `perch` in `make_town.py`, placed in `NRTownSky.cpp` from your list). If you move a place, the balcony goes with it. Places 5 and 6 are on roofs; of 6 I saw only the edge from below.
+- **When they cut the power the shop was black.** A little blue light comes in from the street now (`GloomCandela` in `NRTown.cpp`). Dark, but he finds the door.
+
+New for testers: `nr.Wave 3` (this wave is called out now), `nr.Push` (bags in the car, it rolls in), `nr.Post 0..6` (the marksman goes there).
+
+Tests: 16, of them 15 clean, 1 known warning, 0 failed. Picture: `pc_pictures/s25_marksman.jpg`. All of this was made to happen with the tester commands and `nr.Safe`; nobody has played a whole loud job with it.
+
+## Where I stopped (2027-01-01, 0:35 Eastern)
 
 No more shifts. All points of phase 4, step 1, that are mine are made.
 

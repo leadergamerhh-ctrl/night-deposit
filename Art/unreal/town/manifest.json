@@ -2357,6 +2357,25 @@
    ],
    "bytes": 137244
   },
+  "SM_Perch": {
+   "set": "perch",
+   "tris": 1744,
+   "lo": [
+    -0.97,
+    -0.7485,
+    -0.86
+   ],
+   "hi": [
+    0.97,
+    0.322,
+    2.11
+   ],
+   "materials": [
+    "M_TwnIron",
+    "M_TwnRust"
+   ],
+   "bytes": 44556
+  },
   "SM_Puff": {
    "set": "extra",
    "tris": 2,

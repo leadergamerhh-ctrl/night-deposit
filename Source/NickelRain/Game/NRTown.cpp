@@ -114,7 +114,7 @@ UPointLightComponent* ANRTown::Bulb(const FLinearColor& Colour, float Candela, f
 TArray<FString> ANRTown::Wanted()
 {
 	TArray<FString> L;
-	for (const TCHAR* N : {TEXT("SM_RainColumn"), TEXT("SM_Splash"), TEXT("SM_Puff"), TEXT("SM_Horse"), TEXT("SM_Horse_Broken"), TEXT("SM_SteeringWheel"), TEXT("SM_TrainCar"), TEXT("SM_Shutter_Slat"), TEXT("SM_Shutter_Foot"), TEXT("SM_Shutter_Frame"), TEXT("SM_Shop_Card"), TEXT("SM_TestCone"), TEXT("SM_TestTarget"),
+	for (const TCHAR* N : {TEXT("SM_RainColumn"), TEXT("SM_Splash"), TEXT("SM_Puff"), TEXT("SM_Horse"), TEXT("SM_Horse_Broken"), TEXT("SM_SteeringWheel"), TEXT("SM_TrainCar"), TEXT("SM_Shutter_Slat"), TEXT("SM_Shutter_Foot"), TEXT("SM_Shutter_Frame"), TEXT("SM_Shop_Card"), TEXT("SM_Perch"), TEXT("SM_TestCone"), TEXT("SM_TestTarget"),
 		TEXT("MI_Twn_VhBeam"), TEXT("MI_Twn_VhLens"), TEXT("MI_Twn_VhPark"), TEXT("MI_Twn_VhTail"), TEXT("MI_Twn_VhBeacon"), TEXT("M_TwnSmoke"), TEXT("M_TwnPaneRain"), TEXT("M_TwnMeasure")}) L.Add(FString::Printf(TEXT("Town/%s"), N));
 	for (const nrt::CarParts& P : nrt::Models)
 		for (const char* N : {*P.Body ? P.Body : P.Whole, P.FrontWheel, P.BackWheel}) // the whole car is only for a map without the body
@@ -298,6 +298,7 @@ void ANRTown::Light()
 	Open = P.Stops;
 }
 
+static constexpr float GloomCandela = 9.f;
 /** Neon of the town and the two circuits of the shop. */
 void ANRTown::ShowCurrent(const nrg::Moment& M)
 {
@@ -322,6 +323,17 @@ void ANRTown::ShowCurrent(const nrg::Moment& M)
 	if (!bNew) return;
 	for (int32 K = 0; K < PowerMeshes.Num(); ++K) PowerMeshes[K]->SetCustomPrimitiveDataFloat(0, W->Power[W->PowerCircuit[K]]);
 	for (int32 K = 0; K < ShopLights.Num(); ++K) ShopLights[K]->SetIntensity(W->Shop[K].Full * W->Power[W->Shop[K].Circuit]);
+	for (int32 K = 0; K < 2; ++K) // what comes in from the street when the lamps are out in a job: dark, but he finds the door
+	{
+		const float Want = bNight || M.Game.bGray ? 0.f : GloomCandela * FMath::Square(1.f - W->Power[K]);
+		if (Want > 0.f && Gloom.Num() == 0)
+		{
+			Gloom = {Bulb(FLinearColor(.46f, .62f, 1.f), 0.f, 620.f), Bulb(FLinearColor(.46f, .62f, 1.f), 0.f, 560.f)};
+			Gloom[0]->SetWorldLocation(NRPlace::At(.3f, 3.2f, 2.5f)); Gloom[1]->SetWorldLocation(NRPlace::At(-.2f, 8.7f, 2.4f));
+			for (UPointLightComponent* L : Gloom) L->SetSpecularScale(.15f);
+		}
+		if (Gloom.Num() > K) { Gloom[K]->SetIntensity(Want); Gloom[K]->SetVisibility(Want > .01f); }
+	}
 	for (int32 K = 0; K < DustMeshes.Num(); ++K)
 	{
 		const float V = W->Power[W->DustCircuit[K]];
