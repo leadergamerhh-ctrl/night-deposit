@@ -11,7 +11,7 @@ enum class EGoods : uint8_t { Yours, On, Ready, TooDear, NeedsRank, NeedsUse, Ne
 struct Figure { std::string Word; float Old = 0.f, New = 0.f; bool bLess = false; int Digits = 0; }; // bLess: a smaller number is the better one
 struct Goods {
 	std::string Name, Plus, Minus, Why, Verb = "Buy", Right;       // Why: what is missing, "" for the usual words. Verb: what one press does
-	int Price = 0; bool bClean = false; EGoods State = EGoods::Ready; int Gun = -1, Slot = -1, Kind = 0; std::vector<Figure> Figures; // Slot, Kind: a piece for this gun
+	int Price = 0; bool bClean = false, bBoth = false; /* bBoth: dirty first, clean for the rest */ EGoods State = EGoods::Ready; int Gun = -1, Slot = -1, Kind = 0; std::vector<Figure> Figures; // Slot, Kind: a piece for this gun
 	bool Takes() const { return State == EGoods::Ready || State == EGoods::Yours || State == EGoods::On; }
 };
 struct Counter { bool bOn = false; std::string Name, Line; std::vector<std::string> Pages; int Page = 0, Row = 0, Dirty = 0, Clean = 0; std::vector<Goods> List; };
@@ -48,9 +48,10 @@ public:
 		const float FY = Low + 12.f + (Foot - Q.CapSize * 1.86f) * .5f, OW = P.Long(Out, Q); P.Say(L, FY, Wide, Out, Q); Leave = {L - 6.f, Low + 8.f, OW + 12.f, Foot}; if (!Turn_.empty()) P.Say(L + OW + 30.f, FY, Wide, Turn_, Q);
 	}
 	/** An amount with its kind, told by a word and by a shape: clean is a round coin, dirty a creased note. Right end at X, letters on Y. Returns the width. */
-	static float Sum(Sheet& P, float X, float Y, int N, bool bClean, Colour C, bool bSee = true) {
-		const float F = P.Em(1.18f), G = P.Em(.92f), WW = P.Width(EFont::Body, G, bClean ? "clean" : "dirty"), NW = P.Width(EFont::Heavy, F, Money(N)), M = P.Em(.62f); const float All = WW + 7.f + NW + 9.f + M * 2.f; if (!bSee) return All;
-		P.Word(EFont::Body, G, X, Y, Fade(C, .82f), bClean ? "clean" : "dirty", EAt::Right); P.Word(EFont::Heavy, F, X - WW - 7.f, Y, C, Money(N), EAt::Right); Mark(P, X - All + M, Y - F * .33f, M, bClean); return All;
+	static float Sum(Sheet& P, float X, float Y, int N, bool bClean, Colour C, bool bSee = true, bool bBoth = false) {
+		const char* const Word = bBoth ? "dirty or clean" : bClean ? "clean" : "dirty";
+		const float F = P.Em(1.18f), G = P.Em(.92f), WW = P.Width(EFont::Body, G, Word), NW = P.Width(EFont::Heavy, F, Money(N)), M = P.Em(.62f); const float All = WW + 7.f + NW + 9.f + M * 2.f; if (!bSee) return All;
+		P.Word(EFont::Body, G, X, Y, Fade(C, .82f), Word, EAt::Right); P.Word(EFont::Heavy, F, X - WW - 7.f, Y, C, Money(N), EAt::Right); Mark(P, X - All + M, Y - F * .33f, M, bClean); if (bBoth) Mark(P, X - All - M * .9f, Y - F * .33f, M, true); return All;
 	}
 	static void Mark(Sheet& P, float X, float Y, float R, bool bClean) {
 		if (bClean) { P.Disc(X, Y, R, Rgb(0xd9b45b)); P.Circle(X, Y, R * .70f, std::max(1.f, R * .13f), Rgb(0x7a5a1c)); return; }
@@ -73,7 +74,7 @@ private:
 			P.Rect(Q.X, Q.Y, Q.W, Q.H, b ? Blue : Rgb(0x120d09, .62f)); if (b) P.Rect(Q.X, Q.Y, 5.f, Q.H, Amber); const Colour T = b ? Cream : bFar ? Rgb(0xa69a80) : Rgb(0xe6dbbf); float End = Q.Right() - 12.f; // Right: what stands at the end of a row that is no possession
 			if (G.State == EGoods::Note || (G.State == EGoods::Yours && !G.Right.empty())) {}
 			else if (G.State == EGoods::Yours || G.State == EGoods::On) { const std::string S = G.State == EGoods::On ? "On" : "Yours"; End -= P.Word(EFont::Body, P.Em(.96f), End, TY, Rgb(b ? 0xd6e8c8 : 0x9fc08a), S, EAt::Right) + P.Em(.95f); Tick(P, End + P.Em(.4f), M, P.Em(.36f), Rgb(b ? 0xd6e8c8 : 0x9fc08a)); }
-			else if (G.State == EGoods::Ready || G.State == EGoods::TooDear) { End -= P.Word(EFont::Strong, F, End, TY, G.State == EGoods::TooDear ? Rgb(0xff9a86) : T, Money(G.Price), EAt::Right) + P.Em(1.4f); Mark(P, End + P.Em(.62f), M, P.Em(.46f), G.bClean); }
+			else if (G.State == EGoods::Ready || G.State == EGoods::TooDear) { End -= P.Word(EFont::Strong, F, End, TY, G.State == EGoods::TooDear ? Rgb(0xff9a86) : T, Money(G.Price), EAt::Right) + P.Em(1.4f); Mark(P, End + P.Em(.62f), M, P.Em(.46f), G.bClean); if (G.bBoth) { End -= P.Em(.9f); Mark(P, End + P.Em(.62f), M, P.Em(.46f), true); } }
 			else { End -= P.Em(1.1f); Lock(P, End + P.Em(.7f), M, P.Em(.42f), T); }
 			if (!G.Right.empty()) End -= (G.State == EGoods::On ? P.Em(.7f) : 0.f) + P.Word(EFont::Strong, F, End - (G.State == EGoods::On ? P.Em(.7f) : 0.f), TY, T, G.Right, EAt::Right) + P.Em(.6f);
 			P.Word(EFont::Strong, Fitted(P, G.Name, End - Q.X - 26.f, F), Q.X + 16.f, TY, T, G.Name); Rows.push_back({Q, int(I)}); }
@@ -89,7 +90,7 @@ private:
 		if (!G.Figures.empty()) { const float F = P.Em(), LH = F * 1.42f, O = X + W * .62f, N = X + W - P.Em(1.1f); for (const Figure& Q : G.Figures) { P.Rect(X, Y, W, 1.f, Rgb(0x8c774c, .45f)); const float T = Y + LH * .5f + F * .34f; const std::string Was = Number(Q.Old, Q.Digits), Now = Number(Q.New, Q.Digits); const bool bSame = Was == Now, bUp = (Q.New > Q.Old) != Q.bLess; P.Word(EFont::Body, F, X, T, Pen, Q.Word); P.Word(EFont::Body, F, O, T, Rgb(0x5d4e35), Was, EAt::Right);
 				if (!bSame) { const float AX = O + P.Em(.45f), AY = Y + LH * .52f, AW = P.Em(.9f); P.Line({{AX, AY}, {AX + AW, AY}}, 1.6f, Rgb(0x5d4e35)); P.Line({{AX + AW - 5.f, AY - 4.f}, {AX + AW, AY}, {AX + AW - 5.f, AY + 4.f}}, 1.6f, Rgb(0x5d4e35)); P.Word(EFont::Heavy, F, N, T, bUp ? Good : Bad, Now, EAt::Right); Arrow(P, X + W - P.Em(.38f), AY, P.Em(.28f), bUp, bUp ? Good : Bad); } Y += LH; } P.Rect(X, Y, W, 1.f, Rgb(0x8c774c, .45f)); }
 		const float BH = std::max(44.f, P.Em(1.2f) * 1.35f + 14.f), BY = B.Bottom() - 16.f - BH, SX = Shake > 0.f ? std::sin(Shake * 90.f) * 5.f : 0.f; const bool bPrice = G.State != EGoods::Yours && G.State != EGoods::On && G.Price > 0; const float PY = BY - (bPrice ? P.Em(1.5f) : 4.f);
-		if (bPrice) { P.Word(EFont::Body, P.Em(), X, PY + P.Em(1.0f), Pen, "Price"); Sum(P, X + W, PY + P.Em(1.0f), G.Price, G.bClean, Pen); }
+		if (bPrice) { P.Word(EFont::Body, P.Em(), X, PY + P.Em(1.0f), Pen, "Price"); Sum(P, X + W, PY + P.Em(1.0f), G.Price, G.bClean, Pen, true, G.bBoth); }
 		if (G.Takes() && G.Verb.empty()) {} else if (G.Takes()) { Press = {X + SX, BY, W, BH}; Enamel(P, Press, 1.f, G.State == EGoods::Ready && G.Price > 0, 1.15f); Sheet::Style Q = P.Plain(P.Em(1.16f), Cream); Q.Font = Q.BoldFont = EFont::Strong; Q.CapSize = P.Em(.86f); const std::string S = (P.bPad ? "{=Gamepad_FaceButton_Bottom}  " : "{=Enter}  ") + G.Verb; P.Say(X + SX, BY + (BH - std::max(Q.Size * Q.Line, Q.CapSize * 1.86f)) * .5f, W, S, Q, EAt::Middle); }
 		else if (G.State != EGoods::Note || !G.Why.empty()) { const std::string S = G.Why.empty() ? Usual(G.State) : G.Why; const Sheet::Style Q = P.Plain(P.Em(), G.State == EGoods::TooDear ? Bad : Pen, 1.2f); const float TH = P.Tall(W - 44.f, S, Q), RH = std::max(BH, TH + 14.f), RY = B.Bottom() - 16.f - RH; P.Rect(X + SX, RY, W, RH, Rgb(0xbfae84)); Lock(P, X + SX + 20.f, RY + RH * .5f, 9.f, Pen); P.Say(X + SX + 38.f, RY + (RH - TH) * .5f, W - 44.f, S, Q); }
 		Overflow = std::max(0.f, Y - PY);
@@ -101,7 +102,7 @@ private:
 class DeskHand {
 public:
 	void Step(Flow& G, ShopPage& Page, Counter& C, const Hands& H, std::vector<const char*>& Clicks) {
-		const nrg::DeskShow& D = G.Desk; nrg::ToCounter(D, G.Purse, C); for (Goods& Q : C.List) if (Q.Gun >= 0) for (int S = 0; S < nr::FitSlots; ++S) for (int I = 1; I <= 2; ++I) if (const std::string W = nr::PartSays(nr::GunFrom(Q.Gun), S, I).Name; !W.empty() && Q.Name.find(W) != std::string::npos) { Q.Slot = S; Q.Kind = I; } /* marked red on the picture of the gun */ if (D.Kind == nrg::EDesk::After) { C.bOn = false; } if (D.Kind == nrg::EDesk::Bench && D.Bench.T >= 0.f) C.bOn = false; /* his hands are at work: the gun alone is seen */
+		const nrg::DeskShow& D = G.Desk; nrg::ToCounter(D, G.Purse, C); if (D.Kind == nrg::EDesk::Scrapyard || D.Kind == nrg::EDesk::Crew) for (Goods& Q : C.List) Q.bBoth = Q.Price > 0 && !Q.bClean; /* nr::CoinOf: car parts, vests and what one learns */ for (Goods& Q : C.List) if (Q.Gun >= 0) for (int S = 0; S < nr::FitSlots; ++S) for (int I = 1; I <= 2; ++I) if (const std::string W = nr::PartSays(nr::GunFrom(Q.Gun), S, I).Name; !W.empty() && Q.Name.find(W) != std::string::npos) { Q.Slot = S; Q.Kind = I; } /* marked red on the picture of the gun */ if (D.Kind == nrg::EDesk::After) { C.bOn = false; } if (D.Kind == nrg::EDesk::Bench && D.Bench.T >= 0.f) C.bOn = false; /* his hands are at work: the gun alone is seen */
 		if (D.Duds > Duds) { Clicks.push_back("dud"); Page.Dud(); } else if (D.Kind != Kind || D.Page != Leaf) Clicks.push_back("click"); else if (D.Row != Row && !D.bCounts) Clicks.push_back("tick"); Kind = D.Kind; Leaf = D.Page; Row = D.Row; Duds = D.Duds; if (G.bPaused || (!C.bOn && D.Kind != nrg::EDesk::After)) return;
 		const Wish W = D.Kind == nrg::EDesk::After ? Mouse ? Mouse(H, D.Row) : Wish() : Page.Hear(C, H); /* the page after a job has a look of its own, NRScreenMoney.h */ if (W.bShut) G.DeskShut(); else if (W.Turn) G.DeskTurn(W.Turn); else if (W.bTake && W.Row >= 0) G.DeskPick(W.Row); else if (W.Row >= 0) G.DeskPoint(W.Row);
 	}

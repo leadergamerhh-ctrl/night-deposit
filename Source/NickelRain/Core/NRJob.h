@@ -131,7 +131,7 @@ public:
 	const GunDef& GunIn(int Slot) const { return Arms[Slot & 1]; }
 	bool HasSecond() const { return !Lane.bOn && Me.Gun[1] != Me.Gun[0]; }       // one gun and an empty hand: so he begins
 	int LowSlot() const { return HasSecond() && (IsPistol(Me.Gun[1]) || !IsPistol(Me.Gun[0])) ? 1 : 0; }                           // what he shoots with when he lies on the ground
-	GearShow ShowGear() const { GearShow S; for (int K = 0; K < FitSlots; ++K) S.Fit[K] = float(Lane.bOn ? Lane.Slates[1].F.Kind[K] : Setup.Fits[Me.Slot & 1].Kind[K]); S.Vest = float(int(Setup.Vest)); S.Slot2 = HasSecond(); S.Skill = float(SkillNow(0) | SkillNow(1) << 1 | SkillNow(2) << 2); return S; }
+	GearShow ShowGear() const { GearShow S; for (int K = 0; K < FitSlots; ++K) S.Fit[K] = float(Lane.bOn ? Lane.Slates[1].F.Kind[K] : Setup.Fits[Me.Slot & 1].Kind[K]); S.Vest = float(int(Setup.Vest)); S.Slot2 = HasSecond(); S.Skill = float(int(SkillNow(0)) | int(SkillNow(1)) << 1 | int(SkillNow(2)) << 2); return S; }
 	int SkillOf(int I) const { return std::clamp(Setup.Skill[I], 0, 2); }
 	bool SkillNow(int I) const { return SkillOf(I) > 0 && Crew[I].Up() && !bFree && !Over() && (I < 2 || (Mended < SkillJams[SkillOf(2)] && Bit.State != EDrill::Done)); } // he is on his feet, and there is still something in it
 	// ---- what he carries. In the free walk it may change: at the bench, at the shelves and in the shooting lane

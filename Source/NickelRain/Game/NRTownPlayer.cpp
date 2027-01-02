@@ -35,6 +35,7 @@ static FAutoConsoleCommand SetPlay(TEXT("nr.Play"), TEXT("skill 0 to 2 [quiet lo
 	}));
 
 static int32 TryLost = 0;
+static FAutoConsoleVariable Now_(TEXT("nr.Now"), 0, TEXT("only to read: which screen is up, nrg::EScreen; 100 more while a page of the shops is open"));
 void LoseNow(nr::Job& J, nr::ELoss Why);
 template <void (nr::Job::*F)(nr::ELoss, float)> struct TOpen { friend void LoseNow(nr::Job& J, nr::ELoss Why) { (J.*F)(Why, 0.f); } }; // the rules keep it to themselves, a tester may
 template struct TOpen<&nr::Job::Lose>;
@@ -130,6 +131,7 @@ void NRPlayHimself(const UObject* In, const nrg::Moment& M)
 	APlayerController* const PC = W ? W->GetFirstPlayerController() : nullptr;
 	if (!PC) return;
 	nrg::Flow& G = const_cast<nrg::Flow&>(M.Game); // a tester may
+	if (const int32 Up = int32(G.Screen) + (G.Desk.Open() ? 100 : 0); Now_->GetInt() != Up) Now_->Set(Up, ECVF_SetByConsole);
 	if (TryLost > 0 && G.Screen == nrg::EScreen::Job) { if (nr::Job* const Now = G.World.Rules()) { LoseNow(*Now, nr::ELoss(TryLost)); TryLost = 0; } }
 	if (G.Screen == nrg::EScreen::Job) if (nr::Job* const Now = G.World.Rules()) { if (TryTrade > 0) Traders(*Now, G.View.Yaw); Floored(*Now, G.View.Yaw); GoAway(*Now); }
 	if (bTryWreck) { bTryWreck = false; if (nr::Drive* const D = G.World.Streets(); D && D->Mine >= 0) { D->Cars[size_t(D->Mine)].Health = 0.f; UE_LOG(LogTemp, Display, TEXT("NR_PLAY the engine is finished, %d partners aboard, %d bags"), D->Mates, D->Cars[size_t(D->Mine)].Bags); } }

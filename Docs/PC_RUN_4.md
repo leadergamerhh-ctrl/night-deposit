@@ -1648,7 +1648,7 @@ Checks at 17:49 on the normal map: build and import passed, 16 tests: 15 clean, 
 | Stalled car | 29.1 | 29.3 |
 | Two drivers quarrel | 28.3 | 29.5 |
 | Tow truck | 31.3 | 31.5 |
-| Lamps fail | 31.6 | 31.0 |
+| Boy with papers | 31.6 | 31.0 |
 | Hot street | 31.1 | 31.7 |
 
 None of them is slower than the empty street. Two are faster, I do not know why; perhaps what drives by was different. The parcel was not measured this way.
@@ -1665,9 +1665,47 @@ None of them is slower than the empty street. Two are faster, I do not know why;
 
 Checks at 18:52 on the normal map: build and import passed, 16 tests: 15 clean, 1 with the known warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed.
 
-## Where I stopped (2027-01-01, 18:55 Eastern)
+## Step 2 joined: the first career in Unreal (2027-01-01, 18:55 to 19:40)
 
-Points 1 to 8, 10 to 13 and 16 of step 3 and the gray house of step 5 are done. Point 14 is measured and waits for the rules. Of point 9 the hooks of the mask wall are open. **Next:** point 15 (pieces for the three guns), the hooks, then the small jail of step 4. "Step 2 is joined" goes before all of it when it comes.
+Played with the keys of the real keyboard, not with the keys of my tool: an old save, the hardware shop, the bench, the lane, the lift, one whole loud job (the test player, easy), the page after it, the paper. Picture `pc_pictures/s76_career.jpg`.
+
+**It did not build.** `Core/NRJob.h` 134 joined a bool and an int with `|`; this compiler calls that an error (C4805). Repaired there, one line.
+
+**What I saw**
+
+| Point of the list in UNREAL_GAME.md | Seen |
+|---|---|
+| 1 old save | $1,741 is there as clean money, $0 dirty, the old file lies beside it as `.v2`, nothing was asked |
+| 2 the pages | all twelve at home and in the shops open, nothing runs over its edge. Keyboard only; mouse and controller not by hand. Escape shuts the page and does not pause |
+| 3 buy, fit, see | tall sight for the Alderman, $30, in the hardware shop by day; fitted at the bench. Gun seller after nine and the scrapyard by car: not yet |
+| 4 the bench | the piece goes off, the new one sits, the page comes back with "On" |
+| 5 the page after a job | paid $853, 7 bags, 14 rows one by one, Enter shows all. Another share was not tried |
+| 6 to 11 | not yet |
+
+**Repaired**
+- **The lane had no gun in his hands.** He shot and hit, and one saw nothing: everything that shows a gun asks for the mask. `Game/NRGameRun.h` 184 (yours, one line): at the line he counts as masked for what is shown. With that the hands, the sights, the rounds and the answer to a press are right.
+- "Step up to the line" stood there while he was at the line. Now the row of keys says: Step back, Aim, Load, Another gun, Parts on or off.
+- The targets jumped to another place when he stepped up. The three that fall stand there always now.
+- **The scrapyard said "dirty" and took clean money.** Car parts, vests and what one learns say "dirty or clean" now, with both marks.
+- The page after a job cut its top row in half, and told the sum in the safe before anything was counted.
+- **"Back to the garage" led to the planning board.** It leads into the garage now. In the first menu: "Plan the next job" and "To the garage".
+- The mark for few rounds counts with the magazine that is on the gun.
+- The command `nr.Desk` with a number opens the real page (1 bench to 14 car wash), `nr.Desk pick 2` presses a row. New: `nr.Now`, only to read, which screen is up.
+
+Checks at 19:28: build passed, 16 tests: 14 clean, 2 with a warning, none failed, none left out. Solid shapes, the eye's list, doors and ways passed. `Tools/check_game.py`: GAME CHECK OK, with the change below.
+
+**For the Creative engineer**
+- `Core/NRJob.h` 134 and `Game/NRGameRun.h` 184, see above.
+- `SameKeys` says: the rules have changed since `trial_path.txt` was written. Please write it again. Furthest apart is 2 mm.
+- `Tools/check_game.py` 69: Windows allows no `os.symlink`. `nr_town_check.py` has `link(a, b)` for it now; with `town.link` instead of `os.symlink` in that line the check runs here.
+- The bench opens on the gun he carries and says "Nothing new lies here", while the new sight for the other gun lies there. Open it on the gun that has something new.
+- `Dollars()` in `NRGameShop.h` 49 writes $1741, the head of the page $1,741.
+- What is on already ("You have it on", "Leave it here") has a blue button that does nothing.
+- For `BALANCE_LATER`: on easy 84 officers were beaten in eight minutes with 89 shots.
+
+## Where I stopped (2027-01-01, 19:40 Eastern)
+
+Points 1 to 8, 10 to 13 and 16 of step 3 and the gray house of step 5 are done. Point 14 is measured and waits for the rules. Of point 9 the hooks of the mask wall are open. **Now:** the rest of the first career with step 2 (gun seller, scrapyard, points 6 to 11). **Next:** point 15 (pieces for the three guns), the hooks, then the small jail of step 4.
 
 ## Still open
 

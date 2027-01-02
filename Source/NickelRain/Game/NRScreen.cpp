@@ -432,7 +432,7 @@ static float TryText = 0.f; // nr.Text 1.6: the size of the words on the screen 
 static FAutoConsoleCommand GoText(TEXT("nr.Text"), TEXT("size of the words, 0.8 to 1.6"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { TryText = A.Num() ? FCString::Atof(*A[0]) : 0.f; }));
 static FString PressIt; // nr.Press options: as if this line or button of the menu had been clicked (options, tab.Play, main, again ...), nr.Press pause: the pause
 static TArray<TArray<FString>> Says;
-static FAutoConsoleCommand GoDesk(TEXT("nr.Desk"), TEXT("guns, tools, bench, or shut: a page with goods to look at; then: row number, page 1 or -1, work slot kind: the move of the bench"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("desk ") + FString::Join(A, TEXT(" ")); }));
+static FAutoConsoleCommand GoDesk(TEXT("nr.Desk"), TEXT("1 to 14 [who]: a page of the rules, as nrg::EDesk; pick: presses its row. guns, tools, bench, or shut: a page with goods to look at; then: row number, page 1 or -1, work slot kind: the move of the bench"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("desk ") + FString::Join(A, TEXT(" ")); }));
 static nr::Notebook TryBook; // nr.Board: what he would know, by the rules themselves
 static FAutoConsoleCommand GoBoard(TEXT("nr.Board"), TEXT("bits of the facts he knows, 0 to 4095, [card he looks at] [-1: only on the board in the garage]; without a number the page is put away"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { GoTo = TEXT("board ") + FString::Join(A, TEXT(" ")); }));
 static FAutoConsoleCommand GoOwn(TEXT("nr.Own"), TEXT("name value who, such as RankUp 3, MoneyIn 55, GoalDone 2 2, ShopFound 0 4: says what the rules will say"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A) { Says.Add(A); }));
@@ -542,9 +542,11 @@ void ANRScreen::Show(const nrg::Moment& M)
 		if (L[0] == TEXT("desk"))
 		{
 			const FString Word = L.IsValidIndex(1) ? L[1] : TEXT("guns");
-			if (Word == TEXT("shut")) G.DeskShut();
+			if (Word.IsNumeric()) G.DeskOpen(nrg::EDesk(FMath::Clamp(int32(N(1)), 0, int32(nrg::EDesk::Count) - 1)), int32(N(2))); // the real page of the rules
+			else if (Word == TEXT("shut")) G.DeskShut();
 			else if (Word == TEXT("row")) G.DeskPoint(int32(N(2)));
 			else if (Word == TEXT("work")) { G.Desk.Kind = nrg::EDesk::Bench; G.Desk.Bench = {5, FMath::Clamp(int32(N(2)), 0, nr::FitSlots - 1), FMath::Clamp(int32(N(3)), 0, 2), 0.f}; bLentWork = true; } // the move of the workbench, with the clock of the tester in place of the rules
+			else if (Word == TEXT("pick")) G.DeskPick(int32(N(2)));
 			else if (Word == TEXT("page")) G.DeskTurn(int32(N(2)));
 			else if (Word == TEXT("safe") || Word == TEXT("lift")) { G.Desk = {}; G.Desk.Kind = Word == TEXT("safe") ? nrg::EDesk::Safe : nrg::EDesk::Lift; }
 			else if (Word == TEXT("after") || Word == TEXT("range"))

@@ -63,12 +63,20 @@ class Engine(st.Engine):
 st.INPUTS.update({"VertexInterpolator": ("",), "PerInstanceCustomData": (), "Time": (), "PixelDepth": (), "PixelNormalWS": (), "TransformPosition": ("",), "Add": ("A", "B"), "AppendVector": ("A", "B"), "TruncateLWC": ("",), "TextureSample": ("UVs", "Tex")})
 
 
+def link(a, b):
+    """A second way to a folder. Windows lets everybody make a junction, a symlink only some."""
+    try: os.symlink(a, b)
+    except OSError:
+        import _winapi
+        _winapi.CreateJunction(os.path.abspath(a), os.path.abspath(b))
+
+
 def project(tree):
     """A folder that looks like the repository, with the town of `tree`."""
     p = tempfile.mkdtemp(prefix="nr town "); os.makedirs(p + "/Art"); shutil.copytree(HERE, p + "/Content/Python", ignore=shutil.ignore_patterns("__pycache__"))
     for n in ("textures", "unreal", "export"):
-        if os.path.exists(f"{ROOT}/Art/{n}"): os.symlink(f"{ROOT}/Art/{n}", f"{p}/Art/{n}")
-    os.symlink(tree + "/Art/kit_data", p + "/Art/kit_data"); os.symlink(f"{ROOT}/Source", p + "/Source"); return p
+        if os.path.exists(f"{ROOT}/Art/{n}"): link(f"{ROOT}/Art/{n}", f"{p}/Art/{n}")
+    link(tree + "/Art/kit_data", p + "/Art/kit_data"); link(f"{ROOT}/Source", p + "/Source"); return p
 
 
 def tags(a): return [str(t) for t in a._v.get("tags", [])]

@@ -1,5 +1,12 @@
 [
  {
+  "id": "evening",
+  "part": "Small surprises in the street, and a place to hide your money",
+  "status": "working",
+  "now": "Now and then something happens in the street: a car breaks down and steams, two drivers shout at each other, a tow truck works with its orange lamp, the street lights fail. In the evening couples walk by and stop at the windows. You can also hide a parcel behind crates or in a dark doorway and take it back later. I start all of this by hand for now. The rules that do it by themselves come from the other chat.",
+  "url": "/_blob/c9087630b2466247851471b478d687cc"
+ },
+ {
   "id": "hotstreet",
   "part": "Streets that remember you, and people who get suspicious",
   "status": "working",
@@ -47,12 +54,5 @@
   "status": "working",
   "now": "Every small shop you can rob at night has its back door now: Canal Hardware, Ackerly, Halloran and the scrapyard. Each can be shut, forced open or wide open, and you see the torn wood at the lock. Behind it are four things to take, and they go one by one. A window above the door lights up when somebody wakes. Halloran has an alarm bell, and its wire can be cut. You cannot break in yet: that comes when the other chat has the rules ready.",
   "url": "/_blob/3db325d804c95a5e25ab00f699181617"
- },
- {
-  "id": "radio",
-  "part": "A radio and camera shop",
-  "status": "working",
-  "now": "Halloran Radio and Camera on Chandler Street is the third new shop. Six radios and twelve cameras stand in the window. Halloran waits behind the counter and a boy repairs a radio at the bench. At night one radio in the dark window still glows. Here you will buy your camera and the thing that taps a telephone. Like the other two, it comes into your game when the other chat has the rules ready.",
-  "url": "/_blob/e55e313d7ee9ffa8cb63394d0ea7925c"
  }
 ]
